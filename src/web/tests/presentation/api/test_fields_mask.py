@@ -4,7 +4,10 @@ from presentation.api.fields_mask import (
     InvalidFieldsMask,
     apply_fields_mask,
     parse_fields_mask,
+    resolve_fields_mask,
 )
+
+ALLOWED = {"a": None, "b": frozenset({"x", "y"})}
 
 
 def test_parses_nested_fields():
@@ -21,6 +24,19 @@ def test_parses_the_star_as_a_field_name():
 def test_refuses_malformed_masks(raw):
     with pytest.raises(InvalidFieldsMask):
         parse_fields_mask(raw)
+
+
+def test_star_selects_every_field_and_subfield():
+    assert resolve_fields_mask(parse_fields_mask("*"), ALLOWED) == {
+        "a": None,
+        "b": None,
+    }
+    assert resolve_fields_mask(parse_fields_mask("b{*}"), ALLOWED) == {"b": None}
+
+
+def test_refuses_nested_fields_deeper_than_one_level():
+    with pytest.raises(InvalidFieldsMask, match="b.x"):
+        resolve_fields_mask(parse_fields_mask("b{x{z}}"), ALLOWED)
 
 
 def test_applies_the_mask_to_lists_and_objects_in_field_order():
