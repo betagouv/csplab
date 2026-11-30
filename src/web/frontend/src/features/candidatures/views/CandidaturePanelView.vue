@@ -137,9 +137,7 @@ const { edit: editMotifRefus, editing: editingMotifRefus } = useMotifRefusEdit((
 
 function confirmMotifRefus(motifRefus: MotifRefus): void {
   motifRefusDialogOpen.value = false
-  if (etape.value) {
-    editMotifRefus({ etapeUuid: etape.value.uuid, motifRefus })
-  }
+  editMotifRefus(motifRefus)
 }
 
 async function requestEtapeChange(targetEtapeUuid: string): Promise<void> {

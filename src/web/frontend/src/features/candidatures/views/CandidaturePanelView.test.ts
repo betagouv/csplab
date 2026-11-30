@@ -21,7 +21,7 @@ import {
 } from '@/test/fixtures/candidatures'
 import { TAG_TO_RECALL } from '@/test/fixtures/tags'
 import { makeUser } from '@/test/fixtures/utilisateur'
-import { candidature, candidatureActivites, candidatureFailure, candidatureListe, etapeChange, etapeChangeFailure, noteCreation } from '@/test/handlers/candidatures'
+import { candidature, candidatureActivites, candidatureFailure, candidatureListe, etapeChange, etapeChangeFailure, motifRefusUpdate, noteCreation } from '@/test/handlers/candidatures'
 import { setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -121,9 +121,9 @@ describe('candidaturePanelView', () => {
     const sent = vi.fn()
     server.use(
       candidature(() => REFUSEE),
-      etapeChange(undefined, (...args) => {
+      motifRefusUpdate((...args) => {
         sent(...args)
-        server.use(candidature(() => ({ ...REFUSEE, motif_refus: { value: 'competences_techniques_insuffisantes', label: 'Compétences techniques insuffisantes' } })))
+        server.use(candidature(() => ({ ...REFUSEE, motif_refus: { value: 'autre', label: 'Autre' } })))
       }),
     )
     const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
@@ -132,12 +132,12 @@ describe('candidaturePanelView', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Modifier le motif de refus' }))
     const dialog = within(await screen.findByRole('dialog', { name: 'Modifier le motif de refus' }))
     await user.click(dialog.getByRole('combobox', { name: /Motif de refus/ }))
-    await user.click(await screen.findByRole('option', { name: 'Compétences techniques insuffisantes' }))
+    await user.click(await screen.findByRole('option', { name: 'Autre' }))
     await user.click(dialog.getByRole('button', { name: 'Enregistrer le motif' }))
 
     const motif = within(within(panel).getByRole('region', { name: 'Motif de refus' }))
-    expect(await motif.findByText('Compétences techniques insuffisantes')).toBeInTheDocument()
-    expect(sent).toHaveBeenCalledWith(ORGANISME_UUID, RECRUTEMENT_UUID, etapeChangeBody(ETAPE_REFUS, [CANDIDATURE_ALICE], 'competences_techniques_insuffisantes'))
+    expect(await motif.findByText('Autre')).toBeInTheDocument()
+    expect(sent).toHaveBeenCalledWith(CANDIDATURE_ALICE, { motif_refus: 'autre' })
   })
 
   it('names the document after the tab and the candidat', async () => {

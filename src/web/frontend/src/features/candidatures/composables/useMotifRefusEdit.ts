@@ -5,29 +5,14 @@ import { useMutation, useQueryCache } from '@pinia/colada'
 import { toValue } from 'vue'
 import { candidatureKeys, recrutementKeys } from '@/api/queryKeys'
 import { useToast } from '@/composables/ui/useToast'
-import { patchEtapeCandidatures } from '../api'
-
-interface MotifRefusEdit {
-  etapeUuid: string
-  motifRefus: MotifRefus
-}
+import { patchMotifRefus } from '../api'
 
 export function useMotifRefusEdit(candidature: MaybeRefOrGetter<CandidatureParams>) {
   const queryCache = useQueryCache()
   const { addToast } = useToast()
 
   const mutation = useMutation({
-    mutation: async ({ etapeUuid, motifRefus }: MotifRefusEdit) => {
-      const { organismeUuid, recrutementUuid, candidatureUuid } = toValue(candidature)
-      const { echecs } = await patchEtapeCandidatures({ organismeUuid, recrutementUuid }, {
-        etapeCibleUuid: etapeUuid,
-        candidatureUuids: [candidatureUuid],
-        motifRefus,
-      })
-      if (echecs.length > 0) {
-        throw new Error(echecs[0]!.raison)
-      }
-    },
+    mutation: (motifRefus: MotifRefus) => patchMotifRefus(toValue(candidature), motifRefus),
     onSuccess: () => {
       addToast({ variant: 'success', title: 'Le motif de refus a été modifié' })
     },
