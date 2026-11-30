@@ -469,6 +469,7 @@ function onActivate(id: string): void {
   width: 100%;
   overflow-x: auto;
 
+  position: relative;
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);
     outline-offset: -2px;
