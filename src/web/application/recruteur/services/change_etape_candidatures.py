@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Sequence
 from datetime import datetime, timezone
 from uuid import UUID
@@ -25,6 +26,8 @@ from infrastructure.django_apps.users.models import UserModel
 from infrastructure.repositories.commons.postgres_audit_log_repository import (
     PostgresAuditLogRepository,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def change_etape_candidatures(
@@ -64,6 +67,12 @@ def change_etape_candidatures(
             for candidature_id in dict.fromkeys(candidature_ids)
             if candidature_id not in trouvees
         ]
+        for candidature_id, _ in echecs:
+            logger.info(
+                "Candidature %s inaccessible : absente du recrutement %s",
+                candidature_id,
+                recrutement.pk,
+            )
 
         etape_cible = next(
             (

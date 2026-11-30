@@ -146,10 +146,13 @@ def _agent_not_member_of_recrutement(test_user):
 
 
 def _recrutement_not_in_organisme(test_user):
-    _, organisme, _recrutement, candidature = (
+    _, organisme, _recrutement, _candidature = (
         create_recrutement_and_candidature_for_agent(utilisateur=test_user)
     )
-    return organisme.id, RecrutementDjangoFactory().pk, candidature.id
+    _, _, autre_recrutement, autre_candidature = (
+        create_recrutement_and_candidature_for_agent(utilisateur=None)
+    )
+    return organisme.id, autre_recrutement.pk, autre_candidature.id
 
 
 def _candidature_of_another_recrutement(test_user):
