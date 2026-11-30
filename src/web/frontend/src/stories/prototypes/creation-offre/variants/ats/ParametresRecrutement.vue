@@ -6,6 +6,7 @@ import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import ChampSimple from './ChampSimple.vue'
 import { db, UTILISATEUR } from './store'
+import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
 // « Paramétrer le recrutement », 2e étape de la publication (retour PO) : responsable, équipe et notifications
 // concernent le recrutement qui s'ouvre, pas la rédaction de l'offre. On ne les demande donc qu'ici.
@@ -27,7 +28,7 @@ const recruteurs = computed({
 })
 const OPTIONS_RESPONSABLE = computed(() => AGENTS.value.map(n => ({ value: n, label: n })))
 const OPTIONS_EQUIPE = computed(() => AGENTS.value.filter(n => n !== responsable.value).map(n => ({ value: n, label: n })))
-const FREQ = [
+const FREQ: CspRadioGroupOption<'chaque' | 'cinq' | 'quotidien' | 'aucune'>[] = [
   { value: 'chaque', label: 'À chaque candidature' },
   { value: 'cinq', label: 'Toutes les 5 candidatures' },
   { value: 'quotidien', label: 'Un récapitulatif par jour' },

@@ -8,6 +8,7 @@ import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import FieldRow from '../../shared/FieldRow.vue'
 import { manquesDates } from './aide'
 import { dateLongue, plusUnMois, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
+import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
 // Dates et diffusion d'une offre : étape « Publication » du formulaire et page « Publier ».
 // Une seule date de fin, qui est aussi la date limite de candidature : un mois minimum, un mois par défaut.
@@ -26,7 +27,7 @@ const diffusion = computed({
   get: () => o.value.diffusion ?? 'simple',
   set: (v: 'simple' | 'multi') => (o.value.diffusion = v),
 })
-const DIFFUSIONS = [
+const DIFFUSIONS: CspRadioGroupOption<'simple' | 'multi'>[] = [
   { value: 'simple', label: `Simple diffusion — ${SUPPORT_MAITRE.nom} uniquement` },
   { value: 'multi', label: `Multi-diffusion — ${SUPPORT_MAITRE.nom} et des sites partenaires` },
 ]

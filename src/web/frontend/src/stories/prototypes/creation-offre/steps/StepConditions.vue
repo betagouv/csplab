@@ -14,6 +14,7 @@ import Field from '../shared/Field.vue'
 import FormSection from '../shared/FormSection.vue'
 import StepFooter from '../shared/StepFooter.vue'
 import StepHeader from '../shared/StepHeader.vue'
+import type { CspSelectOption } from '@/components/base/CspSelect/CspSelect.vue'
 
 // Écran 5 — conditions de candidature. On sépare nettement l'éligibilité (qui peut candidater)
 // des critères de sélection (ce qui permet de comparer les candidatures).
@@ -31,7 +32,7 @@ function suggererDepuisFiche() {
   notifier(`${n} compétence(s) de la fiche de poste ajoutée(s) aux critères souhaités. Déplacez-les si besoin.`)
 }
 
-const FORMATS = [
+const FORMATS: CspSelectOption<'texte' | 'oui_non' | 'choix'>[] = [
   { value: 'oui_non', label: 'Oui / Non' },
   { value: 'choix', label: 'Choix dans une liste' },
   { value: 'texte', label: 'Réponse courte' },

@@ -6,12 +6,13 @@ import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspSwitch from '@/components/base/CspSwitch/CspSwitch.vue'
 import { nouvelId, useOffre } from '../data/useOffre'
+import type { CspSelectOption } from '@/components/base/CspSelect/CspSelect.vue'
 
 // Questions posées au candidat lors du dépôt. Raccourci : créer une question depuis un critère indispensable.
 const { state, verrouille } = useOffre()
 const c = state.conditions
 
-const FORMATS = [
+const FORMATS: CspSelectOption<'texte' | 'oui_non' | 'choix'>[] = [
   { value: 'oui_non', label: 'Oui / Non' },
   { value: 'choix', label: 'Choix dans une liste' },
   { value: 'texte', label: 'Réponse courte' },

@@ -11,6 +11,7 @@ import { LIBELLES_STATUT, useOffre } from '../../data/useOffre'
 import Disclosure from '../../shared/Disclosure.vue'
 import SimulationNote from '../../shared/SimulationNote.vue'
 import { ETAPE_DE, ETAPES, useEtapes } from './useEtapes'
+import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
 // Volet « Suivi » : la validation vit ici, dans le fonctionnement global de l'offre,
 // et non comme une étape de création. Le circuit vient du paramétrage de l'organisation.
@@ -49,7 +50,7 @@ const avecDar = computed(() => state.besoin.darApplicable === 'oui' && Boolean(s
 const darOuverte = ref(false)
 
 // --- Notifications (simulées : aucun courriel envoyé) ---
-const FREQUENCES = [
+const FREQUENCES: CspRadioGroupOption<'chaque' | 'cinq' | 'quotidien' | 'aucune'>[] = [
   { value: 'chaque', label: 'À chaque nouvelle candidature' },
   { value: 'cinq', label: 'Toutes les 5 candidatures' },
   { value: 'quotidien', label: 'Un récapitulatif par jour' },

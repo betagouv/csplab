@@ -16,6 +16,7 @@ import FieldRow from '../shared/FieldRow.vue'
 import FormSection from '../shared/FormSection.vue'
 import StepFooter from '../shared/StepFooter.vue'
 import StepHeader from '../shared/StepHeader.vue'
+import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
 // Écran 2 — qualifier le besoin et le poste : données administratives, à usage interne.
 const { state, verrouille, afficherErreurs } = useOffre()
@@ -66,12 +67,12 @@ function ajouterAssocie() {
 const motifRemplacement = computed(() => b.motif === 'vacance' || b.motif === 'remplacement')
 const dateInvalide = computed(() => Boolean(b.datePriseDePoste) && b.datePriseDePoste < '2026-10-20')
 
-const DAR_OPTIONS = [
+const DAR_OPTIONS: CspRadioGroupOption<'oui' | 'non' | 'nsp'>[] = [
   { value: 'oui', label: 'Oui' },
   { value: 'non', label: 'Non' },
   { value: 'nsp', label: 'Je ne sais pas encore' },
 ]
-const DAR_STATUTS = [
+const DAR_STATUTS: CspRadioGroupOption<'' | 'en_cours' | 'validee' | 'a_demander'>[] = [
   { value: 'validee', label: 'Déjà validée' },
   { value: 'en_cours', label: 'En cours de validation' },
   { value: 'a_demander', label: 'À demander' },

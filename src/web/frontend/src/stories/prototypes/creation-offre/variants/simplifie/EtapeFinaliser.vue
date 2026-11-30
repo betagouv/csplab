@@ -12,6 +12,7 @@ import { useOffre } from '../../data/useOffre'
 import OffrePreview from '../../shared/OffrePreview.vue'
 import Panel from '../../shared/Panel.vue'
 import { useEtapes } from './useEtapes'
+import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
 // Étape 4 — vérifier et créer. Créer l'offre et activer sa publication sont deux actions distinctes :
 // on peut créer l'offre sans la rendre visible. L'action proposée dépend de l'état de la DAR et de l'organisation.
@@ -170,7 +171,7 @@ function basculerFait(id: string, a: string) {
   const c = state.canaux.find(x => x.id === id)!
   c.fait = c.fait.includes(a) ? c.fait.filter(x => x !== a) : [...c.fait, a]
 }
-const FREQUENCES = [
+const FREQUENCES: CspRadioGroupOption<'chaque' | 'cinq' | 'quotidien' | 'aucune'>[] = [
   { value: 'chaque', label: 'À chaque candidature' },
   { value: 'cinq', label: 'Toutes les 5 candidatures' },
   { value: 'quotidien', label: 'Un récapitulatif par jour' },

@@ -10,6 +10,7 @@ import ChampSimple from './ChampSimple.vue'
 import { useNav } from './nav'
 import ResumeValidation from './ResumeValidation.vue'
 import { le, repondre, sauvegarder, UTILISATEUR } from './store'
+import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
 // Bloc du valideur, en haut de la page : le résumé pour décider, puis la décision
 // (valider tel quel, valider avec un commentaire, refuser avec un commentaire).
@@ -23,7 +24,7 @@ const indice = computed(() => (o.value.validations ?? []).findIndex(v => v.decis
 const groupe = computed(() => o.value.validations?.[indice.value]?.nom ?? '')
 
 type Choix = 'tel_quel' | 'commentaire' | 'refus'
-const CHOIX = [
+const CHOIX: CspRadioGroupOption<Choix>[] = [
   { value: 'tel_quel', label: 'Valider tel quel' },
   { value: 'commentaire', label: 'Valider avec un commentaire' },
   { value: 'refus', label: 'Refuser avec un commentaire' },

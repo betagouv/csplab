@@ -67,7 +67,7 @@ function choixLibre(cle: 'diplomeEtat' | 'specialisation') {
   })
 }
 // Télétravail : liste oui / non.
-const teletravail = computed({
+const teletravail = computed<string>({
   get: () => (!o.value.teletravail ? 'aucun' : o.value.teletravail === 'Non' ? 'Non' : 'Oui'),
   set: (v: string) => (o.value.teletravail = v === 'aucun' ? '' : v),
 })
