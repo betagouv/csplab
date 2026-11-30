@@ -23,11 +23,14 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
 
 
 class EtapeRefusDjangoFactory(EtapeDjangoFactory):
-    class Meta:
-        django_get_or_create = ("recrutement", "categorie")
-
     categorie = CategorieEtapeRecrutement.REFUS.value
     nom = "Refus"
+
+    @classmethod
+    def _create(cls, model_class, *args, **kwargs):
+        return model_class.objects.get(
+            recrutement=kwargs["recrutement"], categorie=kwargs["categorie"]
+        )
 
 
 class CandidatureDjangoFactory(DjangoModelFactory):

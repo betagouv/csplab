@@ -29,6 +29,7 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
 )
 
 INITIAL_MOTIF = MotifRefus.EXPERIENCE_INSUFFISANTE.value
+REFUSED = {"refusee": True, "motif_refus": INITIAL_MOTIF}
 
 
 def _url(organisme_id, recrutement_id, candidature_id) -> str:
@@ -45,7 +46,7 @@ def _url(organisme_id, recrutement_id, candidature_id) -> str:
 def _refused_candidature(role, recrutement_role, utilisateur):
     agent, organisme, recrutement, candidature = (
         create_recrutement_and_candidature_for_agent(
-            role=role, utilisateur=utilisateur, candidature_kwargs={"refusee": True}
+            role=role, utilisateur=utilisateur, candidature_kwargs=REFUSED
         )
     )
     if recrutement_role is not None:
@@ -149,7 +150,7 @@ class TestCandidatureMotifRefusView:
         )
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(
-                utilisateur=None, candidature_kwargs={"refusee": True}
+                utilisateur=None, candidature_kwargs=REFUSED
             )
         )
 
@@ -165,7 +166,7 @@ class TestCandidatureMotifRefusView:
             AgentOrganismeRole.SUPERVISEUR, None, test_user
         )
         _, other = create_recrutement_with_candidature(
-            organisme, candidature_kwargs={"refusee": True}
+            organisme, candidature_kwargs=REFUSED
         )
 
         response = _patch(authenticated_client, organisme, recrutement, other)
@@ -180,7 +181,7 @@ class TestCandidatureMotifRefusView:
             AgentOrganismeRole.SUPERVISEUR, None, test_user
         )
         other_recrutement, other = create_recrutement_with_candidature(
-            candidature_kwargs={"refusee": True}
+            candidature_kwargs=REFUSED
         )
 
         response = _patch(authenticated_client, organisme, other_recrutement, other)
