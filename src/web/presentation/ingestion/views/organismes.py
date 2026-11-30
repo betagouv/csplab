@@ -103,7 +103,6 @@ class OrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
 
     def post(self, request):
         container = create_ingestion_container()
-        logger = container.logger_service()
 
         serializer = UpsertOrganismesRequestSerializer(data=request.data)
         if not serializer.is_valid():

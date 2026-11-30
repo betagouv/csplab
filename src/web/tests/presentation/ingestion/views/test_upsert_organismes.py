@@ -1,11 +1,16 @@
-from unittest.mock import MagicMock
+import logging
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
 from django.urls import reverse
 from rest_framework import status
 
-from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
+from config.logger_names import LoggerName
+from infrastructure.django_apps.recruteur.models.organisme import (
+    OrganismeModel,
+    OrganismeQuerySet,
+)
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
@@ -250,21 +255,32 @@ def test_organisme_abroad_without_region_nor_department_is_accepted(
     assert organisme.localisation.department is None
 
 
-def test_returns_error_500(api_key_client, use_case):
-    use_case.execute.side_effect = Exception("db error")
-
-    response = api_key_client.post(
-        URL,
-        data={"organismes": [_organisme_payload()]},
-        content_type="application/json",
-    )
-    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-
-
 class TestOrganismesUpsertViewDbVerified:
     @pytest.fixture(autouse=True)
     def mock_container(self):
         return None
+
+    def test_unexpected_error_returns_500_and_logs_traceback(
+        self, api_key_client, caplog
+    ):
+        with (
+            caplog.at_level(logging.ERROR),
+            patch.object(
+                OrganismeQuerySet,
+                "by_referentiel_and_external_id_pairs",
+                side_effect=KeyError("referentiel"),
+            ),
+        ):
+            response = api_key_client.post(
+                URL,
+                data={"organismes": [_organisme_payload()]},
+                content_type="application/json",
+            )
+
+        assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        assert response.json() == {"error": "Unexpected error"}
+        [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+        assert record.exc_info[0] is KeyError
 
     def test_creates_and_persists_the_organisme(self, api_key_client):
         payload = _organisme_payload()
