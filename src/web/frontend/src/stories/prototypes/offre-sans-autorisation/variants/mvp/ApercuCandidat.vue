@@ -160,6 +160,10 @@ const etiquettes = computed(() => [
 
     <section>
       <h3>Pour candidater</h3>
+      <!-- Rappel de la date limite, au moment de postuler (Alice, 30/11/2026) -->
+      <p>
+        Date limite de candidature : <strong>{{ offre.dateFin ? dateFr(offre.dateFin) : 'fixée à la publication' }}</strong>.
+      </p>
       <p v-if="pieces.length">
         Pièces demandées : {{ pieces.join(', ') }}.
       </p>

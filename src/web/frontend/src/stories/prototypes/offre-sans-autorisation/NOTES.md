@@ -342,7 +342,8 @@ dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement le
 - **Incitation à multidiffuser** après la publication, si aucun site partenaire n'est choisi : encart dans la fenêtre de
   succès, bouton « Multidiffuser l'offre » vers l'onglet Multidiffusion, bloc ouvert.
 - **Date limite de candidature** (= date de fin de publication) : dans l'aperçu candidat (drawer « Aperçu candidat »),
-  sous le titre ; « fixée à la publication » pour une offre en préparation. Pas dans l'onglet Annonce (Alice).
+  sous le titre et rappelée dans « Pour candidater » ; « fixée à la publication » pour une offre en préparation.
+  Pas dans l'onglet Annonce (Alice).
 - **Statut « Prête à publier »** dès que les champs obligatoires sont remplis : sous le titre du formulaire
   (« En préparation · Brouillon / Prête à publier ») et en badge sur la page de l'offre. Avec le parcours de validation,
   il faudra aussi la validation.
