@@ -6,6 +6,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { avancementEtape, champsObligatoires } from './aide'
 import { ETAPES_OFFRE } from './etapes'
+import FormCandidature from './FormCandidature.vue'
 import FormDiffusion from './FormDiffusion.vue'
 import FormEtape from './FormEtape.vue'
 import { resume } from './resume'
@@ -120,6 +121,13 @@ function enregistrer() {
       :offre="offre"
       lecture
     />
+    <!-- Formulaire de candidature : les mêmes lignes qu'en modification, le choix mis en évidence (Alice, 30/11/2026) -->
+    <FormCandidature
+      v-else-if="partie === 'formulaire' || partie === 'documents'"
+      :offre="offre"
+      :partie="partie"
+      lecture
+    />
     <dl
       v-else
       class="lecture"
@@ -162,7 +170,7 @@ function enregistrer() {
       </div>
     </dl>
     <p
-      v-if="!edition && partie !== 'diffusion' && vides.length"
+      v-if="!edition && !['diffusion', 'formulaire', 'documents'].includes(partie) && vides.length"
       class="lecture__vides"
     >
       <span class="lecture__vides-label">Non renseignés :</span> {{ vides.join(', ') }}

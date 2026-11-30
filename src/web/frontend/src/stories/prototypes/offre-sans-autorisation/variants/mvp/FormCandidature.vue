@@ -8,7 +8,10 @@ import { PIECES } from './store'
 // Paramétrage des candidatures, en deux étapes : « Formulaire » (questions) et « Documents » (pièces demandées). Les candidats postulent
 // toujours dans l'ATS (plus de choix « par courriel » ni « sur un site externe »).
 // Une fois l'offre publiée, ce qui est demandé aux candidats est verrouillé (des candidats ont déjà postulé).
-const props = defineProps<{ offre: Offre, partie: 'formulaire' | 'documents', verrouille?: boolean }>()
+// `lecture` : page de l'offre. Mêmes lignes qu'en modification, le choix fait mis en évidence comme dans le
+// sélecteur, plus lisible qu'un libellé suivi d'une valeur (Alice, 30/11/2026).
+const props = defineProps<{ offre: Offre, partie: 'formulaire' | 'documents', verrouille?: boolean, lecture?: boolean }>()
+const figee = computed(() => props.lecture || props.verrouille)
 const o = computed(() => props.offre)
 
 // Posées au candidat au moment où il postule : pas de profil candidat à remplir (retour PO, 26/11/2026).
@@ -39,7 +42,7 @@ const EXIGENCES = [
 
 <template>
   <p
-    v-if="verrouille"
+    v-if="verrouille && !lecture"
     class="verrou"
   >
     Offre publiée : ce qui est demandé aux candidats ne peut plus changer, des candidats ont déjà postulé.
@@ -69,9 +72,19 @@ const EXIGENCES = [
       >
         <span class="piece__nom">{{ p.label }}</span>
         <span
-          v-if="verrouille"
-          class="piece__valeur"
-        >{{ EXIGENCES.find(e => e.value === o.pieces[p.id])?.label }}</span>
+          v-if="figee"
+          class="choix"
+          role="group"
+          :aria-label="p.label"
+        >
+          <span
+            v-for="e in EXIGENCES"
+            :key="e.value"
+            class="choix__item"
+            :class="{ 'choix__item--actif': e.value === o.pieces[p.id] }"
+            :aria-hidden="e.value !== o.pieces[p.id]"
+          >{{ e.label }}</span>
+        </span>
         <CspSegmentedControl
           v-else
           v-model="o.pieces[p.id]"
@@ -102,9 +115,19 @@ const EXIGENCES = [
       >
         <span class="piece__nom">{{ q.question }}</span>
         <span
-          v-if="verrouille"
-          class="piece__valeur"
-        >{{ affichee(q.id) ? 'Posée' : 'Non posée' }}</span>
+          v-if="figee"
+          class="choix"
+          role="group"
+          :aria-label="q.question"
+        >
+          <span
+            v-for="a in AFFICHAGES"
+            :key="a.value"
+            class="choix__item"
+            :class="{ 'choix__item--actif': a.value === (affichee(q.id) ? 'posee' : 'non') }"
+            :aria-hidden="a.value !== (affichee(q.id) ? 'posee' : 'non')"
+          >{{ a.label }}</span>
+        </span>
         <CspSegmentedControl
           v-else
           :model-value="affichee(q.id) ? 'posee' : 'non'"
@@ -128,12 +151,25 @@ const EXIGENCES = [
     <p class="groupe__desc">
       Réponse en texte libre, au moment de la candidature.
     </p>
-    <p
-      v-if="verrouille"
-      class="piece__valeur"
-    >
-      {{ o.questions.length ? o.questions.join(' · ') : 'Aucune question' }}
-    </p>
+    <template v-if="figee">
+      <ol
+        v-if="o.questions.filter(q => q.trim()).length"
+        class="questions"
+      >
+        <li
+          v-for="q in o.questions.filter(x => x.trim())"
+          :key="q"
+        >
+          {{ q }}
+        </li>
+      </ol>
+      <p
+        v-else
+        class="piece__valeur"
+      >
+        Aucune question
+      </p>
+    </template>
     <ListEditor
       v-else
       v-model="o.questions"
@@ -203,6 +239,37 @@ const EXIGENCES = [
 .piece__valeur {
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
+}
+
+.choix {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 0.25rem;
+  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+}
+
+.choix__item {
+  padding: var(--csp-space-1) var(--csp-space-3);
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  color: var(--text-mention-grey);
+
+  &--actif {
+    box-shadow: inset 0 0 0 1px var(--border-active-blue-france);
+    color: var(--text-active-blue-france);
+  }
+}
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-2);
+  margin: 0;
+  padding-left: var(--csp-space-5);
+  font-size: 1rem;
 }
 
 .piece__nom {
