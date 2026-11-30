@@ -296,13 +296,14 @@ function getMenuSections(
       </CspAsyncSection>
     </div>
 
-    <aside class="etapes-list__aside">
+    <div class="etapes-list__aside">
       <CspCallout
         variant="info"
         :title="texts.calloutTitle"
+        title-as="h3"
         :description="texts.calloutDescription"
       />
-    </aside>
+    </div>
 
     <CspDialog
       v-model:open="modalOpen"
