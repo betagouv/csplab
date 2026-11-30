@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Offre } from './store'
 import { computed } from 'vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import ListEditor from '../../shared/ListEditor.vue'
 import { PIECES } from './store'
@@ -8,10 +9,11 @@ import { PIECES } from './store'
 // Paramétrage des candidatures, en deux étapes : « Formulaire » (questions) et « Documents » (pièces demandées). Les candidats postulent
 // toujours dans l'ATS (plus de choix « par courriel » ni « sur un site externe »).
 // Une fois l'offre publiée, ce qui est demandé aux candidats est verrouillé (des candidats ont déjà postulé).
-// `lecture` : page de l'offre. Mêmes lignes qu'en modification, le choix fait mis en évidence comme dans le
-// sélecteur, plus lisible qu'un libellé suivi d'une valeur (Alice, 30/11/2026).
+// `lecture` : page de l'offre. Mêmes lignes qu'en modification, avec la valeur choisie (Alice, 30/11/2026).
 const props = defineProps<{ offre: Offre, partie: 'formulaire' | 'documents', verrouille?: boolean, lecture?: boolean }>()
 const figee = computed(() => props.lecture || props.verrouille)
+// En lecture, la valeur en texte avec une icône, sans format bouton (Alice, 30/11/2026).
+const ICONES: Record<string, string> = { obligatoire: 'ri:checkbox-circle-fill', facultatif: 'ri:checkbox-circle-line', non: 'ri:close-circle-line' }
 const o = computed(() => props.offre)
 
 // Posées au candidat au moment où il postule : pas de profil candidat à remplir (retour PO, 26/11/2026).
@@ -73,17 +75,14 @@ const EXIGENCES = [
         <span class="piece__nom">{{ p.label }}</span>
         <span
           v-if="figee"
-          class="choix"
-          role="group"
-          :aria-label="p.label"
+          class="valeur"
+          :class="`valeur--${o.pieces[p.id]}`"
         >
-          <span
-            v-for="e in EXIGENCES"
-            :key="e.value"
-            class="choix__item"
-            :class="{ 'choix__item--actif': e.value === o.pieces[p.id] }"
-            :aria-hidden="e.value !== o.pieces[p.id]"
-          >{{ e.label }}</span>
+          <CspIcon
+            :name="ICONES[o.pieces[p.id]]"
+            :size="16"
+          />
+          {{ EXIGENCES.find(e => e.value === o.pieces[p.id])?.label }}
         </span>
         <CspSegmentedControl
           v-else
@@ -116,17 +115,14 @@ const EXIGENCES = [
         <span class="piece__nom">{{ q.question }}</span>
         <span
           v-if="figee"
-          class="choix"
-          role="group"
-          :aria-label="q.question"
+          class="valeur"
+          :class="affichee(q.id) ? 'valeur--obligatoire' : 'valeur--non'"
         >
-          <span
-            v-for="a in AFFICHAGES"
-            :key="a.value"
-            class="choix__item"
-            :class="{ 'choix__item--actif': a.value === (affichee(q.id) ? 'posee' : 'non') }"
-            :aria-hidden="a.value !== (affichee(q.id) ? 'posee' : 'non')"
-          >{{ a.label }}</span>
+          <CspIcon
+            :name="affichee(q.id) ? ICONES.obligatoire : ICONES.non"
+            :size="16"
+          />
+          {{ affichee(q.id) ? 'Posée' : 'Non posée' }}
         </span>
         <CspSegmentedControl
           v-else
@@ -241,25 +237,32 @@ const EXIGENCES = [
   color: var(--text-mention-grey);
 }
 
-.choix {
+.valeur {
   display: inline-flex;
   flex-shrink: 0;
-  padding: 0;
-  border-radius: 0.25rem;
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
-}
+  align-items: center;
+  gap: var(--csp-space-1);
+  font-size: 1rem;
 
-.choix__item {
-  padding: var(--csp-space-1) var(--csp-space-3);
-  border-radius: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-  color: var(--text-mention-grey);
+  &--obligatoire {
+    font-weight: 700;
+    color: var(--text-title-grey);
 
-  &--actif {
-    box-shadow: inset 0 0 0 1px var(--border-active-blue-france);
-    color: var(--text-active-blue-france);
+    :deep(svg) {
+      color: var(--text-active-blue-france);
+    }
+  }
+
+  &--facultatif {
+    color: var(--text-default-grey);
+
+    :deep(svg) {
+      color: var(--text-active-blue-france);
+    }
+  }
+
+  &--non {
+    color: var(--text-mention-grey);
   }
 }
 

@@ -302,5 +302,5 @@ Plus d'onglet « Toutes » pour le MVP (et donc plus de badge de statut ni de fi
 - Blocs : libellé petit et gris, valeur plus grande ; titres de bloc en gras ; les champs facultatifs vides sont
   regroupés en bas du bloc (« Non renseignés : … »). Les champs obligatoires manquants restent affichés (« À renseigner »).
 - Onglet « Formulaire de candidature » en lecture (Alice, 30/11/2026) : les mêmes lignes qu'en modification (pièces,
-  questions oui / non), le choix fait encadré en bleu comme dans le sélecteur, les autres en gris, non cliquables ;
-  les questions libres en liste numérotée. Point à surveiller : ça peut sembler cliquable (on modifie avec le crayon).
+  questions oui / non), avec la valeur en texte et une icône, sans format bouton : Obligatoire / Posée (pastille pleine,
+  gras), Facultatif (pastille vide), Non demandé / Non posée (croix, gris). Questions libres en liste numérotée.
