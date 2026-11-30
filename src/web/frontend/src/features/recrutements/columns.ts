@@ -16,7 +16,7 @@ export const RECRUTEMENTS_ACTIFS_COLUMNS: CspColumnDef<RecrutementsActifs>[] = [
   { id: 'total', header: 'Nombre total de candidatures', width: '8.5rem', wrapHeader: true, accessor: row => row.candidatures?.total ?? null },
   { id: 'a_traiter', header: 'Nouvelles candidatures', sortable: true, width: '8.5rem', wrapHeader: true, accessor: row => row.candidatures?.a_traiter ?? null, cellComponent: BadgeCell },
   UNREAD_CONVERSATIONS_COLUMN,
-  { id: 'actions', header: '', align: 'end', width: '3.5rem', cellComponent: OffreActionsCell },
+  { id: 'actions', header: 'Actions', hideHeader: true, align: 'end', width: '3.5rem', cellComponent: OffreActionsCell },
 ]
 
 export const RECRUTEMENTS_ARCHIVES_COLUMNS: CspColumnDef<RecrutementsArchives>[] = [
@@ -26,5 +26,5 @@ export const RECRUTEMENTS_ARCHIVES_COLUMNS: CspColumnDef<RecrutementsArchives>[]
   { id: 'nature_offre', header: 'Nature du recrutement', accessor: formatNatureOffreLabel },
   { id: 'date_archivage', header: 'Date d\'archivage', sortable: true, accessor: row => row.date_archivage, cellComponent: ElapsedDaysCell },
   { id: 'recrute', header: 'Candidat recruté', accessor: row => row.recrute },
-  { id: 'actions', header: '', align: 'end', width: '3.5rem', cellComponent: OffreActionsCell },
+  { id: 'actions', header: 'Actions', hideHeader: true, align: 'end', width: '3.5rem', cellComponent: OffreActionsCell },
 ]
