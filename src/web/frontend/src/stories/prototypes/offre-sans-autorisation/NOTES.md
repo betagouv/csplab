@@ -366,8 +366,8 @@ story « 5 bis » (`pont.ts`, `PublicationReussie.vue`, `vraie-app/BoutonPrepara
   comme fait d'office. Seules les offres publiées par la story 5 bis ont le bouton.
 - Intégration : le vrai `RecrutementView` n'a pas d'emplacement pour ce bouton ; le proto le glisse dans la zone
   d'actions de l'en-tête. Il faudra un emplacement prévu et un état « préparation » côté serveur.
-- Question ouverte : garder ou retirer les étapes « Étapes de recrutement » et « Équipe de recrutement » du formulaire
-  de l'offre si ce pont est retenu.
+- Le formulaire de l'offre n'a plus d'étapes « Étapes de recrutement » ni « Équipe de recrutement » (retirées
+  avant cette variante) : ce pont est le seul endroit où la préparation du recrutement est proposée.
 
 ## Retours Alice du 30/11/2026 (suite)
 
