@@ -289,3 +289,8 @@ en relatif (« Aujourd'hui », « Hier », « Il y a 3 jours »). Triable ; tri 
 - En pause : « En pause », « depuis le [date] » en dessous.
 Dates de création de démo recalculées : une offre téléversée est créée le jour de sa publication, une offre créée
 à la main 5 jours avant (fictif).
+
+## Onglet « Toutes » retiré, colonne « Actions » (Alice, 30/11/2026)
+
+Plus d'onglet « Toutes » pour le MVP (et donc plus de badge de statut ni de filtre multi-statuts). Le bouton d'action
+(Compléter, Publier, Prolonger, Remettre en ligne) et le menu « … » sont dans une même colonne « Actions », sur une ligne.

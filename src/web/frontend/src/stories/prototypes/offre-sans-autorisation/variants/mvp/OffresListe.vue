@@ -25,13 +25,12 @@ import DepublicationCell from './cellules/DepublicationCell.vue'
 import EtatPreparationCell from './cellules/EtatPreparationCell.vue'
 import IntituleCell from './cellules/IntituleCell.vue'
 import ResponsablesCell from './cellules/ResponsablesCell.vue'
-import StatutDepuisCell from './cellules/StatutDepuisCell.vue'
 import StatutLigneCell from './cellules/StatutLigneCell.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, dateTri, db, fiche, joursRestants, plusJours, UTILISATEUR } from './store'
-import { actionOffre, categorieOffre, CATEGORIES_OFFRE, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables, statutLigne } from './suivi'
+import { actionOffre, categorieOffre, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables, statutLigne } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
 const props = defineProps<{ filtre?: string }>()
@@ -40,10 +39,9 @@ const { aller } = useNav()
 const offres = computed(() => db.offres)
 const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id, o.lieu, fiche(o.ficheId)?.service])
 
-const ORDRE = CATEGORIES_OFFRE.map(c => c.id)
-
 // Onglets par statut (voir plus bas).
-type Onglet = CategorieOffre | 'toutes'
+// Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
+type Onglet = CategorieOffre
 // Accès direct depuis le tableau de bord. À l'ouverture, on arrive sur les offres en ligne (retour Alice).
 const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'en_pause', en_pause: 'en_pause', archivee: 'archivee' }
 const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || 'en_ligne')
@@ -70,17 +68,7 @@ function options(tous: string, valeurs: string[]) {
 const OPTIONS_RESPONSABLE = computed(() => options('Tous les responsables', offres.value.flatMap(responsables)))
 const OPTIONS_LIEU = computed(() => options('Tous les lieux', offres.value.flatMap(o => o.lieu.split(',').map(l => l.trim()))))
 // Filtre « Statut » : les statuts, avec les deux sous-statuts d'une offre en préparation.
-const OPTIONS_STATUT_TOUS = [
-  { value: TOUS, label: 'Tous les statuts' },
-  { value: 'brouillon', label: 'En préparation · Brouillon' },
-  { value: 'prete', label: 'En préparation · Prête à publier' },
-  { value: 'en_ligne', label: 'En ligne' },
-  { value: 'en_pause', label: 'En pause' },
-  { value: 'archivee', label: 'Archivée' },
-]
-const OPTIONS_STATUT = computed(() => onglet.value === 'brouillon'
-  ? [{ value: TOUS, label: 'Tous les statuts' }, { value: 'brouillon', label: 'Brouillon' }, { value: 'prete', label: 'Prête à publier' }]
-  : OPTIONS_STATUT_TOUS)
+const OPTIONS_STATUT = [{ value: TOUS, label: 'Tous les statuts' }, { value: 'brouillon', label: 'Brouillon' }, { value: 'prete', label: 'Prête à publier' }]
 function statutFiltre(o: Offre): string {
   const c = categorieOffre(o)
   return c === 'brouillon' ? (etatPreparation(o) === 'Brouillon' ? 'brouillon' : 'prete') : c
@@ -113,7 +101,7 @@ function finFiltre(o: Offre, v: string): boolean {
 }
 // Filtres proposés dans l'onglet affiché ; ceux d'un autre onglet ne s'appliquent pas.
 const FILTRES_ONGLET = computed<CleFiltre[]>(() => [
-  ...(['brouillon', 'toutes'].includes(onglet.value) ? ['statut' as const] : []),
+  ...(onglet.value === 'brouillon' ? ['statut' as const] : []),
   ...(onglet.value !== 'brouillon' ? ['publication' as const, 'fin' as const] : []),
   'responsable',
   'lieu',
@@ -122,7 +110,7 @@ const actif = (cle: CleFiltre) => FILTRES_ONGLET.value.includes(cle) && filtres.
 const nbFiltres = computed(() => FILTRES_ONGLET.value.filter(actif).length)
 // Filtres appliqués, annoncés au-dessus du tableau (« Vue filtrée »), chacun supprimable.
 const LIBELLES_FILTRES: Record<CleFiltre, string> = { statut: 'Statut', publication: 'Date de publication', fin: 'Fin de publication', responsable: 'Responsable', lieu: 'Lieu' }
-const OPTIONS_PAR_CLE: Partial<Record<CleFiltre, { value: string, label: string }[]>> = { statut: OPTIONS_STATUT_TOUS, publication: OPTIONS_PUBLICATION, fin: OPTIONS_FIN }
+const OPTIONS_PAR_CLE: Partial<Record<CleFiltre, { value: string, label: string }[]>> = { statut: OPTIONS_STATUT, publication: OPTIONS_PUBLICATION, fin: OPTIONS_FIN }
 const filtresActifs = computed(() => FILTRES_ONGLET.value.filter(actif).map((cle) => {
   const v = filtres.applied[cle]
   return { cle, label: `${LIBELLES_FILTRES[cle]} : ${OPTIONS_PAR_CLE[cle]?.find(x => x.value === v)?.label ?? v}` }
@@ -159,7 +147,6 @@ const parPhase = computed(() => {
 })
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
   ...PHASES.map(p => ({ value: p.id, label: `${p.label} (${parPhase.value.get(p.id) ?? 0})` })),
-  { value: 'toutes', label: `Toutes (${offres.value.length})` },
 ])
 
 // Tri par défaut : en ligne, les fins les plus proches d'abord (L4) ; ailleurs, l'activité la plus récente d'abord.
@@ -189,12 +176,9 @@ function choisirAction(t: CarteAFaire) {
 }
 
 const lignes = computed(() => {
-  const l = filtrees.value.filter(o => onglet.value === 'toutes' || categorieOffre(o) === onglet.value)
+  const l = filtrees.value.filter(o => categorieOffre(o) === onglet.value)
   if (onglet.value === 'en_ligne') {
     return [...l].sort((a, b) => a.dateFin.localeCompare(b.dateFin))
-  }
-  if (onglet.value === 'toutes') {
-    return [...l].sort((a, b) => ORDRE.indexOf(categorieOffre(a)) - ORDRE.indexOf(categorieOffre(b)) || dateActivite(b).localeCompare(dateActivite(a)))
   }
   return [...l].sort((a, b) => dateActivite(b).localeCompare(dateActivite(a)))
 })
@@ -202,14 +186,13 @@ const lignes = computed(() => {
 // Socle commun (Alice, 25/11/2026) : Offre d'emploi, Statut, Responsable, Activité sur l'offre, puis
 // Fin de publication et Candidatures seulement là où elles existent (pas pour un brouillon ; pas de fin pour une archivée).
 const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
-  const avecFin = ['en_ligne', 'en_pause', 'toutes'].includes(onglet.value)
+  const avecFin = ['en_ligne', 'en_pause'].includes(onglet.value)
   const avecCandidatures = onglet.value !== 'brouillon'
   return [
     { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
     // Champs obligatoires remplis, dans « En préparation » (retour PO, 26/11/2026).
     ...(onglet.value === 'brouillon' ? [{ id: 'completion', header: 'Champs obligatoires remplis', wrapHeader: true, sortable: true, accessor: (o: Offre) => champsObligatoires(o).filter(c => c.ok).length / Math.max(1, champsObligatoires(o).length), cellComponent: CompletionCell, width: '8.5rem' }] : []),
     // Statut : badge dans « Toutes » ; texte simple dans « En préparation » (Brouillon, Prête à publier) ; rien ailleurs.
-    ...(onglet.value === 'toutes' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => ORDRE.indexOf(categorieOffre(o)), cellComponent: StatutDepuisCell, width: '7.5rem' }] : []),
     // En ligne : créée manuellement ou téléversée, et quand ; En pause : depuis quand (Alice, 30/11/2026).
     ...(['en_ligne', 'en_pause'].includes(onglet.value) ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => `${statutLigne(o).label} ${dateTri(o.etat === 'retiree' ? o.retireeLe ?? '' : o.creeLe)}`, cellComponent: StatutLigneCell, width: '11rem' }] : []),
     ...(onglet.value === 'brouillon' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => etatPreparation(o), cellComponent: EtatPreparationCell, width: '8rem' }] : []),
@@ -217,7 +200,8 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
     { id: 'activite', header: 'Dernière activité', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },
     ...(avecFin ? [{ id: 'fin', header: 'Fin de publication', wrapHeader: true, sortable: true, accessor: (o: Offre) => (o.etat === 'publiee' || o.etat === 'retiree' ? o.dateFin : ''), cellComponent: DepublicationCell, width: '8rem' }] : []),
     ...(avecCandidatures ? [{ id: 'candidatures', header: 'Candidatures', wrapHeader: true, sortable: true, accessor: (o: Offre) => (o.etat === 'brouillon' ? -2 : horsAts(o) ? -1 : candidatures(o).total), cellComponent: CandidaturesCell, width: '9rem' }] : []),
-    { id: 'actions', header: '', align: 'end', width: '9rem', cellComponent: ActionsOffreCell },
+    // Le bouton d'action et le menu « … » côte à côte, sous l'en-tête « Actions » (Alice, 30/11/2026).
+    { id: 'actions', header: 'Actions', align: 'end', width: '13rem', cellComponent: ActionsOffreCell },
   ]
 })
 

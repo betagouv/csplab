@@ -100,6 +100,8 @@ const sections = computed(() => [{
 <style scoped lang="scss">
 .actions-cell {
   display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--csp-space-2);
