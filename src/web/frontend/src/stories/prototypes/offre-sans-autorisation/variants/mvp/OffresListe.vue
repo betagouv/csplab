@@ -30,7 +30,7 @@ import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, dateTri, db, fiche, joursRestants, plusJours, UTILISATEUR } from './store'
-import { actionOffre, categorieOffre, CATEGORIES_OFFRE, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
+import { actionOffre, categorieOffre, CATEGORIES_OFFRE, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
 const props = defineProps<{ filtre?: string }>()
@@ -163,8 +163,7 @@ const onglets = computed<CspTabItem<Onglet>[]>(() => [
 
 // Tri par défaut : en ligne, les fins les plus proches d'abord (L4) ; ailleurs, l'activité la plus récente d'abord.
 function dateActivite(o: Offre) {
-  const d = { brouillon: o.modifieLe, en_ligne: o.publieeLe ?? o.dateDebut, en_pause: o.retireeLe ?? o.dateFin, archivee: o.archiveeLe ?? '' }[categorieOffre(o)]
-  return /^\d{4}-/.test(d) ? d : dateTri(d)
+  return dateTri(derniereActivite(o))
 }
 // --- Encart « À faire » (prolonger, publier) : un clic applique un filtre et ouvre l'onglet concerné ---
 const offresAFaire = computed(() => {
@@ -212,7 +211,7 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
     ...(onglet.value === 'toutes' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => ORDRE.indexOf(categorieOffre(o)), cellComponent: StatutDepuisCell, width: '7.5rem' }] : []),
     ...(onglet.value === 'brouillon' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => etatPreparation(o), cellComponent: EtatPreparationCell, width: '8rem' }] : []),
     { id: 'responsable', header: 'Responsable', accessor: o => responsable(o), cellComponent: ResponsablesCell, width: '11rem' },
-    { id: 'activite', header: 'Activité sur l\'offre', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },
+    { id: 'activite', header: 'Dernière activité', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },
     ...(avecFin ? [{ id: 'fin', header: 'Fin de publication', wrapHeader: true, sortable: true, accessor: (o: Offre) => (o.etat === 'publiee' || o.etat === 'retiree' ? o.dateFin : ''), cellComponent: DepublicationCell, width: '8rem' }] : []),
     ...(avecCandidatures ? [{ id: 'candidatures', header: 'Candidatures', wrapHeader: true, sortable: true, accessor: (o: Offre) => (o.etat === 'brouillon' ? -2 : horsAts(o) ? -1 : candidatures(o).total), cellComponent: CandidaturesCell, width: '9rem' }] : []),
     { id: 'actions', header: '', align: 'end', width: '9rem', cellComponent: ActionsOffreCell },

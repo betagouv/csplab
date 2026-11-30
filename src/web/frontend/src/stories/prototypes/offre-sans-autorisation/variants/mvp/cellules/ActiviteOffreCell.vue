@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import type { Offre } from '../store'
-import { activiteOffre } from '../suivi'
+import { activite } from '../recrutement'
+import { derniereActivite } from '../suivi'
 
-// « Activité sur l'offre » : dernière activité significative, adaptée au statut (Alice, 25/11/2026).
+// « Dernière activité » : depuis quand a eu lieu le dernier événement de l'offre, en relatif (« Il y a 3 jours »),
+// comme dans les autres tableaux de l'app (Alice, 30/11/2026).
 defineOptions({ inheritAttrs: false })
 defineProps<{ row: Offre }>()
 </script>
 
 <template>
-  <span class="activite">{{ activiteOffre(row) }}</span>
+  {{ activite(derniereActivite(row)) }}
 </template>
-
-<style scoped lang="scss">
-.activite {
-  white-space: normal;
-}
-</style>

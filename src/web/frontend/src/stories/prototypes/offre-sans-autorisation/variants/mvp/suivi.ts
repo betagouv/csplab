@@ -171,33 +171,13 @@ export function responsables(o: Offre): string[] {
   return r ? [r] : []
 }
 
-/** « 20 nov. 2026 », « hier », « aujourd'hui à 09:12 », quel que soit le format stocké. */
-function quand(date: string | undefined): string {
-  if (!date) {
-    return ''
-  }
-  if (date.startsWith('Aujourd')) {
-    return date.includes(',') ? `aujourd'hui à ${date.slice(-5)}` : 'aujourd\'hui'
-  }
-  if (date.startsWith('Hier')) {
-    return 'hier'
-  }
-  const iso = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : dateTri(date)
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `le ${dateCourte(iso)}` : date
-}
-
-/** Colonne « Activité sur l'offre » : la dernière activité significative, selon le statut (Alice, 25/11/2026). */
-export function activiteOffre(o: Offre): string {
-  switch (categorieOffre(o)) {
-    case 'brouillon':
-      return `Modifiée ${quand(o.modifieLe)}`
-    case 'en_ligne':
-      return `Publiée ${quand(o.publieeLe ?? o.dateDebut)}`
-    case 'en_pause':
-      return `Mise en pause ${quand(o.retireeLe ?? o.dateFin)}`
-    case 'archivee':
-      return `Archivée ${quand(o.archiveeLe)}`
-  }
+/**
+ * « Dernière activité » (Alice, 30/11/2026), comme dans les autres tableaux de l'app : la date du dernier événement
+ * de l'offre (historique d'activité ; pour un brouillon, aussi la dernière modification enregistrée).
+ */
+export function derniereActivite(o: Offre): string {
+  const dates = [...o.historique.map(h => h.date), ...(o.etat === 'brouillon' && o.modifieLe ? [o.modifieLe] : [])]
+  return dates.reduce((max, d) => (dateTri(d) > dateTri(max) ? d : max), dates[0] ?? o.modifieLe)
 }
 
 // --- Actions à faire depuis « Mes offres d'emploi » (Alice, 25/11/2026) ---

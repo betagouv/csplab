@@ -19,7 +19,7 @@ export function candidatures(o: Offre): { total: number, nouvelles: number } {
 /** « Aujourd'hui », « Il y a 3 jours » */
 export function ilYa(date: string): string {
   const j = -joursRestants(date)
-  return j <= 0 ? 'Aujourd\'hui' : `Il y a ${j} jour${j > 1 ? 's' : ''}`
+  return j <= 0 ? 'Aujourd\'hui' : j === 1 ? 'Hier' : `Il y a ${j} jours`
 }
 
 /** Demandes ouvertes depuis le menu « … » d'une ligne, traitées par la page (boîtes de dialogue). */

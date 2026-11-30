@@ -275,3 +275,9 @@ Service Public en tête. L'ancien encart « Publication sur les sites » est fon
 
 Offre en préparation (Alice, 27/11/2026) : les étapes à gauche seulement dans l'onglet « Annonce », sans « Partie 1 »
 (propre au formulaire) ; pas dans les autres onglets, dont les étapes sont facultatives.
+
+## Colonne « Dernière activité » (Alice, 30/11/2026)
+
+« Activité sur l'offre » devient « Dernière activité », comme dans les autres tableaux de l'app : depuis quand a eu lieu
+le dernier événement de l'offre (historique d'activité ; pour un brouillon, aussi la dernière modification enregistrée),
+en relatif (« Aujourd'hui », « Hier », « Il y a 3 jours »). Triable ; tri par défaut hors « En ligne ».
