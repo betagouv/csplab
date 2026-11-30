@@ -304,3 +304,12 @@ Plus d'onglet « Toutes » pour le MVP (et donc plus de badge de statut ni de fi
 - Onglet « Formulaire de candidature » en lecture (Alice, 30/11/2026) : les mêmes lignes qu'en modification (pièces,
   questions oui / non), avec la valeur en texte et une icône, sans format bouton : Obligatoire / Posée (pastille pleine,
   gras), Facultatif (pastille vide), Non demandé / Non posée (croix, gris). Questions libres en liste numérotée.
+
+## Sélecteur de date (Alice, 30/11/2026)
+
+Tous les champs date (`ChampDate` : date de vacance, fin de publication, prolongation, remise en ligne, date limite) ont
+un bouton calendrier à côté du champ : un mois à la fois, semaine du lundi au dimanche, jour choisi en bleu, aujourd'hui
+encadré, lien « Aujourd'hui ». On peut toujours taper JJ-MM-AAAA.
+**Besoin design system** : le kit n'a pas de composant calendrier ; celui-ci est propre au proto (pas de dépendance
+ajoutée). Reka UI propose un `Calendar` / `DatePicker` qui demande `@internationalized/date` en dépendance directe :
+à voir avec Lucas pour un `CspDatePicker`.
