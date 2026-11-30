@@ -7,16 +7,19 @@ import { createApp, h, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import CspToaster from '@/components/base/CspToast/CspToaster.vue'
 import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvider.vue'
+import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME } from '@/router/names'
 import { routes } from '@/router/routes'
 import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
-import { ORGANISME_UUID, uuidDe } from './donnees'
+import { sauvegarder } from '../variants/mvp/store'
+import BoutonPreparation from './BoutonPreparation.vue'
+import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
 
 // Les vrais écrans « Recrutements » de l'application (liste, recrutement, candidatures, équipe, étapes), à côté du
 // menu du proto. Ils tournent dans une petite application à part (son propre routeur, ses requêtes) dont les appels
 // au serveur sont servis par le faux serveur. Quitter le parcours Recrutements ramène dans le proto.
-const props = defineProps<{ offreId?: string }>()
+const props = defineProps<{ offreId?: string, vue?: 'etapes' | 'equipe' }>()
 const { aller } = useNav()
 
 const BASE = `/organismes/${ORGANISME_UUID}/recrutements`
@@ -27,7 +30,8 @@ onMounted(() => {
   installerFauxServeur()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
-  history.replace(props.offreId ? `${BASE}/${uuidDe(props.offreId)}` : BASE)
+  const SOUS_PAGES = { etapes: '/etapes-recrutement', equipe: '/equipe' }
+  history.replace(props.offreId ? `${BASE}/${uuidDe(props.offreId)}${props.vue ? SOUS_PAGES[props.vue] : ''}` : BASE)
   const router = createRouter({ history, routes })
   router.beforeEach((to) => {
     if (to.path.startsWith(BASE)) {
@@ -36,8 +40,17 @@ onMounted(() => {
     aller({ nom: 'offres' })
     return false
   })
+  // Variante « pont » : ouvrir les étapes ou l'équipe d'un recrutement compte comme « vérifié ».
+  router.afterEach((to) => {
+    const o = offreDe(String(to.params.recrutementUuid ?? ''))
+    const point = to.name === RECRUTEMENT_ETAPES_ROUTE_NAME ? 'etapes' : to.name === RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe ? 'equipe' : null
+    if (o?.preparation && point && !o.preparation[point]) {
+      o.preparation[point] = true
+      sauvegarder()
+    }
+  })
 
-  app = createApp({ render: () => h(CspToaster, null, () => h(RouterView)) })
+  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation)]) })
   app.use(createPinia())
   app.use(PiniaColada, { queryOptions: { refetchOnWindowFocus: false } })
   app.use(router)

@@ -214,6 +214,8 @@ export interface Offre {
   retireeLe?: string
   archiveeLe?: string
   historique: Evenement[]
+  /** Préparation du recrutement après la publication (variante « pont », 30/11/2026). Absente : rien à proposer. */
+  preparation?: { etapes?: boolean, equipe?: boolean, masquee?: boolean }
 }
 
 export const LIBELLES_ETAT: Record<EtatOffre, string> = {

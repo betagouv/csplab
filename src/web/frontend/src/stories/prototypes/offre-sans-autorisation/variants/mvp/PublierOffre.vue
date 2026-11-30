@@ -9,6 +9,7 @@ import ApercuCandidat from './ApercuCandidat.vue'
 import ChampsPublication from './ChampsPublication.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
+import { pontActif } from './pont'
 import { CANAUX_DIFFUSION, dateLongue, db, publier, sauvegarder, SITES_PARTENAIRES, SUPPORT_MAITRE, UTILISATEUR } from './store'
 
 // Parcours de publication (retour Alice du 25/11/2026) : l'annonce telle que la verra le candidat, puis
@@ -41,6 +42,13 @@ function valider() {
   // Sites choisis dans la partie 3 « Diffusion » (revue UI équipe, 27/11/2026).
   const partenaires = o.value.canaux.filter(c => c !== SUPPORT_MAITRE.id)
   publier(o.value, o.value.diffusion === 'multi' && partenaires.length ? 'multi' : 'simple', partenaires)
+  // Variante « pont » : page de succès qui ouvre la préparation du recrutement, au lieu de la fenêtre.
+  if (pontActif.value) {
+    o.value.preparation = horsAts.value ? undefined : {}
+    sauvegarder()
+    aller({ nom: 'succes', id: o.value.id })
+    return
+  }
   sauvegarder()
   succes.value = true
 }

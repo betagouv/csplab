@@ -348,6 +348,27 @@ Demande d'Alice : remplacer la reproduction de « Mes recrutements » par les é
 - À voir avec Lucas : ce montage (vraie app + faux serveur dans une story) pourrait devenir un outil commun du
   Storybook pour prototyper sur les écrans réels.
 
+## Pont publication → préparation du recrutement (30/11/2026) — variante à comparer
+
+Besoin (Alice) : une continuité claire entre la publication de l'offre et la préparation du recrutement (étapes,
+responsable, équipe), fluide et incitative mais jamais obligatoire (comme Vinted / Leboncoin après une annonce).
+Alice veut voir sans être encore convaincue : la fenêtre de succès d'origine reste dans la story 5, la variante est en
+story « 5 bis » (`pont.ts`, `PublicationReussie.vue`, `vraie-app/BoutonPreparation.vue`).
+- **Page « Votre offre est en ligne »** à la place de la fenêtre : confirmation, incitation à multidiffuser (reprise
+  telle quelle), puis « Préparez votre recrutement » en trois cartes (étapes, responsable, équipe), chacune avec ce
+  qui est déjà en place, une invitation et un lien vers le vrai écran. « Afficher le recrutement » ou « Plus tard,
+  retourner aux offres ». Le ton est « vérifier », pas « créer » : le responsable est déjà la personne qui publie, les
+  étapes viennent du modèle de l'organisme.
+- **Bouton compact dans le vrai recrutement** : « Préparer le recrutement · 1/3 » sur la ligne du titre, à côté du
+  menu « … ». Alice ne voulait pas d'encart au-dessus du kanban (en-têtes déjà trop hauts). Il ouvre un panneau latéral
+  avec les trois points et « Ne plus afficher » ; il disparaît quand tout est fait.
+- Hypothèses du proto : ouvrir l'écran des étapes ou de l'équipe compte comme « vérifié » ; le responsable compte
+  comme fait d'office. Seules les offres publiées par la story 5 bis ont le bouton.
+- Intégration : le vrai `RecrutementView` n'a pas d'emplacement pour ce bouton ; le proto le glisse dans la zone
+  d'actions de l'en-tête. Il faudra un emplacement prévu et un état « préparation » côté serveur.
+- Question ouverte : garder ou retirer les étapes « Étapes de recrutement » et « Équipe de recrutement » du formulaire
+  de l'offre si ce pont est retenu.
+
 ## Retours Alice du 30/11/2026 (suite)
 
 - **Activité** : d'après la maquette Figma « Organisme - Historique d'activité » (pas encore développée sur `main`) :

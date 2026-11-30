@@ -7,13 +7,16 @@ import { NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
 import Parametres from './Parametres.vue'
+import { pontActif } from './pont'
+import PublicationReussie from './PublicationReussie.vue'
 import PublierOffre from './PublierOffre.vue'
 import RedactionOffre from './RedactionOffre.vue'
 import { db, nouvelleOffre, retraitsAutomatiques, UTILISATEUR } from './store'
 
 // Racine du proto « Offres sans autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
-const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true })
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, pont?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true, pont: false })
+pontActif.value = props.pont
 
 const moi = db.organisme.agents.find(a => a.nom === UTILISATEUR)
 if (moi) {
@@ -48,7 +51,7 @@ function aller(e: Ecran) {
   document.querySelector('.csp-page-container')?.scrollTo({ top: 0 })
 }
 
-const DETAILS = /^\/(offre|rediger|publier|recrutement)\/(.+)$/
+const DETAILS = /^\/(offre|rediger|publier|recrutement|succes)\/(.+)$/
 watch(() => route.path, (p) => {
   const d = DETAILS.exec(p)
   const e = LISTES[p] ?? (d ? { nom: d[1], id: d[2] } as Ecran : undefined)
@@ -90,10 +93,16 @@ provide(NAV, { ecran, aller, notifier, flash })
     :key="`p-${ecran.id}`"
   />
   <!-- Vrais écrans de l'application (30/11/2026) ; l'ancienne reproduction reste dans RecrutementsListe.vue et RecrutementOffre.vue. -->
+  <PublicationReussie
+    v-else-if="ecran.nom === 'succes'"
+    :id="ecran.id"
+    :key="`s-${ecran.id}`"
+  />
   <VraiesPages
     v-else-if="ecran.nom === 'recrutement'"
-    :key="`rec-${ecran.id}`"
+    :key="`rec-${ecran.id}-${ecran.vue ?? ''}`"
     :offre-id="ecran.id"
+    :vue="ecran.vue"
   />
   <VraiesPages
     v-else-if="ecran.nom === 'recrutements'"
