@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import pytest
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.http import Http404
 from rest_framework import exceptions, status
 from rest_framework.request import Request
@@ -90,6 +91,7 @@ def test_other_errors_have_no_fields():
         (exceptions.NotFound(), 404, "not_found"),
         (exceptions.MethodNotAllowed("PATCH"), 405, "method_not_allowed"),
         (Http404("Introuvable"), 404, "not_found"),
+        (DjangoPermissionDenied(), 403, "permission_denied"),
         (CsrfFailed("CSRF Failed: token missing."), 403, "csrf_failed"),
     ],
 )
@@ -98,6 +100,14 @@ def test_drf_exceptions_keep_their_status_and_code(exc, status, code):
 
     assert error is not None
     assert (error.status, error.code) == (status, code)
+
+
+@pytest.mark.parametrize("exc", [Http404(), DjangoPermissionDenied()])
+def test_exceptions_without_text_keep_a_message(exc):
+    error = ats_error_for(exc)
+
+    assert error is not None
+    assert error.message == error.code.value
 
 
 def test_every_drf_exception_code_is_in_the_enum():

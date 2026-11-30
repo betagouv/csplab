@@ -1,17 +1,20 @@
 from ddd.domain_errors import DomainError
+from rest_framework import exceptions
 from rest_framework.response import Response
-from rest_framework.views import exception_handler, status
+from rest_framework.views import exception_handler, set_rollback, status
 
 from application.exceptions import ApplicationError
 from infrastructure.authentication.session_authentication import SESSION_AUTH_SCHEME
 from infrastructure.exceptions.exceptions import InfrastructureError
 from infrastructure.gateways.shared.logger import LoggerService
+from presentation.api.errors import AtsError, ErrorCode, ats_error_for
 
 # Initialize specialized loggers for each layer
 logger_service = LoggerService()
 domain_logger = logger_service.get_logger("DOMAIN")
 application_logger = logger_service.get_logger("APPLICATION")
 infrastructure_logger = logger_service.get_logger("INFRASTRUCTURE")
+ats_logger = logger_service.get_logger("ATS")
 
 
 def custom_exception_handler(exc, context):
@@ -47,6 +50,30 @@ def custom_exception_handler(exc, context):
         response_data["details"] = exc.details
 
     return Response(response_data, status=status_code)
+
+
+def ats_exception_handler(exc, context):
+    error = ats_error_for(exc)
+    if error is None:
+        ats_logger.error("Unhandled exception in an ATS view", exc_info=exc)
+        error = AtsError(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ErrorCode.SERVER_ERROR,
+            "Une erreur inattendue est survenue.",
+        )
+
+    # Replaces DRF's handler, which rolls back the request transaction
+    # (ATOMIC_REQUESTS) when it turns an exception into a response.
+    set_rollback()
+    response = Response(error.body(), status=error.status)
+    auth_header = getattr(exc, "auth_header", None)
+    if auth_header:
+        response["WWW-Authenticate"] = auth_header
+    if isinstance(exc, exceptions.Throttled) and exc.wait:
+        response["Retry-After"] = str(int(exc.wait))
+    if _is_session_unauthorized(response):
+        response["Clear-Site-Data"] = '"cache"'
+    return response
 
 
 def _is_session_unauthorized(response: Response) -> bool:

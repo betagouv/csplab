@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.http import Http404
 from rest_framework import exceptions
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -80,6 +81,7 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (OperationOrganismeRefusee, 403, ErrorCode.PERMISSION_DENIED),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
+    (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
 )
 
 
@@ -88,7 +90,7 @@ def ats_error_for(exc: Exception) -> AtsError | None:
         return AtsError(400, ErrorCode.INVALID, validation_message(exc), _fields(exc))
     for exception_type, status, code in _STATUS_BY_EXCEPTION:
         if isinstance(exc, exception_type):
-            return AtsError(status, code, str(exc))
+            return AtsError(status, code, str(exc) or code.value)
     if isinstance(exc, exceptions.APIException):
         return AtsError(exc.status_code, _drf_code(exc), str(exc.detail))
     return None
