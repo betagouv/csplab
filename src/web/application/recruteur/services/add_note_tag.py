@@ -65,7 +65,7 @@ def add_note_tag(
         except TagModel.DoesNotExist as error:
             raise TagNotFound(tag_id) from error
 
-        NoteTagModel.objects.poser(note=note, tag=tag)
+        NoteTagModel.objects.poser(note_id=note.pk, tag=tag)
         AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
             utilisateur_id=utilisateur.username,
             entity=Entity(entity_id=note_id),

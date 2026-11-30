@@ -1,17 +1,14 @@
-from typing import TYPE_CHECKING, ClassVar, Self
+from typing import ClassVar, Self
 
 from django.db import models
 
-from infrastructure.django_apps.utils.models import related_model
-
-if TYPE_CHECKING:
-    from infrastructure.django_apps.tag.models import TagModel
+from infrastructure.django_apps.tag.models import TagModel
 
 
 class TaggedQuerySet(models.QuerySet):
     def with_tags(self) -> Self:
         related_name = self.model.tags_related_name
-        liaison_model = related_model(self.model, related_name)
+        liaison_model = self.model.tags_liaison_model
         return self.prefetch_related(
             models.Prefetch(
                 related_name,
@@ -24,8 +21,9 @@ class TaggedQuerySet(models.QuerySet):
 
 class TaggedModelMixin:
     tags_related_name: ClassVar[str] = "tags_liaisons"
+    tags_liaison_model: ClassVar[type[models.Model]]
 
     @property
-    def tags(self) -> list["TagModel"]:
+    def tags(self) -> list[TagModel]:
         liaisons = getattr(self, self.tags_related_name)
         return [liaison.tag for liaison in liaisons.all()]

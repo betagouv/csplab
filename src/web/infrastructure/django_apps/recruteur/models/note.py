@@ -2,6 +2,7 @@ from django.db import models
 
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.tag.mixins import TaggedModelMixin, TaggedQuerySet
+from infrastructure.django_apps.tag.models import NoteTagModel
 from infrastructure.django_apps.users.fields import agent_fk
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
@@ -53,6 +54,7 @@ class NoteModel(TaggedModelMixin, BaseDatedModel):
     est_privee = models.BooleanField(default=False)
 
     objects = NoteQuerySet.as_manager()
+    tags_liaison_model = NoteTagModel
 
     class Meta:
         db_table = "note"
