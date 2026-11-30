@@ -313,3 +313,17 @@ encadré, lien « Aujourd'hui ». On peut toujours taper JJ-MM-AAAA.
 **Besoin design system** : le kit n'a pas de composant calendrier ; celui-ci est propre au proto (pas de dépendance
 ajoutée). Reka UI propose un `Calendar` / `DatePicker` qui demande `@internationalized/date` en dépendance directe :
 à voir avec Lucas pour un `CspDatePicker`.
+
+## Blocage : reprendre les vrais écrans de l'app (30/11/2026) — à voir avec Lucas
+
+Alice veut brancher le proto sur l'interface réellement développée (ex. tout le parcours de l'onglet Recrutements).
+- La branche `proto/creation-offre` part de `main` du 20/10/2026 : elle a **336 commits de retard** sur `main`
+  (30/11/2026). Les écrans actuels (`features/recrutements`, `candidatures`, `tags`, `router/routes.ts`…) n'y sont pas
+  dans leur version à jour. Mettre la branche à jour demande un merge ou un rebase de `main`, interdits dans les
+  sessions de proto.
+- Sur `main`, les vues chargent leurs données par l'API (`@pinia/colada`) ; des données fictives existent pour les tests
+  (`src/test/fixtures`, `src/test/handlers` avec `msw`). Pour les afficher dans Storybook sans toucher la config, il
+  faudrait installer Pinia / Pinia Colada et simuler l'API dans la story elle-même (faisable côté proto, à vérifier
+  après mise à jour).
+Options : (1) Lucas met la branche à jour avec `main` (ou autorise une nouvelle branche de proto partie de `main`, le
+dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement les écrans actuels dans le proto.
