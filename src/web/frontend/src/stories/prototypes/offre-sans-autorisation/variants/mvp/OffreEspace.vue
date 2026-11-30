@@ -20,7 +20,7 @@ import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, UTILISATEUR } from './store'
+import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, UTILISATEUR } from './store'
 import { etatPreparation } from './suivi'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
@@ -132,7 +132,13 @@ function enregistreBloc(titre: string, champsModifies: string[]) {
   }
   if (nouveaux.length) {
     journal(o.value, `Offre publiée sur ${nouveaux.join(', ')}`)
-    notifier(`Offre publiée sur ${nouveaux.join(', ')}.`)
+    // Sites avec un délai (France Travail : 24 h) : la publication est demandée, pas encore en ligne (Alice, 30/11/2026).
+    const differes = SITES_PARTENAIRES.filter(x => x.delaiHeures && nouveaux.includes(x.nom))
+    const immediats = nouveaux.filter(n => !differes.some(d => d.nom === n))
+    notifier([
+      ...(immediats.length ? [`Offre publiée sur ${immediats.join(', ')}.`] : []),
+      ...differes.map(d => `Publication demandée sur ${d.nom} : l'offre y sera en ligne sous ${d.delaiHeures} heures.`),
+    ].join(' '))
     return
   }
   notifier(o.value.etat === 'publiee' ? `« ${titre} » enregistré : la modification est en ligne.` : `« ${titre} » enregistré.`)

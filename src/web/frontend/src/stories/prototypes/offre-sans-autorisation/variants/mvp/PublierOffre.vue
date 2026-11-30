@@ -9,7 +9,7 @@ import ApercuCandidat from './ApercuCandidat.vue'
 import ChampsPublication from './ChampsPublication.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
-import { CANAUX_DIFFUSION, dateLongue, db, publier, sauvegarder, SUPPORT_MAITRE, UTILISATEUR } from './store'
+import { CANAUX_DIFFUSION, dateLongue, db, publier, sauvegarder, SITES_PARTENAIRES, SUPPORT_MAITRE, UTILISATEUR } from './store'
 
 // Parcours de publication (retour Alice du 25/11/2026) : l'annonce telle que la verra le candidat, puis
 // « Valider la publication ». Une fenêtre annonce le succès et propose d'afficher le recrutement créé par la
@@ -24,7 +24,10 @@ const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === UTILI
 const succes = ref(false)
 const horsAts = computed(() => o.value.modeCandidature !== 'ats')
 const multidiffusee = computed(() => o.value.canaux.some(c => c !== SUPPORT_MAITRE.id))
-const sites = computed(() => CANAUX_DIFFUSION.filter(c => o.value.canaux.includes(c.id)).map(c => c.nom).join(', '))
+const choisis = computed(() => CANAUX_DIFFUSION.filter(c => o.value.canaux.includes(c.id)))
+// Sites avec un délai (France Travail : 24 h) : annoncés à part, ils ne sont pas encore en ligne (Alice, 30/11/2026).
+const differes = computed(() => SITES_PARTENAIRES.filter(x => x.delaiHeures && o.value.canaux.includes(x.id)))
+const sites = computed(() => choisis.value.filter(c => !differes.value.some(d => d.id === c.id)).map(c => c.nom).join(', '))
 // Retour au formulaire : la page de création pour un brouillon, la page de l'offre sinon.
 const retour = computed(() => (o.value.etat === 'brouillon' && o.value.historique.length < 2
   ? { nom: 'rediger' as const, id: o.value.id }
@@ -126,6 +129,12 @@ function fermer(v: boolean) {
         />
         <p>
           « {{ o.titre }} » est en ligne sur {{ sites }} jusqu'au {{ dateLongue(o.dateFin) }}.
+        </p>
+        <p
+          v-for="d in differes"
+          :key="d.id"
+        >
+          Publication demandée sur {{ d.nom }} : l'offre y sera en ligne sous {{ d.delaiHeures }} heures.
         </p>
         <p v-if="horsAts">
           Les candidatures sont gérées hors de l'ATS : les candidats postulent {{ o.modeCandidature === 'courriel' ? `par courriel (${o.courrielCandidature})` : 'sur le lien indiqué' }}.

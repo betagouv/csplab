@@ -317,7 +317,7 @@ export const SUPPORT_MAITRE = { id: 'csp', nom: 'Choisir le Service Public', det
 // Modalités fictives (démo), à remplacer par celles des vrais partenaires.
 export const SITES_PARTENAIRES = [
   { id: 'intranet', nom: 'Intranet ministériel', detail: 'Visible des agents du ministère', modalite: 'Au clic sur « Publier », l\'offre est immédiatement en ligne sur l\'intranet.' },
-  { id: 'francetravail', nom: 'France Travail', detail: 'Site d\'emploi généraliste', modalite: 'Après « Publier », l\'offre apparaît sur France Travail dans les 24 heures.' },
+  { id: 'francetravail', nom: 'France Travail', delaiHeures: 24, detail: 'Site d\'emploi généraliste', modalite: 'Après « Publier », l\'offre apparaît sur France Travail dans les 24 heures.' },
   { id: 'apec', nom: 'Apec', detail: 'Postes de cadres', modalite: 'L\'Apec ne publie que les offres de catégorie A.' },
   { id: 'linkedin', nom: 'LinkedIn', detail: 'Réseau professionnel', modalite: 'La publication dépend du contrat de votre organisme avec LinkedIn.' },
 ]

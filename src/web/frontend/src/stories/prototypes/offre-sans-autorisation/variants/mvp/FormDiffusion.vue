@@ -4,7 +4,7 @@ import { computed, ref, useId } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { dateLongue, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
+import { aujourdhui, dateLongue, dateTri, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
 
 // Partie 3 « Multidiffusion » (Alice, 27/11/2026) : l'offre est publiée par défaut sur Choisir le Service Public ; on coche
 // directement les sites partenaires en plus, sans question oui / non. Les candidatures sont toujours gérées dans l'ATS
@@ -19,6 +19,22 @@ function coche(id: string) {
 }
 function publication(id: string) {
   return o.value.publications[id]
+}
+// État affiché d'un site : un site avec un délai (France Travail : 24 h) est « En cours de publication » le jour où la
+// publication est demandée, puis « En ligne » (Alice, 30/11/2026).
+function etatSite(id: string): { label: string, type: 'success' | 'info' | 'new', note: string } | null {
+  const p = publication(id)
+  if (!p) {
+    return null
+  }
+  if (p.etat !== 'publiee') {
+    return { label: 'Arrêtée', type: 'info', note: `Depuis le ${p.debut} · jusqu'au ${dateLongue(p.fin)}` }
+  }
+  const delai = SITES_PARTENAIRES.find(s => s.id === id)?.delaiHeures
+  if (delai && dateTri(p.debut) >= aujourdhui()) {
+    return { label: 'En cours de publication', type: 'new', note: `Publication demandée le ${p.debut} · en ligne sous ${delai} heures` }
+  }
+  return { label: 'En ligne', type: 'success', note: `Depuis le ${p.debut} · jusqu'au ${dateLongue(p.fin)}` }
 }
 function basculer(id: string, v: boolean) {
   if (props.lecture) {
@@ -129,9 +145,9 @@ function toutCocher(v: boolean) {
               class="accordeon__etat"
             >
               <CspBadge
-                v-if="publication(s.id)"
-                :label="publication(s.id)!.etat === 'publiee' ? 'En ligne' : 'Arrêtée'"
-                :type="publication(s.id)!.etat === 'publiee' ? 'success' : 'info'"
+                v-if="etatSite(s.id)"
+                :label="etatSite(s.id)!.label"
+                :type="etatSite(s.id)!.type"
                 size="sm"
               />
               <span
@@ -173,9 +189,9 @@ function toutCocher(v: boolean) {
               {{ s.modalite }}
             </span>
             <span
-              v-if="lecture && publication(s.id)"
+              v-if="lecture && etatSite(s.id)"
               class="accordeon__date"
-            >Depuis le {{ publication(s.id)!.debut }} · jusqu'au {{ dateLongue(publication(s.id)!.fin) }}</span>
+            >{{ etatSite(s.id)!.note }}</span>
           </div>
         </li>
       </ul>

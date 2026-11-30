@@ -349,3 +349,6 @@ dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement le
   il faudra aussi la validation.
 - **Modalités des sites** : plus d'étiquette grise (« Publication immédiate » n'était pas clair pour la PO) ; une phrase
   qui dit ce qui se passe au clic sur « Publier » (« l'offre est immédiatement en ligne sur l'intranet »). Modalités fictives.
+- **Site avec délai** (France Travail : 24 h, fictif) : le jour de la demande, l'état est « En cours de publication »
+  (« Publication demandée le … · en ligne sous 24 heures »), pas « En ligne ». Idem dans la notification et dans la
+  fenêtre de succès après publication.
