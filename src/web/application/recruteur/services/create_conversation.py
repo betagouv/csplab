@@ -4,24 +4,18 @@ from ddd.entity import Entity
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 
-from application.identite.context_services.organisme_permission_service import (
-    OrganismePermissionService,
-)
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from application.recruteur.context_services.recrutement_agent_service import (
-    RecrutementAgentService,
-)
 from domain.commons.services.audit_log_writer import AuditLogWriter
-from domain.identite.entities.utilisateurs import Utilisateur
-from domain.identite.value_objects.organisme_action import OrganismeAction
+from domain.identite.value_objects.permission_action import PermissionAction
 from infrastructure.django_apps.candidate.models.document import DocumentModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
     MessageDocumentModel,
     MessageModel,
 )
+from infrastructure.django_apps.users.models import UserModel
 from infrastructure.repositories.commons.postgres_audit_log_repository import (
     PostgresAuditLogRepository,
 )
@@ -35,24 +29,17 @@ def create_conversation(
     objet: str,
     content: str,
     documents: list[UploadedFile],
-    utilisateur: Utilisateur,
+    utilisateur: UserModel,
 ) -> ConversationModel:
-    OrganismePermissionService().can_execute(
-        action=OrganismeAction.CREATE_CONVERSATION,
-        utilisateur=utilisateur,
+    candidature_service = CandidatureAgentService(
         organisme_id=organisme_id,
         recrutement_id=recrutement_id,
+        candidature_id=candidature_id,
+        utilisateur=utilisateur,
     )
-    contexte = RecrutementAgentService(
-        organisme_id=organisme_id, recrutement_id=recrutement_id
-    )
-    contexte.check_recrutement_belongs_to_organisme()
-    candidature_service = CandidatureAgentService(
-        recrutement_id=recrutement_id, candidature_id=candidature_id
-    )
-    candidature_service.check_candidature_belongs_to_recrutement()
+    candidature_service.check_accessible(PermissionAction.CREATE_CONVERSATION)
 
-    auteur_id = utilisateur.entity_id
+    auteur_id = utilisateur.username
 
     with transaction.atomic():
         conversation = ConversationModel.objects.create(

@@ -7,21 +7,17 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from application.recruteur.services.candidature_detail import get_candidature_detail
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementInconnu,
-    AccesRecrutementRefuse,
-    OperationOrganismeRefusee,
+from application.recruteur.errors.application_errors_recruteur import (
+    CandidatureInaccessible,
 )
-from domain.recruteur.errors.recrutement_errors import (
-    RecrutementCandidatureInexistante,
-    RecrutementInexistant,
-)
+from application.recruteur.services.get_candidature import get_candidature
 from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import CandidatureDetailSerializer
+from presentation.recruteur.views.candidature_inaccessible import (
+    candidature_inaccessible_response,
+)
 
 
 @extend_schema(
@@ -32,7 +28,7 @@ from presentation.recruteur.serializers import CandidatureDetailSerializer
         200: CandidatureDetailSerializer,
     },
 )
-class CandidatureDetailView(SessionApiMixin, APIView):
+class CandidatureDetailView(ConditionalGetMixin, SessionApiMixin, APIView):
     def get(
         self,
         request: Request,
@@ -40,7 +36,7 @@ class CandidatureDetailView(SessionApiMixin, APIView):
         recrutement_uuid: UUID,
         candidature_uuid: UUID,
     ) -> Response:
-        result = get_candidature_detail(
+        result = get_candidature(
             organisme_id=organisme_uuid,
             recrutement_id=recrutement_uuid,
             candidature_id=candidature_uuid,
@@ -49,22 +45,8 @@ class CandidatureDetailView(SessionApiMixin, APIView):
         return Response(CandidatureDetailSerializer(result).data)
 
     def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(
-            exc,
-            (
-                AccesOrganismeRefuse,
-                OperationOrganismeRefusee,
-                AccesRecrutementRefuse,
-                AccesRecrutementInconnu,
-                OrganismeNexistePas,
-                RecrutementInexistant,
-                RecrutementCandidatureInexistante,
-            ),
-        ):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
+        if isinstance(exc, CandidatureInaccessible):
+            return candidature_inaccessible_response()
         if isinstance(exc, (exceptions.APIException, Http404)):
             return super().handle_exception(exc)
         return Response(

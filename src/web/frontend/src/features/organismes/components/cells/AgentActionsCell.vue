@@ -3,9 +3,8 @@ import type { AgentOrganisme } from '../../types'
 import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
-import { formatAgentName } from '@/features/agents/format'
+import { formatAgentLabel } from '@/features/agents/format'
 import { useAgentActions } from '../../composables/useAgentActions'
-import { ROLE_LABELS } from '../../constants/organisme'
 
 defineOptions({ inheritAttrs: false })
 
@@ -18,17 +17,11 @@ const { roleChange, revocation } = useAgentActions()
 const sections = computed(() => [
   {
     items: [
-      props.row.role === 'superviseur'
-        ? {
-            label: `Passer ${ROLE_LABELS.agent.toLowerCase()}`,
-            icon: 'ri:user-line',
-            onSelect: () => roleChange.request({ agent: props.row, role: 'agent' }),
-          }
-        : {
-            label: `Passer ${ROLE_LABELS.superviseur.toLowerCase()}`,
-            icon: 'ri:shield-user-line',
-            onSelect: () => roleChange.request({ agent: props.row, role: 'superviseur' }),
-          },
+      {
+        label: 'Modifier les droits d\'accès',
+        icon: 'ri:shield-user-line',
+        onSelect: () => roleChange.request(props.row),
+      },
     ],
   },
   {
@@ -56,7 +49,7 @@ const sections = computed(() => [
           icon="ri:more-2-fill"
           variant="tertiary-no-outline"
           size="sm"
-          :aria-label="`Actions pour ${formatAgentName(row)}`"
+          :aria-label="`Actions pour ${formatAgentLabel(row)}`"
         />
       </template>
     </CspDropdownMenu>

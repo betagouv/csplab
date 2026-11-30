@@ -43,11 +43,11 @@ env = environ.Env(
     WEB_MATOMO_SITE_ID=(int, 1),
     WEB_QDRANT_URL=(str, ""),
     WEB_QDRANT_API_KEY=(str, ""),
-    # SCALINGO_REDIS_URL is injected by the Scalingo redis addon (e.g. review apps)
-    WEB_REDIS_URL=(str, os.environ.get("SCALINGO_REDIS_URL", "redis://localhost:6379")),
+    WEB_REDIS_URL=(str, "redis://localhost:6379"),
     WEB_REDIS_DB=(str, "0"),
     WEB_REDIS_CACHE_DB=(str, "2"),
     WEB_ROBOTS_INDEXING=(bool, True),
+    WEB_FRET_ENABLED=(bool, False),
     WEB_S3_ENDPOINT_URL=(str, "http://localhost:9000"),
     WEB_S3_REGION_NAME=(str, "us-east-1"),
     WEB_S3_ACCESS_KEY_ID=(str, "rustfsadmin"),
@@ -67,6 +67,10 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 if private_hostname := os.environ.get("SCALINGO_PRIVATE_HOSTNAME", "").rstrip("."):
     ALLOWED_HOSTS.append("web." + private_hostname.split(".", 2)[2])
 SITE_ID = 1
+# SHA of the deployed commit, injected by Scalingo at runtime, empty locally.
+# Part of computed ETags, so a deploy that changes a response format never answers 304.
+# https://doc.scalingo.com/platform/app/environment#runtime-environment-variables
+DEPLOYED_VERSION = os.environ.get("CONTAINER_VERSION", "")
 
 # SESSIONS
 # ---------------------------------------
@@ -112,6 +116,7 @@ INSTALLED_APPS = [
     "django.contrib.redirects",
     "rest_framework",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "django_htmx",
     "huey.contrib.djhuey",
@@ -124,12 +129,15 @@ INSTALLED_APPS = [
     "infrastructure.django_apps.candidate",
     "infrastructure.django_apps.recruteur",
     "infrastructure.django_apps.messagerie",
+    "infrastructure.django_apps.tag",
     "infrastructure.django_apps.users",
     "infrastructure.django_apps.commons",
     "presentation.ingestion",
     "presentation.candidate",
     "presentation.identite",
+    "presentation.recruteur",
     "presentation.ats",
+    "presentation.commons",
 ]
 
 MIDDLEWARE = [
@@ -180,13 +188,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
-# SCALINGO_POSTGRESQL_URL is injected by the Scalingo postgresql addon (review apps)
-DATABASES = {
-    "default": env.db(
-        "DATABASE_URL",
-        default=os.environ.get("SCALINGO_POSTGRESQL_URL", env.NOTSET),
-    )
-}
+DATABASES = {"default": env.db("DATABASE_URL")}
 
 
 # Password validation
@@ -339,15 +341,18 @@ MATOMO_SITE_ID = env.int("MATOMO_SITE_ID")
 # ---------------------------------------
 ROBOTS_INDEXING = env.bool("ROBOTS_INDEXING")
 
+# FRET
+# ---------------------------------------
+FRET_ENABLED = env.bool("FRET_ENABLED")
+
 # CSP
 # ---------------------------------------
 connect_src = [CSP.SELF, "*.sentry.io"]
-img_src = [CSP.SELF, "data:", "blob:", "https://cdn.redoc.ly"]
+img_src = [CSP.SELF, "data:", "blob:"]
 script_src = [CSP.SELF, CSP.NONCE, "https://tally.so"]
 style_src = [
     CSP.SELF,
     CSP.NONCE,
-    "https://fonts.googleapis.com",
     "'sha256-faU7yAF8NxuMTNEwVmBz+VcYeIoBQ2EMHW3WaVxCvnk='",  # DSFR inline style
     "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",  # Redoc inline style
     "'sha256-QMIg+bpjm3JdElJ388KYke01izlUW0UoNOeKjpMxdgc='",  # ReDoc inline style
@@ -363,7 +368,7 @@ SECURE_CSP = {
     "connect-src": connect_src,
     "img-src": img_src,
     "frame-src": [CSP.SELF, "https://tally.so"],
-    "font-src": [CSP.SELF, "https://fonts.gstatic.com/", "data:"],
+    "font-src": [CSP.SELF, "data:"],
     "script-src": script_src,
     "script-src-elem": script_src,
     "style-src": style_src,
@@ -382,26 +387,25 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 100,
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "presentation.api.openapi_schema.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
     "DEFAULT_THROTTLE_CLASSES": [
-        "infrastructure.authentication.anon_rate_throttle.ClientIpAnonRateThrottle",
+        "infrastructure.authentication.rate_throttle.ClientIpAnonRateThrottle",
         "infrastructure.authentication.api_key_authentication.NonApiKeyUserRateThrottle",
         "infrastructure.authentication.api_key_authentication.ApiKeyRateThrottle",
         "infrastructure.authentication.api_key_authentication.ApiKeyRateThrottleDaily",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/minute",
+        "documentation": "60/minute",
         "user": "120/minute",
         "api_key": "70000/hour",
         "api_key_daily": "100000/day",
-        # Rejected API keys per client IP, counted before the audit row is
-        # written (ApiKeyRejectionRateThrottle): past it, a 429 is returned and
-        # nothing is recorded. Leaves room for a misconfigured client's retries
-        # while capping audit writes and key brute-forcing.
-        "api_key_rejection": "10/minute",
+        # Rejected authentications per client IP (AuthRejectionRateThrottle):
+        # past it, a 429 is returned and nothing is recorded.
+        "auth_rejection": "10/minute",
     },
 }
 
@@ -419,13 +423,21 @@ require_min_key_length(SECRET_KEY=SECRET_KEY, JWT_SIGNING_KEY=SIMPLE_JWT["SIGNIN
 PUBLIC_API_PREFIX = "/api/"
 
 
+CSPLAB_TCHAP_URL = (
+    "https://tchap.gouv.fr/#/room/!qhvvUVvMxxOUAAMqzi:agent.dinum.tchap.gouv.fr"
+)
+CSPLAB_TICKET_FORM_URL = (
+    "https://grist.numerique.gouv.fr/o/csplab/forms/cDzzg3ygAyX6rvPsCtaVqa/257"
+)
+
+
 def _doc_api_markdown(filename: str) -> str:
     return (STATIC_DIR / "api" / filename).read_text().partition("\n")[2].lstrip()
 
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CSPLab API",
-    "DESCRIPTION": "API for CSPLab",
+    "DESCRIPTION": "Référence des routes de l'API CSPLab.",
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "PREPROCESSING_HOOKS": [
@@ -437,35 +449,63 @@ SPECTACULAR_SETTINGS = {
         "presentation.api.openapi_hooks.postprocess_add_rate_limit_headers",
         "presentation.api.openapi_hooks.postprocess_add_too_many_requests_response",
     ],
+    "ENUM_NAME_OVERRIDES": {
+        "MotifRefusEnum": (
+            "infrastructure.django_apps.recruteur.enums.motif_refus.MotifRefus"
+        ),
+    },
     "TAGS": [
         # Sections de documentation sans endpoint, affichées dans le menu de Redoc.
         # Le titre du fichier est retiré, Redoc affichant déjà x-displayName.
         {
             "name": "changelog",
-            "x-displayName": "Changelog",
+            "x-displayName": "Derniers changements",
             "x-traitTag": True,
-            "description": _doc_api_markdown("changelog_api.md"),
+            # Description added by PublicSchemaView from changelog_api.d/.
         },
-        {"name": "token", "description": "Gestion de l'authentification"},
+        {
+            "name": "token",
+            "x-displayName": "Authentification",
+            "description": "Gestion de l'authentification",
+        },
         {
             "name": "concours",
+            "x-displayName": "Concours",
             "description": "Ingestion des concours par import de fichiers CSV",
         },
-        {"name": "offres", "description": "Offres d'emploi de la Fonction Publique"},
+        {
+            "name": "offres",
+            "x-displayName": "Offres",
+            "description": "Offres d'emploi de la Fonction Publique",
+        },
         {
             "name": "metiers",
+            "x-displayName": "Métiers",
             "description": "Métiers du Référentiel des Métiers de la Fonction Publique",
         },
         {
             "name": "fake-ts",
+            "x-displayName": "Simulation Talentsoft",
             "description": "Endpoints de simulation au format Talentsoft",
         },
-        {"name": "organismes", "description": "Organismes de la Fonction Publique"},
+        {
+            "name": "organismes",
+            "x-displayName": "Organismes",
+            "description": "Organismes de la Fonction Publique",
+        },
         {
             "name": "talentsoft_organisme",
+            "x-displayName": "Organismes Talentsoft",
             "description": "Organismes au format Talentsoft",
         },
-        # Dernier tag, en bas du menu : déclarer tout tag d'endpoint avant.
+        {
+            "name": "documentation",
+            "x-displayName": "Markdown, JSON et Atom",
+            "description": (
+                "Le changelog et le guide de l'API en formats bruts, pour les outils "
+                "et les assistants IA. Routes publiques, sans authentification."
+            ),
+        },
         {
             "name": "contact",
             "x-displayName": "Aide et contact",
@@ -473,6 +513,25 @@ SPECTACULAR_SETTINGS = {
             "description": _doc_api_markdown("contact_api.md"),
         },
     ],
+    # Menu groups in Redoc: a tag left out of every group is hidden.
+    "EXTENSIONS_ROOT": {
+        "x-tagGroups": [
+            {"name": "Présentation", "tags": ["changelog", "contact"]},
+            {
+                "name": "Référence des routes",
+                "tags": [
+                    "token",
+                    "offres",
+                    "metiers",
+                    "organismes",
+                    "concours",
+                    "fake-ts",
+                    "talentsoft_organisme",
+                ],
+            },
+            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
+        ]
+    },
 }
 
 _sentry_dsn = env.str("SENTRY_DSN")
@@ -508,8 +567,10 @@ HUEY = {
         "periodic": True,  # Enable crontab feature.
         "check_worker_health": True,
         "health_check_interval": 1,
+        "flush_locks": True,
     },
 }
+DEMO_AUTO_REPLY_DELAY_MINUTES = env.int("DEMO_AUTO_REPLY_DELAY_MINUTES", default=2)
 
 # API endpoints
 PISTE_OAUTH_BASE_URL = env.str("PISTE_OAUTH_BASE_URL")

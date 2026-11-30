@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string = string">
 import {
   SelectContent,
   SelectItem,
@@ -15,18 +15,14 @@ import {
 import { useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
-export interface CspSelectOption {
-  value: string
+export interface CspSelectOption<V extends string = string> {
+  value: V
   label: string
   disabled?: boolean
 }
 
 withDefaults(defineProps<{
-  options: {
-    value: string
-    label: string
-    disabled?: boolean
-  }[]
+  options: CspSelectOption<NoInfer<T>>[]
   placeholder?: string
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
@@ -46,7 +42,7 @@ withDefaults(defineProps<{
   required: false,
 })
 
-const model = defineModel<string>()
+const model = defineModel<T>()
 </script>
 
 <template>
@@ -141,6 +137,8 @@ const model = defineModel<string>()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/menu';
+
 .csp-select {
   display: flex;
   width: 100%;
@@ -148,12 +146,11 @@ const model = defineModel<string>()
   justify-content: space-between;
   gap: 0.5rem;
   appearance: none;
-  background-color: var(--background-default-grey);
+  background-color: var(--csp-field-background);
   color: var(--text-default-grey);
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+  box-shadow: inset 0 0 0 1px var(--csp-field-border-color);
   border: none;
-  border-radius: 0.25rem;
-  font-size: var(--csp-select-font-size);
+  border-radius: var(--csp-field-radius);
   line-height: 1.25;
   padding: var(--csp-select-padding-y) var(--csp-select-padding-x);
   cursor: pointer;
@@ -206,7 +203,7 @@ const model = defineModel<string>()
   height: 1.125em;
   color: var(--text-mention-grey);
 
-  [data-state='open'] & {
+  .csp-select[data-state='open'] & {
     transform: rotate(180deg);
   }
 }
@@ -258,12 +255,21 @@ const model = defineModel<string>()
   width: var(--reka-select-trigger-width);
   max-height: var(--reka-select-content-available-height);
   background-color: var(--background-overlap-grey);
-  border-radius: 0.25rem;
+  border-radius: var(--csp-overlap-radius);
   box-shadow:
     inset 0 0 0 1px var(--border-default-grey),
-    var(--csp-shadow-md);
+    var(--csp-overlap-shadow);
   overflow: hidden;
   z-index: var(--csp-z-dropdown);
+  transform-origin: var(--reka-popper-transform-origin);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-overlap-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-overlap-exit);
+  }
 }
 
 :deep(.csp-select-content__viewport) {
@@ -271,27 +277,14 @@ const model = defineModel<string>()
 }
 
 :deep(.csp-select-content__item) {
-  display: flex;
-  align-items: center;
+  @include menu.item;
+
   justify-content: space-between;
-  gap: var(--csp-menu-item-gap);
-  padding: var(--csp-menu-item-padding);
   font-size: 0.875rem;
   line-height: 1.25;
-  border-radius: 0.125rem;
-  cursor: pointer;
-  outline: none;
-  color: var(--text-default-grey);
-  user-select: none;
-
-  &[data-highlighted] {
-    background-color: var(--background-default-grey-hover);
-    color: var(--text-action-high-blue-france);
-  }
 
   &[data-disabled] {
     pointer-events: none;
-    color: var(--text-disabled-grey);
   }
 }
 

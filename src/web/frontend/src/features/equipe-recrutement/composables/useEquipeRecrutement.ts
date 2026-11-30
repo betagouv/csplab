@@ -1,22 +1,22 @@
 import type { MembreEquipe, RecrutementRole } from '../types'
 import { useMutation, useQuery, useQueryCache } from '@pinia/colada'
 import { computed } from 'vue'
-import { recrutementKeys } from '@/api/queryKeys'
-import { updateMembreEquipe } from '../api'
-import { equipeRecrutementQuery } from '../queries'
+import { addMembreTag, removeMembreTag, updateMembreEquipe } from '../api'
+import { equipeRecrutementQuery, invalidateEquipeRecrutement } from '../queries'
+
+export class TagNotReplacedError extends Error {}
 
 export function useEquipeRecrutement(organismeUuid: string, recrutementUuid: string) {
   const queryCache = useQueryCache()
-  const query = useQuery(() => equipeRecrutementQuery({ organismeUuid, recrutementUuid }))
+  const params = { organismeUuid, recrutementUuid }
+  const query = useQuery(() => equipeRecrutementQuery(params))
 
   function invalidate() {
-    return queryCache.invalidateQueries({
-      key: recrutementKeys.equipe({ organismeUuid, recrutementUuid }),
-    })
+    return invalidateEquipeRecrutement(queryCache, params)
   }
 
   const revokeMutation = useMutation({
-    mutation: (membre: MembreEquipe) => updateMembreEquipe(organismeUuid, recrutementUuid, {
+    mutation: (membre: MembreEquipe) => updateMembreEquipe(params, {
       agent_id: membre.uuid,
       recrutement_role: membre.recrutement_role,
       date_revocation_recrutement: new Date().toISOString(),
@@ -26,10 +26,28 @@ export function useEquipeRecrutement(organismeUuid: string, recrutementUuid: str
 
   const roleMutation = useMutation({
     mutation: ({ membre, role }: { membre: MembreEquipe, role: RecrutementRole }) =>
-      updateMembreEquipe(organismeUuid, recrutementUuid, {
+      updateMembreEquipe(params, {
         agent_id: membre.uuid,
         recrutement_role: role,
       }),
+    onSettled: invalidate,
+  })
+
+  const tagMutation = useMutation({
+    mutation: async ({ membre, tagUuid }: { membre: MembreEquipe, tagUuid: string | null }) => {
+      const current = membre.tags[0]?.uuid ?? null
+      if (current === tagUuid) {
+        return
+      }
+      if (current) {
+        await removeMembreTag({ ...params, agentUuid: membre.uuid, tagUuid: current })
+      }
+      if (tagUuid) {
+        await addMembreTag({ ...params, agentUuid: membre.uuid, tagUuid }).catch((error: unknown) => {
+          throw current ? new TagNotReplacedError() : error
+        })
+      }
+    },
     onSettled: invalidate,
   })
 
@@ -41,5 +59,7 @@ export function useEquipeRecrutement(organismeUuid: string, recrutementUuid: str
     revoking: revokeMutation.isLoading,
     changeRole: roleMutation.mutateAsync,
     changingRole: roleMutation.isLoading,
+    changeTag: tagMutation.mutateAsync,
+    changingTag: tagMutation.isLoading,
   }
 }

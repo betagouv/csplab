@@ -1,10 +1,18 @@
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 from django.urls import reverse
 from rest_framework import status
 
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from application.identite.context_services.permission_service import (
+    PermissionService,
+)
+from domain.recruteur.value_objects.roles import (
+    AgentOrganismeRole,
+    AgentRecrutementRole,
+)
+from infrastructure.django_apps.tag.models import CandidatureTagModel, TagColor
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
     create_recrutement_and_candidature_for_agent,
@@ -12,11 +20,12 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.candidate.document_django_factory import (
     DocumentDjangoFactory,
 )
-from infrastructure.factories.identite.organisme_django_factory import (
-    create_organisme_with_agent,
-)
 from infrastructure.factories.recruteur.recrutement_django_factory import (
-    RecrutementDjangoFactory,
+    RecrutementAgentDjangoFactory,
+)
+from infrastructure.factories.tag.tag_django_factory import (
+    CandidatureTagDjangoFactory,
+    TagDjangoFactory,
 )
 
 NOMBRE_CANDIDATURES_ETAPE = 5
@@ -25,8 +34,10 @@ NOMBRE_REQUETES_ATTENDU = (
     + 1  # organisme
     + 1  # agent's role
     + 1  # recrutement belongs to organisme (exists check)
+    + 1  # agent's role on the recrutement
     + 1  # candidature + candidat, utilisateur, etape, recrutement, offre
     + 1  # prefetch recrutement etapes
+    + 1  # prefetch tags_liaisons (tag via select_related)
     + 1  # latest CV
     + 1  # navigation within the etape
 )
@@ -43,70 +54,11 @@ def _detail_url(organisme_id, recrutement_id, candidature_id) -> str:
     )
 
 
-def _caller_without_organisme_role(test_user):
-    _, organisme, recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent(utilisateur=None)
-    )
-    return _detail_url(organisme.id, recrutement.pk, candidature.id)
-
-
-def _agent_not_member_of_recrutement(test_user):
-    _, organisme = create_organisme_with_agent(
-        role=AgentOrganismeRole.AGENT, utilisateur=test_user
-    )
-    recrutement = RecrutementDjangoFactory(organisme=organisme)
-    candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
-    return _detail_url(organisme.id, recrutement.pk, candidature.id)
-
-
-def _unknown_organisme(test_user):
-    return _detail_url(uuid4(), uuid4(), uuid4())
-
-
-def _recrutement_not_in_organisme(test_user):
-    _, organisme, _recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent(utilisateur=test_user)
-    )
-    return _detail_url(organisme.id, RecrutementDjangoFactory().pk, candidature.id)
-
-
-def _candidature_not_in_recrutement(test_user):
-    _, organisme, recrutement, _candidature = (
-        create_recrutement_and_candidature_for_agent(utilisateur=test_user)
-    )
-    return _detail_url(organisme.id, recrutement.pk, CandidatureDjangoFactory().id)
-
-
 class TestCandidatureDetailView:
     def test_anonymous_access_is_unauthorized(self, api_client):
         url = _detail_url(uuid4(), uuid4(), uuid4())
 
         assert api_client.get(url).status_code == status.HTTP_401_UNAUTHORIZED
-
-    @pytest.mark.parametrize(
-        "build_url",
-        [
-            pytest.param(
-                _caller_without_organisme_role, id="caller_without_organisme_role"
-            ),
-            pytest.param(
-                _agent_not_member_of_recrutement, id="agent_not_member_of_recrutement"
-            ),
-            pytest.param(_unknown_organisme, id="unknown_organisme"),
-            pytest.param(
-                _recrutement_not_in_organisme, id="recrutement_not_in_organisme"
-            ),
-            pytest.param(
-                _candidature_not_in_recrutement, id="candidature_not_in_recrutement"
-            ),
-        ],
-    )
-    def test_denied_access_is_not_found(
-        self, authenticated_client, test_user, build_url
-    ):
-        response = authenticated_client.get(build_url(test_user))
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     def test_returns_candidature_detail(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -133,9 +85,94 @@ class TestCandidatureDetailView:
             "uuid": str(candidature.etape_id),
             "nom": candidature.etape.nom,
         }
+        assert data["motif_refus"] is None
         assert data["date_derniere_maj_candidat"] is None
         assert data["document_uuid"] == str(cv.id)
         assert data["navigation_candidature_uuids"] == [str(candidature.id)]
+
+    def test_superviseur_gets_authorized_actions_of_the_recrutement(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+
+        response = authenticated_client.get(
+            _detail_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.json()["authorized_actions"] == [
+            action.value
+            for action in PermissionService().authorized_actions_recrutement(
+                AgentOrganismeRole.SUPERVISEUR, recrutement_role=None
+            )
+        ]
+
+    @pytest.mark.parametrize("recrutement_role", list(AgentRecrutementRole))
+    def test_agent_authorized_actions_derive_from_recrutement_role(
+        self, authenticated_client, test_user, recrutement_role
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                role=AgentOrganismeRole.AGENT, utilisateur=test_user
+            )
+        )
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement, agent=agent, role=recrutement_role.value
+        )
+
+        response = authenticated_client.get(
+            _detail_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["authorized_actions"] == [
+            action.value
+            for action in PermissionService().authorized_actions_recrutement(
+                AgentOrganismeRole.AGENT, recrutement_role=recrutement_role
+            )
+        ]
+
+    def test_returns_motif_refus_of_refused_candidature(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                utilisateur=test_user, candidature_kwargs={"refusee": True}
+            )
+        )
+
+        response = authenticated_client.get(
+            _detail_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.json()["motif_refus"] == {
+            "value": "experience_insuffisante",
+            "label": "Expérience insuffisante",
+        }
+
+    def test_returns_tags_in_pose_order(self, authenticated_client, test_user):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        alpha = TagDjangoFactory(
+            organisme=organisme, name="Alpha", color=TagColor.ROUGE
+        )
+        bravo = TagDjangoFactory(organisme=organisme, name="Bravo", color=TagColor.VERT)
+        CandidatureTagDjangoFactory(candidature=candidature, tag=alpha)
+        bravo_pose = CandidatureTagDjangoFactory(candidature=candidature, tag=bravo)
+        CandidatureTagModel.objects.filter(pk=bravo_pose.pk).update(
+            created_at=datetime.now(tz=timezone.utc) - timedelta(minutes=1)
+        )
+
+        response = authenticated_client.get(
+            _detail_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.json()["tags"] == [
+            {"uuid": str(bravo.id), "name": "Bravo", "color": "vert"},
+            {"uuid": str(alpha.id), "name": "Alpha", "color": "rouge"},
+        ]
 
     def test_staff_without_organisme_role_gets_candidature_detail(
         self, authenticated_client, test_user

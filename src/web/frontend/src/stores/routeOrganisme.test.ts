@@ -1,37 +1,16 @@
-import type { OrganismeRole, Utilisateur } from '@/api/utilisateur'
 import { PiniaColada } from '@pinia/colada'
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
 import { routes } from '@/router/routes'
+import { ORGANISME_DETAIL } from '@/test/fixtures/organismes'
+import { BRIANCON_UUID as BRIANCON, ORGANISME_INCONNU_UUID as INCONNU, makeUser, MTE_UUID as MTE, ORGANISME_BRIANCON, ORGANISME_MTE, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
+import { organismeDetail } from '@/test/handlers/organismes'
+import { server } from '@/test/server'
 import { useRouteOrganisme } from './routeOrganisme'
-
-vi.mock('@/api/utilisateur', () => ({
-  getMe: vi.fn(),
-}))
-
-const MTE = 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1'
-const BRIANCON = 'b2b2b2b2-b2b2-b2b2-b2b2-b2b2b2b2b2b2'
-const INCONNU = 'c3c3c3c3-c3c3-c3c3-c3c3-c3c3c3c3c3c3'
-
-const ROLE_MTE: OrganismeRole = { organisme_uuid: MTE, nom: 'Ministère de la Transition Écologique', role: 'superviseur' }
-const ROLE_BRIANCON: OrganismeRole = { organisme_uuid: BRIANCON, nom: 'Commune de Briançon', role: 'agent' }
-
-function makeUser(
-  organismeRoles: Utilisateur['organisme_roles'],
-  isStaff = false,
-): Utilisateur {
-  return {
-    email: 'marie.dupont@example.gouv.fr',
-    prenom: 'Marie',
-    nom: 'Dupont',
-    is_staff: isStaff,
-    organisme_roles: organismeRoles,
-  }
-}
 
 async function mountAt(path: string) {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -54,64 +33,91 @@ async function mountAt(path: string) {
 }
 
 describe('useRouteOrganisme', () => {
-  beforeEach(() => {
-    vi.mocked(getMe).mockReset()
-  })
-
   it('takes the organisme from the url', async () => {
-    vi.mocked(getMe).mockResolvedValue(makeUser([ROLE_MTE, ROLE_BRIANCON]))
+    vi.mocked(getMe).mockResolvedValue(makeUser([ORGANISME_MTE, ORGANISME_BRIANCON]))
 
     const { organismeUuid, organisme } = await mountAt(`/organismes/${BRIANCON}/recrutements`)
 
-    await vi.waitFor(() => expect(organisme.value).toEqual(ROLE_BRIANCON))
+    await vi.waitFor(() => expect(organisme.value).toEqual(ORGANISME_BRIANCON))
     expect(organismeUuid.value).toBe(BRIANCON)
   })
 
   it('falls back to the first organisme when the url carries none', async () => {
-    vi.mocked(getMe).mockResolvedValue(makeUser([ROLE_MTE, ROLE_BRIANCON]))
+    vi.mocked(getMe).mockResolvedValue(makeUser([ORGANISME_MTE, ORGANISME_BRIANCON]))
 
-    const { organismeUuid, routeOrganismeUuid } = await mountAt('/')
+    const { organismeUuid, routeOrganismeUuid } = await mountAt('/organismes')
 
     await vi.waitFor(() => expect(organismeUuid.value).toBe(MTE))
     expect(routeOrganismeUuid.value).toBeNull()
   })
 
-  it('lets a responsable manage their organisme', async () => {
-    vi.mocked(getMe).mockResolvedValue(makeUser([ROLE_MTE]))
+  it('reads the actions of an organisme a staff user holds no role on from its detail', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([], STAFF_ACTIONS))
+    const requested = vi.fn()
+    server.use(organismeDetail({ ...ORGANISME_DETAIL, uuid: INCONNU, authorized_actions: ['list_organisme_agents'] }, requested))
 
-    const { canManageOrganisme } = await mountAt(`/organismes/${MTE}/recrutements`)
-
-    await vi.waitFor(() => expect(canManageOrganisme.value).toBe(true))
-  })
-
-  it('does not let a membre manage their organisme', async () => {
-    vi.mocked(getMe).mockResolvedValue(makeUser([ROLE_BRIANCON]))
-
-    const { canManageOrganisme } = await mountAt(`/organismes/${BRIANCON}/recrutements`)
-
-    await vi.waitFor(() => expect(canManageOrganisme.value).toBe(false))
-  })
-
-  it('lets a staff user manage an organisme they hold no role on', async () => {
-    vi.mocked(getMe).mockResolvedValue(makeUser([], true))
-
-    const { organismeUuid, organisme, canManageOrganisme } = await mountAt(
+    const { organismeUuid, organisme, canOnOrganisme } = await mountAt(
       `/organismes/${INCONNU}/recrutements`,
     )
 
-    await vi.waitFor(() => expect(canManageOrganisme.value).toBe(true))
+    await vi.waitFor(() => expect(canOnOrganisme('list_organisme_agents')).toBe(true))
+    expect(canOnOrganisme('set_recrutements_responsable')).toBe(false)
+    expect(requested).toHaveBeenCalledWith(INCONNU)
     expect(organismeUuid.value).toBe(INCONNU)
     expect(organisme.value).toBeNull()
+  })
+
+  it('tells the actions of an organisme a staff user holds no role on are loading until its detail arrives', async () => {
+    let releaseDetail!: () => void
+    const requested = vi.fn(() => new Promise<void>((resolve) => {
+      releaseDetail = resolve
+    }))
+    vi.mocked(getMe).mockResolvedValue(makeUser([], STAFF_ACTIONS))
+    server.use(organismeDetail({ ...ORGANISME_DETAIL, uuid: INCONNU }, requested))
+
+    const { actionsPending } = await mountAt(`/organismes/${INCONNU}/recrutements`)
+
+    await vi.waitFor(() => expect(requested).toHaveBeenCalled())
+    expect(actionsPending.value).toBe(true)
+
+    releaseDetail()
+
+    await vi.waitFor(() => expect(actionsPending.value).toBe(false))
+  })
+
+  it('does not read the detail of an organisme the staff user belongs to', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([
+      { ...ORGANISME_MTE, authorized_actions: ['list_organisme_agents'] },
+    ], STAFF_ACTIONS))
+
+    const requested = vi.fn()
+    server.use(organismeDetail(ORGANISME_DETAIL, requested))
+
+    const { canOnOrganisme } = await mountAt(`/organismes/${MTE}/recrutements`)
+
+    await vi.waitFor(() => expect(canOnOrganisme('list_organisme_agents')).toBe(true))
+    expect(requested).not.toHaveBeenCalled()
+  })
+
+  it('reads the authorized actions of the organisme in the url', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([
+      { ...ORGANISME_MTE, authorized_actions: ['list_organisme_agents'] },
+      { ...ORGANISME_BRIANCON, authorized_actions: ['list_recrutements'] },
+    ]))
+
+    const { canOnOrganisme } = await mountAt(`/organismes/${BRIANCON}/recrutements`)
+
+    await vi.waitFor(() => expect(canOnOrganisme('list_recrutements')).toBe(true))
+    expect(canOnOrganisme('list_organisme_agents')).toBe(false)
   })
 
   it('exposes no organisme for an agent without any role', async () => {
     vi.mocked(getMe).mockResolvedValue(makeUser([]))
 
-    const { organismeUuid, organisme, canManageOrganisme } = await mountAt('/')
+    const { organismeUuid, organisme } = await mountAt('/organismes')
 
     await vi.waitFor(() => expect(getMe).toHaveBeenCalled())
     expect(organismeUuid.value).toBeNull()
     expect(organisme.value).toBeNull()
-    expect(canManageOrganisme.value).toBe(false)
   })
 })

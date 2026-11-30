@@ -1,19 +1,25 @@
+from collections.abc import Iterable
 from uuid import UUID
 
 from django.db.models import QuerySet
 
-from application.identite.context_services.organisme_permission_service import (
-    OrganismePermissionService,
+from application.recruteur.context_services.authorized_actions import (
+    authorized_actions_of_recrutement,
 )
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from application.recruteur.context_services.recrutement_agent_service import (
-    RecrutementAgentService,
-)
-from domain.identite.value_objects.organisme_action import OrganismeAction
+from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.recruteur.models.note import NoteModel
+from infrastructure.django_apps.recruteur.models.recrutement import (
+    RecrutementAgentModel,
+)
 from infrastructure.django_apps.users.models import UserModel
+
+_ACTIONS_SUR_SA_NOTE = frozenset(
+    {PermissionAction.UPDATE_NOTE.value, PermissionAction.DELETE_NOTE.value}
+)
 
 
 def list_notes(
@@ -23,19 +29,57 @@ def list_notes(
     candidature_id: UUID,
     utilisateur: UserModel,
 ) -> QuerySet[NoteModel]:
-    OrganismePermissionService().can_execute(
-        action=OrganismeAction.LIST_NOTES,
-        utilisateur=utilisateur,
+    candidature_service = CandidatureAgentService(
         organisme_id=organisme_id,
         recrutement_id=recrutement_id,
+        candidature_id=candidature_id,
+        utilisateur=utilisateur,
     )
-    contexte = RecrutementAgentService(
-        organisme_id=organisme_id, recrutement_id=recrutement_id
-    )
-    contexte.check_recrutement_belongs_to_organisme()
-    candidature_service = CandidatureAgentService(
-        recrutement_id=recrutement_id, candidature_id=candidature_id
-    )
-    candidature_service.check_candidature_belongs_to_recrutement()
+    organisme_role = candidature_service.check_accessible(PermissionAction.LIST_NOTES)
 
-    return NoteModel.objects.by_candidature(candidature_id)
+    return (
+        NoteModel.objects.by_candidature(candidature_id)
+        .visibles_par(utilisateur.username)
+        .with_tags()
+        .with_organisme_role(organisme_role)
+    )
+
+
+def with_authorized_actions(
+    notes: Iterable[NoteModel], *, recrutement_id: UUID, utilisateur: UserModel
+) -> list[NoteModel]:
+    page = list(notes)
+    if not page:
+        return page
+    actions_sur_sa_note = _actions_on_own_note(
+        organisme_role=AgentOrganismeRole(page[0].organisme_role),  # type: ignore[attr-defined]
+        recrutement_id=recrutement_id,
+        utilisateur=utilisateur,
+    )
+    for note in page:
+        note.authorized_actions = (  # type: ignore[attr-defined]
+            actions_sur_sa_note if note.publie_par_id == utilisateur.username else []
+        )
+    return page
+
+
+def _actions_on_own_note(
+    *,
+    organisme_role: AgentOrganismeRole,
+    recrutement_id: UUID,
+    utilisateur: UserModel,
+) -> list[str]:
+    recrutement_role = (
+        RecrutementAgentModel.objects.by_recrutement_and_agent(
+            recrutement_id, utilisateur.username
+        )
+        .values_list("role", flat=True)
+        .first()
+    )
+    return [
+        action
+        for action in authorized_actions_of_recrutement(
+            organisme_role, recrutement_role
+        )
+        if action in _ACTIONS_SUR_SA_NOTE
+    ]

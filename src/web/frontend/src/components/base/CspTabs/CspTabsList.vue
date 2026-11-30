@@ -23,6 +23,13 @@ defineProps<{
         class="csp-tabs__icon"
       />
       {{ tab.label }}
+      <template v-if="tab.indicator">
+        <span
+          class="csp-tabs__indicator"
+          aria-hidden="true"
+        />
+        <span class="sr-only">{{ tab.indicator }}</span>
+      </template>
     </TabsTrigger>
   </TabsList>
 </template>
@@ -37,13 +44,13 @@ defineProps<{
   padding-inline: max(0px, var(--csp-tabs-content-padding-inline, 0px) - var(--csp-tabs-trigger-padding-inline));
   overflow-x: auto;
   scrollbar-width: thin;
-  border-bottom: 1px solid var(--border-default-grey);
+  border-bottom: 1px solid var(--csp-divider-color);
 
   &[data-orientation='vertical'] {
     flex-direction: column;
     padding-inline: 0;
     border-bottom: none;
-    border-right: 1px solid var(--border-default-grey);
+    border-right: 1px solid var(--csp-divider-color);
   }
 }
 
@@ -63,6 +70,7 @@ defineProps<{
   border: none;
   border-bottom: 2px solid transparent;
   cursor: pointer;
+  transition: background-color var(--csp-motion-duration-state);
 
   &:hover:not([data-disabled]) {
     background-color: var(--background-default-grey-hover);
@@ -97,6 +105,14 @@ defineProps<{
       border-right-color: var(--border-action-high-blue-france);
     }
   }
+}
+
+.csp-tabs__indicator {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--background-action-high-blue-france);
 }
 
 .csp-tabs__icon {

@@ -1,3 +1,5 @@
+import logging
+
 from drf_spectacular.utils import (
     PolymorphicProxySerializer,
     extend_schema,
@@ -7,11 +9,13 @@ from drf_spectacular.utils import (
 from referentiel.exceptions.offer_errors import OfferDoesNotExist
 from rest_framework import serializers, status
 from rest_framework import serializers as drf_serializers
+from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from application.ingestion.context_services.offer_organismes import OfferOrganismes
 from application.ingestion.interfaces.archive_offer_by_reference_input import (
     ArchiveOfferByReferenceInput,
 )
@@ -19,10 +23,11 @@ from application.ingestion.interfaces.get_offers_by_source_input import (
     GetOffersBySourceInput,
 )
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
-from application.ingestion.interfaces.upsert_offers_input import UpsertOffersInput
 from application.ingestion.services.offer_references import (
     unknown_generated_references,
 )
+from application.ingestion.services.upsert_offers import upsert_offers
+from config.logger_names import LoggerName
 from domain.ingestion.exceptions.source_authorization_error import (
     SourceAuthorizationError,
 )
@@ -31,8 +36,7 @@ from infrastructure.di.ingestion.ingestion_factory import create_ingestion_conta
 from infrastructure.django_apps.users.models import UserModel
 from presentation.api.authentication import PublicApiMixin
 from presentation.api.serializers import GenericErrorSerializer, TokenErrorSerializer
-from presentation.commons.pagination import WebPagination
-from presentation.ingestion.mappers import OfferInputMapper
+from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.ingestion.openapi import (
     ARCHIVE_OFFER_DESCRIPTION,
     ARCHIVE_OFFER_EXAMPLES,
@@ -53,6 +57,8 @@ from presentation.ingestion.serializers import (
     UpsertOffersResponseSerializer,
 )
 
+logger = logging.getLogger(LoggerName.INGESTION.value)
+
 UNKNOWN_GENERATED_REFERENCE = (
     "Aucune offre de cette source ne porte cette référence. Les références au "
     "format CSP-AAAA-NNNNNN sont générées par CSPLab : utilisez `auto` pour créer "
@@ -72,12 +78,16 @@ STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
         200: ListOffersResponseSerializer(many=True),
         400: GenericErrorSerializer,
         401: TokenErrorSerializer,
+        404: inline_serializer(
+            name="ListOffersNotFound",
+            fields={"detail": drf_serializers.CharField()},
+        ),
         500: GenericErrorSerializer,
     },
 )
 class OffersListView(PublicApiMixin, APIView):
     serializer_class = ListOffersResponseSerializer
-    pagination_class = WebPagination
+    pagination_class = TaillePageNumberPagination
     usecase = None
 
     def __init__(self, **kwargs):
@@ -95,8 +105,8 @@ class OffersListView(PublicApiMixin, APIView):
 
             result = self.usecase.execute(input_data)
 
-            paginator = WebPagination()
-            items = paginator.paginate(result, request)
+            paginator = TaillePageNumberPagination()
+            items = paginator.paginate_queryset(result, request, view=self)
             return paginator.get_paginated_response(
                 ListOffersResponseSerializer(items, many=True).data
             )
@@ -106,6 +116,8 @@ class OffersListView(PublicApiMixin, APIView):
                 serializer.data,
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        except NotFound:
+            raise
         except Exception as e:
             self.logger.error("Unexpected error in OffersListView: %s", str(e))
             serializer = GenericErrorSerializer({"error": "Unexpected error"})
@@ -125,12 +137,16 @@ class OffersListView(PublicApiMixin, APIView):
             name="OffersBySourceForbidden",
             fields={"detail": drf_serializers.CharField()},
         ),
+        404: inline_serializer(
+            name="OffersBySourceNotFound",
+            fields={"detail": drf_serializers.CharField()},
+        ),
         500: GenericErrorSerializer,
     },
 )
 class OffersBySourceView(PublicApiMixin, APIView):
     serializer_class = OfferDetailResponseSerializer
-    pagination_class = WebPagination
+    pagination_class = TaillePageNumberPagination
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -149,8 +165,8 @@ class OffersBySourceView(PublicApiMixin, APIView):
                     utilisateur_username=utilisateur_username,
                 )
             )
-            paginator = WebPagination()
-            items = paginator.paginate(result, request)
+            paginator = TaillePageNumberPagination()
+            items = paginator.paginate_queryset(result, request, view=self)
             return paginator.get_paginated_response(
                 OfferDetailResponseSerializer(items, many=True).data
             )
@@ -160,6 +176,8 @@ class OffersBySourceView(PublicApiMixin, APIView):
                 {"detail": f"Not authorized to access this source: {source_ids}."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        except NotFound:
+            raise
         except Exception as e:
             self.logger.error("Unexpected error in OffersBySourceView: %s", str(e))
             return Response(
@@ -260,13 +278,17 @@ class ArchiveOffersView(PublicApiMixin, APIView):
         name="UpsertOffersRequest",
         fields={
             "source_id": serializers.UUIDField(
-                help_text="Identifiant de la source des offres"
+                help_text="Identifiant de la source des offres, renvoyé par "
+                "`GET /api/v1/sources`."
             ),
             "offres": serializers.ListField(
                 child=OffersInputSerializer(),
                 min_length=1,
                 max_length=100,
-                help_text="Liste d'offres à créer ou mettre à jour (min: 1, max: 100)",
+                help_text="Liste d'offres à créer ou mettre à jour (min: 1, max: "
+                "100). Le détail des champs et de leurs règles se trouve dans le "
+                "[guide de l'API](/pages/guide_api"
+                "#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier).",
             ),
         },
     ),
@@ -286,9 +308,6 @@ class OffersUpsertView(PublicApiMixin, APIView):
     serializer_class = UpsertOffersRequestSerializer
 
     def post(self, request):
-        container = create_ingestion_container()
-        logger = container.logger_service()
-
         # catch mini / maxi items number
         serializer = UpsertOffersRequestSerializer(data=request.data)
         if not serializer.is_valid():
@@ -301,12 +320,17 @@ class OffersUpsertView(PublicApiMixin, APIView):
         valid_offers = []
         valid_indexes = []
         errors = []
-        offer_mapper = OfferInputMapper()
+        jwt_authenticated = isinstance(request.user, UserModel)
+        offer_organismes = OfferOrganismes()
 
         for index, offer_data in enumerate(request.data["offres"]):
             serializer = OffersInputSerializer(
                 data=offer_data,
-                context={"metiers_repository": container.metiers_repository()},
+                context={
+                    "check_metier": True,
+                    "allow_talentsoft_organisme": not jwt_authenticated,
+                    "offer_organismes": offer_organismes,
+                },
             )
             if not serializer.is_valid():
                 errors.append(
@@ -318,9 +342,7 @@ class OffersUpsertView(PublicApiMixin, APIView):
                 )
                 continue
             try:
-                valid_offers.append(
-                    offer_mapper.to_domain(serializer.validated_data, source_id)
-                )
+                valid_offers.append(serializer.to_pending_offer(source_id))
                 valid_indexes.append(index)
             except Exception as e:
                 errors.append(
@@ -332,12 +354,12 @@ class OffersUpsertView(PublicApiMixin, APIView):
                 )
 
         unknown = unknown_generated_references(
-            source_id, [offer.reference for offer in valid_offers]
+            source_id, [pending.offer.reference for pending in valid_offers]
         )
         if unknown:
             kept = []
-            for index, offer in zip(valid_indexes, valid_offers, strict=True):
-                if offer.reference in unknown:
+            for index, pending in zip(valid_indexes, valid_offers, strict=True):
+                if pending.offer.reference in unknown:
                     errors.append(
                         {
                             "index": index,
@@ -346,23 +368,12 @@ class OffersUpsertView(PublicApiMixin, APIView):
                         }
                     )
                 else:
-                    kept.append((index, offer))
+                    kept.append((index, pending))
             valid_indexes = [index for index, _ in kept]
-            valid_offers = [offer for _, offer in kept]
+            valid_offers = [pending for _, pending in kept]
 
-        utilisateur_username = (
-            request.user.username if isinstance(request.user, UserModel) else None
-        )
         try:
-            usecase = container.upsert_offers_usecase()
-            result = usecase.execute(
-                UpsertOffersInput(
-                    source_id=source_id,
-                    offers=valid_offers,
-                    utilisateur_username=utilisateur_username,
-                )
-            )
-            result["errors"].extend(sorted(errors, key=lambda error: error["index"]))
+            result = upsert_offers(source_id, valid_offers, request.user)
             offres = [
                 {
                     "index": index,
@@ -378,7 +389,7 @@ class OffersUpsertView(PublicApiMixin, APIView):
                     "creees": result["created"],
                     "mises_a_jour": result["updated"],
                     "offres": offres,
-                    "errors": result["errors"],
+                    "errors": sorted(errors, key=lambda error: error["index"]),
                 },
                 status=status.HTTP_201_CREATED,
             )

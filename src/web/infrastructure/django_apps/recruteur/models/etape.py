@@ -1,12 +1,17 @@
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 from django.db import models
 
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
-from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.utils.models import BaseDatedModel
+
+if TYPE_CHECKING:
+    from infrastructure.django_apps.recruteur.models.recrutement import (
+        RecrutementModel,
+    )
 
 
 class EtapeQuerySet(models.QuerySet):
@@ -16,7 +21,7 @@ class EtapeQuerySet(models.QuerySet):
 
 class EtapeModel(BaseDatedModel):
     recrutement = models.ForeignKey(
-        RecrutementModel,
+        "recruteur.RecrutementModel",
         on_delete=models.CASCADE,
         db_column="recrutement_id",
         related_name="etapes",
@@ -46,9 +51,15 @@ class EtapeModel(BaseDatedModel):
     def __str__(self) -> str:
         return str(self.recrutement)
 
+    @property
+    def motif_refus_required(self) -> bool:
+        return (
+            CategorieEtapeRecrutement(self.categorie) == CategorieEtapeRecrutement.REFUS
+        )
+
 
 def etapes_ordonnees(
-    recrutement: RecrutementModel, etapes: Iterable[EtapeModel] | None = None
+    recrutement: "RecrutementModel", etapes: Iterable[EtapeModel] | None = None
 ) -> list[EtapeModel]:
     if etapes is None:
         etapes = recrutement.etapes.all()

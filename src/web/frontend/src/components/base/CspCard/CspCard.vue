@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
+import { computed, useId, useSlots } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspCardProps {
@@ -31,12 +31,16 @@ const hasBody = computed(() => Boolean(slots.default))
 const hasEnd = computed(() => Boolean(slots.end))
 const hasFooter = computed(() => Boolean(slots.footer))
 const isLink = computed(() => Boolean(props.href))
+const titleId = useId()
+const NAMED_ROOTS = ['article', 'section']
+const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.as) ? titleId : undefined))
 </script>
 
 <template>
   <component
     :is="as"
     class="csp-card"
+    :aria-labelledby="labelledBy"
     :class="[
       `csp-card--${variant}`,
       `csp-card--${size}`,
@@ -59,6 +63,7 @@ const isLink = computed(() => Boolean(props.href))
       <component
         :is="titleAs"
         v-if="hasTitle"
+        :id="titleId"
         class="csp-card__title"
       >
         <a
@@ -124,15 +129,16 @@ const isLink = computed(() => Boolean(props.href))
   gap: var(--csp-card-gap);
 
   background-color: var(--csp-card-bg);
+  transition: background-color var(--csp-motion-duration-state);
   color: var(--csp-card-text);
   border-radius: var(--csp-card-radius);
   padding: var(--csp-card-padding);
   box-shadow: inset 0 0 0 1px var(--csp-card-border);
 
-  --csp-card-bg: var(--background-default-grey);
+  --csp-card-bg: var(--csp-surface-background);
   --csp-card-text: var(--text-default-grey);
-  --csp-card-border: var(--border-default-grey);
-  --csp-card-radius: 0.25rem;
+  --csp-card-border: var(--csp-surface-border-color);
+  --csp-card-radius: var(--csp-surface-radius);
   --csp-card-gap: var(--csp-space-4);
   --csp-card-padding: var(--csp-space-4);
   --csp-card-title-size: 1.125rem;

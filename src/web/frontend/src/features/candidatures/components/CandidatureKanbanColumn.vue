@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EtapeRecrutementDetailedCandidatures } from '../types'
+import type { KanbanColumn } from '../types'
 import { computed, ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
@@ -8,13 +8,14 @@ import { CATEGORIE_CONFIG } from '@/features/etapes-recrutement/constants/etape-
 import CandidatureKanbanCard from './CandidatureKanbanCard.vue'
 
 const props = defineProps<{
-  etape: EtapeRecrutementDetailedCandidatures
+  etape: KanbanColumn
   boardId: string
   isSelected?: boolean
+  canChangeEtape: boolean
 }>()
 
 const emit = defineEmits<{
-  toggleSelection: [etape: EtapeRecrutementDetailedCandidatures]
+  toggleSelection: [etape: KanbanColumn]
 }>()
 
 const categorieConfig = computed(() => CATEGORIE_CONFIG[props.etape.categorie])
@@ -53,6 +54,7 @@ function handleCheckboxChange(): void {
     <header class="candidature-kanban-column__header">
       <h2 class="candidature-kanban-column__title">
         <CspCheckbox
+          v-if="canChangeEtape"
           :model-value="isSelected"
           class="candidature-kanban-column__select"
           variant="checkbox-only"
@@ -82,6 +84,7 @@ function handleCheckboxChange(): void {
           :candidature="candidature"
           :board-id="boardId"
           :column-id="etape.uuid"
+          :can-change-etape="canChangeEtape"
         />
       </li>
     </ul>
@@ -111,9 +114,10 @@ function handleCheckboxChange(): void {
   min-height: 12rem;
   max-height: 100%;
   padding: var(--csp-kanban-column-padding);
-  background-color: var(--background-alt-grey);
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
-  border-top: var(--csp-kanban-column-accent-width) solid var(--border-default-grey);
+  background-color: var(--csp-region-background);
+  box-shadow: inset 0 0 0 1px var(--csp-region-border-color);
+  border-radius: var(--csp-kanban-column-radius);
+  border-top: var(--csp-kanban-column-accent-width) solid var(--csp-kanban-column-accent-color);
 }
 
 .candidature-kanban-column--en-cours {
@@ -190,7 +194,7 @@ function handleCheckboxChange(): void {
   gap: var(--csp-space-2);
   margin-top: auto;
   padding: var(--csp-space-3) var(--csp-space-1) 0;
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--csp-divider-color);
 }
 
 .candidature-kanban-column__hint-label {

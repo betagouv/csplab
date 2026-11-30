@@ -6,22 +6,24 @@ from rest_framework import exceptions, status
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.recruteur.errors.recrutement_errors import (
-    RecrutementCandidatureInexistante,
-    RecrutementInexistant,
+from application.recruteur.context_services.candidature_agent_service import (
+    CandidatureAgentService,
 )
-from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from application.recruteur.errors.application_errors_recruteur import (
+    CandidatureInaccessible,
+)
 from infrastructure.django_apps.commons.models import AuditLogModel
-from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
-from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.factories.commons.audit_log_django_factory import (
     AuditLogDjangoFactory,
 )
 from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.commons.pagination import PageNumberLimitPagination
 from presentation.recruteur.serializers import AuditLogSerializer
+from presentation.recruteur.views.candidature_inaccessible import (
+    candidature_inaccessible_response,
+)
 
 _EVENEMENTS = [
     ("NoteAjoutee", "Camille", "Durand"),
@@ -77,7 +79,7 @@ def _build_seed_logs() -> list[AuditLogModel]:
         },
     ),
 )
-class CandidatureLogsView(SessionApiMixin, ListAPIView):
+class CandidatureLogsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
     serializer_class = AuditLogSerializer
     pagination_class = PageNumberLimitPagination
 
@@ -86,33 +88,18 @@ class CandidatureLogsView(SessionApiMixin, ListAPIView):
         recrutement_uuid = self.kwargs["recrutement_uuid"]
         candidature_uuid = self.kwargs["candidature_uuid"]
 
-        # TODO: guards to move in upcoming service
-        if not OrganismeModel.objects.filter(id=organisme_uuid).exists():
-            raise OrganismeNexistePas(str(organisme_uuid))
-        if not RecrutementModel.objects.by_organisme_and_recrutement(
-            organisme_uuid, recrutement_uuid
-        ).exists():
-            raise RecrutementInexistant(recrutement_uuid)
-        if not CandidatureModel.objects.filter(
-            id=candidature_uuid, etape__recrutement_id=recrutement_uuid
-        ).exists():
-            raise RecrutementCandidatureInexistante(candidature_uuid)
+        CandidatureAgentService(
+            organisme_id=organisme_uuid,
+            recrutement_id=recrutement_uuid,
+            candidature_id=candidature_uuid,
+            utilisateur=self.request.user,
+        ).check_exists()
 
         return _build_seed_logs()
 
     def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(
-            exc,
-            (
-                OrganismeNexistePas,
-                RecrutementInexistant,
-                RecrutementCandidatureInexistante,
-            ),
-        ):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
+        if isinstance(exc, CandidatureInaccessible):
+            return candidature_inaccessible_response()
         if isinstance(exc, (exceptions.APIException, Http404)):
             return super().handle_exception(exc)
         return Response(

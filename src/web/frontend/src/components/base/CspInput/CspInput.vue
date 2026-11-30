@@ -41,7 +41,7 @@ const inputAttrs = computed(() => {
   <div
     class="csp-input-group"
     :class="[attrs.class, { 'csp-input-group--error': error }]"
-    :style="(attrs.style as string)"
+    :style="attrs.style"
   >
     <label
       v-if="label"
@@ -101,15 +101,14 @@ const inputAttrs = computed(() => {
   color: var(--csp-input-text);
   box-shadow: inset 0 0 0 1px var(--csp-input-border);
   border: none;
-  border-radius: 0.25rem;
+  border-radius: var(--csp-field-radius);
 
-  font-size: var(--csp-input-font-size);
   line-height: 1.25;
   padding: var(--csp-input-padding-y) var(--csp-input-padding-x);
 
-  --csp-input-bg: var(--background-default-grey);
+  --csp-input-bg: var(--csp-field-background);
   --csp-input-text: var(--text-default-grey);
-  --csp-input-border: var(--border-default-grey);
+  --csp-input-border: var(--csp-field-border-color);
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);

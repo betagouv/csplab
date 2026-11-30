@@ -122,6 +122,14 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   inset: 0;
   background-color: var(--csp-overlay-scrim);
   z-index: var(--csp-z-overlay);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-scrim-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-scrim-exit);
+  }
 }
 
 .csp-sidebar {
@@ -135,7 +143,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   flex-direction: column;
   width: var(--sidebar-width-collapsed);
   height: 100%;
-  background: var(--background-alt-grey);
+  background: var(--csp-nav-background);
   overflow: hidden;
 
   &--expanded {
@@ -143,13 +151,23 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   }
 
   &--mobile {
+    --csp-drawer-offset: -100%;
+
     position: fixed;
     inset-block: 0;
     left: 0;
     width: var(--sidebar-width);
     max-width: calc(100vw - 3rem);
     z-index: var(--csp-z-modal);
-    box-shadow: var(--csp-shadow-lg);
+    box-shadow: var(--csp-lifted-shadow);
+
+    &[data-state='open'] {
+      animation: var(--csp-motion-drawer-enter);
+    }
+
+    &[data-state='closed'] {
+      animation: var(--csp-motion-drawer-exit);
+    }
   }
 }
 
@@ -171,7 +189,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   align-items: center;
   padding: var(--csp-sidebar-padding);
   padding-bottom: 0;
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--csp-divider-color);
 
   .csp-sidebar--expanded &,
   .csp-sidebar--mobile & {
@@ -195,10 +213,11 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 0.375rem;
+  border-radius: var(--csp-nav-radius);
   background: transparent;
   color: var(--text-mention-grey);
   cursor: pointer;
+  transition: background-color var(--csp-motion-duration-state);
 
   .csp-sidebar:not(.csp-sidebar--expanded) & {
     margin-inline: auto;
@@ -242,7 +261,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   align-items: center;
   flex-shrink: 0;
   padding: var(--csp-sidebar-padding);
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--csp-divider-color);
 
   .csp-sidebar--expanded &,
   .csp-sidebar--mobile & {

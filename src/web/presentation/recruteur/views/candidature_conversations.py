@@ -9,28 +9,23 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from application.recruteur.errors.application_errors_recruteur import (
+    CandidatureInaccessible,
+)
 from application.recruteur.services.create_conversation import create_conversation
 from application.recruteur.services.list_conversations import list_conversations
 from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementInconnu,
-    AccesRecrutementRefuse,
-    OperationOrganismeRefusee,
-)
-from domain.recruteur.errors.recrutement_errors import (
-    RecrutementCandidatureInexistante,
-    RecrutementInexistant,
-)
 from infrastructure.django_apps.messagerie.models import ConversationModel
 from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.commons.conditional_get import NoStoreMixin
 from presentation.commons.pagination import PageNumberLimitPagination
-from presentation.recruteur.mappers import UtilisateurMapper
 from presentation.recruteur.serializers import (
     ConversationSerializer,
     CreateConversationSerializer,
+)
+from presentation.recruteur.views.candidature_inaccessible import (
+    candidature_inaccessible_response,
 )
 
 
@@ -58,7 +53,7 @@ class ConversationPagination(PageNumberLimitPagination):
         },
     ),
 )
-class CandidatureConversationsView(SessionApiMixin, ListAPIView):
+class CandidatureConversationsView(NoStoreMixin, SessionApiMixin, ListAPIView):
     serializer_class = ConversationSerializer
     pagination_class = ConversationPagination
     parser_classes = [MultiPartParser, FormParser]
@@ -68,7 +63,7 @@ class CandidatureConversationsView(SessionApiMixin, ListAPIView):
             organisme_id=self.kwargs["organisme_uuid"],
             recrutement_id=self.kwargs["recrutement_uuid"],
             candidature_id=self.kwargs["candidature_uuid"],
-            utilisateur=UtilisateurMapper().to_domain(self.request),
+            utilisateur=self.request.user,
         )
 
     def post(
@@ -89,7 +84,7 @@ class CandidatureConversationsView(SessionApiMixin, ListAPIView):
             objet=serializer.validated_data["objet"],
             content=serializer.validated_data["content"],
             documents=serializer.validated_data["documents"],
-            utilisateur=UtilisateurMapper().to_domain(request),
+            utilisateur=request.user,
         )
         return Response(
             ConversationSerializer(conversation).data,
@@ -97,22 +92,8 @@ class CandidatureConversationsView(SessionApiMixin, ListAPIView):
         )
 
     def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(
-            exc,
-            (
-                AccesOrganismeRefuse,
-                AccesRecrutementRefuse,
-                OperationOrganismeRefusee,
-                OrganismeNexistePas,
-                AccesRecrutementInconnu,
-                RecrutementInexistant,
-                RecrutementCandidatureInexistante,
-            ),
-        ):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
+        if isinstance(exc, CandidatureInaccessible):
+            return candidature_inaccessible_response()
         if isinstance(exc, FichierDeposeIncomplet):
             return Response(
                 GenericErrorSerializer({"error": str(exc)}).data,

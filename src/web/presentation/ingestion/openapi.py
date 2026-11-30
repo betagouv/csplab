@@ -35,10 +35,6 @@ Cette API est à l'usage exclusif des personnes autorisées.
 
 L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
 utilisateur.
-
-# Limitations
-
-L'interrogation de cette API est limitée à 120 appels par minute et par utilisateur.
 """
 
 CONCOURS_UPLOAD_DESCRIPTION = (
@@ -59,9 +55,9 @@ CONCOURS_UPLOAD_DESCRIPTION = (
     "**Codes de retour :**\n"
     "- `201 Created` — au moins une ligne valide a été traitée avec succès\n"
     "- `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide\n"
-    "- `401 Unauthorized` — token JWT manquant ou invalide\n"
+    "- `401 Unauthorized` — clé d'API manquante ou invalide, ou jeton JWT\n"
     "- `500 Internal Server Error` — erreur inattendue côté serveur\n\n"
-    "**Authentification :** Token JWT requis."
+    "**Authentification :** clé d'API uniquement, route réservée à CSPLab."
 )
 
 CONCOURS_UPLOAD_EXAMPLES = [
@@ -172,7 +168,23 @@ CONCOURS_UPLOAD_EXAMPLES = [
         response_only=True,
         status_codes=["400"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
+    OpenApiExample(
+        "Error - invalid API key",
+        summary="Clé d'API invalide",
+        description="La clé d'API du header `Authorization` est inconnue.",
+        value={"detail": "Invalid API key."},
+        response_only=True,
+        status_codes=["401"],
+    ),
+    OpenApiExample(
+        "Error - JWT token",
+        summary="Appel avec un jeton JWT",
+        description="La route n'accepte que la clé d'API de CSPLab : un jeton JWT "
+        "n'est pas reconnu.",
+        value={"detail": "Informations d'authentification non fournies."},
+        response_only=True,
+        status_codes=["401"],
+    ),
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -268,7 +280,8 @@ Cette API retourne la liste des offres correspondant à une recherche selon les
 critères suivants :
 
 - `actif` — candidature active / archivée
-- `categorie` — une ou plusieurs catégories (ex. `A,B`)
+- `categorie` — une ou plusieurs catégories (ex. `A,B`) ; une offre est
+  retournée si l'une de ses catégories en fait partie
 - `versant` — un ou plusieurs versants (ex. `FPE,FPT`)
 - `nature_offre` — une ou plusieurs natures d'offre (ex. `TITULAIRE_CONTRACTUEL`)
 - `niveau_experience` — un ou plusieurs niveaux d'expérience (ex. `DEBUTANT,EXPERT`)
@@ -313,7 +326,7 @@ LIST_OFFERS_EXAMPLES = [
                 "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)"
             ),
             "nature_offre": "TITULAIRE_CONTRACTUEL",
-            "categorie": "A",
+            "categories": ["A"],
             "debut_publication": "2026-04-17T14:44:49.873000+00:00",
             "url_offre": "https://test.com/offre-emploi/2026-999999/",
             "date_archivage": None,
@@ -335,7 +348,7 @@ LIST_OFFERS_EXAMPLES = [
                 "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)"
             ),
             "nature_offre": "TITULAIRE_CONTRACTUEL",
-            "categorie": "A",
+            "categories": ["A"],
             "debut_publication": "2026-04-17T14:44:49.873000+00:00",
             "url_offre": "https://test.com/offre-emploi/2026-999999/",
             "date_archivage": "2026-05-17T12:42:42.873000+00:00",
@@ -351,8 +364,16 @@ LIST_METIERS_DESCRIPTION = (
     """
 # API de consultation des métiers de la Fonction Publique
 
-Cette API retourne la liste paginée des métiers. Les métiers peuvent être filtrés
-selon leur code de domaine fonctionnel (`domaine`).
+Cette API retourne la liste paginée des métiers, triée par `code_emploi_csp`
+puis par identifiant : l'ordre ne change pas d'un appel à l'autre. Les métiers
+peuvent être filtrés selon leur domaine fonctionnel (`domaine`), leur code
+(`code_emploi_csp`), leur statut (`actif`) et leur versant (`versant`). Sans
+filtre, tous les métiers sont renvoyés, actifs ou archivés.
+
+Le champ `code_emploi_csp` d'un métier est la valeur à renseigner dans
+`profession.metier` de l'API d'ingestion d'offres, et `referentiel` celle de
+`profession.referentiel`. Ce code vient du RMFP (« Code CSP ») : plusieurs
+métiers peuvent partager le même code.
 
 """
     + _API_COMMON_FOOTER
@@ -387,16 +408,19 @@ LIST_METIERS_EXAMPLES = [
                 ),
             ],
             "conditions_particulieres": [],
-            "offer_family_code": "ERAMT001",
+            "code_emploi_csp": "ERAMT001",
+            "actif": True,
+            "referentiel": "RMFPv2",
         },
         response_only=True,
         status_codes=["200"],
     ),
     OpenApiExample(
         "Success - filtered",
-        summary="Liste des métiers correspondants à un code domaine fonctionnel",
+        summary="Liste des métiers filtrés",
         description=(
-            "Les métiers possédant ce code domaine fonctionnel sont retournés paginés"
+            "Les métiers correspondant à tous les filtres sont retournés paginés "
+            "(ex. `?domaine=AGR,ENV&versant=FPE&actif=true`)"
         ),
         value={
             "libelle": "Personne ressource en santé et protection animales",
@@ -420,7 +444,9 @@ LIST_METIERS_EXAMPLES = [
                 ),
             ],
             "conditions_particulieres": ["Déplacements nationaux et internationaux"],
-            "offer_family_code": "ERAGR001",
+            "code_emploi_csp": "ERAGR001",
+            "actif": True,
+            "referentiel": "RMFPv2",
         },
         response_only=True,
         status_codes=["200"],
@@ -430,6 +456,70 @@ LIST_METIERS_EXAMPLES = [
         summary="Données invalides",
         description=("Les données passées dans le payload sont incorrectes"),
         value={"error": "string"},
+        response_only=True,
+        status_codes=["400"],
+    ),
+    _EXAMPLE_INVALID_TOKEN,
+    _EXAMPLE_SERVER_ERROR,
+]
+
+LIST_ORGANISMES_DESCRIPTION = (
+    """
+# API de consultation des organismes de la Fonction Publique
+
+Cette API retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
+GIPCDG et DILA). Les organismes supprimés ne sont pas renvoyés. La liste est triée
+par `nom`, puis par `id`.
+
+Filtres disponibles :
+
+- `versant` — une ou plusieurs valeurs séparées par une virgule (ex. `FPE,FPT`).
+- `siret` — SIRET exact, sur 14 caractères.
+- `nom` — recherche partielle sur le nom, insensible à la casse et aux accents.
+- `departement` — code du département de l'organisme (ex. `75`, `2A`, `971`).
+- `referentiel` — référentiel source : `FINESS`, `GIPCDG` ou `DILA`.
+
+Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le bloc
+`organisation` de l'API d'ingestion d'offres.
+
+Une page au-delà de la dernière renvoie une erreur 404.
+
+"""
+    + _API_COMMON_FOOTER
+)
+
+LIST_ORGANISMES_EXAMPLES = [
+    OpenApiExample(
+        "Success",
+        summary="Liste des organismes",
+        description="Les organismes sont retournés paginés.",
+        value={
+            "id": "3f1c2a4e-8b7d-4c9a-9e2f-1a2b3c4d5e6f",
+            "nom": "Centre hospitalier de Bastia",
+            "versant": "FPH",
+            "siret": "26200017900016",
+            "parent_id": None,
+            "referentiel": "FINESS",
+            "external_id": "2B0000020",
+            "millesime": "2026-10",
+            "localisation": {
+                "zone_geographique": "EU",
+                "pays": "FRA",
+                "region": "94",
+                "departement": "2B",
+            },
+        },
+        response_only=True,
+        status_codes=["200"],
+    ),
+    OpenApiExample(
+        "Error - invalid filter",
+        summary="Filtre invalide",
+        description="Un des filtres passés en paramètre est incorrect.",
+        value={
+            "error": "versant : Valeurs de versant invalides : FPX. "
+            "Valeurs autorisées : FPE, FPH, FPT."
+        },
         response_only=True,
         status_codes=["400"],
     ),
@@ -470,14 +560,22 @@ Le format `CSP-AAAA-NNNNNN` est réservé aux références générées par CSPLa
 référence à ce format n'est acceptée que pour mettre à jour une offre existante \
 de la source. Sinon, l'offre est rejetée dans `errors`.
 
+# Organisme de l'offre
+
+Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se \
+retrouvent avec `GET /api/v1/organismes` (filtres `nom` et `siret`).
+
+# Consulter les offres transmises
+
+Sur l'environnement de démonstration uniquement, les offres transmises peuvent être \
+consultées dans l'interface « Fret » : https://demo.csplab.beta.gouv.fr/fret
+
 # Permissions
 
 L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque \
 utilisateur.
 
 # Limitations
-
-L'interrogation de cette API est limitée à 120 appels par minute et par utilisateur.
 
 Le nombre d'offres transmises par appel à l'API est limité à 100.
 """

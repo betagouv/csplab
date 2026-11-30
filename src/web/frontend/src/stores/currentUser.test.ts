@@ -2,14 +2,10 @@ import type { Utilisateur } from '@/api/utilisateur'
 import { PiniaColada } from '@pinia/colada'
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { getMe } from '@/api/utilisateur'
 import { useCurrentUser } from './currentUser'
-
-vi.mock('@/api/utilisateur', () => ({
-  getMe: vi.fn(),
-}))
 
 function mountUseCurrentUser() {
   let result!: ReturnType<typeof useCurrentUser>
@@ -29,17 +25,13 @@ function mountUseCurrentUser() {
 }
 
 describe('useCurrentUser', () => {
-  beforeEach(() => {
-    vi.mocked(getMe).mockReset()
-  })
-
   it('fetches user and exposes reactive state', async () => {
     const userData: Utilisateur = {
       email: 'test@example.com',
       prenom: 'Jean',
       nom: 'Dupont',
-      is_staff: false,
-      organisme_roles: [{ organisme_uuid: 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1', nom: 'Ministère de la Transition Écologique', role: 'superviseur' }],
+      authorized_actions: [],
+      organismes: [{ uuid: 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1', nom: 'Ministère de la Transition Écologique', authorized_actions: [] }],
     }
     vi.mocked(getMe).mockResolvedValue(userData)
 

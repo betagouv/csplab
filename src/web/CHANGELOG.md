@@ -4,6 +4,519 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-11-23
+
+### Candidatures
+
+#### <!-- 1 --> Added
+
+- Signale les nouveaux messages des candidats ([#2165](https://github.com/betagouv/csplab/pull/2165))
+- N'affiche les actions d'une note qu'à son auteur ([#2343](https://github.com/betagouv/csplab/pull/2343))
+- Réserve le changement d'étape aux recruteurs ([#2345](https://github.com/betagouv/csplab/pull/2345))
+- Répond 304 sans charger la liste des candidatures quand elle n'a pas changé ([#2360](https://github.com/betagouv/csplab/pull/2360))
+- Empêche les données candidats de rester dans le cache du navigateur ([#2510](https://github.com/betagouv/csplab/pull/2510))
+
+
+### Design-system
+
+#### <!-- 1 --> Added
+
+- Ajoute les variables de rôle des rayons et le thème DSFR strict ([#2444](https://github.com/betagouv/csplab/pull/2444))
+
+#### <!-- 2 --> Modified
+
+- Ajoute la règle de nommage des variables CSS par rôle et son test ([#2409](https://github.com/betagouv/csplab/pull/2409))
+- Réunit dans table.ts la règle de valeur vide des cellules ([#2413](https://github.com/betagouv/csplab/pull/2413))
+- Ajoute un type générique aux valeurs de CspSelect et CspRadioGroup ([#2411](https://github.com/betagouv/csplab/pull/2411))
+- Ajoute les variables de rôle des filets et du gris neutre ([#2426](https://github.com/betagouv/csplab/pull/2426))
+- Ajoute les variables de rôle des champs et des contrôles ([#2427](https://github.com/betagouv/csplab/pull/2427))
+- Ajoute les variables de rôle des surfaces et du kanban ([#2428](https://github.com/betagouv/csplab/pull/2428))
+
+#### <!-- 3 --> Fixed
+
+- Donne un nom accessible au lien de retour de l'en-tête ([#2418](https://github.com/betagouv/csplab/pull/2418))
+
+
+### Identite
+
+#### <!-- 1 --> Added
+
+- Permet de révoquer les jetons ou de désactiver un compte API depuis l'admin ([#2332](https://github.com/betagouv/csplab/pull/2332))
+
+#### <!-- 2 --> Modified
+
+- Retire is_staff et organisme_roles de /me ([#2367](https://github.com/betagouv/csplab/pull/2367))
+
+#### <!-- 3 --> Fixed
+
+- Ferme la session ProConnect après un échec de connexion ([#2391](https://github.com/betagouv/csplab/pull/2391))
+
+
+### Ingestion
+
+#### <!-- 1 --> Added
+
+- Expose actif et le référentiel des métiers, ajoute des filtres ([#2351](https://github.com/betagouv/csplab/pull/2351))
+- Rattache les logs et erreurs Sentry au webhook traité ([#2370](https://github.com/betagouv/csplab/pull/2370))
+- Enregistre le statut de traitement de chaque webhook ([#2372](https://github.com/betagouv/csplab/pull/2372))
+- Ajoute un titre à chaque changement du changelog de l'API ([#2354](https://github.com/betagouv/csplab/pull/2354))
+- Affiche le titre de chaque changement sur la page du changelog de l'API ([#2355](https://github.com/betagouv/csplab/pull/2355))
+- Ajoute le titre des changements au JSON et au flux Atom du changelog ([#2356](https://github.com/betagouv/csplab/pull/2356))
+
+#### <!-- 3 --> Fixed
+
+- Retente les erreurs transitoires et ne journalise qu'une fois chaque échec ([#2371](https://github.com/betagouv/csplab/pull/2371))
+- Supprime les localisations incohérentes avec leur pays et l'impose en base ([#2508](https://github.com/betagouv/csplab/pull/2508))
+
+
+### Messages
+
+#### <!-- 1 --> Added
+
+- Signale les conversations non lues ([#2172](https://github.com/betagouv/csplab/pull/2172))
+
+
+### Recruteur
+
+#### <!-- 1 --> Added
+
+- Supprime une étiquette depuis la croix de sa pastille ([#2399](https://github.com/betagouv/csplab/pull/2399))
+- Expose les étiquettes dans la liste des notes ([#2393](https://github.com/betagouv/csplab/pull/2393))
+- Filtre la liste des organismes par nom ou siret ([#2402](https://github.com/betagouv/csplab/pull/2402))
+- Liste les étiquettes des agents d'un recrutement ([#2398](https://github.com/betagouv/csplab/pull/2398))
+- Journalise la pose et le retrait d'étiquette de note ([#2421](https://github.com/betagouv/csplab/pull/2421))
+- Lit les actions du staff dans le détail de l'organisme ([#2347](https://github.com/betagouv/csplab/pull/2347))
+- Pose une étiquette sur une candidature ([#2417](https://github.com/betagouv/csplab/pull/2417))
+- Pagine la liste des organismes côté serveur ([#2424](https://github.com/betagouv/csplab/pull/2424))
+- Retire une étiquette d'une candidature ([#2420](https://github.com/betagouv/csplab/pull/2420))
+- Pose et retire une étiquette sur une note ([#2437](https://github.com/betagouv/csplab/pull/2437))
+- Limite l'ajout d'un agent par un responsable aux rôles autorisés ([#2432](https://github.com/betagouv/csplab/pull/2432))
+- Expose le droit de nommer un responsable ([#2453](https://github.com/betagouv/csplab/pull/2453))
+- Ne propose le rôle responsable qu'à qui peut le nommer ([#2458](https://github.com/betagouv/csplab/pull/2458))
+- Journalise pose et retrait d'étiquette de candidature ([#2441](https://github.com/betagouv/csplab/pull/2441))
+- Pose et retire l'étiquette d'un membre d'équipe ([#2446](https://github.com/betagouv/csplab/pull/2446))
+- Expose les étiquettes dans la liste des candidatures ([#2465](https://github.com/betagouv/csplab/pull/2465))
+- Intègre l'affichage des étiquettes sur le kanban et la liste ([#2487](https://github.com/betagouv/csplab/pull/2487))
+- Répond 304 quand une réponse de l'API recruteur n'a pas changé ([#2359](https://github.com/betagouv/csplab/pull/2359))
+- Intègre la pose et le retrait des étiquettes d'une candidature ([#2479](https://github.com/betagouv/csplab/pull/2479))
+
+#### <!-- 2 --> Modified
+
+- Simplifie les actions sur les agents et membres ([#2378](https://github.com/betagouv/csplab/pull/2378))
+- Harmonise la signature des mutations API ([#2380](https://github.com/betagouv/csplab/pull/2380))
+- Porte les règles de pose d'étiquette au manager ([#2407](https://github.com/betagouv/csplab/pull/2407))
+- Réunit les formulaires de note et le nom d'une personne ([#2414](https://github.com/betagouv/csplab/pull/2414))
+- Remplace le choix d'étape recodé du kanban par CspRadioGroup ([#2412](https://github.com/betagouv/csplab/pull/2412))
+- Retire is staff et organisme roles du front ([#2362](https://github.com/betagouv/csplab/pull/2362))
+- Convertit update_recrutement_etapes en service ([#2435](https://github.com/betagouv/csplab/pull/2435))
+- Mutualise la récupération du modèle lié d'une relation ([#2567](https://github.com/betagouv/csplab/pull/2567))
+- Passe les agents d'organisme en services ([#2489](https://github.com/betagouv/csplab/pull/2489))
+- Convertit change_etape_candidatures en service ([#2475](https://github.com/betagouv/csplab/pull/2475))
+- Range les onglets routés dans views/ ([#2520](https://github.com/betagouv/csplab/pull/2520))
+- Sépare l'onglet étapes de la liste des étapes ([#2521](https://github.com/betagouv/csplab/pull/2521))
+- Retire le conteneur recruteur et son code mort ([#2571](https://github.com/betagouv/csplab/pull/2571))
+
+#### <!-- 3 --> Fixed
+
+- Ouvre directement le motif de refus après « Refuser » en lot ([#2400](https://github.com/betagouv/csplab/pull/2400))
+- Verrouille l'étiquette avant de la supprimer ([#2408](https://github.com/betagouv/csplab/pull/2408))
+- Corrige le type publié de la valeur d'un motif de refus ([#2410](https://github.com/betagouv/csplab/pull/2410))
+- Attend le droit d'accès avant d'afficher les étapes d'un recrutement ([#2415](https://github.com/betagouv/csplab/pull/2415))
+- Corrige l'affichage d'un échec d'enregistrement dans la liste des étapes ([#2416](https://github.com/betagouv/csplab/pull/2416))
+- Initialise les étapes par défaut d'un organisme ([#2431](https://github.com/betagouv/csplab/pull/2431))
+- Aligne le chargement du recrutement sur #2435 ([#2472](https://github.com/betagouv/csplab/pull/2472))
+
+
+### Tooling
+
+#### <!-- 4 --> Documentation
+
+- Ajoute l'ADR de la stratégie de tests du front ([#2419](https://github.com/betagouv/csplab/pull/2419))
+- Propose la granularité des écrans du front dans un ADR ([#2449](https://github.com/betagouv/csplab/pull/2449))
+
+
+## [0.6.0] - 2026-11-10
+
+### Candidatures
+
+#### <!-- 1 --> Added
+
+- Notes privées ([#2116](https://github.com/betagouv/csplab/pull/2116))
+- Notes edition en place ([#2149](https://github.com/betagouv/csplab/pull/2149))
+- Intègre le CV pleine hauteur et l'ouverture des documents du panneau ([#2125](https://github.com/betagouv/csplab/pull/2125))
+- Affiche et modifie le motif de refus d'une candidature ([#2183](https://github.com/betagouv/csplab/pull/2183))
+
+#### <!-- 2 --> Modified
+
+- Considère une saisie quittée par défaut ([#2146](https://github.com/betagouv/csplab/pull/2146))
+
+
+### Design-system
+
+#### <!-- 1 --> Added
+
+- Met à jour le mouvement et les ombres de l'ui ([#2124](https://github.com/betagouv/csplab/pull/2124))
+- Intègre la palette des étiquettes et le composant CspLabel ([#2198](https://github.com/betagouv/csplab/pull/2198))
+
+#### <!-- 2 --> Modified
+
+- Ajoute les variables de mouvement et d'ombre par rôle ([#2123](https://github.com/betagouv/csplab/pull/2123))
+
+#### <!-- 3 --> Fixed
+
+- Corrige le contraste des radios et des cases à cocher ([#1958](https://github.com/betagouv/csplab/pull/1958))
+- Corrige le contraste de l'interrupteur ([#1959](https://github.com/betagouv/csplab/pull/1959))
+- Accepte une icône à côté du libellé dans CspButton ([#2307](https://github.com/betagouv/csplab/pull/2307))
+
+
+### Identite
+
+#### <!-- 1 --> Added
+
+- Rattache un utilisateur à une source existante via create_user_with_source ([#2246](https://github.com/betagouv/csplab/pull/2246))
+- Renseigne dans l'admin les réseaux autorisés d'un compte API ([#2324](https://github.com/betagouv/csplab/pull/2324))
+- Restreint les comptes API à leurs réseaux autorisés ([#2325](https://github.com/betagouv/csplab/pull/2325))
+
+#### <!-- 2 --> Modified
+
+- Partage le contrôle d'appartenance d'une IP à des plages ([#2323](https://github.com/betagouv/csplab/pull/2323))
+
+
+### Ingestion
+
+#### <!-- 0 --> Breaking Changes
+
+- Passe les listes d'offres et de métiers sur la pagination DRF ([#2067](https://github.com/betagouv/csplab/pull/2067))
+- Refuse un organisme Talentsoft inconnu ou envoyé en JWT dans l'API d'offres ([#2069](https://github.com/betagouv/csplab/pull/2069))
+- Vérifie la cohérence du domaine avec le métier dans l'API d'offres ([#2086](https://github.com/betagouv/csplab/pull/2086))
+- Restreint documents_requis à une liste de documents et l'expose dans fake-ts ([#2091](https://github.com/betagouv/csplab/pull/2091))
+- Enregistre toutes les catégories d'une offre ([#2108](https://github.com/betagouv/csplab/pull/2108))
+- Rejette les offres sans catégorie ([#2143](https://github.com/betagouv/csplab/pull/2143))
+- Accepte competences_requises en texte Markdown dans l'API offres ([#2157](https://github.com/betagouv/csplab/pull/2157))
+- Retire conditions.complements de l'API offres ([#2162](https://github.com/betagouv/csplab/pull/2162))
+- Déclare conditions.bases_legales en texte Markdown dans l'API offres ([#2166](https://github.com/betagouv/csplab/pull/2166))
+- Renvoie region et departement à null hors de France dans l'API v1 ([#2236](https://github.com/betagouv/csplab/pull/2236))
+- Rejette les offres dont le pays est un territoire d'outre-mer ([#2313](https://github.com/betagouv/csplab/pull/2313))
+
+#### <!-- 1 --> Added
+
+- Renseigne documents_requis depuis Talentsoft ([#2092](https://github.com/betagouv/csplab/pull/2092))
+- Initialise Sentry dans tous les scripts d'ingestion ([#2178](https://github.com/betagouv/csplab/pull/2178))
+- Rend titre_long facultatif dans offres/creer_modifier ([#2229](https://github.com/betagouv/csplab/pull/2229))
+- N'envoie plus le titre dans titre_long ([#2230](https://github.com/betagouv/csplab/pull/2230))
+- Reprend le diplôme d'État Talentsoft dans criteres.diplome ([#2289](https://github.com/betagouv/csplab/pull/2289))
+- Déduit le département chef-lieu des offres en France sans département ([#2317](https://github.com/betagouv/csplab/pull/2317))
+- Exige que chaque fragment du changelog de l'API cite ses routes ([#2295](https://github.com/betagouv/csplab/pull/2295))
+- Publie le changelog de l'API sur une page filtrable ([#2296](https://github.com/betagouv/csplab/pull/2296))
+- Publie le changelog de l'API en Markdown, JSON et Atom ([#2297](https://github.com/betagouv/csplab/pull/2297))
+- Publie le guide de l'API en Markdown et un /llms.txt pour les agents ([#2298](https://github.com/betagouv/csplab/pull/2298))
+- Déduit les métiers à plusieurs domaines depuis /api/v1/metiers ([#2346](https://github.com/betagouv/csplab/pull/2346))
+
+#### <!-- 2 --> Modified
+
+- Ne cherche plus par nom le SIRET des bureaux et sous-directions DILA ([#2187](https://github.com/betagouv/csplab/pull/2187))
+- Passe la liste des métiers en Django idiomatique (ADR-009) ([#2349](https://github.com/betagouv/csplab/pull/2349))
+
+#### <!-- 3 --> Fixed
+
+- Déduit la zone géographique d'une offre depuis son département ([#2097](https://github.com/betagouv/csplab/pull/2097))
+- Ne déduit plus le domaine du préfixe du code métier ([#2118](https://github.com/betagouv/csplab/pull/2118))
+- Rattrape la zone géographique des offres Talentsoft déjà publiées ([#2139](https://github.com/betagouv/csplab/pull/2139))
+- Attribue un SIRET partagé entre référentiels au référentiel qui fait foi ([#2144](https://github.com/betagouv/csplab/pull/2144))
+- Attribue les SIRET DILA via un mapping vérifié et répare la hiérarchie ([#2148](https://github.com/betagouv/csplab/pull/2148))
+- Convertit les compétences attendues Talentsoft en Markdown ([#2160](https://github.com/betagouv/csplab/pull/2160))
+- Convertit le fondement juridique Talentsoft en Markdown ([#2167](https://github.com/betagouv/csplab/pull/2167))
+- Relance le chargement des sources au démarrage si le web ne répond pas ([#2177](https://github.com/betagouv/csplab/pull/2177))
+- Localise les offres des collectivités d'outre-mer saisies comme un pays ([#2209](https://github.com/betagouv/csplab/pull/2209))
+- Accepte les offres localisées hors de France dans l'API v1 ([#2210](https://github.com/betagouv/csplab/pull/2210))
+- Localise les offres Talentsoft à l'étranger ([#2211](https://github.com/betagouv/csplab/pull/2211))
+- Garde les départements 08 et 09 en chaînes dans le schéma OpenAPI ([#2224](https://github.com/betagouv/csplab/pull/2224))
+- Rend unique le slug des sources ([#2251](https://github.com/betagouv/csplab/pull/2251))
+- Envoie region et departement à null hors de France ([#2237](https://github.com/betagouv/csplab/pull/2237))
+- Signale les offres Talentsoft à plusieurs lieux ([#2262](https://github.com/betagouv/csplab/pull/2262))
+- Rejette la quotité de temps de travail saisie comme diplôme d'État ([#2285](https://github.com/betagouv/csplab/pull/2285))
+
+#### <!-- 4 --> Documentation
+
+- Aligne l'annexe Talentsoft du guide API sur le code ([#2156](https://github.com/betagouv/csplab/pull/2156))
+- Documente chaque champ de offres/creer_modifier dans le schéma OpenAPI ([#2306](https://github.com/betagouv/csplab/pull/2306))
+
+
+### Recruteur
+
+#### <!-- 0 --> Breaking Changes
+
+- Paginer la liste des organismes pour un staff ([#2197](https://github.com/betagouv/csplab/pull/2197))
+
+#### <!-- 1 --> Added
+
+- Distingue notes d'équipe et notes personnelles ([#2096](https://github.com/betagouv/csplab/pull/2096))
+- Ajoute la bascule de visibilité d'une note ([#2099](https://github.com/betagouv/csplab/pull/2099))
+- Aligne la barre d'action du kanban sur celle des tableaux ([#2114](https://github.com/betagouv/csplab/pull/2114))
+- Sème la démo sur huit organismes avec des CV variés ([#2111](https://github.com/betagouv/csplab/pull/2111))
+- Sème des notes d'appel et d'entretien dans la démo ([#2115](https://github.com/betagouv/csplab/pull/2115))
+- Sème les fils de messagerie de la démo ([#2120](https://github.com/betagouv/csplab/pull/2120))
+- Ajoute la réponse automatique des candidats fictifs ([#2128](https://github.com/betagouv/csplab/pull/2128))
+- Pose une étiquette sur une note ([#2133](https://github.com/betagouv/csplab/pull/2133))
+- Ajoute la Caisse des dépôts au jeu de démo ([#2147](https://github.com/betagouv/csplab/pull/2147))
+- Retire une étiquette d'une note ([#2135](https://github.com/betagouv/csplab/pull/2135))
+- Recherche les organismes par nom sans tenir compte des accents ([#2141](https://github.com/betagouv/csplab/pull/2141))
+- Intègre la modification des droits d'accès d'un membre dans un panneau ([#2127](https://github.com/betagouv/csplab/pull/2127))
+- Remplace le vocabulaire membre par compte utilisateur dans l'organisme ([#2193](https://github.com/betagouv/csplab/pull/2193))
+- Corrige les libellés, confirme l'envoi d'un message et le changement d'étape ([#2129](https://github.com/betagouv/csplab/pull/2129))
+- Expose le motif de refus dans le détail candidature ([#2182](https://github.com/betagouv/csplab/pull/2182))
+- Assigne un responsable depuis la ligne d'un recrutement ([#2185](https://github.com/betagouv/csplab/pull/2185))
+- Ajoute ONACVG, Conseil d'État et AEFE au jeu de démo ([#2203](https://github.com/betagouv/csplab/pull/2203))
+- Intègre la modification d'une étiquette ([#2200](https://github.com/betagouv/csplab/pull/2200))
+- Actions autorisées dans la liste des organismes ([#2222](https://github.com/betagouv/csplab/pull/2222))
+- Actions autorisées dans un recrutement / candidature ([#2232](https://github.com/betagouv/csplab/pull/2232))
+- Ajoute la recherche d'organismes par nom pour un staff ([#2214](https://github.com/betagouv/csplab/pull/2214))
+- Conditionne le menu d'un organisme à ses actions ([#2249](https://github.com/betagouv/csplab/pull/2249))
+- Intègre la page d'accueil de l'organisme ([#2271](https://github.com/betagouv/csplab/pull/2271))
+- Expose les actions autorisées de chaque note ([#2257](https://github.com/betagouv/csplab/pull/2257))
+- Ajoute les étapes à la vue liste d'un recrutement ([#2269](https://github.com/betagouv/csplab/pull/2269))
+- Expose les étiquettes d'une note ([#2277](https://github.com/betagouv/csplab/pull/2277))
+- Expose les actions autorisées d'un organisme ([#2286](https://github.com/betagouv/csplab/pull/2286))
+- Renseigne les messages non lus des recrutements ([#2327](https://github.com/betagouv/csplab/pull/2327))
+- Historise les volumes de candidatures, recrutements et membres ([#2339](https://github.com/betagouv/csplab/pull/2339))
+- Historise les indicateurs de collaboration et de dossier ([#2340](https://github.com/betagouv/csplab/pull/2340))
+- Historise les indicateurs d'étiquettes et d'organisation ([#2341](https://github.com/betagouv/csplab/pull/2341))
+
+#### <!-- 2 --> Modified
+
+- Mise à jour des routes des recrutements actifs et archivés ([#2192](https://github.com/betagouv/csplab/pull/2192))
+- Compte agents et offres par sous-requête dans la liste des organismes ([#2215](https://github.com/betagouv/csplab/pull/2215))
+- S'appuie sur les actions autorisées dans le front ([#2240](https://github.com/betagouv/csplab/pull/2240))
+- Cherche les organismes du sélecteur staff au serveur ([#2248](https://github.com/betagouv/csplab/pull/2248))
+- Simplifie la lecture du détail d'un organisme ([#2279](https://github.com/betagouv/csplab/pull/2279))
+- Simplifie la mise à jour d'un organisme ([#2281](https://github.com/betagouv/csplab/pull/2281))
+- Alimente le kanban depuis la vue liste ([#2308](https://github.com/betagouv/csplab/pull/2308))
+- Prend les étapes des candidatures dans la vue liste ([#2310](https://github.com/betagouv/csplab/pull/2310))
+- Retire la requête kanban du front ([#2312](https://github.com/betagouv/csplab/pull/2312))
+- Renomme le type des colonnes du kanban ([#2314](https://github.com/betagouv/csplab/pull/2314))
+- Supprime la vue kanban d'un recrutement ([#2315](https://github.com/betagouv/csplab/pull/2315))
+- Réécrit le calcul des statistiques quotidiennes en style ADR-009 ([#2337](https://github.com/betagouv/csplab/pull/2337))
+- Renomme les métriques quotidiennes en français ([#2338](https://github.com/betagouv/csplab/pull/2338))
+
+#### <!-- 3 --> Fixed
+
+- Corrige la sélection en lot du kanban et des recrutements ([#2121](https://github.com/betagouv/csplab/pull/2121))
+- Ignorer les offres archivées dans la liste des organismes ([#2217](https://github.com/betagouv/csplab/pull/2217))
+- Reprend les retours de revue du jeu de démo ([#2213](https://github.com/betagouv/csplab/pull/2213))
+- Masque les actions de recrutement non autorisées ([#2241](https://github.com/betagouv/csplab/pull/2241))
+- Affiche tous les organismes au-delà de 1000 ([#2252](https://github.com/betagouv/csplab/pull/2252))
+- Ajoute un écran d'erreur quand le compte ne se charge pas ([#2278](https://github.com/betagouv/csplab/pull/2278))
+- Compte les candidatures sélectionnées dans le kanban ([#2316](https://github.com/betagouv/csplab/pull/2316))
+
+
+### Referentiel
+
+#### <!-- 0 --> Breaking Changes
+
+- Stocke toutes les localisations d'une offre ([#2263](https://github.com/betagouv/csplab/pull/2263))
+- Expose et recherche toutes les localisations d'une offre ([#2264](https://github.com/betagouv/csplab/pull/2264))
+- Renseigne parentCode dans les référentiels de lieux de fake-ts ([#2270](https://github.com/betagouv/csplab/pull/2270))
+- Expose dans fake-ts les champs d'offre déjà enregistrés ([#2283](https://github.com/betagouv/csplab/pull/2283))
+
+#### <!-- 1 --> Added
+
+- Impose en base au moins une catégorie par offre ([#2179](https://github.com/betagouv/csplab/pull/2179))
+- Ajoute Saint-Barthélemy et Saint-Martin aux collectivités d'outre-mer ([#2208](https://github.com/betagouv/csplab/pull/2208))
+- Renseigne geographicalLocation avec la zone des lieux dans fake-ts ([#2268](https://github.com/betagouv/csplab/pull/2268))
+- Ajoute le référentiel Talentsoft des diplômes d'État ([#2288](https://github.com/betagouv/csplab/pull/2288))
+- Expose le diplôme d'État dans fake-ts comme Talentsoft ([#2290](https://github.com/betagouv/csplab/pull/2290))
+- Renvoie dans fake-ts un diplôme libre de criteres.diplome ([#2305](https://github.com/betagouv/csplab/pull/2305))
+- Renseigne le référentiel des métiers au chargement ([#2350](https://github.com/betagouv/csplab/pull/2350))
+
+#### <!-- 2 --> Modified
+
+- Retire les colonnes de localisation de la table offers ([#2265](https://github.com/betagouv/csplab/pull/2265))
+
+#### <!-- 3 --> Fixed
+
+- Réaligne le domaine des offres incohérentes avec leur métier ([#2117](https://github.com/betagouv/csplab/pull/2117))
+
+#### <!-- 4 --> Documentation
+
+- Documente le passage de l'API vacancies Talentsoft à l'API v1 ([#2302](https://github.com/betagouv/csplab/pull/2302))
+- Documente les diplômes d'État conseillés pour criteres.diplome ([#2303](https://github.com/betagouv/csplab/pull/2303))
+- Documente l'identification des lieux de fake-ts par clientCode ([#2344](https://github.com/betagouv/csplab/pull/2344))
+
+
+### Tooling
+
+#### <!-- 1 --> Added
+
+- Restaure la base ingestion depuis la démo ou la prod via le CLI Scalingo ([#2190](https://github.com/betagouv/csplab/pull/2190))
+
+#### <!-- 2 --> Modified
+
+- Partage la configuration Postgres locale entre web et ingestion ([#2189](https://github.com/betagouv/csplab/pull/2189))
+
+#### <!-- 3 --> Fixed
+
+- Affiche la compatibilité sous chaque changement du changelog de l'API ([#2151](https://github.com/betagouv/csplab/pull/2151))
+
+
+## [0.5.0] - 2026-10-27
+
+### Candidatures
+
+#### <!-- 1 --> Added
+
+- Modifier une note ([#2098](https://github.com/betagouv/csplab/pull/2098))
+- Supprimer une note ([#2100](https://github.com/betagouv/csplab/pull/2100))
+
+#### <!-- 2 --> Modified
+
+- Centralise le passage par le motif de refus ([#1926](https://github.com/betagouv/csplab/pull/1926))
+- Déplace la clé des activités dans queryKeys ([#1978](https://github.com/betagouv/csplab/pull/1978))
+- Formateur nom candidat ([#1979](https://github.com/betagouv/csplab/pull/1979))
+
+
+### Identite
+
+#### <!-- 1 --> Added
+
+- Lister les actions autorisées pour un agent (partie 1) ([#2007](https://github.com/betagouv/csplab/pull/2007))
+- Lister les actions autorisées pour un agent (partie 2) ([#2011](https://github.com/betagouv/csplab/pull/2011))
+- Lister les actions autorisées par recrutement pour un agent ([#2037](https://github.com/betagouv/csplab/pull/2037))
+
+#### <!-- 2 --> Modified
+
+- Convertit create_candidat (ADR-009) ([#1922](https://github.com/betagouv/csplab/pull/1922))
+- Convertit create_agent (ADR-009) ([#1940](https://github.com/betagouv/csplab/pull/1940))
+- Convertit get_utilisateur_details (ADR-009) ([#1877](https://github.com/betagouv/csplab/pull/1877))
+- Retire la chaîne OrganismeRole devenue morte ([#1928](https://github.com/betagouv/csplab/pull/1928))
+- Retire la chaîne de création du candidat morte ([#1931](https://github.com/betagouv/csplab/pull/1931))
+
+#### <!-- 3 --> Fixed
+
+- Limite les requêtes anonymes par X-Real-IP ([#1964](https://github.com/betagouv/csplab/pull/1964))
+- N'émet les en-têtes X-RateLimit-* que pour les vues limitées ([#1966](https://github.com/betagouv/csplab/pull/1966))
+- Set session lifetime to 24h for RGAA 13.1 ([#1970](https://github.com/betagouv/csplab/pull/1970))
+- Retire les organismes supprimés de /utilisateur/me ([#1998](https://github.com/betagouv/csplab/pull/1998))
+
+
+### Ingestion
+
+#### <!-- 0 --> Breaking Changes
+
+- Affiche les descriptions des offres en Markdown ([#2008](https://github.com/betagouv/csplab/pull/2008))
+- Exige un lien Legifrance pour l'avis de vacance de l'API ([#2043](https://github.com/betagouv/csplab/pull/2043))
+- Franciser le champ code_emploi_csp de GET /api/v1/metiers ([#2051](https://github.com/betagouv/csplab/pull/2051))
+- Rejette une région et un département incohérents dans l'API d'offres ([#2076](https://github.com/betagouv/csplab/pull/2076))
+- Rejette un code pays qui n'est pas en majuscules dans l'API d'offres ([#2073](https://github.com/betagouv/csplab/pull/2073))
+- Rejette un code pays invalide dans l'API organismes ([#2084](https://github.com/betagouv/csplab/pull/2084))
+
+#### <!-- 1 --> Added
+
+- Change le format des contacts de l'offre ([#1935](https://github.com/betagouv/csplab/pull/1935))
+- Renseigne les contacts de l'offre depuis Talentsoft ([#1936](https://github.com/betagouv/csplab/pull/1936))
+- Ajoute le champ email_candidature à l'offre ([#1944](https://github.com/betagouv/csplab/pull/1944))
+- Renseigne email_candidature depuis Talentsoft ([#1946](https://github.com/betagouv/csplab/pull/1946))
+- Fait passer les appels ingestion → web par le réseau privé Scalingo ([#1974](https://github.com/betagouv/csplab/pull/1974))
+- Enregistre et expose la date de fin de publication des offres ([#1990](https://github.com/betagouv/csplab/pull/1990))
+- Conserve la mise en forme des descriptions en Markdown ([#1996](https://github.com/betagouv/csplab/pull/1996))
+- Ouvre /fret sans authentification derrière un feature flag ([#2004](https://github.com/betagouv/csplab/pull/2004))
+- Renvoie les descriptions en HTML dans l'API fake-ts ([#2024](https://github.com/betagouv/csplab/pull/2024))
+- Ingère trois champs personnalisés Talentsoft lus par WordPress ([#2032](https://github.com/betagouv/csplab/pull/2032))
+
+#### <!-- 2 --> Modified
+
+- Rend le guide API avec markdown-it-py et retire la dépendance markdown ([#2026](https://github.com/betagouv/csplab/pull/2026))
+
+#### <!-- 3 --> Fixed
+
+- Renvoie une 403 pour une source non autorisée ([#1941](https://github.com/betagouv/csplab/pull/1941))
+- Rend Qdrant optionnel et fiabilise l'archivage d'offre ([#1955](https://github.com/betagouv/csplab/pull/1955))
+- Fiabilise l'adresse IP des journaux d'API ([#1963](https://github.com/betagouv/csplab/pull/1963))
+- Plafonne la taille de page des API paginées ([#1967](https://github.com/betagouv/csplab/pull/1967))
+- Écoute sur 0.0.0.0 pour le réseau privé Scalingo ([#1989](https://github.com/betagouv/csplab/pull/1989))
+- Renvoie la description de l'organisme dans l'API fake-ts ([#2028](https://github.com/betagouv/csplab/pull/2028))
+- Rend latitude et longitude facultatives dans l'API offres ([#2082](https://github.com/betagouv/csplab/pull/2082))
+- Corrige la région et le département des offres d'outre-mer et ARS ([#2077](https://github.com/betagouv/csplab/pull/2077))
+
+#### <!-- 4 --> Documentation
+
+- Documente le nombre de postes Talentsoft jamais renseigné ([#1983](https://github.com/betagouv/csplab/pull/1983))
+- Documente les compétences Talentsoft jamais renseignées ([#1984](https://github.com/betagouv/csplab/pull/1984))
+- Indique l'interface Fret de démo dans la documentation de l'API des offres ([#2019](https://github.com/betagouv/csplab/pull/2019))
+
+
+### Messages
+
+#### <!-- 1 --> Added
+
+- Expose les conversations non lues dans l'API ([#1971](https://github.com/betagouv/csplab/pull/1971))
+- Calcule le marqueur lu/non lu des conversations ([#1981](https://github.com/betagouv/csplab/pull/1981))
+- Marque une conversation comme lue lors de l'affichage des messages ([#1973](https://github.com/betagouv/csplab/pull/1973))
+
+
+### Recruteur
+
+#### <!-- 1 --> Added
+
+- Ajoute un seed de démo sur un organisme existant ([#1949](https://github.com/betagouv/csplab/pull/1949))
+- Alimente la liste des superviseurs des organismes ([#1917](https://github.com/betagouv/csplab/pull/1917))
+- Ajoute le modèle des étiquettes et leurs liaisons ([#1993](https://github.com/betagouv/csplab/pull/1993))
+- Calcule les conversations non lues par candidature ([#1999](https://github.com/betagouv/csplab/pull/1999))
+- Ajoute les règles et services des étiquettes ([#2044](https://github.com/betagouv/csplab/pull/2044))
+- Liste et crée les étiquettes d'un organisme ([#2022](https://github.com/betagouv/csplab/pull/2022))
+- Modifie le libellé et la couleur d'une étiquette ([#2036](https://github.com/betagouv/csplab/pull/2036))
+- Ajoute un sélecteur d'espace et adapte le rail au rôle dans l'organisme ([#2016](https://github.com/betagouv/csplab/pull/2016))
+- Supprime une étiquette et compte ses poses ([#2047](https://github.com/betagouv/csplab/pull/2047))
+- Expose le nombre de poses de chaque étiquette ([#2065](https://github.com/betagouv/csplab/pull/2065))
+- Ajoute l'onglet des étiquettes dans les paramètres de l'organisme ([#2094](https://github.com/betagouv/csplab/pull/2094))
+
+#### <!-- 2 --> Modified
+
+- Convertit le service get_recrutement_detail dans le style ADR-009 ([#1808](https://github.com/betagouv/csplab/pull/1808))
+- Convertit le service `list_organismes` en style ADR-009 ([#1916](https://github.com/betagouv/csplab/pull/1916))
+- Mutualise l'ajout d'un agent trouvé par email ([#1882](https://github.com/betagouv/csplab/pull/1882))
+- Retire le code redondant ([#1976](https://github.com/betagouv/csplab/pull/1976))
+- Formateurs nom agent ([#1980](https://github.com/betagouv/csplab/pull/1980))
+- Les services ADR-009 reçoivent request.user ([#1988](https://github.com/betagouv/csplab/pull/1988))
+- Convertit le service create_organisme en style ADR-009 ([#1923](https://github.com/betagouv/csplab/pull/1923))
+- Les services de messagerie reçoivent request.user ([#2005](https://github.com/betagouv/csplab/pull/2005))
+- Handle OrganismeView exception in ADR-009 style ([#2003](https://github.com/betagouv/csplab/pull/2003))
+- Convertir le service de liste des candidatures en ADR-009 ([#1995](https://github.com/betagouv/csplab/pull/1995))
+- Nomme usecases et services en anglais (ADR-011) ([#2021](https://github.com/betagouv/csplab/pull/2021))
+- Migre les listes de recrutements vers ADR-009 ([#2017](https://github.com/betagouv/csplab/pull/2017))
+- Remplace les watch des panneaux de formulaire par une ouverture explicite ([#2095](https://github.com/betagouv/csplab/pull/2095))
+- Simplifie la modification d'étiquette après revue ([#2083](https://github.com/betagouv/csplab/pull/2083))
+
+#### <!-- 3 --> Fixed
+
+- Un agent avec rôle recrutement peut gérer les agents de son recrutement ([#1809](https://github.com/betagouv/csplab/pull/1809))
+- Corrige le style du sous-titre des recrutements ([#1977](https://github.com/betagouv/csplab/pull/1977))
+- Exclut les organismes supprimés de la liste ([#1997](https://github.com/betagouv/csplab/pull/1997))
+- Revert first name - last name in the superviseurs' organisme list ([#2001](https://github.com/betagouv/csplab/pull/2001))
+
+
+### Referentiel
+
+#### <!-- 1 --> Added
+
+- Expose GET /api/v1/organismes en lecture ([#2055](https://github.com/betagouv/csplab/pull/2055))
+
+#### <!-- 3 --> Fixed
+
+- Exclut les métiers sans code_emploi_csp ([#2046](https://github.com/betagouv/csplab/pull/2046))
+
+#### <!-- 4 --> Documentation
+
+- Documente le lien entre metier et offer_family_code ([#2034](https://github.com/betagouv/csplab/pull/2034))
+
+
+### Tooling
+
+#### <!-- 4 --> Documentation
+
+- Met à jour le gabarit des Pull Requests ([#1934](https://github.com/betagouv/csplab/pull/1934))
+- Ajoute l'ADR 011 sur la langue des identifiants et un glossaire métier ([#1893](https://github.com/betagouv/csplab/pull/1893))
+
+
 ## [0.4.0] - 2026-10-13
 
 ### Candidatures

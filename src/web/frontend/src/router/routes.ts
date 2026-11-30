@@ -1,17 +1,17 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import type { CandidaturePanelRouteNames } from './names'
-import type { EtapesRecrutementType } from '@/features/etapes-recrutement/composables/useEtapesRecrutement'
 import { tabMetaFor } from '@/composables/navigation/tabs'
 import { CANDIDATURE_PANEL_TAB_LABELS } from '@/features/candidatures/constants/candidature'
-import { ETAPES_TEXTS_ORGANISME } from '@/features/etapes-recrutement/constants/etape-recrutement'
 import { ORGANISME_TAB_LABELS } from '@/features/organismes/constants/organisme'
 import { RECRUTEMENT_DETAIL_TAB_LABELS, RECRUTEMENT_TAB_LABELS } from '@/features/recrutements/constants/recrutement'
+import { redirectHome } from './home'
 import {
   CANDIDATURE_PANEL_ROUTE_NAMES,
-  CANDIDATURES_VIEW_ROUTE_NAMES,
+  CANDIDATURES_LAYOUT_ROUTE_NAMES,
   HOME_ROUTE_NAME,
   NOT_FOUND_ROUTE_NAME,
-  ORGANISME_SECTION_ROUTE_NAMES,
+  ORGANISME_HOME_ROUTE_NAME,
+  ORGANISME_NAV_ROUTE_NAMES,
   ORGANISME_TAB_ROUTE_NAMES,
   ORGANISMES_ROUTE_NAME,
   RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES,
@@ -26,7 +26,7 @@ const recrutementsTabMeta = tabMetaFor(RECRUTEMENT_TAB_LABELS)
 const recrutementTabMeta = tabMetaFor(RECRUTEMENT_DETAIL_TAB_LABELS)
 const panelTabMeta = tabMetaFor(CANDIDATURE_PANEL_TAB_LABELS)
 
-const RecrutementsView = () => import('@/features/recrutements/views/RecrutementsView.vue')
+const HomeView = () => import('@/features/home/views/HomeView.vue')
 const CandidaturePanelView = () => import('@/features/candidatures/views/CandidaturePanelView.vue')
 
 function paramsAsProps(...names: string[]) {
@@ -71,18 +71,18 @@ const recrutementRoutes: RouteRecordRaw[] = [
         children: [
           {
             path: '',
-            name: CANDIDATURES_VIEW_ROUTE_NAMES.kanban,
+            name: CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban,
             component: () => import('@/features/candidatures/views/CandidaturesKanbanView.vue'),
             props: recrutementProps,
-            meta: { candidaturesView: 'kanban' },
+            meta: { candidaturesLayout: 'kanban' },
             children: candidaturePanelRoutes(CANDIDATURE_PANEL_ROUTE_NAMES.kanban),
           },
           {
             path: 'liste',
-            name: CANDIDATURES_VIEW_ROUTE_NAMES.liste,
+            name: CANDIDATURES_LAYOUT_ROUTE_NAMES.liste,
             component: () => import('@/features/candidatures/views/CandidaturesListeView.vue'),
             props: candidatureProps,
-            meta: { candidaturesView: 'liste' },
+            meta: { candidaturesLayout: 'liste' },
             children: candidaturePanelRoutes(CANDIDATURE_PANEL_ROUTE_NAMES.liste),
           },
         ],
@@ -96,7 +96,7 @@ const recrutementRoutes: RouteRecordRaw[] = [
       {
         path: 'equipe',
         name: RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe,
-        component: () => import('@/features/equipe-recrutement/components/EquipeRecrutementSection.vue'),
+        component: () => import('@/features/equipe-recrutement/views/EquipeRecrutementView.vue'),
         props: true,
         meta: recrutementTabMeta('equipe'),
       },
@@ -111,9 +111,10 @@ const recrutementRoutes: RouteRecordRaw[] = [
 ]
 
 const organismeRoutes: RouteRecordRaw[] = [
+  { path: 'accueil', name: ORGANISME_HOME_ROUTE_NAME, component: HomeView, props: true },
   {
     path: '',
-    name: ORGANISME_SECTION_ROUTE_NAMES.parametres,
+    name: ORGANISME_NAV_ROUTE_NAMES.parametres,
     children: [
       {
         path: '',
@@ -123,19 +124,23 @@ const organismeRoutes: RouteRecordRaw[] = [
           {
             path: '',
             name: ORGANISME_TAB_ROUTE_NAMES.membres,
-            component: () => import('@/features/organismes/components/OrganismeAgentsSection.vue'),
+            component: () => import('@/features/organismes/views/OrganismeAgentsView.vue'),
             props: true,
             meta: organismeTabMeta('membres'),
           },
           {
             path: 'etapes',
             name: ORGANISME_TAB_ROUTE_NAMES.etapes,
-            component: () => import('@/features/etapes-recrutement/components/EtapesRecrutementList.vue'),
-            props: ({ params }) => ({
-              params: { type: 'organisme', organismeUuid: String(params.organismeUuid) } satisfies EtapesRecrutementType,
-              texts: ETAPES_TEXTS_ORGANISME,
-            }),
+            component: () => import('@/features/etapes-recrutement/views/OrganismeEtapesView.vue'),
+            props: true,
             meta: organismeTabMeta('etapes'),
+          },
+          {
+            path: 'etiquettes',
+            name: ORGANISME_TAB_ROUTE_NAMES.tags,
+            component: () => import('@/features/tags/views/TagsView.vue'),
+            props: true,
+            meta: organismeTabMeta('tags'),
           },
         ],
       },
@@ -143,10 +148,29 @@ const organismeRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'recrutements',
-    name: ORGANISME_SECTION_ROUTE_NAMES.recrutements,
+    name: ORGANISME_NAV_ROUTE_NAMES.recrutements,
     children: [
-      { path: '', name: RECRUTEMENTS_TAB_ROUTE_NAMES.actifs, component: RecrutementsView, props: true, meta: recrutementsTabMeta('actifs') },
-      { path: 'archives', name: RECRUTEMENTS_TAB_ROUTE_NAMES.archives, component: RecrutementsView, props: true, meta: recrutementsTabMeta('archives') },
+      {
+        path: '',
+        component: () => import('@/features/recrutements/views/RecrutementsView.vue'),
+        props: true,
+        children: [
+          {
+            path: '',
+            name: RECRUTEMENTS_TAB_ROUTE_NAMES.actifs,
+            component: () => import('@/features/recrutements/views/RecrutementsActifsView.vue'),
+            props: true,
+            meta: recrutementsTabMeta('actifs'),
+          },
+          {
+            path: 'archives',
+            name: RECRUTEMENTS_TAB_ROUTE_NAMES.archives,
+            component: () => import('@/features/recrutements/views/RecrutementsArchivesView.vue'),
+            props: true,
+            meta: recrutementsTabMeta('archives'),
+          },
+        ],
+      },
       { path: `:recrutementUuid${UUID}`, children: recrutementRoutes },
     ],
   },
@@ -156,7 +180,8 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: HOME_ROUTE_NAME,
-    component: () => import('@/views/HomeView.vue'),
+    component: HomeView,
+    beforeEnter: redirectHome,
   },
   {
     path: '/organismes',

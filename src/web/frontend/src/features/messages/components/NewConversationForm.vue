@@ -56,7 +56,6 @@ function discard(): void {
 useUnsavedChanges(
   () => objet.value !== '' || content.value !== '' || documents.value.length > 0,
   discard,
-  { isLeftBy: to => to.name !== props.routes.create },
 )
 
 const canSend = computed(() =>
@@ -79,6 +78,7 @@ async function send(): Promise<void> {
   try {
     const conversation = await create({ objet: objet.value, content: content.value, documents: documents.value })
     discard()
+    addToast({ variant: 'success', title: 'Conversation créée' })
     void router.push({
       name: props.routes.conversation,
       params: { ...route.params, conversationUuid: conversation.uuid },
@@ -187,7 +187,8 @@ async function send(): Promise<void> {
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-  border: 1px solid var(--border-default-grey);
+  border: 1px solid var(--csp-surface-border-color);
+  border-radius: var(--csp-surface-radius);
 }
 
 .new-conversation__header {
@@ -219,7 +220,7 @@ async function send(): Promise<void> {
   flex-direction: column;
   gap: var(--csp-space-3);
   padding: var(--csp-space-5) var(--csp-space-6);
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--csp-divider-color);
 }
 
 .new-conversation__actions {

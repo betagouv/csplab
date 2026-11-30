@@ -68,11 +68,13 @@ const { showLabels } = useSidebar()
   align-items: center;
   justify-content: center;
   gap: var(--sidebar-leading-gap);
+  border-radius: var(--csp-nav-radius);
   width: var(--sidebar-item-size);
   height: var(--sidebar-item-size);
   padding: 0;
   border: none;
-  background: var(--background-alt-grey);
+  background: var(--csp-nav-background);
+  transition: background-color var(--csp-motion-duration-state);
   text-decoration: none;
   cursor: pointer;
   flex-shrink: 0;
@@ -87,11 +89,11 @@ const { showLabels } = useSidebar()
   }
 
   &:hover {
-    background: var(--background-alt-grey-hover);
+    background: var(--csp-nav-background-hover);
   }
 
   &:active {
-    background: var(--background-alt-grey-active);
+    background: var(--csp-nav-background-active);
   }
 
   &:focus-visible {

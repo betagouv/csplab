@@ -2,6 +2,8 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework import status
 
@@ -9,10 +11,12 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
+from infrastructure.django_apps.tag.models import TagCategory, TagColor
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -26,6 +30,10 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
 )
+from infrastructure.factories.tag.tag_django_factory import (
+    RecrutementAgentTagDjangoFactory,
+    TagDjangoFactory,
+)
 
 UNSET = object()
 
@@ -36,7 +44,26 @@ NOMBRE_REQUETES_ATTENDU = (
     + 1  # agent's role
     + 1  # matching recrutement with organisme
     + 2  # pagination : count + page
+    + 1  # prefetch tags_liaisons (tag via select_related)
 )
+NOMBRE_REQUETES_POST_ATTENDU = (
+    2  # authentification
+    + 1  # organisme
+    + 1  # agent's role
+    + 1  # agent's profile
+    + 1  # matching recrutement with organisme
+    + 1  # agent is not already a member
+    + 1  # savepoint : service transaction
+    + 1  # agent attached to organisme
+    + 3  # update_or_create : savepoint, lookup, savepoint
+    + 1  # insert recrutement_agent
+    + 2  # release : create, update_or_create
+    + 2  # audit log : update, insert
+    + 1  # release : service transaction
+    + 1  # serializer : agent's utilisateur
+    + 1  # serializer : tags
+)
+_ACTIONS_SUR_MEMBRE = ["update_recrutement_agent", "revoke_recrutement_agent"]
 
 
 def _url(organisme_uuid, recrutement_uuid):
@@ -58,6 +85,57 @@ def _recrutement_from_another_organisme_ids(organisme):
     autre_organisme = OrganismeDjangoFactory()
     recrutement = RecrutementDjangoFactory(organisme=autre_organisme)
     return organisme.id, recrutement.pk
+
+
+def _responsable_non_superviseur(test_user):
+    agent, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.AGENT, utilisateur=test_user
+    )
+    recrutement = RecrutementDjangoFactory(organisme=organisme)
+    RecrutementAgentDjangoFactory(
+        recrutement=recrutement,
+        agent=agent,
+        role=AgentRecrutementRole.RESPONSABLE.value,
+    )
+    return organisme, recrutement, agent
+
+
+def _membre(organisme, recrutement, role):
+    agent = _agent_a_ajouter(organisme, deja_rattache=True)
+    RecrutementAgentDjangoFactory(recrutement=recrutement, agent=agent, role=role.value)
+    return agent
+
+
+def _evenements_audit(agent):
+    return list(
+        AuditLogModel.objects.filter(
+            ressource_kind="RecrutementAgent", ressource_id=agent.utilisateur_id
+        ).values_list("event_name", flat=True)
+    )
+
+
+def _revocation(agent, role):
+    return {
+        **_payload(agent, role),
+        "date_revocation_recrutement": datetime.now(UTC),
+    }
+
+
+def _role_et_revocation(recrutement, agent):
+    membre = RecrutementAgentModel.objects.get(recrutement=recrutement, agent=agent)
+    return membre.role, membre.date_revocation
+
+
+def _agent_a_ajouter(organisme, *, deja_rattache):
+    if deja_rattache:
+        return OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+    return AgentDjangoFactory()
+
+
+def _payload(agent, role):
+    return {"agent_id": str(agent.utilisateur_id), "recrutement_role": role.value}
 
 
 class TestRecrutementAgentsView:
@@ -145,7 +223,38 @@ class TestRecrutementAgentsViewDbVerified:
                 "poste": membre.intitule_poste,
                 "email": membre.utilisateur.email,
                 "recrutement_role": AgentRecrutementRole.RESPONSABLE.value,
+                "tags": [],
+                "authorized_actions": _ACTIONS_SUR_MEMBRE,
             }
+        ]
+
+    def test_lists_each_agent_tags(self, authenticated_client, test_user):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        etiquete = AgentDjangoFactory()
+        recrutement = RecrutementDjangoFactory(
+            organisme=organisme, agent_link__agent=etiquete
+        )
+        RecrutementAgentDjangoFactory(recrutement=recrutement)
+        membre_etiquete = RecrutementAgentModel.objects.get(
+            recrutement=recrutement, agent=etiquete
+        )
+        tag = TagDjangoFactory(
+            organisme=organisme,
+            category=TagCategory.RECRUTEMENT_AGENT,
+            name="Pilote",
+            color=TagColor.VERT,
+        )
+        RecrutementAgentTagDjangoFactory(recrutement_agent=membre_etiquete, tag=tag)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [r["tags"] for r in response.json()["results"]] == [
+            [{"uuid": str(tag.id), "name": "Pilote", "color": "vert"}],
+            [],
         ]
 
     def test_lists_every_agent_of_the_recrutement(
@@ -177,7 +286,10 @@ class TestRecrutementAgentsViewDbVerified:
             utilisateur=test_user,
         )
         recrutement = RecrutementDjangoFactory(organisme=organisme)
-        RecrutementAgentDjangoFactory.create_batch(5, recrutement=recrutement)
+        for membre in RecrutementAgentDjangoFactory.create_batch(
+            5, recrutement=recrutement
+        ):
+            RecrutementAgentTagDjangoFactory(recrutement_agent=membre)
 
         with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
             response = authenticated_client.get(_url(organisme.id, recrutement.pk))
@@ -237,10 +349,34 @@ class TestRecrutementAgentsViewPost:
             "poste": membre.intitule_poste,
             "email": membre.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
+            "tags": [],
+            "authorized_actions": _ACTIONS_SUR_MEMBRE,
         }
         assert RecrutementAgentModel.objects.filter(
             recrutement=recrutement, agent=membre
         ).exists()
+
+    def test_does_not_replay_the_permission_checks_for_the_authorized_actions(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        payload = {
+            "agent_id": str(membre.utilisateur_id),
+            "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
+        }
+
+        with django_assert_num_queries(NOMBRE_REQUETES_POST_ATTENDU):
+            response = authenticated_client.post(
+                _url(organisme.id, recrutement.pk), payload
+            )
+
+        assert response.status_code == status.HTTP_201_CREATED
 
     def test_staff_can_add_agent_without_organisme_role(self, api_client):
         staff_user = UtilisateurDjangoFactory(is_staff=True)
@@ -380,6 +516,125 @@ class TestRecrutementAgentsViewPost:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT
+
+    @pytest.mark.parametrize(
+        "role",
+        [AgentRecrutementRole.RECRUTEUR, AgentRecrutementRole.CONTRIBUTEUR],
+    )
+    @pytest.mark.parametrize("deja_rattache", [True, False], ids=["membre", "neuf"])
+    def test_responsable_adds_agent_with_allowed_role(
+        self, authenticated_client, test_user, role, deja_rattache
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        agent = _agent_a_ajouter(organisme, deja_rattache=deja_rattache)
+
+        response = authenticated_client.post(
+            _url(organisme.id, recrutement.pk), _payload(agent, role)
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert (
+            RecrutementAgentModel.objects.get(recrutement=recrutement, agent=agent).role
+            == role.value
+        )
+        assert (
+            OrganismeAgentModel.objects.get(organisme=organisme, agent=agent).role
+            == AgentOrganismeRole.AGENT.value
+        )
+
+    @pytest.mark.parametrize("deja_rattache", [True, False], ids=["membre", "neuf"])
+    def test_responsable_cannot_grant_responsable_role(
+        self, authenticated_client, test_user, deja_rattache
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        agent = _agent_a_ajouter(organisme, deja_rattache=deja_rattache)
+
+        response = authenticated_client.post(
+            _url(organisme.id, recrutement.pk),
+            _payload(agent, AgentRecrutementRole.RESPONSABLE),
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert not RecrutementAgentModel.objects.filter(
+            recrutement=recrutement, agent=agent
+        ).exists()
+        assert (
+            OrganismeAgentModel.objects.filter(
+                organisme=organisme, agent=agent
+            ).exists()
+            is deja_rattache
+        )
+
+    def test_responsable_cannot_reattach_revoked_organisme_agent(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        revoque = OrganismeAgentDjangoFactory(
+            organisme=organisme,
+            role=AgentOrganismeRole.AGENT.value,
+            date_revocation=datetime.now(UTC),
+        ).agent
+
+        response = authenticated_client.post(
+            _url(organisme.id, recrutement.pk),
+            _payload(revoque, AgentRecrutementRole.RECRUTEUR),
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert OrganismeAgentModel.objects.get(
+            organisme=organisme, agent=revoque
+        ).date_revocation
+        assert not RecrutementAgentModel.objects.filter(
+            recrutement=recrutement, agent=revoque
+        ).exists()
+
+    def test_superviseur_reattaches_revoked_agent_as_responsable(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        revoque = OrganismeAgentDjangoFactory(
+            organisme=organisme,
+            role=AgentOrganismeRole.AGENT.value,
+            date_revocation=datetime.now(UTC),
+        ).agent
+
+        response = authenticated_client.post(
+            _url(organisme.id, recrutement.pk),
+            _payload(revoque, AgentRecrutementRole.RESPONSABLE),
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert (
+            OrganismeAgentModel.objects.get(
+                organisme=organisme, agent=revoque
+            ).date_revocation
+            is None
+        )
+        assert (
+            RecrutementAgentModel.objects.get(
+                recrutement=recrutement, agent=revoque
+            ).role
+            == AgentRecrutementRole.RESPONSABLE.value
+        )
+
+    def test_staff_can_add_agent_as_responsable(self, api_client):
+        api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
+        organisme = OrganismeDjangoFactory()
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+
+        response = api_client.post(
+            _url(organisme.id, recrutement.pk),
+            _payload(membre, AgentRecrutementRole.RESPONSABLE),
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["authorized_actions"] == _ACTIONS_SUR_MEMBRE
 
 
 class TestRecrutementAgentsViewPut:
@@ -653,6 +908,90 @@ class TestRecrutementAgentsViewPut:
             == AgentRecrutementRole.RECRUTEUR.value
         )
 
+    @pytest.mark.parametrize(
+        "role",
+        [AgentRecrutementRole.RECRUTEUR, AgentRecrutementRole.CONTRIBUTEUR],
+    )
+    def test_responsable_updates_agent_to_allowed_role(
+        self, authenticated_client, test_user, role
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=membre,
+            role=AgentRecrutementRole.CONTRIBUTEUR.value,
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk), _payload(membre, role)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            RecrutementAgentModel.objects.get(
+                recrutement=recrutement, agent=membre
+            ).role
+            == role.value
+        )
+
+    def test_responsable_cannot_update_agent_to_responsable(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=membre,
+            role=AgentRecrutementRole.CONTRIBUTEUR.value,
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _payload(membre, AgentRecrutementRole.RESPONSABLE),
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert (
+            RecrutementAgentModel.objects.get(
+                recrutement=recrutement, agent=membre
+            ).role
+            == AgentRecrutementRole.CONTRIBUTEUR.value
+        )
+
+    def test_superviseur_updates_agent_to_responsable(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=membre,
+            role=AgentRecrutementRole.CONTRIBUTEUR.value,
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _payload(membre, AgentRecrutementRole.RESPONSABLE),
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            RecrutementAgentModel.objects.get(
+                recrutement=recrutement, agent=membre
+            ).role
+            == AgentRecrutementRole.RESPONSABLE.value
+        )
+
     def test_staff_can_update_agent_without_organisme_role(self, api_client):
         staff_user = UtilisateurDjangoFactory(is_staff=True)
         api_client.force_login(staff_user)
@@ -769,3 +1108,196 @@ class TestRecrutementAgentsViewPut:
         response = authenticated_client.put(_url(organisme.id, recrutement.pk), payload)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+class TestResponsableOnAnotherResponsable:
+    def test_cannot_demote_another_responsable(self, authenticated_client, test_user):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        autre = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _payload(autre, AgentRecrutementRole.RECRUTEUR),
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert _role_et_revocation(recrutement, autre) == (
+            AgentRecrutementRole.RESPONSABLE.value,
+            None,
+        )
+        assert _evenements_audit(autre) == []
+
+    def test_cannot_revoke_another_responsable(self, authenticated_client, test_user):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        autre = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _revocation(autre, AgentRecrutementRole.RESPONSABLE),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert _role_et_revocation(recrutement, autre) == (
+            AgentRecrutementRole.RESPONSABLE.value,
+            None,
+        )
+        assert _evenements_audit(autre) == []
+
+    @pytest.mark.parametrize(
+        "role", [AgentRecrutementRole.RECRUTEUR, AgentRecrutementRole.CONTRIBUTEUR]
+    )
+    def test_can_revoke_non_responsable(self, authenticated_client, test_user, role):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        membre = _membre(organisme, recrutement, role)
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _revocation(membre, role),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert _role_et_revocation(recrutement, membre)[1] is not None
+
+    def test_can_demote_itself(self, authenticated_client, test_user):
+        organisme, recrutement, demandeur = _responsable_non_superviseur(test_user)
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _payload(demandeur, AgentRecrutementRole.RECRUTEUR),
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            _role_et_revocation(recrutement, demandeur)[0]
+            == AgentRecrutementRole.RECRUTEUR.value
+        )
+
+    def test_can_revoke_itself(self, authenticated_client, test_user):
+        organisme, recrutement, demandeur = _responsable_non_superviseur(test_user)
+
+        response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _revocation(demandeur, AgentRecrutementRole.RESPONSABLE),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert _role_et_revocation(recrutement, demandeur)[1] is not None
+
+
+class TestSuperviseurAndStaffOnResponsable:
+    def test_superviseur_can_demote_and_revoke_responsable(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        demote = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+        retire = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+
+        demote_response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _payload(demote, AgentRecrutementRole.RECRUTEUR),
+        )
+        retire_response = authenticated_client.put(
+            _url(organisme.id, recrutement.pk),
+            _revocation(retire, AgentRecrutementRole.RESPONSABLE),
+            format="json",
+        )
+
+        assert demote_response.status_code == status.HTTP_200_OK
+        assert retire_response.status_code == status.HTTP_200_OK
+        assert (
+            _role_et_revocation(recrutement, demote)[0]
+            == AgentRecrutementRole.RECRUTEUR.value
+        )
+        assert _role_et_revocation(recrutement, retire)[1] is not None
+
+    def test_staff_can_demote_and_revoke_responsable(self, api_client):
+        api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
+        organisme = OrganismeDjangoFactory()
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        demote = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+        retire = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+
+        demote_response = api_client.put(
+            _url(organisme.id, recrutement.pk),
+            _payload(demote, AgentRecrutementRole.RECRUTEUR),
+        )
+        retire_response = api_client.put(
+            _url(organisme.id, recrutement.pk),
+            _revocation(retire, AgentRecrutementRole.RESPONSABLE),
+            format="json",
+        )
+
+        assert demote_response.status_code == status.HTTP_200_OK
+        assert retire_response.status_code == status.HTTP_200_OK
+
+
+class TestAuthorizedActionsOnMembers:
+    def test_responsable_gets_actions_except_on_another_responsable(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, demandeur = _responsable_non_superviseur(test_user)
+        autre = _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+        recruteur = _membre(organisme, recrutement, AgentRecrutementRole.RECRUTEUR)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        actions = {
+            r["uuid"]: r["authorized_actions"] for r in response.json()["results"]
+        }
+        attendu = {
+            str(demandeur.utilisateur_id): _ACTIONS_SUR_MEMBRE,
+            str(autre.utilisateur_id): [],
+            str(recruteur.utilisateur_id): _ACTIONS_SUR_MEMBRE,
+        }
+        assert {uuid: actions[uuid] for uuid in attendu} == attendu
+
+    def test_superviseur_gets_actions_on_every_member(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+        _membre(organisme, recrutement, AgentRecrutementRole.CONTRIBUTEUR)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert [r["authorized_actions"] for r in response.json()["results"]] == [
+            _ACTIONS_SUR_MEMBRE
+        ] * 3
+
+    def test_staff_gets_actions_on_every_member(self, api_client):
+        api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
+        organisme = OrganismeDjangoFactory()
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+
+        response = api_client.get(_url(organisme.id, recrutement.pk))
+
+        assert [r["authorized_actions"] for r in response.json()["results"]] == [
+            _ACTIONS_SUR_MEMBRE
+        ] * 2
+
+    def test_query_count_does_not_grow_with_members_for_a_responsable(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        url = _url(organisme.id, recrutement.pk)
+        with CaptureQueriesContext(connection) as avec_un_membre:
+            authenticated_client.get(url)
+        for _ in range(5):
+            _membre(organisme, recrutement, AgentRecrutementRole.RESPONSABLE)
+
+        with CaptureQueriesContext(connection) as avec_six_membres:
+            response = authenticated_client.get(url)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(avec_six_membres) == len(avec_un_membre)

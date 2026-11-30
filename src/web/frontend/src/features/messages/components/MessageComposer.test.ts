@@ -1,46 +1,45 @@
 import { PiniaColada } from '@pinia/colada'
 import { render, screen } from '@testing-library/vue'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { HttpError } from '@/api/errors'
-import { useToast } from '@/composables/ui/useToast'
-import { setupUser } from '@/test/render'
-import { replyToConversation } from '../api'
+import { describe, expect, it, vi } from 'vitest'
+import { CANDIDATURE_PARAMS } from '@/test/fixtures/candidatures'
+import { CONVERSATION_UUID } from '@/test/fixtures/messages'
+import { reply, replyFailure } from '@/test/handlers/messages'
+import { setupUser, withToaster } from '@/test/render'
+import { server } from '@/test/server'
 import MessageComposer from './MessageComposer.vue'
 
-vi.mock('../api', () => ({
-  replyToConversation: vi.fn(),
-}))
-
-const CANDIDATURE = {
-  organismeUuid: '00000000-0000-0000-0000-000000000000',
-  recrutementUuid: 'aaaaaaaa-0001-0001-0001-000000000001',
-  candidatureUuid: 'dddddddd-0001-0001-0001-000000000001',
-}
-const CONVERSATION_UUID = 'ffffffff-0001-0001-0001-000000000001'
-
 function renderComposer() {
-  render(MessageComposer, {
+  render(withToaster(MessageComposer, { candidature: CANDIDATURE_PARAMS, conversationUuid: CONVERSATION_UUID }), {
     global: { plugins: [createPinia(), PiniaColada] },
-    props: { candidature: CANDIDATURE, conversationUuid: CONVERSATION_UUID },
   })
   return screen.getByRole('textbox', { name: 'Écrivez votre message' })
 }
 
 describe('messageComposer', () => {
-  beforeEach(() => {
-    vi.mocked(replyToConversation).mockReset()
-  })
-
-  it('keeps the draft when sending fails', async () => {
-    vi.mocked(replyToConversation).mockRejectedValue(new HttpError(500, 'Server Error', undefined))
+  it('sends the message to the conversation, then clears the draft and confirms', async () => {
+    const sent = vi.fn()
+    server.use(reply(undefined, (conversationUuid, payload) => sent(conversationUuid, payload.get('content'))))
     const user = setupUser()
     const field = renderComposer()
 
-    await user.type(field, 'Bonjour')
+    await user.type(field, 'Merci, à bientôt')
     await user.click(screen.getByRole('button', { name: 'Envoyer' }))
 
-    await vi.waitFor(() => expect(useToast().toasts.value.at(-1)?.title).toBe('L\'envoi du message a échoué'))
-    expect(field).toHaveValue('Bonjour')
+    expect(await screen.findByRole('heading', { name: 'Message envoyé' })).toBeInTheDocument()
+    expect(field).toHaveValue('')
+    expect(sent).toHaveBeenCalledWith(CONVERSATION_UUID, 'Merci, à bientôt')
+  })
+
+  it('keeps the draft when sending fails', async () => {
+    server.use(replyFailure(500))
+    const user = setupUser()
+    const field = renderComposer()
+
+    await user.type(field, 'Merci, à bientôt')
+    await user.click(screen.getByRole('button', { name: 'Envoyer' }))
+
+    expect(await screen.findByRole('heading', { name: 'L\'envoi du message a échoué' })).toBeInTheDocument()
+    expect(field).toHaveValue('Merci, à bientôt')
   })
 })

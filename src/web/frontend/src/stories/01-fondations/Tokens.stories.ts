@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { BREAKPOINTS } from '@/styles/breakpoints'
+import { PALETTE_COLORS, PALETTE_ROLES } from '@/styles/palette'
 import { dsfrTokens } from './colors'
 
 const meta = {
@@ -52,7 +53,7 @@ const LINE_HEIGHT_TOKENS = [
   { token: '--csp-line-height-relaxed', label: 'relaxed | 1.625' },
 ]
 
-const SHADOW_TOKENS = ['--csp-shadow-sm', '--csp-shadow-md', '--csp-shadow-lg']
+const SHADOW_TOKENS = ['--csp-raised-shadow', '--csp-raised-shadow-hover', '--csp-overlap-shadow', '--csp-lifted-shadow']
 
 export const Couleurs: Story = {
   render: () => ({
@@ -128,6 +129,33 @@ export const Couleurs: Story = {
             </div>
           </div>
         </section>
+      </div>
+    `,
+  }),
+}
+
+export const Palette: Story = {
+  render: () => ({
+    setup: () => ({ colors: PALETTE_COLORS, roles: PALETTE_ROLES }),
+    template: `
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-6">
+        <div
+          v-for="color in colors"
+          :key="color"
+          class="flex flex-col gap-2"
+        >
+          <div class="flex flex-row gap-1">
+            <div
+              v-for="role in roles"
+              :key="role"
+              class="flex-1 h-10 border border-(--border-default-grey)"
+              :style="{ background: 'var(--csp-palette-' + color + '-' + role + ')' }"
+            />
+          </div>
+          <p class="text-(--text-mention-grey)">
+            --csp-palette-{{ color }}-{{ '{' + roles.join(',') + '}' }}
+          </p>
+        </div>
       </div>
     `,
   }),
@@ -239,7 +267,7 @@ export const Ombres: Story = {
               class="text-center"
             >
               <div
-                class="w-40 h-25 bg-(--background-default-grey) rounded-(--csp-radius-md) mb-3"
+                class="w-40 h-25 bg-(--background-default-grey) mb-3"
                 :style="{ boxShadow: 'var(' + t + ')' }"
               />
               <code class="text-xs text-(--text-mention-grey)">{{ t }}</code>

@@ -3,6 +3,7 @@ import type { OrganismeParams, RecrutementParams } from '@/api/params'
 import { useMutation, useQuery, useQueryCache } from '@pinia/colada'
 import { computed } from 'vue'
 import { recrutementKeys } from '@/api/queryKeys'
+import { can } from '@/utils/authorizedActions'
 import {
   initEtapesOffre,
   initEtapesRecrutement,
@@ -16,55 +17,30 @@ export type EtapesRecrutementType
     | { type: 'offre' } & RecrutementParams
 
 function toUpdatePayload(items: EtapeRecrutement[]): UpdateEtapeRecrutement[] {
-  return items.map((etape) => {
-    const payload: UpdateEtapeRecrutement = {
-      nom: etape.nom,
-      categorie: etape.categorie,
-    }
-    if (etape.uuid) {
-      payload.uuid = etape.uuid
-    }
-    return payload
-  })
+  return items.map(({ uuid, nom, categorie }) => ({ uuid, nom, categorie }))
 }
 
-function buildNouvelleEtape(nom: string): EtapeRecrutement {
-  return {
-    uuid: '',
-    nom,
-    categorie: 'EN_COURS',
-  }
-}
-
-function insertEtape(
-  etapes: EtapeRecrutement[],
-  nouvelle: EtapeRecrutement,
-): EtapeRecrutement[] {
-  const finalIndex = etapes.findIndex(
-    e => e.categorie === 'REFUS' || e.categorie === 'ACCEPTE',
-  )
-  const insertAt = finalIndex === -1 ? etapes.length : finalIndex
-  return [...etapes.slice(0, insertAt), nouvelle, ...etapes.slice(insertAt)]
+function buildNouvelleEtape(nom: string): UpdateEtapeRecrutement {
+  return { nom, categorie: 'EN_COURS' }
 }
 
 function resolveEtapesApi(params: EtapesRecrutementType) {
   if (params.type === 'offre') {
     const { organismeUuid, recrutementUuid } = params
+    const recrutement = { organismeUuid, recrutementUuid }
     return {
-      queryOptions: etapesOffreQuery({ organismeUuid, recrutementUuid }),
-      update: (payload: UpdateEtapeRecrutement[]) =>
-        updateEtapesOffre(organismeUuid, recrutementUuid, payload),
-      init: () => initEtapesOffre(organismeUuid, recrutementUuid),
-      clesAffectees: [recrutementKeys.root({ organismeUuid, recrutementUuid })],
+      queryOptions: etapesOffreQuery(recrutement),
+      update: (payload: UpdateEtapeRecrutement[]) => updateEtapesOffre(recrutement, payload),
+      init: () => initEtapesOffre(recrutement),
+      clesAffectees: [recrutementKeys.root(recrutement)],
     }
   }
 
-  const { organismeUuid } = params
+  const organisme = { organismeUuid: params.organismeUuid }
   return {
-    queryOptions: etapesRecrutementQuery({ organismeUuid }),
-    update: (payload: UpdateEtapeRecrutement[]) =>
-      updateEtapesRecrutement(organismeUuid, payload),
-    init: () => initEtapesRecrutement(organismeUuid),
+    queryOptions: etapesRecrutementQuery(organisme),
+    update: (payload: UpdateEtapeRecrutement[]) => updateEtapesRecrutement(organisme, payload),
+    init: () => initEtapesRecrutement(organisme),
     clesAffectees: [],
   }
 }
@@ -76,6 +52,12 @@ export function useEtapesRecrutement(params: EtapesRecrutementType) {
   const query = useQuery(queryOptions)
 
   const etapes = computed(() => query.data.value ?? [])
+
+  const lastInsertableIndex = computed(() =>
+    etapes.value.map(etape => can(etape.etape_actions, 'insert_etape_after')).lastIndexOf(true),
+  )
+  const canAddEtape = computed(() => lastInsertableIndex.value !== -1)
+  const canEditEtapes = computed(() => etapes.value.some(etape => etape.etape_actions.length > 0))
 
   function applyFreshEtapes(fresh: EtapeRecrutement[]): void {
     queryCache.setQueryData(queryOptions.key, fresh)
@@ -97,16 +79,10 @@ export function useEtapesRecrutement(params: EtapesRecrutementType) {
 
   const loading = query.isPending
   const saving = computed(() => update.isLoading.value || init.isLoading.value)
-  const error = computed(
-    () => query.error.value ?? update.error.value ?? init.error.value,
-  )
-
-  function isEtapeLocked(etape: EtapeRecrutement): boolean {
-    return etape.categorie !== 'EN_COURS'
-  }
+  const error = query.error
 
   async function saveEtapes(nouvellesEtapes: EtapeRecrutement[]): Promise<void> {
-    await update.mutateAsync(toUpdatePayload(nouvellesEtapes)).catch(() => undefined)
+    await update.mutateAsync(toUpdatePayload(nouvellesEtapes))
   }
 
   async function reorderEtapes(nouvellesEtapes: EtapeRecrutement[]): Promise<void> {
@@ -114,17 +90,16 @@ export function useEtapesRecrutement(params: EtapesRecrutementType) {
   }
 
   async function addEtape(nom: string): Promise<void> {
-    await saveEtapes(insertEtape(etapes.value, buildNouvelleEtape(nom)))
+    await addEtapeAt(nom, lastInsertableIndex.value + 1)
   }
 
   async function addEtapeAt(nom: string, index: number): Promise<void> {
-    const nouvelle = buildNouvelleEtape(nom)
-    const updated = [
-      ...etapes.value.slice(0, index),
-      nouvelle,
-      ...etapes.value.slice(index),
-    ]
-    await saveEtapes(updated)
+    const payload = toUpdatePayload(etapes.value)
+    await update.mutateAsync([
+      ...payload.slice(0, index),
+      buildNouvelleEtape(nom),
+      ...payload.slice(index),
+    ])
   }
 
   async function renameEtape(etapeUuid: string, nouveauNom: string): Promise<void> {
@@ -139,7 +114,7 @@ export function useEtapesRecrutement(params: EtapesRecrutementType) {
   }
 
   async function resetEtapes(): Promise<void> {
-    await init.mutateAsync().catch(() => undefined)
+    await init.mutateAsync()
   }
 
   return {
@@ -147,7 +122,8 @@ export function useEtapesRecrutement(params: EtapesRecrutementType) {
     loading,
     saving,
     error,
-    isEtapeLocked,
+    canAddEtape,
+    canEditEtapes,
     reorderEtapes,
     addEtape,
     addEtapeAt,

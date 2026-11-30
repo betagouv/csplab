@@ -10,11 +10,11 @@ The project **is** the ATS, so there is no top-level `ats/` feature. Business co
 src/
 ├── app/                    # Bootstrap & app config (main.ts, App.vue, navigation.ts, icons)
 ├── router/                 # Route tree (routes.ts), shared route names (names.ts), shared breadcrumb items (breadcrumb.ts)
-├── views/                  # App-level pages WITHOUT business logic (Home, NotFound)
+├── views/                  # App-level pages WITHOUT business logic (NotFound, Forbidden)
 │
 ├── features/               # Business modules (self-contained) — business views & components ONLY
 │   ├── recrutements/
-│   │   ├── views/          # Route-level pages (*View.vue)
+│   │   ├── views/          # Screens mounted by the router (*View.vue)
 │   │   ├── components/     # Feature-specific components
 │   │   ├── composables/    # Feature-specific hooks
 │   │   ├── stores/         # Feature Pinia stores (if needed)
@@ -60,7 +60,7 @@ src/
 | Technical reusable hook             | `composables/<category>/`             |
 | Global store                        | `stores/`                             |
 
-Business code lives in its feature. Root folders hold only reusable, business-agnostic code, except the query keys and path parameters of `api/`. App config (navigation) lives in `app/`. The concrete app shell lives in `components/layout/` alongside the layout blocks it composes.
+Business code lives in its feature. Root folders hold only reusable, business-agnostic code, except the query keys, path parameters, and the addresses and checks of candidature documents in `api/`. App config (navigation) lives in `app/`. The concrete app shell lives in `components/layout/` alongside the layout blocks it composes.
 
 ### What is (and isn't) a feature
 
@@ -70,7 +70,7 @@ The following are **not** features:
 
 | Not a feature            | Where it goes                          |
 | ------------------------ | -------------------------------------- |
-| A page with no business logic (Home, 404) | `views/`                  |
+| A page with no business logic (404, 403)  | `views/`                  |
 | The concrete app shell (sidebar + nav + user)         | `components/layout/AppShell.vue` |
 | App navigation config                     | `app/navigation.ts`       |
 | Generic UI / layout building blocks       | `components/`             |
@@ -102,7 +102,7 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
 - `router/routes.ts` holds the whole route tree. Nesting follows the URL: a parent without component groups its children under a path prefix.
 - Route names live in `router/names.ts`. Views, components and the navigation import names from there.
 - A set of routes mounted under several parents is built by a function called once per parent, like the candidature panel under the kanban and the list.
-- When the tabs of a page are different route components, they are child routes: the page renders `<router-view />` in the `tab` slot of `CspPageContainer`, a single panel shared by all tabs that stays mounted from one tab to the next, and the route tree mounts the tab's component: a view, or a component from the `components/` folder of the tab's feature, which can differ from the page's feature. A tab whose state must survive a visit to another tab is named in the `include` of a `KeepAlive` keyed by the page's entity (`RecrutementView`).
+- A routed tab is always a child route that mounts its own view, which can belong to another feature than its parent. The parent renders `<router-view />` and never picks the tab content itself; a page renders it in the `tab` slot of `CspPageContainer`, a single panel shared by all tabs that stays mounted from one tab to the next. The sub-routes of a tab (`notes/nouvelle`, `messages/:conversationUuid`) are child routes of that tab. A tab whose state must survive a visit to another tab is named in the `include` of a `KeepAlive` keyed by the page's entity (`RecrutementView`).
 - A view receives its route params as props: `props: true` when the location carries the params the view declares and no others, or a function that picks the declared params when the location carries others, such as the params of child routes. A props function can also build the props of a tab component; each built prop value uses `satisfies` with its prop type so that vue-tsc checks it.
 - A route-level view sets the document title with `useDocumentTitle`, from the most specific part to the most general (`Notes - Alice Dupont`). It calls `useHead` from [`@unhead/vue`](https://unhead.unjs.io/docs/vue/head/api/composables/use-head); `App.vue` adds the site name through `titleTemplate`.
 
@@ -117,7 +117,6 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
       props: paramsAsProps('organismeUuid', 'recrutementUuid'),
       children: [
         { path: 'activites', name: RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES['activites-et-taches'], component: ActivitesTachesView },
-        { path: 'equipe', name: RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe, component: EquipeRecrutementSection, props: true },
       ],
     },
   ],
@@ -132,26 +131,26 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
 <script setup lang="ts">
 // 1. Imports
 import { ref, computed } from 'vue';
-import type { Candidate } from './types';
+import type { Candidat } from './types';
 
 // 2. Props & Emits
 const props = defineProps<{
-  candidate: Candidate;
+  candidat: Candidat;
   editable?: boolean;
 }>();
 
 const emit = defineEmits<{
-  save: [candidate: Candidate];
+  save: [candidat: Candidat];
   cancel: [];
 }>();
 
 // 3. State & computed
 const isLoading = ref(false);
-const fullName = computed(() => `${props.candidate.firstName} ${props.candidate.lastName}`);
+const fullName = computed(() => `${props.candidat.firstName} ${props.candidat.lastName}`);
 
 // 4. Functions
 function handleSave() {
-  emit('save', props.candidate);
+  emit('save', props.candidat);
 }
 </script>
 
@@ -166,10 +165,22 @@ function handleSave() {
 
 ### Component Naming
 
-| Type                 | Convention       | Example                           |
-| -------------------- | ---------------- | --------------------------------- |
-| Page/View            | `*View.vue`      | `CandidateListView.vue`           |
-| UI ingredient        | `Csp` prefix     | `CspButton.vue`, `CspCandidateCard.vue` |
+A **screen** is a component mounted by the router. It lives in the `views/` folder of its feature and its name ends with `View`. Its role depends on its place in the route tree:
+
+- **Page**: mounted by a route under the shell, renders `CspPageContainer` (`RecrutementView`).
+- **Tab**: mounted by a child route in the `<router-view>` of a page or a panel, chosen by tabs or by a selector such as kanban / list (`ActivitesTachesView`).
+- **Panel**: mounted by a child route that opens a `CspDrawer` over the page, which stays mounted underneath (`CandidaturePanelView`).
+
+A page or a panel sets the document title, a tab does not. A screen does not render another screen, except through `<router-view>` and except the error pages of `views/` (`ForbiddenView`, `NotFoundView`), which a page renders instead of its content.
+
+Any other feature component lives in `components/` and its name never ends with `View`. Common shapes have their suffix:
+
+- `Section`: a non-routed block of a screen.
+- `Dialog`, `Drawer`, `Popover`: a container a screen opens.
+- `Form`: a form placed in a drawer, a popover or a dialog.
+- `List`, `Card`, `Column`, `Cell`: an item of a list, a table or a kanban.
+
+A component with no listed shape keeps a name that says what it does (`CandidaturesToolbar`, `TagPicker`).
 
 The `Csp` prefix is reserved for UI "ingredients" and design system components. This includes both generic components (base UI) and business-specific UI components (e.g., a card, a specialized input). It does NOT apply to full pages/views or technical utility components (like error boundaries).
 
@@ -178,6 +189,13 @@ The `Csp` prefix is reserved for UI "ingredients" and design system components. 
 - Always type with `defineProps<T>()` and `defineEmits<T>()`
 - Optional props with `?` and default value if needed
 - Emits: name the action, not the DOM event (`save` not `click`)
+
+### Forms in a drawer or popover
+
+- Put the form in its own component, placed in the slot of `CspDrawer` or `CspPopover`. The slot content is unmounted on close, so the form starts from its props at each opening.
+- The parent resets the state it owns, such as a search status or a server error, in the function that opens or closes the drawer.
+- Derive errors with `computed`. The parent passes a server rejection to the form as a prop (`emailError`, `rejectedSiret`).
+- A test reopens the drawer and checks that the form is empty.
 
 ## Composables
 
@@ -210,12 +228,12 @@ A composable is "technical" only if it contains **no** business/domain knowledge
 ### Convention
 
 ```ts
-// composables/useCandidate.ts
+// features/candidatures/composables/useCandidat.ts
 import { ref, computed } from 'vue';
-import type { Candidate } from '@/features/candidates/types';
+import type { Candidat } from '../types';
 
-export function useCandidate(id: string) {
-  const candidate = ref<Candidate | null>(null);
+export function useCandidat(id: string) {
+  const candidat = ref<Candidat | null>(null);
   const isLoading = ref(false);
   const error = ref<Error | null>(null);
 
@@ -225,7 +243,7 @@ export function useCandidate(id: string) {
   }
 
   return {
-    candidate,
+    candidat,
     isLoading,
     error,
     fetch,
@@ -252,12 +270,12 @@ export function useCandidate(id: string) {
 ### Convention
 
 ```ts
-// features/candidates/stores/candidates.ts
+// features/candidatures/stores/candidats.ts
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 
-export const useCandidatesStore = defineStore('candidates', () => {
-  const items = ref<Candidate[]>([]);
+export const useCandidatsStore = defineStore('candidats', () => {
+  const items = ref<Candidat[]>([]);
   const isLoading = ref(false);
 
   const count = computed(() => items.value.length);
@@ -275,6 +293,33 @@ export const useCandidatesStore = defineStore('candidates', () => {
 - `use*Store` prefix
 - **Location**: a store tied to a feature lives in `features/<feature>/stores/`; a cross-cutting store (session, UI, current user) lives in the root `stores/`.
 
+## Testing
+
+[ADR-012](./ADR/ADR-012-frontend-testing-strategy.md) sets what to test and at which level. When writing a test:
+
+- Find an element by its role and accessible name (`findByRole`, `getByRole`), as a screen reader does.
+- Interact through `setupUser()` from `src/test/render.ts`.
+- Assert what is displayed, the route and the arguments of the API call. A test title names a behavior: `it('shows an error when the recrutements fail to load')`.
+- `src/test/setup.ts` mocks `getMe` with an account that belongs to no organisme. A test that needs an organisme, a role or a failed load sets its own `vi.mocked(getMe)` value.
+- Vitest resets every mock before each test (`mockReset` in `vite.config.ts`): a mock gets back the implementation given to `vi.fn()`, and a value set by a previous test does not carry over.
+- A test checks a notification on screen: `withToaster(component, props)` from `src/test/render.ts` mounts the component inside `CspToaster`, and the test finds the title of the toast with `findByRole('heading', { name })`. `src/test/setup.ts` dismisses the toasts after each test.
+- Data used by several test files goes in `src/test/fixtures/`, typed with the API types.
+- Follow `features/recrutements/views/RecrutementView.test.ts` for a page and `components/base/CspSearchBar/CspSearchBar.test.ts` for a component.
+- ESLint applies the Vue rules of `eslint-plugin-testing-library` to the tests and refuses a skipped test, a test without assertion, an `expect` inside a condition, an `expect` outside a test and an `expect` without a matcher.
+
+Tests answer API calls with [Mock Service Worker](https://mswjs.io/docs/):
+
+- `src/test/server.ts` starts the server with the default handlers of each migrated feature, and `src/test/setup.ts` resets them after each test.
+- The default handlers of a feature and the factories for other answers are in `src/test/handlers/<feature>.ts`.
+- A test that needs another answer passes a factory to `server.use(...)`.
+- A request without a handler fails the test.
+- ESLint refuses a `vi.mock` of the `api` module of a feature that has a file in `src/test/handlers/`.
+- In a feature without handlers, tests mock its API module with `vi.mock`.
+
+One file or folder runs with `mise run front:test -- src/features/recrutements`.
+
+`mise run front:mutation -- recrutements` runs Stryker on the TypeScript files of a feature: it changes the code one small step at a time and reruns the tests. A mutation that survives shows a behavior that no test protects. A person reads the report (`src/web/reports/mutation/index.html`) and chooses the mutations that deserve a test.
+
 ## API Calls
 
 ### Where to Place Code
@@ -288,17 +333,17 @@ export const useCandidatesStore = defineStore('candidates', () => {
 ### Convention
 
 ```ts
-// features/candidates/api.ts
+// features/candidatures/api.ts
 import { api } from '@/api/client';
-import type { Candidate } from './types';
+import type { Candidat } from './types';
 
-export async function getCandidates(): Promise<Candidate[]> {
-  const { data } = await api.GET('/candidates');
+export async function getCandidats(): Promise<Candidat[]> {
+  const { data } = await api.GET('/candidats');
   return data!;
 }
 
-export async function getCandidate(uuid: string): Promise<Candidate> {
-  const { data } = await api.GET('/candidates/{uuid}', {
+export async function getCandidat(uuid: string): Promise<Candidat> {
+  const { data } = await api.GET('/candidats/{uuid}', {
     params: { path: { uuid } },
   });
   return data!;
@@ -314,18 +359,15 @@ export async function getCandidate(uuid: string): Promise<Candidate> {
 ### Shared Types
 
 ```ts
-// features/candidates/types.ts
-export interface Candidate {
+// features/candidatures/types.ts
+export interface Candidat {
   id: string;
   firstName: string;
   lastName: string;
   email: string;
-  status: CandidateStatus;
 }
 
-export type CandidateStatus = 'new' | 'screening' | 'interview' | 'offer' | 'hired' | 'rejected';
-
-export interface CreateCandidateDto {
+export interface CreateCandidatDto {
   firstName: string;
   lastName: string;
   email: string;
@@ -344,6 +386,23 @@ export interface CreateCandidateDto {
 - CSS variables for tokens (colors, spacing)
 - No global styles except reset/tokens
 
+### CSS variables
+
+We name CSS variables on three levels. The design principle is [DDR-007, « Un seul dessin par rôle »](../src/web/frontend/src/stories/ddr/content/ddr-007-dessin-par-role.md).
+
+- Primitives are the DSFR tokens, in `styles/dsfr-tokens-options.css` and `styles/dsfr-tokens-decisions.css`, and the scales of the kit: `--csp-space-*`, `--csp-font-size-*`, `--csp-font-weight-*`, `--csp-line-height-*`, `--csp-z-*`, `--csp-motion-easing-*`, `--csp-motion-duration-*`.
+- A role variable is named `--csp-<role>-<property>`, with the state last (`-hover`, `-active`, `-drag`, `-drop`, `-current`, `-disabled`), as in `--csp-raised-shadow-hover`. Its value is a primitive, another role variable, or a written value when no scale gives it, such as a radius, a shadow or a duration.
+- A component variable is named `--csp-<component>-<part>-<property>`, as in `--csp-kanban-column-padding`.
+
+We apply these name forms to the variables we add.
+
+- A component reads a role variable when the value has the same meaning elsewhere in the interface, and a component variable when the value belongs to the component. A role gets a variable when at least two components write the same value for it.
+- We declare in `styles/csp-variables.css` the role variables and the component variables that more than one component reads, such as `--csp-kanban-*`, read by the kanban column and its skeleton. A component declares a component variable that it alone reads.
+- A role variable takes its values from the stylesheets of `styles/`: `styles/csp-variables.css` declares it, dark theme and media queries included, and a component reads it.
+- The comment above the block of a role in `styles/csp-variables.css` defines that role.
+- A parent sets a component variable of its child on its own selector, as `CandidaturePanelView.vue` sets `--csp-drawer-padding-inline` for `CspDrawer`. The variable is then the setting interface of the child component: the child reads it with a fallback value and does not declare it.
+- `styles/csp-variables.test.ts` fails when a `--csp-*` name written in a `.vue`, `.ts`, `.css` or `.scss` file of `src/` has no declaration, and when a file outside `styles/` declares a variable of `styles/csp-variables.css`. A name ending with a hyphen, such as `--csp-palette-`, counts as declared when a declared variable starts with it.
+
 ### SCSS Nesting
 
 Limit nesting to **2 levels max**. Use `&` for modifiers and pseudo-classes.
@@ -351,7 +410,7 @@ Limit nesting to **2 levels max**. Use `&` for modifiers and pseudo-classes.
 ```vue
 <style scoped lang="scss">
 // Good: 2 levels max
-.candidate-card {
+.candidat-card {
   padding: var(--spacing-md);
   border-radius: var(--radius-sm);
 
@@ -372,7 +431,7 @@ Limit nesting to **2 levels max**. Use `&` for modifiers and pseudo-classes.
 
 ```scss
 // Bad: too deep
-.candidate-card {
+.candidat-card {
   .header {
     .title {
       .icon {
@@ -387,22 +446,24 @@ Use BEM or flat classes instead of deep nesting:
 
 ```scss
 // Prefer this
-.candidate-card {
+.candidat-card {
 }
-.candidate-card__header {
+.candidat-card__header {
 }
-.candidate-card__title {
+.candidat-card__title {
 }
-.candidate-card__icon {
+.candidat-card__icon {
 }
 ```
 
 ## Naming (What ESLint Doesn't Cover)
 
+We write identifiers in English, except the terms that the [domain glossary](domain_glossary.md) keeps in French ([ADR-011](ADR/ADR-011-identifier-language.md)).
+
 | Element        | Convention          | Example                     |
 | -------------- | ------------------- | --------------------------- |
-| Vue files      | PascalCase          | `CandidateCard.vue`         |
-| TS files       | camelCase           | `useCandidate.ts`, `api.ts` |
-| Route names    | kebab-case          | `candidate-detail`          |
+| Vue files      | PascalCase          | `CandidatCard.vue`          |
+| TS files       | camelCase           | `useCandidat.ts`, `api.ts`  |
+| Route names    | kebab-case          | `candidat-detail`           |
 | Emitted events | camelCase verb      | `save`, `updateStatus`      |
 | Boolean props  | `is/has/can` prefix | `isEditable`, `hasError`    |

@@ -1,5 +1,5 @@
 import type { MembreEquipe, MembreEquipePayload } from './types'
-import type { RecrutementParams } from '@/api/params'
+import type { MembreTagParams, RecrutementParams } from '@/api/params'
 import { api } from '@/api/client'
 
 export async function getEquipeRecrutement({ organismeUuid, recrutementUuid }: RecrutementParams): Promise<MembreEquipe[]> {
@@ -18,8 +18,7 @@ export async function getEquipeRecrutement({ organismeUuid, recrutementUuid }: R
 }
 
 export async function addMembreEquipe(
-  organismeUuid: string,
-  recrutementUuid: string,
+  { organismeUuid, recrutementUuid }: RecrutementParams,
   payload: MembreEquipePayload,
 ): Promise<MembreEquipe> {
   const { data } = await api.POST(
@@ -38,8 +37,7 @@ export async function addMembreEquipe(
 }
 
 export async function updateMembreEquipe(
-  organismeUuid: string,
-  recrutementUuid: string,
+  { organismeUuid, recrutementUuid }: RecrutementParams,
   payload: MembreEquipePayload,
 ): Promise<void> {
   await api.PUT(
@@ -53,5 +51,23 @@ export async function updateMembreEquipe(
       },
       body: payload,
     },
+  )
+}
+
+function membreTagPath({ organismeUuid, recrutementUuid, agentUuid }: MembreTagParams) {
+  return { organisme_uuid: organismeUuid, recrutement_uuid: recrutementUuid, agent_uuid: agentUuid }
+}
+
+export async function addMembreTag(params: MembreTagParams): Promise<void> {
+  await api.POST(
+    '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/agents/{agent_uuid}/tags',
+    { params: { path: membreTagPath(params) }, body: { tag_uuid: params.tagUuid } },
+  )
+}
+
+export async function removeMembreTag(params: MembreTagParams): Promise<void> {
+  await api.DELETE(
+    '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/agents/{agent_uuid}/tags/{tag_uuid}',
+    { params: { path: { ...membreTagPath(params), tag_uuid: params.tagUuid } } },
   )
 }

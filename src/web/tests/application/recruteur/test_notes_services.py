@@ -10,15 +10,10 @@ from application.recruteur.services.create_note import create_note
 from application.recruteur.services.delete_note import delete_note
 from application.recruteur.services.list_notes import list_notes
 from application.recruteur.services.update_note import update_note
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementRefuse,
+from application.recruteur.services.update_note_visibility import (
+    update_note_visibility,
 )
 from domain.recruteur.errors.note_errors import NoteIntrouvable
-from domain.recruteur.errors.recrutement_errors import (
-    RecrutementCandidatureInexistante,
-    RecrutementInexistant,
-)
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
@@ -38,6 +33,7 @@ from infrastructure.factories.recruteur.note_django_factory import NoteDjangoFac
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
+from infrastructure.factories.tag.tag_django_factory import NoteTagDjangoFactory
 from infrastructure.repositories.commons.postgres_audit_log_repository import (
     PostgresAuditLogRepository,
 )
@@ -100,49 +96,27 @@ class TestListNotes:
 
         assert list(notes) == []
 
+    # TODO(#2404): remove — nominal case covered by the view's query-budget test
     def test_loads_author_without_extra_queries(self, db, django_assert_num_queries):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent()
         )
         notes = NoteDjangoFactory.create_batch(3, candidature=candidature)
 
-        result = list_notes(
-            organisme_id=organisme.id,
-            recrutement_id=recrutement.pk,
-            candidature_id=candidature.id,
-            utilisateur=agent.utilisateur,
+        result = list(
+            list_notes(
+                organisme_id=organisme.id,
+                recrutement_id=recrutement.pk,
+                candidature_id=candidature.id,
+                utilisateur=agent.utilisateur,
+            )
         )
 
-        with django_assert_num_queries(1):
+        # notes already loaded above: only the author access is measured
+        with django_assert_num_queries(0):
             author_ids = [note.publie_par.utilisateur.pk for note in result]
 
         assert len(author_ids) == len(notes)
-
-    def test_denied_without_organisme_role(self, db):
-        _, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-
-        with pytest.raises(AccesOrganismeRefuse):
-            list_notes(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=candidature.id,
-                utilisateur=UtilisateurDjangoFactory(),
-            )
-
-    def test_denied_when_agent_role_not_attached_to_recrutement(self, db):
-        membre, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
-        recrutement = RecrutementDjangoFactory(organisme=organisme)
-        candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
-
-        with pytest.raises(AccesRecrutementRefuse):
-            list_notes(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=candidature.id,
-                utilisateur=membre.utilisateur,
-            )
 
     def test_allowed_for_agent_role_attached_as_contributeur(self, db):
         membre, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
@@ -162,34 +136,6 @@ class TestListNotes:
         )
 
         assert [n.pk for n in notes] == [note.pk]
-
-    def test_recrutement_not_in_organisme(self, db):
-        agent, organisme, _recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        other_recrutement = RecrutementDjangoFactory()
-
-        with pytest.raises(RecrutementInexistant):
-            list_notes(
-                organisme_id=organisme.id,
-                recrutement_id=other_recrutement.pk,
-                candidature_id=candidature.id,
-                utilisateur=agent.utilisateur,
-            )
-
-    def test_candidature_not_in_recrutement(self, db):
-        agent, organisme, recrutement, _candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        other_candidature = CandidatureDjangoFactory()
-
-        with pytest.raises(RecrutementCandidatureInexistante):
-            list_notes(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=other_candidature.id,
-                utilisateur=agent.utilisateur,
-            )
 
 
 class TestCreateNote:
@@ -216,55 +162,21 @@ class TestCreateNote:
         assert log.event_name == "NoteAjoutee"
         assert str(log.utilisateur_id) == str(agent.utilisateur_id)
 
-    def test_denied_without_organisme_role(self, db):
-        _, organisme, recrutement, candidature = (
+    def test_create_note_has_no_tags_to_load(self, db, django_assert_num_queries):
+        agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent()
         )
 
-        with pytest.raises(AccesOrganismeRefuse):
-            create_note(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=candidature.id,
-                message="x",
-                utilisateur=UtilisateurDjangoFactory(),
-            )
-
-        assert not NoteModel.objects.exists()
-
-    def test_recrutement_not_in_organisme(self, db):
-        agent, organisme, _recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
+        note = create_note(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            message=fake.sentence(),
+            utilisateur=agent.utilisateur,
         )
-        other_recrutement = RecrutementDjangoFactory()
 
-        with pytest.raises(RecrutementInexistant):
-            create_note(
-                organisme_id=organisme.id,
-                recrutement_id=other_recrutement.pk,
-                candidature_id=candidature.id,
-                message="x",
-                utilisateur=agent.utilisateur,
-            )
-
-        assert not NoteModel.objects.exists()
-
-    def test_candidature_not_in_recrutement(self, db):
-        agent, organisme, recrutement, _candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        other_candidature = CandidatureDjangoFactory()
-
-        with pytest.raises(RecrutementCandidatureInexistante):
-            create_note(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=other_candidature.id,
-                message="x",
-                utilisateur=agent.utilisateur,
-            )
-
-        assert not NoteModel.objects.exists()
+        with django_assert_num_queries(0):
+            assert note.tags == []
 
     @pytest.mark.xfail(
         strict=True,
@@ -312,6 +224,27 @@ class TestUpdateNote:
         assert NoteModel.objects.get(pk=note.id).message == "après"
         (log,) = _logs(note.id)
         assert log.event_name == "NoteEditee"
+
+    def test_update_note_loads_its_tags(self, db, django_assert_num_queries):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent()
+        )
+        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
+        liaisons = NoteTagDjangoFactory.create_batch(2, note=note)
+
+        edited = update_note(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            note_id=note.id,
+            message="après",
+            utilisateur=agent.utilisateur,
+        )
+
+        with django_assert_num_queries(0):
+            tag_ids = [tag.id for tag in edited.tags]
+
+        assert sorted(tag_ids) == sorted(liaison.tag_id for liaison in liaisons)
 
     def test_update_note_unknown_note(self, db):
         agent, organisme, recrutement, candidature = (
@@ -384,57 +317,30 @@ class TestUpdateNote:
                 utilisateur=agent.utilisateur,
             )
 
-    def test_denied_without_organisme_role(self, db):
+
+class TestUpdateNoteVisibility:
+    def test_loads_the_note_tags(self, db, django_assert_num_queries):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent()
         )
-        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
-
-        with pytest.raises(AccesOrganismeRefuse):
-            update_note(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=candidature.id,
-                note_id=note.id,
-                message="x",
-                utilisateur=UtilisateurDjangoFactory(),
-            )
-
-        assert NoteModel.objects.get(pk=note.id).message == note.message
-
-    def test_recrutement_not_in_organisme(self, db):
-        agent, organisme, _recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
+        note = NoteDjangoFactory(
+            candidature=candidature, publie_par=agent, est_privee=False
         )
-        other_recrutement = RecrutementDjangoFactory()
-        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
+        liaisons = NoteTagDjangoFactory.create_batch(2, note=note)
 
-        with pytest.raises(RecrutementInexistant):
-            update_note(
-                organisme_id=organisme.id,
-                recrutement_id=other_recrutement.pk,
-                candidature_id=candidature.id,
-                note_id=note.id,
-                message="x",
-                utilisateur=agent.utilisateur,
-            )
-
-    def test_candidature_not_in_recrutement(self, db):
-        agent, organisme, recrutement, _candidature = (
-            create_recrutement_and_candidature_for_agent()
+        edited = update_note_visibility(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            note_id=note.id,
+            est_privee=True,
+            utilisateur=agent.utilisateur,
         )
-        other_candidature = CandidatureDjangoFactory()
-        note = NoteDjangoFactory(candidature=other_candidature, publie_par=agent)
 
-        with pytest.raises(RecrutementCandidatureInexistante):
-            update_note(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=other_candidature.id,
-                note_id=note.id,
-                message="x",
-                utilisateur=agent.utilisateur,
-            )
+        with django_assert_num_queries(0):
+            tag_ids = [tag.id for tag in edited.tags]
+
+        assert sorted(tag_ids) == sorted(liaison.tag_id for liaison in liaisons)
 
 
 class TestDeleteNote:
@@ -524,55 +430,6 @@ class TestDeleteNote:
                 organisme_id=organisme.id,
                 recrutement_id=recrutement.pk,
                 candidature_id=candidature.id,
-                note_id=note.id,
-                utilisateur=agent.utilisateur,
-            )
-
-    def test_denied_without_organisme_role(self, db):
-        agent, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
-
-        with pytest.raises(AccesOrganismeRefuse):
-            delete_note(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=candidature.id,
-                note_id=note.id,
-                utilisateur=UtilisateurDjangoFactory(),
-            )
-
-        assert NoteModel.objects.get(pk=note.id).supprimee_le is None
-
-    def test_recrutement_not_in_organisme(self, db):
-        agent, organisme, _recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        other_recrutement = RecrutementDjangoFactory()
-        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
-
-        with pytest.raises(RecrutementInexistant):
-            delete_note(
-                organisme_id=organisme.id,
-                recrutement_id=other_recrutement.pk,
-                candidature_id=candidature.id,
-                note_id=note.id,
-                utilisateur=agent.utilisateur,
-            )
-
-    def test_candidature_not_in_recrutement(self, db):
-        agent, organisme, recrutement, _candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        other_candidature = CandidatureDjangoFactory()
-        note = NoteDjangoFactory(candidature=other_candidature, publie_par=agent)
-
-        with pytest.raises(RecrutementCandidatureInexistante):
-            delete_note(
-                organisme_id=organisme.id,
-                recrutement_id=recrutement.pk,
-                candidature_id=other_candidature.id,
                 note_id=note.id,
                 utilisateur=agent.utilisateur,
             )

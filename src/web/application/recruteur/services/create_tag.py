@@ -1,0 +1,50 @@
+from uuid import UUID, uuid4
+
+from ddd.entity import Entity
+from django.db import IntegrityError, transaction
+
+from application.identite.context_services.permission_service import (
+    PermissionService,
+)
+from domain.commons.services.audit_log_writer import AuditLogWriter
+from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.errors.tag_errors import TagAlreadyExists
+from infrastructure.django_apps.tag.models import TagCategory, TagColor, TagModel
+from infrastructure.django_apps.users.models import UserModel
+from infrastructure.repositories.commons.postgres_audit_log_repository import (
+    PostgresAuditLogRepository,
+)
+
+
+def create_tag(
+    *,
+    organisme_id: UUID,
+    utilisateur: UserModel,
+    name: str,
+    category: TagCategory,
+    color: TagColor = TagColor.BLEU,
+) -> TagModel:
+    PermissionService().authorize(
+        action=PermissionAction.CREATE_TAG,
+        utilisateur=utilisateur,
+        organisme_id=organisme_id,
+    )
+
+    with transaction.atomic():
+        try:
+            tag = TagModel.objects.create(
+                id=uuid4(),
+                organisme_id=organisme_id,
+                name=name,
+                category=category,
+                color=color,
+            )
+        except IntegrityError as exc:
+            raise TagAlreadyExists(name) from exc
+        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
+            utilisateur_id=utilisateur.username,
+            entity=Entity(entity_id=tag.id),
+            ressource_kind="Tag",
+            event_name="TagCree",
+        )
+    return tag

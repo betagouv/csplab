@@ -33,7 +33,6 @@ import riCompass3Line from '@iconify-icons/ri/compass-3-line'
 import riDashboardLine from '@iconify-icons/ri/dashboard-line'
 import riDeleteBinLine from '@iconify-icons/ri/delete-bin-line'
 import riDownload2Line from '@iconify-icons/ri/download-2-line'
-import riDownloadLine from '@iconify-icons/ri/download-line'
 import riDraggable from '@iconify-icons/ri/draggable'
 import riEdit2Line from '@iconify-icons/ri/edit-2-line'
 import riEditCircleLine from '@iconify-icons/ri/edit-circle-line'
@@ -43,6 +42,7 @@ import riErrorWarningLine from '@iconify-icons/ri/error-warning-line'
 import riExpandUpDownLine from '@iconify-icons/ri/expand-up-down-line'
 import riExternalLinkLine from '@iconify-icons/ri/external-link-line'
 import riEyeLine from '@iconify-icons/ri/eye-line'
+import riEyeOffLine from '@iconify-icons/ri/eye-off-line'
 import riFileAddLine from '@iconify-icons/ri/file-add-line'
 import riFileCopy2Line from '@iconify-icons/ri/file-copy-2-line'
 import riFileCopyLine from '@iconify-icons/ri/file-copy-line'
@@ -56,6 +56,7 @@ import riFlashlightFill from '@iconify-icons/ri/flashlight-fill'
 import riFlaskLine from '@iconify-icons/ri/flask-line'
 import riFullscreenLine from '@iconify-icons/ri/fullscreen-line'
 import riGlobalLine from '@iconify-icons/ri/global-line'
+import riGovernmentFill from '@iconify-icons/ri/government-fill'
 import riGovernmentLine from '@iconify-icons/ri/government-line'
 import riGroupLine from '@iconify-icons/ri/group-line'
 import riHistoryLine from '@iconify-icons/ri/history-line'
@@ -75,11 +76,13 @@ import riListSettingsLine from '@iconify-icons/ri/list-settings-line'
 import riListUnordered from '@iconify-icons/ri/list-unordered'
 import riLoader4Line from '@iconify-icons/ri/loader-4-line'
 import riLockLine from '@iconify-icons/ri/lock-line'
+import riLoginBoxLine from '@iconify-icons/ri/login-box-line'
 import riLogoutBoxRLine from '@iconify-icons/ri/logout-box-r-line'
 import riMagicLine from '@iconify-icons/ri/magic-line'
 import riMailAddLine from '@iconify-icons/ri/mail-add-line'
 import riMailCloseLine from '@iconify-icons/ri/mail-close-line'
 import riMailLine from '@iconify-icons/ri/mail-line'
+import riMailUnreadFill from '@iconify-icons/ri/mail-unread-fill'
 import riMapPin2Line from '@iconify-icons/ri/map-pin-2-line'
 import riMapPinLine from '@iconify-icons/ri/map-pin-line'
 import riMegaphoneLine from '@iconify-icons/ri/megaphone-line'
@@ -103,6 +106,7 @@ import riSendPlaneFill from '@iconify-icons/ri/send-plane-fill'
 import riSendPlaneLine from '@iconify-icons/ri/send-plane-line'
 import riSettings3Line from '@iconify-icons/ri/settings-3-line'
 import riShieldCheckLine from '@iconify-icons/ri/shield-check-line'
+import riShieldUserFill from '@iconify-icons/ri/shield-user-fill'
 import riShieldUserLine from '@iconify-icons/ri/shield-user-line'
 import riSpamFill from '@iconify-icons/ri/spam-fill'
 import riStickyNoteLine from '@iconify-icons/ri/sticky-note-line'
@@ -116,7 +120,6 @@ import riUpload2Line from '@iconify-icons/ri/upload-2-line'
 import riUserAddLine from '@iconify-icons/ri/user-add-line'
 import riUserLine from '@iconify-icons/ri/user-line'
 import riUserSharedLine from '@iconify-icons/ri/user-shared-line'
-import riUserStarLine from '@iconify-icons/ri/user-star-line'
 import riUserUnfollowLine from '@iconify-icons/ri/user-unfollow-line'
 import { addIcon } from '@iconify/vue'
 
@@ -153,7 +156,6 @@ addIcon('ri:compass-3-line', riCompass3Line)
 addIcon('ri:dashboard-line', riDashboardLine)
 addIcon('ri:delete-bin-line', riDeleteBinLine)
 addIcon('ri:download-2-line', riDownload2Line)
-addIcon('ri:download-line', riDownloadLine)
 addIcon('ri:draggable', riDraggable)
 addIcon('ri:edit-2-line', riEdit2Line)
 addIcon('ri:edit-circle-line', riEditCircleLine)
@@ -163,6 +165,7 @@ addIcon('ri:error-warning-line', riErrorWarningLine)
 addIcon('ri:expand-up-down-line', riExpandUpDownLine)
 addIcon('ri:external-link-line', riExternalLinkLine)
 addIcon('ri:eye-line', riEyeLine)
+addIcon('ri:eye-off-line', riEyeOffLine)
 addIcon('ri:file-add-line', riFileAddLine)
 addIcon('ri:file-copy-2-line', riFileCopy2Line)
 addIcon('ri:file-copy-line', riFileCopyLine)
@@ -176,6 +179,7 @@ addIcon('ri:flashlight-fill', riFlashlightFill)
 addIcon('ri:flask-line', riFlaskLine)
 addIcon('ri:fullscreen-line', riFullscreenLine)
 addIcon('ri:global-line', riGlobalLine)
+addIcon('ri:government-fill', riGovernmentFill)
 addIcon('ri:government-line', riGovernmentLine)
 addIcon('ri:group-line', riGroupLine)
 addIcon('ri:history-line', riHistoryLine)
@@ -195,11 +199,13 @@ addIcon('ri:list-settings-line', riListSettingsLine)
 addIcon('ri:list-unordered', riListUnordered)
 addIcon('ri:loader-4-line', riLoader4Line)
 addIcon('ri:lock-line', riLockLine)
+addIcon('ri:login-box-line', riLoginBoxLine)
 addIcon('ri:logout-box-r-line', riLogoutBoxRLine)
 addIcon('ri:magic-line', riMagicLine)
 addIcon('ri:mail-add-line', riMailAddLine)
 addIcon('ri:mail-close-line', riMailCloseLine)
 addIcon('ri:mail-line', riMailLine)
+addIcon('ri:mail-unread-fill', riMailUnreadFill)
 addIcon('ri:map-pin-2-line', riMapPin2Line)
 addIcon('ri:map-pin-line', riMapPinLine)
 addIcon('ri:megaphone-line', riMegaphoneLine)
@@ -223,6 +229,7 @@ addIcon('ri:send-plane-fill', riSendPlaneFill)
 addIcon('ri:send-plane-line', riSendPlaneLine)
 addIcon('ri:settings-3-line', riSettings3Line)
 addIcon('ri:shield-check-line', riShieldCheckLine)
+addIcon('ri:shield-user-fill', riShieldUserFill)
 addIcon('ri:shield-user-line', riShieldUserLine)
 addIcon('ri:spam-fill', riSpamFill)
 addIcon('ri:sticky-note-line', riStickyNoteLine)
@@ -236,5 +243,4 @@ addIcon('ri:upload-2-line', riUpload2Line)
 addIcon('ri:user-add-line', riUserAddLine)
 addIcon('ri:user-line', riUserLine)
 addIcon('ri:user-shared-line', riUserSharedLine)
-addIcon('ri:user-star-line', riUserStarLine)
 addIcon('ri:user-unfollow-line', riUserUnfollowLine)

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CandidaturePanelTabKey } from '../constants/candidature'
-import type { CandidaturesViewName } from '@/router/names'
+import type { MotifRefus } from '../types'
+import type { CandidaturesLayoutName } from '@/router/names'
 import { useQueryCache } from '@pinia/colada'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -22,18 +23,24 @@ import { useRouteTab } from '@/composables/navigation/useRouteTab'
 import { useUnsavedChangesGuard } from '@/composables/navigation/useUnsavedChanges'
 import { useDocumentTitle } from '@/composables/ui/useDocumentTitle'
 import MessagesSection from '@/features/messages/components/MessagesSection.vue'
+import { useConversations } from '@/features/messages/composables/useConversations'
+import { can } from '@/utils/authorizedActions'
 import CandidatureActivites from '../components/CandidatureActivites.vue'
 import CandidatureCv from '../components/CandidatureCv.vue'
 import CandidatureDocuments from '../components/CandidatureDocuments.vue'
+import CandidatureEtiquettes from '../components/CandidatureEtiquettes.vue'
 import CandidatureHistorique from '../components/CandidatureHistorique.vue'
+import CandidatureMotifRefus from '../components/CandidatureMotifRefus.vue'
 import CandidatureNoteForm from '../components/CandidatureNoteForm.vue'
 import CandidatureNotes from '../components/CandidatureNotes.vue'
 import ChangerEtapePopover from '../components/ChangerEtapePopover.vue'
+import EditMotifRefusDialog from '../components/EditMotifRefusDialog.vue'
 import RefusCandidatureDialog from '../components/RefusCandidatureDialog.vue'
 import { useCandidatureDetail } from '../composables/useCandidatureDetail'
 import { useCandidatureNavigation } from '../composables/useCandidatureNavigation'
 import { useCandidaturePanelRoutes } from '../composables/useCandidaturePanelRoutes'
 import { useEtapeChange } from '../composables/useEtapeChange'
+import { useMotifRefusEdit } from '../composables/useMotifRefusEdit'
 import { CANDIDATURE_PANEL_TAB_ICONS, CANDIDATURE_PANEL_TAB_LABELS } from '../constants/candidature'
 import { formatCandidatName, formatCandidatureMeta } from '../format'
 import { candidatureDetailQuery } from '../queries'
@@ -60,6 +67,8 @@ const description = computed(() => candidature.value?.recrutement_intitule || nu
 const metaItems = computed(() => candidature.value ? formatCandidatureMeta(candidature.value) : [])
 
 const etape = computed(() => candidature.value?.etape_actuelle ?? null)
+const canChangeEtape = computed(() => can(candidature.value?.authorized_actions, 'change_etape_candidatures'))
+const canManageTags = computed(() => can(candidature.value?.authorized_actions, 'manage_tag_on_application'))
 const navigation = useCandidatureNavigation(() => props.candidatureUuid)
 const { position, goPrevious, goNext } = navigation
 
@@ -80,11 +89,17 @@ watch(() => props.candidatureUuid, () => {
 })
 
 const TABS = tabItems(CANDIDATURE_PANEL_TAB_LABELS, CANDIDATURE_PANEL_TAB_ICONS)
-const { view, names: panelRouteNames, parentName } = useCandidaturePanelRoutes()
+const { hasUnread: hasUnreadConversations } = useConversations(() => candidatureParams.value)
+const tabsWithIndicators = computed(() => TABS.map(tab =>
+  tab.value === 'messages' && hasUnreadConversations.value
+    ? { ...tab, indicator: 'Conversations non lues' }
+    : tab,
+))
+const { layout, names: panelRouteNames, parentName } = useCandidaturePanelRoutes()
 const SEQUENCE_LABELS = {
   kanban: 'Navigation entre les candidatures de l\'étape',
   liste: 'Navigation entre les candidatures de la liste',
-} as const satisfies Record<CandidaturesViewName, string>
+} as const satisfies Record<CandidaturesLayoutName, string>
 const activeTab = useRouteTab<CandidaturePanelTabKey>(() => panelRouteNames.value.tabs, 'candidature')
 
 useDocumentTitle(
@@ -100,9 +115,7 @@ function close(): void {
   void router.push({ name: parentName.value })
 }
 
-const unsavedChanges = useUnsavedChangesGuard({
-  ignore: to => to.params.candidatureUuid === props.candidatureUuid,
-})
+const unsavedChanges = useUnsavedChangesGuard()
 
 function leaveMovedCandidature(): void {
   if (position.value?.nextUuid) {
@@ -118,6 +131,16 @@ const etapeChange = useEtapeChange(
   candidature,
   leaveMovedCandidature,
 )
+
+const motifRefusDialogOpen = ref(false)
+const { edit: editMotifRefus, editing: editingMotifRefus } = useMotifRefusEdit(() => candidatureParams.value)
+
+function confirmMotifRefus(motifRefus: MotifRefus): void {
+  motifRefusDialogOpen.value = false
+  if (etape.value) {
+    editMotifRefus({ etapeUuid: etape.value.uuid, motifRefus })
+  }
+}
 
 async function requestEtapeChange(targetEtapeUuid: string): Promise<void> {
   if (await unsavedChanges.confirmLeave()) {
@@ -142,7 +165,7 @@ function handleUpdateOpen(open: boolean): void {
     @update:open="handleUpdateOpen"
   >
     <template
-      v-if="candidature && etape"
+      v-if="candidature && etape && canChangeEtape"
       #end
     >
       <ChangerEtapePopover
@@ -216,10 +239,11 @@ function handleUpdateOpen(open: boolean): void {
     >
       <CspTabs
         v-model="activeTab"
+        activation-mode="manual"
         fill
         class="candidature-panel__tabs"
       >
-        <CspTabsList :tabs="TABS" />
+        <CspTabsList :tabs="tabsWithIndicators" />
         <div
           ref="scrollArea"
           class="candidature-panel__scroll"
@@ -235,7 +259,7 @@ function handleUpdateOpen(open: boolean): void {
               class="candidature-panel__main"
             >
               <template #candidature>
-                <div class="candidature-panel__tab">
+                <div class="candidature-panel__tab candidature-panel__tab--cv">
                   <CandidatureCv
                     v-if="candidature"
                     :candidature="candidatureParams"
@@ -287,9 +311,20 @@ function handleUpdateOpen(open: boolean): void {
               aria-label="Suivi de la candidature"
             >
               <template v-if="candidature">
+                <CandidatureMotifRefus
+                  v-if="candidature.motif_refus"
+                  :motif="candidature.motif_refus.label"
+                  :editable="canChangeEtape"
+                  @edit="motifRefusDialogOpen = true"
+                />
                 <CandidatureActivites
                   :candidature="candidatureParams"
                   :historique-route-name="panelRouteNames.tabs.historique"
+                />
+                <CandidatureEtiquettes
+                  :candidature="candidatureParams"
+                  :tags="candidature.tags"
+                  :editable="canManageTags"
                 />
                 <CspSeparator v-show="!isNotesTab" />
                 <CandidatureNoteForm
@@ -311,7 +346,7 @@ function handleUpdateOpen(open: boolean): void {
         :position="position ? position.index + 1 : null"
         :total="position?.total ?? 0"
         item-label="Candidature"
-        :label="SEQUENCE_LABELS[view]"
+        :label="SEQUENCE_LABELS[layout]"
         :previous-disabled="!position?.previousUuid"
         :next-disabled="!position?.nextUuid"
         @previous="goPrevious"
@@ -331,6 +366,17 @@ function handleUpdateOpen(open: boolean): void {
     :motifs-unavailable="etapeChange.refus.motifsUnavailable.value"
     @confirm="etapeChange.refus.confirm"
     @cancel="etapeChange.refus.cancel"
+  />
+
+  <EditMotifRefusDialog
+    v-if="candidature?.motif_refus"
+    :open="motifRefusDialogOpen"
+    :current-motif="candidature.motif_refus.value"
+    :motifs="etapeChange.refus.motifs.value"
+    :motifs-unavailable="etapeChange.refus.motifsUnavailable.value"
+    :saving="editingMotifRefus"
+    @confirm="confirmMotifRefus"
+    @cancel="motifRefusDialogOpen = false"
   />
 
   <CspUnsavedChangesDialog
@@ -394,6 +440,7 @@ function handleUpdateOpen(open: boolean): void {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  container-type: size;
 }
 
 .candidature-panel__layout {
@@ -425,6 +472,11 @@ function handleUpdateOpen(open: boolean): void {
   flex-direction: column;
   min-height: 0;
   padding: var(--csp-page-content-padding-block) var(--csp-drawer-padding-inline);
+}
+
+.candidature-panel__tab--cv {
+  min-height: 100cqh;
+  padding: 0;
 }
 
 .candidature-panel__aside {

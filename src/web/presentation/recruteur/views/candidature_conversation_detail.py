@@ -1,3 +1,4 @@
+from typing import Any
 from uuid import UUID
 
 from django.db.models import QuerySet
@@ -9,34 +10,30 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from application.recruteur.services.read_conversation import read_conversation
+from application.recruteur.errors.application_errors_recruteur import (
+    CandidatureInaccessible,
+)
+from application.recruteur.services.read_conversation import (
+    mark_as_read,
+    read_conversation,
+)
 from application.recruteur.services.reply_conversation import reply_conversation
 from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementInconnu,
-    AccesRecrutementRefuse,
-    OperationOrganismeRefusee,
-)
 from domain.recruteur.errors.recrutement_errors import (
     ConversationInexistante,
-    RecrutementCandidatureInexistante,
-    RecrutementInexistant,
 )
 from infrastructure.django_apps.messagerie.models import MessageModel
 from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
-from presentation.commons.pagination import PageNumberLimitPagination
-from presentation.recruteur.mappers import UtilisateurMapper
+from presentation.commons.conditional_get import NoStoreMixin
+from presentation.commons.pagination import LatestMessagesCursorPagination
 from presentation.recruteur.serializers import (
     ConversationMessageSerializer,
     CreateMessageSerializer,
 )
-
-
-class MessagePagination(PageNumberLimitPagination):
-    page_size = 20
+from presentation.recruteur.views.candidature_inaccessible import (
+    candidature_inaccessible_response,
+)
 
 
 @extend_schema_view(
@@ -61,9 +58,9 @@ class MessagePagination(PageNumberLimitPagination):
         },
     ),
 )
-class CandidatureConversationDetailView(SessionApiMixin, ListAPIView):
+class CandidatureConversationDetailView(NoStoreMixin, SessionApiMixin, ListAPIView):
     serializer_class = ConversationMessageSerializer
-    pagination_class = MessagePagination
+    pagination_class = LatestMessagesCursorPagination
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self) -> QuerySet[MessageModel]:
@@ -72,8 +69,21 @@ class CandidatureConversationDetailView(SessionApiMixin, ListAPIView):
             recrutement_id=self.kwargs["recrutement_uuid"],
             candidature_id=self.kwargs["candidature_uuid"],
             conversation_id=self.kwargs["conversation_uuid"],
-            utilisateur=UtilisateurMapper().to_domain(self.request),
+            utilisateur=self.request.user,
         )
+
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        page = self.paginate_queryset(self.filter_queryset(self.get_queryset()))
+        response = self.get_paginated_response(
+            self.get_serializer(page, many=True).data
+        )
+        if request.method == "GET" and "cursor" not in request.query_params and page:
+            mark_as_read(
+                conversation_id=self.kwargs["conversation_uuid"],
+                utilisateur=request.user,
+                read_up_to=page[0].created_at,
+            )
+        return response
 
     def post(
         self,
@@ -105,20 +115,11 @@ class CandidatureConversationDetailView(SessionApiMixin, ListAPIView):
         if isinstance(
             exc,
             (
-                AccesOrganismeRefuse,
-                AccesRecrutementRefuse,
-                OperationOrganismeRefusee,
-                OrganismeNexistePas,
-                AccesRecrutementInconnu,
-                RecrutementInexistant,
-                RecrutementCandidatureInexistante,
+                CandidatureInaccessible,
                 ConversationInexistante,
             ),
         ):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            return candidature_inaccessible_response()
         if isinstance(exc, FichierDeposeIncomplet):
             return Response(
                 GenericErrorSerializer({"error": str(exc)}).data,

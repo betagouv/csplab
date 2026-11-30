@@ -143,7 +143,8 @@ function startConversation(): void {
   flex: 1;
   grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
   min-height: 0;
-  border: 1px solid var(--border-default-grey);
+  border: 1px solid var(--csp-surface-border-color);
+  border-radius: var(--csp-surface-radius);
 }
 
 .messages-section__pane {
@@ -155,7 +156,7 @@ function startConversation(): void {
 }
 
 .messages-section__conversations {
-  border-right: 1px solid var(--border-default-grey);
+  border-right: 1px solid var(--csp-divider-color);
 }
 
 .messages-section__thread {
@@ -196,7 +197,7 @@ function startConversation(): void {
 
   .messages-section__conversations {
     border-right: 0;
-    border-bottom: 1px solid var(--border-default-grey);
+    border-bottom: 1px solid var(--csp-divider-color);
   }
 }
 </style>

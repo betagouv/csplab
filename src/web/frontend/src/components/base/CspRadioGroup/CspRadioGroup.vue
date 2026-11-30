@@ -1,42 +1,50 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string = string">
 import type { CspRadioSize } from '@/components/base/CspRadio/CspRadio.vue'
 import { RadioGroupRoot } from 'reka-ui'
 import { useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspRadio from '@/components/base/CspRadio/CspRadio.vue'
 
-export interface CspRadioGroupOption {
-  value: string
+export interface CspRadioGroupOption<V extends string = string> {
+  value: V
   label: string
+  hint?: string
   disabled?: boolean
 }
 
-export interface CspRadioGroupProps {
-  options: CspRadioGroupOption[]
+export interface CspRadioGroupProps<V extends string = string> {
+  options: CspRadioGroupOption<V>[]
   label?: string
   name?: string
   disabled?: boolean
   size?: CspRadioSize
   error?: boolean
   errorMessage?: string
+  columns?: number
 }
 
-withDefaults(defineProps<CspRadioGroupProps>(), {
+const props = withDefaults(defineProps<CspRadioGroupProps<NoInfer<T>>>(), {
   label: undefined,
   name: undefined,
   disabled: false,
   size: 'md',
   error: false,
   errorMessage: undefined,
+  columns: 1,
 })
+
+defineSlots<{
+  option?: (props: { option: CspRadioGroupOption<T> }) => unknown
+}>()
 
 const messagesId = useId()
 
-const model = defineModel<string>({ required: true })
+const model = defineModel<T>({ required: true })
 
 function updateModel(val: unknown): void {
-  if (typeof val === 'string') {
-    model.value = val
+  const option = props.options.find(({ value }) => value === val)
+  if (option) {
+    model.value = option.value
   }
 }
 </script>
@@ -60,16 +68,28 @@ function updateModel(val: unknown): void {
       {{ label }}
     </legend>
 
-    <div class="csp-radio-group__items">
+    <div
+      class="csp-radio-group__items"
+      :class="{ 'csp-radio-group__items--grid': columns > 1 }"
+      :style="columns > 1 ? { '--csp-radio-group-columns': columns } : undefined"
+    >
       <CspRadio
         v-for="option in options"
         :key="option.value"
         :value="option.value"
         :label="option.label"
+        :hint="option.hint"
         :disabled="disabled || option.disabled"
         :size="size"
         :error="error"
-      />
+      >
+        <slot
+          name="option"
+          :option="option"
+        >
+          {{ option.label }}
+        </slot>
+      </CspRadio>
     </div>
 
     <div
@@ -111,6 +131,12 @@ function updateModel(val: unknown): void {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-2);
+}
+
+.csp-radio-group__items--grid {
+  display: grid;
+  grid-template-columns: repeat(var(--csp-radio-group-columns), minmax(0, 1fr));
+  gap: var(--csp-space-3) var(--csp-space-4);
 }
 
 .csp-radio-group--disabled {

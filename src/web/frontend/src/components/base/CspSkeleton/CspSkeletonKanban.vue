@@ -32,6 +32,7 @@ withDefaults(defineProps<CspSkeletonKanbanProps>(), {
       <CspCard
         v-for="card in cards"
         :key="card"
+        class="csp-skeleton-kanban__card"
         as="div"
         size="sm"
       >
@@ -69,17 +70,22 @@ withDefaults(defineProps<CspSkeletonKanbanProps>(), {
   gap: var(--csp-kanban-column-gap);
   min-width: var(--csp-kanban-column-width);
   padding: var(--csp-kanban-column-padding);
-  background-color: var(--background-alt-grey);
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
-  border-top: var(--csp-kanban-column-accent-width) solid var(--border-default-grey);
+  background-color: var(--csp-region-background);
+  box-shadow: inset 0 0 0 1px var(--csp-region-border-color);
+  border-radius: var(--csp-kanban-column-radius);
+  border-top: var(--csp-kanban-column-accent-width) solid var(--csp-kanban-column-accent-color);
 }
 
 .csp-skeleton-kanban__header {
   padding: 0 var(--csp-kanban-column-header-padding-inline);
 
   :deep(.csp-skeleton) {
-    background: var(--background-contrast-grey);
+    background: var(--csp-neutral-background);
   }
+}
+
+.csp-card.csp-skeleton-kanban__card {
+  --csp-card-radius: var(--csp-raised-radius);
 }
 
 .csp-skeleton-kanban__card-meta {
