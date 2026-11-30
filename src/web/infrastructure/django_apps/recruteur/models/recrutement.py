@@ -293,6 +293,11 @@ class RecrutementAgentQuerySet(TaggedQuerySet):
     ) -> "RecrutementAgentQuerySet":
         return self.filter(agent_id=agent_id, recrutement_id__in=recrutement_ids)
 
+    def with_demandeur_role(
+        self, role: AgentOrganismeRole
+    ) -> "RecrutementAgentQuerySet":
+        return self.annotate(demandeur_role=Value(role.value))
+
 
 class RecrutementAgentModel(TaggedModelMixin, BaseDatedModel):
     recrutement = models.ForeignKey(

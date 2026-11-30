@@ -1,5 +1,6 @@
 from django.db import models
 
+from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.tag.mixins import TaggedModelMixin, TaggedQuerySet
 from infrastructure.django_apps.users.fields import agent_fk
@@ -28,6 +29,9 @@ class NoteQuerySet(TaggedQuerySet):
         return self.filter(
             models.Q(est_privee=False) | models.Q(publie_par_id=agent_id)
         )
+
+    def with_organisme_role(self, role: AgentOrganismeRole) -> "NoteQuerySet":
+        return self.annotate(organisme_role=models.Value(role.value))
 
     def by_candidature_and_author(self, candidature_id, agent_id) -> "NoteQuerySet":
         return self.by_candidature(candidature_id).filter(publie_par_id=agent_id)

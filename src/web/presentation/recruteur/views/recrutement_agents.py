@@ -106,12 +106,7 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
         return (
             None
             if page is None
-            else with_authorized_actions(
-                page,
-                organisme_id=self.kwargs["organisme_uuid"],
-                recrutement_id=self.kwargs["recrutement_uuid"],
-                utilisateur=self.request.user,
-            )
+            else with_authorized_actions(page, utilisateur=self.request.user)
         )
 
     def post(
@@ -128,12 +123,6 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
             recrutement_id=recrutement_uuid,
             agent_id=serializer.validated_data["agent_id"],
             role=serializer.validated_data["recrutement_role"],
-            utilisateur=request.user,
-        )
-        [recrutement_agent] = with_authorized_actions(
-            [recrutement_agent],
-            organisme_id=organisme_uuid,
-            recrutement_id=recrutement_uuid,
             utilisateur=request.user,
         )
         return Response(
