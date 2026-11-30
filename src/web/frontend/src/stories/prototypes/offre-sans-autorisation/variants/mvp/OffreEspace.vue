@@ -15,10 +15,11 @@ import BlocEtape from './BlocEtape.vue'
 import ChampDate from './ChampDate.vue'
 import { dupliquer } from './dupliquer'
 import { ETAPES_OFFRE, groupeDe, GROUPES } from './etapes'
+import HistoriqueOffre from './HistoriqueOffre.vue'
 import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
 import PageAts from './PageAts.vue'
-import { activite, candidatures } from './recrutement'
+import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, UTILISATEUR } from './store'
 import { etatPreparation } from './suivi'
 
@@ -105,33 +106,6 @@ const onglets = computed<CspTabItem<Onglet>[]>(() => [
 ])
 const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
 // Historique d'activité, le plus récent d'abord.
-const activites = computed(() => [...o.value.historique].reverse())
-// Icône selon le type d'événement, comme dans l'historique d'une candidature (icônes du kit).
-function iconeActivite(texte: string): string {
-  const t = texte.toLowerCase()
-  return t.includes('téléversée')
-    ? 'ri:upload-2-line'
-    : t.includes('créée') || t.includes('duplication')
-      ? 'ri:file-add-line'
-      : t.includes('remise en ligne')
-        ? 'ri:play-circle-line'
-        : t.includes('publiée') || t.includes('publication')
-          ? 'ri:send-plane-line'
-          : t.includes('pause') || t.includes('retrait') || t.includes('retirée') || t.includes('arrêtée')
-            ? 'ri:stop-circle-line'
-            : t.includes('prolong')
-              ? 'ri:calendar-line'
-              : t.includes('archivée')
-                ? 'ri:archive-line'
-                : t.includes('modifié')
-                  ? 'ri:edit-line'
-                  : 'ri:history-line'
-}
-// « Aujourd'hui », « Hier », « Il y a 3 jours » ; la date complète au survol.
-function ilYaActivite(date: string): string {
-  const r = activite(date)
-  return r.charAt(0).toLowerCase() + r.slice(1)
-}
 
 // --- Blocs : un seul en modification à la fois ---
 const edition = ref<PartieOffre | null>(null)
@@ -361,56 +335,11 @@ function confirmerRetrait() {
           />
         </section>
 
-        <!-- Historique d'activité : toutes les modifications de l'offre, et par qui (revue UI, 27/11/2026) -->
-        <section
+        <!-- Historique d'activité, d'après la maquette Figma « Historique d'activité » (Alice, 30/11/2026) -->
+        <HistoriqueOffre
           v-else
-          class="activite"
-          aria-labelledby="activite-titre"
-        >
-          <header class="partie__tete">
-            <h2
-              id="activite-titre"
-              class="partie__titre"
-            >
-              <CspIcon
-                name="ri:history-line"
-                :size="20"
-              />
-              Historique d'activité
-            </h2>
-            <p class="partie__aide">
-              Toutes les modifications de l'offre, et qui les a faites. Le plus récent en premier.
-            </p>
-          </header>
-          <!-- Même présentation que l'historique d'une candidature dans l'app (CandidatureActivitesList, 30/11/2026) -->
-          <h3 class="historique__titre">
-            {{ activites.length }} activité{{ activites.length > 1 ? 's récentes' : ' récente' }}
-          </h3>
-          <ol class="historique">
-            <li
-              v-for="(h, i) in activites"
-              :key="i"
-              class="historique__item"
-            >
-              <span class="historique__icone">
-                <CspIcon
-                  :name="iconeActivite(h.texte)"
-                  :size="14"
-                  aria-hidden="true"
-                />
-              </span>
-              <div class="historique__contenu">
-                <p class="historique__libelle">
-                  {{ h.texte }}
-                </p>
-                <p class="historique__meta">
-                  <span>{{ h.par ? `par ${h.par}` : 'Automatique' }}</span>
-                  <time :title="h.date">{{ ilYaActivite(h.date) }}</time>
-                </p>
-              </div>
-            </li>
-          </ol>
-        </section>
+          :offre="o"
+        />
       </div>
     </div>
 
@@ -595,70 +524,5 @@ function confirmerRetrait() {
 
 .fond--haut {
   gap: var(--csp-space-4);
-}
-
-.activite {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-4);
-}
-
-.historique__titre {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-mention-grey);
-}
-
-.historique {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.historique__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--csp-space-3);
-}
-
-.historique__icone {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background-color: var(--background-alt-grey);
-  color: var(--text-action-high-grey);
-}
-
-.historique__contenu {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-  padding-top: var(--csp-space-1);
-}
-
-.historique__libelle {
-  margin: 0;
-  font-size: var(--csp-font-size-base, 1rem);
-  line-height: 1.4;
-  color: var(--text-default-grey);
-}
-
-.historique__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-2);
-  margin: 0;
-  font-size: var(--csp-font-size-xs);
-  line-height: 1.4;
-  color: var(--text-mention-grey);
 }
 </style>

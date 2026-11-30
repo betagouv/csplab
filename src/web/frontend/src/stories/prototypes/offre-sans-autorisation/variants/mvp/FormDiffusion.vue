@@ -329,11 +329,7 @@ function toutCocher(v: boolean) {
 }
 
 .site__modalite {
-  align-self: start;
-  padding: 2px var(--csp-space-2);
-  border-radius: 0.25rem;
-  background: var(--background-contrast-grey);
-  font-size: var(--csp-font-size-xs);
+  font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
 }
 

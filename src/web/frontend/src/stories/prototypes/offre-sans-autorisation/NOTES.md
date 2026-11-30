@@ -330,10 +330,11 @@ dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement le
 
 ## Retours Alice du 30/11/2026 (suite)
 
-- **Activité** : même présentation que l'historique d'une candidature dans l'app (`CandidatureActivitesList` sur `main`) :
-  « N activités récentes », pastille ronde avec icône selon l'événement, libellé, « par X · il y a 3 jours » (date
-  complète au survol). L'onglet « Activités et tâches » d'un recrutement est encore « à venir » sur `main` : c'est
-  l'historique d'une candidature qui sert de référence.
+- **Activité** : d'après la maquette Figma « Organisme - Historique d'activité » (pas encore développée sur `main`) :
+  titre « Historique d'activité de l'offre » et aide, « N activités récentes » et bouton Filtres (types d'événement,
+  auteur de l'action), lignes « Auteur a fait… » avec icône et date JJ/MM/AAAA (à HHhMM si l'heure est connue) ; une
+  modification de plusieurs champs se déplie (« Déplier / Replier »). Composant `HistoriqueOffre.vue`. Historique de démo
+  fictif (une modification de 3 champs ajoutée pour montrer le dépliage).
 - **Multidiffusion en accordéon** (formulaire et page de l'offre) : case à cocher + nom du site ; on déplie pour le public
   visé et la modalité ; « Tous les sites » coche tout d'un coup. En lecture : état de chaque site en bout de ligne.
   Accordéon propre au proto (**besoin design system** : pas d'accordéon dans le kit). Offre en ligne : le bouton du bloc
@@ -345,3 +346,5 @@ dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement le
 - **Statut « Prête à publier »** dès que les champs obligatoires sont remplis : sous le titre du formulaire
   (« En préparation · Brouillon / Prête à publier ») et en badge sur la page de l'offre. Avec le parcours de validation,
   il faudra aussi la validation.
+- **Modalités des sites** : plus d'étiquette grise (« Publication immédiate » n'était pas clair pour la PO) ; une phrase
+  qui dit ce qui se passe au clic sur « Publier » (« l'offre est immédiatement en ligne sur l'intranet »). Modalités fictives.

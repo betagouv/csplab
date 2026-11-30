@@ -316,10 +316,10 @@ export const SUPPORT_MAITRE = { id: 'csp', nom: 'Choisir le Service Public', det
 /** Sites partenaires proposés en multi-diffusion (liste indicative, simulée). */
 // Modalités fictives (démo), à remplacer par celles des vrais partenaires.
 export const SITES_PARTENAIRES = [
-  { id: 'intranet', nom: 'Intranet ministériel', detail: 'Visible des agents du ministère', modalite: 'Publication immédiate' },
-  { id: 'francetravail', nom: 'France Travail', detail: 'Site d\'emploi généraliste', modalite: 'Publication sous 24 h' },
-  { id: 'apec', nom: 'Apec', detail: 'Postes de cadres', modalite: 'Catégorie A uniquement' },
-  { id: 'linkedin', nom: 'LinkedIn', detail: 'Réseau professionnel', modalite: 'Selon le contrat de l\'organisme' },
+  { id: 'intranet', nom: 'Intranet ministériel', detail: 'Visible des agents du ministère', modalite: 'Au clic sur « Publier », l\'offre est immédiatement en ligne sur l\'intranet.' },
+  { id: 'francetravail', nom: 'France Travail', detail: 'Site d\'emploi généraliste', modalite: 'Après « Publier », l\'offre apparaît sur France Travail dans les 24 heures.' },
+  { id: 'apec', nom: 'Apec', detail: 'Postes de cadres', modalite: 'L\'Apec ne publie que les offres de catégorie A.' },
+  { id: 'linkedin', nom: 'LinkedIn', detail: 'Réseau professionnel', modalite: 'La publication dépend du contrat de votre organisme avec LinkedIn.' },
 ]
 export const CANAUX_DIFFUSION = [SUPPORT_MAITRE, ...SITES_PARTENAIRES]
 
@@ -586,7 +586,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // --- Stockage de session ---
 
-const CLE = 'csplab-proto-offre-mvp-v11'
+const CLE = 'csplab-proto-offre-mvp-v12'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -654,7 +654,7 @@ function offresMvp(fiches: Fiche[]): Offre[] {
     // En ligne, publication en cours
     avecModifs(enLigne({ ...base('OFF-2026-0131', 'FP-SG-2026-007', 'Gestionnaire de paie — renfort contractuels'), responsables: ['Camille Moreau'] }, -6, 24), [
       [-4, '« Le profil recherché » modifié : Niveau d\'expérience', 'Julien Lefèvre'],
-      [-1, '« Le métier » modifié : Compétences', 'Camille Moreau'],
+      [-1, '« Le métier » modifié : Métier, Compétences, Famille de métiers', 'Camille Moreau'],
     ]),
     // Dépubliée automatiquement à la date de fin, prolongeable
     {
