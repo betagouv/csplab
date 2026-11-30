@@ -30,7 +30,11 @@ from presentation.api.openapi_examples import (
     MISSING_CREDENTIALS,
 )
 from presentation.api.openapi_hooks import PUBLIC_PATH
-from presentation.api.serializers import DetailErrorSerializer, TokenErrorSerializer
+from presentation.api.serializers import (
+    ApiErrorSerializer,
+    DetailErrorSerializer,
+    TokenErrorSerializer,
+)
 
 
 class Caller(Enum):
@@ -184,3 +188,35 @@ class AutoSchema(SpectacularAutoSchema):
         )
         self.registry.register_on_missing(component)
         return component.ref
+
+
+def _ats_errors(path: str, has_body: bool) -> dict[str, str]:
+    errors = {}
+    if has_body:
+        errors["400"] = "Données envoyées invalides."
+    errors["401"] = "Non authentifié."
+    errors["403"] = "Accès refusé."
+    if "{" in path:
+        errors["404"] = "Ressource introuvable."
+    errors["500"] = "Erreur inattendue."
+    return errors
+
+
+class AtsAutoSchema(AutoSchema):
+    def get_operation(self, path, path_regex, path_prefix, method, registry):
+        operation = super().get_operation(
+            path, path_regex, path_prefix, method, registry
+        )
+        if operation is None:
+            return operation
+        error_schema = self.resolve_serializer(ApiErrorSerializer, "response").ref
+        responses = operation["responses"]
+        for code, description in _ats_errors(path, "requestBody" in operation).items():
+            responses.setdefault(
+                code,
+                {
+                    "description": description,
+                    "content": {"application/json": {"schema": error_schema}},
+                },
+            )
+        return operation

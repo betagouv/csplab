@@ -15,6 +15,7 @@ from infrastructure.authentication.ip_restricted_jwt_authentication import (
 from infrastructure.authentication.session_authentication import (
     SessionApiAuthentication,
 )
+from presentation.api.openapi_schema import AtsAutoSchema
 
 
 class PublicApiMixin:
@@ -48,6 +49,8 @@ class SessionApiMixin:
 
 
 class AtsErrorsMixin:
+    schema = AtsAutoSchema()
+
     def get_exception_handler(
         self,
     ) -> Callable[[Exception, dict[str, Any]], Response | None]:

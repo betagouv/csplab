@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from presentation.api.changelog_api import TYPE_LABELS, Fragment, TypeChangement
+from presentation.api.errors import ErrorCode
 
 
 class GenericErrorSerializer(serializers.Serializer):
@@ -27,6 +28,12 @@ class TokenErrorSerializer(serializers.Serializer):
     detail = serializers.CharField()
     code = serializers.CharField()
     messages = TokenErrorMessageSerializer(many=True)
+
+
+class ApiErrorSerializer(serializers.Serializer):
+    code = serializers.ChoiceField(choices=[code.value for code in ErrorCode])
+    message = serializers.CharField()
+    fields = serializers.DictField(required=False)
 
 
 generic_response_format = {
