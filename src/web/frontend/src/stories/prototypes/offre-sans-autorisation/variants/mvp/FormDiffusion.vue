@@ -92,7 +92,6 @@ function toutCocher(v: boolean) {
       class="maitre"
     >
       <span class="maitre__nom">{{ NOM_MAITRE }}</span>
-      <span class="maitre__note">Par défaut</span>
       <template v-if="publication('csp')">
         <CspBadge
           :label="publication('csp')!.etat === 'publiee' ? 'En ligne' : 'Arrêtée'"
