@@ -1,8 +1,13 @@
 from django.conf import settings
 from drf_spectacular.extensions import OpenApiAuthenticationExtension
+from rest_framework import exceptions
 from rest_framework.authentication import SessionAuthentication
 
 SESSION_AUTH_SCHEME = "Session"
+
+
+class CsrfFailed(exceptions.PermissionDenied):
+    pass
 
 
 class SessionApiAuthentication(SessionAuthentication):
@@ -13,12 +18,18 @@ class SessionApiAuthentication(SessionAuthentication):
     Overriding `authenticate_header` keeps 401, which is also the more accurate
     status for "no valid credentials".
 
-    Authentication itself (user read from the session cookie) and the CSRF
-    enforcement on unsafe methods are inherited as-is from DRF.
+    Authentication itself (user read from the session cookie) is inherited
+    as-is from DRF.
     """
 
     def authenticate_header(self, request):
         return SESSION_AUTH_SCHEME
+
+    def enforce_csrf(self, request):
+        try:
+            super().enforce_csrf(request)
+        except exceptions.PermissionDenied as exc:
+            raise CsrfFailed(exc.detail) from exc
 
 
 class SessionApiAuthenticationScheme(OpenApiAuthenticationExtension):
