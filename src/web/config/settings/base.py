@@ -568,6 +568,10 @@ HUEY = {
         "check_worker_health": True,
         "health_check_interval": 1,
         "flush_locks": True,
+        "extra_locks": (
+            "clean-documents-CORPS,clean-documents-GRADE,clean-documents-CONCOURS,"
+            "clean-documents-OFFERS,clean-documents-METIERS"
+        ),
     },
 }
 DEMO_AUTO_REPLY_DELAY_MINUTES = env.int("DEMO_AUTO_REPLY_DELAY_MINUTES", default=2)

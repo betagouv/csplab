@@ -1,9 +1,12 @@
+from contextlib import ExitStack
 from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
 import pytest
+from django.conf import settings
 from huey.api import PeriodicTask
-from huey.contrib.djhuey import lock_task
+from huey.consumer_options import ConsumerConfig
+from huey.contrib.djhuey import HUEY, lock_task
 from huey.exceptions import TaskLockedException
 
 from application.ingestion.interfaces.load_documents_input import LoadDocumentsInput
@@ -235,6 +238,24 @@ class TestCleanTasks:
             clean_documents.call_local(DocumentType.METIERS)
 
         usecase.execute.assert_called_once_with(DocumentType.METIERS)
+
+    def test_consumer_startup_flushes_stale_clean_documents_locks(self, monkeypatch):
+        lock_names = [
+            "clean-documents-CORPS",
+            "clean-documents-GRADE",
+            "clean-documents-CONCOURS",
+            "clean-documents-OFFERS",
+            "clean-documents-METIERS",
+        ]
+        with ExitStack() as held_locks:
+            for lock_name in lock_names:
+                held_locks.enter_context(lock_task(lock_name))
+            monkeypatch.setattr(HUEY, "_locks", set())
+            monkeypatch.setattr(HUEY, "_timeout_handler", None)
+
+            HUEY.create_consumer(**ConsumerConfig(**settings.HUEY["consumer"]).values)
+
+            assert [name for name in lock_names if HUEY.is_locked(name)] == []
 
 
 class TestVectorizeTasks:
