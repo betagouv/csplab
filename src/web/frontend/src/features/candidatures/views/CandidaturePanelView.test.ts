@@ -116,6 +116,14 @@ describe('candidaturePanelView', () => {
     expect(within(panel).queryByRole('button', { name: 'Actions sur le motif de refus' })).not.toBeInTheDocument()
   })
 
+  it('offers the motif edit only with the right to edit the motif', async () => {
+    server.use(candidature(() => ({ ...REFUSEE, authorized_actions: ['change_etape_candidatures'] })))
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
+
+    expect(await within(panel).findByRole('button', { name: 'Changer d\'étape' })).toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: 'Actions sur le motif de refus' })).not.toBeInTheDocument()
+  })
+
   it('changes the motif of a refused candidature without moving it', async () => {
     const user = setupUser()
     const sent = vi.fn()

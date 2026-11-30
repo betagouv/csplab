@@ -95,7 +95,7 @@ export function candidatureDetail(candidatureUuid: string): CandidatureDetail {
     document_uuid: null,
     navigation_candidature_uuids: etape.candidatures.map(({ uuid }) => uuid),
     tags: [],
-    authorized_actions: ['change_etape_candidatures'],
+    authorized_actions: ['change_etape_candidatures', 'update_motif_refus'],
   }
 }
 
