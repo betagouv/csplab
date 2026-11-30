@@ -118,7 +118,7 @@ function fermer(v: boolean) {
     <CspDialog
       v-model:open="succes"
       title="Votre offre est publiée"
-      size="sm"
+      size="md"
       @update:open="fermer"
     >
       <div class="succes">
