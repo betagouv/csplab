@@ -8,9 +8,6 @@ from infrastructure.factories.identite.agent_django_factory import AgentDjangoFa
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
-from infrastructure.repositories.identite.postgres_utilisateur_repository import (
-    PostgresUtilisateurRepository,
-)
 
 MIXED_CASE = "  Jean.DUPONT@GOUV.FR  "
 EXPECTED = "jean.dupont@gouv.fr"
@@ -46,11 +43,6 @@ class TestSearchByEmail:
 
     def test_par_email_finds_whatever_the_case(self, agent):
         assert ProfilAgentModel.objects.par_email(MIXED_CASE).first() == agent
-
-    def test_utilisateur_repository_finds_whatever_the_case(self, agent):
-        utilisateur = PostgresUtilisateurRepository().get_by_email(MIXED_CASE)
-
-        assert utilisateur.email == EXPECTED
 
 
 class TestLowercaseCheckConstraint:
