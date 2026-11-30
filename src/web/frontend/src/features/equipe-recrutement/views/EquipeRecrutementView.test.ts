@@ -393,8 +393,23 @@ describe('equipeRecrutementView', () => {
     expect(screen.queryByText('Aucune étiquette disponible.')).not.toBeInTheDocument()
   })
 
+  it('offers neither the access rights nor the removal on a member the user cannot manage', async () => {
+    server.use(equipe([{ ...MEMBRE_EQUIPE, recrutement_role: 'responsable', authorized_actions: [] }]))
+    const user = setupUser()
+    await renderView()
+
+    await user.click(screen.getByRole('button', { name: 'Actions pour Jeanne Dupont' }))
+
+    expect(await screen.findByRole('menuitem', { name: 'Modifier l\'étiquette' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Modifier les droits d\'accès' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Retirer de l\'équipe' })).not.toBeInTheDocument()
+  })
+
   it('only lists the team without the right to manage it', async () => {
-    server.use(recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_agents'] }))
+    server.use(
+      recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_agents'] }),
+      equipe([{ ...MEMBRE_EQUIPE, authorized_actions: [] }]),
+    )
     await renderWithApp(Host, { route: EQUIPE_PATH })
 
     await screen.findByText(MEMBRE_EQUIPE.email)
