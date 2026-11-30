@@ -11,17 +11,6 @@ class CsrfFailed(exceptions.PermissionDenied):
 
 
 class SessionApiAuthentication(SessionAuthentication):
-    """Session authentication that answers 401 (not 403) when not authenticated.
-
-    With `SessionAuthentication` alone, the first authenticator is the session
-    one, which returns `None` there, so calls would turn into 403.
-    Overriding `authenticate_header` keeps 401, which is also the more accurate
-    status for "no valid credentials".
-
-    Authentication itself (user read from the session cookie) is inherited
-    as-is from DRF.
-    """
-
     def authenticate_header(self, request):
         return SESSION_AUTH_SCHEME
 
