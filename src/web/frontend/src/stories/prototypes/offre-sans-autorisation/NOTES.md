@@ -281,3 +281,11 @@ Offre en préparation (Alice, 27/11/2026) : les étapes à gauche seulement dans
 « Activité sur l'offre » devient « Dernière activité », comme dans les autres tableaux de l'app : depuis quand a eu lieu
 le dernier événement de l'offre (historique d'activité ; pour un brouillon, aussi la dernière modification enregistrée),
 en relatif (« Aujourd'hui », « Hier », « Il y a 3 jours »). Triable ; tri par défaut hors « En ligne ».
+
+## Colonne « Statut » selon l'onglet (Alice, 30/11/2026)
+
+- En préparation : Brouillon / Prête à publier (plus tard : À valider).
+- En ligne : « Créée manuellement » ou « Téléversée », avec la date de création en dessous.
+- En pause : « En pause », « depuis le [date] » en dessous.
+Dates de création de démo recalculées : une offre téléversée est créée le jour de sa publication, une offre créée
+à la main 5 jours avant (fictif).

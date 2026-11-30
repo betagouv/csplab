@@ -586,7 +586,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // --- Stockage de session ---
 
-const CLE = 'csplab-proto-offre-mvp-v10'
+const CLE = 'csplab-proto-offre-mvp-v11'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -766,7 +766,24 @@ function organismeInitial(): Organisme {
 
 function initial(): Base {
   const fiches = fichesInitiales()
-  return { fiches, offres: avecRecrutements(offresMvp(fiches)), organisme: organismeInitial(), role: 'recruteur' }
+  return { fiches, offres: avecDatesCreation(avecRecrutements(offresMvp(fiches))), organisme: organismeInitial(), role: 'recruteur' }
+}
+
+// Colonne « Statut » (Alice, 30/11/2026) : « Créée manuellement le… », « Téléversée le… ». Dates de démo mises en
+// cohérence : une offre téléversée est créée le jour de sa publication ; une offre créée à la main, quelques jours avant.
+function avecDatesCreation(offres: Offre[]): Offre[] {
+  for (const o of offres) {
+    if (o.etat === 'brouillon' || !o.dateDebut) {
+      continue
+    }
+    if (o.origineContenu === 'televersement') {
+      o.creeLe = dateLongue(o.dateDebut)
+    }
+    else {
+      o.creeLe = dateLongue(plusJours(o.dateDebut, -5))
+    }
+  }
+  return offres
 }
 
 // Quelques recrutements en cours de plus (offres déjà publiées), pour que « Mes recrutements » ressemble à l'outil actuel.

@@ -26,11 +26,12 @@ import EtatPreparationCell from './cellules/EtatPreparationCell.vue'
 import IntituleCell from './cellules/IntituleCell.vue'
 import ResponsablesCell from './cellules/ResponsablesCell.vue'
 import StatutDepuisCell from './cellules/StatutDepuisCell.vue'
+import StatutLigneCell from './cellules/StatutLigneCell.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, dateTri, db, fiche, joursRestants, plusJours, UTILISATEUR } from './store'
-import { actionOffre, categorieOffre, CATEGORIES_OFFRE, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
+import { actionOffre, categorieOffre, CATEGORIES_OFFRE, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables, statutLigne } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
 const props = defineProps<{ filtre?: string }>()
@@ -209,6 +210,8 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
     ...(onglet.value === 'brouillon' ? [{ id: 'completion', header: 'Champs obligatoires remplis', wrapHeader: true, sortable: true, accessor: (o: Offre) => champsObligatoires(o).filter(c => c.ok).length / Math.max(1, champsObligatoires(o).length), cellComponent: CompletionCell, width: '8.5rem' }] : []),
     // Statut : badge dans « Toutes » ; texte simple dans « En préparation » (Brouillon, Prête à publier) ; rien ailleurs.
     ...(onglet.value === 'toutes' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => ORDRE.indexOf(categorieOffre(o)), cellComponent: StatutDepuisCell, width: '7.5rem' }] : []),
+    // En ligne : créée manuellement ou téléversée, et quand ; En pause : depuis quand (Alice, 30/11/2026).
+    ...(['en_ligne', 'en_pause'].includes(onglet.value) ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => `${statutLigne(o).label} ${dateTri(o.etat === 'retiree' ? o.retireeLe ?? '' : o.creeLe)}`, cellComponent: StatutLigneCell, width: '11rem' }] : []),
     ...(onglet.value === 'brouillon' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => etatPreparation(o), cellComponent: EtatPreparationCell, width: '8rem' }] : []),
     { id: 'responsable', header: 'Responsable', accessor: o => responsable(o), cellComponent: ResponsablesCell, width: '11rem' },
     { id: 'activite', header: 'Dernière activité', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },

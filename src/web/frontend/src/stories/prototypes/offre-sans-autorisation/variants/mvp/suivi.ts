@@ -4,7 +4,7 @@
 import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { champsObligatoires, manquesAnnonce } from './aide'
-import { aujourdhui, aValiderParMoi, dateTri, joursRestants, termineBientot, validationManquante } from './store'
+import { aujourdhui, aValiderParMoi, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
 
 export type StatutListe = 'brouillon' | 'validation_attente' | 'validation_refusee' | 'validee' | 'prete' | 'publiee' | 'retiree' | 'archivee'
 
@@ -175,6 +175,16 @@ export function responsables(o: Offre): string[] {
  * « Dernière activité » (Alice, 30/11/2026), comme dans les autres tableaux de l'app : la date du dernier événement
  * de l'offre (historique d'activité ; pour un brouillon, aussi la dernière modification enregistrée).
  */
+/** Colonne « Statut » des onglets En ligne et En pause (Alice, 30/11/2026) : l'origine ou la pause, et sa date. */
+export function statutLigne(o: Offre): { label: string, date: string } {
+  if (o.etat === 'retiree') {
+    return { label: 'En pause', date: `depuis ${le(o.retireeLe ?? '')}` }
+  }
+  return o.origineContenu === 'televersement'
+    ? { label: 'Téléversée', date: le(o.creeLe) }
+    : { label: 'Créée manuellement', date: le(o.creeLe) }
+}
+
 export function derniereActivite(o: Offre): string {
   const dates = [...o.historique.map(h => h.date), ...(o.etat === 'brouillon' && o.modifieLe ? [o.modifieLe] : [])]
   return dates.reduce((max, d) => (dateTri(d) > dateTri(max) ? d : max), dates[0] ?? o.modifieLe)
