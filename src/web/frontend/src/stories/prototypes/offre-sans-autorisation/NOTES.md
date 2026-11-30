@@ -294,3 +294,10 @@ Dates de création de démo recalculées : une offre téléversée est créée l
 
 Plus d'onglet « Toutes » pour le MVP (et donc plus de badge de statut ni de filtre multi-statuts). Le bouton d'action
 (Compléter, Publier, Prolonger, Remettre en ligne) et le menu « … » sont dans une même colonne « Actions », sur une ligne.
+
+## Page de l'offre plus lisible (Alice, 30/11/2026)
+
+- Onglet « Annonce », pour toute offre : sommaire des étapes à gauche (comme en création), qui suit la lecture ; un clic
+  fait défiler jusqu'au bloc (et l'ouvre en modification s'il manque un champ obligatoire).
+- Blocs : libellé petit et gris, valeur plus grande ; titres de bloc en gras ; les champs facultatifs vides sont
+  regroupés en bas du bloc (« Non renseignés : … »). Les champs obligatoires manquants restent affichés (« À renseigner »).

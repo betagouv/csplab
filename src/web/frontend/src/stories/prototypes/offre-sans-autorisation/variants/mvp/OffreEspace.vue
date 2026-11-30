@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { GroupeOffre, PartieOffre } from './etapes'
 import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
@@ -77,7 +77,25 @@ function choisirEtape(partie: PartieOffre) {
 // --- Onglets (revue UI équipe, 27/11/2026) : les trois parties de la création, puis l'activité. Remplacent « Accéder à ». ---
 type Onglet = GroupeOffre | 'activite'
 const onglet = ref<Onglet>('annonce')
-const avecEtapes = computed(() => o.value.etat === 'brouillon' && onglet.value === 'annonce')
+// Sommaire des étapes à gauche, dans l'onglet « Annonce » seulement (les autres parties sont facultatives) : pour toute
+// offre, pas seulement en préparation (Alice, 30/11/2026). Un clic fait défiler jusqu'au bloc.
+const avecEtapes = computed(() => onglet.value === 'annonce')
+// Étape surlignée : le bloc en modification, sinon celui qu'on lit (en haut de l'écran).
+const visible = ref<PartieOffre>('poste')
+let observateur: IntersectionObserver | undefined
+function observer() {
+  observateur?.disconnect()
+  observateur = new IntersectionObserver((entrees) => {
+    const e = entrees.find(x => x.isIntersecting)
+    if (e) {
+      visible.value = e.target.id.replace('bloc-', '') as PartieOffre
+    }
+  }, { rootMargin: '-15% 0px -70% 0px' })
+  document.querySelectorAll('[id^="bloc-"]').forEach(b => observateur!.observe(b))
+}
+watch(onglet, () => nextTick(observer))
+onMounted(observer)
+onBeforeUnmount(() => observateur?.disconnect())
 const LIBELLES_ONGLET: Record<GroupeOffre, string> = { annonce: 'Annonce', candidature: 'Formulaire de candidature', diffusion: 'Multidiffusion' }
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
   ...GROUPES.map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),
@@ -272,7 +290,7 @@ function confirmerRetrait() {
       <NavEtapes
         v-if="avecEtapes"
         :offre="o"
-        :active="edition ?? undefined"
+        :active="edition ?? visible"
         groupe="annonce"
         seule="annonce"
         @choisir="choisirEtape"

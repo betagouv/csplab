@@ -18,6 +18,10 @@ const emit = defineEmits<{ enregistre: [titre: string, champs: string[]] }>()
 const edition = defineModel<boolean>('edition', { default: false })
 const etape = computed(() => ETAPES_OFFRE.find(e => e.id === props.partie)!)
 const lignes = computed(() => resume(props.offre, props.partie))
+// Lecture plus aérée (Alice, 30/11/2026) : les champs remplis (et ceux à renseigner) un par un ; les champs facultatifs
+// vides regroupés sur une ligne en bas du bloc.
+const remplies = computed(() => lignes.value.filter(l => l.valeur || l.liste?.length || l.manque))
+const vides = computed(() => lignes.value.filter(l => !remplies.value.includes(l)).map(l => l.label))
 const champs = computed(() => champsObligatoires(props.offre).filter(c => c.partie === props.partie))
 const total = computed(() => champs.value.length)
 const reste = computed(() => champs.value.filter(c => !c.ok).length)
@@ -121,7 +125,7 @@ function enregistrer() {
       class="lecture"
     >
       <div
-        v-for="l in lignes"
+        v-for="l in remplies"
         :key="l.label"
         class="lecture__ligne"
         :class="{ 'lecture__ligne--long': l.long || l.liste }"
@@ -157,6 +161,12 @@ function enregistrer() {
         </dd>
       </div>
     </dl>
+    <p
+      v-if="!edition && partie !== 'diffusion' && vides.length"
+      class="lecture__vides"
+    >
+      <span class="lecture__vides-label">Non renseignés :</span> {{ vides.join(', ') }}
+    </p>
   </section>
 </template>
 
@@ -187,7 +197,9 @@ function enregistrer() {
 .bloc__titre {
   margin: 0;
   font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.3;
+  color: var(--text-title-grey);
 }
 
 .bloc__reste,
@@ -232,7 +244,7 @@ function enregistrer() {
 .lecture {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--csp-space-4) var(--csp-space-8);
+  gap: var(--csp-space-5) var(--csp-space-8);
   margin: 0;
 }
 
@@ -243,16 +255,31 @@ function enregistrer() {
     grid-column: 1 / -1;
   }
 
+  // Libellé discret, valeur lisible : on lit d'abord le contenu (Alice, 30/11/2026).
   dt {
-    font-size: var(--csp-font-size-sm);
-    font-weight: 700;
-    color: var(--text-title-grey);
+    font-size: var(--csp-font-size-xs);
+    color: var(--text-mention-grey);
   }
 
   dd {
-    margin: 2px 0 0;
+    margin: var(--csp-space-1) 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-title-grey);
     white-space: pre-line;
   }
+}
+
+.lecture__vides {
+  margin: 0;
+  padding-top: var(--csp-space-4);
+  border-top: 1px solid var(--border-default-grey);
+  font-size: var(--csp-font-size-xs);
+  color: var(--text-mention-grey);
+}
+
+.lecture__vides-label {
+  font-weight: 700;
 }
 
 .lecture__vide {
