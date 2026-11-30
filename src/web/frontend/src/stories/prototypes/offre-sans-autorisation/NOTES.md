@@ -327,6 +327,27 @@ Alice veut brancher le proto sur l'interface réellement développée (ex. tout 
 - Sur ce poste, `pnpm icons` et la construction de Storybook modifient au passage `mise.lock` et `pnpm-lock.yaml`
   (version de `gh`, paquet `@pnpm/exe`) : changements écartés, sans rapport avec le proto. À signaler à Lucas.
 
+## Vrais écrans « Recrutements » dans le proto (30/11/2026)
+
+Demande d'Alice : remplacer la reproduction de « Mes recrutements » par les écrans réellement développés.
+- Story 10 et lien « N candidatures » / « Voir le recrutement » d'une offre en ligne : ce sont maintenant les **vraies
+  vues de l'application** (`RecrutementsView`, `RecrutementView`, kanban et liste des candidatures, panneau d'une
+  candidature, activités, équipe, étapes), à côté du menu du proto. Dossier `vraie-app/`.
+- Elles tournent dans une petite application à part (`VraiesPages.vue` : son routeur avec les vraies routes, Pinia,
+  Pinia Colada), démarrée sur le parcours Recrutements. Toute sortie du parcours (ex. « Accueil » du fil d'Ariane)
+  ramène à « Mes offres d'emploi » du proto.
+- **Faux serveur** (`faux-serveur.ts`) : les appels `/recruteur/…` et `/utilisateur/…` sont servis par Mock Service
+  Worker (`getResponse`), sans service worker ni réglage de Storybook. Recrutements tirés des offres du proto
+  (`donnees.ts`), candidatures fictives générées au nombre affiché par le proto (`candidatures.ts`, changements
+  d'étape gardés pendant la session). Le reste (équipe, étapes, étiquettes, messages, notes, documents) vient des
+  données des tests de l'application (`src/test/fixtures`, `src/test/handlers`) : par exemple l'équipe montre
+  « Jeanne Dupont », pas les responsables de l'offre.
+- L'ancienne reproduction (`RecrutementsListe.vue`, `RecrutementOffre.vue`) reste dans le dossier, non branchée. Elle
+  contenait des idées du proto absentes de l'app : prolonger ou retirer l'offre depuis le menu « … » d'un recrutement,
+  alerte de fin de publication sous la date.
+- À voir avec Lucas : ce montage (vraie app + faux serveur dans une story) pourrait devenir un outil commun du
+  Storybook pour prototyper sur les écrans réels.
+
 ## Retours Alice du 30/11/2026 (suite)
 
 - **Activité** : d'après la maquette Figma « Organisme - Historique d'activité » (pas encore développée sur `main`) :

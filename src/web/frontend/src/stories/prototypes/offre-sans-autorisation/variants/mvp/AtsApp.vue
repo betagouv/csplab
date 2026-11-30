@@ -2,13 +2,12 @@
 import type { Ecran } from './nav'
 import { provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import VraiesPages from '../../vraie-app/VraiesPages.vue'
 import { NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
 import Parametres from './Parametres.vue'
 import PublierOffre from './PublierOffre.vue'
-import RecrutementOffre from './RecrutementOffre.vue'
-import RecrutementsListe from './RecrutementsListe.vue'
 import RedactionOffre from './RedactionOffre.vue'
 import { db, nouvelleOffre, retraitsAutomatiques, UTILISATEUR } from './store'
 
@@ -90,14 +89,15 @@ provide(NAV, { ecran, aller, notifier, flash })
     :id="ecran.id"
     :key="`p-${ecran.id}`"
   />
-  <RecrutementOffre
+  <!-- Vrais écrans de l'application (30/11/2026) ; l'ancienne reproduction reste dans RecrutementsListe.vue et RecrutementOffre.vue. -->
+  <VraiesPages
     v-else-if="ecran.nom === 'recrutement'"
-    :id="ecran.id"
     :key="`rec-${ecran.id}`"
+    :offre-id="ecran.id"
   />
-  <RecrutementsListe
+  <VraiesPages
     v-else-if="ecran.nom === 'recrutements'"
-    :onglet-depart="ecran.onglet"
+    key="recrutements"
   />
   <Parametres v-else-if="ecran.nom === 'parametres'" />
 </template>
