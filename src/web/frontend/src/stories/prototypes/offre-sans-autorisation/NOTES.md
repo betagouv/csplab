@@ -314,19 +314,18 @@ encadré, lien « Aujourd'hui ». On peut toujours taper JJ-MM-AAAA.
 ajoutée). Reka UI propose un `Calendar` / `DatePicker` qui demande `@internationalized/date` en dépendance directe :
 à voir avec Lucas pour un `CspDatePicker`.
 
-## Blocage : reprendre les vrais écrans de l'app (30/11/2026) — à voir avec Lucas
+## Écrans réels de l'app (30/11/2026) — blocage levé
 
 Alice veut brancher le proto sur l'interface réellement développée (ex. tout le parcours de l'onglet Recrutements).
-- La branche `proto/creation-offre` part de `main` du 20/10/2026 : elle a **336 commits de retard** sur `main`
-  (30/11/2026). Les écrans actuels (`features/recrutements`, `candidatures`, `tags`, `router/routes.ts`…) n'y sont pas
-  dans leur version à jour. Mettre la branche à jour demande un merge ou un rebase de `main`, interdits dans les
-  sessions de proto.
+- Le 30/11/2026, `origin/main` a été fusionné dans `proto/creation-offre` (337 commits ; seul conflit : le registre
+  d'icônes, régénéré). Storybook se construit. Les écrans actuels (`features/recrutements`, `candidatures`,
+  `equipe-recrutement`, `etapes-recrutement` — `EtapesRecrutementList` est devenu `EtapesRecrutementSection`,
+  `EquipeRecrutementSection` est devenu la vue `EquipeRecrutementView`) sont maintenant sur la branche.
 - Sur `main`, les vues chargent leurs données par l'API (`@pinia/colada`) ; des données fictives existent pour les tests
-  (`src/test/fixtures`, `src/test/handlers` avec `msw`). Pour les afficher dans Storybook sans toucher la config, il
-  faudrait installer Pinia / Pinia Colada et simuler l'API dans la story elle-même (faisable côté proto, à vérifier
-  après mise à jour).
-Options : (1) Lucas met la branche à jour avec `main` (ou autorise une nouvelle branche de proto partie de `main`, le
-dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement les écrans actuels dans le proto.
+  (`src/test/fixtures`, `src/test/handlers` avec `msw`). Pour les afficher dans Storybook, il faudra simuler l'API dans
+  la story du proto (à faire côté proto, sans toucher la config).
+- Sur ce poste, `pnpm icons` et la construction de Storybook modifient au passage `mise.lock` et `pnpm-lock.yaml`
+  (version de `gh`, paquet `@pnpm/exe`) : changements écartés, sans rapport avec le proto. À signaler à Lucas.
 
 ## Retours Alice du 30/11/2026 (suite)
 
