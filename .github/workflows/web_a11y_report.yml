@@ -1,0 +1,55 @@
+name: Web accessibility report
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/web_a11y_report.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  axe-report:
+    runs-on: ubuntu-latest
+    services:
+      postgresql:
+        image: postgres:18
+        env:
+          POSTGRES_DB: web
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pass
+          TEST: true
+        options: >-
+          --health-cmd "pg_isready -h localhost -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:8
+        ports:
+          - 6379:6379
+      rustfs:
+        image: rustfs/rustfs:1.0.3
+        env:
+          RUSTFS_ACCESS_KEY: rustfsadmin
+          RUSTFS_SECRET_KEY: rustfsadmin
+          RUSTFS_ADDRESS: 0.0.0.0:9000
+          RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+        ports:
+          - 9000:9000
+          - 9001:9001
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: ./.github/actions/setup-mise
+      - name: Install web dependencies
+        run: mise run web:install
+      - uses: ./.github/actions/setup-playwright
+      - name: Write the axe report in the job summary
+        continue-on-error: true
+        run: AXE_REPORT_PATH="$GITHUB_STEP_SUMMARY" mise run web:test:a11y

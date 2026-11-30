@@ -1,7 +1,13 @@
 import pytest
 
 from infrastructure.authentication.rejection import AuthRejectionRateThrottle
+from tests.utils.axe import REPORT_PATH, write_axe_report
 from tests.utils.shared_fixtures import *  # noqa: F403
+
+
+def pytest_sessionfinish(session):
+    if REPORT_PATH:
+        write_axe_report(REPORT_PATH)
 
 
 @pytest.fixture(autouse=True)

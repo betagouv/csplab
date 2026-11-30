@@ -37,3 +37,11 @@ mise run web:test:a11y -- tests/presentation/ats
 - The browser asks for reduced motion, so a dialog is at full opacity when axe reads its contrast.
 - The contrast check of `assert_no_axe_violations` leaves out the labels of disabled controls, which WCAG 1.4.3 exempts.
 - When you add a page or a dialog to the ATS, add a case to `test_ats_a11y.py`.
+
+## Weekly report
+
+The `Web accessibility report` workflow runs every accessibility test each Monday with `AXE_REPORT_PATH` set, and writes the report in its job summary. It can also be started by hand from the Actions tab. With this variable, each axe test also runs the default axe rules, best practices included, and records the results axe leaves to a human check. The job stays green when a test fails.
+
+```bash
+rm -f axe-report.md && AXE_REPORT_PATH=$PWD/axe-report.md mise run web:test:a11y
+```
