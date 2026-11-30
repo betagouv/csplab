@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Offre } from './store'
-import { computed } from 'vue'
+import { computed, ref, useId } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
@@ -30,9 +30,21 @@ function basculer(id: string, v: boolean) {
   o.value.diffusion = partenaires.length ? 'multi' : 'simple'
 }
 const NOM_MAITRE = SUPPORT_MAITRE.nom
-// Pas de vrais logos dans le proto : une pastille avec les initiales du site.
-function initiales(nom: string) {
-  return nom.split(/\s+/).map(m => m[0]).join('').slice(0, 2).toUpperCase()
+
+// Sites en accordéon (Alice, 30/11/2026) : case à cocher et nom sur la ligne ; on déplie pour lire le public visé et
+// les modalités. Accordéon propre au proto (le kit n'en a pas).
+const ouverts = ref<string[]>([])
+function deplier(id: string) {
+  ouverts.value = ouverts.value.includes(id) ? ouverts.value.filter(x => x !== id) : [...ouverts.value, id]
+}
+const uid = useId()
+// « Tous les sites » : coche ou décoche tous les sites partenaires d'un coup.
+const nbCoches = computed(() => SITES_PARTENAIRES.filter(s => coche(s.id)).length)
+const tous = computed(() => nbCoches.value === SITES_PARTENAIRES.length)
+function toutCocher(v: boolean) {
+  const partenaires = v ? SITES_PARTENAIRES.map(s => s.id) : []
+  o.value.canaux = [SUPPORT_MAITRE.id, ...partenaires]
+  o.value.diffusion = partenaires.length ? 'multi' : 'simple'
 }
 </script>
 
@@ -82,73 +94,91 @@ function initiales(nom: string) {
       <legend class="sites__legende">
         Sites partenaires (liste indicative)
       </legend>
-      <!-- Toute la carte est cliquable ; la case reste le contrôle pour le clavier et les lecteurs d'écran. -->
       <div
-        class="sites__grille"
-        :class="{ 'sites__grille--lecture': lecture }"
+        v-if="!lecture"
+        class="sites__tous"
       >
-        <div
+        <CspCheckbox
+          :model-value="tous"
+          :indeterminate="nbCoches > 0 && !tous"
+          label="Tous les sites"
+          @update:model-value="(v?: boolean) => toutCocher(Boolean(v))"
+        />
+      </div>
+      <ul class="accordeon">
+        <li
           v-for="s in SITES_PARTENAIRES"
           :key="s.id"
-          class="site"
-          :class="{ 'site--coche': coche(s.id) && !lecture, 'site--off': lecture && !coche(s.id) }"
-          @click="basculer(s.id, !coche(s.id))"
+          class="accordeon__item"
+          :class="{ 'accordeon__item--coche': coche(s.id) }"
         >
-          <div class="site__tete">
-            <span
-              class="site__logo"
-              aria-hidden="true"
-            >{{ initiales(s.nom) }}</span>
-            <span
+          <div class="accordeon__ligne">
+            <CspCheckbox
               v-if="!lecture"
-              @click.stop
+              :model-value="coche(s.id)"
+              :label="s.nom"
+              @update:model-value="(v?: boolean) => basculer(s.id, Boolean(v))"
+            />
+            <span
+              v-else
+              class="accordeon__nom"
+            >{{ s.nom }}</span>
+            <span class="accordeon__espace" />
+            <span
+              v-if="lecture"
+              class="accordeon__etat"
             >
-              <CspCheckbox
-                variant="checkbox-only"
-                :model-value="coche(s.id)"
-                :label="`${s.nom} : ${s.detail}, ${s.modalite}`"
-                @update:model-value="(v?: boolean) => basculer(s.id, Boolean(v))"
-              />
-            </span>
-          </div>
-          <span class="site__nom">{{ s.nom }}</span>
-          <span class="site__public">
-            <CspIcon
-              name="ri:group-line"
-              :size="14"
-            />
-            {{ s.detail }}
-          </span>
-          <span class="site__modalite">
-            <CspIcon
-              name="ri:information-line"
-              :size="14"
-            />
-            {{ s.modalite }}
-          </span>
-          <span
-            v-if="lecture"
-            class="site__etat"
-          >
-            <template v-if="publication(s.id)">
               <CspBadge
+                v-if="publication(s.id)"
                 :label="publication(s.id)!.etat === 'publiee' ? 'En ligne' : 'Arrêtée'"
                 :type="publication(s.id)!.etat === 'publiee' ? 'success' : 'info'"
                 size="sm"
               />
-              <span class="site__date">Depuis le {{ publication(s.id)!.debut }}</span>
-            </template>
+              <span
+                v-else
+                class="accordeon__date"
+              >{{ coche(s.id) ? 'Publiée à la mise en ligne de l\'offre' : 'Non diffusée' }}</span>
+            </span>
+            <button
+              type="button"
+              class="accordeon__bouton"
+              :aria-expanded="ouverts.includes(s.id)"
+              :aria-controls="`${uid}-${s.id}`"
+              :aria-label="`Informations sur ${s.nom}`"
+              @click="deplier(s.id)"
+            >
+              <CspIcon
+                :name="ouverts.includes(s.id) ? 'ri:arrow-up-s-line' : 'ri:arrow-down-s-line'"
+                :size="20"
+              />
+            </button>
+          </div>
+          <div
+            v-show="ouverts.includes(s.id)"
+            :id="`${uid}-${s.id}`"
+            class="accordeon__detail"
+          >
+            <span class="site__public">
+              <CspIcon
+                name="ri:group-line"
+                :size="14"
+              />
+              {{ s.detail }}
+            </span>
+            <span class="site__modalite">
+              <CspIcon
+                name="ri:information-line"
+                :size="14"
+              />
+              {{ s.modalite }}
+            </span>
             <span
-              v-else-if="coche(s.id)"
-              class="site__date"
-            >Publiée à la mise en ligne de l'offre</span>
-            <span
-              v-else
-              class="site__date"
-            >Non diffusée</span>
-          </span>
-        </div>
-      </div>
+              v-if="lecture && publication(s.id)"
+              class="accordeon__date"
+            >Depuis le {{ publication(s.id)!.debut }} · jusqu'au {{ dateLongue(publication(s.id)!.fin) }}</span>
+          </div>
+        </li>
+      </ul>
     </fieldset>
   </div>
 </template>
@@ -209,76 +239,75 @@ function initiales(nom: string) {
   font-weight: var(--csp-font-weight-bold);
 }
 
-.sites__grille {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--csp-space-3);
+.sites__tous {
+  padding: var(--csp-space-2) var(--csp-space-4);
 }
 
-// Même structure d'une carte à l'autre : les lignes (en-tête, nom, public, modalité) s'alignent entre les cartes.
-.site {
-  display: grid;
-  grid-row: span 4;
-  grid-template-rows: subgrid;
-  row-gap: var(--csp-space-2);
-  padding: var(--csp-space-4);
+.accordeon {
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--border-default-grey);
-  background: var(--background-default-grey);
+  list-style: none;
+}
+
+.accordeon__item {
+  & + & {
+    border-top: 1px solid var(--border-default-grey);
+  }
+
+  &--coche {
+    background: var(--background-alt-blue-france);
+  }
+}
+
+.accordeon__ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-3);
+  min-height: 3rem;
+  padding: var(--csp-space-1) var(--csp-space-2) var(--csp-space-1) var(--csp-space-4);
+}
+
+.accordeon__nom {
+  font-weight: 700;
+}
+
+.accordeon__espace {
+  flex: 1;
+}
+
+.accordeon__bouton {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--text-action-high-blue-france);
   cursor: pointer;
 
   &:hover {
     background: var(--background-default-grey-hover);
   }
 
-  .sites__grille--lecture & {
-    grid-row: span 5;
-    cursor: default;
-
-    &:hover {
-      background: var(--background-default-grey);
-    }
-  }
-
-  &--off {
-    border-style: dashed;
-
-    .site__nom,
-    .site__public {
-      color: var(--text-mention-grey);
-    }
-  }
-
-  &--coche {
-    border-color: var(--border-active-blue-france);
-    background: var(--background-alt-blue-france);
-
-    &:hover {
-      background: var(--background-alt-blue-france-hover);
-    }
+  &:focus-visible {
+    outline: 2px solid var(--csp-focus-ring-color);
+    outline-offset: 2px;
   }
 }
 
-.site__tete {
+.accordeon__detail {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: flex-start;
+  gap: var(--csp-space-2);
+  padding: 0 var(--csp-space-4) var(--csp-space-4) calc(var(--csp-space-4) + 1.75rem);
 }
 
-.site__logo {
-  display: inline-grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.25rem;
-  background: var(--background-contrast-grey);
+.accordeon__date {
   font-size: var(--csp-font-size-xs);
-  font-weight: 700;
   color: var(--text-mention-grey);
-}
-
-.site__nom {
-  font-weight: 700;
-  color: var(--text-title-grey);
 }
 
 .site__public,
@@ -308,16 +337,6 @@ function initiales(nom: string) {
   color: var(--text-mention-grey);
 }
 
-.site__etat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding-top: var(--csp-space-2);
-  border-top: 1px solid var(--border-default-grey);
-}
-
-.site__date,
 .maitre__note {
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);

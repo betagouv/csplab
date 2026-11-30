@@ -898,7 +898,7 @@ export const fiche = (id: string) => db.fiches.find(f => f.id === id)
 export const offre = (id: string) => db.offres.find(o => o.id === id)
 export const offresDe = (ficheId: string) => db.offres.filter(o => o.ficheId === ficheId)
 
-function journal(o: Offre, texte: string, par: string | undefined = UTILISATEUR) {
+export function journal(o: Offre, texte: string, par: string | undefined = UTILISATEUR) {
   o.modifieLe = maintenant()
   o.historique.push({ date: maintenant(), texte, par })
   sauvegarder()

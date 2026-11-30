@@ -23,6 +23,7 @@ const tentative = ref(false)
 const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier)
 const succes = ref(false)
 const horsAts = computed(() => o.value.modeCandidature !== 'ats')
+const multidiffusee = computed(() => o.value.canaux.some(c => c !== SUPPORT_MAITRE.id))
 const sites = computed(() => CANAUX_DIFFUSION.filter(c => o.value.canaux.includes(c.id)).map(c => c.nom).join(', '))
 // Retour au formulaire : la page de création pour un brouillon, la page de l'offre sinon.
 const retour = computed(() => (o.value.etat === 'brouillon' && o.value.historique.length < 2
@@ -132,6 +133,32 @@ function fermer(v: boolean) {
         <p v-else>
           Un recrutement a été créé : les candidatures y arriveront.
         </p>
+        <!-- Incitation à multidiffuser quand aucun site partenaire n'a été choisi (Alice, 30/11/2026) -->
+        <div
+          v-if="!multidiffusee"
+          class="incitation"
+        >
+          <CspIcon
+            name="ri:megaphone-line"
+            :size="20"
+            class="incitation__icone"
+          />
+          <div class="incitation__corps">
+            <p class="incitation__titre">
+              Vous n'avez pas multidiffusé votre offre
+            </p>
+            <p>
+              Il n'est pas trop tard : diffusez-la aussi sur d'autres sites pour toucher plus de candidats.
+            </p>
+            <CspButton
+              label="Multidiffuser l'offre"
+              variant="secondary"
+              size="sm"
+              icon="ri:arrow-right-line"
+              @click="aller({ nom: 'offre', id: o.id, section: 'diffusion' })"
+            />
+          </div>
+        </div>
       </div>
       <template #footer>
         <CspButton
@@ -205,5 +232,34 @@ function fermer(v: boolean) {
 
 .succes__icone {
   color: var(--text-default-success);
+}
+.incitation {
+  display: flex;
+  gap: var(--csp-space-3);
+  padding: var(--csp-space-4);
+  border-left: 3px solid var(--border-plain-blue-france);
+  background: var(--background-alt-blue-france);
+  text-align: left;
+
+  p {
+    margin: 0;
+  }
+}
+
+.incitation__icone {
+  flex-shrink: 0;
+  color: var(--text-action-high-blue-france);
+}
+
+.incitation__corps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--csp-space-2);
+  font-size: var(--csp-font-size-sm);
+}
+
+.incitation__titre {
+  font-weight: 700;
 }
 </style>

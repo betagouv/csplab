@@ -108,8 +108,11 @@ function enregistrer() {
           variant="secondary"
           @click="edition = false"
         />
+        <!-- Multidiffusion d'une offre en ligne : le bouton publie sur les sites cochés (Alice, 30/11/2026) -->
         <CspButton
-          label="Enregistrer"
+          :label="partie === 'diffusion' && offre.etat === 'publiee' ? 'Publier' : 'Enregistrer'"
+          :icon="partie === 'diffusion' && offre.etat === 'publiee' ? 'ri:send-plane-line' : undefined"
+          is-icon-left
           @click="enregistrer"
         />
       </div>

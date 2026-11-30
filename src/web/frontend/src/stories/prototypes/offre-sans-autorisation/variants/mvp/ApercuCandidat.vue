@@ -59,7 +59,7 @@ const etiquettes = computed(() => [
       <span v-if="offre.dateFin"><CspIcon
         name="ri:calendar-line"
         :size="14"
-      />Candidature avant le {{ dateFr(offre.dateFin) }}</span>
+      />Date limite de candidature : {{ dateFr(offre.dateFin) }}</span>
     </p>
     <ul
       v-if="etiquettes.length"

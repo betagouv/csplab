@@ -18,8 +18,9 @@ import { ETAPES_OFFRE, groupeDe, GROUPES } from './etapes'
 import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
 import PageAts from './PageAts.vue'
-import { candidatures } from './recrutement'
-import { aujourdhui, dateLongue, db, heure, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, UTILISATEUR } from './store'
+import { activite, candidatures } from './recrutement'
+import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, UTILISATEUR } from './store'
+import { etatPreparation } from './suivi'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
 // des champs qui restent à remplir, puis des onglets (revue UI, 27/11/2026) : les trois parties de la création
@@ -36,7 +37,8 @@ const ETATS = {
   retiree: { label: 'En pause', type: 'warning' as const },
   archivee: { label: 'Archivée', type: 'info' as const },
 }
-const etat = computed(() => ETATS[o.value.etat])
+// En préparation : « Brouillon » ou « Prête à publier » selon les champs obligatoires (Alice, 30/11/2026).
+const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : ETATS[o.value.etat]))
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier))
 const modifiable = computed(() => o.value.etat !== 'archivee')
 // Offre gérée hors ATS (téléversée) : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
@@ -104,6 +106,32 @@ const onglets = computed<CspTabItem<Onglet>[]>(() => [
 const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
 // Historique d'activité, le plus récent d'abord.
 const activites = computed(() => [...o.value.historique].reverse())
+// Icône selon le type d'événement, comme dans l'historique d'une candidature (icônes du kit).
+function iconeActivite(texte: string): string {
+  const t = texte.toLowerCase()
+  return t.includes('téléversée')
+    ? 'ri:upload-2-line'
+    : t.includes('créée') || t.includes('duplication')
+      ? 'ri:file-add-line'
+      : t.includes('remise en ligne')
+        ? 'ri:play-circle-line'
+        : t.includes('publiée') || t.includes('publication')
+          ? 'ri:send-plane-line'
+          : t.includes('pause') || t.includes('retrait') || t.includes('retirée') || t.includes('arrêtée')
+            ? 'ri:stop-circle-line'
+            : t.includes('prolong')
+              ? 'ri:calendar-line'
+              : t.includes('archivée')
+                ? 'ri:archive-line'
+                : t.includes('modifié')
+                  ? 'ri:edit-line'
+                  : 'ri:history-line'
+}
+// « Aujourd'hui », « Hier », « Il y a 3 jours » ; la date complète au survol.
+function ilYaActivite(date: string): string {
+  const r = activite(date)
+  return r.charAt(0).toLowerCase() + r.slice(1)
+}
 
 // --- Blocs : un seul en modification à la fois ---
 const edition = ref<PartieOffre | null>(null)
@@ -117,14 +145,21 @@ async function allerBloc(partie: PartieOffre, modifier = false) {
   document.getElementById(`bloc-${partie}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 function enregistreBloc(titre: string, champsModifies: string[]) {
-  if (champsModifies.length) {
-    noterModification(o.value, titre, champsModifies)
-  }
   // Offre en ligne : un site ajouté dans « Diffusion » est publié tout de suite.
+  const nouveaux: string[] = []
   if (o.value.etat === 'publiee') {
     for (const id of o.value.canaux.filter(c => !o.value.publications[c])) {
       o.value.publications[id] = { etat: 'publiee', debut: dateLongue(aujourdhui()), fin: o.value.dateFin }
+      nouveaux.push(CANAUX_DIFFUSION.find(c => c.id === id)?.nom ?? id)
     }
+  }
+  if (!nouveaux.length && champsModifies.length) {
+    noterModification(o.value, titre, champsModifies)
+  }
+  if (nouveaux.length) {
+    journal(o.value, `Offre publiée sur ${nouveaux.join(', ')}`)
+    notifier(`Offre publiée sur ${nouveaux.join(', ')}.`)
+    return
   }
   notifier(o.value.etat === 'publiee' ? `« ${titre} » enregistré : la modification est en ligne.` : `« ${titre} » enregistré.`)
 }
@@ -313,6 +348,20 @@ function confirmerRetrait() {
               {{ groupeActif.aide }}
             </p>
           </header>
+          <!-- Date limite de candidature, vue par les candidats : c'est la date de fin de publication (Alice, 30/11/2026) -->
+          <p
+            v-if="groupeActif.id === 'annonce'"
+            class="limite"
+          >
+            <CspIcon
+              name="ri:calendar-line"
+              :size="16"
+            />
+            <span class="limite__label">Date limite de candidature :</span>
+            <strong v-if="o.dateFin">{{ dateLongue(o.dateFin) }}</strong>
+            <span v-else>à définir à la publication</span>
+            <span class="limite__note">(date de fin de publication)</span>
+          </p>
           <BlocEtape
             v-for="e in ETAPES_OFFRE.filter(x => x.groupe === groupeActif!.id)"
             :key="e.id"
@@ -347,21 +396,32 @@ function confirmerRetrait() {
               Toutes les modifications de l'offre, et qui les a faites. Le plus récent en premier.
             </p>
           </header>
-          <ol class="fil">
+          <!-- Même présentation que l'historique d'une candidature dans l'app (CandidatureActivitesList, 30/11/2026) -->
+          <h3 class="historique__titre">
+            {{ activites.length }} activité{{ activites.length > 1 ? 's récentes' : ' récente' }}
+          </h3>
+          <ol class="historique">
             <li
               v-for="(h, i) in activites"
               :key="i"
-              class="fil__item"
+              class="historique__item"
             >
-              <span class="fil__date">{{ h.date }}</span>
-              <span class="fil__texte">{{ h.texte }}</span>
-              <span class="fil__par">
+              <span class="historique__icone">
                 <CspIcon
-                  :name="h.par ? 'ri:user-line' : 'ri:time-line'"
+                  :name="iconeActivite(h.texte)"
                   :size="14"
+                  aria-hidden="true"
                 />
-                {{ h.par ?? 'Automatique' }}
               </span>
+              <div class="historique__contenu">
+                <p class="historique__libelle">
+                  {{ h.texte }}
+                </p>
+                <p class="historique__meta">
+                  <span>{{ h.par ? `par ${h.par}` : 'Automatique' }}</span>
+                  <time :title="h.date">{{ ilYaActivite(h.date) }}</time>
+                </p>
+              </div>
             </li>
           </ol>
         </section>
@@ -525,6 +585,25 @@ function confirmerRetrait() {
   font-size: 1.5rem;
 }
 
+.limite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-1) var(--csp-space-2);
+  margin: 0;
+  padding: var(--csp-space-3) var(--csp-space-4);
+  border: 1px solid var(--border-default-grey);
+  font-size: var(--csp-font-size-sm);
+}
+
+.limite__label {
+  color: var(--text-default-grey);
+}
+
+.limite__note {
+  color: var(--text-mention-grey);
+}
+
 .partie__aide {
   margin: var(--csp-space-1) 0 0;
   font-size: var(--csp-font-size-sm);
@@ -551,84 +630,68 @@ function confirmerRetrait() {
   gap: var(--csp-space-4);
 }
 
-.sites {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-3);
-  padding: var(--csp-space-5) var(--csp-space-6);
-  border: 1px solid var(--border-default-grey);
-}
-
-.sites__titre {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.sites__liste,
-.fil {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--csp-space-2) var(--csp-space-3);
-  padding: var(--csp-space-3) 0;
-  border-bottom: 1px solid var(--border-default-grey);
-  font-size: var(--csp-font-size-sm);
-
-  &:last-child {
-    border-bottom: 0;
-  }
-}
-
-.site__nom {
-  font-weight: 700;
-}
-
-.site__dates,
-.fil__date {
-  color: var(--text-mention-grey);
-}
-
 .activite {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-4);
 }
 
-.fil {
-  border: 1px solid var(--border-default-grey);
-}
-
-.fil__item {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) auto;
-  gap: var(--csp-space-1) var(--csp-space-4);
-  align-items: baseline;
-  padding: var(--csp-space-3) var(--csp-space-5);
-  border-bottom: 1px solid var(--border-default-grey);
-  font-size: var(--csp-font-size-sm);
-
-  &:last-child {
-    border-bottom: 0;
-  }
-
-  @media (width <= 48rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.fil__par {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.historique__titre {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-mention-grey);
-  white-space: nowrap;
+}
+
+.historique {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historique__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--csp-space-3);
+}
+
+.historique__icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--background-alt-grey);
+  color: var(--text-action-high-grey);
+}
+
+.historique__contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  padding-top: var(--csp-space-1);
+}
+
+.historique__libelle {
+  margin: 0;
+  font-size: var(--csp-font-size-base, 1rem);
+  line-height: 1.4;
+  color: var(--text-default-grey);
+}
+
+.historique__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--csp-space-2);
+  margin: 0;
+  font-size: var(--csp-font-size-xs);
+  line-height: 1.4;
+  color: var(--text-mention-grey);
 }
 </style>

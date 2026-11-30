@@ -327,3 +327,21 @@ Alice veut brancher le proto sur l'interface réellement développée (ex. tout 
   après mise à jour).
 Options : (1) Lucas met la branche à jour avec `main` (ou autorise une nouvelle branche de proto partie de `main`, le
 dossier du proto recopié dedans) ; (2) en attendant, reproduire visuellement les écrans actuels dans le proto.
+
+## Retours Alice du 30/11/2026 (suite)
+
+- **Activité** : même présentation que l'historique d'une candidature dans l'app (`CandidatureActivitesList` sur `main`) :
+  « N activités récentes », pastille ronde avec icône selon l'événement, libellé, « par X · il y a 3 jours » (date
+  complète au survol). L'onglet « Activités et tâches » d'un recrutement est encore « à venir » sur `main` : c'est
+  l'historique d'une candidature qui sert de référence.
+- **Multidiffusion en accordéon** (formulaire et page de l'offre) : case à cocher + nom du site ; on déplie pour le public
+  visé et la modalité ; « Tous les sites » coche tout d'un coup. En lecture : état de chaque site en bout de ligne.
+  Accordéon propre au proto (**besoin design system** : pas d'accordéon dans le kit). Offre en ligne : le bouton du bloc
+  devient « Publier » ; « Offre publiée sur X » dans l'activité et en notification.
+- **Incitation à multidiffuser** après la publication, si aucun site partenaire n'est choisi : encart dans la fenêtre de
+  succès, bouton « Multidiffuser l'offre » vers l'onglet Multidiffusion, bloc ouvert.
+- **Date limite de candidature** : en tête de l'onglet Annonce (= date de fin de publication ; « à définir à la
+  publication » pour une offre en préparation) et dans l'aperçu candidat.
+- **Statut « Prête à publier »** dès que les champs obligatoires sont remplis : sous le titre du formulaire
+  (« En préparation · Brouillon / Prête à publier ») et en badge sur la page de l'offre. Avec le parcours de validation,
+  il faudra aussi la validation.

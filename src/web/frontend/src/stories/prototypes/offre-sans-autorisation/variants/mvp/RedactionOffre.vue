@@ -9,6 +9,7 @@ import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import ParcoursOffre from './ParcoursOffre.vue'
 import { db, heure, sauvegarder, UTILISATEUR } from './store'
+import { etatPreparation } from './suivi'
 import TexteEtoile from './TexteEtoile.vue'
 
 // Créer une offre (retour Alice du 25/11/2026) : formulaire vide (bouton « Créer une offre ») ou pré-rempli
@@ -17,6 +18,9 @@ import TexteEtoile from './TexteEtoile.vue'
 const props = defineProps<{ id: string, etape?: number }>()
 const { aller, notifier } = useNav()
 const o = computed(() => db.offres.find(x => x.id === props.id)!)
+// Statut qui suit le remplissage (Alice, 30/11/2026) : « Prête à publier » dès que tous les champs obligatoires sont
+// remplis. Plus tard, avec le parcours de validation : champs obligatoires remplis et offre validée.
+const statut = computed(() => `En préparation · ${etatPreparation(o.value)}`)
 
 // L'étape peut aussi venir de l'adresse (?etape=3) : utile pour montrer ou capturer une étape précise.
 const etapeUrl = Number(new URLSearchParams(window.location.search).get('etape')) || undefined
@@ -47,7 +51,7 @@ function publier() {
     actif="offres"
     largeur="full"
     :titre="o.titre || 'Nouvelle offre'"
-    :sous-titre="source ? `En préparation · copie de « ${source.titre} »` : 'En préparation'"
+    :sous-titre="source ? `${statut} · copie de « ${source.titre} »` : statut"
     :fil="[{ label: 'Mes offres d\'emploi', to: '/offres' }, { label: 'Nouvelle offre' }]"
   >
     <template #actions>
