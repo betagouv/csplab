@@ -348,20 +348,6 @@ function confirmerRetrait() {
               {{ groupeActif.aide }}
             </p>
           </header>
-          <!-- Date limite de candidature, vue par les candidats : c'est la date de fin de publication (Alice, 30/11/2026) -->
-          <p
-            v-if="groupeActif.id === 'annonce'"
-            class="limite"
-          >
-            <CspIcon
-              name="ri:calendar-line"
-              :size="16"
-            />
-            <span class="limite__label">Date limite de candidature :</span>
-            <strong v-if="o.dateFin">{{ dateLongue(o.dateFin) }}</strong>
-            <span v-else>à définir à la publication</span>
-            <span class="limite__note">(date de fin de publication)</span>
-          </p>
           <BlocEtape
             v-for="e in ETAPES_OFFRE.filter(x => x.groupe === groupeActif!.id)"
             :key="e.id"
@@ -583,25 +569,6 @@ function confirmerRetrait() {
   gap: var(--csp-space-2);
   margin: 0;
   font-size: 1.5rem;
-}
-
-.limite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--csp-space-1) var(--csp-space-2);
-  margin: 0;
-  padding: var(--csp-space-3) var(--csp-space-4);
-  border: 1px solid var(--border-default-grey);
-  font-size: var(--csp-font-size-sm);
-}
-
-.limite__label {
-  color: var(--text-default-grey);
-}
-
-.limite__note {
-  color: var(--text-mention-grey);
 }
 
 .partie__aide {
