@@ -9,6 +9,9 @@ EVERY_RULE_BUT_CONTRAST = {
         "region": {"enabled": True},
         "skip-link": {"enabled": True},
         "table-duplicate-name": {"enabled": True},
+        "empty-table-header": {"enabled": True},
+        "heading-order": {"enabled": True},
+        "landmark-unique": {"enabled": True},
     },
     "resultTypes": ["violations"],
 }

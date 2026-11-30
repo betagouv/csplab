@@ -28,6 +28,7 @@ export interface CspColumnDef<TRow> {
   width?: string
   minWidth?: string
   wrapHeader?: boolean
+  hideHeader?: boolean
   accessor?: (row: TRow) => CspTableCellValue
   cellComponent?: Component
 }
@@ -40,6 +41,7 @@ declare module '@tanstack/vue-table' {
     width?: string
     minWidth?: string
     wrapHeader?: boolean
+    hideHeader?: boolean
     label?: string
     cellComponent?: Component
   }
