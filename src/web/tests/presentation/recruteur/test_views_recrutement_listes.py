@@ -531,3 +531,18 @@ class TestRecrutementsArchivesView:
         result = response.json()["results"][0]
         assert result["finalise"] is False
         assert result["recrute"] is None
+
+    @pytest.mark.parametrize("nb_candidatures", [0, 2])
+    def test_counts_candidatures_total(
+        self, authenticated_client, organisme, nb_candidatures
+    ):
+        recrutement = RecrutementDjangoFactory(organisme=organisme, offre_archivee=True)
+        CandidatureDjangoFactory.create_batch(
+            nb_candidatures, etape=_etapes_non_acceptees(recrutement)[0]
+        )
+
+        response = authenticated_client.get(RECRUTEMENTS_ARCHIVES_URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        result = response.json()["results"][0]
+        assert result["candidatures"] == {"total": nb_candidatures}
