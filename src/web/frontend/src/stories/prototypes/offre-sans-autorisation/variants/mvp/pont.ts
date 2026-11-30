@@ -1,13 +1,8 @@
-// Pont entre la publication et la préparation du recrutement (demande d'Alice, 30/11/2026), variante à comparer à la
-// fenêtre de succès. Après « Valider la publication » : une page « Votre offre est en ligne » propose trois points à
+// Pont entre la publication et la préparation du recrutement (demande d'Alice, validé le 30/11/2026). Après « Valider la publication » : une page « Votre offre est en ligne » propose trois points à
 // vérifier (étapes, responsable, équipe), rien n'est obligatoire. Tant qu'ils ne sont pas faits ou masqués, le vrai
 // écran du recrutement montre un bouton compact « Préparer le recrutement » sur la ligne du titre.
 
 import type { Offre } from './store'
-import { ref } from 'vue'
-
-/** Variante active : page de succès + bouton compact (story « 5 bis »). Sinon, la fenêtre de succès d'origine. */
-export const pontActif = ref(false)
 
 export type PointPreparation = 'etapes' | 'responsable' | 'equipe'
 

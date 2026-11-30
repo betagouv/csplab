@@ -7,7 +7,6 @@ import { NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
 import Parametres from './Parametres.vue'
-import { pontActif } from './pont'
 import PublicationReussie from './PublicationReussie.vue'
 import PublierOffre from './PublierOffre.vue'
 import RedactionOffre from './RedactionOffre.vue'
@@ -15,8 +14,7 @@ import { db, nouvelleOffre, retraitsAutomatiques, UTILISATEUR } from './store'
 
 // Racine du proto « Offres sans autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
-const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, pont?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true, pont: false })
-pontActif.value = props.pont
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true })
 
 const moi = db.organisme.agents.find(a => a.nom === UTILISATEUR)
 if (moi) {

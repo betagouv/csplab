@@ -348,12 +348,13 @@ Demande d'Alice : remplacer la reproduction de « Mes recrutements » par les é
 - À voir avec Lucas : ce montage (vraie app + faux serveur dans une story) pourrait devenir un outil commun du
   Storybook pour prototyper sur les écrans réels.
 
-## Pont publication → préparation du recrutement (30/11/2026) — variante à comparer
+## Pont publication → préparation du recrutement (30/11/2026) — validé par Alice
 
 Besoin (Alice) : une continuité claire entre la publication de l'offre et la préparation du recrutement (étapes,
 responsable, équipe), fluide et incitative mais jamais obligatoire (comme Vinted / Leboncoin après une annonce).
-Alice veut voir sans être encore convaincue : la fenêtre de succès d'origine reste dans la story 5, la variante est en
-story « 5 bis » (`pont.ts`, `PublicationReussie.vue`, `vraie-app/BoutonPreparation.vue`).
+Montée d'abord en story « 5 bis » à côté de la fenêtre de succès, puis **validée par Alice le même jour** : c'est
+désormais le parcours normal (story 5), la fenêtre de succès est retirée (`pont.ts`, `PublicationReussie.vue`,
+`vraie-app/BoutonPreparation.vue`).
 - **Page « Votre offre est en ligne »** à la place de la fenêtre : confirmation, incitation à multidiffuser (reprise
   telle quelle), puis « Préparez votre recrutement » en trois cartes (étapes, responsable, équipe), chacune avec ce
   qui est déjà en place, une invitation et un lien vers le vrai écran. « Afficher le recrutement » ou « Plus tard,
@@ -363,7 +364,7 @@ story « 5 bis » (`pont.ts`, `PublicationReussie.vue`, `vraie-app/BoutonPrepara
   menu « … ». Alice ne voulait pas d'encart au-dessus du kanban (en-têtes déjà trop hauts). Il ouvre un panneau latéral
   avec les trois points et « Ne plus afficher » ; il disparaît quand tout est fait.
 - Hypothèses du proto : ouvrir l'écran des étapes ou de l'équipe compte comme « vérifié » ; le responsable compte
-  comme fait d'office. Seules les offres publiées par la story 5 bis ont le bouton.
+  comme fait d'office. Seules les offres publiées pendant la session ont le bouton (pas celles des données de départ).
 - Intégration : le vrai `RecrutementView` n'a pas d'emplacement pour ce bouton ; le proto le glisse dans la zone
   d'actions de l'en-tête. Il faudra un emplacement prévu et un état « préparation » côté serveur.
 - Le formulaire de l'offre n'a plus d'étapes « Étapes de recrutement » ni « Équipe de recrutement » (retirées
