@@ -9,6 +9,7 @@ from application.identite.context_services.permission_service import (
 from application.recruteur.context_services.recrutement_agent_service import (
     RecrutementAgentService,
 )
+from domain.identite.errors.organisme_permission_errors import OperationOrganismeRefusee
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.recruteur.models.recrutement import (
@@ -26,32 +27,45 @@ def list_recrutement_agents(
         organisme_id=organisme_id,
         recrutement_id=recrutement_id,
     )
+    if demandeur_role is None:
+        raise OperationOrganismeRefusee()
 
     contexte = RecrutementAgentService(
         organisme_id=organisme_id, recrutement_id=recrutement_id
     )
     contexte.check_recrutement_belongs_to_organisme()
 
-    agents = RecrutementAgentModel.objects.by_recrutement(recrutement_id).with_tags()
-    agents.demandeur_role = demandeur_role  # type: ignore[attr-defined]
-    return agents
+    return (
+        RecrutementAgentModel.objects.by_recrutement(recrutement_id)
+        .with_tags()
+        .with_demandeur_role(demandeur_role)
+    )
+
+
+def authorized_actions_of_member(
+    member: RecrutementAgentModel,
+    *,
+    demandeur_role: AgentOrganismeRole,
+    utilisateur: UserModel,
+) -> list[str]:
+    return [
+        action.value
+        for action in PermissionService().authorized_actions_member(
+            demandeur_role=demandeur_role,
+            demandeur_id=utilisateur.username,
+            member=member,
+        )
+    ]
 
 
 def with_authorized_actions(
-    members: Iterable[RecrutementAgentModel],
-    *,
-    demandeur_role: AgentOrganismeRole | None,
-    utilisateur: UserModel,
+    members: Iterable[RecrutementAgentModel], *, utilisateur: UserModel
 ) -> list[RecrutementAgentModel]:
-    permissions = PermissionService()
     page = list(members)
     for member in page:
-        member.authorized_actions = [  # type: ignore[attr-defined]
-            action.value
-            for action in permissions.authorized_actions_member(
-                demandeur_role=demandeur_role,
-                demandeur_id=utilisateur.username,
-                member=member,
-            )
-        ]
+        member.authorized_actions = authorized_actions_of_member(  # type: ignore[attr-defined]
+            member,
+            demandeur_role=AgentOrganismeRole(member.demandeur_role),  # type: ignore[attr-defined]
+            utilisateur=utilisateur,
+        )
     return page

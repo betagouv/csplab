@@ -42,6 +42,8 @@ def list_notes(
         organisme_id=organisme_id,
         recrutement_id=recrutement_id,
     )
+    if organisme_role is None:
+        raise OperationOrganismeRefusee()
     contexte = RecrutementAgentService(
         organisme_id=organisme_id, recrutement_id=recrutement_id
     )
@@ -51,27 +53,22 @@ def list_notes(
     )
     candidature_service.check_candidature_belongs_to_recrutement()
 
-    notes = (
+    return (
         NoteModel.objects.by_candidature(candidature_id)
         .visibles_par(utilisateur.username)
         .with_tags()
+        .with_organisme_role(organisme_role)
     )
-    notes.organisme_role = organisme_role  # type: ignore[attr-defined]
-    return notes
 
 
 def with_authorized_actions(
-    notes: Iterable[NoteModel],
-    *,
-    organisme_role: AgentOrganismeRole | None,
-    recrutement_id: UUID,
-    utilisateur: UserModel,
+    notes: Iterable[NoteModel], *, recrutement_id: UUID, utilisateur: UserModel
 ) -> list[NoteModel]:
     page = list(notes)
     if not page:
         return page
     actions_sur_sa_note = _actions_on_own_note(
-        organisme_role=organisme_role,
+        organisme_role=AgentOrganismeRole(page[0].organisme_role),  # type: ignore[attr-defined]
         recrutement_id=recrutement_id,
         utilisateur=utilisateur,
     )
@@ -84,14 +81,10 @@ def with_authorized_actions(
 
 def _actions_on_own_note(
     *,
-    organisme_role: AgentOrganismeRole | None,
+    organisme_role: AgentOrganismeRole,
     recrutement_id: UUID,
     utilisateur: UserModel,
 ) -> list[str]:
-    # TODO : unreachable, authorize() never returns None for LIST_NOTES; kept
-    # only to narrow the type for authorized_actions_of_recrutement
-    if organisme_role is None:
-        raise OperationOrganismeRefusee()
     recrutement_role = (
         RecrutementAgentModel.objects.by_recrutement_and_agent(
             recrutement_id, utilisateur.username
