@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e){return Object.keys(e).map(t=>({value:t,label:e[t]}))}function n(){return(n=e((()=>{})))()}export{t as n,n as t};
