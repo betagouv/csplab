@@ -402,6 +402,7 @@ We apply these name forms to the variables we add.
 - The comment above the block of a role in `styles/csp-variables.css` defines that role.
 - A parent sets a component variable of its child on its own selector, as `CandidaturePanelView.vue` sets `--csp-drawer-padding-inline` for `CspDrawer`. The variable is then the setting interface of the child component: the child reads it with a fallback value and does not declare it.
 - `styles/csp-variables.test.ts` fails when a `--csp-*` name written in a `.vue`, `.ts`, `.css` or `.scss` file of `src/` has no declaration, and when a file outside `styles/` declares a variable of `styles/csp-variables.css`. A name ending with a hyphen, such as `--csp-palette-`, counts as declared when a declared variable starts with it.
+- The ESLint rule `csplab/no-raw-style-value` (`src/web/eslint/no-raw-style-value.mjs`) warns when a component writes a font size, a font weight or a radius as a value outside `styles/`. A circle (`50%`) and a zero radius pass.
 
 ### SCSS Nesting
 
