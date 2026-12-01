@@ -6,9 +6,9 @@ Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, 
 
 1. Ajouter `AtsErrorsMixin` **avant** `SessionApiMixin` et `APIView` : `class MaVue(AtsErrorsMixin, SessionApiMixin, APIView)`. Placé après `APIView`, le mixin est ignoré sans erreur : ni le gestionnaire ni le schéma ne s'appliquent.
 2. Supprimer le `handle_exception` de la vue, ses `except Exception` et ses `Response(serializer.errors, status=400)`. Les exceptions remontent, et `serializer.is_valid(raise_exception=True)` produit l'erreur `invalid`.
-3. Retirer `generic_response_format` et `TokenErrorSerializer` des `@extend_schema` de la vue. Le schéma déclare déjà `ApiError` pour le 401, le 403, le 429 et le 500, pour le 400 quand l'opération a un corps ou un paramètre de requête hors pagination, et pour le 404 quand le chemin a un paramètre ou que la liste est paginée (page hors limites). Une déclaration explicite de la vue (un 409, par exemple) l'emporte
+3. Retirer `generic_response_format` et `TokenErrorSerializer` des `@extend_schema` de la vue. Le schéma déclare déjà `ApiError` pour le 401, le 403, le 429 et le 500, pour le 400 quand l'opération a un corps ou un paramètre de requête hors pagination, et pour le 404 quand le chemin a un paramètre ou que la liste est paginée (page hors limites). Une déclaration explicite de la vue (un 409, par exemple) l'emporte.
 4. Ajouter à `_STATUS_BY_EXCEPTION`, dans `presentation/api/errors.py`, chaque exception de service que la vue attrapait, avec son statut et son `ErrorCode`. La recherche suit l'héritage : une entrée pour une classe de base couvre ses sous-classes.
-5. Pour un nouveau code, l'ajouter à `ErrorCode`. Le renommer ou le retirer casse le front : c'est un contrat.
+5. Pour un nouveau code, l'ajouter à `ErrorCode` et son texte en français à `_FIXED_MESSAGES`, sans identifiant ni détail de la cause. Le renommer ou le retirer casse le front : c'est un contrat.
 6. Regénérer le schéma et les types : `mise run web:schema` puis `mise run front:types`.
 
 ## Ce que fait le gestionnaire
@@ -16,10 +16,25 @@ Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, 
 `ats_exception_handler`, dans `config/exception_handler.py`, traduit l'exception par la table, puis :
 
 - il garde le statut et le code des exceptions de DRF absentes de la table ;
+- il renvoie le texte de `_FIXED_MESSAGES` quand le code en a un (`permission_denied` : « Accès refusé. », `not_found` : « Ressource introuvable. », et les codes métier) ;
+- il journalise au niveau info tout 403 et tout 404 (`NomDeClasse: texte`), pour que la cause reste lisible dans les logs ;
 - il pose `WWW-Authenticate` et `Clear-Site-Data` sur le 401 de session, et `Retry-After` sur un 429 ;
 - il répond 500 `server_error`, avec un texte fixe, à toute exception absente de la table, et la journalise avec sa trace.
 
 Sentry reçoit le 500 par ce journal (`LoggingIntegration`, voir `config/settings/_sentry.py`) : n'ajoutez pas de `capture_exception`, l'événement partirait deux fois.
+
+## Codes métier
+
+| Code | Statut | Levé par |
+|---|---|---|
+| `siret_already_exists` | 400 | `OrganismeSiretExisteDeja` |
+| `agent_already_attached` | 409 | `AgentDejaRattache` |
+
+Un SIRET invalide n'a pas de code propre : `CreateOrganismeSerializer` répond `invalid`, avec `fields.siret`.
+
+## Vues migrées
+
+Les organismes : liste, création, recherche, détail, motifs de refus, initialisation des étapes et agents. Pas encore migrées : les étapes d'un organisme (GET et PUT) et toute vue de `presentation/recruteur/views/` sans `AtsErrorsMixin`.
 
 ## Ce qui vérifie le format
 
