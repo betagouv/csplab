@@ -6637,7 +6637,6 @@ components:
         type_contrat:
           type: string
           nullable: true
-          readOnly: true
         vacance_poste:
           type: string
           nullable: true
@@ -6653,12 +6652,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Localisation'
-          readOnly: true
         criteres:
           type: object
           additionalProperties: {}
           nullable: true
-          readOnly: true
         conditions:
           type: object
           additionalProperties: {}
@@ -6692,10 +6689,6 @@ components:
         date_mise_a_jour:
           type: string
           format: date-time
-      required:
-      - criteres
-      - localisation
-      - type_contrat
     Localisation:
       type: object
       properties:

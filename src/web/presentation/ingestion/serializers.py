@@ -864,6 +864,7 @@ class ListOffersResponseSerializer(OfferDetailResponseSerializer):
         }
         for field in fields.values():
             field.required = False
+            field.read_only = False
         return fields
 
     def to_representation(self, instance):
