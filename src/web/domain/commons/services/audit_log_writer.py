@@ -1,9 +1,7 @@
-from datetime import datetime, timezone
 from uuid import UUID
 
 from ddd.aggregate_root import AggregateRoot
 from ddd.domain_event import DomainEvent
-from ddd.entity import Entity
 
 from domain.commons.entities.audit_log import AuditLog
 from domain.commons.repositories.audit_log_repository_interface import (
@@ -15,30 +13,15 @@ class AuditLogWriter:
     def __init__(self, repository: IAuditLogRepository) -> None:
         self._repository = repository
 
-    def drain_events(self, *, utilisateur_id: UUID, aggregate: AggregateRoot) -> None:
-        for event in aggregate.collect_events():
-            self._log_event(utilisateur_id=utilisateur_id, event=event)
-
-    def log_action(
-        self,
-        *,
-        utilisateur_id: UUID,
-        entity: Entity,
-        ressource_kind: str,
-        event_name: str,
+    def drain_events(
+        self, *, actor_id: UUID, actor_type: str, aggregate: AggregateRoot
     ) -> None:
-        self._repository.store_log(
-            AuditLog(
-                event_id=None,
-                occurred_at=datetime.now(tz=timezone.utc),
-                utilisateur_id=utilisateur_id,
-                ressource_kind=ressource_kind,
-                ressource_id=entity.entity_id,
-                event_name=event_name,
-            )
-        )
+        for event in aggregate.collect_events():
+            self._log_event(actor_id=actor_id, actor_type=actor_type, event=event)
 
-    def _log_event(self, *, utilisateur_id: UUID, event: DomainEvent) -> None:
+    def _log_event(
+        self, *, actor_id: UUID, actor_type: str, event: DomainEvent
+    ) -> None:
         if event is None:
             return
 
@@ -46,9 +29,10 @@ class AuditLogWriter:
             AuditLog(
                 event_id=event.event_id,
                 occurred_at=event.occurred_at,
-                utilisateur_id=utilisateur_id,
-                ressource_kind=event.aggregate,
-                ressource_id=event.aggregate_id,
-                event_name=event.event_name,
+                actor_id=actor_id,
+                actor_type=actor_type,
+                object_type="candidature",
+                object_id=event.aggregate_id,
+                action=event.event_name,
             )
         )

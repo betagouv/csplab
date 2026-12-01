@@ -76,6 +76,10 @@ def test_submit_application_success(submit_application_usecase):
     submit_application_usecase.candidature_repository.save.assert_called_once()
 
     assert submit_application_usecase.audit_log_writer.drain_events.call_count == 1
+    drain_kwargs = (
+        submit_application_usecase.audit_log_writer.drain_events.call_args.kwargs
+    )
+    assert drain_kwargs["actor_type"] == "candidat"
 
 
 def test_submit_application_raises_when_candidat_not_found(submit_application_usecase):

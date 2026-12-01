@@ -2,13 +2,20 @@ import logging
 import uuid
 from uuid import UUID
 
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
 from config.logger_names import LoggerName
 from domain.commons.entities.audit_log import AuditLog
-from infrastructure.django_apps.commons.enums import Canal, Resultat
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    Canal,
+    ObjectType,
+    Resultat,
+)
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
@@ -33,10 +40,12 @@ class StatSnapshotModel(models.Model):
 class AuditLogModel(BaseDatedModel):
     event_id = models.UUIDField(db_index=True, null=True)
     occurred_at = models.DateTimeField()
-    utilisateur_id = models.UUIDField()
-    event_name = models.CharField(max_length=255)
-    ressource_kind = models.CharField(max_length=255)
-    ressource_id = models.UUIDField()
+    actor_id = models.UUIDField()
+    actor_type = models.CharField(max_length=10, choices=ActorType.choices)
+    action = models.CharField(max_length=255, choices=AuditAction.choices)
+    object_type = models.CharField(max_length=20, choices=ObjectType.choices)
+    object_id = models.UUIDField()
+    details = models.JSONField(default=dict, blank=True, encoder=DjangoJSONEncoder)
 
     class Meta:
         db_table = "audit_logs"
@@ -45,22 +54,21 @@ class AuditLogModel(BaseDatedModel):
         ordering = ["-occurred_at"]
         indexes = [
             models.Index(
-                fields=["ressource_kind", "ressource_id"],
-                name="audit_logs_ressource_idx",
+                fields=["object_type", "object_id", "-occurred_at"],
+                name="audit_logs_object_idx",
             ),
-            models.Index(fields=["utilisateur_id"], name="audit_logs_utilisateur_idx"),
+            models.Index(fields=["actor_id"], name="audit_logs_actor_idx"),
         ]
-
-    def to_entity(self) -> AuditLog:
-        return AuditLog(
-            entity_id=self.id,
-            event_id=self.event_id,
-            occurred_at=self.occurred_at,
-            utilisateur_id=self.utilisateur_id,
-            ressource_kind=self.ressource_kind,
-            ressource_id=self.ressource_id,
-            event_name=self.event_name,
-        )
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(object_type__in=ObjectType.values),
+                name="audit_logs_object_type_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(actor_type__in=ActorType.values),
+                name="audit_logs_actor_type_valid",
+            ),
+        ]
 
     @classmethod
     def from_entity(cls, audit_log: AuditLog) -> "AuditLogModel":
@@ -68,10 +76,12 @@ class AuditLogModel(BaseDatedModel):
             id=audit_log.entity_id,
             event_id=audit_log.event_id,
             occurred_at=audit_log.occurred_at,
-            utilisateur_id=audit_log.utilisateur_id,
-            ressource_kind=audit_log.ressource_kind,
-            ressource_id=audit_log.ressource_id,
-            event_name=audit_log.event_name,
+            actor_id=audit_log.actor_id,
+            actor_type=audit_log.actor_type,
+            object_type=audit_log.object_type,
+            object_id=audit_log.object_id,
+            action=audit_log.action,
+            details=audit_log.details,
         )
 
 

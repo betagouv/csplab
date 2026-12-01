@@ -57,6 +57,6 @@ class SubmitApplicationUsecase(
         self.candidature_repository.save(candidature)
 
         self.audit_log_writer.drain_events(
-            utilisateur_id=command.candidat_id, aggregate=candidature
+            actor_id=command.candidat_id, actor_type="candidat", aggregate=candidature
         )
         return candidature
