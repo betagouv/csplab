@@ -308,7 +308,7 @@ function formater() {
           <ChampSimple
             label="Famille (référentiel RMFP+)"
             obligatoire
-            info="Vous pouvez aussi commencer par le métier : sa famille se remplira automatiquement."
+            :info="famille ? undefined : 'Vous pouvez aussi commencer par le métier : sa famille se remplira automatiquement.'"
           >
             <div class="sans-label">
               <CspCombobox
