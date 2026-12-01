@@ -4,6 +4,8 @@
 // et son formulaire de candidature. Tout est local et fictif ; conservé pendant la session (sessionStorage).
 
 import { reactive } from 'vue'
+import logoFranceTravail from '../../assets/logo-france-travail.webp'
+import logoLinkedin from '../../assets/logo-linkedin.webp'
 
 export type OrigineFiche = 'ats' | 'sirh' | 'document'
 export interface LieuPoste {
@@ -342,9 +344,10 @@ export const SUPPORT_MAITRE = { id: 'csp', nom: 'Choisir le Service Public', det
 /** Sites partenaires proposés en multi-diffusion (liste indicative, simulée). */
 // Modalités fictives (démo), à remplacer par celles des vrais partenaires.
 // Intranet et Apec retirés pour cette version (retour PO, 01/12/2026).
-export const SITES_PARTENAIRES: { id: string, nom: string, detail: string, modalite: string, delaiHeures?: number }[] = [
-  { id: 'francetravail', nom: 'France Travail', delaiHeures: 24, detail: 'Site d\'emploi généraliste', modalite: 'Après « Publier », l\'offre apparaît sur France Travail dans les 24 heures.' },
-  { id: 'linkedin', nom: 'LinkedIn', detail: 'Réseau professionnel', modalite: 'La publication dépend du contrat de votre organisme avec LinkedIn.' },
+// Logos fournis par Alice (01/12/2026).
+export const SITES_PARTENAIRES: { id: string, nom: string, detail: string, modalite: string, delaiHeures?: number, logo?: string }[] = [
+  { id: 'francetravail', nom: 'France Travail', logo: logoFranceTravail, delaiHeures: 24, detail: 'Site d\'emploi généraliste', modalite: 'Après « Publier », l\'offre apparaît sur France Travail dans les 24 heures.' },
+  { id: 'linkedin', nom: 'LinkedIn', logo: logoLinkedin, detail: 'Réseau professionnel', modalite: 'La publication dépend du contrat de votre organisme avec LinkedIn.' },
 ]
 /**
  * Sites désactivés par l'organisme (retour PO, 01/12/2026) : la ligne reste visible, mais l'agent qui crée l'offre ne

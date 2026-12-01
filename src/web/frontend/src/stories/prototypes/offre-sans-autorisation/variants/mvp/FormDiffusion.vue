@@ -140,6 +140,13 @@ function toutCocher(v: boolean) {
               v-else
               class="accordeon__nom"
             >{{ s.nom }}</span>
+            <img
+              v-if="s.logo"
+              :src="s.logo"
+              alt=""
+              class="accordeon__logo"
+              :class="{ 'accordeon__logo--desactive': siteDesactive(s.id) }"
+            >
             <!-- Site désactivé par l'organisme (retour PO, 01/12/2026) : la ligne reste, la case est grisée. -->
             <span
               v-if="siteDesactive(s.id)"
@@ -336,6 +343,16 @@ function toutCocher(v: boolean) {
 .accordeon__date {
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
+}
+
+.accordeon__logo {
+  height: 1.5rem;
+  width: auto;
+}
+
+.accordeon__logo--desactive {
+  opacity: 0.4;
+  filter: grayscale(1);
 }
 
 .accordeon__desactive {
