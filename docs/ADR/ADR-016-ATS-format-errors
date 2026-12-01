@@ -33,7 +33,8 @@ Toute erreur d'une vue de l'ATS a un corps `{ "code": ..., "message": ... }`. Un
 - `code` : stable, en anglais, indépendant du nom de la classe, pour survivre aux renommages. Pour les cas génériques, on reprend les codes de DRF (`not_found`, `permission_denied`, `not_authenticated`), plus `invalid`, `server_error` et `csrf_failed`.
 - `message` : sert aux logs, le front ne l'affiche pas.
 - `fields` : présent seulement pour `invalid`, de forme `{champ: [messages]}`, sans aplatir les champs en chaîne. Une erreur qui ne vise aucun champ va sous `non_field_errors`.
-- Une ressource refusée, supprimée ou inconnue a le même `code` et le même `message`.
+- Une ressource refusée, supprimée ou inconnue répond 404, avec le même `code` (`not_found`) et le même `message`. « Refusée » couvre aussi un rôle insuffisant : l'utilisateur ne peut pas savoir si la ressource existe.
+- Le 403 est réservé aux refus qui ne visent aucune ressource : l'échec CSRF (`csrf_failed`) et la permission Django d'une vue (`permission_denied`).
 - Le front écrit ses textes à partir de `code`. Le statut HTTP ne lui sert que pour le 401, les pages 403 et 404, et la décision de réessayer.
 - Un seul gestionnaire (`config/exception_handler.py`) construit ces corps depuis une table exception → (statut, code). Les vues laissent remonter les exceptions : elles ne redéfinissent pas `handle_exception`.
 - Une exception absente de la table est loggée, envoyée à Sentry, et renvoie un 500 `server_error`.
@@ -61,5 +62,5 @@ Un test échoue si une vue qui adopte le mixin redéfinit `handle_exception`, ou
 ## Questions ouvertes
 
 - Faut-il adopter RFC 9457 plutôt qu'un format maison ?
-- Quel code porte un refus présenté comme une absence : `not_found`, ou un code propre qui garde le même `message` ?
+- Un rôle insuffisant doit-il vraiment répondre 404 ? C'est un choix produit, à valider avec l'équipe.
 - Qui accepte la décision : les personnes de `decision-makers` par leur approbation de la PR, ou l'équipe en rétrospective (question de la PR #2652) ?
