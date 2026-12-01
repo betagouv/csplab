@@ -389,7 +389,7 @@ longueur et de valeurs autorisées**.
 #### Bloc « Identification » (`identification`) — obligatoire
 | Champ | Règle |
 |---|---|
-| `reference` | Obligatoire. Référence de l'offre, unique dans la source, ou `"auto"` pour que CSPLab la génère (voir plus haut). |
+| `reference` | Obligatoire. Référence de l'offre, unique dans la source, ou `"auto"` pour que CSPLab la génère (voir plus haut). **100 caractères maximum.** |
 | `versant` | Obligatoire. Valeurs autorisées : **FPT** (Territoriale), **FPE** (État), **FPH** (Hospitalière). |
 
 #### Informations générales
@@ -397,9 +397,9 @@ longueur et de valeurs autorisées**.
 |---|---|
 | `titre` | Obligatoire. **150 caractères maximum.** |
 | `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. Peut être vide. **1 500 caractères maximum.** |
-| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. |
-| `url_candidature` | Lien web pour candidater. Voir la règle ci-dessous. |
-| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. |
+| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
+| `url_candidature` | Lien web pour candidater. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
+| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**
 > `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
@@ -408,7 +408,7 @@ longueur et de valeurs autorisées**.
 #### Bloc « Organisation » (`organisation`) — obligatoire
 | Champ | Règle |
 |---|---|
-| `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). |
+| `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). **500 caractères maximum.** |
 | `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre dont le SIRET est vide, invalide, ou ne correspond à aucun organisme, est rejetée. |
 | `talentsoft_organisme_entity_code` | Réservé au service d'ingestion de CSPLab : ne pas envoyer ce champ. Une offre envoyée avec un jeton JWT qui le renseigne est rejetée. |
 
