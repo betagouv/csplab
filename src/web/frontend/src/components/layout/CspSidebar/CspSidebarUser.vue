@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { logout } from '@/api/utilisateur'
 import CspAvatar from '@/components/base/CspAvatar/CspAvatar.vue'
 import CspSidebarDropdown from '@/components/layout/CspSidebar/CspSidebarDropdown.vue'
 import { useColorMode } from '@/composables/ui/useColorMode'
@@ -11,6 +10,10 @@ interface CspSidebarUserProps {
 }
 
 defineProps<CspSidebarUserProps>()
+
+const emit = defineEmits<{
+  logout: []
+}>()
 
 const { isDark, toggle: toggleColorMode } = useColorMode()
 const descriptionId = useId()
@@ -51,7 +54,7 @@ const descriptionId = useId()
             label: 'Se déconnecter',
             icon: 'ri:logout-box-r-line',
             destructive: true,
-            onSelect: logout,
+            onSelect: () => emit('logout'),
           },
         ],
       },

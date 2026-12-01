@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { provideSidebar } from '@/composables/ui/useSidebar'
 import { createLocalStorageMock } from '@/test/browser'
-import { renderWithApp } from '@/test/render'
+import { renderWithApp, setupUser } from '@/test/render'
 import CspSidebarUser from './CspSidebarUser.vue'
 
-function host(defaultExpanded: boolean) {
+function host(defaultExpanded: boolean, onLogout = () => {}) {
   return defineComponent({
     setup() {
       provideSidebar({ defaultExpanded, persistState: false })
-      return () => h(CspSidebarUser, { name: 'Marie Dupont' })
+      return () => h(CspSidebarUser, { name: 'Marie Dupont', onLogout })
     },
   })
 }
@@ -30,5 +30,16 @@ describe('cspSidebarUser', () => {
     await renderWithApp(host(false))
 
     expect(screen.getByRole('button', { name: 'Marie Dupont' })).toBeInTheDocument()
+  })
+
+  it('emits logout when the user chooses to log out', async () => {
+    const user = setupUser()
+    const onLogout = vi.fn()
+
+    await renderWithApp(host(true, onLogout))
+    await user.click(screen.getByRole('button', { name: 'Marie Dupont' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }))
+
+    expect(onLogout).toHaveBeenCalledOnce()
   })
 })

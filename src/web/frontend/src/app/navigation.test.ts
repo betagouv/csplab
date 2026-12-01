@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { isNavItemActive } from '@/components/layout/CspAppShell/navItem'
 import { routes } from '@/router/routes'
-import { isNavItemActive, navigationFor } from './navigation'
+import { navigationFor } from './navigation'
 
 const ORGANISME_UUID = '00000000-0000-0000-0000-000000000000'
 const RECRUTEMENT_UUID = 'aaaaaaaa-0001-0001-0001-000000000001'
