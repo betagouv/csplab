@@ -34,6 +34,14 @@ Alice étend les règles à la colonne **Responsable** (et non « Recruteur », 
   responsable écrit comme un courriel est une invitation en attente ; deux offres en ligne en montrent
   (OFF-2026-0139, OFF-2026-0136). Les données déjà gardées dans un onglet ouvert ne changent pas : il faut un nouvel
   onglet pour les voir.
-- **Pas appliqué** à la liste « Recrutements » : c'est le vrai écran de l'application (`features/recrutements/
-  columns.ts`), que le proto affiche sans le modifier. À faire à l'intégration, avec le même composant.
+- Appliqué aussi à la **vraie liste « Recrutements »** (en cours et terminés) affichée dans le proto, à la demande
+  d'Alice (`offre-sans-autorisation/vraie-app/colonnes.ts`) : pendant que le proto est ouvert, la colonne
+  « Responsable » prend la cellule du proto (largeur minimale 15rem), puis retrouve sa forme d'origine à la fermeture.
+  Le code de l'application n'est pas modifié. L'API ne donne qu'un nom par responsable, et un agent sans compte y est
+  nommé par son courriel (#2700) : un nom avec « @ » est traité comme une invitation en attente.
+  - À voir avec Lucas : le proto importe ici les colonnes de `features/recrutements` (exception à la règle d'import,
+    signalée dans le fichier). La liste « en cours » redessine cette colonne pour son bouton « Assigner un
+    responsable » ; le proto renomme la colonne pour passer outre, donc ce bouton n'apparaît plus dans le proto (un
+    recrutement du proto a toujours un responsable). À l'intégration : placer la nouvelle cellule dans cet emplacement,
+    en gardant le bouton quand la liste est vide, et faire renvoyer par l'API l'état « invitation » explicitement.
 - Le composant `ListePersonnes.vue` est un candidat pour le design system (cellule « personnes » réutilisable).

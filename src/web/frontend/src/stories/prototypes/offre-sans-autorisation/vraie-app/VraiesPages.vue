@@ -13,6 +13,7 @@ import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
 import { sauvegarder } from '../variants/mvp/store'
 import BoutonPreparation from './BoutonPreparation.vue'
+import { appliquerColonnes } from './colonnes'
 import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
 
@@ -26,8 +27,11 @@ const BASE = `/organismes/${ORGANISME_UUID}/recrutements`
 const cible = useTemplateRef<HTMLElement>('cible')
 let app: App | undefined
 
+let remettreColonnes: (() => void) | undefined
+
 onMounted(() => {
   installerFauxServeur()
+  remettreColonnes = appliquerColonnes()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
   const SOUS_PAGES = { etapes: '/etapes-recrutement', equipe: '/equipe' }
@@ -58,7 +62,10 @@ onMounted(() => {
   app.mount(cible.value!)
 })
 
-onBeforeUnmount(() => app?.unmount())
+onBeforeUnmount(() => {
+  app?.unmount()
+  remettreColonnes?.()
+})
 </script>
 
 <template>
