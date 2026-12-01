@@ -436,3 +436,6 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   la colonne Responsable) ni auteur ; l'activité dit « Offre versée par API depuis fichier (automatique) » puis « Offre
   publiée sur Choisir le Service Public (automatique) » ; l'en-tête dit « Téléversée automatiquement le … (fichier) ». Leur
   page n'a que les onglets Annonce et Activité (pas de formulaire de candidature ni de multidiffusion).
+- **Données de démo** : la clé de stockage de session porte une version (`CLE` dans `store.ts`, passée à v13). À chaque
+  modification des données de démo, l'augmenter : un onglet déjà ouvert repart alors des nouvelles données (Alice
+  navigue toujours depuis « Mes offres », dans le même onglet).

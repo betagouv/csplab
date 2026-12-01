@@ -620,7 +620,9 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // --- Stockage de session ---
 
-const CLE = 'csplab-proto-offre-mvp-v12'
+// Changer la version à chaque modification des données de démo : les onglets déjà ouverts repartent alors des nouvelles
+// données au lieu de garder l'ancienne copie (Alice part toujours de « Mes offres », dans le même onglet).
+const CLE = 'csplab-proto-offre-mvp-v13'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
