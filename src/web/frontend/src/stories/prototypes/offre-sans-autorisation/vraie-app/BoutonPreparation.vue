@@ -40,6 +40,8 @@ function placer() {
     return
   }
   if (!hote.value || !parent.contains(hote.value)) {
+    // Retire l'ancien emplacement (resté dans l'en-tête quand on change d'écran : il décalait les boutons d'action).
+    document.querySelectorAll('.vraies-pages__main .preparation-hote').forEach(x => x.remove())
     const el = document.createElement('span')
     el.className = 'preparation-hote'
     if (actions) {
