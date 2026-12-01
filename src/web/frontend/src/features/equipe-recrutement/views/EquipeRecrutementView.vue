@@ -57,6 +57,11 @@ const roleOptions = computed(() =>
 )
 const canChangeTag = computed(() => can(actions.value, 'manage_tag_on_member'))
 const { revocation, roleChange, tagChange } = provideMembreEquipeActions({ canChangeTag })
+const roleChangeOptions = computed(() =>
+  canGrantResponsable.value || roleChange.requested?.recrutement_role !== 'responsable'
+    ? roleOptions.value
+    : RECRUTEMENT_ROLE_OPTIONS.map(option => option.value === 'responsable' ? { ...option, disabled: true } : option),
+)
 const { addToast } = useToast()
 
 const showSkeleton = useMinimumPending(pending)
@@ -281,7 +286,7 @@ const countLabel = computed(() => {
         :email="roleChange.requested.email"
         :role="roleChange.requested.recrutement_role"
         role-label="Rôle dans le recrutement"
-        :options="roleOptions"
+        :options="roleChangeOptions"
         :submitting="changingRole"
         @submit="handleRoleChange"
         @cancel="roleDrawerOpen = false"

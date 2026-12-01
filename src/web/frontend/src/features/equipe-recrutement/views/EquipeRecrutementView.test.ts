@@ -234,6 +234,18 @@ describe('equipeRecrutementView', () => {
     expect(Boolean(screen.queryByRole('radio', { name: /^Responsable/ }))).toBe(offered)
   })
 
+  it('keeps the responsable role checked but locked for a responsable without the right to grant it', async () => {
+    const user = setupUser()
+    server.use(equipe([{ ...MEMBRE_EQUIPE, recrutement_role: 'responsable' }]))
+    await renderView()
+
+    await chooseAction(user, 'Modifier les droits d\'accès')
+    const responsable = await screen.findByRole('radio', { name: /^Responsable/ })
+
+    expect(responsable).toBeChecked()
+    expect(responsable).toBeDisabled()
+  })
+
   it('shows the tag of each member in a column', async () => {
     server.use(equipe([MEMBRE_JURY]))
     await renderView()
