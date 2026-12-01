@@ -2,7 +2,7 @@
 titre: "Offres : une valeur trop longue rejette l'offre, plus tout le lot"
 type: corrige
 date: 2026-12-01
-pr: 0
+pr: 2745
 liens:
   - https://github.com/betagouv/csplab/issues/2575
 ---

@@ -1415,10 +1415,8 @@ class OffersInputSerializer(serializers.Serializer):
         allow_null=True,
         required=False,
         help_text="Lien pour candidater. Renseigner soit `url_candidature`, soit "
-        "`email_candidature`, mais pas les deux. 200 caractères maximum, à l'envoi "
-        "comme une fois normalisé, ce qui peut allonger le lien : caractères accentués "
-        "encodés, domaine accentué en `xn--…`, `/` ajouté après le domaine quand le "
-        "lien n'a pas de chemin.",
+        "`email_candidature`, mais pas les deux. 200 caractères maximum, une fois "
+        f"normalisé (voir le [guide]({_GUIDE_API_URL}#informations-generales)).",
     )
     email_candidature = serializers.EmailField(
         max_length=254,

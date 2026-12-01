@@ -1099,9 +1099,7 @@ def _url_of_length(length: int, prefix: str = "https://exemple.fr/?q=") -> str:
 
 
 def _email_of_length(length: int) -> str:
-    domain_length = length - len("a" * 64 + "@")
-    last_label = "d" * (domain_length - len("b" * 63 + "." + "c" * 63 + ".") - 3)
-    return "a" * 64 + "@" + "b" * 63 + "." + "c" * 63 + "." + last_label + ".fr"
+    return f"{'a' * 64}@{'b' * 63}.{'c' * 63}.{'d' * (length - 196)}.fr"
 
 
 def _too_long(max_length: int) -> list[str]:
@@ -1185,8 +1183,10 @@ def test_too_long_offer_is_rejected_without_failing_the_batch(
     authenticated_client_with_source, overrides, expected_error
 ):
     too_long_offer = PayloadOfferFactory.create(
-        **{"identification": {"reference": "REF-TROP-LONG", "versant": "FPT"}}
-        | overrides
+        **(
+            {"identification": {"reference": "REF-TROP-LONG", "versant": "FPT"}}
+            | overrides
+        )
     )
 
     response = authenticated_client_with_source.post(

@@ -7119,11 +7119,9 @@ components:
           type: string
           format: uri
           nullable: true
-          description: 'Lien pour candidater. Renseigner soit `url_candidature`, soit
-            `email_candidature`, mais pas les deux. 200 caractères maximum, à l''envoi
-            comme une fois normalisé, ce qui peut allonger le lien : caractères accentués
-            encodés, domaine accentué en `xn--…`, `/` ajouté après le domaine quand
-            le lien n''a pas de chemin.'
+          description: Lien pour candidater. Renseigner soit `url_candidature`, soit
+            `email_candidature`, mais pas les deux. 200 caractères maximum, une fois
+            normalisé (voir le [guide](/pages/guide_api#informations-generales)).
           maxLength: 200
         email_candidature:
           type: string
