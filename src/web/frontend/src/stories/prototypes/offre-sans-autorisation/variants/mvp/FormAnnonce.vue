@@ -308,6 +308,7 @@ function formater() {
           <ChampSimple
             label="Famille (référentiel RMFP+)"
             obligatoire
+            info="Vous pouvez aussi commencer par le métier : sa famille se remplira automatiquement."
           >
             <div class="sans-label">
               <CspCombobox
@@ -320,6 +321,9 @@ function formater() {
               />
             </div>
           </ChampSimple>
+        </FieldRow>
+        <!-- Métier sur une seconde ligne, sous la famille (Alice, 01/12/2026) -->
+        <FieldRow :cols="2">
           <ChampOffre
             :offre="o"
             champ="metier"
@@ -340,9 +344,6 @@ function formater() {
             </div>
           </ChampOffre>
         </FieldRow>
-        <p class="mention">
-          Commencez par le métier ou par la famille : le métier choisi remplit sa famille.
-        </p>
         <ChampOffre
           :offre="o"
           champ="competences"
