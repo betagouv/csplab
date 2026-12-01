@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
@@ -575,19 +576,19 @@ class TestOrganismeAgentsView:
             )
         ]
 
-    def test_revoke_already_revoked_agent_overwrites_date(
+    def test_revoke_already_revoked_agent_keeps_date_and_skips_audit(
         self, authenticated_client, test_user
     ):
         _, organisme = create_organisme_with_agent(
             role=AgentOrganismeRole.SUPERVISEUR,
             utilisateur=test_user,
         )
+        revoked_at = timezone.now()
         revoked = OrganismeAgentDjangoFactory(
             organisme=organisme,
             role=AgentOrganismeRole.AGENT.value,
-            date_revocation=timezone.now(),
+            date_revocation=revoked_at,
         )
-        before = timezone.now()
 
         response = authenticated_client.put(
             _url(organisme.id),
@@ -600,8 +601,10 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_200_OK
+        assert parse_datetime(response.json()["date_revocation"]) == revoked_at
         revoked.refresh_from_db()
-        assert revoked.date_revocation >= before
+        assert revoked.date_revocation == revoked_at
+        assert _audit_logs() == []
 
     def test_revoke_agent_forbidden_for_membre(self, authenticated_client, test_user):
         _, organisme = create_organisme_with_agent(
