@@ -344,6 +344,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -1478,6 +1482,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -1576,6 +1584,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -1724,6 +1736,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -2114,6 +2130,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-CleAPIInvalide:
                   value:
                     detail: Clé d'API invalide.
@@ -2423,6 +2443,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -3677,6 +3701,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -3856,6 +3884,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -4071,6 +4103,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -4228,6 +4264,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -4712,6 +4752,10 @@ paths:
                 - $ref: '#/components/schemas/TokenError'
                 - $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-JetonJWTInvalide:
                   value:
                     detail: Le type de jeton fourni n'est pas valide
@@ -4842,6 +4886,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-CleAPIInvalide:
                   value:
                     detail: Clé d'API invalide.
@@ -4954,6 +5002,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-CleAPIInvalide:
                   value:
                     detail: Clé d'API invalide.
@@ -5066,6 +5118,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DetailError'
               examples:
+                Erreur-AuthentificationAbsente:
+                  value:
+                    detail: Informations d'authentification non fournies.
+                  summary: Appel sans jeton JWT ni clé d'API
                 Erreur-CleAPIInvalide:
                   value:
                     detail: Clé d'API invalide.

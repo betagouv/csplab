@@ -27,6 +27,7 @@ from presentation.api.openapi_examples import (
     INVALID_JWT,
     JWT_IP_NOT_ALLOWED,
     JWT_ON_API_KEY_ROUTE,
+    MISSING_CREDENTIALS,
 )
 from presentation.api.openapi_hooks import PUBLIC_PATH
 from presentation.api.serializers import DetailErrorSerializer, TokenErrorSerializer
@@ -156,7 +157,10 @@ class AutoSchema(SpectacularAutoSchema):
         return operation
 
     def _unauthorized(self, callers: list[Caller]) -> dict:
-        examples = [e for caller in callers for e in _UNAUTHORIZED_EXAMPLES[caller]]
+        examples = [
+            MISSING_CREDENTIALS,
+            *(e for caller in callers for e in _UNAUTHORIZED_EXAMPLES[caller]),
+        ]
         serializers: list[type[Serializer]] = [DetailErrorSerializer]
         if Caller.JWT in callers:
             serializers.insert(0, TokenErrorSerializer)

@@ -15,6 +15,13 @@ def _unauthorized(name: str, summary: str, value: dict) -> OpenApiExample:
     )
 
 
+NOT_AUTHENTICATED_BODY = {"detail": "Informations d'authentification non fournies."}
+
+MISSING_CREDENTIALS = _unauthorized(
+    "Erreur - authentification absente",
+    "Appel sans jeton JWT ni clé d'API",
+    NOT_AUTHENTICATED_BODY,
+)
 INVALID_JWT = _unauthorized(
     "Erreur - jeton JWT invalide",
     "Jeton JWT invalide ou expiré",
@@ -48,5 +55,5 @@ API_KEY_IP_NOT_ALLOWED = _unauthorized(
 JWT_ON_API_KEY_ROUTE = _unauthorized(
     "Erreur - JWT sur route cle API",
     "Appel avec un jeton JWT sur une route réservée à la clé d'API",
-    {"detail": "Informations d'authentification non fournies."},
+    NOT_AUTHENTICATED_BODY,
 )

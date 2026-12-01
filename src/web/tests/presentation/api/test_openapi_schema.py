@@ -123,6 +123,7 @@ _TOKEN_OR_DETAIL = {
     ]
 }
 _DETAIL = {"$ref": "#/components/schemas/DetailError"}
+_MISSING = "Erreur-AuthentificationAbsente"
 _JWT = ["Erreur-JetonJWTInvalide", "Erreur-IPInterditeAvecJWT"]
 _API_KEY = ["Erreur-CleAPIInvalide", "Erreur-IPInterditeAvecCleAPI"]
 
@@ -130,9 +131,14 @@ _API_KEY = ["Erreur-CleAPIInvalide", "Erreur-IPInterditeAvecCleAPI"]
 @pytest.mark.parametrize(
     "method, path, schema, examples",
     [
-        ("get", "/api/v1/organismes", _TOKEN_OR_DETAIL, _JWT),
-        ("put", "/api/v1/organismes", _DETAIL, [*_API_KEY, "Erreur-JWTSurRouteCleAPI"]),
-        ("get", "/api/v1/offres", _TOKEN_OR_DETAIL, [*_JWT, *_API_KEY]),
+        ("get", "/api/v1/organismes", _TOKEN_OR_DETAIL, [_MISSING, *_JWT]),
+        (
+            "put",
+            "/api/v1/organismes",
+            _DETAIL,
+            [_MISSING, *_API_KEY, "Erreur-JWTSurRouteCleAPI"],
+        ),
+        ("get", "/api/v1/offres", _TOKEN_OR_DETAIL, [_MISSING, *_JWT, *_API_KEY]),
     ],
 )
 def test_401_follows_authentication_modes(method, path, schema, examples):

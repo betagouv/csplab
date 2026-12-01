@@ -18,6 +18,10 @@ def _jwt(user):
     return f"Bearer {RefreshToken.for_user(user).access_token}"
 
 
+def _missing_credentials(api_client, user):
+    return api_client.get(JWT_ROUTE)
+
+
 def _invalid_jwt(api_client, user):
     return api_client.get(JWT_ROUTE, HTTP_AUTHORIZATION="Bearer invalid")
 
@@ -48,6 +52,7 @@ def _jwt_on_api_key_route(api_client, user):
 @pytest.mark.parametrize(
     "example, call",
     [
+        (openapi_examples.MISSING_CREDENTIALS, _missing_credentials),
         (openapi_examples.INVALID_JWT, _invalid_jwt),
         (openapi_examples.JWT_IP_NOT_ALLOWED, _jwt_ip_not_allowed),
         (openapi_examples.INVALID_API_KEY, _invalid_api_key),
