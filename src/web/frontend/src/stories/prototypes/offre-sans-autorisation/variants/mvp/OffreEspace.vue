@@ -62,10 +62,9 @@ const televersement = computed(() => {
   if (o.value.origineContenu !== 'televersement') {
     return ''
   }
-  // Versée automatiquement par API : pas d'auteur (Alice, 01/12/2026).
-  const h = o.value.historique.find(x => /^Offre (?:téléversée|versée par API)/.test(x.texte))
-  const fichier = /depuis (\S+)$/.exec(h?.texte ?? '')?.[1] ?? /\((.+)\)/.exec(h?.texte ?? '')?.[1]
-  return `Téléversée automatiquement ${le(o.value.creeLe)}${h?.par ? ` par ${h.par}` : ''}${fichier ? ` (${fichier})` : ''}`
+  // Versée automatiquement par API, sans auteur ; le fichier est dans l'Activité, pas ici (Alice, 01/12/2026).
+  // « Candidatures gérées hors ATS » sur cette ligne, avec l'origine (Alice, 01/12/2026).
+  return `Téléversée automatiquement ${le(o.value.creeLe)} · Candidatures gérées hors ATS`
 })
 const meta = computed(() => [
   { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.sansLieuFixe ? 'Pas de lieu fixe' : o.value.lieu || 'Lieu à préciser' },
@@ -77,8 +76,7 @@ const meta = computed(() => [
     : o.value.etat === 'retiree'
       ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `En pause ${le(o.value.retireeLe)}` }
       : { icon: 'ri:calendar-line', srLabel: 'Création', label: `Créée ${le(o.value.creeLe)}` },
-  // Origine d'une offre téléversée, sur sa page plutôt que dans les listes (retour PO, 01/12/2026) : quand, par qui,
-  // et le fichier d'origine.
+  // Origine d'une offre téléversée, sur sa page plutôt que dans les listes (retour PO, 01/12/2026).
   ...(televersement.value ? [{ icon: 'ri:upload-2-line', srLabel: 'Origine', label: televersement.value }] : []),
 ])
 
@@ -237,9 +235,8 @@ function confirmerRetrait() {
           size="sm"
         />
         <span class="meta__ref">{{ o.id }}</span>
-        <!-- Sur la ligne du statut (Alice, 01/12/2026) -->
         <span
-          v-if="o.origineContenu === 'televersement' || (enLigne && !avecRecrutement)"
+          v-if="o.origineContenu !== 'televersement' && enLigne && !avecRecrutement"
           class="meta__ref"
         >Candidatures gérées hors ATS</span>
         <CspMetaList :items="meta" />

@@ -434,7 +434,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   multidiffusion, formulaire et page de l'offre (France Travail 24 px de haut, LinkedIn 14 px pour une même largeur, Alice) ; grisé quand le site est désactivé par l'organisme.
 - **Offres téléversées, versées automatiquement par API** (Alice, 01/12/2026) : personne n'en est responsable (« — » dans
   la colonne Responsable) ni auteur ; l'activité dit « Offre versée par API depuis fichier (automatique) » puis « Offre
-  publiée sur Choisir le Service Public (automatique) » ; l'en-tête dit « Téléversée automatiquement le … (fichier) ». Leur
+  publiée sur Choisir le Service Public (automatique) » ; l'en-tête dit « Téléversée automatiquement le … · Candidatures gérées hors ATS » (une seule ligne ; le nom du
+  fichier est dans l'Activité seulement, Alice). Leur
   page n'a que les onglets Annonce et Activité (pas de formulaire de candidature ni de multidiffusion).
 - **Données de démo** : la clé de stockage de session porte une version (`CLE` dans `store.ts`, passée à v13). À chaque
   modification des données de démo, l'augmenter : un onglet déjà ouvert repart alors des nouvelles données (Alice
