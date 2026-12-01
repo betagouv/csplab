@@ -402,7 +402,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   depuis… ».
 - **Offre téléversée** : l'origine est indiquée dans l'en-tête de sa page (« Téléversée le … par … (fichier) »), avec
   « Candidatures gérées hors ATS ». Story 12.
-- **Métier et famille dans l'ordre qu'on veut** : deux champs de recherche (`CspCombobox`), métier d'abord. Un métier
+- **Métier et famille dans l'ordre qu'on veut** : deux champs de recherche (`CspCombobox`), famille à gauche puis métier (Alice). Un métier
   choisi remplit sa famille ; une famille choisie resserre la liste des métiers sans rien taper, mais en tapant on cherche
   dans tous les métiers (en choisir un d'une autre famille change la famille). Recherche sans accents. Une vingtaine de
   métiers fictifs ajoutés pour éprouver la recherche (vrai référentiel RMFP+ à brancher).

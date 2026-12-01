@@ -90,7 +90,7 @@ function retirerLangue(i: number) {
   synchroLangues()
 }
 
-// Famille et métier du RMFP+ dans l'ordre qu'on veut (retour PO, 01/12/2026) : un métier choisi en premier remplit sa
+// Famille et métier du RMFP+ dans l'ordre qu'on veut (retour PO, 01/12/2026 ; famille affichée en premier, Alice) : un métier choisi en premier remplit sa
 // famille ; une famille choisie en premier resserre la liste des métiers. Les deux se cherchent en tapant (beaucoup de
 // métiers). Les compétences du métier s'affichent déjà cochées ; on peut en retirer, et en ajouter depuis le RMFP.
 function sansAccent(t: string) {
@@ -305,6 +305,21 @@ function formater() {
     >
       <div class="metier">
         <FieldRow :cols="2">
+          <ChampSimple
+            label="Famille (référentiel RMFP+)"
+            obligatoire
+          >
+            <div class="sans-label">
+              <CspCombobox
+                v-model="famille"
+                v-model:search-term="rechercheFamille"
+                label="Famille"
+                :options="OPTIONS_FAMILLE"
+                placeholder="Rechercher une famille"
+                empty-label="Aucune famille ne correspond"
+              />
+            </div>
+          </ChampSimple>
           <ChampOffre
             :offre="o"
             champ="metier"
@@ -324,21 +339,6 @@ function formater() {
               />
             </div>
           </ChampOffre>
-          <ChampSimple
-            label="Famille (référentiel RMFP+)"
-            obligatoire
-          >
-            <div class="sans-label">
-              <CspCombobox
-                v-model="famille"
-                v-model:search-term="rechercheFamille"
-                label="Famille"
-                :options="OPTIONS_FAMILLE"
-                placeholder="Rechercher une famille"
-                empty-label="Aucune famille ne correspond"
-              />
-            </div>
-          </ChampSimple>
         </FieldRow>
         <p class="mention">
           Commencez par le métier ou par la famille : le métier choisi remplit sa famille.
