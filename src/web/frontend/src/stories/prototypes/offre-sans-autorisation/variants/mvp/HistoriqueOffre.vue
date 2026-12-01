@@ -29,6 +29,8 @@ const REGLES: [RegExp, Type, (m: RegExpExecArray) => string][] = [
   [/^Offre créée par duplication de (.+)$/, 'creation', m => `a créé l'offre par duplication de ${m[1]}`],
   [/^Offre créée/, 'creation', () => 'a créé l\'offre'],
   [/^Offre téléversée \((.+)\)$/, 'creation', m => `a téléversé l'offre (${m[1]})`],
+  // Offre versée automatiquement par API (sans auteur, Alice 01/12/2026).
+  [/^Offre versée par API/, 'creation', () => 'a versé l\'offre par API'],
   [/^Offre publiée du (.+) au (.+) sur (.+)$/, 'publication', m => `a publié l'offre sur ${m[3]}, du ${m[1]} au ${m[2]}`],
   [/^Offre publiée sur (.+)$/, 'publication', m => `a publié l'offre sur ${m[1]}`],
   [/^Offre remise en ligne (.+)$/, 'publication', m => `a remis l'offre en ligne ${m[1]}`],

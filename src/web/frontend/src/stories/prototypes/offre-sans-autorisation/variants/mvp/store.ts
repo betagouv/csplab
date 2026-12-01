@@ -727,29 +727,31 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       ],
     },
     // Offres téléversées (revue UI, 27/11/2026) : publiées, mais candidatures gérées hors de l'ATS et sans recrutement.
+    // Versées automatiquement par API (retour Alice, 01/12/2026) : personne n'en est responsable ni auteur, et la
+    // publication sur Choisir le Service Public est automatique.
     // Contenu et liens fictifs.
     {
-      ...enLigne({ ...base('OFF-2026-0112', 'FP-DOC-2026-002', 'Juriste en droit de l\'environnement'), lieu: 'Montpellier (34)', service: 'Service Juridique', creePar: 'Nadia Benali', nbPostes: '1' }, -10, 20),
+      ...enLigne({ ...base('OFF-2026-0112', 'FP-DOC-2026-002', 'Juriste en droit de l\'environnement'), lieu: 'Montpellier (34)', service: 'Service Juridique', creePar: '', nbPostes: '1' }, -10, 20),
       origineContenu: 'televersement',
       modeCandidature: 'externe',
       urlCandidature: 'https://recrutement.exemple.gouv.fr/juriste-environnement',
       responsables: [],
       equipe: [],
       historique: [
-        { date: dateLongue(J(-10)), texte: 'Offre téléversée (juriste-environnement.pdf)', par: 'Nadia Benali' },
-        { date: dateLongue(J(-10)), texte: 'Offre publiée sur Choisir le Service Public', par: 'Nadia Benali' },
+        { date: dateLongue(J(-10)), texte: 'Offre versée par API depuis juriste-environnement.pdf' },
+        { date: dateLongue(J(-10)), texte: 'Offre publiée sur Choisir le Service Public' },
       ],
     },
     {
-      ...enLigne({ ...base('OFF-2026-0107', 'FP-SG-2025-031', 'Chargé·e de mission eau et milieux aquatiques'), lieu: 'Toulouse (31)', service: 'Service Eau et biodiversité', creePar: 'Julien Lefèvre', nbPostes: '1' }, -3, 27),
+      ...enLigne({ ...base('OFF-2026-0107', 'FP-SG-2025-031', 'Chargé·e de mission eau et milieux aquatiques'), lieu: 'Toulouse (31)', service: 'Service Eau et biodiversité', creePar: '', nbPostes: '1' }, -3, 27),
       origineContenu: 'televersement',
       modeCandidature: 'courriel',
       courrielCandidature: 'recrutement.eau@exemple.gouv.fr',
       responsables: [],
       equipe: [],
       historique: [
-        { date: dateLongue(J(-3)), texte: 'Offre téléversée (mission-eau.docx)', par: 'Julien Lefèvre' },
-        { date: dateLongue(J(-3)), texte: 'Offre publiée sur Choisir le Service Public', par: 'Julien Lefèvre' },
+        { date: dateLongue(J(-3)), texte: 'Offre versée par API depuis mission-eau.docx' },
+        { date: dateLongue(J(-3)), texte: 'Offre publiée sur Choisir le Service Public' },
       ],
     },
     // Archivée : recrutement terminé

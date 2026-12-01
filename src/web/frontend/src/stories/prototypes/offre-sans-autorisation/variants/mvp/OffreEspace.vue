@@ -62,9 +62,10 @@ const televersement = computed(() => {
   if (o.value.origineContenu !== 'televersement') {
     return ''
   }
-  const h = o.value.historique.find(x => x.texte.startsWith('Offre téléversée'))
-  const fichier = /\((.+)\)/.exec(h?.texte ?? '')?.[1]
-  return `Téléversée ${le(o.value.creeLe)}${h?.par ? ` par ${h.par}` : ''}${fichier ? ` (${fichier})` : ''}`
+  // Versée automatiquement par API : pas d'auteur (Alice, 01/12/2026).
+  const h = o.value.historique.find(x => /^Offre (?:téléversée|versée par API)/.test(x.texte))
+  const fichier = /depuis (\S+)$/.exec(h?.texte ?? '')?.[1] ?? /\((.+)\)/.exec(h?.texte ?? '')?.[1]
+  return `Téléversée automatiquement ${le(o.value.creeLe)}${h?.par ? ` par ${h.par}` : ''}${fichier ? ` (${fichier})` : ''}`
 })
 const meta = computed(() => [
   { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.sansLieuFixe ? 'Pas de lieu fixe' : o.value.lieu || 'Lieu à préciser' },
@@ -113,7 +114,8 @@ onMounted(observer)
 onBeforeUnmount(() => observateur?.disconnect())
 const LIBELLES_ONGLET: Record<GroupeOffre, string> = { annonce: 'Annonce', candidature: 'Formulaire de candidature', diffusion: 'Multidiffusion' }
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
-  ...GROUPES.map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),
+  // Offre téléversée : ni formulaire de candidature ni multidiffusion (Alice, 01/12/2026).
+  ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),
   // Onglet « Recrutement » pour une offre qui en a un (retour PO, 01/12/2026, piste à tester).
   ...(avecRecrutement.value ? [{ value: 'recrutement' as const, label: 'Recrutement', icon: 'ri:team-line' }] : []),
   { value: 'activite', label: 'Activité', icon: 'ri:history-line' },

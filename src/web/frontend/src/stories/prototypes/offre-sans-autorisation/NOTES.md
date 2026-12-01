@@ -432,3 +432,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   vrai kanban de démo (fixtures de l'application).
 - **Logos** de France Travail et LinkedIn (fournis par Alice, `assets/`) à côté du nom de chaque site dans la
   multidiffusion, formulaire et page de l'offre (France Travail 24 px de haut, LinkedIn 14 px pour une même largeur, Alice) ; grisé quand le site est désactivé par l'organisme.
+- **Offres téléversées, versées automatiquement par API** (Alice, 01/12/2026) : personne n'en est responsable (« — » dans
+  la colonne Responsable) ni auteur ; l'activité dit « Offre versée par API depuis fichier (automatique) » puis « Offre
+  publiée sur Choisir le Service Public (automatique) » ; l'en-tête dit « Téléversée automatiquement le … (fichier) ». Leur
+  page n'a que les onglets Annonce et Activité (pas de formulaire de candidature ni de multidiffusion).
