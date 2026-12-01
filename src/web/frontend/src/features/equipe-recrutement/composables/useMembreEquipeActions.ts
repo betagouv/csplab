@@ -8,15 +8,13 @@ export interface MembreEquipeActions {
   revocation: Request<MembreEquipe>
   roleChange: Request<MembreEquipe>
   tagChange: Request<MembreEquipe>
-  canRevoke: Readonly<Ref<boolean>>
-  canChangeRole: Readonly<Ref<boolean>>
   canChangeTag: Readonly<Ref<boolean>>
 }
 
 const KEY: InjectionKey<MembreEquipeActions> = Symbol('membre-equipe-actions')
 
 export function provideMembreEquipeActions(
-  permissions: Pick<MembreEquipeActions, 'canRevoke' | 'canChangeRole' | 'canChangeTag'>,
+  permissions: Pick<MembreEquipeActions, 'canChangeTag'>,
 ): MembreEquipeActions {
   const actions: MembreEquipeActions = {
     revocation: createRequest(),
