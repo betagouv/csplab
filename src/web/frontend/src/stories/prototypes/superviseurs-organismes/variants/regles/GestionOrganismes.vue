@@ -15,11 +15,12 @@ import { OrganismeActionsCell, OrganismeNomCell } from '../../shared/OrganismeCe
 import SuperviseursCell from '../../shared/SuperviseursCell.vue'
 
 // « Gestion des organismes », repris à l'identique de l'application (GestionOrganismesView + OrganismesSection +
-// ORGANISMES_LIST_COLUMNS). Seule la colonne « Superviseurs » change (règles d'Alice, 01/12/2026).
+// ORGANISMES_LIST_COLUMNS). Seule la colonne « Superviseurs » change (règles d'Alice, 01/12/2026), élargie de 11 à
+// 15rem pour que les courriels ne soient plus coupés.
 const COLONNES: CspColumnDef<Organisme>[] = [
   { id: 'nom', header: 'Nom organisme', accessor: row => row.nom, cellComponent: OrganismeNomCell },
   { id: 'siret', header: 'SIRET', width: '9.5rem', accessor: row => row.siret },
-  { id: 'superviseurs', header: 'Superviseurs', width: '11rem', accessor: row => row.superviseurs.length, cellComponent: SuperviseursCell },
+  { id: 'superviseurs', header: 'Superviseurs', width: '15rem', accessor: row => row.superviseurs.length, cellComponent: SuperviseursCell },
   { id: 'gestion_ats', header: 'Recrutements sur l\'outil', width: '8.5rem', wrapHeader: true, accessor: row => row.gestionAts ? 'Oui' : 'Non' },
   { id: 'date_derniere_activite', header: 'Dernière activité', width: '9.5rem', wrapHeader: true, accessor: row => row.derniereActivite, cellComponent: ElapsedDaysCell },
   { id: 'nombre_agents', header: 'Nombre d\'agents', align: 'end', width: '7rem', wrapHeader: true, accessor: row => row.nombreAgents },

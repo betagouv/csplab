@@ -1,9 +1,21 @@
 // Organismes fictifs du tableau « Gestion des organismes » : une ligne par état demandé par Alice (01/12/2026), dans
 // l'ordre de sa liste. Seule la colonne « Superviseurs » change de forme : une liste au lieu d'un texte.
 
-export type Superviseur
+/** Une personne dans une cellule : compte créé (prénom, nom) ou invitation en attente (courriel seul). */
+export type Personne
   = | { compte: true, prenom: string, nom: string }
     | { compte: false, email: string }
+
+export type Superviseur = Personne
+
+/** Les noms du proto « offres » sont des textes : un texte avec « @ » est une invitation en attente. */
+export function personneDe(texte: string): Personne {
+  if (texte.includes('@')) {
+    return { compte: false, email: texte }
+  }
+  const [prenom = '', ...nom] = texte.split(' ')
+  return { compte: true, prenom, nom: nom.join(' ') }
+}
 
 export interface Organisme {
   uuid: string

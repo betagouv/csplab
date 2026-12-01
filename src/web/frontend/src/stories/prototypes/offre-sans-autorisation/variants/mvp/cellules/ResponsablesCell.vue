@@ -1,43 +1,23 @@
 <script setup lang="ts">
 import type { Offre } from '../store'
 import { computed } from 'vue'
-import CspTooltip from '@/components/base/CspTooltip/CspTooltip.vue'
+import { personneDe } from '../../../../superviseurs-organismes/data/organismes'
+import ListePersonnes from '../../../../superviseurs-organismes/shared/ListePersonnes.vue'
 import { responsables } from '../suivi'
 
-// Plusieurs responsables : « Camille Moreau +1 », la liste complète au survol (retour PO, L7).
+// Colonne « Responsable » : mêmes règles que les superviseurs (Alice, 01/12/2026) : une ligne par personne, compte
+// créé ou invitation en attente, deux au plus puis « +X ». La liste complète reste au survol du « +X » (PO, L7).
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Offre }>()
-const noms = computed(() => responsables(props.row))
+const personnes = computed(() => responsables(props.row).map(personneDe))
 </script>
 
 <template>
-  <CspTooltip
-    v-if="noms.length > 1"
-    :content="noms.join(', ')"
-    side="top"
+  <ListePersonnes
+    :personnes="personnes"
+    quoi="responsables"
+    detail-au-survol
   >
-    <span
-      class="resp"
-      tabindex="0"
-      :aria-label="`Responsables : ${noms.join(', ')}`"
-    >{{ noms[0] }} <span class="resp__plus">+{{ noms.length - 1 }}</span></span>
-  </CspTooltip>
-  <span
-    v-else
-    class="resp"
-  >{{ noms[0] ?? '—' }}</span>
+    —
+  </ListePersonnes>
 </template>
-
-<style scoped lang="scss">
-.resp {
-  white-space: nowrap;
-}
-
-.resp__plus {
-  padding: 0 var(--csp-space-1);
-  border-radius: 4px;
-  background: var(--background-contrast-grey);
-  font-size: var(--csp-font-size-xs);
-  font-weight: 600;
-}
-</style>

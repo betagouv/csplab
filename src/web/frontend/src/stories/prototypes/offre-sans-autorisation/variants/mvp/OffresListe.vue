@@ -196,7 +196,7 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
     // En ligne : créée manuellement ou téléversée, et quand ; En pause : depuis quand (Alice, 30/11/2026).
     ...(['en_ligne', 'en_pause'].includes(onglet.value) ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => `${statutLigne(o).label} ${dateTri(o.etat === 'retiree' ? o.retireeLe ?? '' : o.creeLe)}`, cellComponent: StatutLigneCell, width: '11rem' }] : []),
     ...(onglet.value === 'brouillon' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => etatPreparation(o), cellComponent: EtatPreparationCell, width: '8rem' }] : []),
-    { id: 'responsable', header: 'Responsable', accessor: o => responsable(o), cellComponent: ResponsablesCell, width: '11rem' },
+    { id: 'responsable', header: 'Responsable', accessor: o => responsable(o), cellComponent: ResponsablesCell, width: '15rem' },
     { id: 'activite', header: 'Dernière activité', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },
     ...(avecFin ? [{ id: 'fin', header: 'Fin de publication', wrapHeader: true, sortable: true, accessor: (o: Offre) => (o.etat === 'publiee' || o.etat === 'retiree' ? o.dateFin : ''), cellComponent: DepublicationCell, width: '8rem' }] : []),
     ...(avecCandidatures ? [{ id: 'candidatures', header: 'Candidatures', wrapHeader: true, sortable: true, accessor: (o: Offre) => (o.etat === 'brouillon' ? -2 : horsAts(o) ? -1 : candidatures(o).total), cellComponent: CandidaturesCell, width: '9rem' }] : []),

@@ -795,8 +795,9 @@ function avecRecrutements(offres: Offre[]): Offre[] {
     return offres
   }
   const autres: [string, string, number, number, string[], string, string][] = [
-    ['OFF-2026-0139', 'Instructeur·rice des autorisations d\'urbanisme', -2, 28, ['Camille Farce', 'Samuel Loars'], 'Service Aménagement', 'Montpellier (34)'],
-    ['OFF-2026-0136', 'Responsable d\'unité biodiversité', -2, 40, ['Samir Marlot'], 'Service Biodiversité', 'Toulouse (31)'],
+    // Responsables en invitation (courriel) : règles d'affichage du 01/12/2026.
+    ['OFF-2026-0139', 'Instructeur·rice des autorisations d\'urbanisme', -2, 28, ['Camille Farce', 'samuel.loars@developpement-durable.gouv.fr', 'Inès Garnier'], 'Service Aménagement', 'Montpellier (34)'],
+    ['OFF-2026-0136', 'Responsable d\'unité biodiversité', -2, 40, ['nadia.roux@developpement-durable.gouv.fr'], 'Service Biodiversité', 'Toulouse (31)'],
     ['OFF-2026-0127', 'Chargé·e d\'études risques naturels', -22, 9, [], 'Service Risques naturels', 'Nîmes (30)'],
   ]
   const copies = autres.map(([id, titre, debut, fin, responsables, service, lieu]) => ({
