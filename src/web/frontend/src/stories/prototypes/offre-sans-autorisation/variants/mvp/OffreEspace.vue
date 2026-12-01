@@ -235,11 +235,12 @@ function confirmerRetrait() {
           size="sm"
         />
         <span class="meta__ref">{{ o.id }}</span>
-        <CspMetaList :items="meta" />
+        <!-- Sur la ligne du statut (Alice, 01/12/2026) -->
         <span
           v-if="o.origineContenu === 'televersement' || (enLigne && !avecRecrutement)"
           class="meta__ref"
         >Candidatures gérées hors ATS</span>
+        <CspMetaList :items="meta" />
         <button
           v-if="avecRecrutement"
           type="button"
