@@ -54,15 +54,7 @@ function deplier(id: string) {
   ouverts.value = ouverts.value.includes(id) ? ouverts.value.filter(x => x !== id) : [...ouverts.value, id]
 }
 const uid = useId()
-// « Tous les sites » : coche ou décoche tous les sites partenaires d'un coup, sauf ceux que l'organisme a désactivés.
-const disponibles = computed(() => SITES_PARTENAIRES.filter(s => !siteDesactive(s.id)))
-const nbCoches = computed(() => disponibles.value.filter(s => coche(s.id)).length)
-const tous = computed(() => nbCoches.value === disponibles.value.length)
-function toutCocher(v: boolean) {
-  const partenaires = v ? disponibles.value.map(s => s.id) : []
-  o.value.canaux = [SUPPORT_MAITRE.id, ...partenaires]
-  o.value.diffusion = partenaires.length ? 'multi' : 'simple'
-}
+// « Tous les sites » retiré (Alice, 01/12/2026) : on coche chaque site.
 </script>
 
 <template>
@@ -110,17 +102,6 @@ function toutCocher(v: boolean) {
       <legend class="sites__legende">
         Sites partenaires (liste indicative)
       </legend>
-      <div
-        v-if="!lecture"
-        class="sites__tous"
-      >
-        <CspCheckbox
-          :model-value="tous"
-          :indeterminate="nbCoches > 0 && !tous"
-          label="Tous les sites"
-          @update:model-value="(v?: boolean) => toutCocher(Boolean(v))"
-        />
-      </div>
       <ul class="accordeon">
         <li
           v-for="s in SITES_PARTENAIRES"
@@ -272,10 +253,6 @@ function toutCocher(v: boolean) {
   margin-bottom: var(--csp-space-2);
   font-size: var(--csp-font-size-sm);
   font-weight: var(--csp-font-weight-bold);
-}
-
-.sites__tous {
-  padding: var(--csp-space-2) var(--csp-space-4);
 }
 
 .accordeon {

@@ -417,7 +417,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Multidiffusion** : Intranet et Apec retirés pour cette version. Restent France Travail et LinkedIn. Logos de France
   Travail et LinkedIn à ajouter (Alice va les partager).
 - **LinkedIn désactivé par l'organisme** (story 13) : la ligne reste, case grisée, « Désactivé par votre organisme » avec
-  un cadenas ; « Tous les sites » ne le coche pas. Réglé par la story, pas dans les données. À l'intégration : un réglage
+  un cadenas. Case « Tous les sites » retirée (Alice, 01/12/2026). Réglé par la story, pas dans les données. À l'intégration : un réglage
   des sites par organisme (Paramètres).
 - **Après publication : deux points au lieu de trois** : « Responsable et équipe de recrutement » réunis (même écran).
   Le bouton « Préparer le recrutement · N/2 » est maintenant aussi sur l'écran des étapes (au bout de la ligne du titre,
