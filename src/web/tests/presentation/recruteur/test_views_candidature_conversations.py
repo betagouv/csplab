@@ -355,6 +355,9 @@ class TestCreateConversation:
         assert body["is_unread"] is False
         message = MessageModel.objects.get(conversation_id=body["uuid"])
         assert message.auteur_id == agent.utilisateur_id
+        assert not AuditLogModel.objects.filter(
+            action=AuditAction.DOCUMENT_ADDED
+        ).exists()
 
     def test_created_conversation_is_persisted_audited_and_listed(
         self, authenticated_client, contexte
@@ -388,6 +391,32 @@ class TestCreateConversation:
         assert all(d.candidature_id == candidature.pk for d in documents)
         assert all(d.type_document == TypeDocument.AUTRE for d in documents)
         assert all(d.depose_par_id == agent.utilisateur_id for d in documents)
+        message = MessageModel.objects.get(conversation_id=conversation.pk)
+        document_logs = AuditLogModel.objects.filter(action=AuditAction.DOCUMENT_ADDED)
+        assert {
+            (log.object_type, log.object_id, log.actor_id, log.actor_type)
+            for log in document_logs
+        } == {
+            (
+                ObjectType.CANDIDATURE,
+                candidature.pk,
+                agent.utilisateur_id,
+                ActorType.AGENT,
+            )
+        }
+        assert sorted(log.details["id"] for log in document_logs) == sorted(
+            str(d.id) for d in documents
+        )
+        assert all(
+            log.details
+            == {
+                "type": "document",
+                "id": log.details["id"],
+                "related_type": "message",
+                "related_id": str(message.id),
+            }
+            for log in document_logs
+        )
         listed = authenticated_client.get(url).json()["results"]
         assert [c["uuid"] for c in listed] == [created["uuid"]]
 

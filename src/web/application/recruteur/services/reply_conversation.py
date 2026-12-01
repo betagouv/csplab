@@ -68,5 +68,19 @@ def reply_conversation(
                 "related_id": conversation_id,
             },
         )
+        for document in attachements:
+            log_action(
+                actor_id=auteur_id,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=candidature_id,
+                action=AuditAction.DOCUMENT_ADDED,
+                details={
+                    "type": "document",
+                    "id": document.id,
+                    "related_type": "message",
+                    "related_id": message.id,
+                },
+            )
 
     return MessageModel.objects.by_conversation(conversation_id).get(pk=message.id)
