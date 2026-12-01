@@ -1357,6 +1357,35 @@ class TestRecrutementCandidaturesEtapeView:
             "Recrutement",
         ]
 
+    def test_does_not_audit_the_recrutement_when_no_candidature_moves(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _, cible, _ = _recrutement_et_candidatures(
+            test_user, nombre=0
+        )
+        autre_recrutement = RecrutementDjangoFactory(organisme=organisme)
+        autre_origine = EtapeModel.objects.get(
+            recrutement=autre_recrutement,
+            categorie=CategorieEtapeRecrutement.ENTREE.value,
+        )
+        etrangere = CandidatureDjangoFactory(etape=autre_origine)
+        absente = uuid4()
+
+        response = authenticated_client.patch(
+            _etape_url(organisme.id, recrutement.pk),
+            data=_corps(cible.id, [etrangere.id, absente]),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert data["reussites"] == []
+        assert [echec["candidature_uuid"] for echec in data["echecs"]] == [
+            str(etrangere.id),
+            str(absente),
+        ]
+        assert _audit() == []
+
     def test_refuses_access_before_checking_the_recrutement(self, authenticated_client):
         organisme = OrganismeDjangoFactory()
 
