@@ -568,6 +568,7 @@ HUEY = {
         "check_worker_health": True,
         "health_check_interval": 1,
         "flush_locks": True,
+        # Accepted risk: a restarting worker also flushes a lock held by another one.
         "extra_locks": (
             "clean-documents-CORPS,clean-documents-GRADE,clean-documents-CONCOURS,"
             "clean-documents-OFFERS,clean-documents-METIERS"

@@ -241,16 +241,13 @@ class TestCleanTasks:
 
     def test_consumer_startup_flushes_stale_clean_documents_locks(self, monkeypatch):
         lock_names = [
-            "clean-documents-CORPS",
-            "clean-documents-GRADE",
-            "clean-documents-CONCOURS",
-            "clean-documents-OFFERS",
-            "clean-documents-METIERS",
+            f"clean-documents-{document_type.value}" for document_type in DocumentType
         ]
         with ExitStack() as held_locks:
             for lock_name in lock_names:
                 held_locks.enter_context(lock_task(lock_name))
             monkeypatch.setattr(HUEY, "_locks", set())
+            # create_consumer sets HUEY._timeout_handler; monkeypatch restores it.
             monkeypatch.setattr(HUEY, "_timeout_handler", None)
 
             HUEY.create_consumer(**ConsumerConfig(**settings.HUEY["consumer"]).values)
