@@ -1,7 +1,7 @@
 ---
 titre: "Documentation : les réponses `401` suivent le mode d'authentification"
 type: corrige
-date: 2026-11-27
+date: 2026-12-01
 pr: 2694
 liens:
   - https://github.com/betagouv/csplab/issues/2689
