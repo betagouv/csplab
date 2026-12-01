@@ -121,6 +121,15 @@ def test_every_operation_declares_the_429(ats_schema, route, method):
     assert _is_api_error(_responses(ats_schema, route, method)["429"])
 
 
+def test_the_429_declares_the_retry_after_header(ats_schema):
+    response = _responses(ats_schema, "/ats/health/", "get")["429"]
+
+    assert response["headers"]["Retry-After"] == {
+        "$ref": "#/components/headers/Retry-After"
+    }
+    assert "Retry-After" in ats_schema["components"]["headers"]
+
+
 def test_operation_with_a_query_filter_declares_the_400(ats_schema):
     responses = _responses(ats_schema, "/ats/search/", "get")
 
