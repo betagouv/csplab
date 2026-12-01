@@ -51,5 +51,14 @@ jobs:
         run: mise run web:install
       - uses: ./.github/actions/setup-playwright
       - name: Write the axe report in the job summary
+        id: report
         continue-on-error: true
         run: AXE_REPORT_PATH="$GITHUB_STEP_SUMMARY" mise run web:test:a11y
+      - name: Flag an incomplete report
+        if: steps.report.outcome == 'failure'
+        run: |
+          {
+            echo ""
+            echo "> [!WARNING]"
+            echo "> Au moins un test d'accessibilité a échoué, sur une violation du test strict ou sur une erreur qui laisse le rapport incomplet. Le journal de l'étape précédente en donne la raison."
+          } >> "$GITHUB_STEP_SUMMARY"

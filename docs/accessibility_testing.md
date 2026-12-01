@@ -40,7 +40,7 @@ mise run web:test:a11y -- tests/presentation/ats
 
 ## Weekly report
 
-The `Web accessibility report` workflow runs every accessibility test each Monday with `AXE_REPORT_PATH` set, and writes the report in its job summary. It can also be started by hand from the Actions tab. With this variable, each axe test also runs the default axe rules, best practices included, and records the results axe leaves to a human check. The job stays green when a test fails.
+The `Web accessibility report` workflow runs every accessibility test each Monday with `AXE_REPORT_PATH` set, and writes the report in its job summary. It can also be started by hand from the Actions tab. With this variable, each axe test also runs the default axe rules, best practices included, and records the results axe leaves to a human check. The job stays green when a test fails, and the summary then ends with a warning that names the two causes: a violation of the strict test, or an error that leaves the report incomplete.
 
 ```bash
 rm -f axe-report.md && AXE_REPORT_PATH=$PWD/axe-report.md mise run web:test:a11y
