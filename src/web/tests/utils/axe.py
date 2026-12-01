@@ -4,7 +4,15 @@ from playwright.sync_api import Page
 WCAG_A_AND_AA = {"type": "tag", "values": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]}
 EVERY_RULE_BUT_CONTRAST = {
     "runOnly": WCAG_A_AND_AA,
-    "rules": {"color-contrast": {"enabled": False}},
+    "rules": {
+        "color-contrast": {"enabled": False},
+        "region": {"enabled": True},
+        "skip-link": {"enabled": True},
+        "table-duplicate-name": {"enabled": True},
+        "empty-table-header": {"enabled": True},
+        "heading-order": {"enabled": True},
+        "landmark-unique": {"enabled": True},
+    },
     "resultTypes": ["violations"],
 }
 CONTRAST = {

@@ -16,7 +16,8 @@ export const EQUIPE_RECRUTEMENT_COLUMNS: CspColumnDef<MembreEquipe>[] = [
 
 export const EQUIPE_RECRUTEMENT_ACTIONS_COLUMN: CspColumnDef<MembreEquipe> = {
   id: 'actions',
-  header: '',
+  header: 'Actions',
+  hideHeader: true,
   align: 'end',
   width: '3.5rem',
   cellComponent: MembreActionsCell,

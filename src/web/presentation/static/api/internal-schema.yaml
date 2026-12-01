@@ -6597,6 +6597,12 @@ components:
         email:
           type: string
           format: email
+        telephone:
+          type: string
+          nullable: true
+        ville:
+          type: string
+          nullable: true
       required:
       - email
       - nom
@@ -7142,7 +7148,6 @@ components:
       - experience_insuffisante
       - competences_techniques_insuffisantes
       - niveau_qualification_insuffisant
-      - disponibilite
       - autre
       type: string
       description: |-
@@ -7152,7 +7157,6 @@ components:
         * `experience_insuffisante` - Expérience insuffisante
         * `competences_techniques_insuffisantes` - Compétences techniques insuffisantes
         * `niveau_qualification_insuffisant` - Niveau de qualification insuffisant
-        * `disponibilite` - Disponibilité
         * `autre` - Autre
     NatureOffreEnum:
       enum:

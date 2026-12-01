@@ -69,6 +69,12 @@ describe('cspDataTable: rendering', () => {
     expect(bodyRows()).toHaveLength(ROWS.length)
   })
 
+  it('keeps a hidden header in the accessibility tree', () => {
+    renderTable({ columns: [...COLUMNS, { id: 'actions', header: 'Actions', hideHeader: true }] })
+    const header = screen.getByRole('columnheader', { name: 'Actions' })
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only')
+  })
+
   it('renders the accessor value by default and a dash for empty values', () => {
     const { bodyRows, cellsOf } = renderTable({ rows: [{ id: '1', name: 'Alpha', city: '', count: 0 }] })
     expect(cellsOf(bodyRows()[0]!).map(cell => cell.textContent)).toEqual(['Alpha', '-', '0'])

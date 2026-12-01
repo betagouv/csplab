@@ -275,7 +275,7 @@ wheels = [
 
 [[package]]
 name = "ddd"
-version = "0.3.5"
+version = "0.3.6"
 source = { editable = "../../libs/ddd" }
 
 [package.metadata]
@@ -1461,7 +1461,7 @@ wheels = [
 
 [[package]]
 name = "referentiel"
-version = "0.2.40"
+version = "0.2.41"
 source = { editable = "../../libs/referentiel" }
 dependencies = [
     { name = "ddd" },
