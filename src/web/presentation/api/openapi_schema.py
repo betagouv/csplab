@@ -198,6 +198,7 @@ def _ats_errors(path: str, has_input: bool, is_paginated: bool) -> dict[str, str
     errors["403"] = "Accès refusé."
     if "{" in path or is_paginated:
         errors["404"] = "Ressource introuvable."
+    errors["429"] = "Trop de requêtes."
     errors["500"] = "Erreur inattendue."
     return errors
 

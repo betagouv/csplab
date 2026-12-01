@@ -108,6 +108,19 @@ def test_operation_without_body_nor_path_parameters_has_neither_400_nor_404(
     assert all(_is_api_error(responses[code]) for code in ("401", "403", "500"))
 
 
+@pytest.mark.parametrize(
+    ("route", "method"),
+    [
+        ("/ats/widgets/{widget_id}/", "post"),
+        ("/ats/health/", "get"),
+        ("/ats/search/", "get"),
+        ("/ats/widgets/", "get"),
+    ],
+)
+def test_every_operation_declares_the_429(ats_schema, route, method):
+    assert _is_api_error(_responses(ats_schema, route, method)["429"])
+
+
 def test_operation_with_a_query_filter_declares_the_400(ats_schema):
     responses = _responses(ats_schema, "/ats/search/", "get")
 
