@@ -12,6 +12,7 @@ from application.recruteur.context_services.candidature_agent_service import (
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.factories.commons.audit_log_django_factory import (
     AuditLogDjangoFactory,
@@ -38,8 +39,8 @@ def _seed_log(
 ) -> AuditLogModel:
     log = AuditLogDjangoFactory.build(
         occurred_at=occurred_at,
-        event_name=event_name,
-        ressource_kind="CandidatureRecruteur",
+        action=event_name,
+        object_type=ObjectType.CANDIDATURE,
     )
     log.utilisateur_prenom = prenom
     log.utilisateur_nom = nom
