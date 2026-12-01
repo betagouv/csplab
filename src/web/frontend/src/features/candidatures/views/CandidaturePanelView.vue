@@ -68,6 +68,7 @@ const metaItems = computed(() => candidature.value ? formatCandidatureMeta(candi
 
 const etape = computed(() => candidature.value?.etape_actuelle ?? null)
 const canChangeEtape = computed(() => can(candidature.value?.authorized_actions, 'change_etape_candidatures'))
+const canEditMotifRefus = computed(() => can(candidature.value?.authorized_actions, 'update_motif_refus'))
 const canManageTags = computed(() => can(candidature.value?.authorized_actions, 'manage_tag_on_application'))
 const navigation = useCandidatureNavigation(() => props.candidatureUuid)
 const { position, goPrevious, goNext } = navigation
@@ -137,9 +138,7 @@ const { edit: editMotifRefus, editing: editingMotifRefus } = useMotifRefusEdit((
 
 function confirmMotifRefus(motifRefus: MotifRefus): void {
   motifRefusDialogOpen.value = false
-  if (etape.value) {
-    editMotifRefus({ etapeUuid: etape.value.uuid, motifRefus })
-  }
+  editMotifRefus(motifRefus)
 }
 
 async function requestEtapeChange(targetEtapeUuid: string): Promise<void> {
@@ -314,7 +313,7 @@ function handleUpdateOpen(open: boolean): void {
                 <CandidatureMotifRefus
                   v-if="candidature.motif_refus"
                   :motif="candidature.motif_refus.label"
-                  :editable="canChangeEtape"
+                  :editable="canEditMotifRefus"
                   @edit="motifRefusDialogOpen = true"
                 />
                 <CandidatureActivites

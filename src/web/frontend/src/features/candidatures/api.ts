@@ -57,6 +57,17 @@ export async function patchEtapeCandidatures(
   return data!
 }
 
+export async function patchMotifRefus(candidature: CandidatureParams, motifRefus: MotifRefus): Promise<MotifRefusOption> {
+  const { data } = await api.PATCH(
+    '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/candidatures/{candidature_uuid}/motif-refus',
+    {
+      params: { path: candidaturePath(candidature) },
+      body: { motif_refus: motifRefus },
+    },
+  )
+  return data as MotifRefusOption
+}
+
 export async function getMotifsRefus({ organismeUuid }: OrganismeParams): Promise<MotifRefusOption[]> {
   const { data } = await api.GET(
     '/recruteur/organismes/{organisme_uuid}/parametres/motifs-refus',
