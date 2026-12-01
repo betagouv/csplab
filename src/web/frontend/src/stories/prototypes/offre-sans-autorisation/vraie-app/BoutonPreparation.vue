@@ -46,8 +46,13 @@ function placer() {
       actions.prepend(el)
     }
     else {
+      // Aligné sur le titre de la page, pas sur le bloc titre + sous-titre (Alice, 01/12/2026).
+      const titre = parent.querySelector<HTMLElement>('h1')
       el.style.marginLeft = 'auto'
-      el.style.alignSelf = 'center'
+      el.style.alignSelf = 'flex-start'
+      el.style.display = 'flex'
+      el.style.alignItems = 'center'
+      el.style.minHeight = titre ? `${titre.offsetHeight}px` : ''
       parent.append(el)
     }
     hote.value = el
@@ -91,7 +96,7 @@ function masquer() {
     v-model:open="ouvert"
     title="Préparer le recrutement"
     description="Le recrutement est déjà prêt à recevoir des candidatures. Ajustez-le quand vous le souhaitez."
-    size="sm"
+    size="md"
   >
     <ul class="points">
       <li

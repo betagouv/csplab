@@ -424,7 +424,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   des sites par organisme (Paramètres).
 - **Après publication : deux points au lieu de trois** : « Responsable et équipe de recrutement » réunis (même écran).
   Le bouton « Préparer le recrutement · N/2 » est maintenant aussi sur l'écran des étapes (au bout de la ligne du titre,
-  cet écran n'ayant pas de zone d'actions) ; dans le panneau, le point de l'écran affiché porte « Vous êtes ici ».
+  aligné sur le titre, cet écran n'ayant pas de zone d'actions) ; panneau élargi en taille md (Alice) ; dans le panneau, le point de l'écran affiché porte « Vous êtes ici ».
 - **Onglet « Recrutement » sur la page de l'offre** (piste à tester, story 14) : pour une offre avec un recrutement,
   explique le lien offre / recrutement, rappelle ce qui reste à préparer, puis trois cartes : Candidatures (dont
   nouvelles), Étapes (candidatures par étape), Équipe (responsables, membres), chacune avec un accès direct ; bouton
