@@ -6509,6 +6509,7 @@ components:
             demande à CSPLab de générer une référence au format CSP-AAAA-NNNNNN :
             elle crée toujours une nouvelle offre. Une référence au format CSP-AAAA-NNNNNN
             n''est acceptée que si elle désigne une offre existante de la source.'
+          maxLength: 100
         versant:
           allOf:
           - $ref: '#/components/schemas/VersantEnum'
@@ -7113,18 +7114,22 @@ components:
           nullable: true
           description: Lien vers l'offre sur le site de la source. Obligatoire, peut
             être `null`.
+          maxLength: 200
         url_candidature:
           type: string
           format: uri
           nullable: true
           description: Lien pour candidater. Renseigner soit `url_candidature`, soit
-            `email_candidature`, mais pas les deux.
+            `email_candidature`, mais pas les deux. La limite de longueur s'applique
+            au lien normalisé (caractères accentués encodés, `/` final ajouté).
+          maxLength: 200
         email_candidature:
           type: string
           format: email
           nullable: true
           description: Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
             soit `email_candidature`, mais pas les deux.
+          maxLength: 254
         profession:
           allOf:
           - $ref: '#/components/schemas/ProfessionInput'
@@ -7237,6 +7242,7 @@ components:
           type: string
           description: Nom de l'organisme. Reprendre de préférence le `nom` renvoyé
             par `GET /api/v1/organismes`.
+          maxLength: 500
         siret:
           type: string
           description: 'SIRET de l''organisme, à retrouver avec `GET /api/v1/organismes`

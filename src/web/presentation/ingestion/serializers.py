@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 import pycountry
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
+from pydantic import ValidationError as PydanticValidationError
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.contract_kind import ContractKind
@@ -943,10 +944,11 @@ _DATE_HELP_TEXT = (
 
 class IdentityInputSerializer(serializers.Serializer):
     reference = serializers.CharField(
+        max_length=100,
         help_text="Référence de l'offre, unique par source. La valeur `auto` "
         "demande à CSPLab de générer une référence au format CSP-AAAA-NNNNNN : elle "
         "crée toujours une nouvelle offre. Une référence au format CSP-AAAA-NNNNNN "
-        "n'est acceptée que si elle désigne une offre existante de la source."
+        "n'est acceptée que si elle désigne une offre existante de la source.",
     )
     versant = serializers.ChoiceField(
         choices=[v.value for v in Verse],
@@ -957,8 +959,9 @@ class IdentityInputSerializer(serializers.Serializer):
 
 class OrganismeInputSerializer(OrganismeSerializer):
     nom = serializers.CharField(
+        max_length=500,
         help_text="Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par "
-        "`GET /api/v1/organismes`."
+        "`GET /api/v1/organismes`.",
     )
     siret = serializers.CharField(
         max_length=14,
@@ -1402,17 +1405,21 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Organisme qui recrute.",
     )
     url_offre = serializers.URLField(
+        max_length=200,
         allow_null=True,
         help_text="Lien vers l'offre sur le site de la source. Obligatoire, peut "
         "être `null`.",
     )
     url_candidature = serializers.URLField(
+        max_length=200,
         allow_null=True,
         required=False,
         help_text="Lien pour candidater. Renseigner soit `url_candidature`, soit "
-        "`email_candidature`, mais pas les deux.",
+        "`email_candidature`, mais pas les deux. La limite de longueur s'applique "
+        "au lien normalisé (caractères accentués encodés, `/` final ajouté).",
     )
     email_candidature = serializers.EmailField(
+        max_length=254,
         allow_null=True,
         required=False,
         help_text="Adresse e-mail à laquelle candidater. Renseigner soit "
@@ -1517,6 +1524,18 @@ class OffersInputSerializer(serializers.Serializer):
             raise serializers.ValidationError("Au plus un contact par rôle.")
         return sorted(value, key=lambda contact: CONTACT_ROLES.index(contact["role"]))
 
+    def validate_url_candidature(self, value: str | None) -> str | None:
+        if value is None:
+            return None
+        field = self.fields["url_candidature"]
+        try:
+            normalized = str(HttpUrl(value))
+        except PydanticValidationError:
+            field.fail("invalid")
+        if len(normalized) > field.max_length:
+            field.fail("max_length", max_length=field.max_length)
+        return normalized
+
     def validate(self, data):
         if data.get("titre_long") == data["titre"]:
             raise serializers.ValidationError(
@@ -1537,7 +1556,6 @@ class OffersInputSerializer(serializers.Serializer):
         conditions = data.get("conditions") or None
         debut_contrat = conditions.get("debut_contrat") if conditions else None
         criteria = OfferCriteria.from_dict(data.get("criteres"))
-        application_url = data.get("url_candidature")
 
         offer = OfferModel(
             id=uuid4(),
@@ -1570,7 +1588,7 @@ class OffersInputSerializer(serializers.Serializer):
             application_deadline=publication.get("fin_candidature"),
             job_vacancy_date=publication.get("debut_vacance_poste"),
             beginning_date=debut_contrat or None,
-            application_url=str(HttpUrl(application_url)) if application_url else None,
+            application_url=data.get("url_candidature"),
             application_email=data.get("email_candidature"),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
