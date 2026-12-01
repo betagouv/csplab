@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{_t as t,bt as n,rt as r,t as i}from"./vue.esm-bundler-Dd3q7Z8b.js";function a(e,i=250){let a=n(o(e)),s;return r(e,e=>{clearTimeout(s),s=setTimeout(()=>{a.value=e},i)}),t(()=>clearTimeout(s)),a}function o(e){return typeof e==`function`?e():e.value}function s(){return(s=e((()=>{i()})))()}export{a as n,s as t};

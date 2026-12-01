@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{Dt as t,t as n}from"./vue.esm-bundler-Dd3q7Z8b.js";import{n as r,t as i}from"./vue.CRUyf2JW-7iHV5lv4.js";function a(...e){r({title:()=>e.map(e=>t(e)).filter(Boolean).join(o)})}var o;function s(){return(s=e((()=>{i(),n(),o=` - `})))()}export{a as n,s as t};

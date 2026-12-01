@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{C as t}from"./iframe-DV9V3y6L.js";function n(e){return e?`${e} ${t(e,`conversation`)} non ${t(e,`lue`)}`:`Aucune conversation non lue`}function r(){return(r=e((()=>{})))()}export{r as n,n as t};

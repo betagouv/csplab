@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{bt as t,t as n}from"./vue.esm-bundler-Dd3q7Z8b.js";function r(e=!1){let n=t(e);function r(){n.value=!0}function i(){n.value=!1}function a(){n.value=!n.value}return{isOpen:n,open:r,close:i,toggle:a}}function i(){return(i=e((()=>{n()})))()}export{r as n,i as t};

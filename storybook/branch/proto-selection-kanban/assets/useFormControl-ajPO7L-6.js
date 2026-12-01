@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{Dt as t,h as n,t as r}from"./vue.esm-bundler-Dd3q7Z8b.js";import{i,o as a}from"./useForwardExpose-C_W3kR6_.js";function o(e){return n(()=>!t(e)||!!a(e)?.closest(`form`))}function s(){return(s=e((()=>{r(),i()})))()}export{o as n,s as t};
