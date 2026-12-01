@@ -219,11 +219,13 @@ class AtsAutoSchema(AutoSchema):
         )
         has_input = "requestBody" in operation or has_filter
         for code, description in _ats_errors(path, has_input, bool(paginated)).items():
-            responses.setdefault(
-                code,
-                {
-                    "description": description,
-                    "content": {"application/json": {"schema": error_schema}},
-                },
-            )
+            response = {
+                "description": description,
+                "content": {"application/json": {"schema": error_schema}},
+            }
+            if code == "429":
+                response["headers"] = {
+                    "Retry-After": {"$ref": "#/components/headers/Retry-After"}
+                }
+            responses.setdefault(code, response)
         return operation
