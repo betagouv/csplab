@@ -18,6 +18,8 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
@@ -34,15 +36,16 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 from infrastructure.factories.tag.tag_django_factory import NoteTagDjangoFactory
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 fake = Faker("fr_FR")
 
 
 def _logs(note_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource("Note", note_id)
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.CANDIDATURE, details__id=str(note_id)
+        )
+    )
 
 
 class TestListNotes:
@@ -159,8 +162,8 @@ class TestCreateNote:
         assert saved.publie_par_id == agent.utilisateur_id
         assert saved.supprimee_le is None
         (log,) = _logs(note.id)
-        assert log.event_name == "NoteAjoutee"
-        assert str(log.utilisateur_id) == str(agent.utilisateur_id)
+        assert log.action == "NoteAjoutee"
+        assert log.actor_id == agent.utilisateur_id
 
     def test_create_note_has_no_tags_to_load(self, db, django_assert_num_queries):
         agent, organisme, recrutement, candidature = (
@@ -223,7 +226,7 @@ class TestUpdateNote:
         assert edited.message == "après"
         assert NoteModel.objects.get(pk=note.id).message == "après"
         (log,) = _logs(note.id)
-        assert log.event_name == "NoteEditee"
+        assert log.action == "NoteEditee"
 
     def test_update_note_loads_its_tags(self, db, django_assert_num_queries):
         agent, organisme, recrutement, candidature = (
@@ -360,7 +363,7 @@ class TestDeleteNote:
 
         assert NoteModel.objects.get(pk=note.id).supprimee_le is not None
         (log,) = _logs(note.id)
-        assert log.event_name == "NoteSupprimee"
+        assert log.action == "NoteSupprimee"
 
     def test_delete_note_unknown_note(self, db):
         agent, organisme, recrutement, candidature = (

@@ -9,6 +9,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel, TagCategory
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -61,8 +62,8 @@ def _equipe_url(organisme_id, recrutement_id) -> str:
 def _member_events(agent_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="RecrutementAgent", ressource_id=agent_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.RECRUTEMENT, details__related_id=str(agent_id)
+        ).values_list("action", flat=True)
     )
 
 
@@ -221,7 +222,18 @@ class TestRecrutementAgentTagsView:
                 recrutement_agent=membre
             ).values_list("tag_id", flat=True)
         ) == [tag.id]
-        assert _member_events(membre.agent_id) == ["EtiquettePosee"]
+        assert _member_events(membre.agent_id) == [
+            AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED
+        ]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED
+        ).details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+            "related_type": "agent",
+            "related_id": str(membre.agent_id),
+        }
 
 
 class TestRecrutementAgentTagDetailView:
@@ -307,7 +319,18 @@ class TestRecrutementAgentTagDetailView:
         assert list(RecrutementAgentTagModel.objects.values_list("pk", flat=True)) == [
             autre_membre_pose.pk
         ]
-        assert _member_events(membre.agent_id) == ["EtiquetteRetiree"]
+        assert _member_events(membre.agent_id) == [
+            AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED
+        ]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED
+        ).details == {
+            "type": "tag",
+            "id": str(pose.tag_id),
+            "name": pose.tag.name,
+            "related_type": "agent",
+            "related_id": str(membre.agent_id),
+        }
 
 
 class TestReinstatedMemberTag:

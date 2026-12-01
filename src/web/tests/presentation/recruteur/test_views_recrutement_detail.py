@@ -17,7 +17,6 @@ from application.recruteur.services.change_etape_candidatures import (
 )
 from application.recruteur.services.read_conversation import mark_as_read
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.errors.recrutement_errors import (
     MotifRefusRequis,
     RecrutementEtapeInexistante,
@@ -1075,7 +1074,7 @@ def _corps(etape_id, candidature_ids, motif_refus=None) -> dict:
 def _audit() -> list[tuple]:
     return list(
         AuditLogModel.objects.order_by("occurred_at").values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
     )
 
@@ -1111,7 +1110,7 @@ class TestRecrutementCandidaturesEtapeView:
         ) == {cible.id}
         assert _audit() == [
             (
-                "CandidatureRecruteur",
+                "candidature",
                 UUID(reussite),
                 "CandidatureEtapeModifiee",
                 test_user.username,
@@ -1119,7 +1118,7 @@ class TestRecrutementCandidaturesEtapeView:
             for reussite in data["reussites"]
         ] + [
             (
-                "Recrutement",
+                "recrutement",
                 recrutement.pk,
                 "EtapeCandidaturesChangees",
                 test_user.username,
@@ -1216,9 +1215,7 @@ class TestRecrutementCandidaturesEtapeView:
             test_user
         )
 
-        with patch.object(
-            AuditLogWriter, "log_action", side_effect=Exception("unexpected")
-        ):
+        with patch.object(AuditLogModel, "save", side_effect=Exception("unexpected")):
             response = authenticated_client.patch(
                 _etape_url(organisme.id, recrutement.pk),
                 data=_corps(cible.id, [c.id for c in candidatures]),
@@ -1360,8 +1357,8 @@ class TestRecrutementCandidaturesEtapeView:
         assert etrangere.etape_id == autre_origine.id
         assert etrangere.updated_by_recruteur is None
         assert [kind for kind, *_ in _audit()] == [
-            "CandidatureRecruteur",
-            "Recrutement",
+            "candidature",
+            "recrutement",
         ]
 
     def test_does_not_audit_the_recrutement_when_no_candidature_moves(

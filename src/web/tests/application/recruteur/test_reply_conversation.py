@@ -11,6 +11,7 @@ from domain.recruteur.errors.recrutement_errors import (
     ConversationInexistante,
 )
 from infrastructure.django_apps.candidate.models.document import DocumentModel
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import MessageModel
 from infrastructure.factories.candidate.candidature_django_factory import (
@@ -43,7 +44,7 @@ def test_nothing_is_persisted_when_the_message_cannot_be_created(db):
         )
 
     assert not MessageModel.objects.exists()
-    assert not AuditLogModel.objects.filter(event_name="MessageCree").exists()
+    assert not AuditLogModel.objects.filter(action=AuditAction.MESSAGE_CREATED).exists()
 
 
 def test_nothing_is_persisted_when_a_document_is_incomplete(db):
@@ -66,7 +67,7 @@ def test_nothing_is_persisted_when_a_document_is_incomplete(db):
 
     assert not MessageModel.objects.exists()
     assert not DocumentModel.objects.exists()
-    assert not AuditLogModel.objects.filter(event_name="MessageCree").exists()
+    assert not AuditLogModel.objects.filter(action=AuditAction.MESSAGE_CREATED).exists()
 
 
 def _unknown_conversation():

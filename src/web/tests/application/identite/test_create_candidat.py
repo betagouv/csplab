@@ -4,8 +4,8 @@ import pytest
 from faker import Faker
 
 from application.identite.services.create_candidat import create_candidat
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.errors.candidat_errors import ProfilCandidatExisteDeja
+from infrastructure.django_apps.commons.enums import ActorType, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.users.models import ProfilCandidatModel, UserModel
 from infrastructure.factories.identite.candidat_django_factory import (
@@ -14,15 +14,16 @@ from infrastructure.factories.identite.candidat_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 fake = Faker("fr_FR")
 
 
 def _candidat_logs(ressource_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource("Candidat", ressource_id)
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.USER, object_id=ressource_id
+        )
+    )
 
 
 def test_creates_user_and_profile_and_logs(db):
@@ -37,8 +38,9 @@ def test_creates_user_and_profile_and_logs(db):
     assert not utilisateur.has_usable_password()
     assert profil.resume == "CV"
     [log] = _candidat_logs(utilisateur.username)
-    assert log.event_name == "ProfilCandidatCree"
-    assert log.utilisateur_id == utilisateur.username
+    assert log.action == "ProfilCandidatCree"
+    assert log.actor_id == utilisateur.username
+    assert log.actor_type == ActorType.CANDIDAT
 
 
 def test_stores_the_normalized_email(db):
@@ -107,8 +109,8 @@ def test_rolls_back_user_when_profile_write_fails(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_rolls_back_user_and_profile_when_audit_log_write_fails(db):

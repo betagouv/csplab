@@ -1,26 +1,23 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.context_services.recrutement_agent_service import (
     RecrutementAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import (
     CandidatureNonRefusee,
     RecrutementCandidatureInexistante,
 )
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def update_motif_refus(
@@ -59,10 +56,11 @@ def update_motif_refus(
         candidature.save(
             update_fields=["motif_refus", "updated_by_recruteur", "updated_at"]
         )
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=candidature.id),
-            ressource_kind="CandidatureRecruteur",
-            event_name="MotifRefusModifie",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature.id,
+            action=AuditAction.MOTIF_REFUS_UPDATED,
         )
     return candidature

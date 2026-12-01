@@ -1,14 +1,11 @@
 import logging
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from config.logger_names import LoggerName
-from domain.commons.services.audit_log_writer import AuditLogWriter
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 logger = logging.getLogger(LoggerName.IDENTITE)
 
@@ -21,11 +18,14 @@ def revoke_api_tokens(
             account.is_active = False
             account.save(update_fields=["is_active"])
         revoked = account.revoke_refresh_tokens()
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=actor.username,
-            entity=Entity(entity_id=account.username),
-            ressource_kind="Utilisateur",
-            event_name="CompteApiDesactive" if deactivate else "JetonsApiRevoques",
+        log_action(
+            actor_id=actor.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.USER,
+            object_id=account.username,
+            action=AuditAction.API_ACCOUNT_DEACTIVATED
+            if deactivate
+            else AuditAction.API_TOKENS_REVOKED,
         )
     logger.warning(
         "Revoked %d refresh token(s) of user %s (deactivated: %s), by user %s.",

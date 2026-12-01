@@ -2,18 +2,15 @@ import os
 from datetime import timedelta
 from uuid import uuid4
 
-from ddd.entity import Entity
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from domain.commons.services.audit_log_writer import AuditLogWriter
+from application.commons.services.log_action import log_action
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
     MessageModel,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 DEMO_CANDIDATE_REPLY = (
@@ -41,11 +38,18 @@ def reply_as_demo_candidates() -> int:
                 auteur_id=conversation.candidat_id,
                 contenu=DEMO_CANDIDATE_REPLY,
             )
-            AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-                utilisateur_id=conversation.candidat_id,
-                entity=Entity(entity_id=message.id),
-                ressource_kind="Message",
-                event_name="MessageCree",
+            log_action(
+                actor_id=conversation.candidat_id,
+                actor_type=ActorType.CANDIDAT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=conversation.candidature_id,
+                action=AuditAction.MESSAGE_CREATED,
+                details={
+                    "type": "message",
+                    "id": message.id,
+                    "related_type": "conversation",
+                    "related_id": conversation.pk,
+                },
             )
         replies += 1
     return replies

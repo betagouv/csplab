@@ -10,6 +10,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 import config.urls  # noqa: F401  # imported for its side effect: runs the OTPAdminSite swap
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.users.models import AllowedNetworkModel, UserModel
 from infrastructure.factories.identite.utilisateur_django_factory import (
@@ -114,7 +115,7 @@ class TestUserAdminRevokeApiTokens:
         assert list(BlacklistedToken.objects.values_list("token__jti", flat=True)) == [
             revoked["jti"]
         ]
-        assert AuditLogModel.objects.get().ressource_id == account.username
+        assert AuditLogModel.objects.get().object_id == account.username
         assert (
             "1 jeton(s) de rafraîchissement révoqué(s) pour 1 compte(s)."
             in response.text
@@ -133,7 +134,7 @@ class TestUserAdminRevokeApiTokens:
         account.refresh_from_db()
         assert not account.is_active
         assert BlacklistedToken.objects.count() == 1
-        assert AuditLogModel.objects.get().event_name == "CompteApiDesactive"
+        assert AuditLogModel.objects.get().action == AuditAction.API_ACCOUNT_DEACTIVATED
         assert "Comptes désactivés" in response.text
 
     def test_refuses_to_deactivate_the_current_admin(self, admin_client):

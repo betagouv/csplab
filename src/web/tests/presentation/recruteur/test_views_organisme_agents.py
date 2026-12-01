@@ -26,7 +26,7 @@ AGENTS_URL = reverse(
     kwargs={"organisme_uuid": ORGANISME_UUID},
 )
 SENT_DATE = "2001-01-01T00:00:00Z"
-LIST_QUERY_COUNT = 7
+LIST_QUERY_COUNT = 6
 
 
 def _url(organisme_id):
@@ -39,7 +39,7 @@ def _url(organisme_id):
 def _audit_logs():
     return list(
         AuditLogModel.objects.values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
     )
 
@@ -100,7 +100,7 @@ class TestOrganismeAgentsView:
         assert data[str(autre_agent.utilisateur_id)]["poste"] == "Recruteur"
         assert _audit_logs() == [
             (
-                "OrganismeRecruteur",
+                "organisme",
                 organisme.id,
                 "OrganismeAgentsConsultes",
                 test_user.username,
@@ -198,8 +198,8 @@ class TestOrganismeAgentsView:
         ).exists()
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                bare_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleAttache",
                 test_user.username,
             )
@@ -235,8 +235,8 @@ class TestOrganismeAgentsView:
         assert revoked.date_revocation is None
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                revoked.agent_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleAttache",
                 test_user.username,
             )
@@ -265,8 +265,8 @@ class TestOrganismeAgentsView:
         ).exists()
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                bare_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleAttache",
                 staff.username,
             )
@@ -412,8 +412,8 @@ class TestOrganismeAgentsView:
         assert liaison.date_revocation is None
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                autre_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleModifie",
                 test_user.username,
             )
@@ -568,8 +568,8 @@ class TestOrganismeAgentsView:
         assert liaison.date_revocation >= before
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                autre_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleRevoque",
                 test_user.username,
             )

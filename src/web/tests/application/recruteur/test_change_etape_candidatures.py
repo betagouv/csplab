@@ -9,9 +9,9 @@ from django.test.utils import CaptureQueriesContext
 from application.recruteur.services.change_etape_candidatures import (
     change_etape_candidatures,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.factories.candidate.candidature_django_factory import (
@@ -32,17 +32,17 @@ def test_rolls_back_every_write_when_the_last_audit_log_fails(db):
     recrutement = RecrutementDjangoFactory(organisme=organisme)
     origine, cible = list(EtapeModel.objects.filter(recrutement=recrutement))[:2]
     candidatures = CandidatureDjangoFactory.create_batch(2, etape=origine)
-    log_action = AuditLogWriter.log_action
+    create = AuditLogModel.objects.create
     appels = []
 
-    def echoue_au_dernier_appel(writer, **kwargs):
-        appels.append(kwargs["event_name"])
-        if kwargs["event_name"] == "EtapeCandidaturesChangees":
+    def echoue_au_dernier_appel(**kwargs):
+        appels.append(kwargs["action"])
+        if kwargs["action"] == AuditAction.CANDIDATURES_ETAPE_CHANGED:
             raise RuntimeError("audit log write failed")
-        log_action(writer, **kwargs)
+        create(**kwargs)
 
     with (
-        patch.object(AuditLogWriter, "log_action", new=echoue_au_dernier_appel),
+        patch.object(AuditLogModel.objects, "create", new=echoue_au_dernier_appel),
         pytest.raises(RuntimeError),
     ):
         change_etape_candidatures(
@@ -54,9 +54,9 @@ def test_rolls_back_every_write_when_the_last_audit_log_fails(db):
         )
 
     assert appels == [
-        "CandidatureEtapeModifiee",
-        "CandidatureEtapeModifiee",
-        "EtapeCandidaturesChangees",
+        AuditAction.CANDIDATURE_ETAPE_CHANGED,
+        AuditAction.CANDIDATURE_ETAPE_CHANGED,
+        AuditAction.CANDIDATURES_ETAPE_CHANGED,
     ]
     assert set(
         CandidatureModel.objects.values_list("etape_id", "updated_by_recruteur")

@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 
 from domain.recruteur.errors.tag_errors import TagOrganismeMismatch
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     NoteTagModel,
@@ -51,8 +52,8 @@ def _note_tag_url(organisme_id, recrutement_id, candidature_id, note_id, tag_id)
 def _note_events(note_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="Note", ressource_id=note_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.CANDIDATURE, details__related_id=str(note_id)
+        ).values_list("action", flat=True)
     )
 
 
@@ -228,7 +229,16 @@ class TestCandidatureNoteTagsView:
         assert list(
             NoteTagModel.objects.filter(note=note).values_list("tag_id", flat=True)
         ) == [tag.id]
-        assert _note_events(note.id) == ["EtiquettePosee"]
+        assert _note_events(note.id) == [AuditAction.NOTE_TAG_ATTACHED]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.NOTE_TAG_ATTACHED
+        ).details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+            "related_type": "note",
+            "related_id": str(note.id),
+        }
 
 
 class TestCandidatureNoteTagDetailView:
@@ -338,4 +348,13 @@ class TestCandidatureNoteTagDetailView:
             autre_etiquette.pk,
             autre_note.pk,
         }
-        assert _note_events(note.id) == ["EtiquetteRetiree"]
+        assert _note_events(note.id) == [AuditAction.NOTE_TAG_DETACHED]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.NOTE_TAG_DETACHED
+        ).details == {
+            "type": "tag",
+            "id": str(pose.tag_id),
+            "name": pose.tag.name,
+            "related_type": "note",
+            "related_id": str(note.id),
+        }

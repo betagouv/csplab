@@ -7,7 +7,7 @@ from django.utils import timezone
 from application.recruteur.services.reply_as_demo_candidates import (
     reply_as_demo_candidates,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
@@ -58,10 +58,10 @@ def test_replies_as_the_demo_candidate_to_an_agent_message(db):
         candidat_id,
     )
     assert list(
-        AuditLogModel.objects.filter(event_name="MessageCree").values_list(
-            "utilisateur_id", "ressource_kind", "ressource_id"
+        AuditLogModel.objects.filter(action=AuditAction.MESSAGE_CREATED).values_list(
+            "actor_id", "actor_type", "object_type", "details__id"
         )
-    ) == [(candidat_id, "Message", reply.id)]
+    ) == [(candidat_id, "candidat", "candidature", str(reply.id))]
     assert list(
         ConversationModel.objects.unread_by(agent.username).values_list("pk", flat=True)
     ) == [conversation.pk]
@@ -106,8 +106,8 @@ def test_does_nothing_in_production(db, monkeypatch):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_nothing_is_persisted_when_the_audit_cannot_be_written(db):

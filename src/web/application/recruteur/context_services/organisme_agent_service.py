@@ -1,15 +1,11 @@
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
-
-from domain.commons.services.audit_log_writer import AuditLogWriter
+from application.commons.services.log_action import log_action
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def get_profil_agent(agent_id: UUID) -> ProfilAgentModel:
@@ -42,9 +38,15 @@ def attach_agent_to_organisme(
             "role": AgentOrganismeRole.AGENT.value,
         },
     )
-    AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-        utilisateur_id=utilisateur.username,
-        entity=Entity(entity_id=agent.utilisateur_id),
-        ressource_kind="AgentOrganisme",
-        event_name="AgentOrganismeRoleAttache",
+    log_action(
+        actor_id=utilisateur.username,
+        actor_type=ActorType.AGENT,
+        object_type=ObjectType.ORGANISME,
+        object_id=organisme_id,
+        action=AuditAction.ORGANISME_AGENT_ATTACHED,
+        details={
+            "type": "agent",
+            "id": agent.utilisateur_id,
+            "role": AgentOrganismeRole.AGENT.value,
+        },
     )

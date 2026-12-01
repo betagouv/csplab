@@ -10,6 +10,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.tag.models import NoteTagModel, TagCategory, TagColor
@@ -53,8 +54,8 @@ def _notes_url(organisme_id, recrutement_id, candidature_id) -> str:
 def _note_events(note_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="Note", ressource_id=note_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.CANDIDATURE, details__id=str(note_id)
+        ).values_list("action", flat=True)
     )
 
 

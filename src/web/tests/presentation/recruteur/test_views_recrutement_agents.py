@@ -11,6 +11,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
@@ -58,7 +59,7 @@ NOMBRE_REQUETES_POST_ATTENDU = (
     + 3  # update_or_create : savepoint, lookup, savepoint
     + 1  # insert recrutement_agent
     + 2  # release : create, update_or_create
-    + 2  # audit log : update, insert
+    + 1  # audit log : insert
     + 1  # release : service transaction
     + 1  # serializer : agent's utilisateur
     + 1  # serializer : tags
@@ -109,8 +110,9 @@ def _membre(organisme, recrutement, role):
 def _evenements_audit(agent):
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="RecrutementAgent", ressource_id=agent.utilisateur_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(agent.utilisateur_id),
+        ).values_list("action", flat=True)
     )
 
 

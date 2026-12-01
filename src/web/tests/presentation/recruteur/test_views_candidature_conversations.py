@@ -10,6 +10,7 @@ from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.document import DocumentQuerySet
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
@@ -367,10 +368,12 @@ class TestCreateConversation:
         conversation = ConversationModel.objects.get(pk=created["uuid"])
         assert conversation.candidature_id == candidature.pk
         assert conversation.objet == "Convocation"
-        audit = AuditLogModel.objects.get(ressource_id=conversation.pk)
-        assert audit.ressource_kind == "Conversation"
-        assert audit.event_name == "ConversationCreee"
-        assert audit.utilisateur_id == agent.utilisateur_id
+        audit = AuditLogModel.objects.get(details__id=str(conversation.pk))
+        assert audit.object_type == ObjectType.CANDIDATURE
+        assert audit.object_id == candidature.pk
+        assert audit.action == AuditAction.CONVERSATION_CREATED
+        assert audit.actor_id == agent.utilisateur_id
+        assert audit.actor_type == ActorType.AGENT
         pieces_jointes = MessageDocumentModel.objects.select_related("document").filter(
             message__conversation_id=conversation.pk
         )
