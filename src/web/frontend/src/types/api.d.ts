@@ -705,6 +705,9 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
             event_name: string;
+            type?: string | null;
+            related_type?: string | null;
+            name?: string | null;
         };
         /**
          * @description * `get_organisme` - get_organisme
