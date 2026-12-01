@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{d as t,f as n,k as r,p as i,s as a,zt as o}from"./iframe-DLfXLVXZ.js";function s(e,i){let a=t(),s=n();function c(t){return typeof t==`string`&&Object.hasOwn(o(e),t)}return r({get:()=>c(a.meta.tab)?a.meta.tab:i,set:t=>{s.push({name:o(e)[t]})}})}function c(){return(c=e((()=>{i(),a()})))()}export{s as n,c as t};
