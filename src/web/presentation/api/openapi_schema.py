@@ -190,13 +190,13 @@ class AutoSchema(SpectacularAutoSchema):
         return component.ref
 
 
-def _ats_errors(path: str, has_body: bool) -> dict[str, str]:
+def _ats_errors(path: str, has_input: bool, is_paginated: bool) -> dict[str, str]:
     errors = {}
-    if has_body:
+    if has_input:
         errors["400"] = "Données envoyées invalides."
     errors["401"] = "Non authentifié."
     errors["403"] = "Accès refusé."
-    if "{" in path:
+    if "{" in path or is_paginated:
         errors["404"] = "Ressource introuvable."
     errors["500"] = "Erreur inattendue."
     return errors
@@ -211,7 +211,13 @@ class AtsAutoSchema(AutoSchema):
             return operation
         error_schema = self.resolve_serializer(ApiErrorSerializer, "response").ref
         responses = operation["responses"]
-        for code, description in _ats_errors(path, "requestBody" in operation).items():
+        paginated = {p["name"] for p in self._get_pagination_parameters()}
+        has_filter = any(
+            p["in"] == "query" and p["name"] not in paginated
+            for p in operation.get("parameters", [])
+        )
+        has_input = "requestBody" in operation or has_filter
+        for code, description in _ats_errors(path, has_input, bool(paginated)).items():
             responses.setdefault(
                 code,
                 {

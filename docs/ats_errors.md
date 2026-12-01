@@ -6,7 +6,7 @@ Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, 
 
 1. Ajouter `AtsErrorsMixin` **avant** `SessionApiMixin` et `APIView` : `class MaVue(AtsErrorsMixin, SessionApiMixin, APIView)`. Placé après `APIView`, le mixin est ignoré sans erreur : ni le gestionnaire ni le schéma ne s'appliquent.
 2. Supprimer le `handle_exception` de la vue, ses `except Exception` et ses `Response(serializer.errors, status=400)`. Les exceptions remontent, et `serializer.is_valid(raise_exception=True)` produit l'erreur `invalid`.
-3. Retirer `generic_response_format` et `TokenErrorSerializer` des `@extend_schema` de la vue. Le schéma déclare déjà `ApiError` pour le 401, le 403 et le 500, pour le 400 quand l'opération a un corps, et pour le 404 quand le chemin a un paramètre. Une déclaration explicite de la vue (un 409, par exemple) l'emporte.
+3. Retirer `generic_response_format` et `TokenErrorSerializer` des `@extend_schema` de la vue. Le schéma déclare déjà `ApiError` pour le 401, le 403 et le 500, pour le 400 quand l'opération a un corps ou un paramètre de requête hors pagination, et pour le 404 quand le chemin a un paramètre ou que la liste est paginée (page hors limites). Une déclaration explicite de la vue (un 409, par exemple) l'emporte.
 4. Ajouter à `_STATUS_BY_EXCEPTION`, dans `presentation/api/errors.py`, chaque exception de service que la vue attrapait, avec son statut et son `ErrorCode`. La recherche suit l'héritage : une entrée pour une classe de base couvre ses sous-classes.
 5. Pour un nouveau code, l'ajouter à `ErrorCode`. Le renommer ou le retirer casse le front : c'est un contrat.
 6. Regénérer le schéma et les types : `mise run web:schema` puis `mise run front:types`.

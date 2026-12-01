@@ -2,8 +2,10 @@ import pytest
 from django.urls import URLPattern, URLResolver, get_resolver, path
 from drf_spectacular.generators import SchemaGenerator
 from drf_spectacular.settings import patched_settings
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
+from rest_framework.generics import ListAPIView
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -25,11 +27,38 @@ class WidgetView(AtsErrorsMixin, SessionApiMixin, APIView):
     def post(self, request, widget_id):
         return Response(status=201)
 
+    @extend_schema(responses={200: None})
+    def get(self, request, widget_id):
+        return Response()
+
 
 class HealthView(AtsErrorsMixin, SessionApiMixin, APIView):
     @extend_schema(responses={200: None})
     def get(self, request):
         return Response()
+
+
+class SearchView(AtsErrorsMixin, SessionApiMixin, APIView):
+    @extend_schema(
+        parameters=[OpenApiParameter("nom", str)],
+        responses={200: None},
+    )
+    def get(self, request):
+        return Response()
+
+
+class WidgetListView(AtsErrorsMixin, SessionApiMixin, ListAPIView):
+    serializer_class = WidgetSerializer
+    pagination_class = PageNumberPagination
+
+    def get_queryset(self):
+        return []
+
+
+class FilteredWidgetListView(WidgetListView):
+    @extend_schema(parameters=[OpenApiParameter("nom", str)])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
 
 @pytest.fixture
@@ -39,6 +68,9 @@ def ats_schema():
             patterns=[
                 path("ats/widgets/<uuid:widget_id>/", WidgetView.as_view()),
                 path("ats/health/", HealthView.as_view()),
+                path("ats/search/", SearchView.as_view()),
+                path("ats/widgets/", WidgetListView.as_view()),
+                path("ats/filtered-widgets/", FilteredWidgetListView.as_view()),
             ]
         ).get_schema(request=None, public=True)
 
@@ -74,6 +106,32 @@ def test_operation_without_body_nor_path_parameters_has_neither_400_nor_404(
     assert "400" not in responses
     assert "404" not in responses
     assert all(_is_api_error(responses[code]) for code in ("401", "403", "500"))
+
+
+def test_operation_with_a_query_filter_declares_the_400(ats_schema):
+    responses = _responses(ats_schema, "/ats/search/", "get")
+
+    assert _is_api_error(responses["400"])
+
+
+def test_paginated_operation_with_a_query_filter_declares_the_400(ats_schema):
+    responses = _responses(ats_schema, "/ats/filtered-widgets/", "get")
+
+    assert _is_api_error(responses["400"])
+
+
+def test_operation_with_path_parameters_only_has_404_but_no_400(ats_schema):
+    responses = _responses(ats_schema, "/ats/widgets/{widget_id}/", "get")
+
+    assert _is_api_error(responses["404"])
+    assert "400" not in responses
+
+
+def test_paginated_operation_without_filter_has_404_but_no_400(ats_schema):
+    responses = _responses(ats_schema, "/ats/widgets/", "get")
+
+    assert _is_api_error(responses["404"])
+    assert "400" not in responses
 
 
 def test_api_error_declares_the_error_codes(ats_schema):
