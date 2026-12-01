@@ -27,6 +27,14 @@ AGENTS_URL = reverse(
 )
 SENT_DATE = "2001-01-01T00:00:00Z"
 LIST_QUERY_COUNT = 7
+PERMISSION_DENIED = {"code": "permission_denied", "message": "Accès refusé."}
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+
+
+def _assert_invalid(response, field):
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["code"] == "invalid"
+    assert list(response.json()["fields"]) == [field]
 
 
 def _url(organisme_id):
@@ -152,14 +160,14 @@ class TestOrganismeAgentsView:
         response = authenticated_client.get(_url(organisme.id))
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.json() == PERMISSION_DENIED
         assert _audit_logs() == []
 
     def test_list_agents_unknown_organisme_returns_404(self, authenticated_client):
         response = authenticated_client.get(AGENTS_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_uuid: Not found."}
+        assert response.json() == NOT_FOUND
         assert _audit_logs() == []
 
     def test_anonymous_post_is_unauthorized(self, api_client):
@@ -317,7 +325,8 @@ class TestOrganismeAgentsView:
 
         assert response.status_code == status.HTTP_409_CONFLICT
         assert response.json() == {
-            "error": "agent_id: Agent already attached to this organisme."
+            "code": "agent_already_attached",
+            "message": "Cet agent est déjà rattaché à l'organisme.",
         }
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []
@@ -336,7 +345,7 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "agent_id: Not found."}
+        assert response.json() == NOT_FOUND
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []
 
@@ -353,7 +362,7 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_id: Not found."}
+        assert response.json() == NOT_FOUND
         assert _liaisons() == []
         assert _audit_logs() == []
 
@@ -364,7 +373,7 @@ class TestOrganismeAgentsView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        _assert_invalid(response, "role")
 
     def test_set_agent_role_requires_agent_id(self, authenticated_client):
         response = authenticated_client.post(
@@ -373,7 +382,7 @@ class TestOrganismeAgentsView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        _assert_invalid(response, "agent_id")
 
     def test_anonymous_put_is_unauthorized(self, api_client):
         response = api_client.put(AGENTS_URL, data={}, format="json")
@@ -492,7 +501,7 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "agent_id: Not found."}
+        assert response.json() == NOT_FOUND
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []
 
@@ -509,7 +518,7 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "agent_id: Not found."}
+        assert response.json() == NOT_FOUND
         assert _audit_logs() == []
 
     def test_update_agent_invalid_role(self, authenticated_client):
@@ -519,7 +528,7 @@ class TestOrganismeAgentsView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        _assert_invalid(response, "role")
 
     def test_update_agent_requires_agent_id(self, authenticated_client):
         response = authenticated_client.put(
@@ -528,7 +537,7 @@ class TestOrganismeAgentsView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        _assert_invalid(response, "agent_id")
 
     def test_update_agent_requires_role(self, authenticated_client):
         response = authenticated_client.put(
@@ -537,7 +546,7 @@ class TestOrganismeAgentsView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        _assert_invalid(response, "role")
 
     def test_revoke_agent(self, authenticated_client, test_user):
         _, organisme = create_organisme_with_agent(
@@ -649,7 +658,7 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "agent_id: Not found."}
+        assert response.json() == NOT_FOUND
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []
 
@@ -667,5 +676,5 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "agent_id: Not found."}
+        assert response.json() == NOT_FOUND
         assert _audit_logs() == []
