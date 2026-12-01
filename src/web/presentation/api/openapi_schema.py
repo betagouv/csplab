@@ -30,7 +30,11 @@ from presentation.api.openapi_examples import (
     MISSING_CREDENTIALS,
 )
 from presentation.api.openapi_hooks import PUBLIC_PATH
-from presentation.api.serializers import DetailErrorSerializer, TokenErrorSerializer
+from presentation.api.serializers import (
+    ApiErrorSerializer,
+    DetailErrorSerializer,
+    TokenErrorSerializer,
+)
 
 
 class Caller(Enum):
@@ -184,3 +188,42 @@ class AutoSchema(SpectacularAutoSchema):
         )
         self.registry.register_on_missing(component)
         return component.ref
+
+
+def _ats_errors(path: str, has_input: bool, is_paginated: bool) -> dict[str, str]:
+    errors = {}
+    if has_input:
+        errors["400"] = "Données envoyées invalides."
+    errors["401"] = "Non authentifié."
+    errors["403"] = "Accès refusé."
+    if "{" in path or is_paginated:
+        errors["404"] = "Ressource introuvable."
+    errors["429"] = "Trop de requêtes."
+    errors["500"] = "Erreur inattendue."
+    return errors
+
+
+class AtsAutoSchema(AutoSchema):
+    def get_operation(self, path, path_regex, path_prefix, method, registry):
+        operation = super().get_operation(
+            path, path_regex, path_prefix, method, registry
+        )
+        if operation is None:
+            return operation
+        error_schema = self.resolve_serializer(ApiErrorSerializer, "response").ref
+        responses = operation["responses"]
+        paginated = {p["name"] for p in self._get_pagination_parameters()}
+        has_filter = any(
+            p["in"] == "query" and p["name"] not in paginated
+            for p in operation.get("parameters", [])
+        )
+        has_input = "requestBody" in operation or has_filter
+        for code, description in _ats_errors(path, has_input, bool(paginated)).items():
+            responses.setdefault(
+                code,
+                {
+                    "description": description,
+                    "content": {"application/json": {"schema": error_schema}},
+                },
+            )
+        return operation
