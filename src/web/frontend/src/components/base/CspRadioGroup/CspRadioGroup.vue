@@ -2,7 +2,8 @@
 import type { CspRadioSize } from '@/components/base/CspRadio/CspRadio.vue'
 import { RadioGroupRoot } from 'reka-ui'
 import { useId } from 'vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 import CspRadio from '@/components/base/CspRadio/CspRadio.vue'
 
 export interface CspRadioGroupOption<V extends string = string> {
@@ -92,22 +93,11 @@ function updateModel(val: unknown): void {
       </CspRadio>
     </div>
 
-    <div
-      :id="messagesId"
-      class="csp-radio-group__messages"
-      aria-live="polite"
-    >
-      <p
-        v-if="error && errorMessage"
-        class="csp-radio-group__error"
-      >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
+    <CspFieldMessages :id="messagesId">
+      <CspFieldError v-if="error && errorMessage">
         {{ errorMessage }}
-      </p>
-    </div>
+      </CspFieldError>
+    </CspFieldMessages>
   </RadioGroupRoot>
 </template>
 
@@ -152,18 +142,5 @@ function updateModel(val: unknown): void {
   .csp-radio-group__legend {
     color: var(--text-default-error);
   }
-}
-
-.csp-radio-group__messages:not(:empty) {
-  margin-top: var(--csp-field-messages-gap);
-}
-
-.csp-radio-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>

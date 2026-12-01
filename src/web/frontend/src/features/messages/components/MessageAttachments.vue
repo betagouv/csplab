@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
 import { validateAttachments } from '../attachments'
 import { MESSAGE_DOCUMENT_CONTENT_TYPES } from '../constants/message'
@@ -63,30 +63,18 @@ defineExpose({ pick })
           :disabled="disabled"
           @dismiss="remove(index)"
         />
-        <p
-          v-if="attachment.error"
-          class="message-attachments__error"
-        >
-          <CspIcon
-            name="ri:error-warning-fill"
-            :size="14"
-          />
+        <CspFieldError v-if="attachment.error">
           {{ attachment.error }}
-        </p>
+        </CspFieldError>
       </li>
     </ul>
     <div aria-live="polite">
-      <p
+      <CspFieldError
         v-for="(error, index) in serverErrors"
         :key="index"
-        class="message-attachments__error"
       >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
         {{ error }}
-      </p>
+      </CspFieldError>
     </div>
   </div>
 </template>
@@ -106,14 +94,5 @@ defineExpose({ pick })
   flex-direction: column;
   gap: var(--csp-space-1);
   align-items: flex-start;
-}
-
-.message-attachments__error {
-  display: flex;
-  gap: 0.375rem;
-  align-items: center;
-  margin: 0;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
 }
 </style>

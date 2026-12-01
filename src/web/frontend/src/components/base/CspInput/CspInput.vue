@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs, useId } from 'vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 
 export interface CspInputProps {
   type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'
@@ -74,22 +75,11 @@ const inputAttrs = computed(() => {
         },
       ]"
     >
-    <div
-      :id="`${id}-messages`"
-      class="csp-input-group__messages"
-      aria-live="polite"
-    >
-      <p
-        v-if="error && errorMessage"
-        class="csp-input-group__error"
-      >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
         {{ errorMessage }}
-      </p>
-    </div>
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
@@ -180,18 +170,5 @@ const inputAttrs = computed(() => {
   .csp-input-group__label {
     color: var(--text-default-error);
   }
-}
-
-.csp-input-group__messages:not(:empty) {
-  margin-top: var(--csp-field-messages-gap);
-}
-
-.csp-input-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>

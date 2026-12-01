@@ -2,7 +2,8 @@
 import { CheckboxGroupRoot } from 'reka-ui'
 import { useId } from 'vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 
 export interface CspCheckboxGroupOption {
   value: string
@@ -70,22 +71,11 @@ function updateModel(val: unknown[]): void {
       />
     </div>
 
-    <div
-      :id="messagesId"
-      class="csp-checkbox-group__messages"
-      aria-live="polite"
-    >
-      <p
-        v-if="error && errorMessage"
-        class="csp-checkbox-group__error"
-      >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
+    <CspFieldMessages :id="messagesId">
+      <CspFieldError v-if="error && errorMessage">
         {{ errorMessage }}
-      </p>
-    </div>
+      </CspFieldError>
+    </CspFieldMessages>
   </CheckboxGroupRoot>
 </template>
 
@@ -124,18 +114,5 @@ function updateModel(val: unknown[]): void {
   .csp-checkbox-group__legend {
     color: var(--text-default-error);
   }
-}
-
-.csp-checkbox-group__messages:not(:empty) {
-  margin-top: var(--csp-field-messages-gap);
-}
-
-.csp-checkbox-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>
