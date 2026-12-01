@@ -121,3 +121,30 @@ def test_locks_the_recrutement_and_the_candidatures(db):
         ' FOR NO KEY UPDATE OF "recrutement"',
         ' FOR UPDATE OF "candidature"',
     ]
+
+
+def test_locks_the_candidatures_in_primary_key_order(db):
+    superviseur, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR
+    )
+    recrutement = RecrutementDjangoFactory(organisme=organisme)
+    origine, cible = list(EtapeModel.objects.filter(recrutement=recrutement))[:2]
+    candidatures = CandidatureDjangoFactory.create_batch(2, etape=origine)
+
+    with CaptureQueriesContext(connection) as requetes:
+        change_etape_candidatures(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            utilisateur=superviseur.utilisateur,
+            etape_cible_id=cible.id,
+            candidature_ids=[candidature.id for candidature in candidatures],
+        )
+
+    [verrou] = [
+        requete["sql"]
+        for requete in requetes.captured_queries
+        if ' FOR UPDATE OF "candidature"' in requete["sql"]
+    ]
+    assert verrou[verrou.index(" ORDER BY ") :] == (
+        ' ORDER BY "candidature"."id" ASC FOR UPDATE OF "candidature"'
+    )
