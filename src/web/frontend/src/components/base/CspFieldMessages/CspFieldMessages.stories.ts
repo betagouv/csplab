@@ -19,10 +19,16 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  render: () => ({
+  args: {
+    id: 'email-messages',
+  },
+  render: args => ({
     components: { CspFieldMessages, CspFieldError },
+    setup() {
+      return { args }
+    },
     template: `
-      <CspFieldMessages id="email-messages">
+      <CspFieldMessages :id="args.id">
         <CspFieldError>Saisissez une adresse électronique valide.</CspFieldError>
       </CspFieldMessages>
     `,
