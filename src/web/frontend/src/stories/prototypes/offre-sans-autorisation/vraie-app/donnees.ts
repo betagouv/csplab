@@ -177,7 +177,17 @@ export function organismeDetail(): OrganismeDetail {
 
 const POSTES = ['Responsable RH', 'Chargé·e de recrutement', 'Gestionnaire RH', 'Chef·fe de service', 'Juriste', 'Chargé·e de mission', 'Assistant·e RH']
 
-/** Membres : le superviseur de l'organisme, puis les agents du proto. */
+// Rôles changés pendant la session (tiroir « Modifier les droits d'accès »), en mémoire.
+const rolesModifies = new Map<string, string>()
+export function changerRole(agentId: string, role: string): AgentOrganisme | undefined {
+  rolesModifies.set(agentId, role)
+  return agentsOrganisme().find(a => a.uuid === agentId)
+}
+
+/**
+ * Membres : le superviseur de l'organisme, puis les agents du proto. Un agent qui a le droit « Publier » du proto est
+ * « Agent rédacteur » (troisième type, Alice 01/12/2026).
+ */
 export function agentsOrganisme(): AgentOrganisme[] {
   const noms = [db.organisme.superviseur, ...db.organisme.agents.map(a => a.nom).filter(n => n !== db.organisme.superviseur)]
   return noms.map((n, i) => {
@@ -190,7 +200,8 @@ export function agentsOrganisme(): AgentOrganisme[] {
       prenom,
       email: `${sansAccents(prenom)}.${sansAccents(nom)}@developpement-durable.gouv.fr`.toLowerCase(),
       poste: POSTES[i % POSTES.length],
-      role: i === 0 ? 'superviseur' : 'agent',
+      role: rolesModifies.get(`a9e0e000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`)
+        ?? (i === 0 ? 'superviseur' : db.organisme.agents.find(a => a.nom === n)?.publier ? 'redacteur' : 'agent'),
       date_derniere_activite: i % 3 === 2 ? null : new Date(Date.now() - i * 86400000).toISOString(),
       date_creation_compte: '2026-09-03T09:00:00Z',
     } as AgentOrganisme

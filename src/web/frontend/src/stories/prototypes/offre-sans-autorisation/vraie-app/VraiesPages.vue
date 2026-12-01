@@ -14,8 +14,10 @@ import { useNav } from '../variants/mvp/nav'
 import { sauvegarder } from '../variants/mvp/store'
 import BoutonPreparation from './BoutonPreparation.vue'
 import { appliquerColonnes } from './colonnes'
+import ComparatifTypes from './ComparatifTypes.vue'
 import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
+import { appliquerRoles } from './roles'
 
 // Les vrais écrans « Recrutements » de l'application (liste, recrutement, candidatures, équipe, étapes), à côté du
 // menu du proto. Ils tournent dans une petite application à part (son propre routeur, ses requêtes) dont les appels
@@ -32,10 +34,12 @@ const cible = useTemplateRef<HTMLElement>('cible')
 let app: App | undefined
 
 let remettreColonnes: (() => void) | undefined
+let remettreRoles: (() => void) | undefined
 
 onMounted(() => {
   installerFauxServeur()
   remettreColonnes = appliquerColonnes()
+  remettreRoles = appliquerRoles()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
   const SOUS_PAGES = { etapes: '/etapes-recrutement', equipe: '/equipe' }
@@ -60,7 +64,7 @@ onMounted(() => {
     }
   })
 
-  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation)]) })
+  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation), h(ComparatifTypes)]) })
   app.use(createPinia())
   app.use(PiniaColada, { queryOptions: { refetchOnWindowFocus: false } })
   app.use(router)
@@ -71,6 +75,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   app?.unmount()
   remettreColonnes?.()
+  remettreRoles?.()
 })
 </script>
 

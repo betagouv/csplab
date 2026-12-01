@@ -450,3 +450,14 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   courriels fictifs) ; étapes et étiquettes viennent des données de test de l'application.
 - L'ancien écran du proto (droits « Créer » et « Publier » des agents, `Parametres.vue`) n'est plus affiché ; le fichier
   est gardé. Ces droits n'existent pas dans la vraie application : à rediscuter s'ils doivent y entrer.
+- **Type d'utilisateur en tableau comparatif** (Alice, 01/12/2026, inspiré des comparateurs de forfaits internet) : dans
+  les tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès », les boutons radio sont remplacés par un
+  tableau : trois colonnes à choisir d'un clic (Superviseur, Agent, **Agent rédacteur**) et les droits en lignes (✓ / —) :
+  accès à l'espace, participation aux recrutements, créer et modifier des offres, publier des offres, inviter des
+  utilisateurs, attribuer les responsables, paramétrer l'organisme. La colonne choisie est encadrée en bleu. Tiroir
+  élargi en taille xl (42rem). `vraie-app/ComparatifTypes.vue`.
+  - « Agent rédacteur » (nom provisoire, à valider) : troisième rôle ajouté par le proto aux listes de l'application
+    (`vraie-app/roles.ts`, même exception d'import que `colonnes.ts`) ; il reprend le droit « Publier » de l'ancien écran
+    du proto. Le rôle choisi est gardé pendant la session et s'affiche dans la colonne « Type d'utilisateur ».
+  - À l'intégration : un vrai rôle (ou des droits) côté serveur ; un composant « tableau comparatif à choisir » pour le
+    design system (rien d'équivalent aujourd'hui).
