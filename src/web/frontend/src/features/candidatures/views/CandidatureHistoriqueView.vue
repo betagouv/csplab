@@ -51,7 +51,7 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'activité
 .candidature-historique__title {
   margin: 0 0 var(--csp-space-4);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 </style>

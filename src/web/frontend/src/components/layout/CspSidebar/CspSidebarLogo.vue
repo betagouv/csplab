@@ -26,7 +26,7 @@ const { showLabels } = useSidebar()
 
 .csp-sidebar-logo__title {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   letter-spacing: -0.01em;
   color: var(--text-action-high-blue-france);
   white-space: nowrap;
@@ -35,7 +35,7 @@ const { showLabels } = useSidebar()
 .csp-sidebar-logo__subtitle {
   margin-top: 0.125rem;
   font-size: 0.6875rem;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-mention-grey);

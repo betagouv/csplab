@@ -146,7 +146,7 @@ function handleCheckboxChange(): void {
   gap: var(--csp-space-2);
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   line-height: 1.3;
   color: var(--text-title-grey);
 }

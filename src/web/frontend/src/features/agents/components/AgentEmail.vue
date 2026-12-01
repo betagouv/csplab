@@ -26,7 +26,7 @@ defineProps<{
 .agent-email__label {
   margin: 0;
   font-size: var(--csp-font-size-base);
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
