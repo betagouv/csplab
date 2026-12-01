@@ -32,7 +32,7 @@ class UpsertOrganismesUsecase(IUsecase[UpsertOrganismesInput, IUpsertResult]):
         batch_ids = {pair: existing_ids.get(pair) or uuid4() for pair in pairs}
         new_pairs = set(pairs) - existing_ids.keys()
         existing_parent_ids = (
-            OrganismeModel.objects.not_supprimes().ids_by_referentiel_and_external_id(
+            OrganismeModel.objects.actives().ids_by_referentiel_and_external_id(
                 [
                     (data.referentiel, data.parent_external_id)
                     for data in input_data.organismes
@@ -49,7 +49,8 @@ class UpsertOrganismesUsecase(IUsecase[UpsertOrganismesInput, IUpsertResult]):
             if pair in seen:
                 errors.append(
                     self._error(
-                        f"{data.referentiel} {data.external_id} en double dans le lot"
+                        f"{data.referentiel} {data.external_id} en double dans le lot",
+                        existing_ids.get(pair),
                     )
                 )
                 continue
@@ -66,7 +67,10 @@ class UpsertOrganismesUsecase(IUsecase[UpsertOrganismesInput, IUpsertResult]):
                 )
             )
         }:
-            errors.extend(self._error(message) for message in rejected_now.values())
+            errors.extend(
+                self._error(message, existing_ids.get(pair))
+                for pair, message in rejected_now.items()
+            )
             rejected |= rejected_now.keys()
             accepted = [
                 data
@@ -124,8 +128,12 @@ class UpsertOrganismesUsecase(IUsecase[UpsertOrganismesInput, IUpsertResult]):
         return None
 
     @staticmethod
-    def _error(message: str) -> IUpsertError:
-        return {"entity_id": None, "error": message, "exception": ValueError(message)}
+    def _error(message: str, entity_id: UUID | None) -> IUpsertError:
+        return {
+            "entity_id": entity_id,
+            "error": message,
+            "exception": ValueError(message),
+        }
 
     def _build_organisme(
         self,

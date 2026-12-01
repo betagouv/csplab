@@ -120,6 +120,7 @@ def test_gipcdg_reimport_after_dila_does_not_take_back_the_siret():
     assert result["updated"] == 0
     assert len(result["errors"]) == 1
     assert SIRET_A in result["errors"][0]["error"]
+    assert result["errors"][0]["entity_id"] is None
     assert _siret_holder().referentiel == "DILA"
     assert not OrganismeModel.objects.filter(referentiel="GIPCDG").exists()
 
@@ -131,8 +132,21 @@ def test_gipcdg_imported_after_dila_is_rejected():
 
     assert result["created"] == 0
     assert len(result["errors"]) == 1
+    assert result["errors"][0]["entity_id"] is None
     assert _siret_holder().referentiel == "DILA"
     assert not OrganismeModel.objects.filter(referentiel="GIPCDG").exists()
+
+
+def test_existing_organisme_rejected_for_a_siret_conflict_keeps_its_id():
+    _upsert(_data("DILA", "dila-1"))
+    _upsert(_data("GIPCDG", "gip-1", siret=SIRET(code=SIRET_B)))
+
+    result = _upsert(_data("GIPCDG", "gip-1"))
+
+    assert [error["entity_id"] for error in result["errors"]] == [
+        _id_of("GIPCDG", "gip-1")
+    ]
+    assert _siret_holder().referentiel == "DILA"
 
 
 def test_finess_takes_the_siret_of_a_gipcdg_organisme():

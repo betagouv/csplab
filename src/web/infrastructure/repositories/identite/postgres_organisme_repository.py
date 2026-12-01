@@ -105,6 +105,9 @@ class PostgresOrganismeRepository(IOrganismeIdentiteRepository):
                         id=target_id, etapes__isnull=True
                     ).update(etapes=etapes)
 
+            for error in errors:
+                if error["entity_id"] not in existing_ids:
+                    error["entity_id"] = None
             return {"created": created, "updated": updated, "errors": errors}
         except Exception as e:
             raise DatabaseError(f"Database error during bulk upsert: {e}") from e

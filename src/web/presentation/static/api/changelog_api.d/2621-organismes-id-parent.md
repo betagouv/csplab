@@ -20,6 +20,9 @@ liens:
   sont rejetés aussi.
 - un même couple (`referentiel`, `external_id`) envoyé plusieurs fois dans un lot
   n'est enregistré qu'une fois : les entrées suivantes sont rejetées dans `errors`.
+- dans `errors`, l'`entity_id` d'un organisme rejeté vaut `null` quand l'organisme
+  n'existait pas encore, quelle que soit la cause du rejet (parent, doublon ou conflit
+  de SIRET).
 
 ### Compatibilité
 

@@ -158,6 +158,7 @@ def test_children_of_a_parent_rejected_for_a_siret_conflict_are_rejected():
         "parent de FINESS child rejeté dans le même lot",
         "parent de FINESS grandchild rejeté dans le même lot",
     ]
+    assert [error["entity_id"] for error in result["errors"]] == [None, None, None]
     assert not OrganismeModel.objects.filter(referentiel="FINESS").exists()
 
 
@@ -188,6 +189,7 @@ def test_children_of_a_rejected_existing_parent_keep_it_as_parent():
     assert [error["error"] for error in result["errors"]] == [
         "parent_external_id ghost inconnu dans le référentiel DILA"
     ]
+    assert result["errors"][0]["entity_id"] == parent.id
     assert _get("child").parent_id == parent.id
 
 
