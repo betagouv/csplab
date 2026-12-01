@@ -15,8 +15,8 @@ const devUrl = new URL(devOrigin)
 
 const cors = { origin: atsOrigin ? [defaultAllowedOrigins, atsOrigin] : defaultAllowedOrigins }
 
-const listenHost = process.env.HOST
-const listenPort = Number(process.env.PORT) || undefined
+const listenHost = process.env.WEB_VITE_DEV_HOST
+const listenPort = Number(process.env.WEB_VITE_DEV_PORT) || undefined
 
 const server = devUrl.protocol === 'https:'
   ? {
