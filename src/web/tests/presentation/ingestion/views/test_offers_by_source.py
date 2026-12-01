@@ -14,6 +14,7 @@ from referentiel.value_objects.offer_nature import OfferNature
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.ingestion.source_django_factory import (
     SourceDjangoFactory,
 )
@@ -129,12 +130,11 @@ class TestOffersBySourceView:
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert "detail" in response.json()
 
-    def test_returns_error_500(self, jwt_client):
-        with patch(
-            "presentation.ingestion.views.offers.list_source_offers",
-            side_effect=Exception("db error"),
+    def test_returns_error_500(self, authenticated_client_with_source):
+        with patch.object(
+            OfferModel.objects, "by_source", side_effect=Exception("db error")
         ):
-            response = jwt_client.get(URL)
+            response = authenticated_client_with_source.get(URL)
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
 
 
