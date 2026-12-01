@@ -37,18 +37,15 @@ def test_domain_refusals_are_permission_denied(exc):
 
     assert error is not None
     assert (error.status, error.code) == (403, "permission_denied")
-    assert error.body() == {"code": "permission_denied", "message": exc.message}
+    assert error.body() == {"code": "permission_denied", "message": "Accès refusé."}
 
 
-def test_candidature_inaccessible_is_not_found_with_its_own_message():
+def test_candidature_inaccessible_is_not_found():
     error = ats_error_for(CandidatureInaccessible())
 
     assert error is not None
     assert error.status == status.HTTP_404_NOT_FOUND
-    assert error.body() == {
-        "code": "not_found",
-        "message": CandidatureInaccessible.MESSAGE,
-    }
+    assert error.body() == {"code": "not_found", "message": "Ressource introuvable."}
 
 
 def test_validation_error_keeps_fields_without_flattening():
@@ -102,12 +99,29 @@ def test_drf_exceptions_keep_their_status_and_code(exc, status, code):
     assert (error.status, error.code) == (status, code)
 
 
-@pytest.mark.parametrize("exc", [Http404(), DjangoPermissionDenied()])
-def test_exceptions_without_text_keep_a_message(exc):
+@pytest.mark.parametrize(
+    ("exc", "message"),
+    [
+        (Http404("Recrutement 42 introuvable"), "Ressource introuvable."),
+        (Http404(), "Ressource introuvable."),
+        (exceptions.NotFound("Not found."), "Ressource introuvable."),
+        (AccesOrganismeRefuse(uuid4()), "Accès refusé."),
+        (DjangoPermissionDenied(), "Accès refusé."),
+        (exceptions.PermissionDenied("Forbidden."), "Accès refusé."),
+    ],
+)
+def test_refusal_and_absence_have_a_fixed_message(exc, message):
     error = ats_error_for(exc)
 
     assert error is not None
-    assert error.message == error.code.value
+    assert error.message == message
+
+
+def test_other_codes_keep_the_text_of_the_exception():
+    error = ats_error_for(CsrfFailed("CSRF Failed: token missing."))
+
+    assert error is not None
+    assert error.message == "CSRF Failed: token missing."
 
 
 def test_every_drf_exception_code_is_in_the_enum():

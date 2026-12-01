@@ -85,12 +85,23 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
 )
 
 
+_FIXED_MESSAGES: dict[ErrorCode, str] = {
+    ErrorCode.PERMISSION_DENIED: "Accès refusé.",
+    ErrorCode.NOT_FOUND: "Ressource introuvable.",
+}
+
+
+def _message(code: ErrorCode, text: str) -> str:
+    return _FIXED_MESSAGES.get(code, text or code.value)
+
+
 def ats_error_for(exc: Exception) -> AtsError | None:
     if isinstance(exc, DRFValidationError):
         return AtsError(400, ErrorCode.INVALID, validation_message(exc), _fields(exc))
     for exception_type, status, code in _STATUS_BY_EXCEPTION:
         if isinstance(exc, exception_type):
-            return AtsError(status, code, str(exc) or code.value)
+            return AtsError(status, code, _message(code, str(exc)))
     if isinstance(exc, exceptions.APIException):
-        return AtsError(exc.status_code, _drf_code(exc), str(exc.detail))
+        code = _drf_code(exc)
+        return AtsError(exc.status_code, code, _message(code, str(exc.detail)))
     return None

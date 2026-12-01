@@ -61,6 +61,8 @@ def ats_exception_handler(exc, context):
             ErrorCode.SERVER_ERROR,
             "Une erreur inattendue est survenue.",
         )
+    elif error.status in (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND):
+        ats_logger.info("%s: %s", type(exc).__name__, exc)
 
     # Replaces DRF's handler, which rolls back the request transaction
     # (ATOMIC_REQUESTS) when it turns an exception into a response.

@@ -8,6 +8,9 @@ from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
+from application.recruteur.errors.application_errors_recruteur import (
+    CandidatureInaccessible,
+)
 from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
 from infrastructure.authentication.session_authentication import SESSION_AUTH_SCHEME
 from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
@@ -60,7 +63,37 @@ def test_domain_refusal_answers_403_permission_denied():
     response = raising(exc)
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
-    assert response.data == {"code": "permission_denied", "message": exc.message}
+    assert response.data == {"code": "permission_denied", "message": "Accès refusé."}
+
+
+def ats_records(caplog):
+    return [
+        (record.levelno, record.getMessage())
+        for record in caplog.records
+        if record.name.endswith(".ATS")
+    ]
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [AccesOrganismeRefuse(uuid4()), CandidatureInaccessible()],
+)
+def test_refusal_and_absence_are_logged_with_their_text(caplog, exc):
+    with caplog.at_level(logging.INFO):
+        raising(exc)
+
+    assert ats_records(caplog) == [(logging.INFO, f"{type(exc).__name__}: {exc}")]
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [exceptions.ValidationError("Invalide."), exceptions.Throttled(wait=30)],
+)
+def test_other_handled_errors_are_not_logged(caplog, exc):
+    with caplog.at_level(logging.INFO):
+        raising(exc)
+
+    assert ats_records(caplog) == []
 
 
 def test_throttled_call_keeps_retry_after():
