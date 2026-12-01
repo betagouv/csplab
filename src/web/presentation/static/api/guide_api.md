@@ -244,7 +244,8 @@ X-Fields: reference,titre,localisation{departement,pays},criteres{experience}
 ```
 
 Un champ inconnu ou non disponible (`contacts`, `email_candidature`) renvoie une
-erreur `400` qui liste les champs refusés. Demander moins de champs allège les
+erreur `400` qui liste les champs refusés, comme une syntaxe invalide (accolades
+vides ou non fermées, sous-champs sur plus d'un niveau). Demander moins de champs allège les
 réponses, en particulier sur des pages de 1 000 offres. L'en-tête n'apparaît pas
 dans les liens `next` et `previous` : renvoyez-le à chaque appel.
 

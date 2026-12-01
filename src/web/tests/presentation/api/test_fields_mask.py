@@ -46,3 +46,14 @@ def test_applies_the_mask_to_lists_and_objects_in_field_order():
         "a": 1,
         "b": [{"x": 1}],
     }
+
+
+@pytest.mark.parametrize("raw", ["b{}", "a,b{}", "b{x{}}"])
+def test_refuses_empty_braces(raw):
+    with pytest.raises(InvalidFieldsMask):
+        parse_fields_mask(raw)
+
+
+def test_refuses_deeply_nested_braces_without_recursion_error():
+    with pytest.raises(InvalidFieldsMask):
+        parse_fields_mask("a{" * 1000 + "b" + "}" * 1000)

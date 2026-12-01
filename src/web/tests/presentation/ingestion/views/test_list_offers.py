@@ -621,7 +621,10 @@ class TestOffersListViewFieldsMask:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert refused in response.json()["error"]
 
-    @pytest.mark.parametrize("fields", ["", "reference,", "localisation{pays", "a}b"])
+    @pytest.mark.parametrize(
+        "fields",
+        ["", "reference,", "localisation{pays", "a}b", "titre{}", "a{" * 1000],
+    )
     def test_refuses_an_invalid_syntax(self, jwt_client, fields):
         response = jwt_client.get(URL, headers={"X-Fields": fields})
 

@@ -4,6 +4,7 @@ from collections.abc import Mapping
 FieldsMask = dict[str, "FieldsMask | None"]
 
 _NAME = re.compile(r"\w+|\*")
+_MAX_DEPTH = 2
 
 
 class InvalidFieldsMask(ValueError):
@@ -20,7 +21,7 @@ def parse_fields_mask(raw: str) -> FieldsMask:
     return mask
 
 
-def _parse(text: str) -> tuple[FieldsMask, str]:
+def _parse(text: str, depth: int = 0) -> tuple[FieldsMask, str]:
     mask: FieldsMask = {}
     while True:
         match = _NAME.match(text)
@@ -29,7 +30,9 @@ def _parse(text: str) -> tuple[FieldsMask, str]:
         text = text[match.end() :]
         submask = None
         if text.startswith("{"):
-            submask, text = _parse(text[1:])
+            if depth >= _MAX_DEPTH:
+                raise InvalidFieldsMask
+            submask, text = _parse(text[1:], depth + 1)
             if not text.startswith("}"):
                 raise InvalidFieldsMask
             text = text[1:]
