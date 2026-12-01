@@ -398,7 +398,7 @@ longueur et de valeurs autorisées**.
 | `titre` | Obligatoire. **150 caractères maximum.** |
 | `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. Peut être vide. **1 500 caractères maximum.** |
 | `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. |
-| `url_candidature` | Lien web pour candidater. Voir la règle ci-dessous. |
+| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. |
 | `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**

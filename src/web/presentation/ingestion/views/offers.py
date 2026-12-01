@@ -63,6 +63,7 @@ UNKNOWN_GENERATED_REFERENCE = (
     "format CSP-AAAA-NNNNNN sont générées par CSPLab : utilisez `auto` pour créer "
     "une offre."
 )
+UNREADABLE_OFFER = "Erreur inattendue : l'offre n'a pas été enregistrée."
 
 STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
 
@@ -329,12 +330,13 @@ class OffersUpsertView(PublicApiMixin, APIView):
             try:
                 valid_offers.append(serializer.to_pending_offer(source_id))
                 valid_indexes.append(index)
-            except Exception as e:
+            except Exception:
+                logger.exception("OffersUpsertView: cannot read offer %s", index)
                 errors.append(
                     {
                         "index": index,
                         "offre": offer_data.get("identification", {}),
-                        "error": str(e),
+                        "error": {"non_field_errors": [UNREADABLE_OFFER]},
                     }
                 )
 

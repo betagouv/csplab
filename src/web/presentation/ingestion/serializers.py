@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 import pycountry
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
+from pydantic import ValidationError as PydanticValidationError
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.contract_kind import ContractKind
@@ -665,6 +666,8 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 
 MAX_LOCALISATIONS_PER_OFFER = 50
+
+INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
 
 
 class LocalisationInputSerializer(LocalisationSerializer):
@@ -1490,6 +1493,14 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Dates de publication et de candidature de l'offre.",
     )
 
+    def validate_url_candidature(self, value: str | None) -> str | None:
+        if not value:
+            return value
+        try:
+            return str(HttpUrl(value))
+        except PydanticValidationError as e:
+            raise serializers.ValidationError(INVALID_APPLICATION_URL) from e
+
     def validate_localisation(self, value):
         if not value:
             return value
@@ -1537,7 +1548,6 @@ class OffersInputSerializer(serializers.Serializer):
         conditions = data.get("conditions") or None
         debut_contrat = conditions.get("debut_contrat") if conditions else None
         criteria = OfferCriteria.from_dict(data.get("criteres"))
-        application_url = data.get("url_candidature")
 
         offer = OfferModel(
             id=uuid4(),
@@ -1570,7 +1580,7 @@ class OffersInputSerializer(serializers.Serializer):
             application_deadline=publication.get("fin_candidature"),
             job_vacancy_date=publication.get("debut_vacance_poste"),
             beginning_date=debut_contrat or None,
-            application_url=str(HttpUrl(application_url)) if application_url else None,
+            application_url=data.get("url_candidature"),
             application_email=data.get("email_candidature"),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
