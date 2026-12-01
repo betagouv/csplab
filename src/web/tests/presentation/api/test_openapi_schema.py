@@ -142,7 +142,9 @@ _API_KEY = ["Erreur-CleAPIInvalide", "Erreur-IPInterditeAvecCleAPI"]
     ],
 )
 def test_401_follows_authentication_modes(method, path, schema, examples):
-    content = _public_schema()["paths"][path][method]["responses"]["401"]["content"]
+    public_schema = _public_schema()
+    operation = public_schema["paths"][path][method]
+    content = _unauthorized(public_schema, operation)["content"]
 
     assert content["application/json"]["schema"] == schema
     assert list(content["application/json"]["examples"]) == examples
@@ -152,14 +154,22 @@ def test_unauthenticated_operation_has_no_401():
     assert "401" not in _public_schema()["paths"]["/api/guide.md"]["get"]["responses"]
 
 
+def _unauthorized(public_schema, operation):
+    response = operation["responses"].get("401", {})
+    if "$ref" in response:
+        name = response["$ref"].rsplit("/", 1)[-1]
+        return public_schema["components"]["responses"][name]
+    return response
+
+
 def test_every_authenticated_public_operation_documents_its_401():
+    public_schema = _public_schema()
     undocumented = [
         f"{method.upper()} {path}"
-        for path, operations in _public_schema()["paths"].items()
+        for path, operations in public_schema["paths"].items()
         for method, operation in operations.items()
         if any(operation.get("security", []))
-        and not operation["responses"]
-        .get("401", {})
+        and not _unauthorized(public_schema, operation)
         .get("content", {})
         .get("application/json", {})
         .get("examples")

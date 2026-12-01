@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from drf_spectacular.openapi import AutoSchema as SpectacularAutoSchema
-from drf_spectacular.plumbing import build_examples_list
+from drf_spectacular.plumbing import ResolvedComponent, build_examples_list
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.serializers import Serializer
 from rest_framework.throttling import BaseThrottle, SimpleRateThrottle
@@ -167,12 +167,20 @@ class AutoSchema(SpectacularAutoSchema):
         else:
             examples.append(JWT_ON_API_KEY_ROUTE)
         refs = [self.resolve_serializer(s, "response").ref for s in serializers]
-        return {
-            "description": "Authentification absente ou refusée.",
-            "content": {
-                "application/json": {
-                    "schema": refs[0] if len(refs) == 1 else {"anyOf": refs},
-                    "examples": build_examples_list(examples),
-                }
+        component = ResolvedComponent(
+            name="Unauthorized"
+            + "".join(c.name.title().replace("_", "") for c in callers),
+            type=ResolvedComponent.RESPONSE,
+            object=tuple(callers),
+            schema={
+                "description": "Authentification absente ou refusée.",
+                "content": {
+                    "application/json": {
+                        "schema": refs[0] if len(refs) == 1 else {"anyOf": refs},
+                        "examples": build_examples_list(examples),
+                    }
+                },
             },
-        }
+        )
+        self.registry.register_on_missing(component)
+        return component.ref

@@ -51,9 +51,11 @@ def assert_matches_openapi_schema(
     fails as soon as the real response drifts from what the published schema
     promises (missing/extra field, wrong type, wrong nullability...).
     """
-    schema = _generated_schema()
-    response_schema = schema["paths"][path][method.lower()]["responses"][
+    response = _generated_schema()["paths"][path][method.lower()]["responses"][
         str(status_code)
-    ]["content"]["application/json"]["schema"]
+    ]
+    if "$ref" in response:
+        response = _schema_resolver().lookup(response["$ref"]).contents
+    response_schema = response["content"]["application/json"]["schema"]
     validator = _LATEST_VERSION(response_schema, _resolver=_schema_resolver())
     validator.validate(data)
