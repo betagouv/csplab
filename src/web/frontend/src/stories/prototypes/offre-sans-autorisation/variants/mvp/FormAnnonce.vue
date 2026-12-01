@@ -304,7 +304,7 @@ function formater() {
       class="groupe"
     >
       <div class="metier">
-        <FieldRow :cols="2">
+        <FieldRow :cols="1">
           <ChampSimple
             label="Famille (référentiel RMFP+)"
             obligatoire
@@ -322,8 +322,8 @@ function formater() {
             </div>
           </ChampSimple>
         </FieldRow>
-        <!-- Métier sur une seconde ligne, sous la famille (Alice, 01/12/2026) -->
-        <FieldRow :cols="2">
+        <!-- Métier sur une seconde ligne, sous la famille ; les deux champs sur toute la largeur (Alice, 01/12/2026) -->
+        <FieldRow :cols="1">
           <ChampOffre
             :offre="o"
             champ="metier"
