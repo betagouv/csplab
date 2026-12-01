@@ -6,7 +6,6 @@ import VraiesPages from '../../vraie-app/VraiesPages.vue'
 import { AFFICHAGE_COMPETENCES, NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
-import Parametres from './Parametres.vue'
 import PublicationReussie from './PublicationReussie.vue'
 import PublierOffre from './PublierOffre.vue'
 import RedactionOffre from './RedactionOffre.vue'
@@ -109,5 +108,10 @@ provide(NAV, { ecran, aller, notifier, flash })
     v-else-if="ecran.nom === 'recrutements'"
     key="recrutements"
   />
-  <Parametres v-else-if="ecran.nom === 'parametres'" />
+  <!-- Vrais Paramètres de l'organisme (Alice, 01/12/2026) ; l'ancien écran du proto (droits Créer et Publier) reste dans Parametres.vue. -->
+  <VraiesPages
+    v-else-if="ecran.nom === 'parametres'"
+    key="parametres"
+    zone="parametres"
+  />
 </template>

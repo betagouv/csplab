@@ -440,3 +440,13 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Données de démo** : la clé de stockage de session porte une version (`CLE` dans `store.ts`, passée à v13). À chaque
   modification des données de démo, l'augmenter : un onglet déjà ouvert repart alors des nouvelles données (Alice
   navigue toujours depuis « Mes offres », dans le même onglet).
+
+## Paramètres de l'organisme : vrais écrans (01/12/2026)
+
+- À la demande d'Alice, « Paramètres de l'organisme » (menu latéral, story 11) affiche les **vrais écrans** de
+  l'application : Comptes utilisateurs, Étapes de recrutement, Étiquettes. Même montage que les Recrutements
+  (`vraie-app/VraiesPages.vue`, `zone="parametres"`) ; le menu latéral suit l'écran affiché.
+- Données : l'organisme (DREAL Occitanie) et ses membres viennent du proto (le superviseur, puis les agents ; postes et
+  courriels fictifs) ; étapes et étiquettes viennent des données de test de l'application.
+- L'ancien écran du proto (droits « Créer » et « Publier » des agents, `Parametres.vue`) n'est plus affiché ; le fichier
+  est gardé. Ces droits n'existent pas dans la vraie application : à rediscuter s'ils doivent y entrer.

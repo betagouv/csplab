@@ -155,3 +155,48 @@ export function recrutementDetail(uuid: string): RecrutementDetail | undefined {
     authorized_actions: ACTIONS,
   }
 }
+
+// --- Paramètres de l'organisme (vrais écrans, Alice 01/12/2026) : l'organisme et ses membres viennent du proto ---
+
+type OrganismeDetail = components['schemas']['OrganismeRead']
+type AgentOrganisme = components['schemas']['AgentOrganisme']
+
+export function organismeDetail(): OrganismeDetail {
+  return {
+    uuid: ORGANISME_UUID,
+    nom: db.organisme.nom,
+    versant: 'FPE',
+    siret: '13001860100015',
+    superviseurs: db.organisme.superviseur,
+    gestion_ats: true,
+    date_creation: '2026-09-03',
+    date_derniere_activite: new Date().toISOString().slice(0, 10),
+    authorized_actions: ['get_organisme', 'update_organisme'],
+  } as OrganismeDetail
+}
+
+const POSTES = ['Responsable RH', 'Chargé·e de recrutement', 'Gestionnaire RH', 'Chef·fe de service', 'Juriste', 'Chargé·e de mission', 'Assistant·e RH']
+
+/** Membres : le superviseur de l'organisme, puis les agents du proto. */
+export function agentsOrganisme(): AgentOrganisme[] {
+  const noms = [db.organisme.superviseur, ...db.organisme.agents.map(a => a.nom).filter(n => n !== db.organisme.superviseur)]
+  return noms.map((n, i) => {
+    const [prenom = '', ...reste] = n.split(' ')
+    const nom = reste.join(' ')
+    return {
+      uuid: `a9e0e000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
+      organisme_id: ORGANISME_UUID,
+      nom,
+      prenom,
+      email: `${sansAccents(prenom)}.${sansAccents(nom)}@developpement-durable.gouv.fr`.toLowerCase(),
+      poste: POSTES[i % POSTES.length],
+      role: i === 0 ? 'superviseur' : 'agent',
+      date_derniere_activite: i % 3 === 2 ? null : new Date(Date.now() - i * 86400000).toISOString(),
+      date_creation_compte: '2026-09-03T09:00:00Z',
+    } as AgentOrganisme
+  })
+}
+
+function sansAccents(t: string): string {
+  return t.normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(/\s+/g, '-')
+}
