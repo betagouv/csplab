@@ -1,7 +1,7 @@
 ---
 titre: "Organismes : CSPLab attribue l'`id`, le parent est désigné par son external_id"
 type: non_retrocompatible
-date: 2026-11-25
+date: 2026-12-01
 pr: 2641
 liens:
   - https://github.com/betagouv/csplab/issues/2621
