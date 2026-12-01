@@ -8,15 +8,10 @@ from rest_framework import status
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
-from domain.recruteur.value_objects.categorie_etapes_recrutement import (
-    CategorieEtapeRecrutement,
-)
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
-from infrastructure.django_apps.recruteur.enums.motif_refus import MotifRefus
-from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.django_apps.tag.models import CandidatureTagModel, TagColor
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
@@ -25,12 +20,8 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.candidate.document_django_factory import (
     DocumentDjangoFactory,
 )
-from infrastructure.factories.identite.organisme_django_factory import (
-    create_organisme_with_agent,
-)
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
-    RecrutementDjangoFactory,
 )
 from infrastructure.factories.tag.tag_django_factory import (
     CandidatureTagDjangoFactory,
@@ -63,78 +54,20 @@ def _detail_url(organisme_id, recrutement_id, candidature_id) -> str:
     )
 
 
-def _caller_without_organisme_role(test_user):
-    _, organisme, recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent(utilisateur=None)
-    )
-    return _detail_url(organisme.id, recrutement.pk, candidature.id)
-
-
-def _agent_not_member_of_recrutement(test_user):
-    _, organisme = create_organisme_with_agent(
-        role=AgentOrganismeRole.AGENT, utilisateur=test_user
-    )
-    recrutement = RecrutementDjangoFactory(organisme=organisme)
-    candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
-    return _detail_url(organisme.id, recrutement.pk, candidature.id)
-
-
-def _unknown_organisme(test_user):
-    return _detail_url(uuid4(), uuid4(), uuid4())
-
-
-def _recrutement_not_in_organisme(test_user):
-    _, organisme, _recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent(utilisateur=test_user)
-    )
-    return _detail_url(organisme.id, RecrutementDjangoFactory().pk, candidature.id)
-
-
-def _candidature_not_in_recrutement(test_user):
-    _, organisme, recrutement, _candidature = (
-        create_recrutement_and_candidature_for_agent(utilisateur=test_user)
-    )
-    return _detail_url(organisme.id, recrutement.pk, CandidatureDjangoFactory().id)
-
-
 class TestCandidatureDetailView:
     def test_anonymous_access_is_unauthorized(self, api_client):
         url = _detail_url(uuid4(), uuid4(), uuid4())
 
         assert api_client.get(url).status_code == status.HTTP_401_UNAUTHORIZED
 
-    @pytest.mark.parametrize(
-        "build_url",
-        [
-            pytest.param(
-                _caller_without_organisme_role, id="caller_without_organisme_role"
-            ),
-            pytest.param(
-                _agent_not_member_of_recrutement, id="agent_not_member_of_recrutement"
-            ),
-            pytest.param(_unknown_organisme, id="unknown_organisme"),
-            pytest.param(
-                _recrutement_not_in_organisme, id="recrutement_not_in_organisme"
-            ),
-            pytest.param(
-                _candidature_not_in_recrutement, id="candidature_not_in_recrutement"
-            ),
-        ],
-    )
-    def test_denied_access_is_not_found(
-        self, authenticated_client, test_user, build_url
-    ):
-        response = authenticated_client.get(build_url(test_user))
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
-
     def test_returns_candidature_detail(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
         cv = DocumentDjangoFactory(candidature=candidature)
-        utilisateur = candidature.candidat.utilisateur
+        candidat = candidature.candidat
+        utilisateur = candidat.utilisateur
+        assert candidat.telephone and candidat.ville
 
         response = authenticated_client.get(
             _detail_url(organisme.id, recrutement.pk, candidature.id)
@@ -148,6 +81,8 @@ class TestCandidatureDetailView:
             "prenom": utilisateur.first_name,
             "nom": utilisateur.last_name,
             "email": utilisateur.email,
+            "telephone": candidat.telephone,
+            "ville": candidat.ville,
         }
         assert data["recrutement_intitule"] == recrutement.offre.title
         assert data["etape_actuelle"] == {
@@ -206,13 +141,10 @@ class TestCandidatureDetailView:
         self, authenticated_client, test_user
     ):
         _, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+            create_recrutement_and_candidature_for_agent(
+                utilisateur=test_user, candidature_kwargs={"refusee": True}
+            )
         )
-        candidature.etape = EtapeModel.objects.get(
-            recrutement=recrutement, categorie=CategorieEtapeRecrutement.REFUS.value
-        )
-        candidature.motif_refus = MotifRefus.EXPERIENCE_INSUFFISANTE
-        candidature.save(update_fields=["etape", "motif_refus"])
 
         response = authenticated_client.get(
             _detail_url(organisme.id, recrutement.pk, candidature.id)

@@ -5,6 +5,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 export interface CspCalloutProps {
   variant?: 'default' | 'info' | 'success' | 'warning' | 'error'
   title?: string | null
+  titleAs?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
   description?: string | null
   icon?: string | null
   showIcon?: boolean
@@ -13,6 +14,7 @@ export interface CspCalloutProps {
 const props = withDefaults(defineProps<CspCalloutProps>(), {
   variant: 'default',
   title: null,
+  titleAs: 'h4',
   description: null,
   icon: null,
   showIcon: true,
@@ -51,14 +53,15 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
     </div>
 
     <div class="csp-callout__content">
-      <h4
+      <component
+        :is="titleAs"
         v-if="hasTitle"
         class="csp-callout__title"
       >
         <slot name="title">
           {{ title }}
         </slot>
-      </h4>
+      </component>
 
       <p
         v-if="hasDescription"

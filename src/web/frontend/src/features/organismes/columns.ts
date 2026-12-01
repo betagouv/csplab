@@ -18,7 +18,7 @@ export const ORGANISMES_LIST_COLUMNS: CspColumnDef<OrganismesList>[] = [
   { id: 'date_derniere_activite', header: 'Dernière activité', width: '9.5rem', wrapHeader: true, accessor: row => row.date_derniere_activite, cellComponent: ElapsedDaysCell },
   { id: 'nombre_agents', header: 'Nombre d\'agents', align: 'end', width: '7rem', wrapHeader: true, accessor: row => row.nombre_agents },
   { id: 'nombre_offres_publiees', header: 'Nombre de recrutements', align: 'end', width: '8.5rem', wrapHeader: true, accessor: row => row.nombre_offres_publiees },
-  { id: 'actions', header: '', align: 'end', width: '3.5rem', cellComponent: OrganismeActionsCell },
+  { id: 'actions', header: 'Actions', hideHeader: true, align: 'end', width: '3.5rem', cellComponent: OrganismeActionsCell },
 ]
 
 export const ORGANISME_AGENTS_COLUMNS: CspColumnDef<AgentOrganisme>[] = [
@@ -28,5 +28,5 @@ export const ORGANISME_AGENTS_COLUMNS: CspColumnDef<AgentOrganisme>[] = [
   { id: 'email', header: 'Courriel', accessor: row => row.email },
   { id: 'date_derniere_activite', header: 'Dernière activité', sortable: true, width: '9.5rem', wrapHeader: true, accessor: row => row.date_derniere_activite, cellComponent: ElapsedDaysCell },
   { id: 'date_creation_compte', header: 'Création de compte', width: '9.5rem', wrapHeader: true, accessor: row => shortDate.format(new Date(row.date_creation_compte)) },
-  { id: 'actions', header: '', align: 'end', width: '3.5rem', cellComponent: AgentActionsCell },
+  { id: 'actions', header: 'Actions', hideHeader: true, align: 'end', width: '3.5rem', cellComponent: AgentActionsCell },
 ]

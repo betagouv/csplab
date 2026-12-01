@@ -13,3 +13,5 @@ class CandidatDjangoFactory(DjangoModelFactory):
 
     utilisateur = factory.SubFactory(UtilisateurDjangoFactory)
     resume = factory.Faker("paragraph", locale="fr_FR")
+    telephone = factory.Faker("phone_number", locale="fr_FR")
+    ville = factory.Faker("city", locale="fr_FR")

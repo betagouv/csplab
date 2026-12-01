@@ -63,7 +63,7 @@ const tableColumns = computed(() =>
     columnHelper.accessor((row: TRow) => col.accessor?.(row) ?? '', {
       id: col.id,
       enableSorting: col.sortable ?? false,
-      meta: { align: col.align, width: col.width, minWidth: col.minWidth, wrapHeader: col.wrapHeader, label: col.header, cellComponent: col.cellComponent },
+      meta: { align: col.align, width: col.width, minWidth: col.minWidth, wrapHeader: col.wrapHeader, hideHeader: col.hideHeader, label: col.header, cellComponent: col.cellComponent },
     }),
   ),
 )
@@ -346,7 +346,10 @@ function onActivate(id: string): void {
                     :size="14"
                   />
                 </button>
-                <span v-else>{{ columnLabel(header.column) }}</span>
+                <span
+                  v-else
+                  :class="{ 'sr-only': header.column.columnDef.meta?.hideHeader }"
+                >{{ columnLabel(header.column) }}</span>
               </slot>
             </th>
           </tr>
@@ -466,6 +469,7 @@ function onActivate(id: string): void {
 }
 
 .csp-table__scroll {
+  position: relative;
   width: 100%;
   overflow-x: auto;
 

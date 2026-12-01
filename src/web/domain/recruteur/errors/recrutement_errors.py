@@ -33,11 +33,6 @@ class RecrutementEtapeInexistante(RecrutementError):
         )
 
 
-class CandidatureInexistante(RecrutementError):
-    def __init__(self, candidature_id: UUID):
-        super().__init__((f"Candidature {candidature_id} inexistante"))
-
-
 class RecrutementDocumentInexistant(RecrutementError):
     def __init__(self, document_id: UUID):
         super().__init__(
@@ -50,6 +45,13 @@ class RecrutementDocumentTypeNonAutorise(RecrutementError):
         super().__init__(
             f"Le document {document_id} a un type de contenu non autorisé: "
             f"{content_type}"
+        )
+
+
+class CandidatureNonRefusee(RecrutementError):
+    def __init__(self, candidature_id: UUID):
+        super().__init__(
+            f"La candidature {candidature_id} n'est pas à une étape de refus"
         )
 
 

@@ -185,6 +185,10 @@ class MotifRefusSerializer(serializers.Serializer):
     label = serializers.CharField()
 
 
+class UpdateMotifRefusSerializer(serializers.Serializer):
+    motif_refus = serializers.ChoiceField(choices=MotifRefus.choices)
+
+
 class ResponsableSerializer(serializers.Serializer):
     nom = serializers.CharField()
 
@@ -614,10 +618,20 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
         source="role", choices=[(r.value, r.value) for r in AgentRecrutementRole]
     )
     tags = TagSerializer(many=True, read_only=True)
+    authorized_actions = authorized_actions_field()
 
     class Meta:
         model = RecrutementAgentModel
-        fields = ["uuid", "nom", "prenom", "poste", "email", "recrutement_role", "tags"]
+        fields = [
+            "uuid",
+            "nom",
+            "prenom",
+            "poste",
+            "email",
+            "recrutement_role",
+            "tags",
+            "authorized_actions",
+        ]
 
 
 class RecrutementAgentRoleSerializer(serializers.Serializer):
@@ -786,6 +800,12 @@ class CandidatDetailSerializer(serializers.Serializer):
     prenom = serializers.CharField(source="candidat.utilisateur.first_name")
     nom = serializers.CharField(source="candidat.utilisateur.last_name")
     email = serializers.EmailField(source="candidat.utilisateur.email")
+    telephone = serializers.CharField(
+        source="candidat.telephone", allow_null=True, required=False
+    )
+    ville = serializers.CharField(
+        source="candidat.ville", allow_null=True, required=False
+    )
 
 
 @extend_schema_field(MotifRefusSerializer(allow_null=True))

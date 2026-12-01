@@ -16,5 +16,5 @@ du corps renvoyé.
 `POST /api/v1/talentsoft_organisme/creer_modifier` documentaient un corps `{"error": …}` :
 l'API renvoie `{"detail": …}`. Le comportement de l'API ne change pas.
 
-Les réponses `401` de `POST /api/token` et `POST /api/token/refresh` sont aussi
-documentées.
+La réponse `401` de `POST /api/token/refresh` documente aussi le refus d'une adresse IP
+non autorisée : `{"detail": "Échec de l'authentification."}`.
