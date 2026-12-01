@@ -772,6 +772,9 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | Clé d'API invalide | `{"detail": "Clé d'API invalide."}` |
 | Clé d'API utilisée depuis une adresse IP non autorisée | `{"detail": "Adresse IP non autorisée."}` |
 | Aucune authentification, ou jeton JWT sur une route réservée à la clé d'API | `{"detail": "Informations d'authentification non fournies."}` |
+| `POST /api/token` : identifiants invalides ou adresse IP non autorisée | `{"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"}` |
+| `POST /api/token/refresh` : jeton invalide, expiré ou révoqué | `detail` et `code` (`token_not_valid`) |
+| `POST /api/token/refresh` : adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
 
 
 

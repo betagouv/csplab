@@ -57,3 +57,18 @@ JWT_ON_API_KEY_ROUTE = _unauthorized(
     "Appel avec un jeton JWT sur une route réservée à la clé d'API",
     NOT_AUTHENTICATED_BODY,
 )
+INVALID_CREDENTIALS = _unauthorized(
+    "Erreur - identifiants invalides",
+    "Email ou mot de passe incorrect, ou adresse IP non autorisée",
+    {"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"},
+)
+INVALID_REFRESH_TOKEN = _unauthorized(
+    "Erreur - jeton de rafraichissement invalide",
+    "Jeton de rafraîchissement invalide, expiré ou révoqué",
+    {"detail": "Token is invalid", "code": "token_not_valid"},
+)
+REFRESH_IP_NOT_ALLOWED = _unauthorized(
+    "Erreur - IP interdite au rafraichissement",
+    "Adresse IP non autorisée",
+    {"detail": REJECTION_MESSAGE},
+)

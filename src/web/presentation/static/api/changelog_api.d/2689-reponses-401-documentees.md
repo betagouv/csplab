@@ -15,3 +15,6 @@ du corps renvoyé.
 `POST /api/v1/organismes/creer_modifier`, `PUT /api/v1/organismes` et
 `POST /api/v1/talentsoft_organisme/creer_modifier` documentaient un corps `{"error": …}` :
 l'API renvoie `{"detail": …}`. Le comportement de l'API ne change pas.
+
+Les réponses `401` de `POST /api/token` et `POST /api/token/refresh` sont aussi
+documentées.

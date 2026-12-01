@@ -12,6 +12,11 @@ class DetailErrorSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
+class TokenRefreshErrorSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    code = serializers.CharField(required=False)
+
+
 class TokenErrorMessageSerializer(serializers.Serializer):
     token_class = serializers.CharField()
     token_type = serializers.CharField()
