@@ -3,6 +3,7 @@ import antfu from '@antfu/eslint-config'
 import storybook from 'eslint-plugin-storybook'
 import testingLibrary from 'eslint-plugin-testing-library'
 import noApiModuleMock from './eslint/no-api-module-mock.mjs'
+import noRawStyleValue from './eslint/no-raw-style-value.mjs'
 
 const SRC = 'frontend/src'
 const TESTS = [`${SRC}/**/*.test.ts`]
@@ -22,7 +23,7 @@ const FEATURES_WITH_HANDLERS = readdirSync(new URL(`./${SRC}/test/handlers`, imp
 
 const ROOT_FOLDERS_IMPORT_NO_FEATURE = { regex: '^(@/|(\\.\\./)+)features/', message: 'Root folders import no feature; router/ and app/ may.' }
 
-const apiModuleMocks = { rules: { 'no-api-module-mock': noApiModuleMock } }
+const csplabRules = { rules: { 'no-api-module-mock': noApiModuleMock, 'no-raw-style-value': noRawStyleValue } }
 
 const FEATURE_DEPENDENCIES = {
   'candidatures': ['recrutements', 'etapes-recrutement', 'messages', 'tags'],
@@ -134,8 +135,14 @@ export default antfu(
   ...FEATURES.map(restrictFeatureImports),
   {
     files: TESTS,
-    plugins: { csplab: apiModuleMocks },
+    plugins: { csplab: csplabRules },
     rules: { 'csplab/no-api-module-mock': ['error', FEATURES_WITH_HANDLERS] },
+  },
+  {
+    files: [`${SRC}/**/*.css`, `${SRC}/**/*.scss`],
+    ignores: [`${SRC}/styles/**`],
+    plugins: { csplab: csplabRules },
+    rules: { 'csplab/no-raw-style-value': ['warn', { '^font-(size|weight)$': [], 'radius$': ['0', '50%'] }] },
   },
   {
     ...testingLibrary.configs['flat/vue'],

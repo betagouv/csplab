@@ -77,3 +77,5 @@ On nomme les variables CSS sur trois niveaux, selon la décision [« Un seul des
 - Un parent règle une variable de composant de son enfant sur son propre sélecteur, comme `CandidaturePanelView.vue` règle `--csp-drawer-padding-inline` pour `CspDrawer`. L'enfant la lit avec une valeur de repli et ne la déclare pas.
 
 `styles/csp-variables.test.ts` échoue quand un nom `--csp-*` écrit dans `src/` n'a pas de déclaration, et quand un fichier hors de `styles/` déclare une variable de `styles/csp-variables.css`.
+
+La règle ESLint `csplab/no-raw-style-value` (`src/web/eslint/no-raw-style-value.mjs`) signale en avertissement un composant qui écrit en valeur une taille de police, une graisse ou un rayon, hors de `styles/`. Un cercle (`50%`) et un rayon nul passent.
