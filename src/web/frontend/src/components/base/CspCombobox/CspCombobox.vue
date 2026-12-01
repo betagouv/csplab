@@ -47,6 +47,11 @@ const emit = defineEmits<{
   action: []
 }>()
 
+defineSlots<{
+  /** Contenu d'une option ; par défaut, son libellé et sa description. */
+  option?: (props: { option: CspComboboxOption }) => unknown
+}>()
+
 const model = defineModel<string | null>({ default: null })
 const searchTerm = defineModel<string>('searchTerm', { default: '' })
 const open = defineModel<boolean>('open', { default: false })
@@ -130,13 +135,18 @@ const announcedStatus = useDebounce(statusMessage, 1000)
             class="csp-combobox-content__item"
             :value="option.value"
           >
-            <span class="csp-combobox-content__item-label">{{ option.label }}</span>
-            <span
-              v-if="option.description"
-              class="csp-combobox-content__item-description"
+            <slot
+              name="option"
+              :option="option"
             >
-              {{ option.description }}
-            </span>
+              <span class="csp-combobox-content__item-label">{{ option.label }}</span>
+              <span
+                v-if="option.description"
+                class="csp-combobox-content__item-description"
+              >
+                {{ option.description }}
+              </span>
+            </slot>
           </ComboboxItem>
 
           <template v-if="actionLabel">

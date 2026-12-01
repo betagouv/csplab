@@ -412,8 +412,10 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Compétences, deux affichages à comparer** : stories 3 bis (deux colonnes Savoir-faire / Connaissances, avec le
   nombre de cochées) et 3 ter (une liste, une étiquette de couleur par type, couleurs illustratives du DSFR bleu cumulus /
   violet glycine). Classement savoir-faire / connaissance toujours fictif.
-- **Ajout d'une compétence à la main** : on la choisit dans la liste du RMFP, puis bouton **« Ajouter »** (avant, le choix
-  l'ajoutait directement).
+- **Ajout d'une compétence à la main** : dans la liste du RMFP, chaque compétence proposée porte un lien **« + Ajouter »**
+  à droite ; cliquer la ligne l'ajoute (Alice, 01/12/2026 : lien sur chaque nom plutôt qu'un bouton à côté du champ).
+  - **Évolution du design system** : `CspCombobox` accepte un emplacement `option` pour personnaliser le contenu d'une
+    option (par défaut : libellé et description, inchangé). Tests du composant toujours verts.
 - **Multidiffusion** : Intranet et Apec retirés pour cette version. Restent France Travail et LinkedIn. Logos de France
   Travail et LinkedIn à ajouter (Alice va les partager).
 - **LinkedIn désactivé par l'organisme** (story 13) : la ligne reste, case grisée, « Désactivé par votre organisme » avec

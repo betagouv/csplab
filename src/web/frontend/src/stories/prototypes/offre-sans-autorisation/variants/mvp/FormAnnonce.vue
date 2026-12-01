@@ -5,6 +5,7 @@ import { computed, inject, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspCombobox from '@/components/base/CspCombobox/CspCombobox.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
@@ -142,14 +143,12 @@ const competencesProposees = computed(() => COMPETENCES_RMFP
 function cocherCompetence(c: string, v: boolean) {
   o.value.competences = v ? [...o.value.competences, c] : o.value.competences.filter(x => x !== c)
 }
-// Ajout à la main : on choisit la compétence, puis on clique « Ajouter » (retour PO, 01/12/2026).
-const competenceChoisie = ref<string | null>(null)
-function ajouterCompetence() {
-  const c = competenceChoisie.value
+// Ajout à la main : un lien « Ajouter » sur chaque compétence proposée ; choisir la ligne l'ajoute (Alice, 01/12/2026,
+// à la place du bouton à côté du champ).
+function ajouterCompetence(c: string | null) {
   if (c && !o.value.competences.includes(c)) {
     o.value.competences = [...o.value.competences, c]
   }
-  competenceChoisie.value = null
   rechercheCompetence.value = ''
 }
 // Deux affichages à comparer (retour PO, 01/12/2026) : savoir-faire et connaissances en deux colonnes, ou une seule
@@ -405,21 +404,30 @@ function formater() {
           </p>
           <div class="ajout">
             <CspCombobox
-              v-model="competenceChoisie"
               v-model:search-term="rechercheCompetence"
+              :model-value="null"
               :options="competencesProposees"
               label="Ajouter une compétence du RMFP"
               placeholder="Rechercher une compétence"
               empty-label="Aucune compétence du RMFP ne correspond"
-            />
-            <CspButton
-              label="Ajouter"
-              icon="ri:add-line"
-              is-icon-left
-              variant="secondary"
-              :disabled="!competenceChoisie"
-              @click="ajouterCompetence"
-            />
+              @update:model-value="ajouterCompetence"
+            >
+              <template #option="{ option }">
+                <span class="proposee">
+                  <span>{{ option.label }}</span>
+                  <span
+                    class="proposee__ajouter"
+                    aria-hidden="true"
+                  >
+                    <CspIcon
+                      name="ri:add-line"
+                      :size="16"
+                    />
+                    Ajouter
+                  </span>
+                </span>
+              </template>
+            </CspCombobox>
           </div>
         </ChampOffre>
       </div>
@@ -860,15 +868,27 @@ function formater() {
 }
 
 .ajout {
-  display: flex;
-  gap: var(--csp-space-3);
-  align-items: flex-end;
   max-width: 36rem;
   margin-top: var(--csp-space-3);
+}
 
-  :deep(.csp-combobox) {
-    flex: 1;
-  }
+// Ligne d'une compétence proposée : nom à gauche, lien « Ajouter » à droite.
+.proposee {
+  display: flex;
+  gap: var(--csp-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.proposee__ajouter {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+  font-weight: 500;
+  color: var(--text-action-high-blue-france);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .metier__vide {
