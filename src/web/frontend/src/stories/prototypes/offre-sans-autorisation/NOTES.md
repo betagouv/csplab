@@ -394,3 +394,36 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Site avec délai** (France Travail : 24 h, fictif) : le jour de la demande, l'état est « En cours de publication »
   (« Publication demandée le … · en ligne sous 24 heures »), pas « En ligne ». Idem dans la notification et dans la
   fenêtre de succès après publication.
+
+## Retours PO du 01/12/2026
+
+- **Onglet « En ligne »** : la colonne « Statut » (créée manuellement / téléversée) devient **« Date de publication »**
+  (triable). L'idée « créée manuellement ou téléversée » disparaît des listes ; l'onglet « En pause » garde « En pause
+  depuis… ».
+- **Offre téléversée** : l'origine est indiquée dans l'en-tête de sa page (« Téléversée le … par … (fichier) »), avec
+  « Candidatures gérées hors ATS ». Story 12.
+- **Métier et famille dans l'ordre qu'on veut** : deux champs de recherche (`CspCombobox`), métier d'abord. Un métier
+  choisi remplit sa famille ; une famille choisie resserre la liste des métiers sans rien taper, mais en tapant on cherche
+  dans tous les métiers (en choisir un d'une autre famille change la famille). Recherche sans accents. Une vingtaine de
+  métiers fictifs ajoutés pour éprouver la recherche (vrai référentiel RMFP+ à brancher).
+  - Point technique : le champ Famille n'affiche pas tout seul une valeur changée par le métier ; le proto met son texte à
+    jour à la main. À régler dans `CspCombobox` à l'intégration (synchroniser le texte affiché quand la valeur change de
+    l'extérieur).
+- **Compétences, deux affichages à comparer** : stories 3 bis (deux colonnes Savoir-faire / Connaissances, avec le
+  nombre de cochées) et 3 ter (une liste, une étiquette de couleur par type, couleurs illustratives du DSFR bleu cumulus /
+  violet glycine). Classement savoir-faire / connaissance toujours fictif.
+- **Ajout d'une compétence à la main** : on la choisit dans la liste du RMFP, puis bouton **« Ajouter »** (avant, le choix
+  l'ajoutait directement).
+- **Multidiffusion** : Intranet et Apec retirés pour cette version. Restent France Travail et LinkedIn. Logos de France
+  Travail et LinkedIn à ajouter (Alice va les partager).
+- **LinkedIn désactivé par l'organisme** (story 13) : la ligne reste, case grisée, « Désactivé par votre organisme » avec
+  un cadenas ; « Tous les sites » ne le coche pas. Réglé par la story, pas dans les données. À l'intégration : un réglage
+  des sites par organisme (Paramètres).
+- **Après publication : deux points au lieu de trois** : « Responsable et équipe de recrutement » réunis (même écran).
+  Le bouton « Préparer le recrutement · N/2 » est maintenant aussi sur l'écran des étapes (au bout de la ligne du titre,
+  cet écran n'ayant pas de zone d'actions) ; dans le panneau, le point de l'écran affiché porte « Vous êtes ici ».
+- **Onglet « Recrutement » sur la page de l'offre** (piste à tester, story 14) : pour une offre avec un recrutement,
+  explique le lien offre / recrutement, rappelle ce qui reste à préparer, puis trois cartes : Candidatures (dont
+  nouvelles), Étapes (candidatures par étape), Équipe (responsables, membres), chacune avec un accès direct ; bouton
+  « Ouvrir le recrutement ». Le lien « N candidatures » de l'en-tête ouvre cet onglet. Les étapes affichées sont celles du
+  vrai kanban de démo (fixtures de l'application).

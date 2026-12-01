@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PartieOffre } from './etapes'
 import type { Fiche, Offre } from './store'
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspCombobox from '@/components/base/CspCombobox/CspCombobox.vue'
@@ -16,7 +16,7 @@ import ChampOffre from './ChampOffre.vue'
 import ChampSimple from './ChampSimple.vue'
 import ChoixMultiple from './ChoixMultiple.vue'
 import LieuxPoste from './LieuxPoste.vue'
-import { useNav } from './nav'
+import { AFFICHAGE_COMPETENCES, useNav } from './nav'
 import { CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, typeCompetence } from './store'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
@@ -88,27 +88,52 @@ function retirerLangue(i: number) {
   synchroLangues()
 }
 
-// Famille puis métier du RMFP+ (retour PO, 26/11/2026) : les compétences du métier s'affichent déjà cochées ;
-// on peut en retirer, et en ajouter seulement depuis la liste des compétences du RMFP.
+// Famille et métier du RMFP+ dans l'ordre qu'on veut (retour PO, 01/12/2026) : un métier choisi en premier remplit sa
+// famille ; une famille choisie en premier resserre la liste des métiers. Les deux se cherchent en tapant (beaucoup de
+// métiers). Les compétences du métier s'affichent déjà cochées ; on peut en retirer, et en ajouter depuis le RMFP.
+function sansAccent(t: string) {
+  return t.normalize('NFD').replace(/[\u0300-\u036F]/g, '').toLowerCase().trim()
+}
+// La liste se resserre sur ce qu'on tape ; elle reste entière quand le champ affiche juste le choix fait.
+function chercher<T extends { label: string }>(liste: T[], terme: string, choisi: string): T[] {
+  const t = sansAccent(terme)
+  return !t || terme === choisi ? liste : liste.filter(x => sansAccent(x.label).includes(t))
+}
+const rechercheFamille = ref('')
+const rechercheMetier = ref('')
 const famille = computed({
-  get: () => o.value.famille || metier(o.value.metier)?.domaine || 'aucun',
-  set: (v: string) => {
-    o.value.famille = v === 'aucun' ? '' : v
-    if (metier(o.value.metier)?.domaine !== o.value.famille) {
+  get: () => o.value.famille || metier(o.value.metier)?.domaine || null,
+  set: (v: string | null) => {
+    o.value.famille = v ?? ''
+    if (o.value.metier && metier(o.value.metier)?.domaine !== o.value.famille) {
       o.value.metier = ''
       o.value.competences = []
+      rechercheMetier.value = ''
     }
   },
 })
-const OPTIONS_FAMILLE = [{ value: 'aucun', label: 'Choisir une famille' }, ...FAMILLES.map(f => ({ value: f, label: f }))]
+const OPTIONS_FAMILLE = computed(() => chercher(FAMILLES.map(f => ({ value: f, label: f })), rechercheFamille.value, famille.value ?? ''))
 const metierChoisi = computed({
-  get: () => o.value.metier || 'aucun',
-  set: (v: string) => {
-    o.value.metier = v === 'aucun' ? '' : v
+  get: () => o.value.metier || null,
+  set: (v: string | null) => {
+    o.value.metier = v ?? ''
     o.value.competences = [...(metier(o.value.metier)?.competences ?? [])]
+    // Le métier remplit sa famille.
+    // (le texte affiché dans le champ Famille est mis à jour à la main : il ne suit pas un changement venu d'ailleurs.)
+    if (v) {
+      o.value.famille = metier(v)?.domaine ?? ''
+      rechercheFamille.value = o.value.famille
+    }
   },
 })
-const OPTIONS_METIER = computed(() => [{ value: 'aucun', label: famille.value === 'aucun' ? 'Choisissez d\'abord une famille' : 'Choisir un métier' }, ...METIERS.filter(m => m.domaine === famille.value).map(m => ({ value: m.id, label: m.libelle }))])
+// Sans rien taper : les métiers de la famille choisie. En tapant : tous les métiers, pour ne pas bloquer sur la famille ;
+// en choisir un d'une autre famille change la famille.
+const OPTIONS_METIER = computed(() => {
+  const choisi = metier(o.value.metier)?.libelle ?? ''
+  const tape = Boolean(sansAccent(rechercheMetier.value)) && rechercheMetier.value !== choisi
+  const liste = METIERS.filter(m => tape || !famille.value || m.domaine === famille.value)
+  return chercher(liste.map(m => ({ value: m.id, label: m.libelle, description: m.domaine })), rechercheMetier.value, choisi)
+})
 const optionsCompetences = computed(() => [...new Set([...(metier(o.value.metier)?.competences ?? []), ...o.value.competences])].map(c => ({ value: c, label: c })))
 const rechercheCompetence = ref('')
 const competencesProposees = computed(() => COMPETENCES_RMFP
@@ -117,12 +142,24 @@ const competencesProposees = computed(() => COMPETENCES_RMFP
 function cocherCompetence(c: string, v: boolean) {
   o.value.competences = v ? [...o.value.competences, c] : o.value.competences.filter(x => x !== c)
 }
-function ajouterCompetence(c: string | null) {
+// Ajout à la main : on choisit la compétence, puis on clique « Ajouter » (retour PO, 01/12/2026).
+const competenceChoisie = ref<string | null>(null)
+function ajouterCompetence() {
+  const c = competenceChoisie.value
   if (c && !o.value.competences.includes(c)) {
     o.value.competences = [...o.value.competences, c]
   }
+  competenceChoisie.value = null
   rechercheCompetence.value = ''
 }
+// Deux affichages à comparer (retour PO, 01/12/2026) : savoir-faire et connaissances en deux colonnes, ou une seule
+// liste avec une étiquette de couleur par type. Choisi par la story.
+const affichageCompetences = inject<'colonnes' | 'tags'>(AFFICHAGE_COMPETENCES, 'colonnes')
+const colonnesCompetences = computed(() => (['Savoir-faire', 'Connaissance'] as const).map(type => ({
+  type,
+  titre: type === 'Savoir-faire' ? 'Savoir-faire' : 'Connaissances',
+  liste: optionsCompetences.value.filter(c => typeCompetence(c.value) === type),
+})))
 
 // Corps et grades : plusieurs choix dans une liste fixe ; les grades proposés sont ceux des corps choisis (retour PO).
 const optionsCorps = computed(() => CORPS.filter(c => !o.value.categorie || c.categorie === o.value.categorie).map(c => c.nom))
@@ -260,16 +297,6 @@ function formater() {
     >
       <div class="metier">
         <FieldRow :cols="2">
-          <ChampSimple
-            label="Famille (référentiel RMFP+)"
-            obligatoire
-          >
-            <CspSelect
-              v-model="famille"
-              label="Famille"
-              :options="OPTIONS_FAMILLE"
-            />
-          </ChampSimple>
           <ChampOffre
             :offre="o"
             champ="metier"
@@ -277,30 +304,83 @@ function formater() {
             obligatoire
             for-id="a-metier"
           >
-            <CspSelect
-              id="a-metier"
-              v-model="metierChoisi"
-              label="Métier"
-              class="sans-label"
-              :options="OPTIONS_METIER"
-              :disabled="famille === 'aucun'"
-            />
+            <div class="sans-label">
+              <CspCombobox
+                id="a-metier"
+                v-model="metierChoisi"
+                v-model:search-term="rechercheMetier"
+                label="Métier"
+                :options="OPTIONS_METIER"
+                placeholder="Rechercher un métier"
+                empty-label="Aucun métier du RMFP+ ne correspond"
+              />
+            </div>
           </ChampOffre>
+          <ChampSimple
+            label="Famille (référentiel RMFP+)"
+            obligatoire
+          >
+            <div class="sans-label">
+              <CspCombobox
+                v-model="famille"
+                v-model:search-term="rechercheFamille"
+                label="Famille"
+                :options="OPTIONS_FAMILLE"
+                placeholder="Rechercher une famille"
+                empty-label="Aucune famille ne correspond"
+              />
+            </div>
+          </ChampSimple>
         </FieldRow>
+        <p class="mention">
+          Commencez par le métier ou par la famille : le métier choisi remplit sa famille.
+        </p>
         <ChampOffre
           :offre="o"
           champ="competences"
           label="Compétences"
           hint="Pré-remplies avec les compétences du métier, modifiables"
         >
-          <!-- Savoir-faire ou connaissance, en texte secondaire à côté de chaque compétence (revue UI, 27/11/2026) -->
+          <!-- Deux affichages à comparer (retour PO, 01/12/2026) : deux colonnes, ou une étiquette de couleur par type -->
+          <div
+            v-if="optionsCompetences.length && affichageCompetences === 'colonnes'"
+            class="competences-colonnes"
+          >
+            <fieldset
+              v-for="col in colonnesCompetences"
+              :key="col.type"
+              class="competences"
+            >
+              <legend class="competences__titre">
+                {{ col.titre }}
+                <span class="competences__nombre">({{ col.liste.filter(c => o.competences.includes(c.value)).length }})</span>
+              </legend>
+              <CspCheckbox
+                v-for="c in col.liste"
+                :key="c.value"
+                :model-value="o.competences.includes(c.value)"
+                :label="c.label"
+                @update:model-value="(v?: boolean) => cocherCompetence(c.value, Boolean(v))"
+              />
+              <p
+                v-if="!col.liste.length"
+                class="competences__aucune"
+              >
+                Aucune pour ce métier.
+              </p>
+            </fieldset>
+          </div>
           <fieldset
-            v-if="optionsCompetences.length"
+            v-else-if="optionsCompetences.length"
             class="competences"
           >
             <legend class="sr-only">
               Compétences
             </legend>
+            <div class="competences__legende">
+              <span class="type type--savoir-faire">Savoir-faire</span>
+              <span class="type type--connaissance">Connaissance</span>
+            </div>
             <div
               v-for="c in optionsCompetences"
               :key="c.value"
@@ -311,7 +391,10 @@ function formater() {
                 :label="c.label"
                 @update:model-value="(v?: boolean) => cocherCompetence(c.value, Boolean(v))"
               />
-              <span class="competence__type">{{ typeCompetence(c.value) }}</span>
+              <span
+                class="type"
+                :class="typeCompetence(c.value) === 'Savoir-faire' ? 'type--savoir-faire' : 'type--connaissance'"
+              >{{ typeCompetence(c.value) }}</span>
             </div>
           </fieldset>
           <p
@@ -322,13 +405,20 @@ function formater() {
           </p>
           <div class="ajout">
             <CspCombobox
+              v-model="competenceChoisie"
               v-model:search-term="rechercheCompetence"
-              :model-value="null"
               :options="competencesProposees"
               label="Ajouter une compétence du RMFP"
               placeholder="Rechercher une compétence"
               empty-label="Aucune compétence du RMFP ne correspond"
-              @update:model-value="ajouterCompetence"
+            />
+            <CspButton
+              label="Ajouter"
+              icon="ri:add-line"
+              is-icon-left
+              variant="secondary"
+              :disabled="!competenceChoisie"
+              @click="ajouterCompetence"
             />
           </div>
         </ChampOffre>
@@ -661,9 +751,54 @@ function formater() {
   gap: var(--csp-space-1) var(--csp-space-3);
 }
 
-.competence__type {
-  font-size: var(--csp-font-size-xs);
+.competences-colonnes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--csp-space-6);
+}
+
+.competences__titre {
+  margin-bottom: var(--csp-space-2);
+  padding: 0;
+  font-size: var(--csp-font-size-sm);
+  font-weight: var(--csp-font-weight-bold);
+  color: var(--text-title-grey);
+}
+
+.competences__nombre {
+  font-weight: 400;
   color: var(--text-mention-grey);
+}
+
+.competences__aucune {
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
+}
+
+.competences__legende {
+  display: flex;
+  gap: var(--csp-space-2);
+  margin-bottom: var(--csp-space-1);
+}
+
+// Étiquette de couleur par type de compétence (proto) : couleurs illustratives du DSFR.
+.type {
+  padding: 0 var(--csp-space-2);
+  border-radius: 0.25rem;
+  font-size: var(--csp-font-size-xs);
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.type--savoir-faire {
+  background: var(--background-contrast-blue-cumulus);
+  color: var(--text-label-blue-cumulus);
+}
+
+.type--connaissance {
+  background: var(--background-contrast-purple-glycine);
+  color: var(--text-label-purple-glycine);
 }
 
 .sr-only {
@@ -709,6 +844,7 @@ function formater() {
 }
 
 .sans-label :deep(.csp-select-group__label),
+.sans-label :deep(.csp-combobox__label),
 .sans-label :deep(legend) {
   position: absolute;
   width: 1px;
@@ -724,8 +860,15 @@ function formater() {
 }
 
 .ajout {
-  max-width: 30rem;
+  display: flex;
+  gap: var(--csp-space-3);
+  align-items: flex-end;
+  max-width: 36rem;
   margin-top: var(--csp-space-3);
+
+  :deep(.csp-combobox) {
+    flex: 1;
+  }
 }
 
 .metier__vide {

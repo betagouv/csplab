@@ -22,6 +22,8 @@ export interface Nav {
 }
 
 export const NAV: InjectionKey<Nav> = Symbol('nav-offre-mvp')
+/** Affichage des compétences à comparer (retour PO, 01/12/2026), choisi par la story. */
+export const AFFICHAGE_COMPETENCES: InjectionKey<'colonnes' | 'tags'> = Symbol('affichage-competences')
 
 export function useNav(): Nav {
   return inject(NAV)!

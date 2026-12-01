@@ -18,6 +18,7 @@ import { ETAPES_OFFRE, groupeDe, GROUPES } from './etapes'
 import HistoriqueOffre from './HistoriqueOffre.vue'
 import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
+import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, UTILISATEUR } from './store'
@@ -57,6 +58,14 @@ watch(() => JSON.stringify(o.value), () => {
 })
 
 const nature = computed(() => (o.value.ouvertA.length === 2 ? 'Fonctionnaires et contractuels' : o.value.ouvertA[0] === 'contractuel' ? 'Contractuels' : o.value.ouvertA[0] === 'titulaire' ? 'Fonctionnaires' : ''))
+const televersement = computed(() => {
+  if (o.value.origineContenu !== 'televersement') {
+    return ''
+  }
+  const h = o.value.historique.find(x => x.texte.startsWith('Offre téléversée'))
+  const fichier = /\((.+)\)/.exec(h?.texte ?? '')?.[1]
+  return `Téléversée ${le(o.value.creeLe)}${h?.par ? ` par ${h.par}` : ''}${fichier ? ` (${fichier})` : ''}`
+})
 const meta = computed(() => [
   { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.sansLieuFixe ? 'Pas de lieu fixe' : o.value.lieu || 'Lieu à préciser' },
   ...(o.value.categorie ? [{ icon: 'ri:price-tag-3-line', srLabel: 'Catégorie', label: `Catégorie ${o.value.categorie}` }] : []),
@@ -67,6 +76,9 @@ const meta = computed(() => [
     : o.value.etat === 'retiree'
       ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `En pause ${le(o.value.retireeLe)}` }
       : { icon: 'ri:calendar-line', srLabel: 'Création', label: `Créée ${le(o.value.creeLe)}` },
+  // Origine d'une offre téléversée, sur sa page plutôt que dans les listes (retour PO, 01/12/2026) : quand, par qui,
+  // et le fichier d'origine.
+  ...(televersement.value ? [{ icon: 'ri:upload-2-line', srLabel: 'Origine', label: televersement.value }] : []),
 ])
 
 // --- Champs obligatoires qui restent à remplir : avancement par étape à gauche, pour une offre en préparation ---
@@ -78,8 +90,8 @@ function choisirEtape(partie: PartieOffre) {
 }
 
 // --- Onglets (revue UI équipe, 27/11/2026) : les trois parties de la création, puis l'activité. Remplacent « Accéder à ». ---
-type Onglet = GroupeOffre | 'activite'
-const onglet = ref<Onglet>('annonce')
+type Onglet = GroupeOffre | 'recrutement' | 'activite'
+const onglet = ref<Onglet>(props.section === 'recrutement' ? 'recrutement' : 'annonce')
 // Sommaire des étapes à gauche, dans l'onglet « Annonce » seulement (les autres parties sont facultatives) : pour toute
 // offre, pas seulement en préparation (Alice, 30/11/2026). Un clic fait défiler jusqu'au bloc.
 const avecEtapes = computed(() => onglet.value === 'annonce')
@@ -102,6 +114,8 @@ onBeforeUnmount(() => observateur?.disconnect())
 const LIBELLES_ONGLET: Record<GroupeOffre, string> = { annonce: 'Annonce', candidature: 'Formulaire de candidature', diffusion: 'Multidiffusion' }
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
   ...GROUPES.map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),
+  // Onglet « Recrutement » pour une offre qui en a un (retour PO, 01/12/2026, piste à tester).
+  ...(avecRecrutement.value ? [{ value: 'recrutement' as const, label: 'Recrutement', icon: 'ri:team-line' }] : []),
   { value: 'activite', label: 'Activité', icon: 'ri:history-line' },
 ])
 const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
@@ -225,12 +239,12 @@ function confirmerRetrait() {
         <span
           v-if="o.origineContenu === 'televersement' || (enLigne && !avecRecrutement)"
           class="meta__ref"
-        >{{ o.origineContenu === 'televersement' ? 'Offre téléversée · ' : '' }}Candidatures gérées hors ATS</span>
+        >Candidatures gérées hors ATS</span>
         <button
           v-if="avecRecrutement"
           type="button"
           class="lien"
-          @click="aller({ nom: 'recrutement', id: o.id })"
+          @click="onglet = 'recrutement'"
         >
           {{ candidatures(o).total }} candidature{{ candidatures(o).total > 1 ? 's' : '' }}
         </button>
@@ -341,6 +355,10 @@ function confirmerRetrait() {
           />
         </section>
 
+        <OngletRecrutement
+          v-else-if="onglet === 'recrutement'"
+          :offre="o"
+        />
         <!-- Historique d'activité, d'après la maquette Figma « Historique d'activité » (Alice, 30/11/2026) -->
         <HistoriqueOffre
           v-else

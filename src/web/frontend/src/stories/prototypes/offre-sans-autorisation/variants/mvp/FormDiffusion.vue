@@ -4,7 +4,7 @@ import { computed, ref, useId } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { aujourdhui, dateLongue, dateTri, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
+import { aujourdhui, dateLongue, dateTri, siteDesactive, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
 
 // Partie 3 « Multidiffusion » (Alice, 27/11/2026) : l'offre est publiée par défaut sur Choisir le Service Public ; on coche
 // directement les sites partenaires en plus, sans question oui / non. Les candidatures sont toujours gérées dans l'ATS
@@ -54,11 +54,12 @@ function deplier(id: string) {
   ouverts.value = ouverts.value.includes(id) ? ouverts.value.filter(x => x !== id) : [...ouverts.value, id]
 }
 const uid = useId()
-// « Tous les sites » : coche ou décoche tous les sites partenaires d'un coup.
-const nbCoches = computed(() => SITES_PARTENAIRES.filter(s => coche(s.id)).length)
-const tous = computed(() => nbCoches.value === SITES_PARTENAIRES.length)
+// « Tous les sites » : coche ou décoche tous les sites partenaires d'un coup, sauf ceux que l'organisme a désactivés.
+const disponibles = computed(() => SITES_PARTENAIRES.filter(s => !siteDesactive(s.id)))
+const nbCoches = computed(() => disponibles.value.filter(s => coche(s.id)).length)
+const tous = computed(() => nbCoches.value === disponibles.value.length)
 function toutCocher(v: boolean) {
-  const partenaires = v ? SITES_PARTENAIRES.map(s => s.id) : []
+  const partenaires = v ? disponibles.value.map(s => s.id) : []
   o.value.canaux = [SUPPORT_MAITRE.id, ...partenaires]
   o.value.diffusion = partenaires.length ? 'multi' : 'simple'
 }
@@ -125,22 +126,34 @@ function toutCocher(v: boolean) {
           v-for="s in SITES_PARTENAIRES"
           :key="s.id"
           class="accordeon__item"
-          :class="{ 'accordeon__item--coche': coche(s.id) }"
+          :class="{ 'accordeon__item--coche': coche(s.id) && !siteDesactive(s.id), 'accordeon__item--desactive': siteDesactive(s.id) }"
         >
           <div class="accordeon__ligne">
             <CspCheckbox
               v-if="!lecture"
-              :model-value="coche(s.id)"
+              :model-value="coche(s.id) && !siteDesactive(s.id)"
               :label="s.nom"
+              :disabled="siteDesactive(s.id)"
               @update:model-value="(v?: boolean) => basculer(s.id, Boolean(v))"
             />
             <span
               v-else
               class="accordeon__nom"
             >{{ s.nom }}</span>
+            <!-- Site désactivé par l'organisme (retour PO, 01/12/2026) : la ligne reste, la case est grisée. -->
+            <span
+              v-if="siteDesactive(s.id)"
+              class="accordeon__desactive"
+            >
+              <CspIcon
+                name="ri:lock-line"
+                :size="14"
+              />
+              Désactivé par votre organisme
+            </span>
             <span class="accordeon__espace" />
             <span
-              v-if="lecture"
+              v-if="lecture && !siteDesactive(s.id)"
               class="accordeon__etat"
             >
               <CspBadge
@@ -323,6 +336,18 @@ function toutCocher(v: boolean) {
 .accordeon__date {
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
+}
+
+.accordeon__desactive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--csp-space-1);
+  font-size: var(--csp-font-size-xs);
+  color: var(--text-mention-grey);
+}
+
+.accordeon__item--desactive .accordeon__nom {
+  color: var(--text-disabled-grey);
 }
 
 .site__public,

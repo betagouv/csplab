@@ -9,16 +9,20 @@ import { aProposer, points } from '../variants/mvp/pont'
 import { sauvegarder } from '../variants/mvp/store'
 import { offreDe } from './donnees'
 
-// Variante « pont » : bouton compact « Préparer le recrutement · 1/3 » sur la ligne du titre du vrai écran du
+// Variante « pont » : bouton compact « Préparer le recrutement · 1/2 » sur la ligne du titre du vrai écran du
 // recrutement, à côté du menu « … ». Aucune hauteur ajoutée au-dessus du kanban. Il ouvre un panneau latéral avec les
-// trois points ; il disparaît quand tout est fait ou après « Ne plus afficher ».
+// deux points ; il disparaît quand tout est fait ou après « Ne plus afficher ».
 // Le vrai écran n'a pas d'emplacement prévu : le bouton est glissé dans la zone d'actions de son en-tête.
 const route = useRoute()
 const router = useRouter()
 
 const recrutementUuid = computed(() => String(route.params.recrutementUuid ?? ''))
 const offre = computed(() => (recrutementUuid.value ? offreDe(recrutementUuid.value) : undefined))
-const surRecrutement = computed(() => Boolean(offre.value) && route.name !== RECRUTEMENT_ETAPES_ROUTE_NAME)
+// Accessible sur tous les écrans du recrutement, y compris celui des étapes : on garde la vue sur ce qui reste à
+// faire pendant qu'on paramètre (retour PO, 01/12/2026).
+const surRecrutement = computed(() => Boolean(offre.value))
+// Point en cours : celui de l'écran affiché.
+const pointCourant = computed(() => (route.name === RECRUTEMENT_ETAPES_ROUTE_NAME ? 'etapes' : route.name === RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe ? 'equipe' : ''))
 const visible = computed(() => surRecrutement.value && aProposer(offre.value))
 const liste = computed(() => (offre.value ? points(offre.value) : []))
 const faits = computed(() => liste.value.filter(p => p.fait).length)
@@ -26,16 +30,26 @@ const ouvert = ref(false)
 
 // Emplacement : un élément ajouté au début de la zone d'actions de l'en-tête, recréé si l'en-tête est redessiné.
 const hote = shallowRef<HTMLElement | null>(null)
+// L'écran des étapes n'a pas de zone d'actions : le bouton se place alors au bout de la ligne du titre.
 function placer() {
   const actions = document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-header__actions')
-  if (!actions) {
+  const ligne = actions ? undefined : document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-header__main-row')
+  const parent = actions ?? ligne
+  if (!parent) {
     hote.value = null
     return
   }
-  if (!hote.value || !actions.contains(hote.value)) {
+  if (!hote.value || !parent.contains(hote.value)) {
     const el = document.createElement('span')
     el.className = 'preparation-hote'
-    actions.prepend(el)
+    if (actions) {
+      actions.prepend(el)
+    }
+    else {
+      el.style.marginLeft = 'auto'
+      el.style.alignSelf = 'center'
+      parent.append(el)
+    }
     hote.value = el
   }
 }
@@ -94,6 +108,10 @@ function masquer() {
         <div class="point__corps">
           <p class="point__titre">
             {{ p.titre }}
+            <span
+              v-if="p.id === pointCourant"
+              class="point__ici"
+            >Vous êtes ici</span>
           </p>
           <p class="point__texte">
             {{ p.etat }}
@@ -102,6 +120,7 @@ function masquer() {
             {{ p.invitation }}
           </p>
           <CspButton
+            v-if="p.id !== pointCourant"
             :label="p.action"
             variant="tertiary"
             size="sm"
@@ -158,6 +177,13 @@ function masquer() {
 
 .point__titre {
   font-weight: 700;
+}
+
+.point__ici {
+  margin-left: var(--csp-space-2);
+  font-size: var(--csp-font-size-xs);
+  font-weight: 400;
+  color: var(--text-mention-grey);
 }
 
 .point__invitation {

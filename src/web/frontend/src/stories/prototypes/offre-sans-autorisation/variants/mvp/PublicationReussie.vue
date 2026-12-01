@@ -10,7 +10,7 @@ import { points } from './pont'
 import { CANAUX_DIFFUSION, dateLongue, db, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
 
 // Page « Votre offre est en ligne » (variante « pont », 30/11/2026) : remplace la fenêtre de succès. Elle confirme la
-// publication puis ouvre la suite, la préparation du recrutement, en trois points déjà pré-remplis à vérifier.
+// publication puis ouvre la suite, la préparation du recrutement, en deux points déjà pré-remplis à vérifier (responsable et équipe réunis : retour PO, 01/12/2026).
 // Rien n'est obligatoire : « Plus tard » ramène aux offres, le bouton compact du recrutement prend le relais.
 const props = defineProps<{ id: string }>()
 const { aller } = useNav()
@@ -255,7 +255,7 @@ function ouvrir(id: PointPreparation) {
 
 .cartes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--csp-space-4);
   margin: 0;
   padding: 0;

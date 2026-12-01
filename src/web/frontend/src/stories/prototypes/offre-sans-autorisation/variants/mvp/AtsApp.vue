@@ -3,18 +3,21 @@ import type { Ecran } from './nav'
 import { provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import VraiesPages from '../../vraie-app/VraiesPages.vue'
-import { NAV } from './nav'
+import { AFFICHAGE_COMPETENCES, NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
 import Parametres from './Parametres.vue'
 import PublicationReussie from './PublicationReussie.vue'
 import PublierOffre from './PublierOffre.vue'
 import RedactionOffre from './RedactionOffre.vue'
-import { db, nouvelleOffre, retraitsAutomatiques, UTILISATEUR } from './store'
+import { db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR } from './store'
 
 // Racine du proto « Offres sans autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
-const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true })
+// `competences` : affichage des compétences à comparer ; `sansLinkedin` : LinkedIn désactivé par l'organisme (retour PO, 01/12/2026).
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false })
+provide(AFFICHAGE_COMPETENCES, props.competences)
+sitesDesactives.ids = props.sansLinkedin ? ['linkedin'] : []
 
 const moi = db.organisme.agents.find(a => a.nom === UTILISATEUR)
 if (moi) {

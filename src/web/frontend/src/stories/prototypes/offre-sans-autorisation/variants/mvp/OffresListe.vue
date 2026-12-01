@@ -24,13 +24,14 @@ import CompletionCell from './cellules/CompletionCell.vue'
 import DepublicationCell from './cellules/DepublicationCell.vue'
 import EtatPreparationCell from './cellules/EtatPreparationCell.vue'
 import IntituleCell from './cellules/IntituleCell.vue'
+import MiseEnLigneCell from './cellules/MiseEnLigneCell.vue'
 import ResponsablesCell from './cellules/ResponsablesCell.vue'
 import StatutLigneCell from './cellules/StatutLigneCell.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, dateTri, db, fiche, joursRestants, plusJours, UTILISATEUR } from './store'
-import { actionOffre, categorieOffre, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables, statutLigne } from './suivi'
+import { actionOffre, categorieOffre, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
 const props = defineProps<{ filtre?: string }>()
@@ -192,9 +193,10 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
     { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
     // Champs obligatoires remplis, dans « En préparation » (retour PO, 26/11/2026).
     ...(onglet.value === 'brouillon' ? [{ id: 'completion', header: 'Champs obligatoires remplis', wrapHeader: true, sortable: true, accessor: (o: Offre) => champsObligatoires(o).filter(c => c.ok).length / Math.max(1, champsObligatoires(o).length), cellComponent: CompletionCell, width: '8.5rem' }] : []),
-    // Statut : badge dans « Toutes » ; texte simple dans « En préparation » (Brouillon, Prête à publier) ; rien ailleurs.
-    // En ligne : créée manuellement ou téléversée, et quand ; En pause : depuis quand (Alice, 30/11/2026).
-    ...(['en_ligne', 'en_pause'].includes(onglet.value) ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => `${statutLigne(o).label} ${dateTri(o.etat === 'retiree' ? o.retireeLe ?? '' : o.creeLe)}`, cellComponent: StatutLigneCell, width: '11rem' }] : []),
+    // En ligne : date de publication, à la place du statut « créée manuellement / téléversée » (retour PO, 01/12/2026).
+    // En pause : depuis quand (Alice, 30/11/2026).
+    ...(onglet.value === 'en_ligne' ? [{ id: 'publication', header: 'Date de publication', wrapHeader: true, sortable: true, accessor: (o: Offre) => o.dateDebut, cellComponent: MiseEnLigneCell, width: '8rem' }] : []),
+    ...(onglet.value === 'en_pause' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => dateTri(o.retireeLe ?? ''), cellComponent: StatutLigneCell, width: '11rem' }] : []),
     ...(onglet.value === 'brouillon' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => etatPreparation(o), cellComponent: EtatPreparationCell, width: '8rem' }] : []),
     { id: 'responsable', header: 'Responsable', accessor: o => responsable(o), cellComponent: ResponsablesCell, width: '15rem' },
     { id: 'activite', header: 'Dernière activité', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },

@@ -3,7 +3,7 @@ import type { Offre } from '../store'
 import { computed } from 'vue'
 import { statutLigne } from '../suivi'
 
-// Statut dans « En ligne » (créée manuellement / téléversée) et « En pause » (en pause depuis) : Alice, 30/11/2026.
+// Statut dans « En pause » (en pause depuis) : Alice, 30/11/2026.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Offre }>()
 const s = computed(() => statutLigne(props.row))

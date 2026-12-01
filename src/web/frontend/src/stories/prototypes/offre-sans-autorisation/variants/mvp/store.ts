@@ -267,14 +267,38 @@ export const TEMPS_TRAVAIL = [
 export const METIERS = [
   { id: 'gest-paie', libelle: 'Gestionnaire paie', domaine: 'Ressources humaines', competences: ['Réglementation statutaire et indemnitaire', 'Maîtrise des outils de paie', 'Contrôle des éléments variables', 'Rigueur et confidentialité'] },
   { id: 'charge-recrut', libelle: 'Chargé·e de recrutement', domaine: 'Ressources humaines', competences: ['Techniques de recrutement', 'Statut de la fonction publique', 'Conduite d\'entretien', 'Sens de la relation'] },
-  { id: 'cp-si', libelle: 'Chef·fe de projet maîtrise d\'ouvrage SI', domaine: 'Numérique et systèmes d\'information', competences: ['Gestion de projet', 'Expression de besoins', 'Pilotage de prestataires', 'Conduite du changement'] },
+  { id: 'cp-si', libelle: 'Chef·fe de projet maîtrise d\'ouvrage SI', domaine: 'Numérique et systèmes d\'information', competences: ['Gestion de projet', 'Expression de besoins', 'Pilotage de prestataires', 'Conduite du changement', 'Architecture des SI', 'Réglementation des données personnelles'] },
   { id: 'assist-admin', libelle: 'Assistant·e administratif·ve', domaine: 'Administration générale', competences: ['Outils bureautiques', 'Organisation', 'Accueil du public', 'Rédaction de courriers'] },
   { id: 'accueil', libelle: 'Chargé·e d\'accueil', domaine: 'Administration générale', competences: ['Accueil physique et téléphonique', 'Orientation du public', 'Gestion des situations difficiles'] },
   { id: 'resp-si', libelle: 'Responsable des systèmes d\'information', domaine: 'Numérique et systèmes d\'information', competences: ['Management d\'équipe', 'Architecture des SI', 'Sécurité des SI', 'Pilotage budgétaire'] },
+  // Métiers ajoutés pour éprouver la recherche (retour PO, 01/12/2026 : « il risque d'y avoir beaucoup de métiers »).
+  { id: 'gest-rh', libelle: 'Gestionnaire ressources humaines', domaine: 'Ressources humaines', competences: ['Statut de la fonction publique', 'Gestion administrative des carrières', 'Outils SIRH', 'Sens de la relation'] },
+  { id: 'cons-carriere', libelle: 'Conseiller·ère mobilité carrière', domaine: 'Ressources humaines', competences: ['Accompagnement individuel', 'Statut de la fonction publique', 'Conduite d\'entretien'] },
+  { id: 'formation', libelle: 'Chargé·e de formation', domaine: 'Ressources humaines', competences: ['Ingénierie de formation', 'Gestion budgétaire', 'Animation de groupe'] },
+  { id: 'dev', libelle: 'Développeur·se', domaine: 'Numérique et systèmes d\'information', competences: ['Langages de programmation', 'Tests et qualité logicielle', 'Travail en équipe'] },
+  { id: 'admin-sys', libelle: 'Administrateur·rice systèmes et réseaux', domaine: 'Numérique et systèmes d\'information', competences: ['Architecture des SI', 'Sécurité des SI', 'Supervision des infrastructures'] },
+  { id: 'data', libelle: 'Data scientist', domaine: 'Numérique et systèmes d\'information', competences: ['Analyse de données', 'Statistiques', 'Langages de programmation'] },
+  { id: 'secretaire', libelle: 'Secrétaire de direction', domaine: 'Administration générale', competences: ['Outils bureautiques', 'Organisation', 'Rédaction de courriers', 'Rigueur et confidentialité'] },
+  { id: 'courrier', libelle: 'Gestionnaire du courrier', domaine: 'Administration générale', competences: ['Organisation', 'Outils bureautiques'] },
+  { id: 'juriste', libelle: 'Juriste', domaine: 'Affaires juridiques', competences: ['Droit administratif', 'Veille réglementaire', 'Analyse et synthèse', 'Communication écrite'] },
+  { id: 'juriste-env', libelle: 'Juriste en droit de l\'environnement', domaine: 'Affaires juridiques', competences: ['Droit de l\'environnement', 'Droit administratif', 'Veille réglementaire'] },
+  { id: 'marches', libelle: 'Acheteur·se public·que', domaine: 'Affaires juridiques', competences: ['Commande publique', 'Négociation', 'Droit administratif'] },
+  { id: 'comptable', libelle: 'Gestionnaire comptable', domaine: 'Finances et budget', competences: ['Comptabilité publique', 'Contrôle des dépenses', 'Rigueur et confidentialité'] },
+  { id: 'budget', libelle: 'Chargé·e du contrôle de gestion', domaine: 'Finances et budget', competences: ['Gestion budgétaire', 'Analyse de données', 'Analyse et synthèse'] },
+  { id: 'biodiv', libelle: 'Chargé·e de mission biodiversité', domaine: 'Environnement et transition écologique', competences: ['Écologie et biodiversité', 'Droit de l\'environnement', 'Conduite de projet partenarial'] },
+  { id: 'eau', libelle: 'Chargé·e de mission eau et milieux aquatiques', domaine: 'Environnement et transition écologique', competences: ['Hydrologie', 'Police de l\'eau', 'Conduite de projet partenarial'] },
+  { id: 'inspecteur-ic', libelle: 'Inspecteur·rice des installations classées', domaine: 'Environnement et transition écologique', competences: ['Réglementation des installations classées', 'Contrôle sur site', 'Rédaction de rapports'] },
+  { id: 'urbanisme', libelle: 'Instructeur·rice des autorisations d\'urbanisme', domaine: 'Aménagement et urbanisme', competences: ['Droit de l\'urbanisme', 'Lecture de plans', 'Accueil du public'] },
+  { id: 'amenagement', libelle: 'Chargé·e d\'études aménagement du territoire', domaine: 'Aménagement et urbanisme', competences: ['Analyse territoriale', 'Cartographie et SIG', 'Conduite de projet partenarial'] },
+  { id: 'communication', libelle: 'Chargé·e de communication', domaine: 'Communication', competences: ['Communication écrite', 'Réseaux sociaux', 'Relations presse'] },
+  { id: 'graphiste', libelle: 'Graphiste', domaine: 'Communication', competences: ['Logiciels de PAO', 'Identité visuelle', 'Travail en équipe'] },
 ]
 export const metier = (id: string) => METIERS.find(m => m.id === id)
-/** Familles du RMFP+ (fictif : reprend les domaines de l'extrait ci-dessus). On choisit la famille, puis le métier. */
-export const FAMILLES = [...new Set(METIERS.map(m => m.domaine))]
+/**
+ * Familles du RMFP+ (fictif : reprend les domaines de l'extrait ci-dessus). On peut choisir la famille ou le métier en
+ * premier ; un métier choisi remplit sa famille (retour PO, 01/12/2026).
+ */
+export const FAMILLES = [...new Set(METIERS.map(m => m.domaine))].sort((a, b) => a.localeCompare(b, 'fr'))
 
 /** Extrait fictif de la liste des compétences du RMFP : on n'ajoute une compétence que depuis cette liste (retour PO). */
 export const COMPETENCES_RMFP = [...new Set([
@@ -292,7 +316,7 @@ export const COMPETENCES_RMFP = [...new Set([
  * Deux niveaux de compétences dans le RMFP+ (revue UI, 27/11/2026) : savoir-faire et connaissances.
  * Classement fictif pour la démo, à remplacer par celui du référentiel.
  */
-const CONNAISSANCES = new Set(['Réglementation statutaire et indemnitaire', 'Statut de la fonction publique', 'Architecture des SI', 'Sécurité des SI', 'Droit administratif', 'Gestion budgétaire'])
+const CONNAISSANCES = new Set(['Réglementation statutaire et indemnitaire', 'Statut de la fonction publique', 'Architecture des SI', 'Sécurité des SI', 'Droit administratif', 'Gestion budgétaire', 'Droit de l\'environnement', 'Droit de l\'urbanisme', 'Comptabilité publique', 'Commande publique', 'Écologie et biodiversité', 'Hydrologie', 'Réglementation des installations classées', 'Statistiques', 'Langages de programmation', 'Réglementation des données personnelles'])
 export function typeCompetence(c: string): 'Savoir-faire' | 'Connaissance' {
   return CONNAISSANCES.has(c) ? 'Connaissance' : 'Savoir-faire'
 }
@@ -317,12 +341,17 @@ const MOTS_METIER: [string, string][] = [['paie', 'gest-paie'], ['recrutement', 
 export const SUPPORT_MAITRE = { id: 'csp', nom: 'Choisir le Service Public', detail: 'Support de publication maître' }
 /** Sites partenaires proposés en multi-diffusion (liste indicative, simulée). */
 // Modalités fictives (démo), à remplacer par celles des vrais partenaires.
-export const SITES_PARTENAIRES = [
-  { id: 'intranet', nom: 'Intranet ministériel', detail: 'Visible des agents du ministère', modalite: 'Au clic sur « Publier », l\'offre est immédiatement en ligne sur l\'intranet.' },
+// Intranet et Apec retirés pour cette version (retour PO, 01/12/2026).
+export const SITES_PARTENAIRES: { id: string, nom: string, detail: string, modalite: string, delaiHeures?: number }[] = [
   { id: 'francetravail', nom: 'France Travail', delaiHeures: 24, detail: 'Site d\'emploi généraliste', modalite: 'Après « Publier », l\'offre apparaît sur France Travail dans les 24 heures.' },
-  { id: 'apec', nom: 'Apec', detail: 'Postes de cadres', modalite: 'L\'Apec ne publie que les offres de catégorie A.' },
   { id: 'linkedin', nom: 'LinkedIn', detail: 'Réseau professionnel', modalite: 'La publication dépend du contrat de votre organisme avec LinkedIn.' },
 ]
+/**
+ * Sites désactivés par l'organisme (retour PO, 01/12/2026) : la ligne reste visible, mais l'agent qui crée l'offre ne
+ * peut pas la cocher. Réglé par la story (pas gardé dans les données de la session).
+ */
+export const sitesDesactives = reactive<{ ids: string[] }>({ ids: [] })
+export const siteDesactive = (id: string) => sitesDesactives.ids.includes(id)
 export const CANAUX_DIFFUSION = [SUPPORT_MAITRE, ...SITES_PARTENAIRES]
 
 /** Paramètres de l'organisme, administrés par le superviseur. */

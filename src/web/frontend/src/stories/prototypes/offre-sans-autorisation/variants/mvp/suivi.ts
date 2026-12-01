@@ -175,14 +175,12 @@ export function responsables(o: Offre): string[] {
  * « Dernière activité » (Alice, 30/11/2026), comme dans les autres tableaux de l'app : la date du dernier événement
  * de l'offre (historique d'activité ; pour un brouillon, aussi la dernière modification enregistrée).
  */
-/** Colonne « Statut » des onglets En ligne et En pause (Alice, 30/11/2026) : l'origine ou la pause, et sa date. */
+/**
+ * Colonne « Statut » de l'onglet En pause (Alice, 30/11/2026) : depuis quand. Plus de « créée manuellement /
+ * téléversée » dans les listes (retour PO, 01/12/2026) : l'origine est rappelée sur la page de l'offre.
+ */
 export function statutLigne(o: Offre): { label: string, date: string } {
-  if (o.etat === 'retiree') {
-    return { label: 'En pause', date: `depuis ${le(o.retireeLe ?? '')}` }
-  }
-  return o.origineContenu === 'televersement'
-    ? { label: 'Téléversée', date: le(o.creeLe) }
-    : { label: 'Créée manuellement', date: le(o.creeLe) }
+  return { label: 'En pause', date: `depuis ${le(o.retireeLe ?? '')}` }
 }
 
 export function derniereActivite(o: Offre): string {

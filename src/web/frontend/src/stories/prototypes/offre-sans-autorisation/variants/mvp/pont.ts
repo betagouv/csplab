@@ -1,10 +1,10 @@
-// Pont entre la publication et la préparation du recrutement (demande d'Alice, validé le 30/11/2026). Après « Valider la publication » : une page « Votre offre est en ligne » propose trois points à
-// vérifier (étapes, responsable, équipe), rien n'est obligatoire. Tant qu'ils ne sont pas faits ou masqués, le vrai
+// Pont entre la publication et la préparation du recrutement (demande d'Alice, validé le 30/11/2026). Après « Valider la publication » : une page « Votre offre est en ligne » propose deux points à
+// vérifier (étapes ; responsable et équipe, réunis car ils sont sur le même écran : retour PO, 01/12/2026), rien n'est obligatoire. Tant qu'ils ne sont pas faits ou masqués, le vrai
 // écran du recrutement montre un bouton compact « Préparer le recrutement » sur la ligne du titre.
 
 import type { Offre } from './store'
 
-export type PointPreparation = 'etapes' | 'responsable' | 'equipe'
+export type PointPreparation = 'etapes' | 'equipe'
 
 export interface Point {
   id: PointPreparation
@@ -31,22 +31,13 @@ export function points(o: Offre): Point[] {
       action: p.etapes ? 'Revoir les étapes' : 'Vérifier les étapes',
     },
     {
-      id: 'responsable',
-      titre: 'Responsable',
-      icone: 'ri:shield-user-line',
-      fait: true,
-      etat: 'Vous êtes responsable de ce recrutement',
-      invitation: 'Un co-responsable peut suivre les candidatures avec vous.',
-      action: 'Ajouter un responsable',
-    },
-    {
       id: 'equipe',
-      titre: 'Équipe de recrutement',
+      titre: 'Responsable et équipe de recrutement',
       icone: 'ri:team-line',
       fait: Boolean(p.equipe),
-      etat: p.equipe ? 'Équipe vérifiée' : 'Personne d\'autre que vous pour l\'instant',
-      invitation: 'Ajoutez les personnes qui évalueront les candidatures.',
-      action: p.equipe ? 'Revoir l\'équipe' : 'Ajouter des membres',
+      etat: p.equipe ? 'Responsable et équipe vérifiés' : 'Vous êtes responsable, seul·e dans l\'équipe pour l\'instant',
+      invitation: 'Ajoutez un co-responsable et les personnes qui évalueront les candidatures.',
+      action: p.equipe ? 'Revoir l\'équipe' : 'Compléter l\'équipe',
     },
   ]
 }

@@ -24,17 +24,20 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-function story(depart: Record<string, unknown>, publier = true): Story['render'] {
+function story(depart: Record<string, unknown>, publier = true, options: { competences?: 'colonnes' | 'tags', sansLinkedin?: boolean } = {}): Story['render'] {
   return () => ({
     components: { AtsApp },
-    setup: () => ({ depart, publier }),
-    template: '<AtsApp :depart="depart" :publier="publier" />',
+    setup: () => ({ depart, publier, options }),
+    template: '<AtsApp :depart="depart" :publier="publier" v-bind="options" />',
   })
 }
 
 export const MesOffres: Story = { name: '1. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
 export const Creer: Story = { name: '2. Créer une offre — formulaire vide en étapes', render: story({ nom: 'creation' }) }
 export const Rediger: Story = { name: '3. Formulaire en étapes — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
+// Le métier : deux affichages des compétences à comparer (retour PO, 01/12/2026).
+export const MetierColonnes: Story = { name: '3 bis. Le métier — compétences en deux colonnes', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 3 }) }
+export const MetierTags: Story = { name: '3 ter. Le métier — compétences avec une étiquette de couleur', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 3 }, true, { competences: 'tags' }) }
 export const Brouillon: Story = { name: '4. Offre en préparation complète — page de l\'offre en blocs', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
 export const Publier: Story = { name: '5. Publier — aperçu candidat, puis préparer le recrutement', render: story({ nom: 'publier', id: 'OFF-2026-0145' }) }
 export const Publiee: Story = { name: '6. Offre publiée — modifiable, prolonger ou retirer', render: story({ nom: 'offre', id: 'OFF-2026-0131' }) }
@@ -45,3 +48,7 @@ export const SansDroitPublier: Story = { name: '9. Agent sans le droit « Publie
 export const Recrutements: Story = { name: '10. Mes recrutements', render: story({ nom: 'recrutements' }) }
 export const Parametres: Story = { name: '11. Paramètres — droits Créer et Publier', render: story({ nom: 'parametres' }) }
 export const Televersee: Story = { name: '12. Offre téléversée — candidatures gérées hors ATS', render: story({ nom: 'offre', id: 'OFF-2026-0112' }) }
+// LinkedIn désactivé par l'organisme : la ligne reste, grisée (retour PO, 01/12/2026).
+export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }, true, { sansLinkedin: true }) }
+// Onglet « Recrutement » de la page de l'offre : chiffres et accès rapides (retour PO, 01/12/2026, piste à tester).
+export const OngletRecrutement: Story = { name: '14. Offre en ligne — onglet Recrutement', render: story({ nom: 'offre', id: 'OFF-2026-0131', section: 'recrutement' }) }
