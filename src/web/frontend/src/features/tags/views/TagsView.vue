@@ -224,7 +224,7 @@ async function confirmDeletion(): Promise<void> {
 .tags-section__title {
   margin: 0;
   font-size: var(--csp-font-size-lg);
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
 }
 
 .tags-section__count,

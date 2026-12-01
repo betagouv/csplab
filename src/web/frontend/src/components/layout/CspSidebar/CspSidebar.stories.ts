@@ -100,7 +100,7 @@ const sidebarTemplate = `
         </header>
 
         <div style="padding: 2rem; max-width: 800px;">
-          <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 600; color: var(--text-title-grey);">
+          <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: var(--csp-font-weight-bold); color: var(--text-title-grey);">
             Contenu
           </h1>
           <p style="color: var(--text-mention-grey); margin: 0 0 1rem;">

@@ -135,7 +135,7 @@ function conversationLocation(conversationUuid: string) {
 
 .conversations-list__objet {
   overflow: hidden;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   white-space: nowrap;
   text-overflow: ellipsis;
 }

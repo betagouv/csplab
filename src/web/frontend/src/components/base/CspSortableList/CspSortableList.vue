@@ -221,7 +221,7 @@ onMounted(() => {
   gap: var(--csp-space-3);
   padding: var(--csp-space-2) var(--csp-space-4);
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 

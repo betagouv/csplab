@@ -160,6 +160,6 @@ const formId = useId()
 }
 
 .tag-form__field-label {
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
 }
 </style>

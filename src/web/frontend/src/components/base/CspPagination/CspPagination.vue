@@ -160,7 +160,7 @@ const page = defineModel<number>('page', { required: true })
   border-radius: var(--csp-action-radius);
   background: none;
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   cursor: pointer;
   transition: background-color var(--csp-motion-duration-state);
 

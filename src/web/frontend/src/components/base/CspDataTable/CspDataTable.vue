@@ -494,7 +494,7 @@ function onActivate(id: string): void {
 .csp-table__th {
   padding: var(--csp-table-header-padding);
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-mention-grey);
   white-space: nowrap;
 }
@@ -519,7 +519,7 @@ function onActivate(id: string): void {
   background: none;
   border: none;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: inherit;
   text-align: inherit;
   cursor: pointer;

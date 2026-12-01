@@ -147,13 +147,13 @@ function submit() {
   gap: var(--csp-field-hint-gap);
   margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
 .csp-search-bar__hint {
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: var(--csp-font-weight-regular);
   color: var(--text-mention-grey);
 }
 

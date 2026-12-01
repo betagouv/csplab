@@ -215,7 +215,7 @@ const hasFooter = computed(() => Boolean(slots.footer))
 .csp-dialog__title {
   color: var(--text-title-grey);
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   line-height: 1.25;
 }
 

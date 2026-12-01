@@ -144,7 +144,7 @@ const groupName = props.name ?? useId()
   padding: var(--csp-segmented-padding);
   border-radius: var(--csp-field-radius);
   font-size: var(--csp-segmented-font-size);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.5rem;
   color: var(--text-action-high-grey);
   white-space: nowrap;

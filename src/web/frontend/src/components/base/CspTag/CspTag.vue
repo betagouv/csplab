@@ -164,7 +164,7 @@ const root = computed(() => {
   align-items: center;
   gap: var(--csp-tag-gap);
   font-size: var(--csp-tag-font-size);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.25;
   padding: var(--csp-tag-padding-y) var(--csp-tag-padding-x);
   border-radius: 2rem;

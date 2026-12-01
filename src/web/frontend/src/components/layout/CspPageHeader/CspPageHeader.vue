@@ -159,7 +159,7 @@ const hasBreadcrumb = computed(() => Boolean(props.breadcrumb?.length))
 }
 
 .csp-page-header__title {
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   font-size: 1.5rem;
   min-height: var(--csp-page-header-title-height);
 }

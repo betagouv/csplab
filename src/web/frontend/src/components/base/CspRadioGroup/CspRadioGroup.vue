@@ -121,7 +121,7 @@ function updateModel(val: unknown): void {
 
 .csp-radio-group__legend {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
   margin-bottom: var(--csp-field-legend-gap);
   padding: 0;

@@ -63,7 +63,7 @@ defineProps<{
   gap: 0.5rem;
   padding: var(--csp-space-3) var(--csp-tabs-trigger-padding-inline);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.25;
   color: var(--text-action-high-grey);
   background: transparent;
