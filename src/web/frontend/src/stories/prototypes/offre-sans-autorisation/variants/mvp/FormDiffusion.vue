@@ -126,7 +126,7 @@ const uid = useId()
               :src="s.logo"
               alt=""
               class="accordeon__logo"
-              :class="{ 'accordeon__logo--desactive': siteDesactive(s.id) }"
+              :class="[`accordeon__logo--${s.id}`, { 'accordeon__logo--desactive': siteDesactive(s.id) }]"
             >
             <!-- Site désactivé par l'organisme (retour PO, 01/12/2026) : la ligne reste, la case est grisée. -->
             <span
@@ -325,6 +325,11 @@ const uid = useId()
 .accordeon__logo {
   height: 1.5rem;
   width: auto;
+}
+
+// Le logo LinkedIn, tout en largeur, est réduit pour avoir le même poids visuel que celui de France Travail (Alice).
+.accordeon__logo--linkedin {
+  height: 0.875rem;
 }
 
 .accordeon__logo--desactive {

@@ -430,4 +430,4 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   « Ouvrir le recrutement ». Le lien « N candidatures » de l'en-tête ouvre cet onglet. Les étapes affichées sont celles du
   vrai kanban de démo (fixtures de l'application).
 - **Logos** de France Travail et LinkedIn (fournis par Alice, `assets/`) à côté du nom de chaque site dans la
-  multidiffusion, formulaire et page de l'offre (24 px de haut) ; grisé quand le site est désactivé par l'organisme.
+  multidiffusion, formulaire et page de l'offre (France Travail 24 px de haut, LinkedIn 14 px pour une même largeur, Alice) ; grisé quand le site est désactivé par l'organisme.
