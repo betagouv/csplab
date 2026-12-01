@@ -329,6 +329,13 @@ class TestRecrutementDetailView:
                 organisme_role, recrutement_role
             )
 
+    def test_returns_403_when_operation_is_refused(self, authenticated_client):
+        with patch.object(PermissionService, "authorize", return_value=None):
+            response = authenticated_client.get(RECRUTEMENT_DETAIL_URL)
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == {"error": "Forbidden."}
+
     def test_staff_gets_detail_without_organisme_role(self, api_client):
         api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
         recrutement = RecrutementDjangoFactory()
