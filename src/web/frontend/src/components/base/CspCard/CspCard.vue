@@ -60,26 +60,31 @@ const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.
       v-if="hasHeader"
       class="csp-card__header"
     >
-      <component
-        :is="titleAs"
+      <div
         v-if="hasTitle"
-        :id="titleId"
-        class="csp-card__title"
+        class="csp-card__title-row"
       >
-        <a
-          v-if="isLink"
-          :href="href"
-          class="csp-card__link"
+        <slot name="title-start" />
+        <component
+          :is="titleAs"
+          :id="titleId"
+          class="csp-card__title"
         >
-          <slot name="title">{{ title }}</slot>
-        </a>
-        <slot
-          v-else
-          name="title"
-        >
-          {{ title }}
-        </slot>
-      </component>
+          <a
+            v-if="isLink"
+            :href="href"
+            class="csp-card__link"
+          >
+            <slot name="title">{{ title }}</slot>
+          </a>
+          <slot
+            v-else
+            name="title"
+          >
+            {{ title }}
+          </slot>
+        </component>
+      </div>
 
       <p
         v-if="hasDescription"
@@ -177,7 +182,16 @@ const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.
   min-width: 0;
 }
 
+.csp-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-2);
+  min-width: 0;
+}
+
 .csp-card__title {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   color: var(--text-title-grey);
   font-size: var(--csp-card-title-size);

@@ -14,6 +14,17 @@ describe('cspCard', () => {
     expect(screen.getByRole('article', { name: 'Lien du titre' })).toBeInTheDocument()
   })
 
+  it('keeps the control placed before the title out of the name of the article', () => {
+    render(CspCard, {
+      props: { title: 'Titre de la carte' },
+      slots: { 'title-start': () => h('input', { 'type': 'checkbox', 'aria-label': 'Sélectionner la carte' }) },
+    })
+
+    expect(screen.getByRole('article', { name: 'Titre de la carte' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Titre de la carte' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Sélectionner la carte' })).toBeInTheDocument()
+  })
+
   it('makes a section card a region named after its title', () => {
     render(CspCard, { props: { as: 'section', title: 'Titre de la carte' } })
     expect(screen.getByRole('region', { name: 'Titre de la carte' })).toBeInTheDocument()

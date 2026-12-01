@@ -25,7 +25,7 @@ const CANDIDATURE: KanbanCard = {
 function renderCard(route: string, candidature: KanbanCard = CANDIDATURE) {
   return renderWithApp(CandidatureKanbanCard, {
     route,
-    props: { candidature, boardId: 'board', columnId: 'column', canChangeEtape: true },
+    props: { candidature, boardId: 'board', columnId: 'column', canChangeEtape: true, selected: false, selecting: false },
   })
 }
 
@@ -36,6 +36,8 @@ describe('candidatureKanbanCard', () => {
     const link = screen.getByRole('link', { name: 'Alice Dupont' })
 
     expect(link).toHaveAttribute('draggable', 'false')
+    await user.tab()
+    expect(screen.getByRole('checkbox', { name: 'Sélectionner Alice Dupont' })).toHaveFocus()
     await user.tab()
     expect(link).toHaveFocus()
     await user.keyboard('{Enter}')

@@ -12,10 +12,14 @@ const props = defineProps<{
   boardId: string
   isSelected?: boolean
   canChangeEtape: boolean
+  isPartiallySelected: boolean
+  isCandidatureSelected: (candidatureUuid: string) => boolean
+  selecting: boolean
 }>()
 
 const emit = defineEmits<{
   toggleSelection: [etape: KanbanColumn]
+  toggleCandidatureSelection: [candidatureUuid: string, etapeUuid: string]
 }>()
 
 const categorieConfig = computed(() => CATEGORIE_CONFIG[props.etape.categorie])
@@ -56,6 +60,7 @@ function handleCheckboxChange(): void {
         <CspCheckbox
           v-if="canChangeEtape"
           :model-value="isSelected"
+          :indeterminate="isPartiallySelected"
           class="candidature-kanban-column__select"
           variant="checkbox-only"
           size="sm"
@@ -85,6 +90,9 @@ function handleCheckboxChange(): void {
           :board-id="boardId"
           :column-id="etape.uuid"
           :can-change-etape="canChangeEtape"
+          :selected="isCandidatureSelected(candidature.uuid)"
+          :selecting="selecting"
+          @toggle-selection="emit('toggleCandidatureSelection', candidature.uuid, etape.uuid)"
         />
       </li>
     </ul>

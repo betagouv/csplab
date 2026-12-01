@@ -1,6 +1,8 @@
 import type { ComponentPropsAndSlots, StoryObj } from '@storybook/vue3-vite'
+import { ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCard from '@/components/base/CspCard/CspCard.vue'
+import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 
 type CspCardProps = ComponentPropsAndSlots<typeof CspCard>
 
@@ -196,6 +198,39 @@ export const WithStartAndEnd: Story = {
           color: var(--text-action-high-blue-france);
         }
       </style>
+    `,
+  }),
+}
+
+export const WithTitleStart: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'Le slot `title-start` place un contrôle avant le titre, hors de l\'élément de titre : le titre seul nomme la carte.',
+      },
+    },
+  },
+  render: (args: CspCardProps) => ({
+    components: { CspCard, CspCheckbox },
+    setup() {
+      const selected = ref(false)
+      return { args, selected }
+    },
+    template: `
+      <div class="max-w-xl">
+        <CspCard v-bind="args">
+          <template #title-start>
+            <CspCheckbox
+              v-model="selected"
+              variant="checkbox-only"
+              size="sm"
+              label="Sélectionner la carte"
+            />
+          </template>
+
+          <p>Corps de la carte décrivant le contenu principal.</p>
+        </CspCard>
+      </div>
     `,
   }),
 }

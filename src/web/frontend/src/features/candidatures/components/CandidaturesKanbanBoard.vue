@@ -11,11 +11,15 @@ const props = defineProps<{
   boardId: string
   isColumnSelected: (etapeUuid: string) => boolean
   canChangeEtape: boolean
+  isColumnPartiallySelected: (etapeUuid: string) => boolean
+  isCandidatureSelected: (candidatureUuid: string) => boolean
+  selecting: boolean
 }>()
 
 const emit = defineEmits<{
   move: [event: KanbanDropEvent]
   toggleColumnSelection: [etape: KanbanColumn]
+  toggleCandidatureSelection: [candidatureUuid: string, etapeUuid: string]
 }>()
 
 const boardRef = ref<HTMLElement | null>(null)
@@ -62,7 +66,11 @@ watch(() => props.etapes, (etapes, previousEtapes) => {
       :board-id="boardId"
       :is-selected="isColumnSelected(etape.uuid)"
       :can-change-etape="canChangeEtape"
+      :is-partially-selected="isColumnPartiallySelected(etape.uuid)"
+      :is-candidature-selected="isCandidatureSelected"
+      :selecting="selecting"
       @toggle-selection="emit('toggleColumnSelection', $event)"
+      @toggle-candidature-selection="(candidatureUuid, etapeUuid) => emit('toggleCandidatureSelection', candidatureUuid, etapeUuid)"
     />
   </div>
 </template>

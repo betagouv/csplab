@@ -3,6 +3,7 @@ import type { KanbanCard } from '../types'
 import { computed, ref, toRef, watchEffect } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import CspCard from '@/components/base/CspCard/CspCard.vue'
+import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { useDraggableKanbanCard } from '@/composables/dnd/useKanbanDnd'
 import { formatUnreadConversations } from '@/features/messages/format'
@@ -16,6 +17,12 @@ const props = defineProps<{
   boardId: string
   columnId: string
   canChangeEtape: boolean
+  selected: boolean
+  selecting: boolean
+}>()
+
+const emit = defineEmits<{
+  toggleSelection: []
 }>()
 
 const cardComponentRef = ref<InstanceType<typeof CspCard> | null>(null)
@@ -59,9 +66,23 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
       'candidature-kanban-card--current': isCurrent,
       'candidature-kanban-card--moved': isJustMoved,
       'candidature-kanban-card--drop-waiting': isDropWaiting,
+      'candidature-kanban-card--selecting': selecting,
     }"
     :aria-current="isCurrent ? 'true' : undefined"
   >
+    <template
+      v-if="canChangeEtape"
+      #title-start
+    >
+      <CspCheckbox
+        :model-value="selected"
+        class="candidature-kanban-card__select"
+        variant="checkbox-only"
+        size="sm"
+        :label="`Sélectionner ${formatCandidatName(candidature.candidat)}`"
+        @update:model-value="emit('toggleSelection')"
+      />
+    </template>
     <template #title>
       <!-- draggable="false": the card starts the drag, not the link -->
       <RouterLink
@@ -179,6 +200,20 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
     position: absolute;
     inset: 0;
     border-radius: inherit;
+  }
+}
+
+/* above the link that covers the card */
+.candidature-kanban-card__select {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .candidature-kanban-card:not(:hover, :has(:focus-visible), .candidature-kanban-card--selecting)
+    .candidature-kanban-card__select {
+    opacity: 0;
   }
 }
 
