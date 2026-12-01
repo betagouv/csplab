@@ -141,23 +141,32 @@ function cocherCompetence(c: string, v: boolean) {
   o.value.competences = v ? [...o.value.competences, c] : o.value.competences.filter(x => x !== c)
 }
 // Ajout à la main (Alice, 01/12/2026) : bouton « Ajouter des compétences » qui ouvre un panneau latéral, avec une
-// recherche et des cases à cocher, puis « Ajouter (N) ». Remplace la liste déroulante, trop petite et chargée.
+// recherche et des cases à cocher. Les compétences déjà choisies y sont précochées (Alice) : on peut aussi les décocher ;
+// « Valider » remplace la sélection de l'offre.
 const panneauCompetences = ref(false)
 const rechercheCompetence = ref('')
-const aAjouter = ref<string[]>([])
-const competencesProposees = computed(() => COMPETENCES_RMFP
-  .filter(c => !o.value.competences.includes(c) && sansAccent(c).includes(sansAccent(rechercheCompetence.value))))
+const selection = ref<string[]>([])
+const competencesPanneau = computed(() => [...new Set([...COMPETENCES_RMFP, ...o.value.competences])]
+  .sort((a, b) => a.localeCompare(b, 'fr'))
+  .filter(c => sansAccent(c).includes(sansAccent(rechercheCompetence.value))))
 function ouvrirPanneauCompetences() {
   rechercheCompetence.value = ''
-  aAjouter.value = []
+  selection.value = [...o.value.competences]
   panneauCompetences.value = true
 }
-function cocherAAjouter(c: string, v: boolean) {
-  aAjouter.value = v ? [...aAjouter.value, c] : aAjouter.value.filter(x => x !== c)
+function cocherSelection(c: string, v: boolean) {
+  selection.value = v ? [...selection.value, c] : selection.value.filter(x => x !== c)
 }
-function ajouterCompetences() {
-  o.value.competences = [...o.value.competences, ...aAjouter.value.filter(c => !o.value.competences.includes(c))]
-  notifier(`${aAjouter.value.length} compétence${aAjouter.value.length > 1 ? 's ajoutées' : ' ajoutée'}.`)
+function validerCompetences() {
+  const ajoutees = selection.value.filter(c => !o.value.competences.includes(c)).length
+  const retirees = o.value.competences.filter(c => !selection.value.includes(c)).length
+  o.value.competences = [...o.value.competences.filter(c => selection.value.includes(c)), ...selection.value.filter(c => !o.value.competences.includes(c))]
+  if (ajoutees || retirees) {
+    notifier(`${[
+      ajoutees ? `${ajoutees} compétence${ajoutees > 1 ? 's ajoutées' : ' ajoutée'}` : '',
+      retirees ? `${retirees} retirée${retirees > 1 ? 's' : ''}` : '',
+    ].filter(Boolean).join(', ')}.`)
+  }
   panneauCompetences.value = false
 }
 // Deux affichages à comparer (retour PO, 01/12/2026) : savoir-faire et connaissances en deux colonnes, ou une seule
@@ -424,7 +433,7 @@ function formater() {
           <CspDrawer
             v-model:open="panneauCompetences"
             title="Ajouter des compétences du RMFP"
-            description="Cochez les compétences à ajouter à l'offre."
+            description="Les compétences déjà choisies sont cochées. Cochez celles à ajouter, décochez celles à retirer."
             size="md"
           >
             <div class="panneau">
@@ -436,26 +445,26 @@ function formater() {
                 placeholder="Rechercher une compétence"
               />
               <p class="panneau__compte">
-                {{ competencesProposees.length }} compétence{{ competencesProposees.length > 1 ? 's' : '' }}
+                {{ competencesPanneau.length }} compétence{{ competencesPanneau.length > 1 ? 's' : '' }} · {{ selection.length }} sélectionnée{{ selection.length > 1 ? 's' : '' }}
               </p>
               <fieldset class="panneau__liste">
                 <legend class="sr-only">
                   Compétences du RMFP
                 </legend>
                 <div
-                  v-for="c in competencesProposees"
+                  v-for="c in competencesPanneau"
                   :key="c"
                   class="competence"
                 >
                   <CspCheckbox
-                    :model-value="aAjouter.includes(c)"
+                    :model-value="selection.includes(c)"
                     :label="c"
-                    @update:model-value="(v?: boolean) => cocherAAjouter(c, Boolean(v))"
+                    @update:model-value="(v?: boolean) => cocherSelection(c, Boolean(v))"
                   />
                   <span class="competence__type">{{ typeCompetence(c) }}</span>
                 </div>
                 <p
-                  v-if="!competencesProposees.length"
+                  v-if="!competencesPanneau.length"
                   class="panneau__vide"
                 >
                   Aucune compétence du RMFP ne correspond.
@@ -469,9 +478,8 @@ function formater() {
                 @click="panneauCompetences = false"
               />
               <CspButton
-                :label="aAjouter.length ? `Ajouter (${aAjouter.length})` : 'Ajouter'"
-                :disabled="!aAjouter.length"
-                @click="ajouterCompetences"
+                label="Valider"
+                @click="validerCompetences"
               />
             </template>
           </CspDrawer>

@@ -415,7 +415,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Ajout d'une compétence à la main** (Alice, 01/12/2026, après deux essais : bouton à côté de la liste déroulante, puis
   lien « + Ajouter » sur chaque ligne, jugé trop petit et chargé) : bouton **« + Ajouter des compétences »** sous la
   liste, qui ouvre un panneau latéral (`CspDrawer` md) : recherche (sans accents), nombre de résultats, cases à cocher
-  avec le type de chaque compétence, puis « Ajouter (N) ». Les compétences déjà dans l'offre n'y sont pas proposées.
+  avec le type de chaque compétence, puis « Valider ». Les compétences déjà choisies y sont précochées (Alice) : on peut
+  en ajouter et en retirer ; le haut du panneau indique « N compétences · N sélectionnées ».
 - **Multidiffusion** : Intranet et Apec retirés pour cette version. Restent France Travail et LinkedIn. Logos de France
   Travail et LinkedIn à ajouter (Alice va les partager).
 - **LinkedIn désactivé par l'organisme** (story 13) : la ligne reste, case grisée, « Désactivé par votre organisme » avec
