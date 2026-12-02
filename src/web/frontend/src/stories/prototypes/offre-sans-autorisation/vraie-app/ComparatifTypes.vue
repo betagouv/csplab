@@ -10,7 +10,7 @@ import { droitsDe, roleDe } from './roles'
 // types en colonnes qu'on choisit d'un clic, et les droits de chacun en lignes.
 // Retour PO (Alice, 02/12/2026) : créer et publier les offres sont deux droits séparés (qui crée ne publie pas
 // forcément). Ils sortent du tableau, qui ne compare plus que superviseur et agent. Sous le tableau, pour un agent, un
-// choix facultatif à deux boutons radio (Alice, 02/12/2026) : « Rédiger les offres » ou « Rédiger et publier les
+// choix à boutons radio (Alice, 02/12/2026) : « Rédiger les offres » ou « Rédiger et publier les
 // offres », et « Aucun droit sur les offres » pour pouvoir les retirer (coché par défaut). Le superviseur a tous les droits, offres comprises.
 // Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès ») n'a que deux choix : le
 // proto y ajoute un rôle par combinaison de droits (`roles.ts`), masque les boutons radio, affiche ce tableau à la
@@ -175,7 +175,6 @@ const nom = useId()
     >
       <legend class="comparatif__legende">
         Droits de l'utilisateur sur les offres d'emploi
-        <span class="offres__optionnel">optionnel</span>
       </legend>
 
       <p class="offres__texte">
@@ -324,13 +323,6 @@ const nom = useId()
 .offres__texte {
   margin: 0 0 var(--csp-space-3);
   font-size: var(--csp-font-size-sm);
-  color: var(--text-mention-grey);
-}
-
-.offres__optionnel {
-  margin-left: var(--csp-space-2);
-  font-size: var(--csp-font-size-sm);
-  font-weight: 400;
   color: var(--text-mention-grey);
 }
 

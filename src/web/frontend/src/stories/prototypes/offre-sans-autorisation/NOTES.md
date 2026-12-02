@@ -478,3 +478,4 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   - Itération (Alice, 02/12/2026) : ligne « Offres d'emploi » ajoutée en bas du tableau comparatif. Superviseur : ✓.
     Agent : « — » par défaut, puis « Rédaction uniquement » ou ✓ selon le choix du bloc. Le bloc « Droits de
     l'utilisateur sur les offres d'emploi » ne s'affiche que quand « Agent » est choisi.
+    Mention « optionnel » retirée du titre : un choix est toujours coché (Alice, 02/12/2026).
