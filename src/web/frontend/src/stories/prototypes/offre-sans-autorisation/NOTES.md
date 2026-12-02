@@ -487,3 +487,20 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   (responsable, recruteur) ; configurer les étapes, constituer l'équipe (responsable). Tiroir xl.
   `vraie-app/ComparatifRolesRecrutement.vue` (styles copiés de `ComparatifTypes.vue` : à factoriser en un composant
   « tableau comparatif à choisir » pour le design system).
+
+## Vocabulaire : droits et rôle (Alice, 02/12/2026)
+
+- **Droits** : les accès donnés au compte d'un utilisateur, une fois pour toutes, dans les paramètres de l'organisme
+  (type superviseur ou agent, droits sur les offres). Ils répondent à « que peut faire cette personne chez nous ? ».
+- **Rôle** : ce qu'on attend d'une personne dans un recrutement donné (responsable, recruteur, contributeur). Il se
+  choisit à chaque recrutement. Il répond à « quelle est sa mission ici ? ».
+- Dans le proto :
+  - le tableau des rôles liste des missions, pas des droits ;
+  - les rôles sont décrits ainsi : « Pilote le recrutement », « Fait avancer les candidatures », « Donne son avis sur
+    les candidatures » ;
+  - le champ s'appelle partout « Rôle dans le recrutement » ;
+  - sur l'équipe d'un recrutement, le menu et le tiroir « Modifier les droits d'accès » deviennent « Modifier le rôle ».
+    Ce changement est fait par injection dans la page (`ComparatifRolesRecrutement.vue`).
+- **Pour Lucas** : dans l'application, le libellé est dans `MembreActionsCell.vue` et dans le titre du tiroir de
+  `EquipeRecrutementView.vue`, ainsi que dans le test associé. Les descriptions des rôles sont dans
+  `equipe-recrutement.ts`. « Modifier les droits d'accès » reste juste dans les paramètres de l'organisme.

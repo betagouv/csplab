@@ -1,34 +1,62 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId } from 'vue'
+import { useRoute } from 'vue-router'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES } from '@/router/names'
 
 // « Rôle dans le recrutement » en tableau comparatif (Alice, 02/12/2026), sur le modèle du « Type d'utilisateur »
-// (`ComparatifTypes.vue`) : les rôles en colonnes qu'on choisit d'un clic, les droits de chacun en lignes. Les droits
-// reprennent les descriptions des rôles dans l'application.
-// Tiroirs « Ajouter un membre » et « Modifier les droits d'accès » de l'équipe d'un recrutement : le proto masque les
-// vrais boutons radio, affiche ce tableau à la place et coche le vrai bouton correspondant. Seuls les rôles proposés
-// par l'application apparaissent (sans le droit de nommer un responsable, la colonne « Responsable » n'est pas là).
+// (`ComparatifTypes.vue`) : les rôles en colonnes qu'on choisit d'un clic, leurs missions en lignes.
+// Vocabulaire (Alice, 02/12/2026) : les droits sont les accès donnés au compte d'un utilisateur, une fois pour toutes,
+// dans les paramètres de l'organisme ; le rôle est ce qu'on attend d'une personne dans un recrutement donné, et se
+// choisit à chaque recrutement. Le tableau parle donc de missions, pas de droits, et le tiroir de l'équipe s'appelle
+// « Modifier le rôle » (« Modifier les droits d'accès » dans l'application, menu compris).
+// Tiroirs « Ajouter un membre » et « Modifier le rôle » de l'équipe d'un recrutement : le proto masque les vrais
+// boutons radio, affiche ce tableau à la place et coche le vrai bouton correspondant. Seuls les rôles proposés par
+// l'application apparaissent (sans le droit de nommer un responsable, la colonne « Responsable » n'est pas là).
 // Le tiroir est élargi pour le tableau. Le code de l'application n'est pas modifié.
 
 type Role = 'responsable' | 'recruteur' | 'contributeur'
 
 const ROLES: { id: Role, nom: string, description: string }[] = [
-  { id: 'responsable', nom: 'Responsable', description: 'Pilote ce recrutement.' },
-  { id: 'recruteur', nom: 'Recruteur', description: 'Participe au recrutement.' },
-  { id: 'contributeur', nom: 'Contributeur', description: 'Contribue au recrutement.' },
+  { id: 'responsable', nom: 'Responsable', description: 'Pilote le recrutement.' },
+  { id: 'recruteur', nom: 'Recruteur', description: 'Fait avancer les candidatures.' },
+  { id: 'contributeur', nom: 'Contributeur', description: 'Donne son avis sur les candidatures.' },
 ]
 
-const DROITS: { libelle: string, roles: Role[] }[] = [
-  { libelle: 'Consulter les candidatures', roles: ['responsable', 'recruteur', 'contributeur'] },
-  { libelle: 'Rédiger des notes', roles: ['responsable', 'recruteur', 'contributeur'] },
-  { libelle: 'Faire avancer les candidatures', roles: ['responsable', 'recruteur'] },
-  { libelle: 'Communiquer avec les candidats', roles: ['responsable', 'recruteur'] },
-  { libelle: 'Gérer le processus de recrutement', roles: ['responsable', 'recruteur'] },
-  { libelle: 'Configurer les étapes de recrutement', roles: ['responsable'] },
-  { libelle: 'Constituer l\'équipe de recrutement', roles: ['responsable'] },
+// Ce qu'on attend de chaque rôle dans le recrutement (d'après les descriptions des rôles dans l'application).
+const MISSIONS: { libelle: string, roles: Role[] }[] = [
+  { libelle: 'Prendre connaissance des candidatures', roles: ['responsable', 'recruteur', 'contributeur'] },
+  { libelle: 'Donner son avis dans des notes', roles: ['responsable', 'recruteur', 'contributeur'] },
+  { libelle: 'Faire avancer les candidatures d\'une étape à l\'autre', roles: ['responsable', 'recruteur'] },
+  { libelle: 'Échanger avec les candidats', roles: ['responsable', 'recruteur'] },
+  { libelle: 'Mener le processus de recrutement', roles: ['responsable', 'recruteur'] },
+  { libelle: 'Définir les étapes du recrutement', roles: ['responsable'] },
+  { libelle: 'Composer l\'équipe de recrutement', roles: ['responsable'] },
 ]
 
 const LEGENDE = 'Rôle dans le recrutement'
+const TITRE_APP = 'Modifier les droits d\'accès'
+const TITRE = 'Modifier le rôle'
+
+const route = useRoute()
+
+/** Remplace le texte d'un élément s'il vaut exactement `avant` (texte posé par l'application). */
+function renommer(el: Element | null | undefined, avant: string, apres: string) {
+  const texte = el && [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.nodeValue?.trim() === avant)
+  if (texte) {
+    texte.nodeValue = apres
+  }
+}
+
+/** Équipe d'un recrutement : « Modifier les droits d'accès » devient « Modifier le rôle » (menu « … » et tiroir). */
+function renommerTitres() {
+  if (route.name !== RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe) {
+    return
+  }
+  for (const el of document.querySelectorAll('[role="menuitem"], [role="menuitem"] *, .csp-drawer__title')) {
+    renommer(el, TITRE_APP, TITRE)
+  }
+}
 
 // --- Emplacement : à la place du groupe de boutons radio « Rôle dans le recrutement » d'un tiroir ouvert ---
 const hote = shallowRef<HTMLElement | null>(null)
@@ -37,6 +65,7 @@ const choisi = ref<Role>('recruteur')
 const proposes = ref<Role[]>([])
 
 function placer() {
+  renommerTitres()
   const fieldset = [...document.querySelectorAll<HTMLElement>('.csp-drawer fieldset.csp-radio-group')]
     .find(f => f.querySelector('legend')?.textContent?.trim() === LEGENDE)
   if (!fieldset) {
@@ -108,7 +137,7 @@ const nom = useId()
         </label>
 
         <template
-          v-for="(d, i) in DROITS"
+          v-for="(d, i) in MISSIONS"
           :key="d.libelle"
         >
           <span class="droit">{{ d.libelle }}</span>
@@ -116,7 +145,7 @@ const nom = useId()
             v-for="r in colonnes"
             :key="r.id"
             class="cellule"
-            :class="{ 'cellule--choisie': choisi === r.id, 'cellule--derniere': i === DROITS.length - 1 }"
+            :class="{ 'cellule--choisie': choisi === r.id, 'cellule--derniere': i === MISSIONS.length - 1 }"
             @click="choisir(r.id)"
           >
             <CspIcon

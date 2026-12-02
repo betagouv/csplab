@@ -94,7 +94,7 @@ function ajouter() {
         />
         <CspSelect
           v-model="role"
-          label="Rôle"
+          label="Rôle dans le recrutement"
           :options="OPTIONS_ROLE"
         />
         <CspButton

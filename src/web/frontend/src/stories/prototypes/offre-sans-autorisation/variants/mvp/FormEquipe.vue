@@ -12,8 +12,8 @@ const props = defineProps<{ offre: Offre, lectureSeule?: boolean }>()
 const o = computed(() => props.offre)
 
 const ROLES: { value: Membre['role'], label: string, aide: string }[] = [
-  { value: 'Responsable', label: 'Responsable', aide: 'Gère l\'offre et le recrutement.' },
-  { value: 'Recruteur', label: 'Recruteur', aide: 'Évalue les candidatures.' },
+  { value: 'Responsable', label: 'Responsable', aide: 'Pilote le recrutement.' },
+  { value: 'Recruteur', label: 'Recruteur', aide: 'Fait avancer les candidatures.' },
   { value: 'Contributeur', label: 'Contributeur', aide: 'Donne son avis sur les candidatures.' },
 ]
 const disponibles = computed(() => db.organisme.agents.map(a => a.nom).filter(n => !o.value.equipe.some(m => m.nom === n)))
@@ -63,7 +63,7 @@ const responsables = computed(() => o.value.equipe.filter(m => m.role === 'Respo
       />
       <CspSelect
         v-model="role"
-        label="Rôle"
+        label="Rôle dans le recrutement"
         :options="ROLES"
       />
       <div class="equipe__bouton">

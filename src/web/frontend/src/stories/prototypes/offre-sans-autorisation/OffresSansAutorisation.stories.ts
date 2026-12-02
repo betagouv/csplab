@@ -84,7 +84,7 @@ function ouvrirDroits(personne: string): Pick<Story, 'beforeEach' | 'play'> {
       bouton.focus()
       bouton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
       const item = await attendre(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-        .find(e => e.textContent?.includes('Modifier les droits')))
+        .find(e => e.textContent?.includes('Modifier les droits') || e.textContent?.includes('Modifier le rôle')))
       item.click()
     },
   }
