@@ -9,7 +9,12 @@ from django.utils import timezone
 
 from config.logger_names import LoggerName
 from domain.commons.entities.audit_log import AuditLog
-from infrastructure.django_apps.commons.enums import ActorType, Canal, Resultat
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    Canal,
+    Resultat,
+)
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
@@ -36,7 +41,7 @@ class AuditLogModel(BaseDatedModel):
     occurred_at = models.DateTimeField()
     actor_id = models.UUIDField()
     actor_type = models.CharField(max_length=10, choices=ActorType.choices)
-    action = models.CharField(max_length=255)
+    action = models.CharField(max_length=255, choices=AuditAction.choices)
     object_type = models.CharField(max_length=255)
     object_id = models.UUIDField()
     details = models.JSONField(default=dict, blank=True, encoder=DjangoJSONEncoder)
