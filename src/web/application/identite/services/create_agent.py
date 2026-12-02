@@ -1,20 +1,17 @@
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError, transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.errors.agent_errors import ProfilAgentExisteDeja
 from domain.identite.value_objects.email import normalize_email
 from domain.identite.value_objects.permission_action import PermissionAction
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def create_agent(
@@ -37,10 +34,11 @@ def create_agent(
             if "users_profilagentmodel_utilisateur_id_key" in str(exc):
                 raise ProfilAgentExisteDeja(email) from exc
             raise
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=agent_utilisateur.username),
-            ressource_kind="Agent",
-            event_name="ProfilAgentCree",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.USER,
+            object_id=agent_utilisateur.username,
+            action=AuditAction.AGENT_PROFILE_CREATED,
         )
     return profil

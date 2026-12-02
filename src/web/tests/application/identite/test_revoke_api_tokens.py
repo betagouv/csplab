@@ -1,6 +1,6 @@
 import logging
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 from django.utils import timezone
@@ -11,12 +11,14 @@ from rest_framework_simplejwt.token_blacklist.models import (
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from application.identite.services.revoke_api_tokens import revoke_api_tokens
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    ObjectType,
+)
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 
@@ -59,7 +61,10 @@ def test_deactivates_the_account_on_demand(accounts):
 
 @pytest.mark.parametrize(
     ("deactivate", "action"),
-    [(False, "JetonsApiRevoques"), (True, "CompteApiDesactive")],
+    [
+        (False, AuditAction.API_TOKENS_REVOKED),
+        (True, AuditAction.API_ACCOUNT_DEACTIVATED),
+    ],
 )
 def test_audits_and_logs_even_without_token(accounts, caplog, deactivate, action):
     caplog.set_level(logging.WARNING, logger="identite")
@@ -68,9 +73,10 @@ def test_audits_and_logs_even_without_token(accounts, caplog, deactivate, action
     revoke_api_tokens(account=account, actor=admin, deactivate=deactivate)
 
     log = AuditLogModel.objects.get()
-    assert (log.actor_id, log.object_type, log.object_id) == (
+    assert (log.actor_id, log.actor_type, log.object_type, log.object_id) == (
         admin.username,
-        "Utilisateur",
+        ActorType.AGENT,
+        ObjectType.USER,
         account.username,
     )
     assert log.action == action
@@ -81,16 +87,12 @@ def test_audits_and_logs_even_without_token(accounts, caplog, deactivate, action
     assert [r.getMessage() for r in caplog.records] == [expected]
 
 
+@patch.object(AuditLogModel, "save", new=Mock(side_effect=RuntimeError("boom")))
 def test_rolls_back_when_the_audit_fails(accounts):
     account, admin = accounts
     token = RefreshToken.for_user(account)
 
-    with (
-        patch.object(
-            PostgresAuditLogRepository, "store_log", side_effect=RuntimeError("boom")
-        ),
-        pytest.raises(RuntimeError),
-    ):
+    with pytest.raises(RuntimeError):
         revoke_api_tokens(account=account, actor=admin, deactivate=True)
 
     account.refresh_from_db()

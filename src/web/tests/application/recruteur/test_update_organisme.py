@@ -9,7 +9,6 @@ from application.identite.context_services.permission_service import (
 )
 from application.recruteur.services.update_organisme import update_organisme
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.errors.organisme_permission_errors import (
     OperationOrganismeRefusee,
 )
@@ -64,7 +63,7 @@ def test_raises_when_organisme_disappears_after_permission_check():
     assert not AuditLogModel.objects.exists()
 
 
-@patch.object(AuditLogWriter, "log_action", new=Mock(side_effect=RuntimeError("audit")))
+@patch.object(AuditLogModel, "save", new=Mock(side_effect=RuntimeError("audit")))
 def test_rolls_back_the_update_when_the_audit_log_fails():
     organisme = OrganismeDjangoFactory(gestion_ats=False)
 

@@ -6,6 +6,7 @@ from rest_framework import status
 
 from domain.identite.errors.agent_errors import ProfilAgentExisteDeja
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
@@ -53,9 +54,9 @@ def test_creates_the_agent_and_logs_the_caller(authenticated_client, test_user):
         "intitule_poste": "",
     }
     assert ProfilAgentModel.objects.filter(utilisateur=created).exists()
-    [log] = AuditLogModel.objects.filter(object_type="Agent")
+    [log] = AuditLogModel.objects.filter(object_type=ObjectType.USER)
     assert (log.action, log.actor_id, log.object_id) == (
-        "ProfilAgentCree",
+        AuditAction.AGENT_PROFILE_CREATED,
         test_user.username,
         created.username,
     )
