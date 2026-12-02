@@ -1,6 +1,14 @@
 # Loaded over mise.toml when MISE_ENV=portless, after env.d/web: origins follow
-# the portless host names of the root mise.portless.toml.
+# the portless host names of the dev tasks.
 
 [env]
 WEB_VITE_DEV_ORIGIN = { value = "{{ exec(command='portless get vite.csplab') }}", tools = true }
 WEB_CSRF_TRUSTED_ORIGINS = { value = "{{ exec(command='portless get csplab') }}", tools = true }
+
+# a task of an environment file replaces the whole task of mise.toml: alias, description and depends are repeated
+# --force stops the server that already holds the host, e.g. one started by an agent session
+[tasks.dev]
+alias = "web:dev"
+description = "Django dev server behind portless: https://csplab.localhost"
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+run = "portless run --name csplab --force bash -c 'python manage.py runserver \"$HOST:$PORT\"'"
