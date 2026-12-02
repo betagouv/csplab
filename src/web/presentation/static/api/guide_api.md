@@ -295,7 +295,7 @@ le bloc « Description » de la section 4).
 | `versant` | Versant de la fonction publique | Oui |
 | `type_contrat` | Type de contrat | Oui |
 | `vacance_poste` | Vacance du poste | Oui |
-| `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé du métier dans `GET /api/v1/metiers`. `code_emploi_local` n'est pas renvoyé | Non |
+| `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
 | `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
 | `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
 | `localisation` | Liste des lieux de l'offre, dans l'ordre d'envoi, le premier étant le lieu principal (`zone_geographique`, `pays`, `region`, `departement`, `localisation_label`, `latitude`, `longitude`). Liste vide si l'offre n'est pas localisée | Oui |

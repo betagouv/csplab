@@ -1,11 +1,13 @@
 from datetime import datetime, timezone
-from uuid import UUID
 
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
 
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.ingestion.source_django_factory import (
     SourceDjangoFactory,
+)
+from infrastructure.factories.referentiel.emploi_reference_django_factory import (
+    EmploiReferenceDjangoFactory,
 )
 from infrastructure.factories.referentiel.metier_django_factory import (
     MetierDjangoFactory,
@@ -48,31 +50,33 @@ def test_by_references(db):
     assert list(offers) == [offer]
 
 
-def test_with_metier_libelle_takes_the_first_metier_sharing_the_code(db):
-    MetierDjangoFactory(
-        id=UUID("00000000-0000-4000-8000-000000000002"),
-        offer_family_code="FAM00001",
-        libelle_long="Second métier",
-    )
-    MetierDjangoFactory(
-        id=UUID("00000000-0000-4000-8000-000000000001"),
-        offer_family_code="FAM00001",
-        libelle_long="Premier métier",
-    )
+def test_with_metier_libelle_takes_the_emploi_reference_label(db):
+    emploi_reference = EmploiReferenceDjangoFactory(code="ERAGR001")
+    MetierDjangoFactory(offer_family_code="ERAGR001", libelle_long="Premier métier")
+    MetierDjangoFactory(offer_family_code="ERAGR001", libelle_long="Second métier")
     OfferDjangoFactory(
-        code_emploi_csp="FAM00001", job_family_referential=JobFamilyReferential.RMFPV2
+        code_emploi_csp="ERAGR001", job_family_referential=JobFamilyReferential.RMFPV2
     )
 
     (offer,) = OfferModel.objects.with_metier_libelle()
 
-    assert offer.metier_libelle == "Premier métier"
+    assert offer.metier_libelle == emploi_reference.label
 
 
 def test_with_metier_libelle_is_none_for_an_unknown_code(db):
-    MetierDjangoFactory(offer_family_code="FAM00001")
+    EmploiReferenceDjangoFactory(code="ERAGR001")
     OfferDjangoFactory(
-        code_emploi_csp="FAM99999", job_family_referential=JobFamilyReferential.RMFPV2
+        code_emploi_csp="ERAGR999", job_family_referential=JobFamilyReferential.RMFPV2
     )
+
+    (offer,) = OfferModel.objects.with_metier_libelle()
+
+    assert offer.metier_libelle is None
+
+
+def test_with_metier_libelle_is_none_without_referential(db):
+    EmploiReferenceDjangoFactory(code="ERAGR001")
+    OfferDjangoFactory(code_emploi_csp="ERAGR001", job_family_referential=None)
 
     (offer,) = OfferModel.objects.with_metier_libelle()
 
