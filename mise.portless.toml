@@ -1,6 +1,6 @@
 # Loaded over mise.toml when MISE_ENV=portless: Django, Vite and Storybook run
 # behind the portless proxy on https://*.csplab.localhost (docs/local_https_named_host.md).
-# In a worktree made by git worktree add, portless prefixes every host with the branch name.
+# In a linked worktree, portless prefixes every host with the last segment of the branch name.
 
 [tools]
 "npm:portless" = "0.15"
