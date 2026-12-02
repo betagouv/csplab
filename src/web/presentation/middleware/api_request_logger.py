@@ -1,13 +1,16 @@
 import hashlib
+import logging
 from datetime import datetime, timezone
 from typing import Callable, Optional
 from uuid import uuid4
 
 from django.conf import settings
+from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from rest_framework_simplejwt.authentication import JWTStatelessUserAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
+from config.logger_names import LoggerName
 from domain.ingestion.entities.api_log import ApiLog
 from domain.ingestion.repositories.api_log_repository_interface import IApiLogRepository
 from infrastructure.authentication.jwt_token import get_validated_jwt
@@ -16,6 +19,12 @@ from infrastructure.django_apps.utils.ip import get_client_ip
 
 # Fallback for a missing client IP: ApiLogModel.ip_address is NOT NULL.
 UNSPECIFIED_IP = "0.0.0.0"  # noqa: S104
+
+# Sizes of the ApiLogModel.path and ApiLogModel.method columns.
+PATH_MAX_LENGTH = 2048
+METHOD_MAX_LENGTH = 10
+
+logger = logging.getLogger(LoggerName.INGESTION.value)
 
 _jwt_auth = JWTStatelessUserAuthentication()
 
@@ -66,13 +75,19 @@ class ApiRequestLoggerMiddleware:
             api_log = ApiLog(
                 id=uuid4(),
                 timestamp=datetime.now(tz=timezone.utc),
-                path=request.path,
+                path=request.path[:PATH_MAX_LENGTH],
                 ip_address=get_client_ip(request) or UNSPECIFIED_IP,
-                method=request.method or "",
+                method=(request.method or "")[:METHOD_MAX_LENGTH],
                 status_code=response.status_code,
                 auth_token=token,
                 token_type=token_type,
             )
-            self._repository.save(api_log)
+            try:
+                self._repository.save(api_log)
+            except DatabaseError as exc:
+                logger.error(
+                    "ApiRequestLoggerMiddleware: api log not saved (%s)",
+                    type(exc).__name__,
+                )
 
         return response
