@@ -84,6 +84,20 @@ const niveau = computed({
   },
 })
 
+// Ligne « Offres d'emploi » (Alice, 02/12/2026) : oui pour le superviseur ; pour l'agent, elle suit le choix du bloc
+// sous le tableau (rien, « Rédaction uniquement », ou oui pour rédiger et publier).
+function offresPour(t: Type): boolean | string {
+  if (t === 'superviseur') {
+    return true
+  }
+  return offres.publier ? true : offres.creer ? 'Rédaction uniquement' : false
+}
+
+const LIGNES = computed(() => [
+  ...DROITS.map(d => ({ libelle: d.libelle, valeur: (t: Type): boolean | string => d.types.includes(t) })),
+  { libelle: 'Offres d\'emploi', valeur: offresPour },
+])
+
 const nom = useId()
 </script>
 
@@ -119,7 +133,7 @@ const nom = useId()
         </label>
 
         <template
-          v-for="d in DROITS"
+          v-for="d in LIGNES"
           :key="d.libelle"
         >
           <span class="droit">{{ d.libelle }}</span>
@@ -130,8 +144,12 @@ const nom = useId()
             :class="{ 'cellule--choisie': choisi === t.id }"
             @click="choisir(t.id)"
           >
+            <span
+              v-if="typeof d.valeur(t.id) === 'string'"
+              class="cellule__texte"
+            >{{ d.valeur(t.id) }}</span>
             <CspIcon
-              v-if="d.types.includes(t.id)"
+              v-else-if="d.valeur(t.id)"
               name="ri:check-line"
               :size="20"
               class="cellule__oui"
@@ -142,45 +160,41 @@ const nom = useId()
               class="cellule__non"
               aria-hidden="true"
             >—</span>
-            <span class="sr-only">{{ d.types.includes(t.id) ? 'Oui' : 'Non' }}</span>
+            <span
+              v-if="typeof d.valeur(t.id) !== 'string'"
+              class="sr-only"
+            >{{ d.valeur(t.id) ? 'Oui' : 'Non' }}</span>
           </span>
         </template>
       </div>
     </fieldset>
 
-    <fieldset class="offres">
+    <fieldset
+      v-if="choisi === 'agent'"
+      class="offres"
+    >
       <legend class="comparatif__legende">
         Droits de l'utilisateur sur les offres d'emploi
-        <span
-          v-if="choisi === 'agent'"
-          class="offres__optionnel"
-        >optionnel</span>
+        <span class="offres__optionnel">optionnel</span>
       </legend>
-      <p
-        v-if="choisi === 'superviseur'"
-        class="offres__texte"
-      >
-        Un superviseur rédige et publie les offres d'emploi de l'organisme.
+
+      <p class="offres__texte">
+        Une offre d'emploi est l'annonce d'un poste à pourvoir, publiée sur Choisir le service public pour recevoir
+        des candidatures.
       </p>
-      <template v-else>
-        <p class="offres__texte">
-          Une offre d'emploi est l'annonce d'un poste à pourvoir, publiée sur Choisir le service public pour recevoir
-          des candidatures.
-        </p>
-        <RadioGroupRoot
-          v-model="niveau"
-          class="offres__choix"
-        >
-          <CspRadio
-            value="rediger"
-            label="Rédiger les offres"
-          />
-          <CspRadio
-            value="publier"
-            label="Rédiger et publier les offres"
-          />
-        </RadioGroupRoot>
-      </template>
+      <RadioGroupRoot
+        v-model="niveau"
+        class="offres__choix"
+      >
+        <CspRadio
+          value="rediger"
+          label="Rédiger les offres"
+        />
+        <CspRadio
+          value="publier"
+          label="Rédiger et publier les offres"
+        />
+      </RadioGroupRoot>
     </fieldset>
   </Teleport>
 </template>
@@ -285,6 +299,12 @@ const nom = useId()
 
 .cellule__oui {
   color: var(--text-default-success);
+}
+
+.cellule__texte {
+  font-size: var(--csp-font-size-xs);
+  text-align: center;
+  color: var(--text-default-grey);
 }
 
 .cellule__non {
