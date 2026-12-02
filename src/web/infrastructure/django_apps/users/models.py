@@ -9,7 +9,6 @@ from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 
-from domain.identite.entities.candidat import Candidat
 from domain.identite.value_objects.email import normalize_email
 from infrastructure.django_apps.utils.ip import (
     IPAddressInput,
@@ -163,15 +162,6 @@ class ProfilCandidatModel(models.Model):
     class Meta:
         verbose_name = "Profil Candidat"
         verbose_name_plural = "Profils Candidats"
-
-    def to_entity(self) -> Candidat:
-        return Candidat.build(
-            entity_id=self.utilisateur.username,
-            email=self.utilisateur.email,
-            prenom=self.utilisateur.first_name,
-            nom=self.utilisateur.last_name,
-            resume=self.resume,
-        )
 
     def __str__(self):
         return self.utilisateur.email
