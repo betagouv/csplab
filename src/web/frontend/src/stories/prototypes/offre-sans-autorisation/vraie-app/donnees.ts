@@ -179,6 +179,10 @@ const POSTES = ['Responsable RH', 'Chargé·e de recrutement', 'Gestionnaire RH'
 
 // Rôles changés pendant la session (tiroir « Modifier les droits d'accès »), en mémoire.
 const rolesModifies = new Map<string, string>()
+// Personnes trouvées par courriel, puis rattachées à l'organisme pendant la session.
+type AgentRecherche = components['schemas']['AgentRecherche']
+const trouves = new Map<string, AgentRecherche>()
+const ajoutes: AgentOrganisme[] = []
 export function changerRole(agentId: string, role: string): AgentOrganisme | undefined {
   rolesModifies.set(agentId, role)
   return agentsOrganisme().find(a => a.uuid === agentId)
@@ -205,7 +209,59 @@ export function agentsOrganisme(): AgentOrganisme[] {
       date_derniere_activite: i % 3 === 2 ? null : new Date(Date.now() - i * 86400000).toISOString(),
       date_creation_compte: '2026-09-03T09:00:00Z',
     } as AgentOrganisme
-  })
+  }).concat(ajoutes.map(a => ({ ...a, role: rolesModifies.get(a.uuid) ?? a.role })))
+}
+
+// Recherche d'un utilisateur par courriel (tiroir « Ajouter un utilisateur », Alice 02/12/2026) : un membre déjà
+// rattaché est retrouvé tel quel ; sinon la personne trouvée porte le nom tiré du courriel (prenom.nom@…).
+
+export function rechercherAgent(email: string): AgentRecherche {
+  const courriel = email.trim().toLowerCase()
+  const membre = agentsOrganisme().find(a => a.email.toLowerCase() === courriel)
+  if (membre) {
+    return { uuid: membre.uuid, email: membre.email, prenom: membre.prenom, nom: membre.nom, intitule_poste: membre.poste }
+  }
+  let agent = trouves.get(courriel)
+  if (!agent) {
+    const [prenom = '', ...reste] = (courriel.split('@')[0] ?? '').split(/[._]+/).filter(Boolean).map(majuscule)
+    agent = {
+      uuid: `a9e0e000-0000-4000-9000-${String(trouves.size + 1).padStart(12, '0')}`,
+      email: courriel,
+      prenom,
+      nom: reste.join(' '),
+      intitule_poste: POSTES[trouves.size % POSTES.length]!,
+    }
+    trouves.set(courriel, agent)
+  }
+  return agent
+}
+
+/** Rattache la personne trouvée ; `undefined` si elle est déjà membre de l'organisme. */
+export function ajouterAgent(agentId: string, role: string): AgentOrganisme | undefined {
+  if (agentsOrganisme().some(a => a.uuid === agentId)) {
+    return undefined
+  }
+  const agent = [...trouves.values()].find(a => a.uuid === agentId)
+  if (!agent) {
+    return undefined
+  }
+  const membre = {
+    uuid: agent.uuid,
+    organisme_id: ORGANISME_UUID,
+    nom: agent.nom,
+    prenom: agent.prenom,
+    email: agent.email,
+    poste: agent.intitule_poste,
+    role,
+    date_derniere_activite: null,
+    date_creation_compte: new Date().toISOString(),
+  } as AgentOrganisme
+  ajoutes.push(membre)
+  return membre
+}
+
+function majuscule(mot: string): string {
+  return mot.split('-').map(m => m.charAt(0).toUpperCase() + m.slice(1)).join('-')
 }
 
 function sansAccents(t: string): string {

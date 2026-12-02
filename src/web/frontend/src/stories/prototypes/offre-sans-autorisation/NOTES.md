@@ -461,3 +461,5 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
     du proto. Le rôle choisi est gardé pendant la session et s'affiche dans la colonne « Type d'utilisateur ».
   - À l'intégration : un vrai rôle (ou des droits) côté serveur ; un composant « tableau comparatif à choisir » pour le
     design system (rien d'équivalent aujourd'hui).
+
+- **Ajout d'un utilisateur (02/12/2026)** : la recherche par courriel du proto trouve une personne dont le nom vient du courriel (prenom.nom@…), ou le membre déjà rattaché (« déjà rattaché à l'organisme » à l'ajout). La personne ajoutée apparaît dans la liste. Faux serveur du proto seulement : le gestionnaire des tests de l'application renvoie toujours la même personne.

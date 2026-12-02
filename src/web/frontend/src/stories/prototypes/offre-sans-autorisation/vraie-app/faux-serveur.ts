@@ -13,7 +13,7 @@ import { organismesHandlers } from '@/test/handlers/organismes'
 import { recrutementsHandlers } from '@/test/handlers/recrutements'
 import { tagsHandlers } from '@/test/handlers/tags'
 import { candidaturesDe, changerEtape, detailCandidature, ETAPES } from './candidatures'
-import { agentsOrganisme, changerRole, offreDe, organismeDetail, recrutementDetail, recrutementsActifs, recrutementsArchives, utilisateur } from './donnees'
+import { agentsOrganisme, ajouterAgent, changerRole, offreDe, organismeDetail, rechercherAgent, recrutementDetail, recrutementsActifs, recrutementsArchives, utilisateur } from './donnees'
 
 const RECRUTEMENTS = '/recruteur/organismes/:organisme/recrutements'
 
@@ -21,6 +21,13 @@ const handlersProto: RequestHandler[] = [
   http.get('/utilisateur/me', () => HttpResponse.json(utilisateur())),
   // Paramètres de l'organisme (Alice, 01/12/2026) : l'organisme et ses membres du proto.
   http.get('/recruteur/organismes/:organisme/parametres/agents', () => HttpResponse.json(agentsOrganisme())),
+  http.get('/recruteur/organismes/:organisme/parametres/agents/recherche', ({ request }) =>
+    HttpResponse.json(rechercherAgent(new URL(request.url).searchParams.get('email') ?? ''))),
+  http.post('/recruteur/organismes/:organisme/parametres/agents', async ({ request }) => {
+    const corps = await request.json() as { agent_id: string, role: string }
+    const agent = ajouterAgent(corps.agent_id, corps.role)
+    return agent ? HttpResponse.json(agent, { status: 201 }) : new HttpResponse(null, { status: 409 })
+  }),
   http.put('/recruteur/organismes/:organisme/parametres/agents', async ({ request }) => {
     const corps = await request.json() as { agent_id: string, role: string }
     const agent = changerRole(corps.agent_id, corps.role)
