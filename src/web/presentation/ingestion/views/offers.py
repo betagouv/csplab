@@ -34,6 +34,7 @@ from domain.ingestion.exceptions.vector_deletion_error import VectorDeletionErro
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
 from infrastructure.django_apps.users.models import UserModel
 from presentation.api.authentication import PublicApiMixin
+from presentation.api.errors import validation_message
 from presentation.api.serializers import GenericErrorSerializer
 from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.ingestion.openapi import (
@@ -110,7 +111,7 @@ class OffersListView(PublicApiMixin, APIView):
                 ListOffersResponseSerializer(items, many=True).data
             )
         except DRFValidationError as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
+            serializer = GenericErrorSerializer({"error": validation_message(e)})
             return Response(
                 serializer.data,
                 status=status.HTTP_400_BAD_REQUEST,
@@ -331,7 +332,11 @@ class OffersUpsertView(PublicApiMixin, APIView):
                 valid_offers.append(serializer.to_pending_offer(source_id))
                 valid_indexes.append(index)
             except Exception:
-                logger.exception("OffersUpsertView: cannot read offer %s", index)
+                logger.exception(
+                    "OffersUpsertView: cannot read offer %s (reference %s)",
+                    index,
+                    serializer.validated_data["identification"]["reference"],
+                )
                 errors.append(
                     {
                         "index": index,

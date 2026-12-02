@@ -1,7 +1,7 @@
 ---
 titre: "Offres : une `url_candidature` invalide est rejetée avec un message clair"
 type: corrige
-date: 2026-12-01
+date: 2026-12-02
 pr: 2748
 liens:
   - https://github.com/betagouv/csplab/issues/2725
