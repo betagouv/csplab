@@ -62,6 +62,7 @@ import riLogoutBoxRLine from '@iconify-icons/ri/logout-box-r-line'
 import riMailAddLine from '@iconify-icons/ri/mail-add-line'
 import riMailCloseLine from '@iconify-icons/ri/mail-close-line'
 import riMailLine from '@iconify-icons/ri/mail-line'
+import riMailSendLine from '@iconify-icons/ri/mail-send-line'
 import riMailUnreadFill from '@iconify-icons/ri/mail-unread-fill'
 import riMapPin2Line from '@iconify-icons/ri/map-pin-2-line'
 import riMenuLine from '@iconify-icons/ri/menu-line'
@@ -80,6 +81,7 @@ import riRouteLine from '@iconify-icons/ri/route-line'
 import riSave3Line from '@iconify-icons/ri/save-3-line'
 import riSearchLine from '@iconify-icons/ri/search-line'
 import riSendPlaneFill from '@iconify-icons/ri/send-plane-fill'
+import riSendPlaneLine from '@iconify-icons/ri/send-plane-line'
 import riSettings3Line from '@iconify-icons/ri/settings-3-line'
 import riShieldUserFill from '@iconify-icons/ri/shield-user-fill'
 import riShieldUserLine from '@iconify-icons/ri/shield-user-line'
@@ -155,6 +157,7 @@ addIcon('ri:logout-box-r-line', riLogoutBoxRLine)
 addIcon('ri:mail-add-line', riMailAddLine)
 addIcon('ri:mail-close-line', riMailCloseLine)
 addIcon('ri:mail-line', riMailLine)
+addIcon('ri:mail-send-line', riMailSendLine)
 addIcon('ri:mail-unread-fill', riMailUnreadFill)
 addIcon('ri:map-pin-2-line', riMapPin2Line)
 addIcon('ri:menu-line', riMenuLine)
@@ -173,6 +176,7 @@ addIcon('ri:route-line', riRouteLine)
 addIcon('ri:save-3-line', riSave3Line)
 addIcon('ri:search-line', riSearchLine)
 addIcon('ri:send-plane-fill', riSendPlaneFill)
+addIcon('ri:send-plane-line', riSendPlaneLine)
 addIcon('ri:settings-3-line', riSettings3Line)
 addIcon('ri:shield-user-fill', riShieldUserFill)
 addIcon('ri:shield-user-line', riShieldUserLine)
