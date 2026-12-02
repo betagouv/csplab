@@ -915,6 +915,13 @@ class ListMetiersResponseSerializer(serializers.Serializer):
         "l'API d'ingestion d'offres. Plusieurs métiers peuvent partager le même "
         "code. Toujours renseigné.",
     )
+    libelle_emploi_csp = serializers.CharField(
+        source="emploi_reference.label",
+        allow_null=True,
+        help_text="Libellé de l'emploi de référence du `code_emploi_csp`, commun "
+        "à tous les métiers de ce code. `null` si l'emploi de référence n'est pas "
+        "encore connu.",
+    )
     actif = serializers.BooleanField(
         source="is_active",
         help_text="`true` si le métier est actif, `false` s'il est archivé.",

@@ -410,6 +410,7 @@ LIST_METIERS_EXAMPLES = [
             ],
             "conditions_particulieres": [],
             "code_emploi_csp": "ERAMT001",
+            "libelle_emploi_csp": "Cheffe / Chef de projet politique de la ville",
             "actif": True,
             "referentiel": "RMFPv2",
         },
@@ -446,6 +447,10 @@ LIST_METIERS_EXAMPLES = [
             ],
             "conditions_particulieres": ["Déplacements nationaux et internationaux"],
             "code_emploi_csp": "ERAGR001",
+            "libelle_emploi_csp": (
+                "Chargée / Chargé de la sécurité sanitaire de l'alimentation, "
+                "de la santé des végétaux et du bien-être animal"
+            ),
             "actif": True,
             "referentiel": "RMFPv2",
         },
