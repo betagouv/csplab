@@ -47,6 +47,34 @@ export const Duplication: Story = { name: '8. Offre en préparation issue d\'une
 export const SansDroitPublier: Story = { name: '9. Agent sans le droit « Publier »', render: story({ nom: 'offre', id: 'OFF-2026-0145' }, false) }
 export const Recrutements: Story = { name: '10. Mes recrutements', render: story({ nom: 'recrutements' }) }
 export const Parametres: Story = { name: '11. Paramètres de l\'organisme (vrais écrans)', render: story({ nom: 'parametres' }) }
+
+// Lien direct vers le tiroir « Modifier les droits d'accès » d'un agent qui rédige les offres (Alice, 02/12/2026) :
+// à l'ouverture, la story ouvre le menu « … » de Julien Lefèvre puis « Modifier les droits d'accès », au clavier
+// comme le ferait une personne (le menu ne s'ouvre pas sur un simple clic programmé).
+async function attendre<T>(trouver: () => T | null | undefined, delai = 10000): Promise<T> {
+  const debut = Date.now()
+  while (Date.now() - debut < delai) {
+    const t = trouver()
+    if (t) {
+      return t
+    }
+    await new Promise(r => setTimeout(r, 100))
+  }
+  throw new Error('Élément introuvable')
+}
+
+export const ParametresDroits: Story = {
+  name: '11 bis. Paramètres — modifier les droits d\'un agent',
+  render: story({ nom: 'parametres' }),
+  play: async () => {
+    const bouton = await attendre(() => document.querySelector<HTMLElement>('[aria-label="Actions pour Julien Lefèvre"]'))
+    bouton.focus()
+    bouton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    const item = await attendre(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find(e => e.textContent?.includes('Modifier les droits')))
+    item.click()
+  },
+}
 export const Televersee: Story = { name: '12. Offre téléversée — candidatures gérées hors ATS', render: story({ nom: 'offre', id: 'OFF-2026-0112' }) }
 // LinkedIn désactivé par l'organisme : la ligne reste, grisée (retour PO, 01/12/2026).
 export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }, true, { sansLinkedin: true }) }
