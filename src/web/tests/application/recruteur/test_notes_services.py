@@ -1,8 +1,15 @@
+from unittest.mock import Mock, patch
+
 import pytest
 from django.db import IntegrityError
 from faker import Faker
 
 from application.recruteur.services.create_note import create_note
+from application.recruteur.services.delete_note import delete_note
+from application.recruteur.services.update_note import update_note
+from application.recruteur.services.update_note_visibility import (
+    update_note_visibility,
+)
 from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
@@ -12,6 +19,7 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
+from infrastructure.factories.recruteur.note_django_factory import NoteDjangoFactory
 
 fake = Faker("fr_FR")
 
@@ -72,3 +80,87 @@ class TestCreateNote:
         )
 
         assert NoteModel.objects.filter(pk=note.id).exists()
+
+
+_audit_fails = patch.object(
+    AuditLogModel, "save", new=Mock(side_effect=RuntimeError("audit log write failed"))
+)
+
+
+@_audit_fails
+def test_create_note_rolls_back_when_audit_log_fails(db):
+    agent, organisme, recrutement, candidature = (
+        create_recrutement_and_candidature_for_agent()
+    )
+
+    with pytest.raises(RuntimeError):
+        create_note(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            message=fake.sentence(),
+            utilisateur=agent.utilisateur,
+        )
+
+    assert not NoteModel.objects.exists()
+
+
+@_audit_fails
+def test_update_note_rolls_back_when_audit_log_fails(db):
+    agent, organisme, recrutement, candidature = (
+        create_recrutement_and_candidature_for_agent()
+    )
+    note = NoteDjangoFactory(candidature=candidature, publie_par=agent, message="avant")
+
+    with pytest.raises(RuntimeError):
+        update_note(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            note_id=note.id,
+            message="après",
+            utilisateur=agent.utilisateur,
+        )
+
+    assert NoteModel.objects.get(pk=note.id).message == "avant"
+
+
+@_audit_fails
+def test_update_note_visibility_rolls_back_when_audit_log_fails(db):
+    agent, organisme, recrutement, candidature = (
+        create_recrutement_and_candidature_for_agent()
+    )
+    note = NoteDjangoFactory(
+        candidature=candidature, publie_par=agent, est_privee=False
+    )
+
+    with pytest.raises(RuntimeError):
+        update_note_visibility(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            note_id=note.id,
+            est_privee=True,
+            utilisateur=agent.utilisateur,
+        )
+
+    assert NoteModel.objects.get(pk=note.id).est_privee is False
+
+
+@_audit_fails
+def test_delete_note_rolls_back_when_audit_log_fails(db):
+    agent, organisme, recrutement, candidature = (
+        create_recrutement_and_candidature_for_agent()
+    )
+    note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
+
+    with pytest.raises(RuntimeError):
+        delete_note(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.id,
+            note_id=note.id,
+            utilisateur=agent.utilisateur,
+        )
+
+    assert NoteModel.objects.get(pk=note.id).supprimee_le is None

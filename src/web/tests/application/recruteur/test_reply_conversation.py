@@ -1,3 +1,4 @@
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import pytest
@@ -68,6 +69,30 @@ def test_nothing_is_persisted_when_a_document_is_incomplete(db):
     assert not MessageModel.objects.exists()
     assert not DocumentModel.objects.exists()
     assert not AuditLogModel.objects.filter(action=AuditAction.MESSAGE_CREATED).exists()
+
+
+@patch.object(
+    AuditLogModel,
+    "save",
+    new=Mock(side_effect=RuntimeError("audit log write failed")),
+)
+def test_nothing_is_persisted_when_the_audit_log_fails(db):
+    agent, organisme, recrutement, candidature = (
+        create_recrutement_and_candidature_for_agent()
+    )
+
+    with pytest.raises(RuntimeError):
+        reply_conversation(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            candidature_id=candidature.pk,
+            conversation_id=ConversationDjangoFactory(candidature=candidature).pk,
+            content=fake.sentence(nb_words=30),
+            documents=[],
+            utilisateur=agent.utilisateur,
+        )
+
+    assert not MessageModel.objects.exists()
 
 
 def _unknown_conversation():
