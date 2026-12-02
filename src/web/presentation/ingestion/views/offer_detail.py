@@ -10,6 +10,7 @@ from application.ingestion.interfaces.get_offer_by_reference_input import (
 )
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
 from presentation.api.authentication import PublicJwtOnlyMixin
+from presentation.api.errors import validation_message
 from presentation.api.serializers import GenericErrorSerializer
 from presentation.ingestion.mappers import OfferDetailOutputMapper
 from presentation.ingestion.serializers import (
@@ -53,7 +54,7 @@ class OfferDetailView(PublicJwtOnlyMixin, APIView):
 
             return Response(self.serializer_class(self.mapper.to_dict(offer)).data)
         except DRFValidationError as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
+            serializer = GenericErrorSerializer({"error": validation_message(e)})
             return Response(
                 serializer.data,
                 status=status.HTTP_400_BAD_REQUEST,

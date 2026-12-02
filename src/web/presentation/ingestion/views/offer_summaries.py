@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
 from presentation.api.authentication import PublicJwtOnlyMixin
+from presentation.api.errors import validation_message
 from presentation.api.serializers import GenericErrorSerializer
 from presentation.commons.pagination import TalentsoftPagination
 from presentation.ingestion.mappers import OfferSummaryOutputMapper
@@ -77,7 +78,7 @@ class OfferSummariesView(PublicJwtOnlyMixin, APIView):
                 ).data
             )
         except DRFValidationError as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
+            serializer = GenericErrorSerializer({"error": validation_message(e)})
             return Response(
                 serializer.data,
                 status=status.HTTP_400_BAD_REQUEST,
