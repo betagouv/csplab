@@ -3,6 +3,7 @@ from django.db import IntegrityError
 from faker import Faker
 
 from application.recruteur.services.create_note import create_note
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.factories.candidate.candidature_django_factory import (
@@ -15,9 +16,13 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
 fake = Faker("fr_FR")
 
 
-def _logs(note_id):
-    return AuditLogModel.objects.filter(object_type="Note", object_id=note_id).order_by(
-        "occurred_at"
+def _logs(candidature_id, note_id):
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            details__id=str(note_id),
+        )
     )
 
 
@@ -41,7 +46,7 @@ class TestCreateNote:
         assert saved.candidature_id == candidature.id
         assert saved.publie_par_id == agent.utilisateur_id
         assert saved.supprimee_le is None
-        (log,) = _logs(note.id)
+        (log,) = _logs(candidature.id, note.id)
         assert log.action == "NoteAjoutee"
         assert str(log.actor_id) == str(agent.utilisateur_id)
 

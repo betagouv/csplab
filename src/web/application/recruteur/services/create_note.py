@@ -1,19 +1,16 @@
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.tag.models import NoteTagModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def create_note(
@@ -47,10 +44,12 @@ def create_note(
         note._prefetched_objects_cache = {  # type: ignore[attr-defined]
             "tags_liaisons": NoteTagModel.objects.none()
         }
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=publie_par_id,
-            entity=Entity(entity_id=note.id),
-            ressource_kind="Note",
-            event_name="NoteAjoutee",
+        log_action(
+            actor_id=publie_par_id,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.NOTE_ADDED,
+            details={"type": "note", "id": note.id},
         )
     return note

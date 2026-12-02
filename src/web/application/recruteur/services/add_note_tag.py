@@ -1,21 +1,18 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.note_errors import NoteIntrouvable
 from domain.recruteur.errors.tag_errors import TagNotFound
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.tag.models import NoteTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def add_note_tag(
@@ -53,9 +50,17 @@ def add_note_tag(
             raise TagNotFound(tag_id) from error
 
         NoteTagModel.objects.poser(note=note, tag=tag)
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=note_id),
-            ressource_kind="Note",
-            event_name="EtiquettePosee",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.NOTE_TAG_ATTACHED,
+            details={
+                "type": "tag",
+                "id": tag.id,
+                "name": tag.name,
+                "related_type": "note",
+                "related_id": note_id,
+            },
         )

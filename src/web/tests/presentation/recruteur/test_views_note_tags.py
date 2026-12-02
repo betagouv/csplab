@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 
 from domain.recruteur.errors.tag_errors import TagOrganismeMismatch
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     NoteTagModel,
@@ -48,11 +49,13 @@ def _note_tag_url(organisme_id, recrutement_id, candidature_id, note_id, tag_id)
     )
 
 
-def _note_events(note_id) -> list[str]:
+def _note_events(candidature_id, note_id) -> list[str]:
     return list(
-        AuditLogModel.objects.filter(object_type="Note", object_id=note_id).values_list(
-            "action", flat=True
-        )
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            details__related_id=str(note_id),
+        ).values_list("action", flat=True)
     )
 
 
@@ -183,7 +186,7 @@ class TestCandidatureNoteTagsView:
 
         assert response.status_code == status.HTTP_409_CONFLICT
         assert NoteTagModel.objects.filter(note=note, tag=tag).count() == 1
-        assert _note_events(note.id) == []
+        assert _note_events(candidature.id, note.id) == []
 
     def test_tag_outside_the_note_organisme_is_not_found(
         self, authenticated_client, test_user
@@ -205,7 +208,7 @@ class TestCandidatureNoteTagsView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json() == {"error": str(erreur)}
-        assert _note_events(note.id) == []
+        assert _note_events(candidature.id, note.id) == []
 
     @pytest.mark.parametrize("est_privee", [False, True])
     def test_tags_my_note(self, authenticated_client, test_user, est_privee):
@@ -228,7 +231,16 @@ class TestCandidatureNoteTagsView:
         assert list(
             NoteTagModel.objects.filter(note=note).values_list("tag_id", flat=True)
         ) == [tag.id]
-        assert _note_events(note.id) == ["EtiquettePosee"]
+        assert _note_events(candidature.id, note.id) == [AuditAction.NOTE_TAG_ATTACHED]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.NOTE_TAG_ATTACHED
+        ).details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+            "related_type": "note",
+            "related_id": str(note.id),
+        }
 
 
 class TestCandidatureNoteTagDetailView:
@@ -311,7 +323,7 @@ class TestCandidatureNoteTagDetailView:
         assert response.json() == {
             "error": f"L'étiquette {tag.id} n'est pas posée sur cette note"
         }
-        assert _note_events(note.id) == []
+        assert _note_events(candidature.id, note.id) == []
 
     def test_removes_only_this_tag_from_this_note(
         self, authenticated_client, test_user
@@ -338,4 +350,13 @@ class TestCandidatureNoteTagDetailView:
             autre_etiquette.pk,
             autre_note.pk,
         }
-        assert _note_events(note.id) == ["EtiquetteRetiree"]
+        assert _note_events(candidature.id, note.id) == [AuditAction.NOTE_TAG_DETACHED]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.NOTE_TAG_DETACHED
+        ).details == {
+            "type": "tag",
+            "id": str(pose.tag_id),
+            "name": pose.tag.name,
+            "related_type": "note",
+            "related_id": str(note.id),
+        }
