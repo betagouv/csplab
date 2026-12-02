@@ -25,6 +25,7 @@ server.events.on('request:unhandled', ({ request }) => {
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
   Element.prototype.scrollIntoView = vi.fn()
+  Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() } })
   Element.prototype.hasPointerCapture = vi.fn(() => false)
   Element.prototype.releasePointerCapture = vi.fn()
   globalThis.ResizeObserver = class {
