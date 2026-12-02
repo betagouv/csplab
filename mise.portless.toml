@@ -20,6 +20,6 @@ run = "portless run --name csplab --force mise run web:dev"
 hide = true
 run = "portless run --name vite.csplab --force mise run front:dev"
 
-[tasks.sb]
+[tasks.storybook]
 description = "Storybook behind portless: https://storybook.csplab.localhost"
-run = "portless run --name storybook.csplab --force mise run storybook --no-open"
+run = "portless run --name storybook.csplab --force mise run front:storybook --no-open"
