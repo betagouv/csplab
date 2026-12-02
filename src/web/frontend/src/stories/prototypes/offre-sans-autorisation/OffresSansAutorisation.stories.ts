@@ -67,20 +67,26 @@ async function attendre<T>(trouver: () => T | null | undefined, delai = 10000): 
 const SIDEBAR = 'csp_sidebar_state'
 let sidebarAvant: string | null = null
 
+function replierMenu(): void {
+  sidebarAvant = localStorage.getItem(SIDEBAR)
+  localStorage.setItem(SIDEBAR, 'false')
+}
+
+function remettreMenu(): void {
+  if (sidebarAvant === null) {
+    localStorage.removeItem(SIDEBAR)
+  }
+  else {
+    localStorage.setItem(SIDEBAR, sidebarAvant)
+  }
+}
+
 function ouvrirDroits(personne: string): Pick<Story, 'beforeEach' | 'play'> {
   return {
-    beforeEach: () => {
-      sidebarAvant = localStorage.getItem(SIDEBAR)
-      localStorage.setItem(SIDEBAR, 'false')
-    },
+    beforeEach: replierMenu,
     play: async () => {
       const bouton = await attendre(() => document.querySelector<HTMLElement>(`[aria-label="Actions pour ${personne}"]`))
-      if (sidebarAvant === null) {
-        localStorage.removeItem(SIDEBAR)
-      }
-      else {
-        localStorage.setItem(SIDEBAR, sidebarAvant)
-      }
+      remettreMenu()
       bouton.focus()
       bouton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
       const item = await attendre(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
@@ -106,4 +112,16 @@ export const EquipeRoles: Story = {
   name: '14 bis. Équipe d\'un recrutement — modifier le rôle d\'un membre',
   render: story({ nom: 'recrutement', id: 'OFF-2026-0131', vue: 'equipe' }),
   ...ouvrirDroits('Jeanne Dupont'),
+}
+
+// Kanban des candidatures d'un recrutement, menu de gauche replié, pour la diapositive « Ce que voit le candidat »
+// (Alice, 02/12/2026) : le pied de chaque colonne dit le statut visible par le candidat.
+export const RecrutementKanban: Story = {
+  name: '14 ter. Recrutement — kanban des candidatures',
+  render: story({ nom: 'recrutement', id: 'OFF-2026-0131' }),
+  beforeEach: replierMenu,
+  play: async () => {
+    await attendre(() => document.querySelector('[role="tablist"]'))
+    remettreMenu()
+  },
 }
