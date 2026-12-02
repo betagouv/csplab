@@ -477,6 +477,32 @@ class TestCandidatureConversationDetailView:
         assert audit.actor_id == test_user.username
         assert audit.actor_type == ActorType.AGENT
 
+        document_logs = AuditLogModel.objects.filter(action=AuditAction.DOCUMENT_ADDED)
+        assert {
+            (log.object_type, log.object_id, log.actor_id, log.actor_type)
+            for log in document_logs
+        } == {
+            (
+                ObjectType.CANDIDATURE,
+                candidature_id,
+                test_user.username,
+                ActorType.AGENT,
+            )
+        }
+        assert sorted(log.details["id"] for log in document_logs) == sorted(
+            str(d.id) for d in documents
+        )
+        assert all(
+            log.details
+            == {
+                "type": "document",
+                "id": log.details["id"],
+                "related_type": "message",
+                "related_id": str(message.pk),
+            }
+            for log in document_logs
+        )
+
         listed = authenticated_client.get(url).json()["results"]
         assert listed[-1]["content"] == "Merci"
         assert listed[-1]["created_at"] == created["created_at"]

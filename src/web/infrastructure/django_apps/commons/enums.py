@@ -56,6 +56,7 @@ class AuditAction(models.TextChoices):
     TAG_DELETED = "TagSupprime", "Étiquette supprimée"
     CONVERSATION_CREATED = "ConversationCreee", "Conversation créée"
     MESSAGE_CREATED = "MessageCree", "Message créé"
+    DOCUMENT_ADDED = "DocumentAjoute", "Document ajouté"
     CANDIDATURE_ETAPE_CHANGED = (
         "CandidatureEtapeModifiee",
         "Étape de la candidature modifiée",

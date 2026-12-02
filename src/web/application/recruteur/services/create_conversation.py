@@ -66,6 +66,33 @@ def create_conversation(
             action=AuditAction.CONVERSATION_CREATED,
             details={"type": "conversation", "id": conversation.id},
         )
+        log_action(
+            actor_id=auteur_id,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.MESSAGE_CREATED,
+            details={
+                "type": "message",
+                "id": message.id,
+                "related_type": "conversation",
+                "related_id": conversation.id,
+            },
+        )
+        for document in attachements:
+            log_action(
+                actor_id=auteur_id,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=candidature_id,
+                action=AuditAction.DOCUMENT_ADDED,
+                details={
+                    "type": "document",
+                    "id": document.id,
+                    "related_type": "message",
+                    "related_id": message.id,
+                },
+            )
 
     return (
         ConversationModel.objects.by_candidature(candidature_id)
