@@ -69,8 +69,8 @@ def save_emplois_reference(jobs: list[IngresEmploiReference]) -> EmploisReferenc
     )
     archived = (
         EmploiReferenceModel.objects.by_referential(referential)
-        .filter(archived_at__isnull=True)
-        .exclude(code__in=[job.identifiant for job in jobs])
+        .active()
+        .excluding_codes([job.identifiant for job in jobs])
         .update(archived_at=now, updated_at=now)
     )
     MetierModel.objects.link_emplois_reference()
@@ -79,7 +79,5 @@ def save_emplois_reference(jobs: list[IngresEmploiReference]) -> EmploisReferenc
         created=len(to_create),
         updated=len(to_update),
         archived=archived,
-        unlinked_metiers=MetierModel.objects.filter(
-            emploi_reference__isnull=True
-        ).count(),
+        unlinked_metiers=MetierModel.objects.without_emploi_reference().count(),
     )

@@ -8,6 +8,12 @@ class EmploiReferenceQuerySet(models.QuerySet):
     def by_referential(self, referential: str) -> "EmploiReferenceQuerySet":
         return self.filter(job_family_referential=referential)
 
+    def active(self) -> "EmploiReferenceQuerySet":
+        return self.filter(archived_at__isnull=True)
+
+    def excluding_codes(self, codes: list[str]) -> "EmploiReferenceQuerySet":
+        return self.exclude(code__in=codes)
+
 
 class EmploiReferenceModel(BaseDatedModel):
     code = models.CharField(max_length=8)
