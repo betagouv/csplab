@@ -1,6 +1,10 @@
 from django.db import models
+from django.db.models import OuterRef, Subquery
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
 
+from infrastructure.django_apps.referentiel.models.emploi_reference import (
+    EmploiReferenceModel,
+)
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
 
@@ -29,6 +33,15 @@ class MetierQuerySet(models.QuerySet):
     def stable_order(self) -> "MetierQuerySet":
         return self.order_by("offer_family_code", "id")
 
+    def link_emplois_reference(self) -> int:
+        emplois_reference = EmploiReferenceModel.objects.filter(
+            code=OuterRef("offer_family_code"),
+            job_family_referential=OuterRef("job_family_referential"),
+        )
+        return self.update(
+            emploi_reference=Subquery(emplois_reference.values("id")[:1])
+        )
+
 
 class MetierModel(BaseDatedModel):
     external_id = models.CharField(max_length=8, unique=True)
@@ -36,6 +49,13 @@ class MetierModel(BaseDatedModel):
     definition_synthetique = models.TextField(null=True, blank=True)
     domaine_fonctionnel_code = models.CharField(max_length=3)
     offer_family_code = models.CharField(max_length=8)
+    emploi_reference = models.ForeignKey(
+        EmploiReferenceModel,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="metiers",
+    )
     job_family_referential = models.CharField(
         max_length=50,
         choices=JobFamilyReferential.choices,
