@@ -48,9 +48,10 @@ export const SansDroitPublier: Story = { name: '9. Agent sans le droit « Publie
 export const Recrutements: Story = { name: '10. Mes recrutements', render: story({ nom: 'recrutements' }) }
 export const Parametres: Story = { name: '11. Paramètres de l\'organisme (vrais écrans)', render: story({ nom: 'parametres' }) }
 
-// Lien direct vers le tiroir « Modifier les droits d'accès » d'un agent qui rédige les offres (Alice, 02/12/2026) :
-// à l'ouverture, la story ouvre le menu « … » de Julien Lefèvre puis « Modifier les droits d'accès », au clavier
-// comme le ferait une personne (le menu ne s'ouvre pas sur un simple clic programmé).
+// Liens directs vers un tiroir « Modifier les droits d'accès » (Alice, 02/12/2026), pour les diapositives : à
+// l'ouverture, la story ouvre le menu « … » d'une personne puis « Modifier les droits d'accès », au clavier comme le
+// ferait une personne (le menu ne s'ouvre pas sur un simple clic programmé). Le menu de gauche est replié pour laisser
+// la place au tiroir : l'état est lu au montage, puis on remet celui d'avant pour ne pas changer les autres stories.
 async function attendre<T>(trouver: () => T | null | undefined, delai = 10000): Promise<T> {
   const debut = Date.now()
   while (Date.now() - debut < delai) {
@@ -63,20 +64,46 @@ async function attendre<T>(trouver: () => T | null | undefined, delai = 10000): 
   throw new Error('Élément introuvable')
 }
 
+const SIDEBAR = 'csp_sidebar_state'
+let sidebarAvant: string | null = null
+
+function ouvrirDroits(personne: string): Pick<Story, 'beforeEach' | 'play'> {
+  return {
+    beforeEach: () => {
+      sidebarAvant = localStorage.getItem(SIDEBAR)
+      localStorage.setItem(SIDEBAR, 'false')
+    },
+    play: async () => {
+      const bouton = await attendre(() => document.querySelector<HTMLElement>(`[aria-label="Actions pour ${personne}"]`))
+      if (sidebarAvant === null) {
+        localStorage.removeItem(SIDEBAR)
+      }
+      else {
+        localStorage.setItem(SIDEBAR, sidebarAvant)
+      }
+      bouton.focus()
+      bouton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      const item = await attendre(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        .find(e => e.textContent?.includes('Modifier les droits')))
+      item.click()
+    },
+  }
+}
+
 export const ParametresDroits: Story = {
   name: '11 bis. Paramètres — modifier les droits d\'un agent',
   render: story({ nom: 'parametres' }),
-  play: async () => {
-    const bouton = await attendre(() => document.querySelector<HTMLElement>('[aria-label="Actions pour Julien Lefèvre"]'))
-    bouton.focus()
-    bouton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-    const item = await attendre(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-      .find(e => e.textContent?.includes('Modifier les droits')))
-    item.click()
-  },
+  ...ouvrirDroits('Julien Lefèvre'),
 }
+
 export const Televersee: Story = { name: '12. Offre téléversée — candidatures gérées hors ATS', render: story({ nom: 'offre', id: 'OFF-2026-0112' }) }
 // LinkedIn désactivé par l'organisme : la ligne reste, grisée (retour PO, 01/12/2026).
 export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }, true, { sansLinkedin: true }) }
 // Onglet « Recrutement » de la page de l'offre : chiffres et accès rapides (retour PO, 01/12/2026, piste à tester).
 export const OngletRecrutement: Story = { name: '14. Offre en ligne — onglet Recrutement', render: story({ nom: 'offre', id: 'OFF-2026-0131', section: 'recrutement' }) }
+
+export const EquipeRoles: Story = {
+  name: '14 bis. Équipe d\'un recrutement — modifier le rôle d\'un membre',
+  render: story({ nom: 'recrutement', id: 'OFF-2026-0131', vue: 'equipe' }),
+  ...ouvrirDroits('Jeanne Dupont'),
+}
