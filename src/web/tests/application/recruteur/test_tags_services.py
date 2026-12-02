@@ -33,6 +33,7 @@ from infrastructure.factories.recruteur.note_django_factory import NoteDjangoFac
 from infrastructure.factories.tag.tag_django_factory import (
     CandidatureTagDjangoFactory,
     NoteTagDjangoFactory,
+    RecrutementAgentTagDjangoFactory,
     TagDjangoFactory,
 )
 
@@ -88,10 +89,20 @@ def test_update_rolls_back_when_audit_log_fails(superviseur):
     "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
-def test_delete_rolls_back_when_audit_log_fails(superviseur):
+@pytest.mark.parametrize(
+    ("category", "usage_factory"),
+    [
+        (TagCategory.CANDIDATURE, None),
+        (TagCategory.CANDIDATURE, CandidatureTagDjangoFactory),
+        (TagCategory.NOTE, NoteTagDjangoFactory),
+        (TagCategory.RECRUTEMENT_AGENT, RecrutementAgentTagDjangoFactory),
+    ],
+    ids=["unused", "candidature", "note", "recrutement_agent"],
+)
+def test_delete_rolls_back_when_audit_log_fails(superviseur, category, usage_factory):
     agent, organisme = superviseur
-    tag = TagDjangoFactory(organisme=organisme)
-    CandidatureTagDjangoFactory(tag=tag)
+    tag = TagDjangoFactory(organisme=organisme, category=category)
+    usage = usage_factory(tag=tag) if usage_factory else None
 
     with pytest.raises(RuntimeError):
         delete_tag(
@@ -99,7 +110,8 @@ def test_delete_rolls_back_when_audit_log_fails(superviseur):
         )
 
     assert TagModel.objects.filter(pk=tag.pk).exists()
-    assert CandidatureTagModel.objects.filter(tag=tag).exists()
+    if usage:
+        assert type(usage).objects.filter(pk=usage.pk).exists()
 
 
 @patch.object(
