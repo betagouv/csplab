@@ -13,6 +13,9 @@ class AuditLogWriter:
     def __init__(self, repository: IAuditLogRepository) -> None:
         self._repository = repository
 
+    # TODO(#2732): adaptateur temporaire (actor_type figé à "agent", donc faux pour
+    # les acteurs candidats), retiré quand les appels passent à
+    # application.commons.services.log_action.
     def log_action(
         self,
         *,
@@ -25,9 +28,10 @@ class AuditLogWriter:
             AuditLog(
                 event_id=None,
                 occurred_at=datetime.now(tz=timezone.utc),
-                utilisateur_id=utilisateur_id,
-                ressource_kind=ressource_kind,
-                ressource_id=entity.entity_id,
-                event_name=event_name,
+                actor_id=utilisateur_id,
+                actor_type="agent",
+                object_type=ressource_kind,
+                object_id=entity.entity_id,
+                action=event_name,
             )
         )

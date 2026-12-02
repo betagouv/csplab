@@ -13,6 +13,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
@@ -29,9 +30,6 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 
@@ -59,12 +57,12 @@ def test_returns_reussite_for_each_recrutement_belonging_to_organisme(db):
         )
         assert recrutement_agent.role == AgentRecrutementRole.RESPONSABLE.value
         assert recrutement_agent.date_revocation is None
-        logs = PostgresAuditLogRepository().get_logs_for_ressource(
-            "RecrutementAgent", recrutement.pk
-        )
+        logs = AuditLogModel.objects.filter(
+            object_type="RecrutementAgent", object_id=recrutement.pk
+        ).order_by("occurred_at")
         assert len(logs) == 1
-        assert logs[0].event_name == "AgentRecrutementAjoute"
-        assert logs[0].utilisateur_id == responsable.utilisateur_id
+        assert logs[0].action == "AgentRecrutementAjoute"
+        assert logs[0].actor_id == responsable.utilisateur_id
 
 
 def test_staff_bypasses_role_check(db):
@@ -229,11 +227,11 @@ def test_upgrades_existing_membership_to_responsable(db):
     )
     assert recrutement_agent.id == existant.id
     assert recrutement_agent.role == AgentRecrutementRole.RESPONSABLE.value
-    logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "RecrutementAgent", recrutement.pk
-    )
+    logs = AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=recrutement.pk
+    ).order_by("occurred_at")
     assert len(logs) == 1
-    assert logs[0].event_name == "AgentRecrutementModifie"
+    assert logs[0].action == "AgentRecrutementModifie"
 
 
 def test_reintegrates_agent_previously_revoked_from_recrutement(db):
@@ -333,9 +331,6 @@ def test_reports_echec_for_recrutement_belonging_to_another_organisme(db, positi
     assert not RecrutementAgentModel.objects.filter(
         recrutement_id=invalide.pk, agent_id=membre.utilisateur_id
     ).exists()
-    assert (
-        PostgresAuditLogRepository().get_logs_for_ressource(
-            "RecrutementAgent", invalide.pk
-        )
-        == []
-    )
+    assert not AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=invalide.pk
+    ).exists()

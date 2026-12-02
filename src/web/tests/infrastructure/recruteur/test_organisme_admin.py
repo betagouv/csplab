@@ -7,6 +7,7 @@ from django.test import RequestFactory
 from pydantic import ValidationError
 from referentiel.value_objects.verse import Verse
 
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.admin import (
     CreateOrganismeAdminForm,
     OrganismeAdmin,
@@ -14,9 +15,6 @@ from infrastructure.django_apps.recruteur.admin import (
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 VALID_SIRET = "19754687200015"
@@ -82,8 +80,10 @@ def test_create_persists_the_organisme_through_the_service(
         "region": "04",
         "department": "76",
     }
-    logs = PostgresAuditLogRepository().get_logs_for_ressource("Organisme", created.id)
-    assert [(log.event_name, log.utilisateur_id) for log in logs] == [
+    logs = AuditLogModel.objects.filter(
+        object_type="Organisme", object_id=created.id
+    ).order_by("occurred_at")
+    assert [(log.action, log.actor_id) for log in logs] == [
         ("OrganismeCree", staff.username)
     ]
 

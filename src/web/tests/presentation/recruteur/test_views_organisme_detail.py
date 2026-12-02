@@ -36,9 +36,6 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
 from infrastructure.factories.recruteur.etapes_recrutement_factory import (
     EtapeRecrutementFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 from tests.utils.dates import datetime_to_drf_representation
 
 fake = Faker("fr_FR")
@@ -112,8 +109,10 @@ def etapes_as_json(etapes: tuple[EtapeRecrutement, ...]) -> list[dict]:
 
 
 def _organisme_audit_logs():
-    return PostgresAuditLogRepository().get_logs_for_ressource(
-        "OrganismeRecruteur", UUID(ORGANISME_UUID)
+    return list(
+        AuditLogModel.objects.filter(
+            object_type="OrganismeRecruteur", object_id=UUID(ORGANISME_UUID)
+        ).order_by("occurred_at")
     )
 
 
@@ -290,7 +289,7 @@ class TestOrganismeDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert list(
             AuditLogModel.objects.values_list(
-                "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+                "object_type", "object_id", "action", "actor_id"
             )
         ) == [
             (
@@ -549,9 +548,9 @@ class TestInitEtapesRecrutementOrganismeView:
 
         logs = _organisme_audit_logs()
         assert len(logs) == 1
-        assert logs[0].event_name == "OrganismeEtapesInitialises"
-        assert logs[0].utilisateur_id == test_user.username
-        assert logs[0].ressource_id == UUID(ORGANISME_UUID)
+        assert logs[0].action == "OrganismeEtapesInitialises"
+        assert logs[0].actor_id == test_user.username
+        assert logs[0].object_id == UUID(ORGANISME_UUID)
 
     def test_updated_at_advances(self, authenticated_client, test_user):
         _, organisme = create_organisme_with_agent(
@@ -870,7 +869,7 @@ class TestPutEtapesRecrutementOrganismeView:
         assert response.status_code == status.HTTP_200_OK
         sourcing = response.json()[1]["uuid"]
         entries = AuditLogModel.objects.values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
         expected = [
             (

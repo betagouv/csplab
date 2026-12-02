@@ -469,10 +469,10 @@ class TestCandidatureConversationDetailView:
         assert all(d.candidature_id == candidature_id for d in documents)
         assert all(d.depose_par_id == test_user.username for d in documents)
 
-        audit = AuditLogModel.objects.get(ressource_id=message.pk)
-        assert audit.ressource_kind == "Message"
-        assert audit.event_name == "MessageCree"
-        assert audit.utilisateur_id == test_user.username
+        audit = AuditLogModel.objects.get(object_id=message.pk)
+        assert audit.object_type == "Message"
+        assert audit.action == "MessageCree"
+        assert audit.actor_id == test_user.username
 
         listed = authenticated_client.get(url).json()["results"]
         assert listed[-1]["content"] == "Merci"

@@ -40,8 +40,8 @@ def _superviseur_et_membre():
 def _member_events(agent_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="RecrutementAgent", ressource_id=agent_id
-        ).values_list("event_name", flat=True)
+            object_type="RecrutementAgent", object_id=agent_id
+        ).values_list("action", flat=True)
     )
 
 

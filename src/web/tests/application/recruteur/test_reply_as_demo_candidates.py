@@ -58,8 +58,8 @@ def test_replies_as_the_demo_candidate_to_an_agent_message(db):
         candidat_id,
     )
     assert list(
-        AuditLogModel.objects.filter(event_name="MessageCree").values_list(
-            "utilisateur_id", "ressource_kind", "ressource_id"
+        AuditLogModel.objects.filter(action="MessageCree").values_list(
+            "actor_id", "object_type", "object_id"
         )
     ) == [(candidat_id, "Message", reply.id)]
     assert list(

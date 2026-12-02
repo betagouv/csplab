@@ -367,10 +367,10 @@ class TestCreateConversation:
         conversation = ConversationModel.objects.get(pk=created["uuid"])
         assert conversation.candidature_id == candidature.pk
         assert conversation.objet == "Convocation"
-        audit = AuditLogModel.objects.get(ressource_id=conversation.pk)
-        assert audit.ressource_kind == "Conversation"
-        assert audit.event_name == "ConversationCreee"
-        assert audit.utilisateur_id == agent.utilisateur_id
+        audit = AuditLogModel.objects.get(object_id=conversation.pk)
+        assert audit.object_type == "Conversation"
+        assert audit.action == "ConversationCreee"
+        assert audit.actor_id == agent.utilisateur_id
         pieces_jointes = MessageDocumentModel.objects.select_related("document").filter(
             message__conversation_id=conversation.pk
         )

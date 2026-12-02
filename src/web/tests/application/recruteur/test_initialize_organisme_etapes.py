@@ -7,6 +7,7 @@ from application.recruteur.services.initialize_organisme_etapes import (
 )
 from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.factories.identite.organisme_django_factory import (
     create_organisme_with_agent,
@@ -14,14 +15,13 @@ from infrastructure.factories.identite.organisme_django_factory import (
 from infrastructure.factories.recruteur.etapes_recrutement_factory import (
     EtapeRecrutementFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def _audit_logs(organisme_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource(
-        "OrganismeRecruteur", organisme_id
+    return list(
+        AuditLogModel.objects.filter(
+            object_type="OrganismeRecruteur", object_id=organisme_id
+        ).order_by("occurred_at")
     )
 
 

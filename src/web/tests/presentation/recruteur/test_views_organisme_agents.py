@@ -40,7 +40,7 @@ def _url(organisme_id):
 def _audit_logs():
     return list(
         AuditLogModel.objects.values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
     )
 

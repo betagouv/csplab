@@ -857,6 +857,8 @@ class CandidatureDetailSerializer(serializers.Serializer):
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
+    utilisateur_id = serializers.UUIDField(source="actor_id")
+    event_name = serializers.CharField(source="action", max_length=255)
     utilisateur_prenom = serializers.CharField()
     utilisateur_nom = serializers.CharField()
 

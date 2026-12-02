@@ -36,11 +36,7 @@ _EVENEMENTS = [
 def _seed_log(
     *, occurred_at: datetime, event_name: str, prenom: str, nom: str
 ) -> AuditLogModel:
-    log = AuditLogDjangoFactory.build(
-        occurred_at=occurred_at,
-        event_name=event_name,
-        ressource_kind="CandidatureRecruteur",
-    )
+    log = AuditLogDjangoFactory.build(occurred_at=occurred_at, action=event_name)
     log.utilisateur_prenom = prenom
     log.utilisateur_nom = nom
     return log

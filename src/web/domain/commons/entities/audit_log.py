@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from ddd.entity import Entity
@@ -9,7 +10,9 @@ from ddd.entity import Entity
 class AuditLog(Entity):
     event_id: UUID | None
     occurred_at: datetime
-    utilisateur_id: UUID
-    ressource_kind: str
-    ressource_id: UUID
-    event_name: str
+    actor_id: UUID
+    actor_type: str
+    object_type: str
+    object_id: UUID
+    action: str
+    details: dict[str, Any] = field(default_factory=dict)

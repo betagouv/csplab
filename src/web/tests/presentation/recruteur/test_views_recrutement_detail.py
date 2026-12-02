@@ -1075,7 +1075,7 @@ def _corps(etape_id, candidature_ids, motif_refus=None) -> dict:
 def _audit() -> list[tuple]:
     return list(
         AuditLogModel.objects.order_by("occurred_at").values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
     )
 
