@@ -10,6 +10,9 @@ from application.commons.services.calculate_daily_stats import (
 )
 from application.ingestion.interfaces.load_documents_input import LoadDocumentsInput
 from application.ingestion.interfaces.load_operation_type import LoadOperationType
+from application.ingestion.services.import_emplois_reference import (
+    import_emplois_reference,
+)
 from config.logger_names import LoggerName
 from domain.ingestion.entities.document import DocumentType
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
@@ -29,6 +32,24 @@ def ingest_corps():
 @db_periodic_task(crontab(day="1", hour="5", minute="0"))
 def ingest_metiers():
     enqueue_ingestion_from_api(DocumentType.METIERS)
+
+
+@db_periodic_task(
+    crontab(day="1", hour="6", minute="0"),
+    retries=INGESTION_TASK_RETRIES,
+    retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS,
+)
+@lock_task("ingest-emplois-reference")
+def ingest_emplois_reference():
+    result = import_emplois_reference()
+    logging.getLogger(LoggerName.INGESTION.value).info(
+        "✅ Emplois de référence imported: %d created, %d updated, %d archived, "
+        "%d metiers without emploi de référence",
+        result.created,
+        result.updated,
+        result.archived,
+        result.unlinked_metiers,
+    )
 
 
 def enqueue_ingestion_from_api(document_type: DocumentType):

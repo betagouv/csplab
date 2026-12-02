@@ -19,6 +19,7 @@ from presentation.ingestion.tasks import (
     clean_documents,
     ingest_concours,
     ingest_corps,
+    ingest_emplois_reference,
     ingest_metiers,
     load_documents,
     vectorize_documents,
@@ -28,7 +29,7 @@ from presentation.ingestion.tasks import (
 
 @pytest.mark.parametrize(
     "task",
-    [ingest_corps, ingest_metiers, ingest_concours],
+    [ingest_corps, ingest_metiers, ingest_emplois_reference, ingest_concours],
 )
 def test_periodic_task_runs_once_per_scheduled_hour(task):
     first_day_of_month = datetime(2026, 6, 1)
