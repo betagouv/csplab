@@ -2,7 +2,7 @@
 titre: "Lecture des offres : `metier_libelle` est le libellé de l'emploi de référence"
 type: modifie
 date: 2026-12-02
-pr: 0
+pr: 2769
 liens:
   - https://github.com/betagouv/csplab/issues/2712
 ---
