@@ -1,27 +1,30 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef, useId } from 'vue'
+import type { DroitsOffres } from './roles'
+import { onBeforeUnmount, reactive, ref, shallowRef, useId } from 'vue'
+import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { droitsDe, roleDe } from './roles'
 
-// « Type d'utilisateur » en tableau comparatif (Alice, 01/12/2026), à la manière des comparateurs de forfaits : trois
-// colonnes qu'on choisit d'un clic, et les droits de chacune en lignes. Le superviseur a tout ; deux types d'agent :
-// l'agent classique et l'agent qui crée et publie les offres.
-// Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès ») n'a que deux choix
-// (superviseur, agent) : le proto y ajoute « Agent rédacteur » (`roles.ts`), masque les boutons radio, affiche ce
-// tableau à la place et coche le vrai bouton correspondant. Le tiroir est élargi pour le tableau. Le code de l'application n'est pas modifié.
+// « Type d'utilisateur » en tableau comparatif (Alice, 01/12/2026), à la manière des comparateurs de forfaits : les
+// types en colonnes qu'on choisit d'un clic, et les droits de chacun en lignes.
+// Retour PO (Alice, 02/12/2026) : créer et publier les offres sont deux droits séparés (qui crée ne publie pas
+// forcément). Ils sortent du tableau, qui ne compare plus que superviseur et agent, et deviennent deux cases à cocher
+// sous le tableau, pour un agent. Le superviseur a tous les droits, offres comprises.
+// Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès ») n'a que deux choix : le
+// proto y ajoute un rôle par combinaison de droits (`roles.ts`), masque les boutons radio, affiche ce tableau à la
+// place et coche le vrai bouton correspondant. Le tiroir est élargi pour le tableau. Le code de l'application n'est
+// pas modifié.
 
-type Type = 'superviseur' | 'agent' | 'redacteur'
+type Type = 'superviseur' | 'agent'
 
 const TYPES: { id: Type, nom: string, description: string }[] = [
   { id: 'superviseur', nom: 'Superviseur', description: 'A tous les droits sur l\'organisme.' },
   { id: 'agent', nom: 'Agent', description: 'Participe aux recrutements auxquels il est rattaché.' },
-  { id: 'redacteur', nom: 'Agent rédacteur', description: 'Participe aux recrutements, crée et publie les offres.' },
 ]
 
 const DROITS: { libelle: string, types: Type[] }[] = [
-  { libelle: 'Accéder à l\'espace de l\'organisme', types: ['agent', 'redacteur', 'superviseur'] },
-  { libelle: 'Participer aux recrutements auxquels il est rattaché', types: ['agent', 'redacteur', 'superviseur'] },
-  { libelle: 'Créer et modifier des offres d\'emploi', types: ['redacteur', 'superviseur'] },
-  { libelle: 'Publier des offres d\'emploi', types: ['redacteur', 'superviseur'] },
+  { libelle: 'Accéder à l\'espace de l\'organisme', types: ['agent', 'superviseur'] },
+  { libelle: 'Participer aux recrutements auxquels il est rattaché', types: ['agent', 'superviseur'] },
   { libelle: 'Inviter des utilisateurs', types: ['superviseur'] },
   { libelle: 'Attribuer les responsables des recrutements', types: ['superviseur'] },
   { libelle: 'Paramétrer l\'organisme (étapes, étiquettes)', types: ['superviseur'] },
@@ -31,10 +34,7 @@ const DROITS: { libelle: string, types: Type[] }[] = [
 const hote = shallowRef<HTMLElement | null>(null)
 const groupe = shallowRef<HTMLElement | null>(null)
 const choisi = ref<Type>('agent')
-
-function radioReel(role: Type): HTMLElement | null {
-  return groupe.value?.querySelector<HTMLElement>(`[role="radio"][value="${role}"]`) ?? null
-}
+const offres = reactive<DroitsOffres>({ creer: false, publier: false })
 
 function placer() {
   const fieldset = [...document.querySelectorAll<HTMLElement>('.csp-drawer fieldset.csp-radio-group')]
@@ -54,8 +54,9 @@ function placer() {
   fieldset.after(el)
   // Tiroir élargi pour le tableau (taille « xl » du design system).
   fieldset.closest<HTMLElement>('.csp-drawer')?.style.setProperty('--base-drawer-width', '42rem')
-  const reel = fieldset.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute('value')
-  choisi.value = TYPES.some(t => t.id === reel) ? reel as Type : 'agent'
+  const reel = fieldset.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute('value') ?? 'agent'
+  choisi.value = reel === 'superviseur' ? 'superviseur' : 'agent'
+  Object.assign(offres, droitsDe(reel))
   hote.value = el
 }
 const observateur = new MutationObserver(placer)
@@ -63,9 +64,19 @@ observateur.observe(document.body, { childList: true, subtree: true })
 placer()
 onBeforeUnmount(() => observateur.disconnect())
 
+/** Coche le vrai bouton radio du rôle qui correspond au type et aux droits choisis. */
+function appliquer() {
+  groupe.value?.querySelector<HTMLElement>(`[role="radio"][value="${roleDe(choisi.value, offres)}"]`)?.click()
+}
+
 function choisir(t: Type) {
   choisi.value = t
-  radioReel(t)?.click()
+  appliquer()
+}
+
+function cocher(droit: keyof DroitsOffres, valeur: boolean | undefined) {
+  offres[droit] = !!valeur
+  appliquer()
 }
 
 const nom = useId()
@@ -131,6 +142,35 @@ const nom = useId()
         </template>
       </div>
     </fieldset>
+
+    <fieldset class="offres">
+      <legend class="comparatif__legende">
+        Offres d'emploi
+      </legend>
+      <p
+        v-if="choisi === 'superviseur'"
+        class="offres__texte"
+      >
+        Un superviseur crée et publie les offres d'emploi de l'organisme.
+      </p>
+      <template v-else>
+        <p class="offres__texte">
+          En plus de ses recrutements, cet agent peut :
+        </p>
+        <div class="offres__cases">
+          <CspCheckbox
+            :model-value="offres.creer"
+            label="Créer et modifier des offres d'emploi"
+            @update:model-value="cocher('creer', $event)"
+          />
+          <CspCheckbox
+            :model-value="offres.publier"
+            label="Publier des offres d'emploi"
+            @update:model-value="cocher('publier', $event)"
+          />
+        </div>
+      </template>
+    </fieldset>
   </Teleport>
 </template>
 
@@ -151,7 +191,7 @@ const nom = useId()
 
 .comparatif__grille {
   display: grid;
-  grid-template-columns: minmax(9rem, 1.2fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(9rem, 1.2fr) repeat(2, minmax(0, 1fr));
 }
 
 // En-tête de colonne : une « carte » à choisir, comme un forfait.
@@ -224,11 +264,11 @@ const nom = useId()
 }
 
 // Dernière ligne : on ferme le bas des colonnes.
-.cellule:nth-last-child(-n + 3) {
+.cellule:nth-last-child(-n + 2) {
   border-bottom: 1px solid var(--border-default-grey);
 }
 
-.cellule--choisie:nth-last-child(-n + 3) {
+.cellule--choisie:nth-last-child(-n + 2) {
   border-bottom: 2px solid var(--border-active-blue-france);
 }
 
@@ -238,6 +278,24 @@ const nom = useId()
 
 .cellule__non {
   color: var(--text-disabled-grey);
+}
+
+.offres {
+  margin: var(--csp-space-6) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.offres__texte {
+  margin: 0 0 var(--csp-space-3);
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
+}
+
+.offres__cases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-3);
 }
 
 .sr-only {

@@ -463,3 +463,9 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
     design system (rien d'équivalent aujourd'hui).
 
 - **Ajout d'un utilisateur (02/12/2026)** : la recherche par courriel du proto trouve une personne dont le nom vient du courriel (prenom.nom@…), ou le membre déjà rattaché (« déjà rattaché à l'organisme » à l'ajout). La personne ajoutée apparaît dans la liste. Faux serveur du proto seulement : le gestionnaire des tests de l'application renvoie toujours la même personne.
+
+- **Créer et publier séparés (retour PO, 02/12/2026)** : « Agent rédacteur » disparaît. Le tableau comparatif ne
+  compare plus que superviseur et agent ; sous le tableau, deux cases « Offres d'emploi » (créer et modifier, publier),
+  indépendantes, pour un agent. La colonne « Type d'utilisateur » affiche « Agent · crée / publie / crée et publie les
+  offres ». Côté proto : un rôle de l'application par combinaison (`vraie-app/roles.ts`).
+  - À l'intégration : des droits sur les offres portés par le serveur, à côté du rôle (pas de rôles combinés).

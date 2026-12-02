@@ -9,6 +9,7 @@ import { CANDIDATURE_LISTE, RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatu
 import { dateTri, db, UTILISATEUR } from '../variants/mvp/store'
 import { referenceCsp } from '../variants/mvp/suivi'
 import { candidaturesDe } from './candidatures'
+import { roleDe } from './roles'
 
 type RecrutementsActifs = components['schemas']['RecrutementsActifs']
 type RecrutementsArchives = components['schemas']['RecrutementsArchives']
@@ -189,8 +190,8 @@ export function changerRole(agentId: string, role: string): AgentOrganisme | und
 }
 
 /**
- * Membres : le superviseur de l'organisme, puis les agents du proto. Un agent qui a le droit « Publier » du proto est
- * « Agent rédacteur » (troisième type, Alice 01/12/2026).
+ * Membres : le superviseur de l'organisme, puis les agents du proto, avec leurs droits « créer » et « publier » les
+ * offres (rôles du proto, `roles.ts`, Alice 02/12/2026).
  */
 export function agentsOrganisme(): AgentOrganisme[] {
   const noms = [db.organisme.superviseur, ...db.organisme.agents.map(a => a.nom).filter(n => n !== db.organisme.superviseur)]
@@ -205,11 +206,11 @@ export function agentsOrganisme(): AgentOrganisme[] {
       email: `${sansAccents(prenom)}.${sansAccents(nom)}@developpement-durable.gouv.fr`.toLowerCase(),
       poste: POSTES[i % POSTES.length],
       role: rolesModifies.get(`a9e0e000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`)
-        ?? (i === 0 ? 'superviseur' : db.organisme.agents.find(a => a.nom === n)?.publier ? 'redacteur' : 'agent'),
+        ?? (i === 0 ? 'superviseur' : roleDe('agent', db.organisme.agents.find(a => a.nom === n) ?? { creer: false, publier: false })),
       date_derniere_activite: i % 3 === 2 ? null : new Date(Date.now() - i * 86400000).toISOString(),
       date_creation_compte: '2026-09-03T09:00:00Z',
     } as AgentOrganisme
-  }).concat(ajoutes.map(a => ({ ...a, role: rolesModifies.get(a.uuid) ?? a.role })))
+  }).concat(ajoutes.map(a => ({ ...a, role: rolesModifies.get(a.uuid) ?? a.role }) as AgentOrganisme))
 }
 
 // Recherche d'un utilisateur par courriel (tiroir « Ajouter un utilisateur », Alice 02/12/2026) : un membre déjà
