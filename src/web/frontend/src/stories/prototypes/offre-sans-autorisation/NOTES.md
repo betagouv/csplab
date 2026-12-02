@@ -469,3 +469,9 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   indépendantes, pour un agent. La colonne « Type d'utilisateur » affiche « Agent · crée / publie / crée et publie les
   offres ». Côté proto : un rôle de l'application par combinaison (`vraie-app/roles.ts`).
   - À l'intégration : des droits sur les offres portés par le serveur, à côté du rôle (pas de rôles combinés).
+  - Itération (Alice, 02/12/2026) : les deux cases deviennent un choix facultatif à deux boutons radio, sous le titre
+    « Droits de l'utilisateur sur les offres d'emploi » (mention « optionnel » en gris) et une phrase qui explique ce
+    qu'est une offre : « Rédiger les offres » ou « Rédiger et publier les offres » (publier suppose de pouvoir
+    modifier). Rien de choisi = aucun droit. Colonne : « Agent · rédige (et publie) les offres ».
+    Manque : une fois un bouton choisi, on ne peut plus revenir à « aucun droit » (comportement normal des boutons
+    radio) — à trancher.

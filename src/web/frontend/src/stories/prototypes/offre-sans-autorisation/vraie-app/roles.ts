@@ -1,7 +1,6 @@
-// Droits sur les offres d'emploi, séparés du type d'utilisateur (retour PO, Alice 02/12/2026) : un agent peut créer
-// les offres, les publier, ou les deux, indépendamment. L'application n'a que deux rôles (superviseur, agent) : le
-// temps que le proto est affiché, on ajoute à ses listes un rôle par combinaison (« agent-creer », « agent-publier »,
-// « agent-creer-publier »), choisi par le tableau comparatif (`ComparatifTypes.vue`) et affiché dans la colonne
+// Droits sur les offres d'emploi, séparés du type d'utilisateur (retour PO, Alice 02/12/2026) : un agent peut rédiger
+// les offres, ou les rédiger et les publier (publier suppose de pouvoir modifier), ou n'avoir aucun droit dessus. L'application n'a que deux rôles (superviseur, agent) : le
+// temps que le proto est affiché, on ajoute à ses listes un rôle par niveau (« agent-creer », « agent-creer-publier »), choisi par le tableau comparatif (`ComparatifTypes.vue`) et affiché dans la colonne
 // « Type d'utilisateur ». Puis on remet les listes à l'origine. Le code de l'application n'est pas modifié.
 // Même exception à la règle d'import que `colonnes.ts` (à voir avec Lucas, consigné dans NOTES.md).
 
@@ -15,7 +14,7 @@ export function roleDe(type: 'superviseur' | 'agent', droits: DroitsOffres): str
   if (type === 'superviseur') {
     return 'superviseur'
   }
-  return ['agent', droits.creer && 'creer', droits.publier && 'publier'].filter(Boolean).join('-')
+  return droits.publier ? 'agent-creer-publier' : droits.creer ? 'agent-creer' : 'agent'
 }
 
 export function droitsDe(role: string): DroitsOffres {
@@ -23,9 +22,8 @@ export function droitsDe(role: string): DroitsOffres {
 }
 
 const ROLES_OFFRES = [
-  { value: 'agent-creer', label: 'Agent · crée les offres' },
-  { value: 'agent-publier', label: 'Agent · publie les offres' },
-  { value: 'agent-creer-publier', label: 'Agent · crée et publie les offres' },
+  { value: 'agent-creer', label: 'Agent · rédige les offres' },
+  { value: 'agent-creer-publier', label: 'Agent · rédige et publie les offres' },
 ]
 
 export function appliquerRoles(): () => void {

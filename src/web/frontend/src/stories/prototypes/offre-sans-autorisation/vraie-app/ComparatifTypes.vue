@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { DroitsOffres } from './roles'
-import { onBeforeUnmount, reactive, ref, shallowRef, useId } from 'vue'
-import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
+import { RadioGroupRoot } from 'reka-ui'
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspRadio from '@/components/base/CspRadio/CspRadio.vue'
 import { droitsDe, roleDe } from './roles'
 
 // « Type d'utilisateur » en tableau comparatif (Alice, 01/12/2026), à la manière des comparateurs de forfaits : les
 // types en colonnes qu'on choisit d'un clic, et les droits de chacun en lignes.
 // Retour PO (Alice, 02/12/2026) : créer et publier les offres sont deux droits séparés (qui crée ne publie pas
-// forcément). Ils sortent du tableau, qui ne compare plus que superviseur et agent, et deviennent deux cases à cocher
-// sous le tableau, pour un agent. Le superviseur a tous les droits, offres comprises.
+// forcément). Ils sortent du tableau, qui ne compare plus que superviseur et agent. Sous le tableau, pour un agent, un
+// choix facultatif à deux boutons radio (Alice, 02/12/2026) : « Rédiger les offres » ou « Rédiger et publier les
+// offres » ; rien de choisi = aucun droit sur les offres. Le superviseur a tous les droits, offres comprises.
 // Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès ») n'a que deux choix : le
 // proto y ajoute un rôle par combinaison de droits (`roles.ts`), masque les boutons radio, affiche ce tableau à la
 // place et coche le vrai bouton correspondant. Le tiroir est élargi pour le tableau. Le code de l'application n'est
@@ -74,10 +76,13 @@ function choisir(t: Type) {
   appliquer()
 }
 
-function cocher(droit: keyof DroitsOffres, valeur: boolean | undefined) {
-  offres[droit] = !!valeur
-  appliquer()
-}
+const niveau = computed({
+  get: () => (offres.publier ? 'publier' : offres.creer ? 'rediger' : undefined),
+  set: (n: string | undefined) => {
+    Object.assign(offres, { creer: !!n, publier: n === 'publier' })
+    appliquer()
+  },
+})
 
 const nom = useId()
 </script>
@@ -145,30 +150,36 @@ const nom = useId()
 
     <fieldset class="offres">
       <legend class="comparatif__legende">
-        Offres d'emploi
+        Droits de l'utilisateur sur les offres d'emploi
+        <span
+          v-if="choisi === 'agent'"
+          class="offres__optionnel"
+        >optionnel</span>
       </legend>
       <p
         v-if="choisi === 'superviseur'"
         class="offres__texte"
       >
-        Un superviseur crée et publie les offres d'emploi de l'organisme.
+        Un superviseur rédige et publie les offres d'emploi de l'organisme.
       </p>
       <template v-else>
         <p class="offres__texte">
-          En plus de ses recrutements, cet agent peut :
+          Une offre d'emploi est l'annonce d'un poste à pourvoir, publiée sur Choisir le service public pour recevoir
+          des candidatures.
         </p>
-        <div class="offres__cases">
-          <CspCheckbox
-            :model-value="offres.creer"
-            label="Créer et modifier des offres d'emploi"
-            @update:model-value="cocher('creer', $event)"
+        <RadioGroupRoot
+          v-model="niveau"
+          class="offres__choix"
+        >
+          <CspRadio
+            value="rediger"
+            label="Rédiger les offres"
           />
-          <CspCheckbox
-            :model-value="offres.publier"
-            label="Publier des offres d'emploi"
-            @update:model-value="cocher('publier', $event)"
+          <CspRadio
+            value="publier"
+            label="Rédiger et publier les offres"
           />
-        </div>
+        </RadioGroupRoot>
       </template>
     </fieldset>
   </Teleport>
@@ -292,7 +303,14 @@ const nom = useId()
   color: var(--text-mention-grey);
 }
 
-.offres__cases {
+.offres__optionnel {
+  margin-left: var(--csp-space-2);
+  font-size: var(--csp-font-size-sm);
+  font-weight: 400;
+  color: var(--text-mention-grey);
+}
+
+.offres__choix {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-3);
