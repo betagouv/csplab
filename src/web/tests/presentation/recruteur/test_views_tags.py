@@ -6,6 +6,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.tag.models import (
@@ -44,9 +45,13 @@ def _tag_url(organisme_id, tag_id) -> str:
     )
 
 
-def _logs(tag_id):
-    return AuditLogModel.objects.filter(object_type="Tag", object_id=tag_id).order_by(
-        "occurred_at"
+def _logs(organisme_id, tag_id):
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.ORGANISME,
+            object_id=organisme_id,
+            details__id=str(tag_id),
+        )
     )
 
 
@@ -309,7 +314,7 @@ class TestCreateTag:
             "usage_count": 0,
         }
         assert tag.organisme_id == superviseur_organisme.id
-        (log,) = _logs(tag.id)
+        (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagCree"
 
     def test_color_defaults_to_bleu(self, authenticated_client, superviseur_organisme):
@@ -426,7 +431,7 @@ class TestUpdateTag:
         }
         tag.refresh_from_db()
         assert (tag.name, tag.category, tag.color) == ("Profil expert", "note", "rose")
-        (log,) = _logs(tag.id)
+        (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagModifie"
 
     def test_name_taken_in_category_ignoring_case_is_a_conflict(
@@ -552,7 +557,7 @@ class TestDeleteTag:
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not TagModel.objects.filter(pk=tag.pk).exists()
         assert not CandidatureTagModel.objects.exists()
-        (log,) = _logs(tag.id)
+        (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagSupprime"
 
     def test_agent_is_forbidden(self, authenticated_client, agent_organisme):

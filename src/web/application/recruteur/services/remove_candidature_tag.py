@@ -1,19 +1,16 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotOnCandidature
-from infrastructure.django_apps.tag.models import CandidatureTagModel
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.tag.models import CandidatureTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def remove_candidature_tag(
@@ -42,9 +39,17 @@ def remove_candidature_tag(
         ).delete()
         if deleted == 0:
             raise TagNotOnCandidature(tag_id)
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=candidature_id),
-            ressource_kind="Candidature",
-            event_name="EtiquetteRetiree",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.CANDIDATURE_TAG_DETACHED,
+            details={
+                "type": "tag",
+                "id": tag_id,
+                "name": TagModel.objects.by_id(organisme_id, tag_id)
+                .values_list("name", flat=True)
+                .first(),
+            },
         )

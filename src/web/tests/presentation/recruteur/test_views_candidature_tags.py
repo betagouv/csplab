@@ -10,6 +10,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     CandidatureTagModel,
@@ -55,7 +56,7 @@ def _candidature_tag_url(organisme_id, recrutement_id, candidature_id, tag_id) -
 def _candidature_events(candidature_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            object_type="Candidature", object_id=candidature_id
+            object_type=ObjectType.CANDIDATURE, object_id=candidature_id
         ).values_list("action", flat=True)
     )
 
@@ -252,7 +253,16 @@ class TestCandidatureTagsView:
                 "tag_id", flat=True
             )
         ) == [tag.id]
-        assert _candidature_events(candidature.id) == ["EtiquettePosee"]
+        assert _candidature_events(candidature.id) == [
+            AuditAction.CANDIDATURE_TAG_ATTACHED
+        ]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.CANDIDATURE_TAG_ATTACHED
+        ).details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+        }
 
 
 class TestCandidatureTagDetailView:
@@ -385,4 +395,13 @@ class TestCandidatureTagDetailView:
             autre_etiquette.pk,
             autre_candidature_pose.pk,
         }
-        assert _candidature_events(candidature.id) == ["EtiquetteRetiree"]
+        assert _candidature_events(candidature.id) == [
+            AuditAction.CANDIDATURE_TAG_DETACHED
+        ]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.CANDIDATURE_TAG_DETACHED
+        ).details == {
+            "type": "tag",
+            "id": str(pose.tag_id),
+            "name": pose.tag.name,
+        }
