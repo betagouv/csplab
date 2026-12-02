@@ -1,23 +1,20 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.context_services.recrutement_agent_service import (
     RecrutementAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def update_recrutement_agent(
@@ -56,11 +53,13 @@ def update_recrutement_agent(
         )
         recrutement_agent.role = role
         recrutement_agent.save(update_fields=["role", "updated_at"])
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=agent_id),
-            ressource_kind="RecrutementAgent",
-            event_name="AgentRecrutementRoleModifie",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.RECRUTEMENT,
+            object_id=recrutement_id,
+            action=AuditAction.RECRUTEMENT_AGENT_ROLE_UPDATED,
+            details={"type": "agent", "id": agent_id, "role": role},
         )
 
     return recrutement_agent

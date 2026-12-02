@@ -20,6 +20,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
@@ -69,11 +70,19 @@ def test_responsable_updates_agent_role(db):
         == AgentRecrutementRole.RECRUTEUR.value
     )
 
-    logs = AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=membre.utilisateur_id
-    ).order_by("occurred_at")
+    logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(membre.utilisateur_id),
+        )
+    )
     assert len(logs) == 1
     assert logs[0].action == "AgentRecrutementRoleModifie"
+    assert logs[0].details == {
+        "type": "agent",
+        "id": str(membre.utilisateur_id),
+        "role": AgentRecrutementRole.RECRUTEUR.value,
+    }
     assert logs[0].actor_id == responsable.utilisateur_id
 
 
@@ -170,9 +179,7 @@ def test_denied_when_demandeur_is_not_responsable(db, role):
         ).role
         == AgentRecrutementRole.CONTRIBUTEUR.value
     )
-    assert not AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=membre.utilisateur_id
-    ).exists()
+    assert not AuditLogModel.objects.exists()
 
 
 def test_raises_when_organisme_does_not_exist(db):
@@ -286,10 +293,7 @@ def test_rolls_back_role_update_when_audit_log_write_fails(db, monkeypatch):
     def _raise(*args, **kwargs):
         raise RuntimeError("audit log write failed")
 
-    monkeypatch.setattr(
-        "application.recruteur.services.update_recrutement_agent.AuditLogWriter.log_action",
-        _raise,
-    )
+    monkeypatch.setattr(AuditLogModel.objects, "create", _raise)
 
     with pytest.raises(RuntimeError):
         update_recrutement_agent(

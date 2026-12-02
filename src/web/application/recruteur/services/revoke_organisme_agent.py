@@ -1,20 +1,17 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 from django.utils import timezone
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_agent_errors import AgentNonRattache
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def revoke_organisme_agent(
@@ -34,11 +31,13 @@ def revoke_organisme_agent(
     )
     with transaction.atomic():
         if liaisons.active().update(date_revocation=timezone.now()):
-            AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-                utilisateur_id=utilisateur.username,
-                entity=Entity(entity_id=agent_id),
-                ressource_kind="AgentOrganisme",
-                event_name="AgentOrganismeRoleRevoque",
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.ORGANISME,
+                object_id=organisme_id,
+                action=AuditAction.ORGANISME_AGENT_REVOKED,
+                details={"type": "agent", "id": agent_id},
             )
         try:
             return liaisons.with_agent_profile().get()

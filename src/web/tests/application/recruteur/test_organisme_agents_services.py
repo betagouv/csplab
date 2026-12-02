@@ -15,7 +15,6 @@ from application.recruteur.services.revoke_organisme_agent import (
 from application.recruteur.services.update_organisme_agent import (
     update_organisme_agent,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.errors.organisme_agent_errors import AgentDejaRattache
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.commons.models import AuditLogModel
@@ -27,8 +26,8 @@ from infrastructure.factories.identite.organisme_django_factory import (
 )
 
 audit_log_fails = patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 

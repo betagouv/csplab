@@ -3,16 +3,15 @@ from collections.abc import Sequence
 from datetime import datetime, timezone
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import (
     MotifRefusRequis,
@@ -20,12 +19,10 @@ from domain.recruteur.errors.recrutement_errors import (
     RecrutementInexistant,
 )
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.etape import etapes_ordonnees
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -97,19 +94,30 @@ def change_etape_candidatures(
             updated_by_recruteur=now,
         )
 
-        audit_log_writer = AuditLogWriter(repository=PostgresAuditLogRepository())
         for candidature_id in reussites:
-            audit_log_writer.log_action(
-                utilisateur_id=utilisateur.username,
-                entity=Entity(entity_id=candidature_id),
-                ressource_kind="CandidatureRecruteur",
-                event_name="CandidatureEtapeModifiee",
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=candidature_id,
+                action=AuditAction.CANDIDATURE_ETAPE_CHANGED,
+                details={
+                    "type": "etape",
+                    "id": etape_cible_id,
+                    "name": etape_cible.nom,
+                },
             )
         if reussites:
-            audit_log_writer.log_action(
-                utilisateur_id=utilisateur.username,
-                entity=Entity(entity_id=recrutement.pk),
-                ressource_kind="Recrutement",
-                event_name="EtapeCandidaturesChangees",
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.RECRUTEMENT,
+                object_id=recrutement.pk,
+                action=AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                details={
+                    "type": "etape",
+                    "id": etape_cible_id,
+                    "name": etape_cible.nom,
+                },
             )
     return reussites, echecs

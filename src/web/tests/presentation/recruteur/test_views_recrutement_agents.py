@@ -58,7 +58,7 @@ NOMBRE_REQUETES_POST_ATTENDU = (
     + 3  # update_or_create : savepoint, lookup, savepoint
     + 1  # insert recrutement_agent
     + 2  # release : create, update_or_create
-    + 2  # audit log : update, insert
+    + 1  # audit log : insert
     + 1  # release : service transaction
     + 1  # serializer : agent's utilisateur
     + 1  # serializer : tags
@@ -104,14 +104,6 @@ def _membre(organisme, recrutement, role):
     agent = _agent_a_ajouter(organisme, deja_rattache=True)
     RecrutementAgentDjangoFactory(recrutement=recrutement, agent=agent, role=role.value)
     return agent
-
-
-def _evenements_audit(agent):
-    return list(
-        AuditLogModel.objects.filter(
-            object_type="RecrutementAgent", object_id=agent.utilisateur_id
-        ).values_list("action", flat=True)
-    )
 
 
 def _revocation(agent, role):
@@ -1125,7 +1117,7 @@ class TestResponsableOnAnotherResponsable:
             AgentRecrutementRole.RESPONSABLE.value,
             None,
         )
-        assert _evenements_audit(autre) == []
+        assert not AuditLogModel.objects.exists()
 
     def test_cannot_revoke_another_responsable(self, authenticated_client, test_user):
         organisme, recrutement, _ = _responsable_non_superviseur(test_user)
@@ -1142,7 +1134,7 @@ class TestResponsableOnAnotherResponsable:
             AgentRecrutementRole.RESPONSABLE.value,
             None,
         )
-        assert _evenements_audit(autre) == []
+        assert not AuditLogModel.objects.exists()
 
     @pytest.mark.parametrize(
         "role", [AgentRecrutementRole.RECRUTEUR, AgentRecrutementRole.CONTRIBUTEUR]

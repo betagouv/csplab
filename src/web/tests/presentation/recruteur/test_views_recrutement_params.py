@@ -26,6 +26,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
@@ -791,22 +792,43 @@ class TestInitRecrutementEtapeView:
 
         assert response.status_code == status.HTTP_201_CREATED
         entries = AuditLogModel.objects.values_list(
-            "object_type", "object_id", "action", "actor_id"
+            "object_type",
+            "object_id",
+            "action",
+            "actor_id",
+            "details__id",
+            "details__name",
         )
         expected = [
-            ("EtapeRecrutement", etape.id, "EtapeSupprimee", test_user.username)
+            (
+                "recrutement",
+                recrutement.pk,
+                "EtapeSupprimee",
+                test_user.username,
+                str(etape.id),
+                etape.nom,
+            )
             for etape in (reception, entretien, refus)
         ]
         expected += [
-            ("EtapeRecrutement", UUID(e["uuid"]), "EtapeAjoutee", test_user.username)
+            (
+                "recrutement",
+                recrutement.pk,
+                "EtapeAjoutee",
+                test_user.username,
+                e["uuid"],
+                e["nom"],
+            )
             for e in response.json()
         ]
         expected.append(
             (
-                "Recrutement",
+                "recrutement",
                 recrutement.pk,
                 "RecrutementEtapesReinitialisees",
                 test_user.username,
+                None,
+                None,
             )
         )
         assert sorted(entries, key=str) == sorted(expected, key=str)
@@ -944,20 +966,39 @@ class TestUpdateRecrutementEtapesView:
         assert EtapeModel.objects.get(id=entretien.id).nom == "Entretien RH"
         nouvelle_id = UUID(response.json()[-1]["uuid"])
         entries = AuditLogModel.objects.values_list(
-            "object_type", "object_id", "action", "actor_id"
+            "object_type",
+            "object_id",
+            "action",
+            "actor_id",
+            "details__id",
+            "details__name",
         )
         expected = [
-            ("EtapeRecrutement", second.id, "EtapeReordonnee", test_user.username),
-            ("EtapeRecrutement", entretien.id, "EtapeReordonnee", test_user.username),
-            ("EtapeRecrutement", entretien.id, "EtapeRenommee", test_user.username),
-            ("EtapeRecrutement", nouvelle_id, "EtapeAjoutee", test_user.username),
             (
-                "Recrutement",
+                "recrutement",
+                recrutement.pk,
+                action,
+                test_user.username,
+                str(etape_id),
+                nom,
+            )
+            for etape_id, action, nom in [
+                (second.id, "EtapeReordonnee", "Second"),
+                (entretien.id, "EtapeReordonnee", "Entretien RH"),
+                (entretien.id, "EtapeRenommee", "Entretien RH"),
+                (nouvelle_id, "EtapeAjoutee", response.json()[-1]["nom"]),
+            ]
+        ]
+        expected.append(
+            (
+                "recrutement",
                 recrutement.pk,
                 "RecrutementEtapesMisesAJour",
                 test_user.username,
-            ),
-        ]
+                None,
+                None,
+            )
+        )
         assert sorted(entries, key=str) == sorted(expected, key=str)
 
     def test_patched_etapes_carry_their_actions(self, authenticated_client, test_user):
@@ -1000,7 +1041,9 @@ class TestUpdateRecrutementEtapesView:
         assert response.status_code == status.HTTP_200_OK
         assert not EtapeModel.objects.filter(id=second.id).exists()
         assert AuditLogModel.objects.filter(
-            object_id=second.id, action="EtapeSupprimee"
+            object_id=recrutement.pk,
+            action=AuditAction.ETAPE_DELETED,
+            details__id=str(second.id),
         ).exists()
 
     def test_etape_with_candidatures_cannot_be_deleted(

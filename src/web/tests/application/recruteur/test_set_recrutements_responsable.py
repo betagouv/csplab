@@ -1,3 +1,4 @@
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import pytest
@@ -13,6 +14,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
@@ -57,12 +59,42 @@ def test_returns_reussite_for_each_recrutement_belonging_to_organisme(db):
         )
         assert recrutement_agent.role == AgentRecrutementRole.RESPONSABLE.value
         assert recrutement_agent.date_revocation is None
-        logs = AuditLogModel.objects.filter(
-            object_type="RecrutementAgent", object_id=recrutement.pk
-        ).order_by("occurred_at")
+        logs = list(
+            AuditLogModel.objects.filter(
+                object_type=ObjectType.RECRUTEMENT, object_id=recrutement.pk
+            )
+        )
         assert len(logs) == 1
         assert logs[0].action == "AgentRecrutementAjoute"
         assert logs[0].actor_id == responsable.utilisateur_id
+        assert logs[0].details == {
+            "type": "agent",
+            "id": str(membre.utilisateur_id),
+            "role": AgentRecrutementRole.RESPONSABLE.value,
+        }
+
+
+@patch.object(AuditLogModel, "save", new=Mock(side_effect=RuntimeError("audit failed")))
+def test_rolls_back_every_write_when_the_audit_log_fails(db):
+    responsable, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR
+    )
+    membre = OrganismeAgentDjangoFactory(
+        organisme=organisme, role=AgentOrganismeRole.AGENT.value
+    ).agent
+    recrutement = RecrutementDjangoFactory(organisme=organisme)
+
+    with pytest.raises(RuntimeError):
+        set_recrutements_responsable(
+            organisme_id=organisme.id,
+            recrutement_ids=[recrutement.pk],
+            agent_id=membre.utilisateur_id,
+            utilisateur=responsable.utilisateur,
+        )
+
+    assert not RecrutementAgentModel.objects.filter(
+        recrutement_id=recrutement.pk, agent_id=membre.utilisateur_id
+    ).exists()
 
 
 def test_staff_bypasses_role_check(db):
@@ -227,9 +259,11 @@ def test_upgrades_existing_membership_to_responsable(db):
     )
     assert recrutement_agent.id == existant.id
     assert recrutement_agent.role == AgentRecrutementRole.RESPONSABLE.value
-    logs = AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=recrutement.pk
-    ).order_by("occurred_at")
+    logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT, object_id=recrutement.pk
+        )
+    )
     assert len(logs) == 1
     assert logs[0].action == "AgentRecrutementModifie"
 
@@ -331,6 +365,11 @@ def test_reports_echec_for_recrutement_belonging_to_another_organisme(db, positi
     assert not RecrutementAgentModel.objects.filter(
         recrutement_id=invalide.pk, agent_id=membre.utilisateur_id
     ).exists()
-    assert not AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=invalide.pk
-    ).exists()
+    assert (
+        list(
+            AuditLogModel.objects.filter(
+                object_type=ObjectType.RECRUTEMENT, object_id=invalide.pk
+            )
+        )
+        == []
+    )

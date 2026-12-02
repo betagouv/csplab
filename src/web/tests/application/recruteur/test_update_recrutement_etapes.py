@@ -6,7 +6,6 @@ from django.db import OperationalError, connections
 from application.recruteur.services.update_recrutement_etapes import (
     update_recrutement_etapes,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
@@ -79,8 +78,8 @@ def _assert_etapes_inchangees(recrutement, ordre_avant, noms_avant):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=[None, None, None, RuntimeError("audit log write failed")]),
 )
 def test_rolls_back_every_write_when_the_last_audit_log_fails(db):
