@@ -8,7 +8,6 @@ from django.db.models import Q
 from django.utils import timezone
 
 from config.logger_names import LoggerName
-from domain.commons.entities.audit_log import AuditLog
 from infrastructure.django_apps.commons.enums import (
     ActorType,
     AuditAction,
@@ -51,20 +50,6 @@ class AuditLogModel(BaseDatedModel):
         verbose_name = "Audit Log"
         verbose_name_plural = "Audit Logs"
         ordering = ["-occurred_at"]
-
-    @classmethod
-    def from_entity(cls, audit_log: AuditLog) -> "AuditLogModel":
-        return cls(
-            id=audit_log.entity_id,
-            event_id=audit_log.event_id,
-            occurred_at=audit_log.occurred_at,
-            actor_id=audit_log.actor_id,
-            actor_type=audit_log.actor_type,
-            object_type=audit_log.object_type,
-            object_id=audit_log.object_id,
-            action=audit_log.action,
-            details=audit_log.details,
-        )
 
 
 class AuditLoginLogQuerySet(models.QuerySet):
