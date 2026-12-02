@@ -14,6 +14,7 @@ import { useNav } from '../variants/mvp/nav'
 import { sauvegarder } from '../variants/mvp/store'
 import BoutonPreparation from './BoutonPreparation.vue'
 import { appliquerColonnes } from './colonnes'
+import ComparatifRolesRecrutement from './ComparatifRolesRecrutement.vue'
 import ComparatifTypes from './ComparatifTypes.vue'
 import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
@@ -64,7 +65,7 @@ onMounted(() => {
     }
   })
 
-  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation), h(ComparatifTypes)]) })
+  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
   app.use(createPinia())
   app.use(PiniaColada, { queryOptions: { refetchOnWindowFocus: false } })
   app.use(router)

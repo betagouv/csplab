@@ -479,3 +479,11 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
     Agent : « — » par défaut, puis « Rédaction uniquement » ou ✓ selon le choix du bloc. Le bloc « Droits de
     l'utilisateur sur les offres d'emploi » ne s'affiche que quand « Agent » est choisi.
     Mention « optionnel » retirée du titre : un choix est toujours coché (Alice, 02/12/2026).
+- **Rôle dans le recrutement en tableau comparatif** (Alice, 02/12/2026), même structure que le type d'utilisateur :
+  tiroirs « Ajouter un membre » et « Modifier les droits d'accès » de l'équipe d'un recrutement. Colonnes Responsable,
+  Recruteur, Contributeur (seulement celles que l'application propose : sans le droit de nommer un responsable, pas de
+  colonne Responsable) ; lignes tirées des descriptions des rôles de l'application : consulter les candidatures,
+  rédiger des notes (tous) ; faire avancer les candidatures, communiquer avec les candidats, gérer le processus
+  (responsable, recruteur) ; configurer les étapes, constituer l'équipe (responsable). Tiroir xl.
+  `vraie-app/ComparatifRolesRecrutement.vue` (styles copiés de `ComparatifTypes.vue` : à factoriser en un composant
+  « tableau comparatif à choisir » pour le design system).
