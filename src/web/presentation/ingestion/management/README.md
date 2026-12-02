@@ -18,8 +18,8 @@ Utilise `LoadDocumentsUsecase` pour récupérer et persister les documents depui
 ```
 
 Importe les emplois de référence (nomenclature INGRES `RMFP_EMPL_REF_CSP`) et relie
-chaque métier à l'emploi de référence de son `offer_family_code`. Lancée aussi chaque
-mois, une heure après `load_metiers`.
+chaque métier à l'emploi de référence de son `offer_family_code`. `load_metiers` le fait
+aussi, entre le nettoyage et la vectorisation des métiers.
 
 ### 2. Nettoyer les documents
 

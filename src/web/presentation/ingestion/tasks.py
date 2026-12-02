@@ -34,33 +34,14 @@ def ingest_metiers():
     enqueue_ingestion_from_api(DocumentType.METIERS)
 
 
-@db_periodic_task(
-    crontab(day="1", hour="6", minute="0"),
-    retries=INGESTION_TASK_RETRIES,
-    retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS,
-)
-@lock_task("ingest-emplois-reference")
-def ingest_emplois_reference():
-    result = import_emplois_reference()
-    logging.getLogger(LoggerName.INGESTION.value).info(
-        "✅ Emplois de référence imported: %d created, %d updated, %d archived, "
-        "%d metiers without emploi de référence",
-        result.created,
-        result.updated,
-        result.archived,
-        result.unlinked_metiers,
-    )
-
-
 def enqueue_ingestion_from_api(document_type: DocumentType):
-    HUEY.enqueue(
-        load_documents.s(
-            {"document_type": document_type},
-            usecase_name="load_documents_usecase",
-        )
-        .then(clean_documents, document_type)
-        .then(vectorize_documents, document_type)
-    )
+    pipeline = load_documents.s(
+        {"document_type": document_type},
+        usecase_name="load_documents_usecase",
+    ).then(clean_documents, document_type)
+    if document_type == DocumentType.METIERS:
+        pipeline.then(ingest_emplois_reference)
+    HUEY.enqueue(pipeline.then(vectorize_documents, document_type))
 
 
 @db_periodic_task(crontab(hour="6", minute="0"))
@@ -145,6 +126,20 @@ def _clean_documents(document_type: DocumentType):
             message=f"Failed to clean documents {document_type}",
             details={"error": str(e)},
         ) from e
+
+
+@db_task(retries=INGESTION_TASK_RETRIES, retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS)
+@lock_task("ingest-emplois-reference")
+def ingest_emplois_reference():
+    result = import_emplois_reference()
+    logging.getLogger(LoggerName.INGESTION.value).info(
+        "✅ Emplois de référence imported: %d created, %d updated, %d archived, "
+        "%d metiers without emploi de référence",
+        result.created,
+        result.updated,
+        result.archived,
+        result.unlinked_metiers,
+    )
 
 
 @db_task(retries=INGESTION_TASK_RETRIES, retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS)
