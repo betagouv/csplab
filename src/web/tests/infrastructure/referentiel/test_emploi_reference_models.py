@@ -13,12 +13,14 @@ from infrastructure.factories.referentiel.metier_django_factory import (
 def test_code_is_unique_within_a_referential(db):
     EmploiReferenceDjangoFactory(code="ERAGR001")
 
-    with pytest.raises(IntegrityError):
+    with pytest.raises(
+        IntegrityError, match="emplois_reference_referential_code_unique"
+    ):
         EmploiReferenceDjangoFactory(code="ERAGR001")
 
 
 def test_code_cannot_be_empty(db):
-    with pytest.raises(IntegrityError):
+    with pytest.raises(IntegrityError, match="emplois_reference_code_not_empty"):
         EmploiReferenceDjangoFactory(code="")
 
 
