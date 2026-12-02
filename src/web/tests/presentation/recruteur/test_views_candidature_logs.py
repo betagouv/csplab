@@ -6,12 +6,16 @@ from rest_framework import status
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
 )
+from infrastructure.factories.commons.audit_log_django_factory import (
+    AuditLogDjangoFactory,
+)
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
+from presentation.recruteur.serializers import AuditLogSerializer
 from presentation.recruteur.views.candidature_logs import _EVENEMENTS
 
 NOMBRE_LOGS_SEED = 1 + len(_EVENEMENTS)
@@ -61,3 +65,28 @@ class TestCandidatureLogsView:
         assert body["count"] == NOMBRE_LOGS_SEED
         assert len(body["results"]) == TAILLE_PAGE_LIMITEE
         assert body["next"] is not None
+
+
+def _serialize(**details):
+    log = AuditLogDjangoFactory.build(details=details)
+    log.utilisateur_prenom = "Marie"
+    log.utilisateur_nom = "Martin"
+    return AuditLogSerializer(log).data
+
+
+def test_serializer_exposes_the_type_related_type_and_name_of_details():
+    data = _serialize(
+        type="tag", id=str(uuid4()), name="Urgent", related_type="note", related_id="x"
+    )
+
+    assert (data["type"], data["related_type"], data["name"]) == (
+        "tag",
+        "note",
+        "Urgent",
+    )
+
+
+def test_serializer_returns_null_when_details_are_empty():
+    data = _serialize()
+
+    assert (data["type"], data["related_type"], data["name"]) == (None, None, None)
