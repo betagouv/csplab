@@ -12,6 +12,7 @@ from infrastructure.django_apps.commons.enums import (
     ActorType,
     AuditAction,
     Canal,
+    ObjectType,
     Resultat,
 )
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
@@ -41,7 +42,7 @@ class AuditLogModel(BaseDatedModel):
     actor_id = models.UUIDField()
     actor_type = models.CharField(max_length=10, choices=ActorType.choices)
     action = models.CharField(max_length=255, choices=AuditAction.choices)
-    object_type = models.CharField(max_length=255)
+    object_type = models.CharField(max_length=20, choices=ObjectType.choices)
     object_id = models.UUIDField()
     details = models.JSONField(default=dict, blank=True, encoder=DjangoJSONEncoder)
 
@@ -50,6 +51,23 @@ class AuditLogModel(BaseDatedModel):
         verbose_name = "Audit Log"
         verbose_name_plural = "Audit Logs"
         ordering = ["-occurred_at"]
+        indexes = [
+            models.Index(
+                fields=["object_type", "object_id", "-occurred_at"],
+                name="audit_logs_object_idx",
+            ),
+            models.Index(fields=["actor_id"], name="audit_logs_actor_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(object_type__in=ObjectType.values),
+                name="audit_logs_object_type_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(actor_type__in=ActorType.values),
+                name="audit_logs_actor_type_valid",
+            ),
+        ]
 
 
 class AuditLoginLogQuerySet(models.QuerySet):
