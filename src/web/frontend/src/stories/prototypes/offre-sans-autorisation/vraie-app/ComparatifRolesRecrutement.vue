@@ -111,6 +111,10 @@ const nom = useId()
       <legend class="comparatif__legende">
         {{ LEGENDE }}
       </legend>
+      <p class="comparatif__aide">
+        Le rôle définit la mission de la personne dans ce recrutement ; il peut être différent d'un recrutement à
+        l'autre.
+      </p>
       <div
         class="comparatif__grille"
         :style="{ gridTemplateColumns: `minmax(9rem, 1.2fr) repeat(${colonnes.length}, minmax(0, 1fr))` }"
@@ -182,6 +186,12 @@ const nom = useId()
   font-size: 1rem;
   font-weight: 700;
   color: var(--text-title-grey);
+}
+
+.comparatif__aide {
+  margin: calc(-1 * var(--csp-space-2)) 0 var(--csp-space-3);
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .comparatif__grille {

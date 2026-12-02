@@ -499,6 +499,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   - les rôles sont décrits ainsi : « Pilote le recrutement », « Fait avancer les candidatures », « Donne son avis sur
     les candidatures » ;
   - le champ s'appelle partout « Rôle dans le recrutement » ;
+  - sous ce titre, dans le tableau, une phrase rend la distinction visible : « Le rôle définit la mission de la
+    personne dans ce recrutement ; il peut être différent d'un recrutement à l'autre. » ;
   - sur l'équipe d'un recrutement, le menu et le tiroir « Modifier les droits d'accès » deviennent « Modifier le rôle ».
     Ce changement est fait par injection dans la page (`ComparatifRolesRecrutement.vue`).
 - **Pour Lucas** : dans l'application, le libellé est dans `MembreActionsCell.vue` et dans le titre du tiroir de
