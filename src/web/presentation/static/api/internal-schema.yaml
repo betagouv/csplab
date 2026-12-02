@@ -6474,9 +6474,21 @@ components:
         event_name:
           type: string
           maxLength: 255
+        type:
+          type: string
+          nullable: true
+        related_type:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
       required:
       - event_name
+      - name
       - occurred_at
+      - related_type
+      - type
       - utilisateur_id
       - utilisateur_nom
       - utilisateur_prenom
