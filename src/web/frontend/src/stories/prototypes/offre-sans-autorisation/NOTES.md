@@ -506,3 +506,17 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Pour Lucas** : dans l'application, le libellé est dans `MembreActionsCell.vue` et dans le titre du tiroir de
   `EquipeRecrutementView.vue`, ainsi que dans le test associé. Les descriptions des rôles sont dans
   `equipe-recrutement.ts`. « Modifier les droits d'accès » reste juste dans les paramètres de l'organisme.
+
+## Kanban d'un recrutement plus compact (Alice, 02/12/2026)
+
+- Sur la maquette d'Alice, pour gagner de la place :
+  - pas de statut visible par le candidat en pied de colonne ;
+  - pas de liseré de couleur en tête des colonnes ;
+  - dans la barre du dessus, le mode de vue (Kanban, Liste), la recherche et « Filtres » ont la même hauteur
+    (2,25 rem, au lieu de 32, 35 et 39 px), alignés avec le nombre de candidatures.
+- Le reste est inchangé.
+- Fait par une feuille de style du proto (`VraiesPages.vue`), sans toucher au code de l'application.
+- **Pour Lucas** : dans l'application, cela correspond à :
+  - `CandidatureKanbanColumn.vue` : pied `__hint` et `border-top` d'accent ;
+  - `CandidaturesToolbar.vue` : hauteurs du `CspSegmentedControl` `sm`, de `CspSearchBar` et de `CspButton` `md`, qui
+    ne sont pas harmonisées dans le design system.

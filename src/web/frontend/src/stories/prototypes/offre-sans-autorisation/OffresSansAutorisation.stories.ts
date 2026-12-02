@@ -115,7 +115,7 @@ export const EquipeRoles: Story = {
 }
 
 // Kanban des candidatures d'un recrutement, menu de gauche replié, pour la diapositive « Ce que voit le candidat »
-// (Alice, 02/12/2026) : le pied de chaque colonne dit le statut visible par le candidat.
+// (Alice, 02/12/2026). Depuis, le pied de colonne « Statut visible par le candidat » est retiré du proto (voir NOTES.md).
 export const RecrutementKanban: Story = {
   name: '14 ter. Recrutement — kanban des candidatures',
   render: story({ nom: 'recrutement', id: 'OFF-2026-0131' }),

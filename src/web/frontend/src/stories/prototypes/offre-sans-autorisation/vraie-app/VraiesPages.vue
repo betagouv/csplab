@@ -110,3 +110,38 @@ onBeforeUnmount(() => {
   overflow: auto;
 }
 </style>
+
+<style lang="scss">
+// Kanban des candidatures d'un recrutement (Alice, 02/12/2026), pour gagner de la place : ni statut visible par le
+// candidat en pied de colonne, ni liseré de couleur en tête ; dans la barre du dessus, le mode de vue (Kanban, Liste),
+// la recherche et « Filtres » ont la même hauteur. Limité au proto ; le code de l'application n'est pas modifié.
+.vraies-pages {
+  // Sélecteurs renforcés pour passer devant les styles du composant.
+  .candidatures-kanban-board .candidature-kanban-column {
+    border-top: 0;
+  }
+
+  .candidatures-kanban-board .candidature-kanban-column__hint {
+    display: none;
+  }
+
+  .csp-table-toolbar {
+    --proto-hauteur-barre: 2.25rem;
+
+    .csp-segmented__element label {
+      padding-block: calc((var(--proto-hauteur-barre) - 1.5rem) / 2);
+    }
+
+    .csp-search-bar__field,
+    .csp-search-bar__input {
+      height: var(--proto-hauteur-barre);
+    }
+
+    .csp-btn {
+      min-height: var(--proto-hauteur-barre);
+      height: var(--proto-hauteur-barre);
+      padding-block: 0;
+    }
+  }
+}
+</style>
