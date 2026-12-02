@@ -10,6 +10,7 @@ from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.document import DocumentQuerySet
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationLectureModel,
@@ -469,10 +470,12 @@ class TestCandidatureConversationDetailView:
         assert all(d.candidature_id == candidature_id for d in documents)
         assert all(d.depose_par_id == test_user.username for d in documents)
 
-        audit = AuditLogModel.objects.get(object_id=message.pk)
-        assert audit.object_type == "Message"
-        assert audit.action == "MessageCree"
+        audit = AuditLogModel.objects.get(details__id=str(message.pk))
+        assert audit.object_type == ObjectType.CANDIDATURE
+        assert audit.object_id == candidature_id
+        assert audit.action == AuditAction.MESSAGE_CREATED
         assert audit.actor_id == test_user.username
+        assert audit.actor_type == ActorType.AGENT
 
         listed = authenticated_client.get(url).json()["results"]
         assert listed[-1]["content"] == "Merci"
