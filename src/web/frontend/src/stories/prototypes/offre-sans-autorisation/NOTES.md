@@ -473,8 +473,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
     « Droits de l'utilisateur sur les offres d'emploi » (mention « optionnel » en gris) et une phrase qui explique ce
     qu'est une offre : « Rédiger les offres » ou « Rédiger et publier les offres » (publier suppose de pouvoir
     modifier). Rien de choisi = aucun droit. Colonne : « Agent · rédige (et publie) les offres ».
-    Manque : une fois un bouton choisi, on ne peut plus revenir à « aucun droit » (comportement normal des boutons
-    radio) — à trancher.
+    Point réglé ensuite par un troisième choix « Aucun droit sur les offres » (coché par défaut), pour pouvoir retirer
+    les droits (Alice, 02/12/2026).
   - Itération (Alice, 02/12/2026) : ligne « Offres d'emploi » ajoutée en bas du tableau comparatif. Superviseur : ✓.
     Agent : « — » par défaut, puis « Rédaction uniquement » ou ✓ selon le choix du bloc. Le bloc « Droits de
     l'utilisateur sur les offres d'emploi » ne s'affiche que quand « Agent » est choisi.

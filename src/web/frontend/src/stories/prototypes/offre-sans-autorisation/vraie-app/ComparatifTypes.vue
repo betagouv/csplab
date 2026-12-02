@@ -11,7 +11,7 @@ import { droitsDe, roleDe } from './roles'
 // Retour PO (Alice, 02/12/2026) : créer et publier les offres sont deux droits séparés (qui crée ne publie pas
 // forcément). Ils sortent du tableau, qui ne compare plus que superviseur et agent. Sous le tableau, pour un agent, un
 // choix facultatif à deux boutons radio (Alice, 02/12/2026) : « Rédiger les offres » ou « Rédiger et publier les
-// offres » ; rien de choisi = aucun droit sur les offres. Le superviseur a tous les droits, offres comprises.
+// offres », et « Aucun droit sur les offres » pour pouvoir les retirer (coché par défaut). Le superviseur a tous les droits, offres comprises.
 // Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès ») n'a que deux choix : le
 // proto y ajoute un rôle par combinaison de droits (`roles.ts`), masque les boutons radio, affiche ce tableau à la
 // place et coche le vrai bouton correspondant. Le tiroir est élargi pour le tableau. Le code de l'application n'est
@@ -77,9 +77,9 @@ function choisir(t: Type) {
 }
 
 const niveau = computed({
-  get: () => (offres.publier ? 'publier' : offres.creer ? 'rediger' : undefined),
+  get: () => (offres.publier ? 'publier' : offres.creer ? 'rediger' : 'aucun'),
   set: (n: string | undefined) => {
-    Object.assign(offres, { creer: !!n, publier: n === 'publier' })
+    Object.assign(offres, { creer: n === 'rediger' || n === 'publier', publier: n === 'publier' })
     appliquer()
   },
 })
@@ -186,6 +186,10 @@ const nom = useId()
         v-model="niveau"
         class="offres__choix"
       >
+        <CspRadio
+          value="aucun"
+          label="Aucun droit sur les offres"
+        />
         <CspRadio
           value="rediger"
           label="Rédiger les offres"
