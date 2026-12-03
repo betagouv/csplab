@@ -2,16 +2,14 @@
 
 Ticket [2382](https://github.com/betagouv/csplab/issues/2382), avec les textes des tickets 2383 à 2387.
 
-## Variantes
+## Variante retenue
 
-Seul l'en-tête change.
-
-- **A. Institutionnelle** : bloc-marque empilé avec la devise, CSPLab à côté.
-- **B. Compacte** : une ligne, sans la devise. Le bouton remonte de 75 px sur téléphone.
+**B. Compacte** : bloc-marque sur une ligne, sans la devise, CSPLab à droite. La variante A (bloc-marque empilé avec
+la devise) a été écartée.
 
 ## Mode design
 
-Interrupteur applicable à A comme à B, demandé pour donner du corps au courriel. Pas d'identité graphique encore :
+Interrupteur demandé pour donner du corps au courriel. Pas d'identité graphique encore :
 proposition libre, sur le thème du recrutement.
 
 - Liseré bleu, corail et menthe au-dessus de l'en-tête.
@@ -19,7 +17,7 @@ proposition libre, sur le thème du recrutement.
   (bâtiment, équipe, candidature validée, enveloppe, bulles de dialogue).
 - Coins arrondis sur la carte, le bandeau et le bouton ; pied teinté en gris.
 - Sans images, le bandeau garde son étiquette et son titre. Sur téléphone, l'illustration passe à 80 px.
-- Le bouton reste visible sans défiler sur 375 × 667 px (bas du bouton à 565 px au pire, variante A). HTML d'environ 9 Ko.
+- Le bouton reste visible sans défiler sur 375 × 667 px (bas du bouton à 490 px au pire). HTML d'environ 9 Ko.
 
 À trancher :
 
@@ -40,7 +38,7 @@ Le 2382 l'emporte :
 ## À trancher
 
 - **Marianne** : le fichier officiel n'est pas dans le dépôt, un rectangle gris tient sa place.
-- **Bloc-marque** : « République Française » et la devise sont en vrai texte, car le 2382 exclut le texte dans les images. À valider au regard de la charte de l'État, comme l'absence de devise en B et le rendu en mode sombre.
+- **Bloc-marque** : « République Française » et la devise sont en vrai texte, car le 2382 exclut le texte dans les images. À valider au regard de la charte de l'État, comme l'absence de devise et le rendu en mode sombre.
 - **Objet de l'invitation à un recrutement** : l'intitulé arrive après les 40 premiers caractères.
 - **Textes d'aperçu** : seul celui du nouveau message vient du ticket, les quatre autres sont des propositions.
 - **Réponse du candidat** : une seule phrase dans le ticket 2387, le 2382 en demande 2 à 3.
@@ -54,7 +52,7 @@ Le 2382 l'emporte :
 ## Reste à faire
 
 - Recette du ticket avec de vrais envois : Outlook, Gmail, Apple Mail, messagerie d'un organisme pilote, NVDA ou VoiceOver. Le mode sombre de l'aperçu ne reproduit pas les couleurs que certaines messageries imposent.
-- Fichiers HTML et texte à remettre à Lucas, une fois la variante choisie.
+- Fichiers HTML et texte à remettre à Lucas.
 
 ## Système de design
 
