@@ -1,4 +1,5 @@
 import type { components } from '@/types/api'
+import { ERROR_TEXTS, NETWORK_ERROR_TEXT, UNEXPECTED_ERROR_TEXT } from '@/constants/errors'
 
 type ApiError = components['schemas']['ApiError']
 
@@ -48,6 +49,16 @@ export function isHttpStatus(error: unknown, status: number): boolean {
 
 export function hasErrorCode(error: unknown, code: ApiErrorCode): boolean {
   return error instanceof HttpError && error.code === code
+}
+
+export function errorText(error: unknown): string {
+  if (error instanceof NetworkError) {
+    return NETWORK_ERROR_TEXT
+  }
+  if (error instanceof HttpError && error.code) {
+    return ERROR_TEXTS[error.code]
+  }
+  return UNEXPECTED_ERROR_TEXT
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
