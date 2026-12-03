@@ -9,6 +9,7 @@ import { ETAPES_OFFRE } from './etapes'
 import FormCandidature from './FormCandidature.vue'
 import FormDiffusion from './FormDiffusion.vue'
 import FormEtape from './FormEtape.vue'
+import FormPublication from './FormPublication.vue'
 import { resume } from './resume'
 import TexteEtoile from './TexteEtoile.vue'
 
@@ -118,6 +119,11 @@ function enregistrer() {
       </div>
     </template>
 
+    <FormPublication
+      v-else-if="partie === 'publication'"
+      :offre="offre"
+      lecture
+    />
     <!-- Multidiffusion : les mêmes cartes que dans le formulaire, avec l'état de publication (Alice, 27/11/2026) -->
     <FormDiffusion
       v-else-if="partie === 'diffusion'"
@@ -173,7 +179,7 @@ function enregistrer() {
       </div>
     </dl>
     <p
-      v-if="!edition && !['diffusion', 'formulaire', 'documents'].includes(partie) && vides.length"
+      v-if="!edition && !['publication', 'diffusion', 'formulaire', 'documents'].includes(partie) && vides.length"
       class="lecture__vides"
     >
       <span class="lecture__vides-label">Non renseignés :</span> {{ vides.join(', ') }}

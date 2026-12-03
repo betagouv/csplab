@@ -4,10 +4,10 @@ import { computed, ref, useId } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import ChampsPublication from './ChampsPublication.vue'
 import { aujourdhui, dateLongue, dateTri, siteDesactive, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
 
-// Partie 3 « Diffusion » (Alice, 27/11/2026 ; renommée et séparée en deux encarts le 03/12/2026) : l'offre est publiée par défaut sur Choisir le Service Public ; on coche
+// Étape 9 « Multidiffusion » (Alice, 27/11/2026 ; séparée de la publication sur Choisir le Service Public, dans
+// FormPublication.vue, le 03/12/2026) : l'offre est publiée par défaut sur Choisir le Service Public ; on coche
 // directement les sites partenaires en plus, sans question oui / non. Les candidatures sont toujours gérées dans l'ATS
 // (retour PO, 27/11/2026) ; seules les offres téléversées sont gérées hors ATS : on le rappelle, en lecture seule.
 // En lecture (page de l'offre, revue Alice du 27/11/2026) : les mêmes cartes, sans case, avec l'état de publication de chaque site.
@@ -46,7 +46,6 @@ function basculer(id: string, v: boolean) {
   o.value.canaux = [SUPPORT_MAITRE.id, ...partenaires]
   o.value.diffusion = partenaires.length ? 'multi' : 'simple'
 }
-const NOM_MAITRE = SUPPORT_MAITRE.nom
 
 // Sites en accordéon (Alice, 30/11/2026) : case à cocher et nom sur la ligne ; on déplie pour lire le public visé et
 // les modalités. Accordéon propre au proto (le kit n'en a pas).
@@ -74,55 +73,7 @@ const uid = useId()
     </p>
   </div>
 
-  <!-- Deux encarts (Alice, 03/12/2026) : la publication sur Choisir le Service Public, avec sa date de fin, puis la
-       multidiffusion sur les sites partenaires. -->
-  <section class="encart">
-    <div class="encart__tete">
-      <h3 class="groupe__titre">
-        {{ NOM_MAITRE }}
-      </h3>
-      <CspBadge
-        v-if="publication('csp')"
-        :label="publication('csp')!.etat === 'publiee' ? 'En ligne' : 'Arrêtée'"
-        :type="publication('csp')!.etat === 'publiee' ? 'success' : 'info'"
-        size="sm"
-      />
-    </div>
-    <p
-      v-if="publication('csp')"
-      class="intro"
-    >
-      Depuis le {{ publication('csp')!.debut }} · jusqu'au {{ dateLongue(publication('csp')!.fin) }}
-    </p>
-    <template v-else>
-      <p class="intro">
-        L'offre est publiée par défaut sur {{ NOM_MAITRE }}, dès que vous cliquez sur «&nbsp;Publier&nbsp;».
-      </p>
-      <p
-        v-if="lecture"
-        class="valeur"
-      >
-        <span class="valeur__note">Date de fin de publication</span>
-        {{ o.dateFin ? dateLongue(o.dateFin) : 'À renseigner' }}
-      </p>
-      <!-- Une fois l'offre en ligne, la date se change avec « Prolonger ». -->
-      <ChampsPublication
-        v-else-if="o.etat === 'brouillon'"
-        :offre="o"
-      />
-    </template>
-  </section>
-
-  <section class="encart">
-    <h3 class="groupe__titre">
-      Multidiffusion
-    </h3>
-    <p
-      v-if="!lecture"
-      class="intro"
-    >
-      Facultatif : diffusez aussi l'offre sur d'autres sites.
-    </p>
+  <div class="groupe">
     <fieldset class="sites">
       <legend class="sites__legende">
         Sites partenaires (liste indicative)
@@ -221,7 +172,7 @@ const uid = useId()
         </li>
       </ul>
     </fieldset>
-  </section>
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -395,26 +346,5 @@ const uid = useId()
 .site__modalite {
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
-}
-
-.encart {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-4);
-  padding: var(--csp-space-6);
-  border: 1px solid var(--border-default-grey);
-  background: var(--background-default-grey);
-}
-
-.encart__tete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--csp-space-3);
-}
-
-.intro {
-  margin: 0;
-  font-size: var(--csp-font-size-sm);
 }
 </style>

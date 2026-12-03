@@ -575,7 +575,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   Travail (toujours visible dans l'onglet Multidiffusion).
 - **Confirmation depuis la liste « Mes offres »** (Alice, 03/12/2026) : « Publier l'offre ? », avec les sites et la date de
   fin (`ActionsOffreCell.vue`). Pas de confirmation dans le formulaire ni sur la page de l'offre.
-- **Partie 3 renommée « Diffusion »** (Alice, 03/12/2026), dans le formulaire et en onglet de la page de l'offre. Deux
-  encarts : « Choisir le Service Public » (date de fin, recrutement urgent) et « Multidiffusion » (sites partenaires). Le
-  nom de l'étape, « Sites de diffusion », est inchangé.
+- **Partie 3 renommée « Diffusion de l'offre »** (Alice, 03/12/2026 ; onglet « Diffusion » sur la page de l'offre), en deux
+  étapes : 8 « Publication sur Choisir le Service Public » (`FormPublication.vue`, date de fin obligatoire, recrutement
+  urgent) et 9 « Multidiffusion » (`FormDiffusion.vue`, facultatif). Remplace l'étape unique « Sites de diffusion ».
+  Une fois l'offre en ligne, le bloc Publication n'a plus de crayon : la date se change avec « Prolonger ».
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).

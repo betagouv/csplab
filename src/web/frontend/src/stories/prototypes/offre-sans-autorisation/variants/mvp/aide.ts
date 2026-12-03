@@ -135,11 +135,11 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['lieu', true, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
     ['lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
     // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
-    ['diffusion', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication'],
+    ['publication', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication'],
     ['diffusion', o.modeCandidature === 'externe', Boolean(o.urlCandidature?.trim()), 'Lien pour postuler'],
     ['diffusion', o.modeCandidature === 'courriel', Boolean(o.courrielCandidature?.trim()), 'Adresse électronique pour postuler'],
   ]
-  return liste.filter(([, a]) => a).map(([partie, , ok, label]) => ({ etape: partie === 'formulaire' || partie === 'documents' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok }))
+  return liste.filter(([, a]) => a).map(([partie, , ok, label]) => ({ etape: partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok }))
 }
 
 /**

@@ -48,11 +48,7 @@ defineExpose({ aller })
         </p>
       </div>
 
-      <!-- Diffusion : deux encarts, chacun avec son cadre (Alice, 03/12/2026) -->
-      <div
-        class="corps"
-        :class="{ 'corps--encarts': courante.id === 'diffusion' }"
-      >
+      <div class="corps">
         <FormEtape
           :offre="offre"
           :partie="courante.id"
@@ -135,14 +131,6 @@ defineExpose({ aller })
   padding: var(--csp-space-6) var(--csp-space-8);
   border: 1px solid var(--border-default-grey);
   background: var(--background-default-grey);
-}
-
-.corps--encarts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-5);
-  padding: 0;
-  border: 0;
 }
 
 .transition {

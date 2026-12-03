@@ -4,6 +4,7 @@ import type { Offre } from './store'
 import FormAnnonce from './FormAnnonce.vue'
 import FormCandidature from './FormCandidature.vue'
 import FormDiffusion from './FormDiffusion.vue'
+import FormPublication from './FormPublication.vue'
 
 // Les champs d'une étape, les mêmes dans le formulaire de création et dans un bloc de la page de l'offre.
 defineProps<{ offre: Offre, partie: PartieOffre, verrouilleCandidature?: boolean }>()
@@ -15,6 +16,10 @@ defineProps<{ offre: Offre, partie: PartieOffre, verrouilleCandidature?: boolean
     :offre="offre"
     :partie="partie"
     :verrouille="verrouilleCandidature"
+  />
+  <FormPublication
+    v-else-if="partie === 'publication'"
+    :offre="offre"
   />
   <FormDiffusion
     v-else-if="partie === 'diffusion'"

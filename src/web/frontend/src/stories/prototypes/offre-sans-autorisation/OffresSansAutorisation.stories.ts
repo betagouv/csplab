@@ -12,8 +12,8 @@ const meta = {
     docs: {
       description: {
         component: 'Organisme sans circuit d\'autorisation. « Créer une offre » ouvre le formulaire vide, « Dupliquer » (menu « … ») '
-          + 'le formulaire pré-rempli. Formulaire en 7 étapes, en deux parties : annonce visible du candidat (le poste, le cadre du recrutement, le métier, '
-          + 'le profil recherché, l\'environnement de travail) et paramétrage des candidatures (formulaire, documents). Publier met l\'offre en ligne '
+          + 'le formulaire pré-rempli. Formulaire en 9 étapes, en trois parties : annonce visible du candidat (le poste, le cadre du recrutement, le métier, '
+          + 'le profil recherché, l\'environnement de travail) paramétrage des candidatures (formulaire, documents) et diffusion de l\'offre (publication, multidiffusion). Publier met l\'offre en ligne '
           + 'et ouvre sa page sur l\'onglet « Recrutement », avec un bandeau pour paramétrer le recrutement à la première visite. Page de l\'offre en blocs modifiables un par un. '
           + 'Hypothèses : NOTES.md.',
       },
@@ -104,7 +104,7 @@ export const ParametresDroits: Story = {
 
 export const Televersee: Story = { name: '12. Offre téléversée — candidatures gérées hors ATS', render: story({ nom: 'offre', id: 'OFF-2026-0112' }) }
 // LinkedIn désactivé par l'organisme : la ligne reste, grisée (retour PO, 01/12/2026).
-export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }, true, { sansLinkedin: true }) }
+export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 9 }, true, { sansLinkedin: true }) }
 // Onglet « Recrutement » de la page de l'offre : chiffres et accès rapides (retour PO, 01/12/2026, piste à tester).
 export const OngletRecrutement: Story = { name: '14. Offre en ligne — onglet Recrutement', render: story({ nom: 'offre', id: 'OFF-2026-0131', section: 'recrutement' }) }
 

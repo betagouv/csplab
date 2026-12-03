@@ -45,7 +45,12 @@ const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom =
 const modifiable = computed(() => o.value.etat !== 'archivee')
 // Offre gérée hors ATS (téléversée) : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
 const horsAts = computed(() => o.value.modeCandidature !== 'ats')
-const modifiableBloc = (partie: PartieOffre) => modifiable.value && (!horsAts.value || partie === 'diffusion')
+// Publication sur Choisir le Service Public : modifiable avant la mise en ligne ; ensuite, c'est « Prolonger ».
+function modifiableBloc(partie: PartieOffre) {
+  return partie === 'publication'
+    ? o.value.etat === 'brouillon'
+    : modifiable.value && (!horsAts.value || partie === 'diffusion')
+}
 const restants = computed(() => (o.value.dateFin ? joursRestants(o.value.dateFin) : 0))
 const enLigne = computed(() => o.value.etat === 'publiee' || o.value.etat === 'retiree')
 // Offre téléversée ou « Diffuser uniquement » : pas de recrutement dans l'ATS (revue UI, 27/11/2026).

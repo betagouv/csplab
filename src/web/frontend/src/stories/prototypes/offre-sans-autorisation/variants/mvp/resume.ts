@@ -87,6 +87,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
       ]
     case 'documents':
       return PIECES.map(p => l(p.label, EXIGENCES[o.pieces[p.id]]))
+    case 'publication':
+      return [l('Date de fin de publication', dateLongue(o.dateFin)), l('Recrutement urgent', o.urgence ? 'Oui' : '')]
     case 'diffusion': {
       const partenaires = SITES_PARTENAIRES.filter(c => o.canaux.includes(c.id)).map(c => c.nom)
       return [
@@ -94,7 +96,6 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         ...(o.modeCandidature === 'ats' ? [] : [l('Candidatures', 'Gérées hors de l\'ATS')]),
         ...(o.modeCandidature === 'externe' ? [l('Lien pour postuler', o.urlCandidature)] : []),
         ...(o.modeCandidature === 'courriel' ? [l('Adresse électronique pour postuler', o.courrielCandidature)] : []),
-        ...(o.etat === 'brouillon' ? [l('Date de fin de publication', dateLongue(o.dateFin))] : []),
         { label: 'Sites de diffusion', liste: [SUPPORT_MAITRE.nom, ...(o.diffusion === 'multi' ? partenaires : [])] },
       ]
     }
