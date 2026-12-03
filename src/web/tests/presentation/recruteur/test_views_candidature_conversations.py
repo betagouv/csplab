@@ -30,12 +30,10 @@ from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationLectureDjangoFactory,
     MessageDjangoFactory,
 )
-from infrastructure.factories.recruteur.recrutement_django_factory import (
-    RecrutementDjangoFactory,
-)
 from presentation.recruteur.views.candidature_conversations import (
     ConversationPagination,
 )
+from tests.utils.conversation_denials import CANDIDATURE_DENIALS
 from tests.utils.conversation_views import AUTHORIZED_ROLES, HTTP_METHODS, grant
 from tests.utils.message_documents import INVALID_DOCUMENTS, valid_documents
 
@@ -72,49 +70,11 @@ def _conversation_with_messages(candidature, *contenus):
     return conversation
 
 
-def _unknown_organisme(organisme, recrutement, candidature):
-    return uuid4(), recrutement.pk, candidature.pk
-
-
-def _unknown_recrutement(organisme, recrutement, candidature):
-    return organisme.id, uuid4(), candidature.pk
-
-
-def _recrutement_from_another_organisme(organisme, recrutement, candidature):
-    autre_recrutement = RecrutementDjangoFactory(organisme=OrganismeDjangoFactory())
-    return organisme.id, autre_recrutement.pk, candidature.pk
-
-
-def _candidature_from_another_recrutement(organisme, recrutement, candidature):
-    _, autre_candidature = create_recrutement_with_candidature(organisme)
-    return organisme.id, recrutement.pk, autre_candidature.pk
-
-
-def _unknown_candidature(organisme, recrutement, candidature):
-    return organisme.id, recrutement.pk, uuid4()
-
-
 def _payload(**overrides):
     return {"objet": "Convocation", "content": "Bonjour", **overrides}
 
 
-UNKNOWN_OR_FOREIGN_IDS = pytest.mark.parametrize(
-    "build_ids",
-    [
-        _unknown_organisme,
-        _unknown_recrutement,
-        _recrutement_from_another_organisme,
-        _candidature_from_another_recrutement,
-        _unknown_candidature,
-    ],
-    ids=[
-        "unknown_organisme",
-        "unknown_recrutement",
-        "recrutement_from_another_organisme",
-        "candidature_from_another_recrutement",
-        "unknown_candidature",
-    ],
-)
+UNKNOWN_OR_FOREIGN_IDS = pytest.mark.parametrize("build_ids", CANDIDATURE_DENIALS)
 
 
 def _call(client, method, url, **payload):
@@ -165,11 +125,12 @@ class TestAccess:
             role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
         )
         recrutement, candidature = create_recrutement_with_candidature(organisme)
+        ids = build_ids(organisme, recrutement, candidature)
 
         response = _call(
             authenticated_client,
             method,
-            _url(*build_ids(organisme, recrutement, candidature)),
+            _url(ids.organisme_id, ids.recrutement_id, ids.candidature_id),
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
