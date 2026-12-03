@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import LienInfo from '../shared/LienInfo.vue'
 import { offreDe } from './donnees'
 import { pointDeRoute } from './parametres-recrutement'
+import '../shared/entete.scss'
 
 // Page d'un recrutement : « Voir l'offre » au bout de la ligne d'informations, au même format (icône et texte), mais
 // cliquable (Alice, 03/12/2026). Pour ne pas ajouter de ligne à un en-tête déjà trop haut, les informations passent sous
@@ -45,5 +46,3 @@ onBeforeUnmount(() => observateur.disconnect())
     />
   </Teleport>
 </template>
-
-<style lang="scss" src="../shared/entete.scss"></style>

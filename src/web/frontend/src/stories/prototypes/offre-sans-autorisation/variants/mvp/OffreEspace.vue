@@ -24,6 +24,7 @@ import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, UTILISATEUR } from './store'
 import { etatPreparation } from './suivi'
+import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
 // des champs qui restent à remplir, puis des onglets (revue UI, 27/11/2026) : les trois parties de la création
@@ -549,5 +550,3 @@ function confirmerRetrait() {
   gap: var(--csp-space-4);
 }
 </style>
-
-<style lang="scss" src="../../shared/entete.scss"></style>
