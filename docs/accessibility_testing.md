@@ -45,3 +45,5 @@ The `Web accessibility report` workflow runs every accessibility test each Monda
 ```bash
 rm -f axe-report.md && AXE_REPORT_PATH=$PWD/axe-report.md mise run web:test:a11y
 ```
+
+Outside a pull request, the workflow ends by posting `{"text": …}` to the webhook whose address is in the `A11Y_REPORT_WEBHOOK_URL` secret. The text gives the number of violations, the number of rules to check by hand and the link to the run. An n8n workflow relays it to the team's Tchap room.
