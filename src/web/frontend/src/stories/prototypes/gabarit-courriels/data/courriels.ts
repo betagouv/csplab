@@ -85,7 +85,7 @@ export const COURRIELS: Courriel[] = [
     objet: `Candidature reçue : ${OFFRE}, ${ORGANISME}`,
     apercu: 'Suivez son avancement dans votre espace candidat.',
     avant: [
-      `Votre candidature à l’offre **${OFFRE}** au ${ORGANISME} a bien été reçue le 12 septembre 2026.`,
+      `Votre candidature à l’offre **${OFFRE}** pour l’organisme ${ORGANISME} a bien été reçue le 12 septembre 2026.`,
       'Vous pouvez suivre son avancement et échanger avec le recruteur depuis votre espace candidat.',
     ],
     bouton: 'Suivre ma candidature',

@@ -48,9 +48,9 @@ Le 2382 l'emporte :
 
 ## Accusé de réception : texte revu
 
-- « Votre candidature à l'offre **[offre]** au [organisme] a bien été reçue le [date]. » L'intitulé de l'offre est en
-  gras.
-- Point ouvert : « au » ne s'accorde pas avec tous les noms d'organisme (« au Services du Premier ministre »).
+- « Votre candidature à l'offre **[offre]** pour l'organisme [organisme] a bien été reçue le [date]. » L'intitulé de
+  l'offre est en gras.
+- « pour l'organisme » plutôt que « au » : un mot fixe comme « au » ne s'accorde pas avec tous les noms d'organisme.
 
 ## Invitation au recrutement : texte revu
 
