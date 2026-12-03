@@ -1,0 +1,75 @@
+<fieldset class="fr-fieldset" aria-labelledby="offers-employer-legend">
+    <legend class="fr-fieldset__legend fr-text--bold" id="offers-employer-legend">Structure</legend>
+    <div class="fr-fieldset__element">
+        <div class="fr-input-group csplab-combobox" data-combobox>
+            <label class="fr-label" for="offers-employer">Rechercher un employeur</label>
+            <input class="fr-input"
+                   type="text"
+                   id="offers-employer"
+                   name="employeur_nom"
+                   role="combobox"
+                   aria-autocomplete="list"
+                   aria-expanded="false"
+                   aria-controls="offers-employer-listbox"
+                   autocomplete="off"
+                   value="{{ search.employer.name|default:'' }}"
+                   hx-get="{% url 'pages:employer_suggestions' %}"
+                   hx-trigger="input changed delay:200ms"
+                   hx-target="#offers-employer-listbox"
+                   hx-swap="innerHTML"
+                   hx-sync="this:replace"
+                   data-combobox-input>
+            <ul class="csplab-combobox__listbox"
+                id="offers-employer-listbox"
+                role="listbox"
+                aria-label="Employeurs suggérés"
+                hidden>
+            </ul>
+            <input type="hidden"
+                   id="offers-employer-id"
+                   name="employeur"
+                   value="{{ search.employer.id|default:'' }}"
+                   data-combobox-value>
+        </div>
+    </div>
+    <div class="fr-fieldset__element">
+        <button type="button"
+                class="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-list-unordered fr-btn--icon-left"
+                aria-expanded="false"
+                aria-controls="offers-structure-tree">Parcourir les structures</button>
+        <div class="fr-collapse" id="offers-structure-tree">
+            <ul class="csplab-tree"
+                role="tree"
+                aria-label="Structures employeuses"
+                data-tree
+                data-tree-value="offers-employer-id"
+                data-tree-label="offers-employer">
+                {% for versant in structure_tree %}
+                    {% with versant_id=forloop.counter %}
+                        <li role="treeitem"
+                            aria-expanded="false"
+                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+                            <span class="csplab-tree__label" id="offers-tree-{{ versant_id }}"><span class="csplab-tree__toggle fr-icon-arrow-right-s-line fr-icon--sm"
+                                                                                                     aria-hidden="true"></span>{{ versant.name }}</span>
+                            <ul role="group" hidden>
+                                {% for kind in versant.types %}
+                                    <li role="treeitem" aria-expanded="false" tabindex="-1">
+                                        <span class="csplab-tree__label"
+                                              id="offers-tree-{{ versant_id }}-{{ forloop.counter }}"><span class="csplab-tree__toggle fr-icon-arrow-right-s-line fr-icon--sm"
+                                                                                                            aria-hidden="true"></span>{{ kind.name }}</span>
+                                        <ul role="group"
+                                            hidden
+                                            hx-get="{% url 'pages:structure_leaves' %}?versant={{ versant.name|urlencode }}&amp;type={{ kind.name|urlencode }}"
+                                            hx-trigger="tree:expand once"
+                                            hx-swap="innerHTML">
+                                        </ul>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endwith %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</fieldset>

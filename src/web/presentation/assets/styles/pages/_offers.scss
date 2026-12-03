@@ -35,3 +35,111 @@
   position: relative;
   z-index: 1;
 }
+
+.csplab-offers__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.csplab-offers__filters-collapse:not(.fr-collapse--expanded):not(.fr-collapsing) {
+  @include md {
+    --collapse-max-height: none;
+
+    overflow: visible;
+    visibility: visible;
+
+    &::before {
+      margin-top: 0;
+    }
+  }
+}
+
+.csplab-offers__accordion {
+  @include md {
+    box-shadow: none;
+
+    .csplab-offers__filters-collapse {
+      padding-right: 0;
+      padding-left: 0;
+      margin-right: 0;
+      margin-left: 0;
+    }
+  }
+}
+
+.csplab-combobox__listbox {
+  max-height: 16rem;
+  padding: $sp-1v 0;
+  margin: $sp-1w 0 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--background-default-grey);
+  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+}
+
+.csplab-combobox__option {
+  padding: $sp-1w $sp-2w;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--background-default-grey-hover);
+  }
+
+  &[aria-selected='true'] {
+    background: var(--background-action-low-blue-france);
+    box-shadow: inset 2px 0 0 var(--border-action-high-blue-france);
+  }
+}
+
+.csplab-tree {
+  max-height: 24rem;
+  padding: $sp-1v;
+  margin: $sp-1w 0 0;
+  overflow-y: auto;
+  list-style: none;
+
+  [role='group'] {
+    padding-left: $sp-3w;
+    margin: 0;
+    list-style: none;
+  }
+
+  [role='treeitem'] {
+    padding: 0;
+    cursor: pointer;
+
+    &.csplab-tree__leaf {
+      padding: $sp-1w $sp-1w $sp-1w $sp-7v;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible > .csplab-tree__label,
+    &.csplab-tree__leaf:focus-visible {
+      outline: 2px solid var(--border-action-high-blue-france);
+      outline-offset: -2px;
+    }
+  }
+
+  .csplab-tree__toggle {
+    display: inline-block;
+    margin-right: $sp-1v;
+  }
+
+  [aria-expanded='true'] > .csplab-tree__label > .csplab-tree__toggle {
+    transform: rotate(90deg);
+  }
+}
+
+.csplab-tree__label {
+  display: block;
+  padding: $sp-1w;
+}
+
+.csplab-tree__leaf[aria-selected='true'] {
+  background: var(--background-action-low-blue-france);
+  font-weight: 700;
+}

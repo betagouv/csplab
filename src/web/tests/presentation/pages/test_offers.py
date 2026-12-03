@@ -3,6 +3,7 @@ from http import HTTPStatus
 from django.test import Client
 from django.urls import reverse
 
+from presentation.pages.offer_search import STRUCTURES_BY_ID
 from presentation.pages.stub_offers import OFFERS
 
 
@@ -21,6 +22,61 @@ class TestOffersView:
         expected = sum(offer["domain"] == domain for offer in OFFERS)
         assert response.context["total"] == expected
         assert all(offer["domain"] == domain for offer in response.context["offers"])
+
+    def test_filters_by_distance_around_a_position(self, db, client: Client):
+        response = client.get(
+            reverse("pages:offers"),
+            {"lat": "44.84", "lon": "-0.58", "distance": "50"},
+        )
+
+        expected = sum(offer["place"] == "Gironde (33)" for offer in OFFERS)
+        assert response.context["total"] == expected
+
+    def test_filters_by_employer(self, db, client: Client):
+        employer = next(
+            s for s in STRUCTURES_BY_ID.values() if s["name"] == OFFERS[3]["employer"]
+        )
+
+        response = client.get(reverse("pages:offers"), {"employeur": employer["id"]})
+
+        assert {o["employer"] for o in response.context["offers"]} == {employer["name"]}
+
+    def test_htmx_request_renders_the_results_only(self, db, client: Client):
+        response = client.get(reverse("pages:offers"), headers={"HX-Request": "true"})
+
+        assert [t.name for t in response.templates][0] == (
+            "pages/components/_offers_results.html"
+        )
+
+    def test_history_restore_renders_the_whole_page(self, db, client: Client):
+        response = client.get(
+            reverse("pages:offers"),
+            headers={"HX-Request": "true", "HX-History-Restore-Request": "true"},
+        )
+
+        assert [t.name for t in response.templates][0] == "pages/offers.html"
+
+
+class TestEmployerSuggestionsView:
+    def test_suggests_employers_matching_the_text(self, db, client: Client):
+        response = client.get(
+            reverse("pages:employer_suggestions"),
+            {"employeur_nom": "prefecture gironde"},
+        )
+
+        assert [e["name"] for e in response.context["employers"]] == [
+            "Préfecture de la Gironde"
+        ]
+
+
+class TestStructureLeavesView:
+    def test_lists_the_structures_of_a_type(self, db, client: Client):
+        response = client.get(
+            reverse("pages:structure_leaves"),
+            {"versant": "Fonction publique Territoriale", "type": "Régions"},
+        )
+
+        assert {s["type"] for s in response.context["structures"]} == {"Régions"}
 
 
 class TestOfferDetailView:

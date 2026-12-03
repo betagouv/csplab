@@ -1,0 +1,67 @@
+{% load dsfr_tags %}
+<h2 class="fr-h5 fr-mb-3w">{{ total }} offre{{ total|pluralize }} d'emploi trouvée{{ total|pluralize }}</h2>
+{% if offers %}
+    <ul class="csplab-offers__list">
+        {% for offer in offers %}
+            <li class="csplab-offer fr-enlarge-link fr-mb-3w">
+                <div class="csplab-offer__logo">
+                    <span>{{ offer.versant }}</span>
+                </div>
+                <div class="csplab-offer__body">
+                    <p class="fr-tag fr-tag--sm fr-mb-1w">{{ offer.domain }}</p>
+                    <h3 class="fr-h6 fr-mb-1w">
+                        <a href="{% url 'pages:offer_detail' offer.id %}" data-drawer-open>{{ offer.title }}</a>
+                    </h3>
+                    <p class="fr-text--xs fr-mb-1v">
+                        <span class="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true"></span>
+                        {{ offer.place }}
+                    </p>
+                    <p class="fr-text--xs fr-mb-1v">
+                        <span class="fr-icon-building-line fr-icon--sm" aria-hidden="true"></span>
+                        {{ offer.employer }}
+                    </p>
+                    <p class="fr-text--xs fr-mb-2w">
+                        <span class="fr-icon-calendar-line fr-icon--sm" aria-hidden="true"></span>
+                        En ligne depuis le {{ offer.since|date:"j F Y" }}
+                    </p>
+                    {% include "pages/components/_favorite_button.html" %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Aucune offre ne correspond à votre recherche.</p>
+{% endif %}
+{% if offers.paginator.num_pages > 1 %}
+    <nav role="navigation"
+         class="fr-pagination"
+         aria-label="Pagination"
+         hx-boost="true"
+         hx-target="#results-zone"
+         hx-swap="innerHTML show:#results-zone:top"
+         hx-push-url="true"
+         hx-indicator="#results-zone">
+        <ul class="fr-pagination__list">
+            <li>
+                <a class="fr-pagination__link fr-pagination__link--prev fr-pagination__link--lg-label"
+                   {% if offers.has_previous %}href="?{% url_remplace_params page=offers.previous_page_number %}"{% else %}aria-disabled="true" role="link"{% endif %}>Page précédente</a>
+            </li>
+            {% for number in offers.pages_list %}
+                <li>
+                    {% if number == offers.paginator.ELLIPSIS %}
+                        <a class="fr-pagination__link fr-unhidden-lg">…</a>
+                    {% else %}
+                        <a class="fr-pagination__link"
+                           href="?{% url_remplace_params page=number %}"
+                           {% if number == offers.number %}aria-current="page"{% endif %}
+                           title="Page {{ number }}">{{ number }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            <li>
+                <a class="fr-pagination__link fr-pagination__link--next fr-pagination__link--lg-label"
+                   {% if offers.has_next %}href="?{% url_remplace_params page=offers.next_page_number %}"{% else %}aria-disabled="true" role="link"{% endif %}>Page suivante</a>
+            </li>
+        </ul>
+    </nav>
+{% endif %}

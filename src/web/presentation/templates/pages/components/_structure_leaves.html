@@ -1,0 +1,7 @@
+{% for structure in structures %}
+    <li class="csplab-tree__leaf"
+        role="treeitem"
+        aria-selected="false"
+        tabindex="-1"
+        data-value="{{ structure.id }}">{{ structure.name }}</li>
+{% endfor %}

@@ -6,12 +6,14 @@ from presentation.pages.views import (
     AccessibilityView,
     ApiChangelogView,
     ApiGuideView,
+    EmployerSuggestionsView,
     HomeView,
     LegalNoticesView,
     OfferDetailView,
     OfferFavoriteView,
     OffersView,
     PrivacyView,
+    StructureLeavesView,
     TermsView,
 )
 
@@ -20,6 +22,12 @@ app_name = "pages"
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("offres", OffersView.as_view(), name="offers"),
+    path(
+        "offres/employeurs",
+        EmployerSuggestionsView.as_view(),
+        name="employer_suggestions",
+    ),
+    path("offres/structures", StructureLeavesView.as_view(), name="structure_leaves"),
     path("offres/<int:offer_id>", OfferDetailView.as_view(), name="offer_detail"),
     path(
         "offres/<int:offer_id>/favori",

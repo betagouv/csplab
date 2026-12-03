@@ -1,5 +1,4 @@
 import re
-import unicodedata
 from html import escape
 from itertools import groupby
 
@@ -22,6 +21,13 @@ from presentation.api.changelog_api import (
     published_fragments,
     published_routes,
     title_html,
+)
+from presentation.pages.offer_search import (
+    DISTANCES_KM,
+    OfferSearch,
+    structure_tree,
+    structures_of,
+    suggest_employers,
 )
 from presentation.pages.stub_offers import OFFERS
 
@@ -201,54 +207,59 @@ _VERSANTS = [
 _OFFERS_PER_PAGE = 10
 
 
-def _normalize(text: str) -> str:
-    text = re.sub(r"\((e|s|es)\)", "", text.lower())
-    decomposed = unicodedata.normalize("NFD", text)
-    return "".join(c for c in decomposed if not unicodedata.combining(c))
-
-
-def _matches(query: str, offer: dict) -> bool:
-    haystack = _normalize(f"{offer['title']} {offer['domain']}")
-    return all(word.rstrip("es") in haystack for word in _normalize(query).split())
-
-
 class OffersView(TemplateView):
     template_name = "pages/offers.html"
+    results_template_name = "pages/components/_offers_results.html"
+
+    def get_template_names(self):
+        htmx = self.request.htmx
+        if htmx and not htmx.history_restore_request:
+            return [self.results_template_name]
+        return [self.template_name]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        params = self.request.GET
-        query = params.get("q", "").strip()
-        location = params.get("lieu", "")
-        domain = params.get("domaine", "")
-        versant = params.get("structure", "")
-        telework = params.get("teletravail") == "1"
-        offers = [
-            o
-            for o in sorted(OFFERS, key=lambda o: o["since"], reverse=True)
-            if (not query or _matches(query, o))
-            and (not location or o["region"] == location)
-            and (not domain or o["domain"] == domain)
-            and (not versant or o["versant"] == versant)
-            and (not telework or o["telework"])
-        ]
-        page = Paginator(offers, _OFFERS_PER_PAGE).get_page(params.get("page"))
-        base_params = params.copy()
-        base_params.pop("page", None)
+        search = OfferSearch.from_params(self.request.GET)
+        offers = search.results()
+        page = Paginator(offers, _OFFERS_PER_PAGE).get_page(
+            self.request.GET.get("page")
+        )
+        page.pages_list = list(  # type: ignore[attr-defined]
+            page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
+        )
         context.update(
             breadcrumb_data={"links": [], "current": "Offres d'emploi"},
+            search=search,
             offers=page,
-            favorites=self.request.session.get("favorites", []),
             total=len(offers),
-            page_query=base_params.urlencode(),
-            query=query,
-            location=location,
-            domain=domain,
-            versant=versant,
-            telework=telework,
+            favorites=self.request.session.get("favorites", []),
             regions=_REGIONS,
             domains=_DOMAINS,
             versants=_VERSANTS,
+            distances=DISTANCES_KM,
+            structure_tree=structure_tree(),
+        )
+        return context
+
+
+class EmployerSuggestionsView(TemplateView):
+    template_name = "pages/components/_employer_options.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["employers"] = suggest_employers(
+            self.request.GET.get("employeur_nom", "")
+        )
+        return context
+
+
+class StructureLeavesView(TemplateView):
+    template_name = "pages/components/_structure_leaves.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["structures"] = structures_of(
+            self.request.GET.get("versant", ""), self.request.GET.get("type", "")
         )
         return context
 
