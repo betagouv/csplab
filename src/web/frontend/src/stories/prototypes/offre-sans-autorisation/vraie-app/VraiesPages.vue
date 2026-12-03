@@ -7,17 +7,18 @@ import { createApp, h, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'v
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import CspToaster from '@/components/base/CspToast/CspToaster.vue'
 import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvider.vue'
-import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME } from '@/router/names'
 import { routes } from '@/router/routes'
 import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
 import { sauvegarder } from '../variants/mvp/store'
+import BoutonParametres from './BoutonParametres.vue'
 import BoutonPreparation from './BoutonPreparation.vue'
 import { appliquerColonnes } from './colonnes'
 import ComparatifRolesRecrutement from './ComparatifRolesRecrutement.vue'
 import ComparatifTypes from './ComparatifTypes.vue'
 import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
+import { installerParametresRecrutement, pointDeRoute } from './parametres-recrutement'
 import { appliquerRoles } from './roles'
 import { appliquerVocabulaire } from './vocabulaire'
 
@@ -46,9 +47,10 @@ onMounted(() => {
   arreterVocabulaire = appliquerVocabulaire()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
-  const SOUS_PAGES = { etapes: '/etapes-recrutement', equipe: '/equipe' }
+  const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/equipe' }
   history.replace(props.zone === 'parametres' ? ORGANISME : props.offreId ? `${BASE}/${uuidDe(props.offreId)}${props.vue ? SOUS_PAGES[props.vue] : ''}` : BASE)
   const router = createRouter({ history, routes })
+  installerParametresRecrutement(router)
   // Recrutements et paramètres de l'organisme restent dans l'application ; le reste (accueil…) ramène au proto.
   router.beforeEach((to) => {
     if (to.path.startsWith(ORGANISME) && !to.path.startsWith(`${ORGANISME}/accueil`)) {
@@ -61,14 +63,14 @@ onMounted(() => {
   router.afterEach((to) => {
     actif.value = to.path.startsWith(BASE) ? 'recrutements' : 'parametres'
     const o = offreDe(String(to.params.recrutementUuid ?? ''))
-    const point = to.name === RECRUTEMENT_ETAPES_ROUTE_NAME ? 'etapes' : to.name === RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe ? 'equipe' : null
+    const point = pointDeRoute(to.name)
     if (o?.preparation && point && !o.preparation[point]) {
       o.preparation[point] = true
       sauvegarder()
     }
   })
 
-  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
+  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation), h(BoutonParametres), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
   app.use(createPinia())
   app.use(PiniaColada, { queryOptions: { refetchOnWindowFocus: false } })
   app.use(router)

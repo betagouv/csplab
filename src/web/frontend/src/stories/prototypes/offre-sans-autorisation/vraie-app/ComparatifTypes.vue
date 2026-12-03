@@ -110,6 +110,9 @@ const nom = useId()
       <legend class="comparatif__legende">
         Rôle dans l'organisme
       </legend>
+      <p class="comparatif__aide">
+        Ce rôle s'applique à tout l'organisme. Le rôle dans chaque recrutement se choisit à part.
+      </p>
       <div class="comparatif__grille">
         <span class="comparatif__coin" />
         <label
@@ -215,6 +218,12 @@ const nom = useId()
   font-size: 1rem;
   font-weight: 700;
   color: var(--text-title-grey);
+}
+
+.comparatif__aide {
+  margin: calc(-1 * var(--csp-space-2)) 0 var(--csp-space-3);
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .comparatif__grille {

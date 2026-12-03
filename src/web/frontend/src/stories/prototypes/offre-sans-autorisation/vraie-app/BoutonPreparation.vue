@@ -8,9 +8,10 @@ import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME } fro
 import { aProposer, points } from '../variants/mvp/pont'
 import { sauvegarder } from '../variants/mvp/store'
 import { offreDe } from './donnees'
+import { pointDeRoute } from './parametres-recrutement'
 
 // Variante « pont » : bouton compact « Préparer le recrutement · 1/2 » sur la ligne du titre du vrai écran du
-// recrutement, à côté du menu « … ». Aucune hauteur ajoutée au-dessus du kanban. Il ouvre un panneau latéral avec les
+// recrutement, à côté de « Paramètres du recrutement ». Aucune hauteur ajoutée au-dessus du kanban. Il ouvre un panneau latéral avec les
 // deux points ; il disparaît quand tout est fait ou après « Ne plus afficher ».
 // Le vrai écran n'a pas d'emplacement prévu : le bouton est glissé dans la zone d'actions de son en-tête.
 const route = useRoute()
@@ -22,7 +23,7 @@ const offre = computed(() => (recrutementUuid.value ? offreDe(recrutementUuid.va
 // faire pendant qu'on paramètre (retour PO, 01/12/2026).
 const surRecrutement = computed(() => Boolean(offre.value))
 // Point en cours : celui de l'écran affiché.
-const pointCourant = computed(() => (route.name === RECRUTEMENT_ETAPES_ROUTE_NAME ? 'etapes' : route.name === RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe ? 'equipe' : ''))
+const pointCourant = computed(() => pointDeRoute(route.name))
 const visible = computed(() => surRecrutement.value && aProposer(offre.value))
 const liste = computed(() => (offre.value ? points(offre.value) : []))
 const faits = computed(() => liste.value.filter(p => p.fait).length)
