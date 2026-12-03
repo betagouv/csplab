@@ -1,22 +1,19 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.context_services.recrutement_agent_service import (
     RecrutementAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotFound
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def add_recrutement_agent_tag(
@@ -46,9 +43,17 @@ def add_recrutement_agent_tag(
             raise TagNotFound(tag_id) from error
 
         RecrutementAgentTagModel.objects.poser(recrutement_agent=membre, tag=tag)
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=agent_id),
-            ressource_kind="RecrutementAgent",
-            event_name="EtiquettePosee",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.RECRUTEMENT,
+            object_id=recrutement_id,
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED,
+            details={
+                "type": "tag",
+                "id": tag.id,
+                "name": tag.name,
+                "related_type": "agent",
+                "related_id": agent_id,
+            },
         )

@@ -293,7 +293,7 @@ class TestOrganismeDetailView:
             )
         ) == [
             (
-                "Organisme",
+                "organisme",
                 UUID(ORGANISME_UUID),
                 "OrganismeModifie",
                 test_user.username,

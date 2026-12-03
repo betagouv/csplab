@@ -14,8 +14,8 @@ from application.recruteur.services.remove_candidature_tag import (
 )
 from application.recruteur.services.remove_note_tag import remove_note_tag
 from application.recruteur.services.update_tag import update_tag
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     CandidatureTagModel,
     NoteTagModel,
@@ -43,8 +43,8 @@ def superviseur_fixture(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_rolls_back_when_audit_log_fails(superviseur):
@@ -62,8 +62,8 @@ def test_rolls_back_when_audit_log_fails(superviseur):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_update_rolls_back_when_audit_log_fails(superviseur):
@@ -84,8 +84,8 @@ def test_update_rolls_back_when_audit_log_fails(superviseur):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_delete_rolls_back_when_audit_log_fails(superviseur):
@@ -103,8 +103,8 @@ def test_delete_rolls_back_when_audit_log_fails(superviseur):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_add_note_tag_rolls_back_when_audit_log_fails(db):
@@ -128,8 +128,8 @@ def test_add_note_tag_rolls_back_when_audit_log_fails(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_remove_note_tag_rolls_back_when_audit_log_fails(db):
@@ -152,8 +152,8 @@ def test_remove_note_tag_rolls_back_when_audit_log_fails(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_add_candidature_tag_rolls_back_when_audit_log_fails(db):
@@ -177,8 +177,8 @@ def test_add_candidature_tag_rolls_back_when_audit_log_fails(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_remove_candidature_tag_rolls_back_when_audit_log_fails(db):

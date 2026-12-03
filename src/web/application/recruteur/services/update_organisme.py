@@ -1,21 +1,18 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 from django.utils import timezone
 from referentiel.value_objects.verse import Verse
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def update_organisme(
@@ -53,10 +50,11 @@ def update_organisme(
                 "updated_at",
             ]
         )
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=organisme.id),
-            ressource_kind="Organisme",
-            event_name="OrganismeModifie",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.ORGANISME,
+            object_id=organisme.id,
+            action=AuditAction.ORGANISME_UPDATED,
         )
     return organisme

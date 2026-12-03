@@ -81,10 +81,10 @@ def test_create_persists_the_organisme_through_the_service(
         "department": "76",
     }
     logs = AuditLogModel.objects.filter(
-        object_type="Organisme", object_id=created.id
+        object_type="organisme", object_id=created.id
     ).order_by("occurred_at")
-    assert [(log.action, log.actor_id) for log in logs] == [
-        ("OrganismeCree", staff.username)
+    assert [(log.action, log.actor_id, log.actor_type) for log in logs] == [
+        ("OrganismeCree", staff.username, "agent")
     ]
 
 

@@ -4,7 +4,6 @@ import pytest
 from faker import Faker
 
 from application.identite.services.create_agent import create_agent
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
@@ -38,8 +37,8 @@ def test_rolls_back_user_when_profile_write_fails(superviseur_et_organisme):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_rolls_back_user_and_profile_when_audit_log_write_fails(

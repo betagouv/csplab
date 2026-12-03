@@ -1,9 +1,6 @@
-from unittest.mock import Mock
-
 import pytest
 
 from config.app_config import AppConfig
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from infrastructure.di.identite.identite_container import IdentiteContainer
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -21,7 +18,6 @@ def identite_integration_container_fixture(db):
     logger_service = LoggerService()
     container.app_config.override(app_config)
     container.logger_service.override(logger_service)
-    container.audit_log_writer.override(Mock(spec=AuditLogWriter))
     return container
 
 
