@@ -98,7 +98,7 @@ export const COURRIELS: Courriel[] = [
     libelle: 'Nouveau message',
     objet: `Nouveau message : ${OFFRE}`,
     apercu: 'Connectez-vous à votre espace candidat pour le lire.',
-    avant: [`Vous avez reçu un nouveau message concernant votre candidature à l’offre ${OFFRE} (${ORGANISME}).`],
+    avant: [`Vous avez reçu un nouveau message concernant votre candidature à l’offre ${OFFRE} pour l’employeur ${ORGANISME}.`],
     bouton: 'Lire le message',
     lien: `${SITE}/exemple/message`,
     apres: ['Pour répondre, utilisez votre espace candidat.'],
