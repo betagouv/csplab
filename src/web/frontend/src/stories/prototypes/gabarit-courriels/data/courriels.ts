@@ -1,4 +1,5 @@
 // Textes des tickets 2383 à 2387, ajustés au ticket 2382 (voir NOTES.md).
+// **texte** : mis en gras dans le HTML, sans les astérisques dans le texte brut.
 
 export type CourrielId = 'organisme' | 'recrutement' | 'accuse' | 'message' | 'reponse'
 
@@ -52,9 +53,13 @@ export const COURRIELS: Courriel[] = [
     id: 'recrutement',
     libelle: 'Invitation recrutement',
     objet: `Invitation à rejoindre l’équipe du recrutement ${OFFRE} de ${ORGANISME}`,
-    apercu: 'Accédez à l’offre et à ses candidatures.',
-    avant: [`Vous êtes invité à rejoindre l’équipe du recrutement ${OFFRE} (${ORGANISME}) en tant que Recruteur sur l’ATS CSPLab.`],
-    bouton: 'Accéder à l’offre',
+    apercu: 'Accédez au recrutement et à ses candidatures.',
+    avant: [
+      `Vous êtes invité à rejoindre l’équipe de recrutement pour l’offre **${OFFRE}** au sein de l’organisme ${ORGANISME}.`,
+      // Droits repris de la description du rôle dans l'application (equipe-recrutement.ts).
+      'Vous aurez le rôle de Recruteur : vous pourrez faire avancer les candidatures, communiquer avec les candidats et gérer le processus de recrutement.',
+    ],
+    bouton: 'Accéder au recrutement',
     lien: `${SITE}/exemple/recrutement`,
     apres: ['Ce lien est personnel. Si vous n’attendiez pas cette invitation, ignorez ce message.'],
   },

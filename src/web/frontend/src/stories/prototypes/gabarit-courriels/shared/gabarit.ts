@@ -24,12 +24,20 @@ function echapper(texte: string) {
     .replaceAll('"', '&quot;')
 }
 
+function gras(texte: string) {
+  return texte.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+}
+
+function sansGras(texte: string) {
+  return texte.replaceAll('**', '')
+}
+
 function salutation(nom: string) {
   return nom.trim() ? `Bonjour ${nom.trim()},` : 'Bonjour,'
 }
 
 function paragraphes(textes: string[]) {
-  return textes.map(t => `<p class="texte" style="margin:0 0 16px;${TEXTE}">${echapper(t)}</p>`).join('\n')
+  return textes.map(t => `<p class="texte" style="margin:0 0 16px;${TEXTE}">${gras(echapper(t))}</p>`).join('\n')
 }
 
 // Mode design : lisere, bandeau illustré, coins arrondis, pied teinté.
@@ -141,9 +149,9 @@ export function courrielTexte(courriel: Courriel, nom: string, design = false) {
     'République Française - CSPLab',
     ...(design ? [DESIGN[courriel.id].titre.toUpperCase()] : []),
     salutation(nom),
-    ...courriel.avant,
+    ...courriel.avant.map(sansGras),
     `${courriel.bouton} :\n${courriel.lien}`,
-    ...courriel.apres,
+    ...courriel.apres.map(sansGras),
     courriel.signature,
     '---',
     PIED_AUTOMATIQUE,

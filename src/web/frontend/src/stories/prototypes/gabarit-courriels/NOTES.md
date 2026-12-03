@@ -35,6 +35,14 @@ Le 2382 l'emporte :
 - signature candidat « L'équipe [organisme] » ;
 - mention de non-réponse dans le pied seulement.
 
+## Invitation au recrutement : texte revu
+
+- « Vous êtes invité à rejoindre l'équipe de recrutement pour l'offre **[offre]** au sein de l'organisme [organisme]. »
+  L'intitulé de l'offre est en gras.
+- « Vous aurez le rôle de [rôle] : » suivi des droits du rôle, repris de la description affichée dans l'application
+  (`features/equipe-recrutement/constants/equipe-recrutement.ts`). Il faut donc un texte par rôle.
+- Bouton : « Accéder au recrutement ».
+
 ## À trancher
 
 - **Marianne** : le fichier officiel n'est pas dans le dépôt, un rectangle gris tient sa place.
