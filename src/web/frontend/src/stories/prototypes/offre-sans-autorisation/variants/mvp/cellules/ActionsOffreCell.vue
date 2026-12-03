@@ -93,6 +93,12 @@ const sections = computed(() => [{
         « {{ row.titre }} » sera publiée sur {{ sites }}, jusqu'au {{ dateLongue(row.dateFin) }}.
       </p>
       <template #footer>
+        <!-- Relire l'offre avant de publier (Alice, 03/12/2026) -->
+        <CspButton
+          label="Voir l'offre"
+          variant="tertiary-no-outline"
+          @click="aller({ nom: 'offre', id: row.id })"
+        />
         <CspButton
           label="Annuler"
           variant="secondary"

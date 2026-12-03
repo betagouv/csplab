@@ -574,7 +574,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - Perdus avec la page de succès, à replacer ou non : l'incitation à multidiffuser, et le délai de 24 heures de France
   Travail (toujours visible dans l'onglet Multidiffusion).
 - **Confirmation depuis la liste « Mes offres »** (Alice, 03/12/2026) : « Publier l'offre ? », avec les sites et la date de
-  fin (`ActionsOffreCell.vue`). Pas de confirmation dans le formulaire ni sur la page de l'offre.
+  fin, et un bouton « Voir l'offre » pour la relire avant (`ActionsOffreCell.vue`). Pas de confirmation dans le formulaire ni sur la page de l'offre.
 - **Partie 3 renommée « Diffusion de l'offre »** (Alice, 03/12/2026 ; onglet « Diffusion » sur la page de l'offre), en deux
   étapes : 8 « Publication sur Choisir le Service Public » (`FormPublication.vue`, date de fin obligatoire, recrutement
   urgent) et 9 « Multidiffusion » (`FormDiffusion.vue`, facultatif). Remplace l'étape unique « Sites de diffusion ».
