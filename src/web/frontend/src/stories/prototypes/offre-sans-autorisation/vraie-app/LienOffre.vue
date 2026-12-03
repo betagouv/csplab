@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LienInfo from '../shared/LienInfo.vue'
 import { offreDe } from './donnees'
-import { pointDeRoute } from './parametres-recrutement'
+import { dansParametresRecrutement } from './parametres-recrutement'
 import '../shared/entete.scss'
 
 // Page d'un recrutement : « Voir l'offre » au bout de la ligne d'informations, au même format (icône et texte), mais
@@ -11,7 +11,7 @@ import '../shared/entete.scss'
 // le bouton « Paramètres du recrutement » (`shared/entete.scss`). Pas dans les Paramètres du recrutement.
 const emit = defineEmits<{ ouvrir: [id: string] }>()
 const route = useRoute()
-const offre = computed(() => (pointDeRoute(route.name) ? undefined : offreDe(String(route.params.recrutementUuid ?? ''))))
+const offre = computed(() => (dansParametresRecrutement(route.name) ? undefined : offreDe(String(route.params.recrutementUuid ?? ''))))
 
 const hote = shallowRef<HTMLElement | null>(null)
 function placer() {

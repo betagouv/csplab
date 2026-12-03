@@ -3,7 +3,6 @@
 // et de l'équipe de l'application sont remplacées, dans le routeur du proto seulement, par les onglets de cette page :
 // tout ce qui y menait arrive ici. L'onglet « Équipe » de la page du recrutement est retiré (Alice, 03/12/2026).
 import type { Router, RouteRecordNameGeneric } from 'vue-router'
-import type { PointPreparation } from '../variants/mvp/pont'
 // eslint-disable-next-line no-restricted-imports -- proto : retire un onglet de la page du recrutement, voir plus haut
 import { RECRUTEMENT_DETAIL_TAB_LABELS } from '@/features/recrutements/constants/recrutement'
 import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME } from '@/router/names'
@@ -51,10 +50,7 @@ export function retirerOngletEquipe(): () => void {
   }
 }
 
-/** Point de « Reste à préparer » (onglet Recrutement de l'offre) qui correspond à l'écran affiché. */
-export function pointDeRoute(nom: RouteRecordNameGeneric | null | undefined): PointPreparation | undefined {
-  if (nom === PARAMETRES_RECRUTEMENT_ROUTES.etapes) {
-    return 'etapes'
-  }
-  return nom === PARAMETRES_RECRUTEMENT_ROUTES.equipe ? 'equipe' : undefined
+/** L'écran affiché est-il un onglet des Paramètres du recrutement ? */
+export function dansParametresRecrutement(nom: RouteRecordNameGeneric | null | undefined): boolean {
+  return nom === PARAMETRES_RECRUTEMENT_ROUTES.etapes || nom === PARAMETRES_RECRUTEMENT_ROUTES.equipe
 }

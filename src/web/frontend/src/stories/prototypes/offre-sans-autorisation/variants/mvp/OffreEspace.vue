@@ -78,8 +78,9 @@ const meta = computed(() => [
   ...(o.value.categorie ? [{ icon: 'ri:price-tag-3-line', srLabel: 'Catégorie', label: `Catégorie ${o.value.categorie}` }] : []),
   ...(nature.value ? [{ icon: 'ri:user-line', srLabel: 'Nature de l\'emploi', label: nature.value }] : []),
   ...(o.value.nbPostes ? [{ icon: 'ri:group-line', srLabel: 'Postes', label: `${o.value.nbPostes} poste${Number(o.value.nbPostes) > 1 ? 's' : ''}` }] : []),
+  // « Jusqu'au… » : le badge juste au-dessus dit déjà « En ligne » (tenir sur une ligne, Alice, 03/12/2026).
   o.value.etat === 'publiee'
-    ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `En ligne jusqu'au ${dateLongue(o.value.dateFin)}` }
+    ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `Jusqu'au ${dateLongue(o.value.dateFin)}` }
     : o.value.etat === 'retiree'
       ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `En pause ${le(o.value.retireeLe)}` }
       : { icon: 'ri:calendar-line', srLabel: 'Création', label: `Créée ${le(o.value.creeLe)}` },
@@ -235,25 +236,29 @@ function confirmerRetrait() {
     :onglets="onglets"
   >
     <template #meta>
-      <!-- Toutes les informations à la suite, y compris le lien vers le recrutement (Alice, 03/12/2026) -->
+      <!-- Ligne 1 : statut et référence ; ligne 2 : informations et lien vers le recrutement (Alice, 03/12/2026) -->
       <div class="meta infos-entete">
-        <CspBadge
-          :label="etat.label"
-          :type="etat.type"
-          size="sm"
-        />
-        <span class="meta__ref">{{ o.id }}</span>
-        <span
-          v-if="o.origineContenu !== 'televersement' && enLigne && !avecRecrutement"
-          class="meta__ref"
-        >Candidatures gérées hors ATS</span>
-        <CspMetaList :items="meta" />
-        <LienInfo
-          v-if="avecRecrutement"
-          icon="ri:briefcase-line"
-          :label="`${candidatures(o).total} candidature${candidatures(o).total > 1 ? 's' : ''}`"
-          @click="onglet = 'recrutement'"
-        />
+        <div class="meta__ligne">
+          <CspBadge
+            :label="etat.label"
+            :type="etat.type"
+            size="sm"
+          />
+          <span class="meta__ref">{{ o.id }}</span>
+          <span
+            v-if="o.origineContenu !== 'televersement' && enLigne && !avecRecrutement"
+            class="meta__ref"
+          >Candidatures gérées hors ATS</span>
+        </div>
+        <div class="meta__ligne">
+          <CspMetaList :items="meta" />
+          <LienInfo
+            v-if="avecRecrutement"
+            icon="ri:briefcase-line"
+            :label="`${candidatures(o).total} candidature${candidatures(o).total > 1 ? 's' : ''}`"
+            @click="onglet = 'recrutement'"
+          />
+        </div>
       </div>
     </template>
     <template #actions>
@@ -447,9 +452,15 @@ function confirmerRetrait() {
 <style scoped lang="scss">
 .meta {
   display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-1);
+}
+
+.meta__ligne {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--csp-space-2) var(--csp-space-4);
+  gap: var(--csp-space-1) var(--csp-space-3);
 }
 
 .meta__ref {
@@ -462,7 +473,7 @@ function confirmerRetrait() {
   align-self: center;
 }
 
-// La liste se fond dans la ligne : ses éléments suivent le statut et la référence.
+// La liste se fond dans la ligne : le lien vers le recrutement suit ses éléments.
 .meta :deep(.csp-meta-list) {
   display: contents;
 }

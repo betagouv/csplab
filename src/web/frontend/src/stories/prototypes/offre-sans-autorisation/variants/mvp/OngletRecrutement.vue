@@ -7,9 +7,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { candidaturesDe, ETAPES } from '../../vraie-app/candidatures'
 import { uuidDe } from '../../vraie-app/donnees'
 import { useNav } from './nav'
-import { aProposer, points } from './pont'
 import { candidatures } from './recrutement'
-import { sauvegarder } from './store'
 import { responsables } from './suivi'
 
 // Onglet « Recrutement » de la page d'une offre (retour PO, 01/12/2026, piste à tester) : explique qu'un recrutement
@@ -17,13 +15,6 @@ import { responsables } from './suivi'
 const props = defineProps<{ offre: Offre }>()
 const { aller } = useNav()
 const o = computed(() => props.offre)
-
-// Bandeau affiché une seule fois, à la première visite qui suit la création de l'offre (Alice, 03/12/2026).
-const premiereVisite = Boolean(props.offre.premiereVisiteRecrutement)
-if (premiereVisite) {
-  o.value.premiereVisiteRecrutement = false
-  sauvegarder()
-}
 
 const compte = computed(() => candidatures(o.value))
 // Candidatures par étape, d'après les mêmes candidatures fictives que le vrai kanban.
@@ -38,7 +29,6 @@ const equipe = computed(() => {
 })
 const nbEquipe = computed(() => equipe.value.responsables.length + equipe.value.autres.length)
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`
-const reste = computed(() => (aProposer(o.value) ? points(o.value).filter(p => !p.fait) : []))
 
 function ouvrir(vue?: 'etapes' | 'equipe') {
   aller({ nom: 'recrutement', id: o.value.id, vue })
@@ -50,8 +40,8 @@ function ouvrir(vue?: 'etapes' | 'equipe') {
     class="recrutement"
     aria-labelledby="titre-recrutement"
   >
+    <!-- Toujours affiché (Alice, 03/12/2026) ; remplace la ligne « Reste à préparer ». -->
     <CspCallout
-      v-if="premiereVisite"
       variant="info"
       title="Paramétrez votre recrutement"
       description="Ajustez les étapes et composez l'équipe dès maintenant : le suivi des candidatures sera plus facile."
@@ -87,18 +77,6 @@ function ouvrir(vue?: 'etapes' | 'equipe') {
         @click="ouvrir()"
       />
     </header>
-
-    <!-- Ce qui reste à préparer (pont après publication) -->
-    <p
-      v-if="reste.length && !premiereVisite"
-      class="reste"
-    >
-      <CspIcon
-        name="ri:list-check-3"
-        :size="16"
-      />
-      Reste à préparer : {{ reste.map(p => p.titre.toLowerCase()).join(', ') }}.
-    </p>
 
     <ul class="chiffres">
       <li class="chiffre">
@@ -209,17 +187,6 @@ function ouvrir(vue?: 'etapes' | 'equipe') {
   margin: var(--csp-space-2) 0 0;
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
-}
-
-.reste {
-  display: flex;
-  gap: var(--csp-space-2);
-  align-items: center;
-  margin: 0;
-  padding: var(--csp-space-2) var(--csp-space-3);
-  background: var(--background-alt-blue-france);
-  font-size: var(--csp-font-size-sm);
-  color: var(--text-action-high-blue-france);
 }
 
 .chiffres {

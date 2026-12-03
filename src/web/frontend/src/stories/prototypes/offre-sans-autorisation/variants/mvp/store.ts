@@ -216,10 +216,6 @@ export interface Offre {
   retireeLe?: string
   archiveeLe?: string
   historique: Evenement[]
-  /** Préparation du recrutement après la publication (variante « pont », 30/11/2026). Absente : rien à proposer. */
-  preparation?: { etapes?: boolean, equipe?: boolean }
-  /** Vient d'être publiée : l'onglet Recrutement montre son bandeau à la première visite (Alice, 03/12/2026). */
-  premiereVisiteRecrutement?: boolean
 }
 
 export const LIBELLES_ETAT: Record<EtatOffre, string> = {

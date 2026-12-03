@@ -10,15 +10,14 @@ import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvide
 import { routes } from '@/router/routes'
 import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
-import { sauvegarder } from '../variants/mvp/store'
 import BoutonParametres from './BoutonParametres.vue'
 import { appliquerColonnes } from './colonnes'
 import ComparatifRolesRecrutement from './ComparatifRolesRecrutement.vue'
 import ComparatifTypes from './ComparatifTypes.vue'
-import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
+import { ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
 import LienOffre from './LienOffre.vue'
-import { installerParametresRecrutement, pointDeRoute, retirerOngletEquipe } from './parametres-recrutement'
+import { installerParametresRecrutement, retirerOngletEquipe } from './parametres-recrutement'
 import { appliquerRoles } from './roles'
 import { appliquerVocabulaire } from './vocabulaire'
 
@@ -61,15 +60,8 @@ onMounted(() => {
     aller({ nom: 'offres' })
     return false
   })
-  // Ouvrir les étapes ou l'équipe d'un recrutement les retire de « Reste à préparer » (onglet Recrutement de l'offre).
   router.afterEach((to) => {
     actif.value = to.path.startsWith(BASE) ? 'recrutements' : 'parametres'
-    const o = offreDe(String(to.params.recrutementUuid ?? ''))
-    const point = pointDeRoute(to.name)
-    if (o?.preparation && point && !o.preparation[point]) {
-      o.preparation[point] = true
-      sauvegarder()
-    }
   })
 
   app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonParametres), h(LienOffre, { onOuvrir: (id: string) => aller({ nom: 'offre', id }) }), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })

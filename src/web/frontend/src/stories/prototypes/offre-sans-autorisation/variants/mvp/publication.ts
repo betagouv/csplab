@@ -17,10 +17,6 @@ export function mettreEnLigne(o: Offre): Ecran {
   const partenaires = o.canaux.filter(c => c !== SUPPORT_MAITRE.id)
   publier(o, o.diffusion === 'multi' && partenaires.length ? 'multi' : 'simple', partenaires)
   const avecRecrutement = o.modeCandidature === 'ats'
-  if (avecRecrutement) {
-    o.preparation = {}
-    o.premiereVisiteRecrutement = true
-  }
   sauvegarder()
   useToast().addToast({
     variant: 'success',

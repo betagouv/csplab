@@ -551,7 +551,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - Il ouvre une page au format des « Paramètres de l'organisme » (`vraie-app/ParametresRecrutement.vue`), avec deux
   onglets qui reprennent les écrans existants : « Étapes de recrutement » et « Équipe de recrutement ».
 - La page « Personnaliser les étapes de ce recrutement » est remplacée par l'onglet Étapes : les accès existants (onglet
-  Recrutement de l'offre, bandeau de première visite) y mènent.
+  Recrutement de l'offre, bandeau de l'onglet) y mènent.
 - L'onglet « Équipe de recrutement » de la page du recrutement est retiré (Alice, 03/12/2026), pour ne pas avoir
   l'équipe à deux endroits. Tous les accès à l'équipe mènent à l'onglet des paramètres.
 - Routes ajoutées dans le routeur du proto seulement (`vraie-app/parametres-recrutement.ts`), application inchangée.
@@ -569,9 +569,9 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **« Publier » met l'offre en ligne au clic**, partout (formulaire, page de l'offre, liste « Mes offres »), puis ouvre la
   page de l'offre sur l'onglet Recrutement (`publication.ts`). Notification du design system (`CspToaster`) : « Votre offre
   a été créée et publiée » / « Le recrutement est ouvert, vous recevrez bientôt des candidatures. »
-- **Bandeau de première visite** dans l'onglet Recrutement : « Paramétrez votre recrutement », avec un bouton vers les
-  Paramètres du recrutement. Affiché une seule fois ; changer d'onglet suffit à le faire disparaître. La ligne « Reste à
-  préparer » est masquée tant que le bandeau est là, puis revient.
+- **Bandeau « Paramétrez votre recrutement »** dans l'onglet Recrutement de l'offre, avec un bouton vers les Paramètres du
+  recrutement. D'abord limité à la première visite, il est toujours affiché depuis le 03/12/2026 (Alice). La ligne « Reste à
+  préparer » et le suivi qui allait avec (`pont.ts`) sont retirés : ils répétaient le bandeau.
 - Perdus avec la page de succès, à replacer ou non : l'incitation à multidiffuser, et le délai de 24 heures de France
   Travail (toujours visible dans l'onglet Multidiffusion).
 - **Confirmation depuis la liste « Mes offres »** (Alice, 03/12/2026) : « Publier l'offre ? », avec les sites et la date de
@@ -583,16 +583,17 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   La date porte l'étoile rouge des autres champs obligatoires, à la place du texte « Champ obligatoire ».
   Une fois l'offre en ligne, le bloc Publication n'a plus de crayon : la date se change avec « Prolonger ».
 - **Bouton « Préparer le recrutement » et son panneau supprimés** (Alice, 03/12/2026 ; `BoutonPreparation.vue`). Remplace ce
-  qui est dit plus haut dans « Pont publication → préparation ». Restent le bandeau de première visite et la ligne « Reste
-  à préparer » de l'onglet Recrutement.
+  qui est dit plus haut dans « Pont publication → préparation ». Reste le bandeau de l'onglet Recrutement.
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).
 
 ## Du recrutement vers l'offre (Alice, 03/12/2026)
 
 - Page d'un recrutement : « Voir l'offre » au bout de la ligne d'informations sous le titre, au même format que les autres
   (icône et texte gris), souligné et cliquable (`vraie-app/LienOffre.vue`).
-- Même chose sur la page de l'offre (Alice, 03/12/2026) : statut, référence, informations et « N candidatures » à la suite,
-  tous au même format ; « N candidatures » ouvre l'onglet Recrutement. Composant commun : `shared/LienInfo.vue`.
+- Même chose sur la page de l'offre (Alice, 03/12/2026) : statut et référence sur une ligne, puis informations et
+  « N candidatures » sur la suivante, au même format ; « N candidatures » ouvre l'onglet Recrutement. Composant commun : `shared/LienInfo.vue`.
+- Page de l'offre : « En ligne jusqu'au… » raccourci en « Jusqu'au… » (le badge le dit déjà), pour tenir sur une ligne. En
+  fenêtre étroite, les informations passent encore sur deux lignes.
 - Sur les deux pages, la ligne d'informations prend toute la largeur, jusque sous les boutons d'action : l'en-tête est moins
   haut (`shared/entete.scss`).
 - Essayés puis écartés par Alice : un lien bleu sur cette ligne (passait à la ligne), puis à droite des onglets.

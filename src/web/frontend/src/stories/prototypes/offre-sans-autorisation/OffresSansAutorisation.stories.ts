@@ -14,7 +14,7 @@ const meta = {
         component: 'Organisme sans circuit d\'autorisation. « Créer une offre » ouvre le formulaire vide, « Dupliquer » (menu « … ») '
           + 'le formulaire pré-rempli. Formulaire en 9 étapes, en trois parties : annonce visible du candidat (le poste, le cadre du recrutement, le métier, '
           + 'le profil recherché, l\'environnement de travail) paramétrage des candidatures (formulaire, documents) et diffusion de l\'offre (publication, multidiffusion). Publier met l\'offre en ligne '
-          + 'et ouvre sa page sur l\'onglet « Recrutement », avec un bandeau pour paramétrer le recrutement à la première visite. Page de l\'offre en blocs modifiables un par un. '
+          + 'et ouvre sa page sur l\'onglet « Recrutement », avec un bandeau pour paramétrer le recrutement. Page de l\'offre en blocs modifiables un par un. '
           + 'Hypothèses : NOTES.md.',
       },
     },
