@@ -15,6 +15,7 @@ from application.recruteur.services.remove_candidature_tag import (
 from application.recruteur.services.remove_note_tag import remove_note_tag
 from application.recruteur.services.update_tag import update_tag
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     CandidatureTagModel,
@@ -33,6 +34,7 @@ from infrastructure.factories.recruteur.note_django_factory import NoteDjangoFac
 from infrastructure.factories.tag.tag_django_factory import (
     CandidatureTagDjangoFactory,
     NoteTagDjangoFactory,
+    RecrutementAgentTagDjangoFactory,
     TagDjangoFactory,
 )
 
@@ -83,23 +85,51 @@ def test_update_rolls_back_when_audit_log_fails(superviseur):
     assert tag.name == "Expert"
 
 
-@patch.object(
-    AuditLogModel,
-    "save",
-    new=Mock(side_effect=RuntimeError("audit log write failed")),
-)
-def test_delete_rolls_back_when_audit_log_fails(superviseur):
-    agent, organisme = superviseur
-    tag = TagDjangoFactory(organisme=organisme)
-    CandidatureTagDjangoFactory(tag=tag)
+_save_original = AuditLogModel.save
 
-    with pytest.raises(RuntimeError):
+
+def _audit_fails_on(action):
+    def save(self, *args, **kwargs):
+        if self.action == action:
+            raise RuntimeError("audit log write failed")
+        return _save_original(self, *args, **kwargs)
+
+    return patch.object(AuditLogModel, "save", save)
+
+
+@pytest.mark.parametrize(
+    ("category", "usage_factory", "failing_action"),
+    [
+        (TagCategory.CANDIDATURE, None, AuditAction.TAG_DELETED),
+        (
+            TagCategory.CANDIDATURE,
+            CandidatureTagDjangoFactory,
+            AuditAction.CANDIDATURE_TAG_DETACHED,
+        ),
+        (TagCategory.NOTE, NoteTagDjangoFactory, AuditAction.NOTE_TAG_DETACHED),
+        (
+            TagCategory.RECRUTEMENT_AGENT,
+            RecrutementAgentTagDjangoFactory,
+            AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED,
+        ),
+    ],
+    ids=["unused", "candidature", "note", "recrutement_agent"],
+)
+def test_delete_rolls_back_when_audit_log_fails(
+    superviseur, category, usage_factory, failing_action
+):
+    agent, organisme = superviseur
+    tag = TagDjangoFactory(organisme=organisme, category=category)
+    usage = usage_factory(tag=tag) if usage_factory else None
+
+    with _audit_fails_on(failing_action), pytest.raises(RuntimeError):
         delete_tag(
             organisme_id=organisme.id, tag_id=tag.id, utilisateur=agent.utilisateur
         )
 
     assert TagModel.objects.filter(pk=tag.pk).exists()
-    assert CandidatureTagModel.objects.filter(tag=tag).exists()
+    if usage:
+        assert type(usage).objects.filter(pk=usage.pk).exists()
 
 
 @patch.object(

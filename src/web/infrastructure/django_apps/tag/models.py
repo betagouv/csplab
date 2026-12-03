@@ -72,16 +72,12 @@ class TagQuerySet(models.QuerySet):
                 When(
                     category=TagCategory.RECRUTEMENT_AGENT,
                     then=_count_by_tag(
-                        RecrutementAgentTagModel.objects.filter(
-                            recrutement_agent__date_revocation__isnull=True
-                        )
+                        RecrutementAgentTagModel.objects.on_active_members()
                     ),
                 ),
                 When(
                     category=TagCategory.NOTE,
-                    then=_count_by_tag(
-                        NoteTagModel.objects.filter(note__supprimee_le__isnull=True)
-                    ),
+                    then=_count_by_tag(NoteTagModel.objects.on_active_notes()),
                 ),
                 default=Value(0),
                 output_field=models.IntegerField(),
@@ -141,6 +137,9 @@ class TagModel(BaseDatedModel):
 
 
 class CandidatureTagQuerySet(models.QuerySet):
+    def by_tag(self, tag_id: UUID) -> "CandidatureTagQuerySet":
+        return self.filter(tag_id=tag_id)
+
     def by_candidature_and_tag(
         self, candidature_id: UUID, tag_id: UUID
     ) -> "CandidatureTagQuerySet":
@@ -190,6 +189,12 @@ class CandidatureTagModel(BaseDatedModel):
 
 
 class RecrutementAgentTagQuerySet(models.QuerySet):
+    def by_tag(self, tag_id: UUID) -> "RecrutementAgentTagQuerySet":
+        return self.filter(tag_id=tag_id)
+
+    def on_active_members(self) -> "RecrutementAgentTagQuerySet":
+        return self.filter(recrutement_agent__date_revocation__isnull=True)
+
     def by_agent_and_tag(
         self, recrutement_agent_id: UUID, tag_id: UUID
     ) -> "RecrutementAgentTagQuerySet":
@@ -240,6 +245,12 @@ class RecrutementAgentTagModel(BaseDatedModel):
 
 
 class NoteTagQuerySet(models.QuerySet):
+    def by_tag(self, tag_id: UUID) -> "NoteTagQuerySet":
+        return self.filter(tag_id=tag_id)
+
+    def on_active_notes(self) -> "NoteTagQuerySet":
+        return self.filter(note__supprimee_le__isnull=True)
+
     def by_note_and_tag(self, note_id, tag_id) -> "NoteTagQuerySet":
         return self.filter(note_id=note_id, tag_id=tag_id)
 
