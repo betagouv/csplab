@@ -60,7 +60,7 @@ const etiquettes = computed(() => [
       <span><CspIcon
         name="ri:calendar-line"
         :size="14"
-      />Date limite de candidature : {{ offre.dateFin ? dateFr(offre.dateFin) : 'fixée à la publication' }}</span>
+      />Date limite de candidature : {{ offre.dateFin ? dateFr(offre.dateFin) : 'à renseigner' }}</span>
     </p>
     <ul
       v-if="etiquettes.length"
@@ -162,7 +162,7 @@ const etiquettes = computed(() => [
       <h3>Pour candidater</h3>
       <!-- Rappel de la date limite, au moment de postuler (Alice, 30/11/2026) -->
       <p>
-        Date limite de candidature : <strong>{{ offre.dateFin ? dateFr(offre.dateFin) : 'fixée à la publication' }}</strong>.
+        Date limite de candidature : <strong>{{ offre.dateFin ? dateFr(offre.dateFin) : 'à renseigner' }}</strong>.
       </p>
       <p v-if="pieces.length">
         Pièces demandées : {{ pieces.join(', ') }}.

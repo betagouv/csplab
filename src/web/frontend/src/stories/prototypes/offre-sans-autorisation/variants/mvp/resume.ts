@@ -4,7 +4,7 @@
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { champsObligatoires } from './aide'
-import { metier, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
+import { dateLongue, metier, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
 
 export interface LigneResume {
   label: string
@@ -94,6 +94,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         ...(o.modeCandidature === 'ats' ? [] : [l('Candidatures', 'Gérées hors de l\'ATS')]),
         ...(o.modeCandidature === 'externe' ? [l('Lien pour postuler', o.urlCandidature)] : []),
         ...(o.modeCandidature === 'courriel' ? [l('Adresse électronique pour postuler', o.courrielCandidature)] : []),
+        ...(o.etat === 'brouillon' ? [l('Date de fin de publication', dateLongue(o.dateFin))] : []),
         { label: 'Sites de diffusion', liste: [SUPPORT_MAITRE.nom, ...(o.diffusion === 'multi' ? partenaires : [])] },
       ]
     }

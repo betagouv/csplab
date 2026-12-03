@@ -8,9 +8,9 @@ export type Ecran
     | { nom: 'creation', mode?: 'manuel' | 'duplication', offreId?: string }
     | { nom: 'rediger', id: string, etape?: number }
     | { nom: 'offre', id: string, section?: string }
+    /** Pas un écran : publie l'offre, puis ouvre sa page (`publication.ts`). */
     | { nom: 'publier', id: string }
     | { nom: 'recrutement', id: string, vue?: 'etapes' | 'equipe' }
-    | { nom: 'succes', id: string }
     | { nom: 'recrutements', onglet?: 'en_cours' | 'clos' }
     | { nom: 'parametres' }
 

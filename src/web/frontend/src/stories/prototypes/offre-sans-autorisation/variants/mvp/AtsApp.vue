@@ -6,8 +6,7 @@ import VraiesPages from '../../vraie-app/VraiesPages.vue'
 import { AFFICHAGE_COMPETENCES, NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
-import PublicationReussie from './PublicationReussie.vue'
-import PublierOffre from './PublierOffre.vue'
+import { mettreEnLigne } from './publication'
 import RedactionOffre from './RedactionOffre.vue'
 import { db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR } from './store'
 
@@ -46,12 +45,17 @@ function aller(e: Ecran) {
   if (e.nom === 'creation') {
     e = { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id }
   }
+  const aPublier = e.nom === 'publier' ? e.id : undefined
+  const offre = aPublier && db.offres.find(o => o.id === aPublier)
+  if (offre) {
+    e = mettreEnLigne(offre)
+  }
   ecran.value = e
   void router.replace(chemin(e))
   document.querySelector('.csp-page-container')?.scrollTo({ top: 0 })
 }
 
-const DETAILS = /^\/(offre|rediger|publier|recrutement|succes)\/(.+)$/
+const DETAILS = /^\/(offre|rediger|recrutement)\/(.+)$/
 watch(() => route.path, (p) => {
   const d = DETAILS.exec(p)
   const e = LISTES[p] ?? (d ? { nom: d[1], id: d[2] } as Ecran : undefined)
@@ -84,20 +88,10 @@ provide(NAV, { ecran, aller, notifier, flash })
   <OffreEspace
     v-else-if="ecran.nom === 'offre'"
     :id="ecran.id"
-    :key="`o-${ecran.id}`"
+    :key="`o-${ecran.id}-${ecran.section ?? ''}`"
     :section="ecran.section"
   />
-  <PublierOffre
-    v-else-if="ecran.nom === 'publier'"
-    :id="ecran.id"
-    :key="`p-${ecran.id}`"
-  />
   <!-- Vrais écrans de l'application (30/11/2026) ; l'ancienne reproduction reste dans RecrutementsListe.vue et RecrutementOffre.vue. -->
-  <PublicationReussie
-    v-else-if="ecran.nom === 'succes'"
-    :id="ecran.id"
-    :key="`s-${ecran.id}`"
-  />
   <VraiesPages
     v-else-if="ecran.nom === 'recrutement'"
     :key="`rec-${ecran.id}-${ecran.vue ?? ''}`"

@@ -113,10 +113,7 @@ export function alerte(o: Offre, champ: Champ): { niveau: 'info' | 'attention', 
  * valides. C'est le seul moment où les champs obligatoires sont contrôlés.
  */
 export function manquesPublication(o: Offre): { etape: EtapeFormulaire, label: string }[] {
-  return [
-    ...champsObligatoires(o).filter(c => !c.ok).map(({ etape, label }) => ({ etape, label: label.charAt(0).toLowerCase() + label.slice(1) })),
-    ...manquesDates(o).map(label => ({ etape: 'publication' as const, label })),
-  ]
+  return champsObligatoires(o).filter(c => !c.ok).map(({ etape, label }) => ({ etape, label: label.charAt(0).toLowerCase() + label.slice(1) }))
 }
 
 /** Champs obligatoires applicables à cette offre (certains dépendent d'autres réponses), remplis ou non. */
@@ -137,6 +134,8 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['lieu', true, Boolean(o.tempsTravail), 'Temps de travail'],
     ['lieu', true, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
     ['lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
+    // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
+    ['diffusion', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication'],
     ['diffusion', o.modeCandidature === 'externe', Boolean(o.urlCandidature?.trim()), 'Lien pour postuler'],
     ['diffusion', o.modeCandidature === 'courriel', Boolean(o.courrielCandidature?.trim()), 'Adresse électronique pour postuler'],
   ]
@@ -149,9 +148,9 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
  */
 export const tentatives = reactive(new Set<string>())
 
-/** Ce qui manque à l'offre elle-même (annonce, candidature). Les dates se choisissent en publiant. */
+/** Ce qui manque à l'offre pour être publiée, date de fin comprise (choisie en partie 3 : Alice, 03/12/2026). */
 export function manquesAnnonce(o: Offre): { etape: EtapeFormulaire, label: string }[] {
-  return manquesPublication(o).filter(m => m.etape !== 'publication')
+  return manquesPublication(o)
 }
 
 /** Date de fin au moins un mois après la mise en ligne (aujourd'hui), sauf urgence (D311-2). */

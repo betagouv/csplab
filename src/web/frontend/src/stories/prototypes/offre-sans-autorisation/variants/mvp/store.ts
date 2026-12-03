@@ -218,6 +218,8 @@ export interface Offre {
   historique: Evenement[]
   /** Préparation du recrutement après la publication (variante « pont », 30/11/2026). Absente : rien à proposer. */
   preparation?: { etapes?: boolean, equipe?: boolean, masquee?: boolean }
+  /** Vient d'être publiée : l'onglet Recrutement montre son bandeau à la première visite (Alice, 03/12/2026). */
+  premiereVisiteRecrutement?: boolean
 }
 
 export const LIBELLES_ETAT: Record<EtatOffre, string> = {
@@ -622,7 +624,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // Changer la version à chaque modification des données de démo : les onglets déjà ouverts repartent alors des nouvelles
 // données au lieu de garder l'ancienne copie (Alice part toujours de « Mes offres », dans le même onglet).
-const CLE = 'csplab-proto-offre-mvp-v13'
+const CLE = 'csplab-proto-offre-mvp-v14'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -677,9 +679,9 @@ function offresMvp(fiches: Fiche[]): Offre[] {
     // Brouillon à compléter (créé hier)
     { ...base('OFF-2026-0151', 'FP-SG-2026-007'), statutPoste: '', dateVacance: '', missions: '', creeLe: 'Hier', historique: [{ date: 'Hier', texte: 'Offre créée (formulaire vide)', par: UTILISATEUR }] },
     // Brouillon complet : il ne reste qu'à publier
-    { ...base('OFF-2026-0145', 'FP-DOC-2026-002', 'Chef·fe de projet numérique — démarches en ligne'), nbPostes: '1' },
+    { ...base('OFF-2026-0145', 'FP-DOC-2026-002', 'Chef·fe de projet numérique — démarches en ligne'), nbPostes: '1', dateFin: J(45) },
     // Deuxième brouillon complet : la carte « À faire » verte montre le cas « 2 offres prêtes à publier »
-    { ...base('OFF-2026-0148', 'FP-SG-2026-007', 'Gestionnaire paie et carrière'), nbPostes: '1', modifieLe: 'Aujourd\'hui, 08:40' },
+    { ...base('OFF-2026-0148', 'FP-SG-2026-007', 'Gestionnaire paie et carrière'), nbPostes: '1', dateFin: J(45), modifieLe: 'Aujourd\'hui, 08:40' },
     // Brouillon issu d'une duplication (nombre de postes, dates et champs d'autorisation remis à zéro)
     { ...base('OFF-2026-0156', 'FP-SG-2023-010', 'Chargé·e d\'accueil — site de Nîmes'), origineContenu: 'duplication', sourceOffreId: 'OFF-2026-0122', lieu: 'Nîmes (30)', dateVacance: '', creeLe: 'Aujourd\'hui, 09:12', modifieLe: 'Aujourd\'hui, 09:12', historique: [{ date: 'Aujourd\'hui, 09:12', texte: 'Offre créée par duplication de OFF-2026-0122', par: UTILISATEUR }] },
     // En ligne, se termine dans 4 jours

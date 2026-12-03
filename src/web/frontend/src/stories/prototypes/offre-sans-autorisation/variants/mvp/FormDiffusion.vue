@@ -4,6 +4,7 @@ import { computed, ref, useId } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import ChampsPublication from './ChampsPublication.vue'
 import { aujourdhui, dateLongue, dateTri, siteDesactive, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
 
 // Partie 3 « Multidiffusion » (Alice, 27/11/2026) : l'offre est publiée par défaut sur Choisir le Service Public ; on coche
@@ -196,6 +197,29 @@ const uid = useId()
         </li>
       </ul>
     </fieldset>
+  </div>
+
+  <!-- Date de fin choisie ici, avant de publier (Alice, 03/12/2026) ; une fois en ligne, elle se change avec « Prolonger ». -->
+  <div
+    v-if="o.etat === 'brouillon'"
+    class="groupe"
+  >
+    <h3
+      v-if="lecture"
+      class="groupe__titre"
+    >
+      Date de fin de publication
+    </h3>
+    <p
+      v-if="lecture"
+      class="valeur"
+    >
+      {{ o.dateFin ? dateLongue(o.dateFin) : 'À renseigner' }}
+    </p>
+    <ChampsPublication
+      v-else
+      :offre="o"
+    />
   </div>
 </template>
 

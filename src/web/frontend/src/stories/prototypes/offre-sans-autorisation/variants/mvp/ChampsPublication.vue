@@ -4,25 +4,23 @@ import { computed } from 'vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import { manquesDates } from './aide'
 import ChampDate from './ChampDate.vue'
-import { aujourdhui, CANAUX_DIFFUSION, dateLongue, plusUnMois } from './store'
+import { aujourdhui, dateLongue, plusUnMois } from './store'
 
 // Publication (doc PO) : l'offre est mise en ligne le jour où on publie (pas de programmation). Date de fin de
-// publication, qui vaut date limite de candidature (au moins un mois, sauf urgence). Saisies au moment de
-// publier, pas dans le formulaire de l'offre. La multidiffusion n'est pas annoncée (retour PO, F11).
-const props = defineProps<{ offre: Offre, tentative?: boolean }>()
+// publication, qui vaut date limite de candidature (au moins un mois, sauf urgence). Saisie dans la
+// partie 3 du formulaire (Alice, 03/12/2026 ; avant : sur la page récapitulative, retirée). La multidiffusion n'est pas annoncée (retour PO, F11).
+const props = defineProps<{ offre: Offre }>()
 const o = computed(() => props.offre)
 if (!o.value.dateFin) {
   o.value.dateFin = plusUnMois(aujourdhui())
 }
-// Sites choisis dans la partie 3 « Diffusion » (revue UI équipe, 27/11/2026).
-const sites = computed(() => CANAUX_DIFFUSION.filter(c => o.value.canaux.includes(c.id)).map(c => c.nom).join(', '))
-const erreur = computed(() => (props.tentative ? manquesDates(o.value)[0] : undefined))
+const erreur = computed(() => manquesDates(o.value)[0])
 </script>
 
 <template>
   <div class="champs">
     <p class="mention mention--haut">
-      Publication sur {{ sites }}. L'offre est mise en ligne dès que vous publiez.
+      L'offre est mise en ligne dès que vous publiez.
     </p>
     <ChampDate
       v-model="o.dateFin"

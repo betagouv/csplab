@@ -2,12 +2,14 @@
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { candidaturesDe, ETAPES } from '../../vraie-app/candidatures'
 import { uuidDe } from '../../vraie-app/donnees'
 import { useNav } from './nav'
 import { aProposer, points } from './pont'
 import { candidatures } from './recrutement'
+import { sauvegarder } from './store'
 import { responsables } from './suivi'
 
 // Onglet « Recrutement » de la page d'une offre (retour PO, 01/12/2026, piste à tester) : explique qu'un recrutement
@@ -15,6 +17,13 @@ import { responsables } from './suivi'
 const props = defineProps<{ offre: Offre }>()
 const { aller } = useNav()
 const o = computed(() => props.offre)
+
+// Bandeau affiché une seule fois, à la première visite qui suit la création de l'offre (Alice, 03/12/2026).
+const premiereVisite = Boolean(props.offre.premiereVisiteRecrutement)
+if (premiereVisite) {
+  o.value.premiereVisiteRecrutement = false
+  sauvegarder()
+}
 
 const compte = computed(() => candidatures(o.value))
 // Candidatures par étape, d'après les mêmes candidatures fictives que le vrai kanban.
@@ -41,6 +50,20 @@ function ouvrir(vue?: 'etapes' | 'equipe') {
     class="recrutement"
     aria-labelledby="titre-recrutement"
   >
+    <CspCallout
+      v-if="premiereVisite"
+      variant="info"
+      title="Paramétrez votre recrutement"
+      description="Ajustez les étapes et composez l'équipe dès maintenant : le suivi des candidatures sera plus facile."
+    >
+      <CspButton
+        label="Paramétrer le recrutement"
+        variant="secondary"
+        size="sm"
+        @click="ouvrir('etapes')"
+      />
+    </CspCallout>
+
     <header class="recrutement__tete">
       <div>
         <h2
@@ -67,7 +90,7 @@ function ouvrir(vue?: 'etapes' | 'equipe') {
 
     <!-- Ce qui reste à préparer (pont après publication) -->
     <p
-      v-if="reste.length"
+      v-if="reste.length && !premiereVisite"
       class="reste"
     >
       <CspIcon

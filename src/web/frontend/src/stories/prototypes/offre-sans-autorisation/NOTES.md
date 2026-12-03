@@ -557,3 +557,22 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Pour Lucas** : routes (`router/routes.ts`), menu d'en-tête de `RecrutementView.vue`, `OffreEtapesRecrutementView.vue`.
   Les droits d'accès (`update_recrutement_etapes`, `list_recrutement_agents`) ne sont pas gérés onglet par onglet dans
   le proto. Le bouton ne s'affiche que si le menu « … » existait, donc avec le droit de modifier les étapes.
+
+## Fin du parcours de création (Alice, 03/12/2026)
+
+- **Page récapitulative avec vue candidat retirée** (`PublierOffre.vue`), ainsi que la page « Votre offre est en ligne »
+  (`PublicationReussie.vue`) : fichiers supprimés, récupérables dans l'historique. « Aperçu candidat » reste dans l'en-tête.
+- **Date de fin de publication en partie 3**, sous les sites de diffusion (avec la case « Recrutement urgent »). Champ
+  obligatoire avant la première publication, pré-rempli à un mois quand on ouvre l'étape ; contrôlé pendant la saisie.
+  Offre en ligne : la date se change avec « Prolonger ».
+- **« Publier » met l'offre en ligne au clic**, partout (formulaire, page de l'offre, liste « Mes offres »), puis ouvre la
+  page de l'offre sur l'onglet Recrutement (`publication.ts`). Notification du design system (`CspToaster`) : « Votre offre
+  a été créée et publiée » / « Le recrutement est ouvert, vous recevrez bientôt des candidatures. »
+- **Bandeau de première visite** dans l'onglet Recrutement : « Paramétrez votre recrutement », avec un bouton vers les
+  Paramètres du recrutement. Affiché une seule fois ; changer d'onglet suffit à le faire disparaître. La ligne « Reste à
+  préparer » est masquée tant que le bandeau est là, puis revient.
+- Perdus avec la page de succès, à replacer ou non : l'incitation à multidiffuser, et le délai de 24 heures de France
+  Travail (toujours visible dans l'onglet Multidiffusion).
+- À trancher : pas de confirmation avant de publier ; « Sites de diffusion » et « Multidiffusion » contiennent maintenant
+  aussi la date (renommer en « Publication » ?).
+- Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).

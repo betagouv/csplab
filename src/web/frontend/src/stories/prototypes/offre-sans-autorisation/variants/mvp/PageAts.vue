@@ -3,6 +3,7 @@ import type { CspBreadcrumbItem } from '@/components/base/CspBreadcrumb/CspBread
 import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspToaster from '@/components/base/CspToast/CspToaster.vue'
 import CspPageContainer from '@/components/layout/CspPageContainer/CspPageContainer.vue'
 import CspPageHeader from '@/components/layout/CspPageHeader/CspPageHeader.vue'
 import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvider.vue'
@@ -122,6 +123,8 @@ const ariane = computed<CspBreadcrumbItem[]>(() => [
           {{ flash }}
         </p>
       </div>
+      <!-- Notifications du design system (succès de la publication, Alice, 03/12/2026) -->
+      <CspToaster />
     </div>
   </CspSidebarProvider>
 </template>

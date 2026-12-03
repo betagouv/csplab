@@ -13,8 +13,8 @@ const meta = {
       description: {
         component: 'Organisme sans circuit d\'autorisation. « Créer une offre » ouvre le formulaire vide, « Dupliquer » (menu « … ») '
           + 'le formulaire pré-rempli. Formulaire en 7 étapes, en deux parties : annonce visible du candidat (le poste, le cadre du recrutement, le métier, '
-          + 'le profil recherché, l\'environnement de travail) et paramétrage des candidatures (formulaire, documents). Publier → aperçu candidat '
-          + '→ page « Votre offre est en ligne » qui propose de préparer le recrutement (étapes, responsable, équipe), sans obligation. Page de l\'offre en blocs modifiables un par un. '
+          + 'le profil recherché, l\'environnement de travail) et paramétrage des candidatures (formulaire, documents). Publier met l\'offre en ligne '
+          + 'et ouvre sa page sur l\'onglet « Recrutement », avec un bandeau pour paramétrer le recrutement à la première visite. Page de l\'offre en blocs modifiables un par un. '
           + 'Hypothèses : NOTES.md.',
       },
     },
@@ -39,7 +39,7 @@ export const Rediger: Story = { name: '3. Formulaire en étapes — brouillon à
 export const MetierColonnes: Story = { name: '3 bis. Le métier — compétences en deux colonnes', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 3 }) }
 export const MetierTags: Story = { name: '3 ter. Le métier — compétences avec une étiquette de couleur', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 3 }, true, { competences: 'tags' }) }
 export const Brouillon: Story = { name: '4. Offre en préparation complète — page de l\'offre en blocs', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
-export const Publier: Story = { name: '5. Publier — aperçu candidat, puis préparer le recrutement', render: story({ nom: 'publier', id: 'OFF-2026-0145' }) }
+export const Publier: Story = { name: '5. Publier — date de fin, puis onglet Recrutement', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }) }
 export const Publiee: Story = { name: '6. Offre publiée — modifiable, prolonger ou retirer', render: story({ nom: 'offre', id: 'OFF-2026-0131' }) }
 export const FinProche: Story = { name: '6 bis. Offre publiée qui se termine dans 4 jours', render: story({ nom: 'offre', id: 'OFF-2026-0118' }) }
 export const Depubliee: Story = { name: '7. Offre dépubliée — prolonger pour la remettre en ligne', render: story({ nom: 'offre', id: 'OFF-2026-0122' }) }
