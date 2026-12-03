@@ -624,10 +624,12 @@ class TestCandidatureNoteDetailView:
         url = _note_detail_url(organisme.id, recrutement.pk, candidature.id, note.id)
 
         first = authenticated_client.delete(url)
+        supprimee_le = NoteModel.objects.get(id=note.id).supprimee_le
         second = authenticated_client.delete(url)
 
         assert first.status_code == status.HTTP_204_NO_CONTENT
         assert second.status_code == status.HTTP_404_NOT_FOUND
+        assert NoteModel.objects.get(id=note.id).supprimee_le == supprimee_le
         assert _note_events(note.id) == ["NoteSupprimee"]
 
     def test_patch_deleted_note_is_not_found(self, authenticated_client, test_user):
