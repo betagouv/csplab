@@ -302,6 +302,7 @@ export const useCandidatsStore = defineStore('candidats', () => {
 - Assert what is displayed, the route and the arguments of the API call. A test title names a behavior: `it('shows an error when the recrutements fail to load')`.
 - `src/test/setup.ts` mocks `getMe` with an account that belongs to no organisme. A test that needs an organisme, a role or a failed load sets its own `vi.mocked(getMe)` value.
 - Vitest resets every mock before each test (`mockReset` in `vite.config.ts`): a mock gets back the implementation given to `vi.fn()`, and a value set by a previous test does not carry over.
+- A test that writes with `console.warn` or `console.error` fails. A test that expects a message spies on it with `vi.spyOn(console, 'error').mockImplementation(() => {})` and asserts the call.
 - A test checks a notification on screen: `withToaster(component, props)` from `src/test/render.ts` mounts the component inside `CspToaster`, and the test finds the title of the toast with `findByRole('heading', { name })`. `src/test/setup.ts` dismisses the toasts after each test.
 - Data used by several test files goes in `src/test/fixtures/`, typed with the API types.
 - Follow `features/recrutements/views/RecrutementView.test.ts` for a page and `components/base/CspSearchBar/CspSearchBar.test.ts` for a component.
