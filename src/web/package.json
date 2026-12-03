@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "pnpm run build:front && pnpm run build:styles",
+    "build": "pnpm run build:probe && pnpm run build:front && pnpm run build:styles",
+    "build:probe": "ls -la ../.. ../../packages ../../libs",
     "build:front": "vue-tsc --noEmit -p frontend && vite build",
     "build:styles": "sass presentation/assets/styles/main.scss:presentation/static/css/main.css --no-source-map",
     "watch:styles": "pnpm run build:styles --watch",
@@ -33,6 +34,7 @@
     "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "^3.2.1",
     "@atlaskit/pragmatic-drag-and-drop-hitbox": "^2.2.2",
     "@atlaskit/pragmatic-drag-and-drop-live-region": "^2.1.0",
+    "@csplab/shared-package-probe": "workspace:*",
     "@iconify/vue": "^5.0.5",
     "@pinia/colada": "^1.4.9",
     "@sentry/vue": "^10.78.0",

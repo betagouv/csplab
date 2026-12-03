@@ -1,3 +1,4 @@
+import { sharedPackageProbe } from '@csplab/shared-package-probe'
 import { PiniaColada, PiniaColadaQueryHooksPlugin } from '@pinia/colada'
 import * as Sentry from '@sentry/vue'
 import { createHead } from '@unhead/vue/client'
@@ -43,5 +44,7 @@ if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
     sendDefaultPii: false,
   })
 }
+
+document.documentElement.dataset.sharedPackageProbe = sharedPackageProbe
 
 app.mount('#ats-app')
