@@ -44,6 +44,7 @@ Le 2382 l'emporte :
     gérer toutes les offres d'emploi ;
   - Agent : accéder à l'espace de l'organisme et participer aux recrutements auxquels il est rattaché, avec en option
     « rédiger » ou « rédiger et publier » les offres d'emploi (droits du prototype offre-sans-autorisation).
+- Objet : « Invitation à rejoindre [organisme] sur l'ATS CSPLab ».
 - Le sélecteur « Rôle » de l'aperçu montre les quatre cas. « Rôle de » devient « rôle d' » devant Agent.
 
 ## Accusé de réception : texte revu

@@ -55,7 +55,7 @@ export const COURRIELS: Courriel[] = [
     ...membre,
     id: 'organisme',
     libelle: 'Invitation organisme',
-    objet: `Invitation à rejoindre ${ORGANISME}`,
+    objet: `Invitation à rejoindre ${ORGANISME} sur l’ATS CSPLab`,
     apercu: 'Activez votre compte pour accéder à votre espace.',
     avant: ROLES_ORGANISME[0]!.avant,
     roles: ROLES_ORGANISME,
