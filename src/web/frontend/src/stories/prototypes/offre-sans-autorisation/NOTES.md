@@ -550,7 +550,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - Il ouvre une page au format des « Paramètres de l'organisme » (`vraie-app/ParametresRecrutement.vue`), avec deux
   onglets qui reprennent les écrans existants : « Étapes de recrutement » et « Équipe de recrutement ».
 - La page « Personnaliser les étapes de ce recrutement » est remplacée par l'onglet Étapes : les accès existants (onglet
-  Recrutement de l'offre, page après publication, « Préparer le recrutement ») y mènent.
+  Recrutement de l'offre, bandeau de première visite) y mènent.
 - L'onglet « Équipe de recrutement » de la page du recrutement est retiré (Alice, 03/12/2026), pour ne pas avoir
   l'équipe à deux endroits. Tous les accès à l'équipe mènent à l'onglet des paramètres.
 - Routes ajoutées dans le routeur du proto seulement (`vraie-app/parametres-recrutement.ts`), application inchangée.
@@ -581,4 +581,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   urgent) et 9 « Multidiffusion » (`FormDiffusion.vue`, facultatif). Remplace l'étape unique « Sites de diffusion ».
   La date porte l'étoile rouge des autres champs obligatoires, à la place du texte « Champ obligatoire ».
   Une fois l'offre en ligne, le bloc Publication n'a plus de crayon : la date se change avec « Prolonger ».
+- **Bouton « Préparer le recrutement » et son panneau supprimés** (Alice, 03/12/2026 ; `BoutonPreparation.vue`). Remplace ce
+  qui est dit plus haut dans « Pont publication → préparation ». Restent le bandeau de première visite et la ligne « Reste
+  à préparer » de l'onglet Recrutement.
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).

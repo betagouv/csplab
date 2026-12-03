@@ -12,7 +12,6 @@ import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
 import { sauvegarder } from '../variants/mvp/store'
 import BoutonParametres from './BoutonParametres.vue'
-import BoutonPreparation from './BoutonPreparation.vue'
 import { appliquerColonnes } from './colonnes'
 import ComparatifRolesRecrutement from './ComparatifRolesRecrutement.vue'
 import ComparatifTypes from './ComparatifTypes.vue'
@@ -61,7 +60,7 @@ onMounted(() => {
     aller({ nom: 'offres' })
     return false
   })
-  // Variante « pont » : ouvrir les étapes ou l'équipe d'un recrutement compte comme « vérifié ».
+  // Ouvrir les étapes ou l'équipe d'un recrutement les retire de « Reste à préparer » (onglet Recrutement de l'offre).
   router.afterEach((to) => {
     actif.value = to.path.startsWith(BASE) ? 'recrutements' : 'parametres'
     const o = offreDe(String(to.params.recrutementUuid ?? ''))
@@ -72,7 +71,7 @@ onMounted(() => {
     }
   })
 
-  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonPreparation), h(BoutonParametres), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
+  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonParametres), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
   app.use(createPinia())
   app.use(PiniaColada, { queryOptions: { refetchOnWindowFocus: false } })
   app.use(router)

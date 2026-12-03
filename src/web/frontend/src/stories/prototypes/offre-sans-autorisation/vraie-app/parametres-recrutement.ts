@@ -51,7 +51,7 @@ export function retirerOngletEquipe(): () => void {
   }
 }
 
-/** Point de « Préparer le recrutement » qui correspond à l'écran affiché. */
+/** Point de « Reste à préparer » (onglet Recrutement de l'offre) qui correspond à l'écran affiché. */
 export function pointDeRoute(nom: RouteRecordNameGeneric | null | undefined): PointPreparation | undefined {
   if (nom === PARAMETRES_RECRUTEMENT_ROUTES.etapes) {
     return 'etapes'
