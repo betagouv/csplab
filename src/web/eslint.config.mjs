@@ -20,6 +20,8 @@ const FEATURES_WITH_HANDLERS = readdirSync(new URL(`./${SRC}/test/handlers`, imp
   .map(file => file.replace(/\.ts$/, ''))
   .filter(name => FEATURES.includes(name))
 
+const ROOT_FOLDERS_IMPORT_NO_FEATURE = { regex: '^(@/|(\\.\\./)+)features/', message: 'Root folders import no feature; router/ and app/ may.' }
+
 const apiModuleMocks = { rules: { 'no-api-module-mock': noApiModuleMock } }
 
 const FEATURE_DEPENDENCIES = {
@@ -150,7 +152,11 @@ export default antfu(
     },
   },
   restrictImports(ROOT_FOLDERS.map(folder => `${SRC}/${folder}/**`), [
-    { regex: '^(@/|(\\.\\./)+)features/', message: 'Root folders import no feature; router/ and app/ may.' },
+    ROOT_FOLDERS_IMPORT_NO_FEATURE,
+  ]),
+  restrictImports([`${SRC}/components/**`], [
+    ROOT_FOLDERS_IMPORT_NO_FEATURE,
+    { regex: '^(@/|(\\.\\./)+)(api|stores|app)/', message: 'The UI kit imports no api/, stores/ or app/; its callers pass it data and actions.' },
   ]),
   storybook.configs['flat/recommended'],
 )

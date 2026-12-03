@@ -25,7 +25,7 @@ src/
 │
 ├── components/             # Reusable UI components
 │   ├── base/               # UI primitives (CspButton, CspInput…)
-│   ├── layout/             # Layout blocks + concrete app shell (CspAppShell, CspSidebar, CspPageContainer…)
+│   ├── layout/             # Layout blocks (CspAppShell, CspSidebar, CspPageContainer…)
 │   └── ErrorBoundary.vue   # Generic technical components (non-Csp) live at the root
 │
 ├── composables/            # Global TECHNICAL composables
@@ -52,7 +52,7 @@ src/
 | Feature-specific hook               | `features/<feature>/composables/`      |
 | Feature API calls                   | `features/<feature>/api.ts`            |
 | Feature store                       | `features/<feature>/stores/`           |
-| Concrete app shell                  | `components/layout/AppShell.vue`      |
+| Concrete app shell                  | `app/App.vue`, around `CspAppShell`   |
 | App config (navigation…)            | `app/` (e.g. `navigation.ts`)         |
 | Generic UI ingredient (`Csp*`)      | `components/base/`                     |
 | Generic layout block (`Csp*`)       | `components/layout/`                   |
@@ -60,7 +60,7 @@ src/
 | Technical reusable hook             | `composables/<category>/`             |
 | Global store                        | `stores/`                             |
 
-Business code lives in its feature. Root folders hold only reusable, business-agnostic code, except the query keys, path parameters, and the addresses and checks of candidature documents in `api/`. App config (navigation) lives in `app/`. The concrete app shell lives in `components/layout/` alongside the layout blocks it composes.
+Business code lives in its feature. Root folders hold only reusable, business-agnostic code, except the query keys, path parameters, and the addresses and checks of candidature documents in `api/`. App config (navigation) lives in `app/`. `app/App.vue` composes the app shell: it gives `CspAppShell` the navigation, the user's name and the logout action.
 
 ### What is (and isn't) a feature
 
@@ -71,7 +71,7 @@ The following are **not** features:
 | Not a feature            | Where it goes                          |
 | ------------------------ | -------------------------------------- |
 | A page with no business logic (404, 403)  | `views/`                  |
-| The concrete app shell (sidebar + nav + user)         | `components/layout/AppShell.vue` |
+| The concrete app shell (sidebar + nav + user)         | `app/App.vue`             |
 | App navigation config                     | `app/navigation.ts`       |
 | Generic UI / layout building blocks       | `components/`             |
 | Technical, business-agnostic logic        | `composables/`, `utils/` |
@@ -79,6 +79,7 @@ The following are **not** features:
 - **There is no `features/shared/`.** Cross-feature business code either becomes its own feature, or is promoted to a root folder if it is business-agnostic.
 - When two features need the same *business* type or component, the owning feature exposes it and the other imports it (e.g. `candidatures` imports `EtapeRecrutement` from `etapes-recrutement`).
 - `FEATURE_DEPENDENCIES` in `src/web/eslint.config.mjs` declares the features each feature imports, and `no-restricted-imports` enforces it outside tests. A feature missing from it imports no other feature, and the configuration throws when the graph has a cycle. Root folders import no feature; `app/` and `router/` may import any feature. An import from another feature uses the `@/features/` alias.
+- The UI kit (`components/`) imports no `api/`, `stores/` or `app/`: its callers pass it data and actions through props and events, and `no-restricted-imports` enforces it outside tests. The kit imports `utils/` and the composables that read neither the API nor a store, such as `useSidebar`, `useToast`, `useColorMode`, `useDebounce` and the drag and drop primitives.
 
 ### App shell
 
@@ -88,11 +89,15 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
 <!-- app/App.vue -->
 <template>
   <CspToaster>
-    <ErrorBoundary>
-      <AppShell>
+    <CspAppShell
+      :navigation="navigation"
+      :user-name="displayName"
+      @logout="logout"
+    >
+      <ErrorBoundary>
         <RouterView />
-      </AppShell>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </CspAppShell>
   </CspToaster>
 </template>
 ```

@@ -3,6 +3,7 @@ import { PiniaColadaDevtools } from '@pinia/colada-devtools'
 import { useHead } from '@unhead/vue'
 import { computed } from 'vue'
 import { RouterView } from 'vue-router'
+import { logout } from '@/api/utilisateur'
 import { navigationFor } from '@/app/navigation'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspErrorState from '@/components/base/CspErrorState/CspErrorState.vue'
@@ -17,7 +18,7 @@ const LOADING_TITLE = document.title
 
 useHead({ titleTemplate: title => (title ? `${title} | CSPLab` : LOADING_TITLE) })
 
-const { user, error: userError, refetch: refetchUser } = useCurrentUser()
+const { user, displayName, error: userError, refetch: refetchUser } = useCurrentUser()
 const { organismeUuid, actionsPending, canBrowseOrganismes, canOnOrganisme } = useRouteOrganisme()
 
 const navigation = computed(() => navigationFor({
@@ -48,8 +49,10 @@ const userLoadFailed = computed(() => !user.value && Boolean(userError.value))
         </CspErrorState>
       </main>
       <CspAppShell
-        v-else
+        v-else-if="user"
         :navigation="navigation"
+        :user-name="displayName"
+        @logout="logout"
       >
         <template #context>
           <OrganismeSwitcher />

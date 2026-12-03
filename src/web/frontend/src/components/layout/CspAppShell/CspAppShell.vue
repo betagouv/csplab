@@ -2,22 +2,25 @@
 import type { NavItem } from './CspAppShell.types'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { isNavItemActive } from '@/app/navigation'
 import CspSidebar from '@/components/layout/CspSidebar/CspSidebar.vue'
 import CspSidebarItem from '@/components/layout/CspSidebar/CspSidebarItem.vue'
 import CspSidebarLogo from '@/components/layout/CspSidebar/CspSidebarLogo.vue'
 import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvider.vue'
 import CspSidebarTrigger from '@/components/layout/CspSidebar/CspSidebarTrigger.vue'
 import CspSidebarUser from '@/components/layout/CspSidebar/CspSidebarUser.vue'
-import { useCurrentUser } from '@/stores/currentUser'
+import { isNavItemActive } from './navItem'
 
 const props = defineProps<{
   navigation: NavItem[]
+  userName: string
+}>()
+
+const emit = defineEmits<{
+  logout: []
 }>()
 
 const route = useRoute()
 const router = useRouter()
-const { user, displayName } = useCurrentUser()
 
 const navItems = computed(() => {
   return props.navigation.filter((item) => {
@@ -39,10 +42,7 @@ function isItemActive(item: NavItem): boolean {
 
 <template>
   <div class="csp-app-shell">
-    <CspSidebarProvider
-      v-if="user"
-      default-expanded
-    >
+    <CspSidebarProvider default-expanded>
       <aside class="csp-app-shell__sidebar">
         <CspSidebar>
           <template #logo>
@@ -63,7 +63,10 @@ function isItemActive(item: NavItem): boolean {
           />
 
           <template #footer>
-            <CspSidebarUser :name="displayName" />
+            <CspSidebarUser
+              :name="userName"
+              @logout="emit('logout')"
+            />
           </template>
         </CspSidebar>
       </aside>
