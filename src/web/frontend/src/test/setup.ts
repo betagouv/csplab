@@ -17,6 +17,17 @@ vi.mock('@/api/utilisateur', async importOriginal => ({
 }))
 
 const unhandledRequests: string[] = []
+const consoleMessages: string[] = []
+
+const { warn, error } = console
+console.warn = (...args: unknown[]) => {
+  consoleMessages.push(`console.warn: ${String(args[0])}`)
+  warn(...args)
+}
+console.error = (...args: unknown[]) => {
+  consoleMessages.push(`console.error: ${String(args[0])}`)
+  error(...args)
+}
 
 server.events.on('request:unhandled', ({ request }) => {
   unhandledRequests.push(`${request.method} ${request.url}`)
@@ -47,6 +58,10 @@ afterEach(() => {
   const requests = unhandledRequests.splice(0)
   if (requests.length > 0) {
     throw new Error(`Requests without a Mock Service Worker handler: ${requests.join(', ')}`)
+  }
+  const messages = consoleMessages.splice(0)
+  if (messages.length > 0) {
+    throw new Error(`Test wrote to the console:\n${messages.join('\n')}`)
   }
 })
 
