@@ -43,7 +43,7 @@ const DROPS = [
 const DroppingBoard = defineComponent({
   emits: ['move'],
   setup(_, { emit }) {
-    return () => DROPS.map(({ label, event }) => h('button', { onClick: () => emit('move', event) }, label))
+    return () => h('div', DROPS.map(({ label, event }) => h('button', { onClick: () => emit('move', event) }, label)))
   },
 })
 
