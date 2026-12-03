@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from uuid import UUID, uuid4
 
 from django.db import IntegrityError, models
@@ -194,6 +195,11 @@ class RecrutementAgentTagQuerySet(models.QuerySet):
 
     def on_active_members(self) -> "RecrutementAgentTagQuerySet":
         return self.filter(recrutement_agent__date_revocation__isnull=True)
+
+    def by_members(
+        self, recrutement_agent_ids: Sequence[UUID]
+    ) -> "RecrutementAgentTagQuerySet":
+        return self.filter(recrutement_agent_id__in=recrutement_agent_ids)
 
     def by_agent_and_tag(
         self, recrutement_agent_id: UUID, tag_id: UUID
