@@ -19,7 +19,20 @@ def test_parses_the_star_as_a_field_name():
 
 
 @pytest.mark.parametrize(
-    "raw", ["", " ", "a,", "a,,b", "a{b", "x,a{b", "a{b,}", "a}", "a{}", "a{b}c"]
+    "raw",
+    [
+        "",
+        " ",
+        "a,",
+        "a,,b",
+        "a{b",
+        "x,a{b",
+        "reference,localisation{pays",
+        "a{b,}",
+        "a}",
+        "a{}",
+        "a{b}c",
+    ],
 )
 def test_refuses_malformed_masks(raw):
     with pytest.raises(InvalidFieldsMask):

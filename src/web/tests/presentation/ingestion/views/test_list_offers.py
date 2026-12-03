@@ -623,7 +623,15 @@ class TestOffersListViewFieldsMask:
 
     @pytest.mark.parametrize(
         "fields",
-        ["", "reference,", "localisation{pays", "a}b", "titre{}", "a{" * 1000],
+        [
+            "",
+            "reference,",
+            "localisation{pays",
+            "reference,localisation{pays",
+            "a}b",
+            "titre{}",
+            "a{" * 1000,
+        ],
     )
     def test_refuses_an_invalid_syntax(self, jwt_client, fields):
         response = jwt_client.get(URL, headers={"X-Fields": fields})
