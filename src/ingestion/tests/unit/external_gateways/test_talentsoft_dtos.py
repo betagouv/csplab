@@ -7,6 +7,7 @@ from faker import Faker
 from infrastructure.external_gateways.dtos.talentsoft_dtos import (
     CachedToken,
     TalentsoftDetailOffer,
+    TalentsoftOffer,
     TalentsoftOrganisationPayload,
 )
 from tests.factories.talentsoft_factories import (
@@ -43,6 +44,25 @@ def test_modification_date_defaults_to_now_when_null():
     )
     after = datetime.now(timezone.utc)
     assert before <= modification_date <= after
+
+
+def test_offer_accepts_a_null_organisation_description():
+    data = TalentsoftOfferFactory.build().model_dump(by_alias=True)
+    data["organisationDescription"] = None
+
+    offer = TalentsoftOffer.model_validate(data)
+
+    assert offer.organisationDescription is None
+
+
+def test_detail_offer_accepts_an_empty_language():
+    data = TalentsoftDetailOfferFactory.build().model_dump(by_alias=True)
+    data["languages"] = [{}]
+
+    offer = TalentsoftDetailOffer.model_validate(data)
+
+    assert offer.languages[0].languageName is None
+    assert offer.languages[0].languageLevel is None
 
 
 def test_organisation_payload_merges_referentiel_and_detail():

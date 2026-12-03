@@ -97,7 +97,6 @@ class TalentsoftOffer(BaseModel):
     isTopOffer: bool
     title: str
     organisationName: str
-    organisationDescription: str
     organisationLogoUrl: str
     modificationDate: str
     startPublicationDate: str
@@ -116,6 +115,7 @@ class TalentsoftOffer(BaseModel):
     locations: List[TalentsoftMultiLocation] = []
 
     # Optional text fields
+    organisationDescription: Optional[str] = None
     location: Optional[str] = None
     description1: Optional[str] = None
     description2: Optional[str] = None
@@ -276,8 +276,8 @@ class TalentsoftFormMetadata(BaseModel):
 
 
 class TalentsoftLanguage(BaseModel):
-    languageName: TalentsoftCodedObject
-    languageLevel: TalentsoftCodedObject
+    languageName: Optional[TalentsoftCodedObject] = None
+    languageLevel: Optional[TalentsoftCodedObject] = None
 
 
 class TalentsoftCustomCodeTable(BaseModel):
