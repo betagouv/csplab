@@ -1,0 +1,37 @@
+@use '../abstracts' as *;
+
+.csplab-offer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-default-grey);
+  border: 1px solid var(--border-default-grey);
+
+  @include md {
+    flex-direction: row;
+  }
+
+  .csplab-offer__logo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    flex: 0 0 14rem;
+    min-height: 10rem;
+    margin: $sp-3w;
+    padding: $sp-2w;
+    background: var(--background-action-high-blue-france);
+    color: #fff;
+    font-size: 1.25rem;
+    text-align: right;
+  }
+
+  .csplab-offer__body {
+    flex: 1;
+    padding: $sp-3w $sp-3w $sp-2w;
+  }
+}
+
+.csplab-offer__favorite {
+  position: relative;
+  z-index: 1;
+}
