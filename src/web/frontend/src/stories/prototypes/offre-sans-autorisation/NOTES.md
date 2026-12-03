@@ -585,3 +585,10 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   qui est dit plus haut dans « Pont publication → préparation ». Restent le bandeau de première visite et la ligne « Reste
   à préparer » de l'onglet Recrutement.
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).
+
+## Du recrutement vers l'offre (Alice, 03/12/2026)
+
+- Page d'un recrutement : lien « Voir l'offre » au bout de la ligne d'informations sous le titre (`vraie-app/LienOffre.vue`),
+  pendant du lien « N candidatures » de la page de l'offre. Emplacement proposé, à valider par Alice ; autre piste : un
+  bouton à côté de « Paramètres du recrutement ».
+- **Pour Lucas** : le recrutement doit connaître son offre (`RecrutementView.vue`, ligne `CspMetaList`).
