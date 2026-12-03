@@ -28,8 +28,8 @@ export const ADRESSE_EXPEDITION = 'notifications@csplab.beta.gouv.fr'
 
 // Droits repris des descriptions de l'application (organismes/constants/organisme.ts) ; droits sur les offres
 // d'après le prototype offre-sans-autorisation (retour PO du 02/12/2026).
-const INVITATION_ORGANISME = `Vous êtes invité à rejoindre l’organisme **${ORGANISME}** sur l’ATS CSPLab.`
-const AGENT = 'Vous aurez le rôle d’Agent : vous pourrez accéder à l’espace de l’organisme et participer aux recrutements auxquels vous serez rattaché'
+const INVITATION_ORGANISME = `Vous avez reçu une invitation à rejoindre l’organisme **${ORGANISME}** sur l’ATS CSPLab.`
+const AGENT = 'Vous aurez le rôle d’Agent : vous pourrez accéder à l’espace de l’organisme et participer aux recrutements dont vous ferez partie'
 
 const ROLES_ORGANISME = [
   { libelle: 'Superviseur', avant: [INVITATION_ORGANISME, 'Vous aurez le rôle de Superviseur : vous pourrez administrer l’organisme, inviter des utilisateurs, attribuer les responsables des recrutements et gérer toutes les offres d’emploi.'] },
@@ -70,7 +70,7 @@ export const COURRIELS: Courriel[] = [
     objet: `Suivez le recrutement ${OFFRE} sur ATS CSPLab`,
     apercu: 'Accédez au recrutement et à ses candidatures.',
     avant: [
-      `Vous êtes invité à rejoindre l’équipe de recrutement pour l’offre **${OFFRE}** au sein de l’organisme ${ORGANISME}.`,
+      `Vous avez reçu une invitation à rejoindre l’équipe de recrutement pour l’offre **${OFFRE}** au sein de l’organisme ${ORGANISME}.`,
       // Droits repris de la description du rôle dans l'application (equipe-recrutement.ts).
       'Vous aurez le rôle de Recruteur : vous pourrez faire avancer les candidatures, communiquer avec les candidats et gérer le processus de recrutement.',
     ],

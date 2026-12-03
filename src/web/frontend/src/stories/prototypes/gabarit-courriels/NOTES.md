@@ -26,6 +26,12 @@ proposition libre, sur le thème du recrutement.
   n'affichent pas le SVG ;
 - Outlook sur ordinateur n'affiche pas les coins arrondis : les angles y seront droits.
 
+## Écriture neutre
+
+Aucune formulation genrée dans les courriels : « Vous avez reçu une invitation » au lieu de « Vous êtes invité »,
+« dont vous ferez partie » au lieu de « auxquels vous serez rattaché », titres du bandeau sans « un recruteur » ni
+« un candidat » (« Vous avez reçu un message », « Vous avez reçu une réponse »).
+
 ## Écarts avec les tickets 2383 à 2387
 
 Le 2382 l'emporte :
@@ -37,12 +43,12 @@ Le 2382 l'emporte :
 
 ## Invitation à un organisme : texte revu
 
-- « Vous êtes invité à rejoindre l'organisme **[organisme]** sur l'ATS CSPLab. » Le nom de l'organisme est en gras.
+- « Vous avez reçu une invitation à rejoindre l'organisme **[organisme]** sur l'ATS CSPLab. » Le nom de l'organisme est en gras.
 - Puis une phrase de droits selon le rôle. Le ticket 2383 parle de « Responsable organisme ou Agent », or l'application
   ne connaît que Superviseur et Agent :
   - Superviseur : administrer l'organisme, inviter des utilisateurs, attribuer les responsables des recrutements et
     gérer toutes les offres d'emploi ;
-  - Agent : accéder à l'espace de l'organisme et participer aux recrutements auxquels il est rattaché, avec en option
+  - Agent : accéder à l'espace de l'organisme et participer aux recrutements dont il fera partie, avec en option
     « rédiger » ou « rédiger et publier » les offres d'emploi (droits du prototype offre-sans-autorisation).
 - Objet : « Rejoignez l'organisme [organisme] sur ATS CSPLab ».
 - Le sélecteur « Rôle » de l'aperçu montre les quatre cas. « Rôle de » devient « rôle d' » devant Agent.
@@ -67,7 +73,7 @@ Le 2382 l'emporte :
 
 ## Invitation au recrutement : texte revu
 
-- « Vous êtes invité à rejoindre l'équipe de recrutement pour l'offre **[offre]** au sein de l'organisme [organisme]. »
+- « Vous avez reçu une invitation à rejoindre l'équipe de recrutement pour l'offre **[offre]** au sein de l'organisme [organisme]. »
   L'intitulé de l'offre est en gras.
 - « Vous aurez le rôle de [rôle] : » suivi des droits du rôle, repris de la description affichée dans l'application
   (`features/equipe-recrutement/constants/equipe-recrutement.ts`). Il faut donc un texte par rôle.
