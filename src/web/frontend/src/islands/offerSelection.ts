@@ -125,10 +125,10 @@ export function syncSortWithProfile(): void {
   })
   document.addEventListener('htmx:historyRestore', refreshSortedResults)
   watch(() => selection.profile, refreshSortedResults)
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', refreshSortedResults)
+  if (document.readyState === 'complete') {
+    refreshSortedResults()
   }
   else {
-    refreshSortedResults()
+    document.addEventListener('DOMContentLoaded', refreshSortedResults)
   }
 }
