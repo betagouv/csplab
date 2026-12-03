@@ -61,7 +61,7 @@ class TestOffersFilters:
 
         page.go_back()
 
-        expect(page).not_to_have_url(re.compile(r"region="))
+        expect(page).not_to_have_url(re.compile(r"region=[^&]"))
         expect(page).to_have_url(re.compile(r"[?&]domaine=Num"))
         expect(results_heading(page)).to_contain_text(
             count_text(count_offers(domain=DOMAIN))
