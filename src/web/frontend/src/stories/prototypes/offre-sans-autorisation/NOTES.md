@@ -591,7 +591,10 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 
 - Page d'un recrutement : « Voir l'offre » au bout de la ligne d'informations sous le titre, au même format que les autres
   (icône et texte gris), souligné et cliquable (`vraie-app/LienOffre.vue`).
-- Pour ne pas ajouter de ligne à l'en-tête, la ligne d'informations passe sous « Paramètres du recrutement ».
+- Même chose sur la page de l'offre (Alice, 03/12/2026) : statut, référence, informations et « N candidatures » à la suite,
+  tous au même format ; « N candidatures » ouvre l'onglet Recrutement. Composant commun : `shared/LienInfo.vue`.
+- Sur les deux pages, la ligne d'informations prend toute la largeur, jusque sous les boutons d'action : l'en-tête est moins
+  haut (`shared/entete.scss`).
 - Essayés puis écartés par Alice : un lien bleu sur cette ligne (passait à la ligne), puis à droite des onglets.
 - **Pour Lucas** : le recrutement doit connaître son offre ; `CspMeta` n'a pas de version cliquable ; dans `CspPageHeader`,
   les actions réservent leur largeur sur toute la hauteur de l'en-tête.

@@ -9,6 +9,7 @@ import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
+import LienInfo from '../../shared/LienInfo.vue'
 import { champsObligatoires } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
 import BlocEtape from './BlocEtape.vue'
@@ -233,7 +234,8 @@ function confirmerRetrait() {
     :onglets="onglets"
   >
     <template #meta>
-      <div class="meta">
+      <!-- Toutes les informations à la suite, y compris le lien vers le recrutement (Alice, 03/12/2026) -->
+      <div class="meta infos-entete">
         <CspBadge
           :label="etat.label"
           :type="etat.type"
@@ -245,14 +247,12 @@ function confirmerRetrait() {
           class="meta__ref"
         >Candidatures gérées hors ATS</span>
         <CspMetaList :items="meta" />
-        <button
+        <LienInfo
           v-if="avecRecrutement"
-          type="button"
-          class="lien"
+          icon="ri:briefcase-line"
+          :label="`${candidatures(o).total} candidature${candidatures(o).total > 1 ? 's' : ''}`"
           @click="onglet = 'recrutement'"
-        >
-          {{ candidatures(o).total }} candidature{{ candidatures(o).total > 1 ? 's' : '' }}
-        </button>
+        />
       </div>
     </template>
     <template #actions>
@@ -448,17 +448,22 @@ function confirmerRetrait() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--csp-space-2) var(--csp-space-3);
+  gap: var(--csp-space-2) var(--csp-space-4);
 }
 
 .meta__ref {
-  font-size: var(--csp-font-size-sm);
+  font-size: 0.875rem;
+  line-height: 1.4;
   color: var(--text-mention-grey);
 }
 
+.meta :deep(.badge) {
+  align-self: center;
+}
+
+// La liste se fond dans la ligne : ses éléments suivent le statut et la référence.
 .meta :deep(.csp-meta-list) {
-  flex-wrap: wrap;
-  gap: var(--csp-space-2) var(--csp-space-4);
+  display: contents;
 }
 
 .meta :deep(.csp-meta-list__item) {
@@ -535,17 +540,6 @@ function confirmerRetrait() {
   color: var(--text-mention-grey);
 }
 
-.lien {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--csp-font-size-sm);
-  color: var(--text-action-high-blue-france);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .texte {
   margin: 0;
   font-size: var(--csp-font-size-sm);
@@ -555,3 +549,5 @@ function confirmerRetrait() {
   gap: var(--csp-space-4);
 }
 </style>
+
+<style lang="scss" src="../../shared/entete.scss"></style>
