@@ -575,7 +575,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   Travail (toujours visible dans l'onglet Multidiffusion).
 - **Confirmation depuis la liste « Mes offres »** (Alice, 03/12/2026) : « Publier l'offre ? », avec les sites et la date de
   fin, et un bouton « Voir l'offre » pour la relire avant (`ActionsOffreCell.vue`).
-  Intitulé en évidence, une information par ligne, « Voir l'offre » à gauche : la phrase unique était peu lisible. Pas de confirmation dans le formulaire ni sur la page de l'offre.
+  Intitulé en évidence, une information par ligne, « Voir l'offre » dans le même bloc que l'offre (pas avec les boutons) : la phrase unique était peu lisible. Pas de confirmation dans le formulaire ni sur la page de l'offre.
 - **Partie 3 renommée « Diffusion de l'offre »** (Alice, 03/12/2026 ; onglet « Diffusion » sur la page de l'offre), en deux
   étapes : 8 « Publication sur Choisir le Service Public » (`FormPublication.vue`, date de fin obligatoire, recrutement
   urgent) et 9 « Multidiffusion » (`FormDiffusion.vue`, facultatif). Remplace l'étape unique « Sites de diffusion ».

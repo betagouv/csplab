@@ -89,24 +89,27 @@ const sections = computed(() => [{
       title="Publier l'offre ?"
       size="md"
     >
-      <!-- Intitulé en évidence, une information par ligne (Alice, 03/12/2026 : « pas super lisible ») -->
-      <p class="publication__titre">
-        {{ row.titre }}
-      </p>
-      <dl class="publication__infos">
-        <dt>Publiée sur</dt>
-        <dd>{{ sites }}</dd>
-        <dt>Jusqu'au</dt>
-        <dd>{{ dateLongue(row.dateFin) }}</dd>
-      </dl>
-      <template #footer>
-        <!-- Relire l'offre avant de publier (Alice, 03/12/2026) -->
+      <!-- L'offre dans un bloc, avec son lien (Alice, 03/12/2026) ; en bas, seulement les réponses à la question. -->
+      <div class="publication">
+        <p class="publication__titre">
+          {{ row.titre }}
+        </p>
+        <dl class="publication__infos">
+          <dt>Publiée sur</dt>
+          <dd>{{ sites }}</dd>
+          <dt>Jusqu'au</dt>
+          <dd>{{ dateLongue(row.dateFin) }}</dd>
+        </dl>
         <CspButton
           class="publication__voir"
           label="Voir l'offre"
           variant="tertiary-no-outline"
+          size="sm"
+          icon="ri:arrow-right-line"
           @click="aller({ nom: 'offre', id: row.id })"
         />
+      </div>
+      <template #footer>
         <CspButton
           label="Annuler"
           variant="secondary"
@@ -156,8 +159,17 @@ const sections = computed(() => [{
   margin: 0;
 }
 
+.publication {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--csp-space-3);
+  padding: var(--csp-space-4);
+  background: var(--background-alt-grey);
+}
+
 .publication__titre {
-  margin: 0 0 var(--csp-space-4);
+  margin: 0;
   font-size: 1rem;
   font-weight: 700;
   color: var(--text-title-grey);
@@ -179,9 +191,8 @@ const sections = computed(() => [{
   }
 }
 
-// À gauche, à l'écart des deux boutons de décision.
+// Texte du lien aligné sur les informations.
 .publication__voir {
-  margin-right: auto;
-  margin-left: -1.25rem; // texte du bouton aligné sur le reste de la fenêtre
+  margin-left: -1.0625rem;
 }
 </style>
