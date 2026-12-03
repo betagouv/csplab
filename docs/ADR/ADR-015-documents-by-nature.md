@@ -1,47 +1,54 @@
 ---
 status: proposé
-date: 2026-11-27
-decision-makers: Équipe
+date: 2026-12-03
+decision-makers:
+  - Amaury Leproux
+  - Antoine Augusti
+  - Lucas Poulain
+  - Thomas Grammatico
+  - Vincent Porte
 ---
 
 # ADR-015 : Ranger chaque document selon sa nature
 
 ## Contexte et problème
 
-Dans quel fichier une personne qui arrive, ou un agent de code, cherche-t-il une règle, un mode d'emploi ou la raison d'un choix ? Le dépôt contient des décisions, des conventions, des guides et un glossaire, que les agents de code de chaque membre parcourent à chaque tâche. Quand on écrit un même contenu dans deux documents, les deux versions deviennent contradictoires.
+Dans quel fichier une personne, un agent de code, cherchent-ils une règle ferme, un mode d'emploi, un conseil de rédaction ou la raison d'un choix ? Le dépôt s'appuie sur des décisions, des conventions, des guides et des concepts métiers, qui, implicites ou mal renseignés, risquent de produire des ralentissements, des erreurs, des incompréhensions, des redondances, des contradictions.
 
-Le relevé de l'existant est dans l'[epic de la documentation](https://github.com/betagouv/csplab/issues/2529).
+Un relevé de l'existant à améliorer est consigné dans une [epic dédiée](https://github.com/betagouv/csplab/issues/2529).
 
 ## Décision
 
-Dans `docs/`, on range chaque document dans un de ces quatre dossiers, d'après sa nature. On scinde un document qui mêle deux natures, et on ajoute un dossier par une ADR qui amende celle-ci.
+Dans `docs/`, on range chaque document dans un des cinq dossiers suivants, d'après sa nature :
 
-- `docs/decisions/` : les ADR, pour les décisions d'architecture, les choix d'outils et les contrats d'API, au format de l'[ADR-014](ADR-014-recording-decisions.md) ;
+- `docs/architecture-decisions/` : les ADR, pour les décisions d'architecture, les choix d'outils que l'équipe juge significatifs et les contrats d'API, au format de l'[ADR-014](ADR-014-recording-decisions.md) ;
+- `docs/user-interface-decisions/` : les décisions de design, sur l'interaction, la composition visuelle, le sens d'un élément graphique ou l'ergonomie, au même format ;
 - `docs/conventions/` : les règles qu'on applique en écrivant le code ;
-- `docs/guides/` : le mode d'emploi ou la référence d'un outil, d'une opération ou de l'API ;
-- `docs/domain/` : les documents du domaine dont on se sert en écrivant le code, comme le glossaire.
+- `docs/guides/` : le mode d'emploi ou la référence d'un outil, d'une opération ou de l'API, qui en détaille les opérations utiles dans le contexte du dépôt. Un outil que l'équipe juge architecturalement significatif peut donner lieu à une ADR qui en détaille les raisons et implications.
+- `docs/domain/` : les documents qui éclairent sur les éléments du domaine dont on se sert en écrivant le code.
 
-Dans l'ADR d'un outil, on écrit l'usage que l'équipe attend de l'outil, si elle considère ce choix comme ferme ou à l'essai, et ce qui l'amènerait à le réviser. Dans le guide de l'outil, on écrit son mode d'emploi et on renvoie à l'ADR. On écrit aussi un changement de contrat d'API dans le [changelog de l'API](../changelog_api.md), qu'on range dans `docs/guides/`.
+Quelques exceptions :
 
-On laisse à leur place le sous-module `docs/dat` et les exports de `docs/notebook/`. On range hors de `docs/` les documents de trois natures :
-
-- règle de produit : dans l'issue où on la tranche ;
-- décision de design (interaction, composition des composants, sens d'un élément visuel, ergonomie, choix d'un kit de design) : dans le Storybook, `src/web/frontend/src/stories/ddr/`, où les personnes du produit et du design la consultent ;
-- processus d'équipe : `CONTRIBUTING.md`, à la racine du dépôt.
+- On laisse à leur place le sous-module `docs/dat` et les exports de `docs/notebook/`.
+- On laisse les documents que l'application publie là où ils servent, comme le guide et le changelog de l'API publique dans `src/web/presentation/static/api/`.
+- On consigne les processus de contribution de l'équipe au dépôt dans `CONTRIBUTING.md`, à sa racine.
 
 ## Options considérées
 
-1. La liste à plat de `docs/`, avec un index où on écrit la nature de chaque document : on garde tous les liens, et on ouvre l'index pour connaître la nature d'un document.
+1. Une liste à plat de `docs/`, avec un index où on écrit la nature de chaque document : on garde les liens du dépôt en novembre 2026, et on ouvre l'index pour connaître la nature d'un document.
 2. Un dossier par nature. C'est l'option retenue.
 3. Une troisième série de décisions pour les choix d'outils : on reconnaît la nature d'une décision à son dossier, et l'équipe suit trois numérotations.
+4. Les décisions de design dans le dossier des stories, `src/web/frontend/src/stories/ddr/` : le Storybook les lit sans fichier intermédiaire, mais elles restent à l'écart des autres documents, et l'espace candidat ou le portail de contenus les réutiliseraient difficilement.
+5. Deux dossiers `docs/ADR` et `docs/DDR` : des noms courts, mais des sigles, dont DDR, propre au projet.
+6. Un dossier `docs/decisions/` et deux sous-dossiers, `architecture` et `design-system` : les décisions sont rangées un niveau plus bas que les autres documents, et le nom `design-system` réduit les décisions d'interface aux composants du kit.
 
 ## Conséquences
 
-- Une personne qui arrive ou un agent de code reconnaît la nature d'un document à son dossier.
+- Une personne ou un agent de code reconnaît la nature d'un document à son dossier.
 - Pour un outil qui a une ADR, on lit les raisons du choix dans l'ADR et le mode d'emploi dans le guide.
 - L'auteur d'un document choisit son dossier, et scinde un document qui mêle deux natures.
-- On déplace les documents de `docs/`, ADR comprises. Les liens écrits dans les PR fusionnées et hors du dépôt cessent de fonctionner.
+- Quand la nature d'un document change, on le déplace et on reprend les liens du dépôt qui y mènent. Les liens écrits dans les PR fusionnées et hors du dépôt cessent de fonctionner.
 
 ## Confirmation
 
-La CI vérifie par `mise run check` que chaque document de `docs/` est dans un des quatre dossiers, hors du sous-module `docs/dat` et des exports de `docs/notebook/`, en erreur. Le relecteur d'une PR vérifie à la main la nature du document.
+La CI vérifie par `mise run check` que chaque document de `docs/` est dans un des cinq dossiers, hors du sous-module `docs/dat` et des exports de `docs/notebook/`, en erreur. Le relecteur d'une PR vérifie à la main la nature du document. Le déplacement des documents et ce test sont décrits dans [leur issue](https://github.com/betagouv/csplab/issues/2818).
