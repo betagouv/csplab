@@ -9,6 +9,7 @@ from django.http import QueryDict
 from presentation.pages import stub_employers
 from presentation.pages.stub_offers import OFFERS
 from presentation.pages.stub_places import PLACE_COORDINATES
+from presentation.pages.stub_skills import OFFER_SKILLS, SKILLS, match_percent
 
 DISTANCES_KM = [5, 10, 20, 30, 40, 50, 100]
 _EARTH_RADIUS_KM = 6371.0
@@ -55,6 +56,8 @@ class OfferSearch:
     employer: dict | None = None
     position: tuple[float, float] | None = None
     distance: int | None = None
+    sort_by_match: bool = False
+    profile: tuple[str, ...] = ()
 
     @classmethod
     def from_params(cls, params: QueryDict) -> "OfferSearch":
@@ -75,6 +78,10 @@ class OfferSearch:
                 else None
             ),
             distance=distance if distance in DISTANCES_KM else None,
+            sort_by_match=params.get("tri") == "correspondance",
+            profile=tuple(
+                slug for slug in params.get("profil", "").split(",") if slug in SKILLS
+            ),
         )
 
     def _matches_query(self, offer: dict) -> bool:
@@ -101,11 +108,17 @@ class OfferSearch:
         )
 
     def results(self) -> list[dict]:
-        return [
+        offers = [
             offer
             for offer in sorted(OFFERS, key=lambda o: o["since"], reverse=True)
             if self.matches(offer)
         ]
+        if self.sort_by_match:
+            offers.sort(
+                key=lambda o: match_percent(self.profile, OFFER_SKILLS[o["id"]]),
+                reverse=True,
+            )
+        return offers
 
 
 def suggest_employers(text: str) -> list[dict]:
