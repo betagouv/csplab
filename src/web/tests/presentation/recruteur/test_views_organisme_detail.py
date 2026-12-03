@@ -10,10 +10,8 @@ from rest_framework import status
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
     OperationOrganismeRefusee,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
@@ -44,6 +42,12 @@ from tests.utils.dates import datetime_to_drf_representation
 fake = Faker("fr_FR")
 
 NB_ETAPES_PAR_DEFAUT = 6
+PERMISSION_DENIED = {"code": "permission_denied", "message": "Accès refusé."}
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
 
 ORGANISME_UUID = fake.uuid4()
 ORGANISME_URL = reverse(
@@ -187,9 +191,7 @@ class TestOrganismeDetailView:
         response = authenticated_client.get(ORGANISME_URL)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {
-            "error": AccesOrganismeRefuse(UUID(ORGANISME_UUID)).message
-        }
+        assert response.json() == PERMISSION_DENIED
 
     def test_superviseur_of_another_organisme_is_forbidden(
         self, authenticated_client, test_user
@@ -199,15 +201,13 @@ class TestOrganismeDetailView:
         response = authenticated_client.get(ORGANISME_URL)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {
-            "error": AccesOrganismeRefuse(UUID(ORGANISME_UUID)).message
-        }
+        assert response.json() == PERMISSION_DENIED
 
     def test_unknown_organisme_returns_404(self, staff_client):
         response = staff_client.get(ORGANISME_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": OrganismeNexistePas(ORGANISME_UUID).message}
+        assert response.json() == NOT_FOUND
 
     @pytest.mark.parametrize(
         "client_fixture",
@@ -220,7 +220,7 @@ class TestOrganismeDetailView:
         response = request.getfixturevalue(client_fixture).get(ORGANISME_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": OrganismeNexistePas(ORGANISME_UUID).message}
+        assert response.json() == NOT_FOUND
 
     @pytest.mark.parametrize(
         ("exception", "expected_status", "expected_body"),
@@ -228,12 +228,12 @@ class TestOrganismeDetailView:
             (
                 OperationOrganismeRefusee(),
                 status.HTTP_403_FORBIDDEN,
-                {"error": OperationOrganismeRefusee().message},
+                PERMISSION_DENIED,
             ),
             (
                 Exception("unexpected"),
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
-                {"error": "Unexpected error"},
+                SERVER_ERROR,
             ),
         ],
     )
@@ -302,20 +302,27 @@ class TestOrganismeDetailView:
         ]
 
     @pytest.mark.parametrize(
-        "body",
+        ("body", "invalid_fields"),
         [
-            {},
-            {"nom": "Commune", "gestion_ats": True},
-            {"nom": "Commune", "gestion_ats": True, "versant": "inconnu"},
+            ({}, {"nom", "versant", "gestion_ats"}),
+            ({"nom": "Commune", "gestion_ats": True}, {"versant"}),
+            (
+                {"nom": "Commune", "gestion_ats": True, "versant": "inconnu"},
+                {"versant"},
+            ),
         ],
         ids=["vide", "sans_versant", "versant_inconnu"],
     )
-    def test_invalid_body_returns_400(self, authenticated_client, test_user, body):
+    def test_invalid_body_returns_400(
+        self, authenticated_client, test_user, body, invalid_fields
+    ):
         organisme = _staff_without_liaison(test_user)
 
-        response = authenticated_client.put(ORGANISME_URL, body)
+        response = authenticated_client.put(ORGANISME_URL, body, format="json")
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert set(response.json()["fields"]) == invalid_fields
         assert OrganismeModel.objects.get(pk=organisme.pk).nom == organisme.nom
         assert not AuditLogModel.objects.exists()
 
@@ -325,7 +332,8 @@ class TestOrganismeDetailView:
         response = staff_client.put(ORGANISME_URL, body)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": OrganismeNexistePas(ORGANISME_UUID).message}
+        assert response.json() == NOT_FOUND
+        assert not AuditLogModel.objects.exists()
 
 
 class TestEtapesRecrutementOrganismeView:
@@ -576,7 +584,7 @@ class TestInitEtapesRecrutementOrganismeView:
         response = authenticated_client.post(INIT_ETAPES_URL)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.json() == PERMISSION_DENIED
         assert OrganismeModel.objects.get(id=UUID(ORGANISME_UUID)).etapes is None
         assert _organisme_audit_logs() == []
 
@@ -592,7 +600,7 @@ class TestInitEtapesRecrutementOrganismeView:
         response = authenticated_client.post(INIT_ETAPES_URL)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.json() == PERMISSION_DENIED
         assert OrganismeModel.objects.get(id=UUID(ORGANISME_UUID)).etapes is None
         assert _organisme_audit_logs() == []
 
@@ -600,7 +608,8 @@ class TestInitEtapesRecrutementOrganismeView:
         response = staff_client.post(INIT_ETAPES_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_uuid: Not found."}
+        assert response.json() == NOT_FOUND
+        assert _organisme_audit_logs() == []
 
     def test_supprime_organisme_returns_404(self, authenticated_client, test_user):
         _, organisme = create_organisme_with_agent(
@@ -614,7 +623,7 @@ class TestInitEtapesRecrutementOrganismeView:
         response = authenticated_client.post(INIT_ETAPES_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_uuid: Not found."}
+        assert response.json() == NOT_FOUND
         assert OrganismeModel.objects.get(id=UUID(ORGANISME_UUID)).etapes is None
         assert _organisme_audit_logs() == []
 
@@ -633,7 +642,7 @@ class TestInitEtapesRecrutementOrganismeView:
         response = authenticated_client.post(INIT_ETAPES_URL)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
 
 UUID_INCONNU = fake.uuid4()
@@ -1010,7 +1019,7 @@ class TestOrganismeDetailViewDbVerified:
         response = authenticated_client.put(ORGANISME_URL, body)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": OperationOrganismeRefusee().message}
+        assert response.json() == PERMISSION_DENIED
         assert OrganismeModel.objects.get(pk=UUID(ORGANISME_UUID)).nom == nom_avant
         assert not AuditLogModel.objects.exists()
 
@@ -1029,8 +1038,9 @@ class TestOrganismeDetailViewDbVerified:
         response = client.put(ORGANISME_URL, body)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": f"Organisme introuvable : {ORGANISME_UUID}"}
+        assert response.json() == NOT_FOUND
         assert OrganismeModel.objects.get(id=UUID(ORGANISME_UUID)).nom == organisme.nom
+        assert not AuditLogModel.objects.exists()
 
 
 class TestEtapesRecrutementOrganismeViewDbVerified:
@@ -1057,11 +1067,13 @@ class TestMotifsRefusOrganismeView:
         response = authenticated_client.get(MOTIFS_REFUS_URL)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == PERMISSION_DENIED
 
     def test_unknown_organisme_returns_404(self, staff_client):
         response = staff_client.get(MOTIFS_REFUS_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
     def test_agent_gets_full_motifs_list(self, authenticated_client, test_user):
         create_organisme_with_agent(

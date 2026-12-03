@@ -10,12 +10,9 @@ from rest_framework import status
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
-from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
-from domain.identite.errors.organisme_permission_errors import (
-    OperationOrganismeRefusee,
-)
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import (
     OrganismeModel,
     OrganismeQuerySet,
@@ -39,6 +36,11 @@ ORGANISME_URL = reverse("recruteur:organismes")
 VALID_SIRET = fake.siret().replace(" ", "")
 NOMBRE_REQUETES_ATTENDU = 5  # session, user, count, organismes, superviseurs
 INVALID_CHECKSUM_SIRET = VALID_SIRET[:-1] + str((int(VALID_SIRET[-1]) + 1) % 10)
+PERMISSION_DENIED = {"code": "permission_denied", "message": "Accès refusé."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
 
 
 @pytest.fixture
@@ -193,6 +195,8 @@ class TestListOrganismes:
         response = staff_client.get(ORGANISME_URL, {"filter": "a" * 101})
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["filter"]
 
     def test_get_filter_at_max_length_is_accepted(self, staff_client):
         response = staff_client.get(ORGANISME_URL, {"filter": "a" * 100})
@@ -210,7 +214,7 @@ class TestListOrganismes:
         response = authenticated_client.get(ORGANISME_URL)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": OperationOrganismeRefusee().message}
+        assert response.json() == PERMISSION_DENIED
 
     def test_get_returns_500_on_unexpected_error(self, staff_client):
         with patch.object(
@@ -219,7 +223,7 @@ class TestListOrganismes:
             response = staff_client.get(ORGANISME_URL)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
 
 class TestCreateOrganisme:
@@ -252,8 +256,9 @@ class TestCreateOrganisme:
         response = _post(authenticated_client, _body())
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": OperationOrganismeRefusee().message}
+        assert response.json() == PERMISSION_DENIED
         assert not OrganismeModel.objects.exists()
+        assert not AuditLogModel.objects.exists()
 
     def test_refuses_existing_siret(self, staff_client):
         OrganismeDjangoFactory(siret=VALID_SIRET)
@@ -262,15 +267,19 @@ class TestCreateOrganisme:
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.json() == {
-            "error": OrganismeSiretExisteDeja(VALID_SIRET).message
+            "code": "siret_already_exists",
+            "message": "Un organisme avec ce SIRET existe déjà.",
         }
         assert OrganismeModel.objects.count() == 1
+        assert not AuditLogModel.objects.exists()
 
     def test_refuses_siret_with_invalid_checksum(self, staff_client):
         response = _post(staff_client, _body(siret=INVALID_CHECKSUM_SIRET))
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Invalid SIRET checksum" in response.json()["error"]
+        body = response.json()
+        assert body["code"] == "invalid"
+        assert body["fields"] == {"siret": ["SIRET invalide."]}
         assert not OrganismeModel.objects.exists()
 
     @pytest.mark.parametrize(
@@ -287,7 +296,8 @@ class TestCreateOrganisme:
         response = _post(staff_client, _body(**overrides))
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert list(response.json()) == [invalid_field]
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == [invalid_field]
         assert not OrganismeModel.objects.exists()
 
     @pytest.mark.parametrize(
@@ -300,4 +310,5 @@ class TestCreateOrganisme:
         response = _post(staff_client, body)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert list(response.json()) == [missing_field]
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == [missing_field]
