@@ -578,5 +578,6 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - **Partie 3 renommée « Diffusion de l'offre »** (Alice, 03/12/2026 ; onglet « Diffusion » sur la page de l'offre), en deux
   étapes : 8 « Publication sur Choisir le Service Public » (`FormPublication.vue`, date de fin obligatoire, recrutement
   urgent) et 9 « Multidiffusion » (`FormDiffusion.vue`, facultatif). Remplace l'étape unique « Sites de diffusion ».
+  La date porte l'étoile rouge des autres champs obligatoires, à la place du texte « Champ obligatoire ».
   Une fois l'offre en ligne, le bloc Publication n'a plus de crayon : la date se change avec « Prolonger ».
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).

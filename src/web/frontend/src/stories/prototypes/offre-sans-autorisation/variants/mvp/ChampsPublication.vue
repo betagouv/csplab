@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import { manquesDates } from './aide'
 import ChampDate from './ChampDate.vue'
+import ChampSimple from './ChampSimple.vue'
 import { aujourdhui, dateLongue, plusUnMois } from './store'
 
 // Publication (doc PO) : l'offre est mise en ligne le jour où on publie (pas de programmation). Date de fin de
@@ -19,13 +20,19 @@ const erreur = computed(() => manquesDates(o.value)[0])
 
 <template>
   <div class="champs">
-    <ChampDate
-      v-model="o.dateFin"
+    <!-- Étoile rouge « obligatoire », comme les autres champs du formulaire (Alice, 03/12/2026) -->
+    <ChampSimple
       label="Date de fin de publication"
-      hint="Champ obligatoire · au moins un mois après aujourd'hui"
-      :error="Boolean(erreur)"
-      :error-message="erreur"
-    />
+      hint="Au moins un mois après aujourd'hui"
+      obligatoire
+    >
+      <ChampDate
+        v-model="o.dateFin"
+        label="Date de fin de publication"
+        :error="Boolean(erreur)"
+        :error-message="erreur"
+      />
+    </ChampSimple>
     <p
       v-if="o.dateFin"
       class="mention"
