@@ -1,17 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { RECRUTEMENTS_ACTIFS } from '@/test/fixtures/recrutements'
+import { withScope } from '@/test/scope'
 import { useRecrutementsFilters } from './useRecrutementsFilters'
 
 describe('useRecrutementsFilters', () => {
   it('exposes the unfiltered list when no filter is applied', () => {
-    const { filtered, activeFiltersCount } = useRecrutementsFilters(RECRUTEMENTS_ACTIFS)
+    const { filtered, activeFiltersCount } = withScope(() => useRecrutementsFilters(RECRUTEMENTS_ACTIFS))
     expect(filtered.value).toEqual(RECRUTEMENTS_ACTIFS)
     expect(activeFiltersCount.value).toBe(0)
   })
 
   it('only filters once draft is applied', () => {
-    const { draft, apply, filtered, activeFiltersCount } = useRecrutementsFilters(RECRUTEMENTS_ACTIFS)
+    const { draft, apply, filtered, activeFiltersCount } = withScope(() => useRecrutementsFilters(RECRUTEMENTS_ACTIFS))
     draft.natureOffre = 'CONTRACTUEL'
     expect(filtered.value).toEqual(RECRUTEMENTS_ACTIFS)
 
@@ -23,14 +24,14 @@ describe('useRecrutementsFilters', () => {
   })
 
   it('filters by responsable', () => {
-    const { draft, apply, filtered } = useRecrutementsFilters(RECRUTEMENTS_ACTIFS)
+    const { draft, apply, filtered } = withScope(() => useRecrutementsFilters(RECRUTEMENTS_ACTIFS))
     draft.responsable = 'Hugo Bernard'
     apply()
     expect(filtered.value.map(row => row.uuid)).toEqual(['rec-3'])
   })
 
   it('restores full list on reset', () => {
-    const { draft, apply, reset, filtered, canReset } = useRecrutementsFilters(RECRUTEMENTS_ACTIFS)
+    const { draft, apply, reset, filtered, canReset } = withScope(() => useRecrutementsFilters(RECRUTEMENTS_ACTIFS))
     draft.natureOffre = 'CONTRACTUEL'
     apply()
     expect(filtered.value.length).toBeLessThan(RECRUTEMENTS_ACTIFS.length)
@@ -46,7 +47,7 @@ describe('useRecrutementsFilters: search', () => {
   afterEach(() => vi.useRealTimers())
 
   it('combines search with applied filters', async () => {
-    const { draft, apply, search, filtered } = useRecrutementsFilters(RECRUTEMENTS_ACTIFS)
+    const { draft, apply, search, filtered } = withScope(() => useRecrutementsFilters(RECRUTEMENTS_ACTIFS))
     draft.natureOffre = 'CONTRACTUEL'
     apply()
     search.value = 'zzz-no-match'
@@ -56,7 +57,7 @@ describe('useRecrutementsFilters: search', () => {
   })
 
   it('clears search on reset', async () => {
-    const { search, reset, filtered } = useRecrutementsFilters(RECRUTEMENTS_ACTIFS)
+    const { search, reset, filtered } = withScope(() => useRecrutementsFilters(RECRUTEMENTS_ACTIFS))
     search.value = 'back'
     await nextTick()
     vi.advanceTimersByTime(250)
