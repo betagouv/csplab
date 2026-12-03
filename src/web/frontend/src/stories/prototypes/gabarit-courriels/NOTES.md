@@ -52,6 +52,7 @@ Le 2382 l'emporte :
   l'offre est en gras.
 - « pour l'employeur » plutôt que « au » : un mot fixe comme « au » ne s'accorde pas avec tous les noms d'organisme, et
   « employeur » parle mieux aux candidats qu'« organisme ».
+- Objet : « Candidature reçue : [offre] », sans l'organisme, déjà affiché dans l'expéditeur (« [organisme] via CSPLab »).
 
 ## Invitation au recrutement : texte revu
 

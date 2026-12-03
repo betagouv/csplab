@@ -82,7 +82,7 @@ export const COURRIELS: Courriel[] = [
     ...candidat,
     id: 'accuse',
     libelle: 'Accusé de réception',
-    objet: `Candidature reçue : ${OFFRE}, ${ORGANISME}`,
+    objet: `Candidature reçue : ${OFFRE}`,
     apercu: 'Suivez son avancement dans votre espace candidat.',
     avant: [
       `Votre candidature à l’offre **${OFFRE}** pour l’employeur ${ORGANISME} a bien été reçue le 12 septembre 2026.`,
