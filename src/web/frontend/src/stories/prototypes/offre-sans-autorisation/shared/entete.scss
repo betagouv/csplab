@@ -2,7 +2,8 @@
 
 // En-tête moins haut (Alice, 03/12/2026), pages d'une offre et d'un recrutement : les boutons d'action restent à droite du
 // titre, et la ligne d'informations prend toute la largeur, jusque sous les boutons. Posé par la classe `infos-entete`.
-.csp-page-header__main-row:has(.infos-entete) {
+// Sélecteur renforcé : doit passer devant les styles de CspPageHeader, quel que soit l'ordre de chargement.
+.csp-page-header.csp-page-header .csp-page-header__main-row:has(.infos-entete) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0;
