@@ -57,7 +57,8 @@ Le 2382 l'emporte :
 
 ## Nouveau message : texte revu
 
-- « Vous avez reçu un nouveau message concernant votre candidature à l'offre [offre] pour l'employeur [organisme]. »
+- « Vous avez reçu un nouveau message concernant votre candidature à l'offre **[offre]** pour l'employeur [organisme]. »
+  L'intitulé de l'offre est en gras.
 
 ## Invitation au recrutement : texte revu
 
