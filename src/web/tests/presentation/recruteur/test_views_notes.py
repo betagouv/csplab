@@ -46,7 +46,7 @@ NOMBRE_REQUETES_CREATION_ATTENDU = (
     + 1  # candidature belongs to recrutement
     + 1  # savepoint
     + 1  # insert note (tags: empty prefetch cache, no query)
-    + 2  # audit log: update then insert
+    + 1  # audit log: insert
     + 1  # release savepoint
 )
 NOMBRE_REQUETES_MODIFICATION_ATTENDU = (
@@ -59,7 +59,7 @@ NOMBRE_REQUETES_MODIFICATION_ATTENDU = (
     + 1  # note select for update (author via select_related)
     + 1  # prefetch tags_liaisons (tag via select_related)
     + 1  # update note
-    + 2  # audit log: update then insert
+    + 1  # audit log: insert
     + 1  # release savepoint
 )
 NOMBRE_REQUETES_VISIBILITE_ATTENDU = (
@@ -72,7 +72,7 @@ NOMBRE_REQUETES_VISIBILITE_ATTENDU = (
     + 1  # note select for update (author via select_related)
     + 1  # prefetch tags_liaisons (tag via select_related)
     + 1  # update note
-    + 2  # audit log: update then insert
+    + 1  # audit log: insert
     + 1  # release savepoint
 )
 
