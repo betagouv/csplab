@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { hasErrorCode, HttpError, parseFieldErrors } from './errors'
+import { UNEXPECTED_ERROR_TEXT } from '@/constants/errors'
+import { errorText, hasErrorCode, HttpError, parseFieldErrors } from './errors'
 
 const invalidSiret = {
   code: 'invalid',
@@ -21,6 +22,14 @@ describe('httpError', () => {
 
     expect(error.code).toBeUndefined()
     expect(error.fields).toEqual({})
+  })
+})
+
+describe('errorText', () => {
+  it('falls back to the unexpected error text for a code missing from the catalogue', () => {
+    const error = new HttpError(400, 'Bad Request', { code: 'code_from_a_newer_back', message: 'Nouveau.' })
+
+    expect(errorText(error)).toBe(UNEXPECTED_ERROR_TEXT)
   })
 })
 

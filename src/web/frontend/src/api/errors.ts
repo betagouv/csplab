@@ -56,7 +56,7 @@ export function errorText(error: unknown): string {
     return NETWORK_ERROR_TEXT
   }
   if (error instanceof HttpError && error.code) {
-    return ERROR_TEXTS[error.code]
+    return ERROR_TEXTS[error.code] ?? UNEXPECTED_ERROR_TEXT
   }
   return UNEXPECTED_ERROR_TEXT
 }
