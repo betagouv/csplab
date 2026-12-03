@@ -1,7 +1,7 @@
 ---
 titre: "Lecture des offres : choix des champs renvoyés avec l'en-tête `X-Fields`"
 type: ajoute
-date: 2026-11-28
+date: 2026-12-04
 pr: 2708
 liens:
   - https://github.com/betagouv/csplab/issues/2682
