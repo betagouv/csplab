@@ -11,7 +11,10 @@ from application.usecases.publish_offer import PublishOfferUsecase
 from application.usecases.save_raw_offer import SaveRawOfferUsecase
 from domain.entities.offer import Offer
 from domain.entities.raw_offer import RawOffer
-from infrastructure.exceptions.exceptions import ExternalApiError
+from infrastructure.exceptions.exceptions import (
+    ExternalApiError,
+    TalentsoftOfferNotPublished,
+)
 from tests.conftest import SOURCE_ID, SOURCE_UUID
 
 REFERENCE = "2024-OFFER-001"
@@ -186,6 +189,24 @@ async def test_execute_raises_when_clean_fails(
         await pipeline_with_post.execute(reference=REFERENCE, source_id=SOURCE_ID)
 
     mock_publish_offer_usecase.execute.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_execute_skips_an_offer_not_published_by_the_source(
+    pipeline_with_post,
+    mock_clean_usecase,
+    mock_publish_offer_usecase,
+    mock_raw_offer_repository,
+):
+    mock_clean_usecase.execute.side_effect = TalentsoftOfferNotPublished(
+        REFERENCE, "STA"
+    )
+
+    await pipeline_with_post.execute(reference=REFERENCE, source_id=SOURCE_ID)
+
+    mock_publish_offer_usecase.execute.assert_not_called()
+    mock_raw_offer_repository.mark_as_cleaned.assert_not_called()
+    mock_raw_offer_repository.mark_as_publish_failed.assert_not_called()
 
 
 @pytest.mark.asyncio
