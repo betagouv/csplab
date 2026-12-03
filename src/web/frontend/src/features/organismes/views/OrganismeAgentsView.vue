@@ -57,7 +57,7 @@ async function handleAdd(role: Role) {
       attachEmailError.value = errorText(submitError)
       return
     }
-    addToast({ variant: 'error', title: 'L\'ajout de l\'utilisateur a échoué', description: errorText(submitError) })
+    addToast({ variant: 'error', title: 'L\'ajout de l\'utilisateur a échoué' })
   }
 }
 
