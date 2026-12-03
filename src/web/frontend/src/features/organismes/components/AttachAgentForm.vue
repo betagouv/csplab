@@ -2,14 +2,10 @@
 import type { Role } from '../types'
 import type { AgentSearchStatus } from '@/features/agents/composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '@/features/agents/types'
-import { computed, ref, useId } from 'vue'
-import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspDrawerFooter from '@/components/base/CspDrawer/CspDrawerFooter.vue'
-import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
-import AgentRechercheForm from '@/features/agents/components/AgentRechercheForm.vue'
+import AgentAddForm from '@/features/agents/components/AgentAddForm.vue'
 import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
 
-const props = defineProps<{
+defineProps<{
   status: AgentSearchStatus
   agent?: AgentRecherche | null
   searching?: boolean
@@ -23,72 +19,23 @@ const emit = defineEmits<{
   reset: []
   cancel: []
 }>()
-
-const email = ref('')
-const role = ref<Role>('agent')
-
-const isSearched = computed(() => props.status !== 'idle')
-
-const submitLabel = computed(() => props.status === 'not-found' ? 'Créer et ajouter' : 'Ajouter l\'utilisateur')
-
-function handleSubmit(): void {
-  if (isSearched.value) {
-    emit('add', role.value)
-  }
-}
-
-const formId = useId()
 </script>
 
 <template>
-  <form
-    :id="formId"
-    class="attach-agent-form"
-    novalidate
-    @submit.prevent="handleSubmit"
-  >
-    <AgentRechercheForm
-      v-model="email"
-      label="Courriel"
-      :status="status"
-      :agent="agent"
-      :searching="searching"
-      :error-message="emailError"
-      @search="emit('search', $event)"
-      @reset="emit('reset')"
-    />
-
-    <CspRadioGroup
-      v-if="isSearched"
-      v-model="role"
-      :label="ROLE_FIELD_LABEL"
-      name="role"
-      :options="ROLE_OPTIONS"
-    />
-  </form>
-
-  <CspDrawerFooter>
-    <CspButton
-      variant="secondary"
-      type="button"
-      label="Annuler"
-      @click="emit('cancel')"
-    />
-    <CspButton
-      type="submit"
-      :form="formId"
-      :label="submitLabel"
-      icon="ri:user-add-line"
-      is-icon-left
-      :disabled="!isSearched || submitting"
-    />
-  </CspDrawerFooter>
+  <AgentAddForm
+    :status="status"
+    :agent="agent"
+    :searching="searching"
+    :submitting="submitting"
+    :email-error="emailError"
+    email-label="Courriel"
+    :role-label="ROLE_FIELD_LABEL"
+    :role-options="ROLE_OPTIONS"
+    default-role="agent"
+    submit-label="Ajouter l'utilisateur"
+    @search="emit('search', $event)"
+    @add="emit('add', $event)"
+    @reset="emit('reset')"
+    @cancel="emit('cancel')"
+  />
 </template>
-
-<style scoped lang="scss">
-.attach-agent-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-drawer-body-gap);
-}
-</style>
