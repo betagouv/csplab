@@ -10,27 +10,32 @@ class InvalidFieldsMask(ValueError):
 
 
 def parse_fields_mask(raw: str) -> FieldsMask:
-    mask, rest = _parse(re.sub(r"\s", "", raw))
-    if rest or not mask:
-        raise InvalidFieldsMask(f"X-Fields invalide : « {raw} ».")
+    try:
+        mask, rest = _parse(re.sub(r"\s", "", raw))
+        if rest:
+            raise InvalidFieldsMask
+    except InvalidFieldsMask:
+        raise InvalidFieldsMask(f"X-Fields invalide : « {raw} ».") from None
     return mask
 
 
 def _parse(text: str) -> tuple[FieldsMask, str]:
     mask: FieldsMask = {}
-    while match := _NAME.match(text):
+    while True:
+        match = _NAME.match(text)
+        if not match:
+            raise InvalidFieldsMask
         text = text[match.end() :]
         submask = None
         if text.startswith("{"):
             submask, text = _parse(text[1:])
             if not text.startswith("}"):
-                return mask, text
+                raise InvalidFieldsMask
             text = text[1:]
         mask[match.group()] = submask
-        if not text.startswith(",") or not _NAME.match(text[1:]):
-            break
+        if not text.startswith(","):
+            return mask, text
         text = text[1:]
-    return mask, text
 
 
 def apply_fields_mask(data: dict, mask: FieldsMask) -> dict:
