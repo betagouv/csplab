@@ -24,7 +24,13 @@
                         <span class="fr-icon-calendar-line fr-icon--sm" aria-hidden="true"></span>
                         En ligne depuis le {{ offer.since|date:"j F Y" }}
                     </p>
-                    {% include "pages/components/_favorite_button.html" %}
+                    {% if profile %}
+                        <p class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon fr-mb-2w">Correspondance : {{ offer.match }}&nbsp;%</p>
+                    {% endif %}
+                    <div class="csplab-offer__actions">
+                        {% include "pages/components/_favorite_button.html" %}
+                        {% include "pages/components/_compare_button.html" %}
+                    </div>
                 </div>
             </li>
         {% endfor %}
@@ -40,6 +46,7 @@
          hx-target="#results-zone"
          hx-swap="innerHTML show:#results-zone:top"
          hx-push-url="true"
+         hx-sync="#offers-page:queue all"
          hx-indicator="#results-zone">
         <ul class="fr-pagination__list">
             <li>

@@ -1,0 +1,8 @@
+<span hx-swap-oob="innerHTML:#selection-status">{{ message }}</span>
+{% if changed %}
+    {% if card_visible %}
+        {% include "pages/components/_compare_button.html" with oob=True %}
+    {% endif %}
+    <span hx-swap-oob="innerHTML:#comparison-count">Comparer ({{ compared|length }})</span>
+    <div hx-swap-oob="innerHTML:#comparison-body">{% include "pages/components/_comparison_body.html" %}</div>
+{% endif %}

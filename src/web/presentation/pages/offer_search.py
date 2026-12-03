@@ -55,6 +55,7 @@ class OfferSearch:
     employer: dict | None = None
     position: tuple[float, float] | None = None
     distance: int | None = None
+    sort_by_match: bool = False
 
     @classmethod
     def from_params(cls, params: QueryDict) -> "OfferSearch":
@@ -75,6 +76,7 @@ class OfferSearch:
                 else None
             ),
             distance=distance if distance in DISTANCES_KM else None,
+            sort_by_match=params.get("tri") == "correspondance",
         )
 
     def _matches_query(self, offer: dict) -> bool:

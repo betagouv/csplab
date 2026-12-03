@@ -9,8 +9,10 @@ from presentation.pages.views import (
     EmployerSuggestionsView,
     HomeView,
     LegalNoticesView,
+    OfferComparisonView,
     OfferDetailView,
     OfferFavoriteView,
+    OfferProfileView,
     OffersView,
     PrivacyView,
     StructureLeavesView,
@@ -28,6 +30,12 @@ urlpatterns = [
         name="employer_suggestions",
     ),
     path("offres/structures", StructureLeavesView.as_view(), name="structure_leaves"),
+    path("offres/profil", OfferProfileView.as_view(), name="offer_profile"),
+    path(
+        "offres/<int:offer_id>/comparaison",
+        OfferComparisonView.as_view(),
+        name="offer_comparison",
+    ),
     path("offres/<int:offer_id>", OfferDetailView.as_view(), name="offer_detail"),
     path(
         "offres/<int:offer_id>/favori",

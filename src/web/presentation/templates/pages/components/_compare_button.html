@@ -1,0 +1,11 @@
+<button type="button"
+        id="compare-{{ offer.id }}"
+        class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm {% if offer.id in compared %}fr-icon-checkbox-circle-fill{% else %}fr-icon-add-circle-line{% endif %} fr-btn--icon-left csplab-offer__action"
+        aria-pressed="{% if offer.id in compared %}true{% else %}false{% endif %}"
+        {% if offer.id in compared %}hx-delete="{% url 'pages:offer_comparison' offer.id %}"{% else %}hx-post="{% url 'pages:offer_comparison' offer.id %}"{% endif %}
+        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+        hx-swap="none"
+        hx-sync="#offers-page:queue all"
+        {% if oob %}hx-swap-oob="true"{% endif %}>
+    Comparer<span class="fr-sr-only"> : {{ offer.title }}</span>
+</button>

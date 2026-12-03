@@ -1,10 +1,11 @@
 import re
 from html import escape
 from itertools import groupby
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, QueryDict
 from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -29,7 +30,17 @@ from presentation.pages.offer_search import (
     structures_of,
     suggest_employers,
 )
+from presentation.pages.offer_selection import (
+    COMPARISON_LIMIT,
+    add_to_comparison,
+    compared_ids,
+    profile_skills,
+    remove_from_comparison,
+    save_profile,
+    with_match,
+)
 from presentation.pages.stub_offers import OFFERS
+from presentation.pages.stub_skills import SKILLS
 
 _TOC_MAX_LEVEL = 3
 _MARKDOWN_TOC_TITLE = "Sommaire"
@@ -207,6 +218,43 @@ _VERSANTS = [
 _OFFERS_PER_PAGE = 10
 
 
+def _offers_page_context(request, params: QueryDict) -> dict:
+    search = OfferSearch.from_params(params)
+    profile = profile_skills(request.session)
+    offers = [with_match(offer, profile) for offer in search.results()]
+    if search.sort_by_match:
+        offers.sort(key=lambda offer: offer["match"], reverse=True)
+    page = Paginator(offers, _OFFERS_PER_PAGE).get_page(params.get("page"))
+    page.pages_list = list(  # type: ignore[attr-defined]
+        page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
+    )
+    return {
+        "search": search,
+        "offers": page,
+        "total": len(offers),
+        "favorites": request.session.get("favorites", []),
+        "profile": profile,
+        "compared": compared_ids(request.session),
+    }
+
+
+def _comparison_context(request) -> dict:
+    profile = profile_skills(request.session)
+    offers_by_id = {offer["id"]: offer for offer in OFFERS}
+    compared = compared_ids(request.session)
+    return {
+        "profile": profile,
+        "compared": compared,
+        "compared_offers": [with_match(offers_by_id[i], profile) for i in compared],
+        "comparison_limit": COMPARISON_LIMIT,
+    }
+
+
+def _current_search(request) -> QueryDict:
+    current_url = request.htmx.current_url if request.htmx else None
+    return QueryDict(urlparse(current_url).query if current_url else "")
+
+
 class OffersView(TemplateView):
     template_name = "pages/offers.html"
     results_template_name = "pages/components/_offers_results.html"
@@ -219,20 +267,11 @@ class OffersView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        search = OfferSearch.from_params(self.request.GET)
-        offers = search.results()
-        page = Paginator(offers, _OFFERS_PER_PAGE).get_page(
-            self.request.GET.get("page")
-        )
-        page.pages_list = list(  # type: ignore[attr-defined]
-            page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
-        )
         context.update(
+            _offers_page_context(self.request, self.request.GET),
+            **_comparison_context(self.request),
             breadcrumb_data={"links": [], "current": "Offres d'emploi"},
-            search=search,
-            offers=page,
-            total=len(offers),
-            favorites=self.request.session.get("favorites", []),
+            skills=SKILLS,
             regions=_REGIONS,
             domains=_DOMAINS,
             versants=_VERSANTS,
@@ -240,6 +279,68 @@ class OffersView(TemplateView):
             structure_tree=structure_tree(),
         )
         return context
+
+
+class OfferProfileView(View):
+    def post(self, request):
+        profile = save_profile(request.session, request.POST.getlist("competence"))
+        request.GET = _current_search(request)
+        context = {
+            **_offers_page_context(request, request.GET),
+            **_comparison_context(request),
+            "message": (
+                f"Profil enregistré : {len(profile)} compétence"
+                f"{'s' if len(profile) > 1 else ''}. Correspondances mises à jour."
+                if profile
+                else "Profil vide : les correspondances ne sont plus affichées."
+            ),
+        }
+        return render(request, "pages/components/_profile_update.html", context)
+
+
+class OfferComparisonView(View):
+    def post(self, request, offer_id):
+        offer = self._offer(offer_id)
+        if not add_to_comparison(request.session, offer_id):
+            message = (
+                "Vous comparez déjà trois offres. "
+                "Retirez-en une pour en ajouter une autre."
+            )
+            return self._render(request, offer, message, changed=False)
+        count = len(compared_ids(request.session))
+        message = f"Offre ajoutée à la comparaison ({count} sur {COMPARISON_LIMIT})."
+        return self._render(request, offer, message)
+
+    def delete(self, request, offer_id):
+        offer = self._offer(offer_id)
+        remove_from_comparison(request.session, offer_id)
+        count = len(compared_ids(request.session))
+        message = f"Offre retirée de la comparaison ({count} sur {COMPARISON_LIMIT})."
+        return self._render(
+            request, offer, message, from_panel=request.GET.get("depuis") == "volet"
+        )
+
+    @staticmethod
+    def _offer(offer_id: int) -> dict:
+        offer = next((o for o in OFFERS if o["id"] == offer_id), None)
+        if offer is None:
+            raise Http404
+        return offer
+
+    def _render(self, request, offer, message, changed=True, from_panel=False):
+        visible = [
+            o["id"]
+            for o in _offers_page_context(request, _current_search(request))["offers"]
+        ]
+        context = {
+            **_comparison_context(request),
+            "offer": offer,
+            "message": message,
+            "changed": changed,
+            "card_visible": offer["id"] in visible,
+            "focus_in_panel": from_panel,
+        }
+        return render(request, "pages/components/_comparison_update.html", context)
 
 
 class EmployerSuggestionsView(TemplateView):

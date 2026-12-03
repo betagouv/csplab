@@ -1,0 +1,42 @@
+{% if compared_offers %}
+    <ul class="fr-grid-row fr-grid-row--gutters csplab-comparison">
+        {% for offer in compared_offers %}
+            <li class="fr-col-12 fr-col-md-4">
+                <div class="csplab-comparison__offer">
+                    <h3 class="fr-h6 fr-mb-1w">{{ offer.title }}</h3>
+                    {% if profile %}
+                        <p class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon fr-mb-2w">Correspondance : {{ offer.match }}&nbsp;%</p>
+                    {% endif %}
+                    <p class="fr-text--sm fr-mb-1v">{{ offer.employer }}</p>
+                    <p class="fr-text--sm fr-mb-2w">{{ offer.place }}</p>
+                    <p class="fr-text--sm fr-text--bold fr-mb-1w"
+                       id="comparison-skills-{{ offer.id }}">Compétences demandées</p>
+                    <ul class="fr-tags-group fr-mb-1w"
+                        aria-labelledby="comparison-skills-{{ offer.id }}">
+                        {% for skill in offer.skills %}
+                            <li>
+                                <p class="fr-tag fr-tag--sm{% if skill.in_profile %} fr-icon-check-line fr-tag--icon-left{% endif %}">
+                                    {{ skill.label }}
+                                    {% if skill.in_profile %}<span class="fr-sr-only">, dans votre profil</span>{% endif %}
+                                </p>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <button type="button"
+                            class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-close-line fr-btn--icon-left"
+                            hx-delete="{% url 'pages:offer_comparison' offer.id %}?depuis=volet"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                            hx-swap="none"
+                            hx-sync="#offers-page:queue all"
+                            {% if focus_in_panel and forloop.first %}autofocus{% endif %}>
+                        Retirer<span class="fr-sr-only"> : {{ offer.title }}</span>
+                    </button>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p tabindex="-1" {% if focus_in_panel %}autofocus{% endif %}>
+        Aucune offre à comparer. Ajoutez jusqu'à {{ comparison_limit }} offres avec le bouton « Comparer » de leur carte.
+    </p>
+{% endif %}
