@@ -356,7 +356,7 @@ export async function getCandidat(uuid: string): Promise<Candidat> {
 
 ### Errors
 
-The ATS views answer errors with `{ code, message, fields? }` (ADR-016). The front writes its own texts from `code`, and never displays `message`.
+The ATS views answer errors with `{ code, message, fields? }` (ADR in issue #2598). The front writes its own texts from `code`, and never displays `message`.
 
 The texts live in one catalogue, `ERROR_TEXTS` in `constants/errors.ts`, with one text per code. It is typed `Record<ApiErrorCode, string>`: a code added by the back breaks the type check until it has a text, so a back PR that adds a code also adds its line.
 
