@@ -94,8 +94,8 @@ async function handleRoleChange(role: Role): Promise<void> {
     })
     roleDrawerOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La modification du rôle a échoué' })
+  catch (roleChangeError) {
+    addToast({ variant: 'error', title: 'La modification du rôle a échoué', description: errorText(roleChangeError) })
   }
 }
 
@@ -113,8 +113,8 @@ async function handleRevocation(): Promise<void> {
     })
     revocationDialogOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La révocation a échoué' })
+  catch (revocationError) {
+    addToast({ variant: 'error', title: 'La révocation a échoué', description: errorText(revocationError) })
   }
 }
 </script>
