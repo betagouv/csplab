@@ -18,7 +18,7 @@ import ComparatifRolesRecrutement from './ComparatifRolesRecrutement.vue'
 import ComparatifTypes from './ComparatifTypes.vue'
 import { offreDe, ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
-import { installerParametresRecrutement, pointDeRoute } from './parametres-recrutement'
+import { installerParametresRecrutement, pointDeRoute, retirerOngletEquipe } from './parametres-recrutement'
 import { appliquerRoles } from './roles'
 import { appliquerVocabulaire } from './vocabulaire'
 
@@ -39,15 +39,17 @@ let app: App | undefined
 let remettreColonnes: (() => void) | undefined
 let remettreRoles: (() => void) | undefined
 let arreterVocabulaire: (() => void) | undefined
+let remettreOnglet: (() => void) | undefined
 
 onMounted(() => {
   installerFauxServeur()
   remettreColonnes = appliquerColonnes()
   remettreRoles = appliquerRoles()
   arreterVocabulaire = appliquerVocabulaire()
+  remettreOnglet = retirerOngletEquipe()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
-  const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/equipe' }
+  const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/parametres/equipe' }
   history.replace(props.zone === 'parametres' ? ORGANISME : props.offreId ? `${BASE}/${uuidDe(props.offreId)}${props.vue ? SOUS_PAGES[props.vue] : ''}` : BASE)
   const router = createRouter({ history, routes })
   installerParametresRecrutement(router)
@@ -83,6 +85,7 @@ onBeforeUnmount(() => {
   remettreColonnes?.()
   remettreRoles?.()
   arreterVocabulaire?.()
+  remettreOnglet?.()
 })
 </script>
 

@@ -551,8 +551,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   onglets qui reprennent les écrans existants : « Étapes de recrutement » et « Équipe de recrutement ».
 - La page « Personnaliser les étapes de ce recrutement » est remplacée par l'onglet Étapes : les accès existants (onglet
   Recrutement de l'offre, page après publication, « Préparer le recrutement ») y mènent.
-- L'onglet « Équipe de recrutement » de la page du recrutement est gardé : l'équipe est donc accessible à deux endroits.
-  Les accès rapides à l'équipe mènent toujours à cet onglet. À trancher avec Alice.
+- L'onglet « Équipe de recrutement » de la page du recrutement est retiré (Alice, 03/12/2026), pour ne pas avoir
+  l'équipe à deux endroits. Tous les accès à l'équipe mènent à l'onglet des paramètres.
 - Routes ajoutées dans le routeur du proto seulement (`vraie-app/parametres-recrutement.ts`), application inchangée.
 - **Pour Lucas** : routes (`router/routes.ts`), menu d'en-tête de `RecrutementView.vue`, `OffreEtapesRecrutementView.vue`.
   Les droits d'accès (`update_recrutement_etapes`, `list_recrutement_agents`) ne sont pas gérés onglet par onglet dans
