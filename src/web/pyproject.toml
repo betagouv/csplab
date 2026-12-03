@@ -187,3 +187,4 @@ ignore_missing_model_attributes = true
 [tool.djlint]
 profile = "django"
 indent = 4
+custom_html = "csplab-[\\w-]+"
