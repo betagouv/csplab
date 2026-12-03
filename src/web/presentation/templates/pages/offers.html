@@ -11,12 +11,24 @@
           content='{"historyCacheSize": 0, "includeIndicatorStyles": false}'>
 {% endblock page_css %}
 {% block main %}
-    <div hx-history-elt class="fr-pb-6w">
+    <div hx-history-elt id="offers-page" class="fr-pb-6w">
         <div class="fr-container">{% dsfr_breadcrumb breadcrumb_data %}</div>
         <div class="fr-container">
             <h1 class="fr-mb-4w">Nos offres</h1>
             <div class="fr-grid-row fr-grid-row--gutters">
                 <div class="fr-col-12 fr-col-md-4">
+                    <section class="fr-accordion fr-mb-3w">
+                        <h2 class="fr-accordion__title">
+                            <button type="button"
+                                    class="fr-accordion__btn"
+                                    aria-expanded="false"
+                                    aria-controls="profile-panel">Mon profil</button>
+                        </h2>
+                        <div class="fr-collapse" id="profile-panel">
+                            <csplab-profile-panel>
+                            </csplab-profile-panel>
+                        </div>
+                    </section>
                     <form id="offers-form"
                           class="csplab-offers__filters"
                           action="{% url 'pages:offers' %}"
@@ -29,6 +41,8 @@
                           hx-swap="innerHTML"
                           hx-push-url="true"
                           hx-indicator="#results-zone"
+                          hx-include="#offers-sort"
+                          hx-sync="#results-zone:replace"
                           hx-disinherit="*"
                           data-omit-empty-params>
                         <div class="fr-search-bar fr-mb-3w">
@@ -142,6 +156,40 @@
                     </form>
                 </div>
                 <div class="fr-col-12 fr-col-md-8">
+                    <div class="csplab-offers__toolbar fr-mb-3w">
+                        <div class="fr-toggle"
+                             hx-get="{% url 'pages:offers' %}"
+                             hx-trigger="change"
+                             hx-include="#offers-form, #offers-sort"
+                             hx-sync="#results-zone:replace"
+                             hx-target="#results-zone"
+                             hx-swap="innerHTML"
+                             hx-push-url="true"
+                             hx-indicator="#results-zone"
+                             data-omit-empty-params>
+                            <input type="checkbox"
+                                   class="fr-toggle__input"
+                                   id="offers-sort"
+                                   name="tri"
+                                   value="correspondance"
+                                   {% if search.sort_by_match %}checked{% endif %}>
+                            <label class="fr-toggle__label" for="offers-sort">Trier par correspondance</label>
+                        </div>
+                        <button type="button"
+                                class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-scales-3-line fr-btn--icon-left"
+                                aria-controls="comparison-modal"
+                                data-fr-opened="false">
+                            <csplab-comparison-count>
+                                Comparer
+                            </csplab-comparison-count>
+                        </button>
+                    </div>
+                    <p id="selection-status"
+                       class="fr-text--sm fr-mb-2w csplab-offers__status"
+                       role="status">
+                        <csplab-selection-status>
+                        </csplab-selection-status>
+                    </p>
                     <div id="results-zone" class="csplab-results-loading">
                         {% include "pages/components/_offers_results.html" %}
                     </div>
@@ -152,9 +200,32 @@
                 </div>
             </div>
         </div>
+        <dialog id="comparison-modal"
+                class="fr-modal"
+                aria-labelledby="comparison-modal-title">
+            <div class="fr-container fr-container--fluid fr-container-md">
+                <div class="fr-grid-row fr-grid-row--center">
+                    <div class="fr-col-12 fr-col-lg-10">
+                        <div class="fr-modal__body">
+                            <div class="fr-modal__header">
+                                <button type="button"
+                                        class="fr-btn--close fr-btn"
+                                        aria-controls="comparison-modal">Fermer</button>
+                            </div>
+                            <div class="fr-modal__content">
+                                <h2 id="comparison-modal-title" class="fr-modal__title">Comparaison</h2>
+                                <csplab-comparison-panel>
+                                </csplab-comparison-panel>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </dialog>
     </div>
 {% endblock main %}
 {% block page_js %}
+    {{ skills|json_script:"skills-catalog" }}
     <script src="{% static 'js/drawer.js' %}" defer nonce="{{ csp_nonce }}"></script>
     <script src="{% static 'candidate/js/results-announcer.js' %}"
             defer

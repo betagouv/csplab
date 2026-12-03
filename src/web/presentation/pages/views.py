@@ -30,6 +30,7 @@ from presentation.pages.offer_search import (
     suggest_employers,
 )
 from presentation.pages.stub_offers import OFFERS
+from presentation.pages.stub_skills import OFFER_SKILLS, SKILLS
 
 _TOC_MAX_LEVEL = 3
 _MARKDOWN_TOC_TITLE = "Sommaire"
@@ -220,7 +221,10 @@ class OffersView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         search = OfferSearch.from_params(self.request.GET)
-        offers = search.results()
+        offers = [
+            {**offer, "skills": ",".join(OFFER_SKILLS[offer["id"]])}
+            for offer in search.results()
+        ]
         page = Paginator(offers, _OFFERS_PER_PAGE).get_page(
             self.request.GET.get("page")
         )
@@ -233,6 +237,7 @@ class OffersView(TemplateView):
             offers=page,
             total=len(offers),
             favorites=self.request.session.get("favorites", []),
+            skills=SKILLS,
             regions=_REGIONS,
             domains=_DOMAINS,
             versants=_VERSANTS,

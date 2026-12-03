@@ -31,9 +31,43 @@
   }
 }
 
-.csplab-offer__favorite {
+.csplab-offer__favorite,
+.csplab-offer__action {
   position: relative;
   z-index: 1;
+}
+
+.csplab-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $sp-1w;
+}
+
+.csplab-offers__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $sp-2w;
+}
+
+.csplab-offers__toolbar .fr-toggle {
+  flex: 1 1 auto;
+}
+
+.csplab-offers__status:not(:has(span)) {
+  display: none;
+}
+
+.csplab-comparison {
+  padding: 0;
+  list-style: none;
+}
+
+.csplab-comparison__offer {
+  height: 100%;
+  padding: $sp-2w;
+  border: 1px solid var(--border-default-grey);
 }
 
 .csplab-offers__list {
@@ -69,7 +103,10 @@
 }
 
 csplab-employer-combobox,
-csplab-structure-tree {
+csplab-structure-tree,
+csplab-profile-panel,
+csplab-offer-match,
+csplab-comparison-panel {
   display: block;
 }
 
