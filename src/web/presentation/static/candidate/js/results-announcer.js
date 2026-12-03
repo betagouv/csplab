@@ -1,19 +1,14 @@
 class ResultsAnnouncer {
-  /** @type {HTMLElement} */
-  resultsZone
-
-  /** @type {HTMLElement} */
-  liveRegion
-
-  /**
-   * @param {HTMLElement} resultsZone
-   * @param {HTMLElement} liveRegion
-   */
-  constructor(resultsZone, liveRegion) {
-    this.resultsZone = resultsZone
-    this.liveRegion = liveRegion
-
+  constructor() {
     this.setupListeners()
+  }
+
+  get resultsZone() {
+    return document.getElementById('results-zone')
+  }
+
+  get liveRegion() {
+    return document.getElementById('results-live-region')
   }
 
   setupListeners() {
@@ -66,9 +61,7 @@ class ResultsAnnouncer {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const resultsZone = document.getElementById('results-zone')
-  const liveRegion = document.getElementById('results-live-region')
-  if (resultsZone && liveRegion) {
-    void new ResultsAnnouncer(resultsZone, liveRegion)
+  if (document.getElementById('results-zone')) {
+    void new ResultsAnnouncer()
   }
 })
