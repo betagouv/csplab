@@ -599,11 +599,39 @@ class TestOffersListViewFieldsMask:
 
         assert response.status_code == status.HTTP_200_OK
         (result,) = response.json()["results"]
-        assert {"mission", "criteres", "date_creation", "date_mise_a_jour"} <= set(
-            result
-        )
-        assert "contacts" not in result
-        assert "email_candidature" not in result
+        assert list(result) == [
+            "reference",
+            "source_id",
+            "titre",
+            "titre_long",
+            "organisation",
+            "organisation_siret",
+            "employeur",
+            "profil",
+            "mission",
+            "complements",
+            "conditions_exercice",
+            "descriptif_service",
+            "versant",
+            "categories",
+            "nature_offre",
+            "type_contrat",
+            "vacance_poste",
+            "profession",
+            "url_offre",
+            "url_candidature",
+            "localisation",
+            "criteres",
+            "conditions",
+            "debut_publication",
+            "fin_publication",
+            "debut_contrat",
+            "fin_candidature",
+            "debut_vacance_poste",
+            "date_archivage",
+            "date_creation",
+            "date_mise_a_jour",
+        ]
 
     @pytest.mark.parametrize(
         ("fields", "refused"),

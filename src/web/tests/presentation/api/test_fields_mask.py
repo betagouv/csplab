@@ -47,6 +47,13 @@ def test_star_selects_every_field_and_subfield():
     assert resolve_fields_mask(parse_fields_mask("b{*}"), ALLOWED) == {"b": None}
 
 
+def test_explicit_submask_wins_over_the_star():
+    assert resolve_fields_mask(parse_fields_mask("*,b{x}"), ALLOWED) == {
+        "a": None,
+        "b": {"x": None},
+    }
+
+
 def test_refuses_nested_fields_deeper_than_one_level():
     with pytest.raises(InvalidFieldsMask, match="b.x"):
         resolve_fields_mask(parse_fields_mask("b{x{z}}"), ALLOWED)
