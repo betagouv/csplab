@@ -33,12 +33,14 @@ def revoke_organisme_agent(
         organisme_id, agent_id
     )
     with transaction.atomic():
-        if not liaisons.update(date_revocation=timezone.now()):
-            raise AgentNonRattache(organisme_id, agent_id)
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=agent_id),
-            ressource_kind="AgentOrganisme",
-            event_name="AgentOrganismeRoleRevoque",
-        )
-        return liaisons.with_agent_profile().get()
+        if liaisons.active().update(date_revocation=timezone.now()):
+            AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
+                utilisateur_id=utilisateur.username,
+                entity=Entity(entity_id=agent_id),
+                ressource_kind="AgentOrganisme",
+                event_name="AgentOrganismeRoleRevoque",
+            )
+        try:
+            return liaisons.with_agent_profile().get()
+        except OrganismeAgentModel.DoesNotExist as exc:
+            raise AgentNonRattache(organisme_id, agent_id) from exc
