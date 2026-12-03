@@ -72,6 +72,9 @@ WORKING_TIME_QUOTA_TYPE = "Quotité de temps de travail"
 
 NOT_PUBLISHED_CONTRACT_TYPE = "NE_PAS_PUBLIER"
 
+# Looked up in verses.csv, so that a source can give a default verse.
+MISSING_SALARY_RANGE = "UNK"
+
 # Abroad, the area cannot be deduced from a department: it is read from
 # geographicalLocation[0].
 _AREA_BY_TALENTSOFT_CODE: dict[str, GeographicalArea] = {
@@ -370,7 +373,7 @@ class OffersCleaner:
         ts_verse = (
             talentsoft_offer.salaryRange.clientCode
             if talentsoft_offer.salaryRange
-            else "UNK"
+            else MISSING_SALARY_RANGE
         )
         verse = self._map_verse(ts_verse, talentsoft_offer.reference, transcoder)
 
