@@ -11,12 +11,7 @@ from domain.recruteur.errors.tag_errors import (
     TagCategoryMismatch,
     TagOrganismeMismatch,
 )
-from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
-from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
-from infrastructure.django_apps.recruteur.models.recrutement import (
-    RecrutementAgentModel,
-)
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
 
@@ -149,9 +144,9 @@ class CandidatureTagQuerySet(models.QuerySet):
     def poser(self, *, candidature_id: UUID, tag: TagModel) -> "CandidatureTagModel":
         if tag.category != TagCategory.CANDIDATURE:
             raise TagCategoryMismatch(tag.pk, "candidature")
-        candidature_dans_organisme = CandidatureModel.objects.filter(
-            pk=candidature_id,
-            etape__recrutement__organisme_id=tag.organisme_id,
+        candidature_dans_organisme = OrganismeModel.objects.filter(
+            pk=tag.organisme_id,
+            recrutements__etapes__candidatures__pk=candidature_id,
         ).exists()
         if not candidature_dans_organisme:
             raise TagOrganismeMismatch(tag.pk, "candidature")
@@ -167,7 +162,7 @@ class CandidatureTagModel(BaseDatedModel):
         TagModel, on_delete=models.CASCADE, related_name="candidatures_liaisons"
     )
     candidature = models.ForeignKey(
-        CandidatureModel,
+        "candidate.CandidatureModel",
         on_delete=models.CASCADE,
         db_column="candidature_id",
         related_name="tags_liaisons",
@@ -196,18 +191,20 @@ class RecrutementAgentTagQuerySet(models.QuerySet):
         return self.filter(recrutement_agent_id=recrutement_agent_id, tag_id=tag_id)
 
     def poser(
-        self, *, recrutement_agent: RecrutementAgentModel, tag: TagModel
+        self, *, recrutement_agent_id: UUID, tag: TagModel
     ) -> "RecrutementAgentTagModel":
         if tag.category != TagCategory.RECRUTEMENT_AGENT:
             raise TagCategoryMismatch(tag.pk, "membre")
-        membre_dans_organisme = RecrutementAgentModel.objects.filter(
-            pk=recrutement_agent.pk,
-            recrutement__organisme_id=tag.organisme_id,
+        membre_dans_organisme = OrganismeModel.objects.filter(
+            pk=tag.organisme_id,
+            recrutements__agents_liaisons__pk=recrutement_agent_id,
         ).exists()
         if not membre_dans_organisme:
             raise TagOrganismeMismatch(tag.pk, "personne membre")
         try:
-            return self.create(id=uuid4(), recrutement_agent=recrutement_agent, tag=tag)
+            return self.create(
+                id=uuid4(), recrutement_agent_id=recrutement_agent_id, tag=tag
+            )
         except IntegrityError as error:
             raise TagAlreadyOnMember(tag.pk) from error
 
@@ -217,7 +214,7 @@ class RecrutementAgentTagModel(BaseDatedModel):
         TagModel, on_delete=models.CASCADE, related_name="recrutement_agents_liaisons"
     )
     recrutement_agent = models.ForeignKey(
-        RecrutementAgentModel,
+        "recruteur.RecrutementAgentModel",
         on_delete=models.CASCADE,
         db_column="recrutement_agent_id",
         related_name="tags_liaisons",
@@ -243,18 +240,18 @@ class NoteTagQuerySet(models.QuerySet):
     def by_note_and_tag(self, note_id, tag_id) -> "NoteTagQuerySet":
         return self.filter(note_id=note_id, tag_id=tag_id)
 
-    def poser(self, *, note: NoteModel, tag: TagModel) -> "NoteTagModel":
+    def poser(self, *, note_id: UUID, tag: TagModel) -> "NoteTagModel":
         if tag.category != TagCategory.NOTE:
             raise TagCategoryMismatch(tag.pk, "note")
-        note_dans_organisme = NoteModel.objects.filter(
-            pk=note.pk,
-            candidature__etape__recrutement__organisme_id=tag.organisme_id,
+        note_dans_organisme = OrganismeModel.objects.filter(
+            pk=tag.organisme_id,
+            recrutements__etapes__candidatures__notes__pk=note_id,
         ).exists()
         if not note_dans_organisme:
             raise TagOrganismeMismatch(tag.pk, "note")
         # TODO : note supprimée hors verrou de l'appelant : FK différée, 500 au commit
         try:
-            return self.create(id=uuid4(), note=note, tag=tag)
+            return self.create(id=uuid4(), note_id=note_id, tag=tag)
         except IntegrityError as error:
             raise TagAlreadyOnNote(tag.pk) from error
 
@@ -264,7 +261,7 @@ class NoteTagModel(BaseDatedModel):
         TagModel, on_delete=models.CASCADE, related_name="notes_liaisons"
     )
     note = models.ForeignKey(
-        NoteModel,
+        "recruteur.NoteModel",
         on_delete=models.CASCADE,
         db_column="note_id",
         related_name="tags_liaisons",

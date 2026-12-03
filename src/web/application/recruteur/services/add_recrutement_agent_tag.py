@@ -45,7 +45,7 @@ def add_recrutement_agent_tag(
         except TagModel.DoesNotExist as error:
             raise TagNotFound(tag_id) from error
 
-        RecrutementAgentTagModel.objects.poser(recrutement_agent=membre, tag=tag)
+        RecrutementAgentTagModel.objects.poser(recrutement_agent_id=membre.pk, tag=tag)
         AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
             utilisateur_id=utilisateur.username,
             entity=Entity(entity_id=agent_id),

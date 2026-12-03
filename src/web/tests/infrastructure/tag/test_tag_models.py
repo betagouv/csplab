@@ -107,7 +107,7 @@ def test_poser_rejects_a_tag_of_another_organisme(db):
     tag = TagDjangoFactory(category=TagCategory.NOTE)
 
     with pytest.raises(TagOrganismeMismatch):
-        NoteTagModel.objects.poser(note=note, tag=tag)
+        NoteTagModel.objects.poser(note_id=note.pk, tag=tag)
 
     assert not NoteTagModel.objects.exists()
 
@@ -127,6 +127,6 @@ def test_poser_rejects_a_tag_of_another_organisme_on_a_member(db):
     tag = TagDjangoFactory(category=TagCategory.RECRUTEMENT_AGENT)
 
     with pytest.raises(TagOrganismeMismatch):
-        RecrutementAgentTagModel.objects.poser(recrutement_agent=membre, tag=tag)
+        RecrutementAgentTagModel.objects.poser(recrutement_agent_id=membre.pk, tag=tag)
 
     assert not RecrutementAgentTagModel.objects.exists()

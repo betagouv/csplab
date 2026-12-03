@@ -10,6 +10,7 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
 from infrastructure.django_apps.recruteur.enums.motif_refus import MotifRefus
 from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.django_apps.tag.mixins import TaggedModelMixin, TaggedQuerySet
+from infrastructure.django_apps.tag.models import CandidatureTagModel
 from infrastructure.django_apps.users.fields import candidat_fk
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
@@ -117,6 +118,7 @@ class CandidatureModel(TaggedModelMixin, BaseDatedModel):
     )
 
     objects = CandidatureQuerySet.as_manager()
+    tags_liaison_model = CandidatureTagModel
 
     unread_conversations: int
 

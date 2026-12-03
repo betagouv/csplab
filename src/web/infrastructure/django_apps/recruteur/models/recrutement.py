@@ -25,6 +25,10 @@ from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.django_apps.tag.mixins import TaggedModelMixin, TaggedQuerySet
+from infrastructure.django_apps.tag.models import (
+    CandidatureTagModel,
+    RecrutementAgentTagModel,
+)
 from infrastructure.django_apps.users.fields import agent_fk
 from infrastructure.django_apps.utils.models import BaseDatedModel, related_model
 
@@ -61,7 +65,6 @@ class RecrutementQuerySet(models.QuerySet):
         conversation_model = related_model(CandidatureModel, "conversations")
         message_model = related_model(conversation_model, "messages")
         lecture_model = related_model(conversation_model, "lectures")
-        candidature_tag_model = related_model(CandidatureModel, "tags_liaisons")
         by_conversation = "conversation__candidature__etape__recrutement"
         return self.annotate(
             list_version=JSONObject(
@@ -89,7 +92,7 @@ class RecrutementQuerySet(models.QuerySet):
                     read_at=Max("read_at"),
                 ),
                 tags=_version_of(
-                    candidature_tag_model._default_manager.all(),
+                    CandidatureTagModel.objects.all(),
                     "candidature__etape__recrutement",
                     count=Count("pk"),
                     created_at=Max("created_at"),
@@ -319,6 +322,7 @@ class RecrutementAgentModel(TaggedModelMixin, BaseDatedModel):
     date_revocation = models.DateTimeField(null=True, blank=True)
 
     objects = RecrutementAgentQuerySet.as_manager()
+    tags_liaison_model = RecrutementAgentTagModel
 
     class Meta:
         db_table = "recrutement_agent"
