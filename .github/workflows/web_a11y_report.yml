@@ -77,15 +77,7 @@ jobs:
           REPORT_OUTCOME: ${{ steps.report.outcome }}
         run: |
           summary="$RUNNER_TEMP/axe-summary.json"
-          if [ ! -f "$summary" ]; then
-            text="Le rapport axe de l'ATS n'a pas pu être produit."
-          else
-            violations=$(jq .violations "$summary")
-            to_check=$(jq .incomplete "$summary")
-            text="Rapport axe de l'ATS : $violations règle(s) en violation, $to_check règle(s) à vérifier à la main."
-            if [ "$REPORT_OUTCOME" = failure ]; then
-              text="$text Au moins un test d'accessibilité a échoué, le rapport peut être incomplet."
-            fi
-          fi
-          jq -n --arg text "$text $RUN_URL" '{text: $text}' \
+          [ -f "$summary" ] || echo '{}' > "$summary"
+          jq --arg runUrl "$RUN_URL" --arg outcome "$REPORT_OUTCOME" \
+            '{rules: ., runUrl: $runUrl, testsFailed: ($outcome == "failure")}' "$summary" \
             | curl -fsS -X POST -H "Content-Type: application/json" --data @- "$WEBHOOK_URL"
