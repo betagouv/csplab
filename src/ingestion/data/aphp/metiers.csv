@@ -1,0 +1,125 @@
+intitule;code_client;mappe_sur_code_client_dgafp
+Direction - Management Stratégique;FAM_01_DIR_MANAG_STRAT;
+Directeur;FAM_01_MET_001_DIRECTEUR;ERDIR009
+Directeur - Autres métiers;FAM_01_MET_002_DIRECTEUR_AUT;ERDIR009
+Ressources Humaines;FAM_02_RH;
+Administration RH - chargé de/gestionnaire RH;FAM_02_MET_003_ADMINISTRATION;ERGRH002
+Carrière - Développement RH - Formation;FAM_02_MET_004_CARRIERE_DEVE;ERGRH007
+Recrutement - Attractivité;FAM_02_MET_005_RECRUTEMENT_AT;ERGRH008
+Relations sociales;FAM_02_MET_006_RELATIONS_SOCIA;ERGRH016
+Paie;FAM_02_MET_007_PAIE;ERGRH002
+Contrôle de gestion sociale;FAM_02_MET_008_CONTRÔLE_DE_GES;ERGRH003
+Responsable RH - Encadrant RH;FAM_02_MET_009_RESPONSABLE_RH;ERGRH014
+RH - Autres métiers;FAM_02_MET_010_RH_AUTRES_METI;ERGRH006
+Autres fonctions administratives;FAM_03_AUTRES_FONC_ADMIN;
+Employé - Agent administratif;FAM_03_MET_011_EMPLOYE_AGENT;ERUSA010
+Assistanat secrétariat - secrétariat;FAM_03_MET_012_ASSISTANAT_SECR;ERUSA010
+Archivage - Documentation;FAM_03_MET_013_ARCHIVAGE_DOC;ERDOC004
+Communication;FAM_03_MET_014_COMMUNICATION;ERCOM017
+Comptabilité - Facturation - Régie;FAM_03_MET_015_COMPTABILITE;ERFIP002
+Droit - Juridique;FAM_03_MET_016_DROIT_JURIDIQU;ERJUR011
+Finance - Contrôle de gestion;FAM_03_MET_017_FINANCE_CONTR;ERGBF009
+Administratif - Autres métiers;FAM_03_MET_018_ADMINISTRATIF;ERDIR026
+Recherche et recherche clinique;FAM_04_RECH_CLINI;
+ARC - TECH Attaché/technicien en recherche Clinique;FAM_04_MET_019_ARC_TECH_ATTA;ERRCH024
+Ingénieur - Etudes - Données en recherche clinique;FAM_04_MET_020_INGENIEUR_ETU;ERRCH043
+Responsable - encadrant - coordination recherche clinique;FAM_04_MET_021_RESPONSABLE_EN;ERRCH024
+Recherche clinique - Autres métiers;FAM_04_MET_022_RECHERCHE_CLINI;ERRCH024
+Médecin;FAM_05_MEDECIN;
+Médecin;FAM_05_MET_023_MEDECIN;ERMED006
+Maïeutique;FAM_06_MAIEUTIQUE;
+Maïeuticien - Sage-Femme;FAM_06_MET_024_MAIEUTICIEN_SA;ERMED005
+Encadrement Maïeutique;FAM_06_MET_025_ENCADREMENT_MAI;ERSAN005
+Maïeutique - Autres métiers;FAM_06_MET_026_MAIEUTIQUE_AUTRES;ERMED005
+Qualité et gestion des risques;FAM_07_QUAL_GEST_RISQ;
+Qualité et Gestion des risques;FAM_07_MET_027_QUALITE_ET_GEST;ERSAN013
+Qualité Hygiène;FAM_07_MET_028_QUALITE_HYGIENE;ERSAN020
+Sécurité au travail et environnement;FAM_07_MET_029_SECURITE_AU_TRA;ERSEC017
+Sécurité des personnes et des biens;FAM_07_MET_030_SECURITE_DES_PE;ERSEC003
+Qualité, gestion des risques - Autres métiers;FAM_07_MET_031_QUALITE_GESTIO;ERSAN012
+Enseignement - Formation;FAM_08_ENSEIG_FORM;
+Formateur - Cadre formateur;FAM_08_MET_032_FORMATEUR_CAD;ERENS012
+Enseignement - Autres métiers;FAM_08_MET_033_ENSEIGNEMENT_AUTRES;ERENS013
+Paramédical infirmier et infirmier spécialisé;FAM_09_PARAMED_ISG_ISGS;
+Infirmier;FAM_09_MET_034_INFIRMIER;ERMED027
+Infirmier anesthésiste - IADE;FAM_09_MET_035_INFIRMIER_ANEST;ERMED025
+Infirmier de bloc - IBO-IBODE;FAM_09_MET_036_INFIRMIER_DE_BLOC;ERMED024
+Infirmier puériculteur;FAM_09_MET_037_INFIRMIER_PUER;ERMED023
+Infirmier Pratique Avancée - IPA;FAM_09_MET_038_INFIRMIER_IPA;ERMED026
+Infirmier - Autres métiers;FAM_09_MET_039_INFIRMIER_AUTR;ERMED027
+Paramédical assistance aux soins;FAM_10_PARAMED_ASSIST_SOINS;
+Ambulancier;FAM_10_MET_040_AMBULANCIER;ERSAN018
+Aide-soignant;FAM_10_MET_041_AIDESOIGNANT;ERMED007
+Auxiliaire de puériculture;FAM_10_MET_042_AUXILIAIRE_DE_PUER;ERSOC022
+Brancardier;FAM_10_MET_043_BRANCARDIER;ERSAN019
+Soins, paramédical - Autres métiers;FAM_10_MET_044_SOINS_PARAMEDI;ERMED007
+Paramédical encadrement;FAM_11_PARAMED_ENCADR;
+Cadre administratif - chargé de mission - expert - paramédical - cadre supérieur;FAM_11_MET_045_CADRE_ADMINISTR;ERSAN005
+Coordination et administration paramédicale;FAM_12_COORD_ADMIN_PARAMED;
+Accueil - Standard - Call center;FAM_12_MET_046_ACCUEIL_STAND;ERUSA001
+Assistant de régulation médicale;FAM_12_MET_047_ASSISTANT_DE_REGUL;ERMED004
+Gestion médico-administrative, traitement - analyse de l'information médicale;FAM_12_MET_048_GESTION_MEDICO;ERSAN032
+Secrétariat médical - Assistanat médical;FAM_12_MET_049_SECRETARIAT_MED;ERSAN022
+Coordination de parcours de santé - coordination bloc;FAM_12_MET_050_COORDO_PARCOURS_BLOC;ERSAN026
+Gestionnaire de lits;FAM_12_MET_051_GEST_LIT;ERSAN026
+Coordination Santé, spécialiste - expert;FAM_12_MET_052_COORDO_SANTE;ERSAN026
+Coordination et admin paramédicale - Autres métiers;FAM_12_MET_053_COORDO_ADM_PARAMED;ERSAN005
+Paramédical Imagerie médicale;FAM_13_PARAMED_IMAG_MED;
+Aide-manipulateur;FAM_13_MET_054_AIDE_MANIP;ERMED007
+Manipulateur en électroradiologie;FAM_13_MET_055_MANIP_ELECTRO;ERMED031
+Physicien médical;FAM_13_MET_056_PHYSICIEN_MEDIC;ERMED032
+Dosimétriste;FAM_13_MET_057_DOSIMETRISTE;ERMED029
+Technicien EEG;FAM_13_MET_058_TECHNICIEN_EEG;ERMED031
+Imagerie - Autres métiers;FAM_13_MET_059_IMAGERIE_AUTRE;ERMED031
+Laboratoire;FAM_14_LABO;
+Technicien de laboratoire;FAM_14_MET_060_TECH_LAB;ERMED013
+Ingénieur en biologie médicale;FAM_14_MET_061_INGE_BIO_MED;ERSAN021
+Laboratoire - Autres métiers;FAM_14_MET_062_LABO;ERMED013
+Pharmacie;FAM_15_PHARMA;
+Préparateur en pharmacie;FAM_15_MET_063_PPH;ERMED009
+Pharmacie - Autres métiers;FAM_15_MET_064_PHARMA;ERMED009
+Rééducation;FAM_16_REEDUC;
+Diététicien - Diététique;FAM_16_MET_065_DIET;ERMED017
+Masseur Kinésithérapeute - Ergothérapeute - Psychomotricien;FAM_16_MET_066_MASSEUR_KINESIT;ERMED018
+ORL - Orthophoniste - Orthoptiste;FAM_16_MET_067_ORL_ORTHO;ERMED019
+Orthopédiste - Orthopédie;FAM_16_MET_068_ORTHOPEDIE;ERMED021
+Rééducation - Autres métiers;FAM_16_MET_069_REEDUC;ERMED018
+Socio-éducatif;FAM_17_SOCIO_EDUC;
+Assistant Social;FAM_17_MET_070_ASSIST_SOCIAL;ERSOC002
+Conseiller en génétique - Conseiller socio-éducatif;FAM_17_MET_071_CONSEIL_GENETIQ;ERSOC016
+Educateur - Moniteur - Animateur;FAM_17_MET_072_EDUC_MONIT_ANIM;ERSOC014
+Management socio-éducatif;FAM_17_MET_073_MANAG_SOCIO_EDUC;ERSOC016
+Socio-éducatif - Autres métiers;FAM_17_MET_074_SOCIOEDUCATIF;ERSOC014
+Psychologue;FAM_18_PSYCHO;
+Psychologue;FAM_18_MET_075_PSYCHO;ERMED011
+Achat;FAM_19_ACHAT;
+Acheteur - Approvisionneur - Gestionnaire;FAM_19_MET_076_ACHETEUR_APPRO;ERACH012
+Responsable - Encadrant achat;FAM_19_MET_077_RESP_ACHAT;ERACH001
+Achat - Autres métiers;FAM_19_MET_078_ACHAT_AUTRES;ERACH011
+Logistique;FAM_20_LOG;
+Agent Logistique;FAM_20_MET_079_AGENT_LOG;ERLOG013
+Responsable - Encadrant logistique;FAM_20_MET_080_RESP_LOG;ERLOG001
+Gestionnaire de stocks;FAM_20_MET_081_GEST_STOCK;ERLOG025
+Chauffeur - Conducteur;FAM_20_MET_082_CHAUFFEUR;ERLOG032
+Blanchisserie;FAM_20_MET_083_BLANCHISSERIE;ERLOG009
+Vaguemestre - Coursier;FAM_20_MET_084_VAGUEMESTRE;ERLOG025
+Logistique - Autres métiers;FAM_20_MET_085_LOG_AUTRES_METIERS;ERLOG020
+Technique;FAM_21_TECH;
+Espaces verts -Environnement;FAM_21_MET_086_ESPACES_VERTS;ERLOG017
+Conducteur d'opérations, de travaux;FAM_21_MET_087_CONDUCTEUR_OP;ERBAT024
+Maintenance - Biomédical;FAM_21_MET_088_MAINTENANCE_BIO_MED;ERSAN021
+Maintenance - Travaux;FAM_21_MET_089_MAINTENANCE_TRAVAUX;ERBAT013
+Mécanique - Matériel;FAM_21_MET_090_MECANIQUE_MATERIEL;ERLOG005
+Responsable - Encadrant;FAM_21_MET_091_RESPONSABLE_ENCAD;ERBAT009
+Technique - Autres métiers;FAM_21_MET_092_TECH_AUTRES;ERAMT004
+Restauration - Hôtellerie;FAM_22_RESTAU_HOTEL;
+Cuisinier - Agent de restauration- Hôtellerie;FAM_22_MET_093_CUISINIER_RESTO;ERLOG021
+Responsable - Encadrant Restauration- Hôtellerie;FAM_22_MET_094_RESP_RESTAU_HOTEL;ERUSA013
+Restauration - Hôtellerie - Autres métiers;FAM_22_MET_095_RESP_RESTAU_HOTEL_AUTRES;ERLOG021
+Informatique & Numérique;FAM_23_INFO_NUM;
+Applications - Développement;FAM_23_MET_096_APPLI_DEV;ERNUM003
+Chefferie de Projet - MOA;FAM_23_MET_098_CHEF_PROJ_AMOA;ERNUM022
+Expertise SI - Réseaux télécom & système - Infrastructure - Data;FAM_23_MET_099_EXPERTISE_SI;ERNUM011
+Support et Exploitation;FAM_23_MET_100_SUPPORT_ET_EXPL;ERNUM032
+Autres métiers;FAM_24_AUTRES;
+Autres métiers;FAM_24_MET_101_AUTRES_METIERS;
