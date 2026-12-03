@@ -109,7 +109,7 @@ export const COURRIELS: Courriel[] = [
     libelle: 'Réponse du candidat',
     objet: `Réponse de Camille Martin : ${OFFRE}`,
     apercu: 'Consultez sa réponse dans la messagerie du recrutement.',
-    avant: [`Camille Martin a répondu à votre message concernant sa candidature à l’offre ${OFFRE}.`],
+    avant: [`Camille Martin a répondu à votre message concernant sa candidature à l’offre **${OFFRE}**.`],
     bouton: 'Voir la réponse',
     lien: `${SITE}/exemple/reponse`,
     apres: [],

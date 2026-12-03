@@ -55,6 +55,11 @@ Le 2382 l'emporte :
   « employeur » parle mieux aux candidats qu'« organisme ».
 - Objet : « Candidature reçue : [offre] », sans l'organisme, déjà affiché dans l'expéditeur (« [organisme] via CSPLab »).
 
+## Réponse du candidat : texte revu
+
+- « [candidat] a répondu à votre message concernant sa candidature à l'offre **[offre]**. » L'intitulé de l'offre est
+  en gras.
+
 ## Nouveau message : texte revu
 
 - « Vous avez reçu un nouveau message concernant votre candidature à l'offre **[offre]** pour l'employeur [organisme]. »
