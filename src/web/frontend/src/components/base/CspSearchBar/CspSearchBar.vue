@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspSearchBarProps {
@@ -104,22 +106,11 @@ function submit() {
         @click="submit"
       />
     </div>
-    <div
-      :id="`${id}-messages`"
-      class="csp-search-bar__messages"
-      aria-live="polite"
-    >
-      <p
-        v-if="error && errorMessage"
-        class="csp-search-bar__error"
-      >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
         {{ errorMessage }}
-      </p>
-    </div>
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
@@ -191,18 +182,5 @@ function submit() {
 .csp-search-bar__button {
   flex-shrink: 0;
   border-radius: 0 var(--csp-field-radius) var(--csp-field-radius) 0;
-}
-
-.csp-search-bar__messages:not(:empty) {
-  margin-top: var(--csp-field-messages-gap);
-}
-
-.csp-search-bar__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>

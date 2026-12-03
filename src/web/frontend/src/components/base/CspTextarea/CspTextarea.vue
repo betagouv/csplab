@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAttrs, useId } from 'vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 
 export interface CspTextareaProps {
   placeholder?: string
@@ -60,22 +61,11 @@ const attrs = useAttrs()
       :aria-invalid="error || undefined"
       :aria-describedby="`${id}-messages`"
     />
-    <div
-      :id="`${id}-messages`"
-      class="csp-textarea-group__messages"
-      aria-live="polite"
-    >
-      <p
-        v-if="error && errorMessage"
-        class="csp-textarea-group__error"
-      >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
         {{ errorMessage }}
-      </p>
-    </div>
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
@@ -162,18 +152,5 @@ const attrs = useAttrs()
   .csp-textarea-group__label {
     color: var(--text-default-error);
   }
-}
-
-.csp-textarea-group__messages:not(:empty) {
-  margin-top: var(--csp-field-messages-gap);
-}
-
-.csp-textarea-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>

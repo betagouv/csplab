@@ -13,6 +13,8 @@ import {
   SelectViewport,
 } from 'reka-ui'
 import { useId } from 'vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspSelectOption<V extends string = string> {
@@ -117,22 +119,11 @@ const model = defineModel<T>()
       </SelectPortal>
     </SelectRoot>
 
-    <div
-      :id="`${id}-messages`"
-      class="csp-select-group__messages"
-      aria-live="polite"
-    >
-      <p
-        v-if="error && errorMessage"
-        class="csp-select-group__error"
-      >
-        <CspIcon
-          name="ri:error-warning-fill"
-          :size="14"
-        />
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
         {{ errorMessage }}
-      </p>
-    </div>
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
@@ -236,19 +227,6 @@ const model = defineModel<T>()
   .csp-select-group__label {
     color: var(--text-default-error);
   }
-}
-
-.csp-select-group__messages:not(:empty) {
-  margin-top: var(--csp-field-messages-gap);
-}
-
-.csp-select-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 
 :deep(.csp-select-content) {
