@@ -17,7 +17,6 @@ from infrastructure.django_apps.messagerie.models import (
     MessageQuerySet,
 )
 from infrastructure.factories.candidate.candidature_django_factory import (
-    CandidatureDjangoFactory,
     create_recrutement_with_candidature,
 )
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -28,10 +27,8 @@ from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationDjangoFactory,
     MessageDjangoFactory,
 )
-from infrastructure.factories.recruteur.recrutement_django_factory import (
-    RecrutementDjangoFactory,
-)
 from presentation.recruteur.serializers import ConversationMessageSerializer
+from tests.utils.conversation_denials import CANDIDATURE_DENIALS, CONVERSATION_DENIALS
 from tests.utils.conversation_views import AUTHORIZED_ROLES, HTTP_METHODS, grant
 from tests.utils.message_documents import (
     INVALID_DOCUMENTS,
@@ -65,68 +62,7 @@ def _conversation_of(candidature):
     return conversation.pk
 
 
-def _unknown_organisme(organisme, recrutement, candidature):
-    return uuid4(), recrutement.pk, candidature.pk, _conversation_of(candidature)
-
-
-def _unknown_recrutement(organisme, recrutement, candidature):
-    return organisme.id, uuid4(), candidature.pk, _conversation_of(candidature)
-
-
-def _recrutement_from_another_organisme(organisme, recrutement, candidature):
-    autre_recrutement = RecrutementDjangoFactory(organisme=OrganismeDjangoFactory())
-    return (
-        organisme.id,
-        autre_recrutement.pk,
-        candidature.pk,
-        _conversation_of(candidature),
-    )
-
-
-def _candidature_from_another_recrutement(organisme, recrutement, candidature):
-    _, autre_candidature = create_recrutement_with_candidature(organisme)
-    return (
-        organisme.id,
-        recrutement.pk,
-        autre_candidature.pk,
-        _conversation_of(autre_candidature),
-    )
-
-
-def _unknown_candidature(organisme, recrutement, candidature):
-    return organisme.id, recrutement.pk, uuid4(), _conversation_of(candidature)
-
-
-def _unknown_conversation(organisme, recrutement, candidature):
-    return organisme.id, recrutement.pk, candidature.pk, uuid4()
-
-
-def _conversation_from_another_candidature(organisme, recrutement, candidature):
-    autre_candidature = CandidatureDjangoFactory(etape=candidature.etape)
-    return (
-        organisme.id,
-        recrutement.pk,
-        candidature.pk,
-        _conversation_of(autre_candidature),
-    )
-
-
-NOT_FOUND_CASES = [
-    pytest.param(_unknown_organisme, id="unknown_organisme"),
-    pytest.param(_unknown_recrutement, id="unknown_recrutement"),
-    pytest.param(
-        _recrutement_from_another_organisme, id="recrutement_from_another_organisme"
-    ),
-    pytest.param(
-        _candidature_from_another_recrutement, id="candidature_from_another_recrutement"
-    ),
-    pytest.param(_unknown_candidature, id="unknown_candidature"),
-    pytest.param(_unknown_conversation, id="unknown_conversation"),
-    pytest.param(
-        _conversation_from_another_candidature,
-        id="conversation_from_another_candidature",
-    ),
-]
+NOT_FOUND_CASES = [*CANDIDATURE_DENIALS, *CONVERSATION_DENIALS]
 
 
 def _call(client, method, url):
@@ -214,7 +150,7 @@ class TestCandidatureConversationDetailView:
         response = _call(
             authenticated_client,
             method,
-            _url(*build_ids(organisme, recrutement, candidature)),
+            _url(*build_ids(organisme, recrutement, candidature, _conversation_of)),
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
