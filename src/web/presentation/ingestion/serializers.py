@@ -946,10 +946,11 @@ _DATE_HELP_TEXT = (
 
 class IdentityInputSerializer(serializers.Serializer):
     reference = serializers.CharField(
+        max_length=100,
         help_text="Référence de l'offre, unique par source. La valeur `auto` "
         "demande à CSPLab de générer une référence au format CSP-AAAA-NNNNNN : elle "
         "crée toujours une nouvelle offre. Une référence au format CSP-AAAA-NNNNNN "
-        "n'est acceptée que si elle désigne une offre existante de la source."
+        "n'est acceptée que si elle désigne une offre existante de la source.",
     )
     versant = serializers.ChoiceField(
         choices=[v.value for v in Verse],
@@ -960,8 +961,9 @@ class IdentityInputSerializer(serializers.Serializer):
 
 class OrganismeInputSerializer(OrganismeSerializer):
     nom = serializers.CharField(
+        max_length=500,
         help_text="Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par "
-        "`GET /api/v1/organismes`."
+        "`GET /api/v1/organismes`.",
     )
     siret = serializers.CharField(
         max_length=14,
@@ -1405,17 +1407,21 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Organisme qui recrute.",
     )
     url_offre = serializers.URLField(
+        max_length=200,
         allow_null=True,
         help_text="Lien vers l'offre sur le site de la source. Obligatoire, peut "
         "être `null`.",
     )
     url_candidature = serializers.URLField(
+        max_length=200,
         allow_null=True,
         required=False,
         help_text="Lien pour candidater. Renseigner soit `url_candidature`, soit "
-        "`email_candidature`, mais pas les deux.",
+        "`email_candidature`, mais pas les deux. 200 caractères maximum, une fois "
+        f"normalisé (voir le [guide]({_GUIDE_API_URL}#informations-generales)).",
     )
     email_candidature = serializers.EmailField(
+        max_length=254,
         allow_null=True,
         required=False,
         help_text="Adresse e-mail à laquelle candidater. Renseigner soit "
@@ -1496,10 +1502,14 @@ class OffersInputSerializer(serializers.Serializer):
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:
             return value
+        field = self.fields["url_candidature"]
         try:
-            return str(HttpUrl(value))
+            normalized = str(HttpUrl(value))
         except PydanticValidationError as e:
             raise serializers.ValidationError(INVALID_APPLICATION_URL) from e
+        if len(normalized) > field.max_length:
+            field.fail("max_length", max_length=field.max_length)
+        return normalized
 
     def validate_localisation(self, value):
         if not value:
