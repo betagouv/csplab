@@ -4,13 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { getMe } from '@/api/utilisateur'
 import { CREATED_ORGANISME, ORGANISME, ORGANISMES } from '@/test/fixtures/organismes'
 import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
+import { apiError } from '@/test/handlers/http'
 import { organismeCreation, organismeCreationFailure, organismes, organismesFailure, organismesPending, organismeUpdate } from '@/test/handlers/organismes'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
 import { ORGANISMES_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from '../constants/organisme'
 import OrganismesSection from './OrganismesSection.vue'
 
-const REJECTED_SIRET_MESSAGE = 'Ce SIRET est déjà utilisé ou n\'est pas valide.'
+const REJECTED_SIRET_MESSAGE = 'Ce SIRET est déjà utilisé par un autre organisme.'
 
 const CREATED_ORGANISME_ROW: OrganismesList = {
   ...CREATED_ORGANISME,
@@ -103,7 +104,7 @@ describe('organismesSection', () => {
   it('forgets the refused siret once the drawer is closed', async () => {
     const user = setupUser()
     const loads = watchOrganismesLoads()
-    server.use(organismeCreationFailure(400))
+    server.use(organismeCreationFailure(400, apiError('siret_already_exists')))
     await renderSection()
 
     await fillCreationForm(user)
