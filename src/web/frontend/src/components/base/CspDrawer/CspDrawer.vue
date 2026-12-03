@@ -81,7 +81,7 @@ provideCspDrawerFooter(footerId)
         class="csp-drawer__overlay"
       />
       <DialogContent
-        v-bind="attrs"
+        v-bind="hasDescription ? attrs : { 'aria-describedby': undefined, ...attrs }"
         :aria-label="ariaLabel"
         class="csp-drawer"
         :class="[

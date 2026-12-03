@@ -28,6 +28,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
       <DialogContent
         class="csp-sidebar csp-sidebar--mobile"
         :aria-label="$attrs['aria-label'] ?? 'Menu de navigation'"
+        :aria-describedby="undefined"
         :style="{
           '--sidebar-width': SIDEBAR_WIDTH,
         }"

@@ -71,7 +71,7 @@ const hasFooter = computed(() => Boolean(slots.footer))
     <DialogPortal>
       <DialogOverlay class="csp-dialog__overlay" />
       <DialogContent
-        v-bind="attrs"
+        v-bind="hasDescription ? attrs : { 'aria-describedby': undefined, ...attrs }"
         :aria-label="ariaLabel"
         class="csp-dialog"
         :class="[
