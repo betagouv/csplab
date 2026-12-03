@@ -315,7 +315,10 @@ const countLabel = computed(() => {
       title="Retirer de l’équipe"
       size="sm"
     >
-      <template v-if="revocation.requested">
+      <template
+        v-if="revocation.requested"
+        #description
+      >
         {{ formatAgentLabel(revocation.requested) }} perdra l'accès aux candidatures de ce
         recrutement. Son compte reste rattaché à l'organisme et pourra être réintégré à
         l'équipe plus tard.

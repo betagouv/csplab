@@ -57,13 +57,15 @@ async function submitName(user: ReturnType<typeof setupUser>, nom: string, confi
 async function confirmDeletion(user: ReturnType<typeof setupUser>, etape: EtapeFixture) {
   await chooseAction(user, etape, 'Supprimer')
   const dialog = await screen.findByRole('dialog', { name: 'Supprimer l\'étape' })
-  expect(dialog).toHaveTextContent(`Voulez-vous vraiment supprimer l'étape « ${etape.nom} » ? Cette action est irréversible.`)
+  expect(dialog).toHaveAccessibleDescription(`Voulez-vous vraiment supprimer l'étape «\u00A0${etape.nom}\u00A0»\u00A0? Cette action est irréversible.`)
   await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }))
 }
 
 async function confirmReset(user: ReturnType<typeof setupUser>) {
   await user.click(screen.getByRole('button', { name: 'Réinitialiser' }))
-  await user.click(within(await screen.findByRole('dialog', { name: 'Réinitialiser les étapes' })).getByRole('button', { name: 'Réinitialiser' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Réinitialiser les étapes' })
+  expect(dialog).toHaveAccessibleDescription(ETAPES_TEXTS_OFFRE.resetDescription)
+  await user.click(within(dialog).getByRole('button', { name: 'Réinitialiser' }))
 }
 
 describe('etapesRecrutementSection', () => {

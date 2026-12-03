@@ -265,7 +265,9 @@ describe('organismeAgentsView', () => {
 
     await user.click(await screen.findByRole('button', { name: `Actions pour ${pending.email}` }))
     await user.click(await screen.findByRole('menuitem', { name: 'Révoquer' }))
-    expect(await screen.findByText(`${pending.email} sera retiré de cet organisme`, { exact: false })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Révoquer les accès' })).toHaveAccessibleDescription(
+      expect.stringContaining(`${pending.email} sera retiré de cet organisme`),
+    )
     await user.click(screen.getByRole('button', { name: 'Révoquer les accès' }))
 
     expect(await screen.findByText(`${pending.email} n'a plus accès à l'organisme.`)).toBeInTheDocument()

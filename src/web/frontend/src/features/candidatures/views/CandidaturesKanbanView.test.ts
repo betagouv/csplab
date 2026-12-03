@@ -161,7 +161,7 @@ describe('candidaturesKanbanView', () => {
     const { sent, reloaded } = watchEtapeChanges()
     const { user, dialog } = await refuseSelectedColumn()
 
-    expect(within(dialog).getByText(/Vous êtes sur le point de refuser 2 candidatures/)).toBeInTheDocument()
+    expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Vous êtes sur le point de refuser 2 candidatures.'))
     expect(screen.queryByRole('dialog', { name: /Changer d'étape/ })).not.toBeInTheDocument()
     expect(sent).not.toHaveBeenCalled()
 
@@ -177,7 +177,7 @@ describe('candidaturesKanbanView', () => {
   it('counts in the refusal only the candidatures shown by the search', async () => {
     const { dialog } = await refuseSelectedColumn('Alice')
 
-    expect(within(dialog).getByText(/Vous êtes sur le point de refuser la candidature de Alice/)).toBeInTheDocument()
+    expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Vous êtes sur le point de refuser la candidature de Alice'))
   })
 
   it('shows in the toolbar the count of the selected candidatures shown by the search, in place of the candidatures count', async () => {
@@ -269,8 +269,9 @@ describe('candidaturesKanbanView', () => {
     await renderKanbanPage({ CandidaturesKanbanBoard: DroppingBoard })
 
     await user.click(await screen.findByRole('button', { name: 'Déposer en refus' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Refus de candidature' }))
-    expect(dialog.getByText(/Vous êtes sur le point de refuser la candidature de Alice/)).toBeInTheDocument()
+    const dialogElement = await screen.findByRole('dialog', { name: 'Refus de candidature' })
+    expect(dialogElement).toHaveAccessibleDescription(expect.stringContaining('Vous êtes sur le point de refuser la candidature de Alice'))
+    const dialog = within(dialogElement)
     expect(sent).not.toHaveBeenCalled()
 
     await user.click(dialog.getByRole('combobox', { name: /Motif de refus/ }))

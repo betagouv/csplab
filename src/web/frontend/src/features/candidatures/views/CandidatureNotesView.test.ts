@@ -140,6 +140,7 @@ describe('candidatureNotesView', () => {
 
     await chooseNoteAction(user, 'Supprimer la note')
     const dialog = await screen.findByRole('dialog', { name: 'Supprimer la note' })
+    expect(dialog).toHaveAccessibleDescription('Cette note sera supprimée définitivement.')
     await user.click(within(dialog).getByRole('button', { name: 'Supprimer la note' }))
 
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

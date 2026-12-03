@@ -197,6 +197,11 @@ The `Csp` prefix is reserved for UI "ingredients" and design system components. 
 - Derive errors with `computed`. The parent passes a server rejection to the form as a prop (`emailError`, `rejectedSiret`).
 - A test reopens the drawer and checks that the form is empty.
 
+### Confirmation dialogs
+
+- The sentence that asks for the confirmation, or explains what the dialog does, goes in the `description` prop or slot of `CspDialog`. The dialog shows it at the top of its body and links it with `aria-describedby`, so a screen reader reads it with the title when the dialog opens.
+- A test checks the sentence with `toHaveAccessibleDescription` on the dialog.
+
 ## Composables
 
 A composable encapsulates reusable logic with reactive state.

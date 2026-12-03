@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from 'reka-ui'
-import { computed, useAttrs, useId, useSlots } from 'vue'
+import { useAttrs, useId } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import { provideCspDrawerFooter } from './useCspDrawerFooter'
 
@@ -32,7 +32,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<CspDrawerProps>(), {
+withDefaults(defineProps<CspDrawerProps>(), {
   open: undefined,
   defaultOpen: false,
   modal: true,
@@ -51,12 +51,6 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
-const slots = useSlots()
-
-const hasTrigger = computed(() => Boolean(slots.trigger))
-const hasStart = computed(() => Boolean(slots.start))
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
 const footerId = useId()
 provideCspDrawerFooter(footerId)
 </script>
@@ -69,7 +63,7 @@ provideCspDrawerFooter(footerId)
     @update:open="value => emit('update:open', value)"
   >
     <DialogTrigger
-      v-if="hasTrigger"
+      v-if="$slots.trigger"
       as-child
     >
       <slot name="trigger" />
@@ -81,7 +75,7 @@ provideCspDrawerFooter(footerId)
         class="csp-drawer__overlay"
       />
       <DialogContent
-        v-bind="hasDescription ? attrs : { 'aria-describedby': undefined, ...attrs }"
+        v-bind="$slots.description || description ? attrs : { 'aria-describedby': undefined, ...attrs }"
         :aria-label="ariaLabel"
         class="csp-drawer"
         :class="[
@@ -94,7 +88,7 @@ provideCspDrawerFooter(footerId)
       >
         <header class="csp-drawer__header">
           <div
-            v-if="hasStart"
+            v-if="$slots.start"
             class="csp-drawer__start"
           >
             <slot name="start" />
@@ -102,7 +96,7 @@ provideCspDrawerFooter(footerId)
 
           <div class="csp-drawer__heading">
             <div
-              v-if="hasTitle"
+              v-if="$slots.title || title"
               class="csp-drawer__title-row"
             >
               <DialogTitle class="csp-drawer__title">
@@ -114,7 +108,7 @@ provideCspDrawerFooter(footerId)
             </div>
 
             <DialogDescription
-              v-if="hasDescription"
+              v-if="$slots.description || description"
               class="csp-drawer__description"
             >
               <slot name="description">

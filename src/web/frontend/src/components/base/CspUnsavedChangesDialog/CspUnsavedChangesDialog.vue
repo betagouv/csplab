@@ -16,12 +16,9 @@ const emit = defineEmits<{
   <CspDialog
     :open="open"
     title="Modifications non enregistrées"
+    description="Si vous quittez maintenant, votre saisie sera perdue."
     @update:open="(value) => { if (!value) { emit('keepEditing') } }"
   >
-    <p class="csp-unsaved-changes-dialog__text">
-      Si vous quittez maintenant, votre saisie sera perdue.
-    </p>
-
     <template #footer>
       <div class="csp-unsaved-changes-dialog__footer">
         <CspButton
@@ -40,10 +37,6 @@ const emit = defineEmits<{
 </template>
 
 <style scoped lang="scss">
-.csp-unsaved-changes-dialog__text {
-  margin: 0;
-}
-
 .csp-unsaved-changes-dialog__footer {
   display: flex;
   flex-wrap: wrap;

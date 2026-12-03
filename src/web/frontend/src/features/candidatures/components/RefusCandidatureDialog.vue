@@ -48,20 +48,15 @@ function handleConfirm(): void {
     :open="open"
     size="sm"
     title="Refus de candidature"
+    :description="description"
     @update:open="(value) => { if (!value) { emit('cancel') } }"
   >
-    <div class="refus-candidature-dialog">
-      <p class="refus-candidature-dialog__description">
-        {{ description }}
-      </p>
-
-      <MotifRefusSelect
-        v-model="motifRefus"
-        hint="Champ obligatoire pour valider l'action"
-        :motifs="motifs"
-        :motifs-unavailable="motifsUnavailable"
-      />
-    </div>
+    <MotifRefusSelect
+      v-model="motifRefus"
+      hint="Champ obligatoire pour valider l'action"
+      :motifs="motifs"
+      :motifs-unavailable="motifsUnavailable"
+    />
 
     <template #footer>
       <CspButton
@@ -78,15 +73,3 @@ function handleConfirm(): void {
     </template>
   </CspDialog>
 </template>
-
-<style scoped lang="scss">
-.refus-candidature-dialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-5);
-}
-
-.refus-candidature-dialog__description {
-  margin: 0;
-}
-</style>
