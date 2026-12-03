@@ -278,8 +278,8 @@ alias = "web:s3:init"
 description = "Create the S3 bucket(s) when missing"
 depends = ["install:py", "//:services:rustfs"]
 run = [
-  "python config/setup-s3.py --bucket-name csplab-candidature-documents-dev",
-  "python config/setup-s3.py --bucket-name csplab-candidature-documents-test",
+  "python config/setup_s3.py --bucket-name csplab-candidature-documents-dev",
+  "python config/setup_s3.py --bucket-name csplab-candidature-documents-test",
 ]
 
 [tasks.superuser]
