@@ -371,6 +371,7 @@ if (hasErrorCode(submitError, 'siret_already_exists')) {
 ```
 
 - `errorText(error)` gives the catalogue text, or a text for a network error or an unexpected error
+- A failure toast says what failed in its title and why with `errorText(error)` in its description, once the views it calls answer in this format
 - A screen writes its own text only when the context requires it, for instance under a field
 - Test the code with `hasErrorCode`, not the status
 - `isHttpStatus` only for the 401, the 403/404 pages, and the choice to keep a window open (close it on a 4xx, keep it open on a 5xx or a network error)

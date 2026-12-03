@@ -75,8 +75,8 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
     addToast({ variant: 'success', title: 'Organisme modifié' })
     drawerOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La modification de l\'organisme a échoué' })
+  catch (updateError) {
+    addToast({ variant: 'error', title: 'La modification de l\'organisme a échoué', description: errorText(updateError) })
   }
 }
 </script>
