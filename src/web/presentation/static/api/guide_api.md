@@ -400,6 +400,9 @@ longueur et de valeurs autorisées**.
 | `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
 | `url_candidature` | Lien web pour candidater. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
 | `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
+| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. |
+| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. |
+| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**
 > `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
@@ -740,7 +743,7 @@ sont accessibles qu'avec une **clé d'API** et ne concernent pas les partenaires
 
 | Route | À quoi ça sert |
 |---|---|
-| `POST /api/v1/organismes/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes, identifiés par le couple `referentiel` + `external_id` |
+| `POST /api/v1/organismes/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes, identifiés par le couple `referentiel` + `external_id`. CSPLab attribue l'`id` d'un organisme créé : un `id` envoyé est ignoré. Le parent est désigné par `parent_external_id`, dans le même référentiel : il existe déjà (non supprimé) ou figure dans le même lot, sinon l'organisme est rejeté dans `errors`. Un organisme ne peut pas être son propre parent, et les enfants d'un parent rejeté dans le même lot sont rejetés aussi. Un même couple `referentiel` + `external_id` envoyé plusieurs fois dans un lot n'est enregistré qu'une fois : les entrées suivantes sont rejetées dans `errors`. L'`entity_id` d'une erreur vaut `null` quand l'organisme rejeté n'existait pas encore |
 | `PUT /api/v1/organismes` | Supprimer de 1 à 100 organismes, identifiés de la même façon. Un organisme supprimé n'est plus renvoyé par `GET /api/v1/organismes` |
 | `POST /api/v1/talentsoft_organisme/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes Talentsoft, identifiés par leur `entity_code` |
 | `POST /api/v1/concours/upload` | Importer des concours GRECO depuis un fichier CSV (voir [section 7](#7-importer-des-concours-fichier-csv-post-apiv1concoursupload)) |
@@ -753,12 +756,28 @@ sont accessibles qu'avec une **clé d'API** et ne concernent pas les partenaires
 |---|---|---|
 | `200` / `201` | Succès | La demande a été traitée |
 | `400` | Erreur de la demande | Données envoyées invalides ou incomplètes |
-| `401` | Authentification | Identité non prouvée (jeton manquant/expiré) |
+| `401` | Authentification | Identité non prouvée : jeton ou clé d'API absents ou refusés (voir [ci-dessous](#le-corps-dune-reponse-401)) |
 | `403` | Autorisation | Identité prouvée, mais action non permise |
 | `404` | Introuvable | L'élément ou la page demandés n'existent pas |
 | `429` | Trop de requêtes | Nombre d'appels autorisés dépassé : attendre avant de réessayer (voir « [Limitations d'usage](#limitations-dusage-quotas) ») |
 | `500` | Erreur serveur | Problème inattendu côté CSPLab |
 | `503` | Service indisponible | Traitement momentanément impossible : réessayer plus tard |
+
+### Le corps d'une réponse `401`
+
+Le corps d'un refus d'authentification dépend du mode d'authentification utilisé. La
+documentation de chaque route donne les exemples des modes qu'elle accepte.
+
+| Cas | Corps renvoyé |
+|---|---|
+| Jeton JWT invalide ou expiré | `detail`, `code` (`token_not_valid`) et `messages` |
+| Jeton JWT utilisé depuis une adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
+| Clé d'API invalide | `{"detail": "Clé d'API invalide."}` |
+| Clé d'API utilisée depuis une adresse IP non autorisée | `{"detail": "Adresse IP non autorisée."}` |
+| Aucune authentification, ou jeton JWT sur une route réservée à la clé d'API | `{"detail": "Informations d'authentification non fournies."}` |
+| `POST /api/token` : identifiants invalides ou adresse IP non autorisée | `{"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"}` |
+| `POST /api/token/refresh` : jeton invalide, expiré ou révoqué | `detail` et `code` (`token_not_valid`) |
+| `POST /api/token/refresh` : adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
 
 
 

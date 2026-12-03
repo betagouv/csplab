@@ -1,0 +1,26 @@
+# Erreurs de l'API de l'ATS
+
+Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, plus `fields` pour une erreur de formulaire (`invalid`). Le format est décidé dans l'ADR de l'issue #2598. Les vues de l'API publique (`/api`, `/api/v1`) gardent leur format et ne sont pas concernées.
+
+## Adopter le format dans une vue
+
+1. Ajouter `AtsErrorsMixin` **avant** `SessionApiMixin` et `APIView` : `class MaVue(AtsErrorsMixin, SessionApiMixin, APIView)`. Placé après `APIView`, le mixin est ignoré sans erreur : ni le gestionnaire ni le schéma ne s'appliquent.
+2. Supprimer le `handle_exception` de la vue, ses `except Exception` et ses `Response(serializer.errors, status=400)`. Les exceptions remontent, et `serializer.is_valid(raise_exception=True)` produit l'erreur `invalid`.
+3. Retirer `generic_response_format` et `TokenErrorSerializer` des `@extend_schema` de la vue. Le schéma déclare déjà `ApiError` pour le 401, le 403, le 429 et le 500, pour le 400 quand l'opération a un corps ou un paramètre de requête hors pagination, et pour le 404 quand le chemin a un paramètre ou que la liste est paginée (page hors limites). Une déclaration explicite de la vue (un 409, par exemple) l'emporte
+4. Ajouter à `_STATUS_BY_EXCEPTION`, dans `presentation/api/errors.py`, chaque exception de service que la vue attrapait, avec son statut et son `ErrorCode`. La recherche suit l'héritage : une entrée pour une classe de base couvre ses sous-classes.
+5. Pour un nouveau code, l'ajouter à `ErrorCode`. Le renommer ou le retirer casse le front : c'est un contrat.
+6. Regénérer le schéma et les types : `mise run web:schema` puis `mise run front:types`.
+
+## Ce que fait le gestionnaire
+
+`ats_exception_handler`, dans `config/exception_handler.py`, traduit l'exception par la table, puis :
+
+- il garde le statut et le code des exceptions de DRF absentes de la table ;
+- il pose `WWW-Authenticate` et `Clear-Site-Data` sur le 401 de session, et `Retry-After` sur un 429 ;
+- il répond 500 `server_error`, avec un texte fixe, à toute exception absente de la table, et la journalise avec sa trace.
+
+Sentry reçoit le 500 par ce journal (`LoggingIntegration`, voir `config/settings/_sentry.py`) : n'ajoutez pas de `capture_exception`, l'événement partirait deux fois.
+
+## Ce qui vérifie le format
+
+`tests/presentation/api/test_ats_schema.py` échoue si une vue qui a `AtsErrorsMixin` perd son schéma ou son gestionnaire, ou redéfinit `handle_exception`.

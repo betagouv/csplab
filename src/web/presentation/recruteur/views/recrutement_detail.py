@@ -22,6 +22,7 @@ from application.recruteur.services.list_candidatures import (
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.organisme_permission_errors import (
+    OperationOrganismeRefusee,
     OrganismePermissionError,
 )
 from domain.recruteur.errors.recrutement_errors import (
@@ -71,7 +72,7 @@ class RecrutementDetailView(ConditionalGetMixin, SessionApiMixin, APIView):
                 utilisateur=request.user,
             )
             return Response(RecrutementDetailSerializer(recrutement).data)
-        except OrganismePermissionError:
+        except (OrganismePermissionError, OperationOrganismeRefusee):
             return Response(
                 GenericErrorSerializer({"error": "Forbidden."}).data,
                 status=status.HTTP_403_FORBIDDEN,

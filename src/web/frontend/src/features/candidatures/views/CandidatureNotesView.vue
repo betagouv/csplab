@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Note, NoteRouteNames } from '../types'
+import type { Note } from '../types'
 import type { CandidatureParams } from '@/api/params'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -20,17 +20,18 @@ import { useTagChanges } from '@/features/tags/composables/useTagChanges'
 import { can } from '@/utils/authorizedActions'
 import { formatDateTime } from '@/utils/date'
 import { formatPersonName, pluralize } from '@/utils/format'
+import CandidatureEditNoteForm from '../components/CandidatureEditNoteForm.vue'
+import CandidatureNoteMessage from '../components/CandidatureNoteMessage.vue'
 import { useCandidatureNotes, useCandidatureNoteTags, useDeleteCandidatureNote, useUpdateCandidatureNoteVisibilite } from '../composables/useCandidatureNotes'
-import CandidatureEditNoteForm from './CandidatureEditNoteForm.vue'
-import CandidatureNewNoteForm from './CandidatureNewNoteForm.vue'
-import CandidatureNoteMessage from './CandidatureNoteMessage.vue'
+import { useCandidaturePanelRoutes } from '../composables/useCandidaturePanelRoutes'
 
 const props = defineProps<{
   candidature: CandidatureParams
-  routes: NoteRouteNames
 }>()
 
 const SKELETON_ROWS = 2
+
+const { names } = useCandidaturePanelRoutes()
 
 const { notes, total, pending, error } = useCandidatureNotes(() => props.candidature)
 
@@ -39,7 +40,7 @@ const showSkeleton = useMinimumPending(pending)
 const title = computed(() => `${total.value} ${pluralize(total.value, 'note')}`)
 
 const route = useRoute()
-const isCreatingNote = computed(() => route.name === props.routes.create)
+const isCreatingNote = computed(() => route.name === names.value.notes.create)
 
 const editedNoteUuid = ref<string | null>(null)
 const editedNote = computed(() => notes.value.find(({ uuid }) => uuid === editedNoteUuid.value))
@@ -49,7 +50,7 @@ const router = useRouter()
 function startNote(): void {
   const { organismeUuid, recrutementUuid, candidatureUuid } = props.candidature
   void router.push({
-    name: props.routes.create,
+    name: names.value.notes.create,
     params: { organismeUuid, recrutementUuid, candidatureUuid },
   })
 }
@@ -271,12 +272,7 @@ function author(note: Note): string {
           />
         </header>
         <ul class="candidature-notes__list">
-          <CandidatureNewNoteForm
-            v-if="isCreatingNote"
-            :candidature="candidature"
-            :routes="routes"
-            class="candidature-notes__item candidature-notes__item--edition"
-          />
+          <router-view class="candidature-notes__item candidature-notes__item--edition" />
           <CspCard
             v-for="note in notes"
             :key="note.uuid"

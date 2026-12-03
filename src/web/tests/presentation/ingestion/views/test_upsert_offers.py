@@ -1,6 +1,8 @@
 import json
+import logging
 import re
 from datetime import datetime
+from unittest.mock import patch
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -14,6 +16,7 @@ from referentiel.value_objects.offer_conditions import JobVacancy
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from config.logger_names import LoggerName
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -39,14 +42,19 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 from presentation.ingestion.serializers import (
     DUPLICATE_LANGUAGE,
+    INVALID_APPLICATION_URL,
     INVALID_LANGUAGE_CODE,
     INVALID_SIRET,
     MISSING_SIRET,
     SIRET_WITH_TALENTSOFT_ORGANISME,
     UNKNOWN_SIRET,
     ConditionsInputSerializer,
+    OffersInputSerializer,
 )
-from presentation.ingestion.views.offers import UNKNOWN_GENERATED_REFERENCE
+from presentation.ingestion.views.offers import (
+    UNKNOWN_GENERATED_REFERENCE,
+    UNREADABLE_OFFER,
+)
 
 fake = Faker("fr_FR")
 
@@ -1068,6 +1076,14 @@ APPLICATION_CHANNEL_ERROR = {
             {"url_candidature": None, "email_candidature": "pas-un-email"},
             {"email_candidature": ["Saisissez une adresse e-mail valide."]},
         ),
+        (
+            {"url_candidature": "ftp://exemple.gouv.fr/candidature"},
+            {"url_candidature": [INVALID_APPLICATION_URL]},
+        ),
+        (
+            {"url_candidature": "https://exemple.gouv.fr:99999/candidature"},
+            {"url_candidature": [INVALID_APPLICATION_URL]},
+        ),
     ],
 )
 def test_invalid_application_channels_are_rejected(
@@ -1522,6 +1538,35 @@ def test_database_error_returns_500_and_saves_nothing(
 
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert not OfferModel.objects.exists()
+
+
+def test_unexpected_error_on_one_offer_is_logged_without_its_message(
+    authenticated_client_with_source, caplog
+):
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(
+            OffersInputSerializer,
+            "to_pending_offer",
+            side_effect=ValueError("détail interne"),
+        ),
+    ):
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [MINIMAL_VALID_OFFER]},
+            content_type="application/json",
+        )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == [
+        {
+            "index": 0,
+            "offre": MINIMAL_VALID_OFFER["identification"],
+            "error": {"non_field_errors": [UNREADABLE_OFFER]},
+        }
+    ]
+    [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+    assert record.exc_info[0] is ValueError
 
 
 DUPLICATE_LOCALISATION_MESSAGE = (

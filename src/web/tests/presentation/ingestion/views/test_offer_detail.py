@@ -67,6 +67,7 @@ def test_missing_reference_returns_400(mock_offer_detail_container, jwt_client):
     response = jwt_client.get(URL)
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"error": "reference : Ce champ est obligatoire."}
 
 
 def test_unknown_reference_returns_404(mock_offer_detail_container, jwt_client):

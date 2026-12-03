@@ -105,10 +105,11 @@ def change_etape_candidatures(
                 ressource_kind="CandidatureRecruteur",
                 event_name="CandidatureEtapeModifiee",
             )
-        audit_log_writer.log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=recrutement.pk),
-            ressource_kind="Recrutement",
-            event_name="EtapeCandidaturesChangees",
-        )
+        if reussites:
+            audit_log_writer.log_action(
+                utilisateur_id=utilisateur.username,
+                entity=Entity(entity_id=recrutement.pk),
+                ressource_kind="Recrutement",
+                event_name="EtapeCandidaturesChangees",
+            )
     return reussites, echecs

@@ -1,11 +1,19 @@
-from unittest.mock import MagicMock
+import logging
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
 from django.urls import reverse
 from rest_framework import status
 
-from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
+from config.logger_names import LoggerName
+from infrastructure.django_apps.recruteur.models.organisme import (
+    OrganismeModel,
+    OrganismeQuerySet,
+)
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeDjangoFactory,
+)
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 
 URL = reverse("ingestion:organismes_upsert")
@@ -16,7 +24,7 @@ def _organisme_payload(**overrides) -> dict:
         "nom": "Commune de Paris",
         "versant": "FPT",
         "siret": "19754687200015",
-        "parent_id": None,
+        "parent_external_id": None,
         "external_id": "ext-123",
         "referentiel": "FINESS",
         "millesime": "2026-08-19",
@@ -247,21 +255,32 @@ def test_organisme_abroad_without_region_nor_department_is_accepted(
     assert organisme.localisation.department is None
 
 
-def test_returns_error_500(api_key_client, use_case):
-    use_case.execute.side_effect = Exception("db error")
-
-    response = api_key_client.post(
-        URL,
-        data={"organismes": [_organisme_payload()]},
-        content_type="application/json",
-    )
-    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-
-
 class TestOrganismesUpsertViewDbVerified:
     @pytest.fixture(autouse=True)
     def mock_container(self):
         return None
+
+    def test_unexpected_error_returns_500_and_logs_traceback(
+        self, api_key_client, caplog
+    ):
+        with (
+            caplog.at_level(logging.ERROR),
+            patch.object(
+                OrganismeQuerySet,
+                "by_referentiel_and_external_id_pairs",
+                side_effect=KeyError("referentiel"),
+            ),
+        ):
+            response = api_key_client.post(
+                URL,
+                data={"organismes": [_organisme_payload()]},
+                content_type="application/json",
+            )
+
+        assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        assert response.json() == {"error": "Unexpected error"}
+        [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+        assert record.exc_info[0] is KeyError
 
     def test_creates_and_persists_the_organisme(self, api_key_client):
         payload = _organisme_payload()
@@ -281,8 +300,43 @@ class TestOrganismesUpsertViewDbVerified:
         assert organisme.nom == payload["nom"]
         assert organisme.versant == payload["versant"]
         assert organisme.siret == payload["siret"]
-        assert organisme.parent_id == payload["parent_id"]
+        assert organisme.parent_id is None
         assert organisme.millesime == payload["millesime"]
+
+    def test_an_id_sent_by_the_caller_is_ignored(self, api_key_client):
+        manual = OrganismeDjangoFactory(nom="Organisme créé à la main")
+
+        response = api_key_client.post(
+            URL,
+            data={"organismes": [_organisme_payload(id=str(manual.id))]},
+            content_type="application/json",
+        )
+
+        assert response.json() == {"created": 1, "updated": 0, "errors": []}
+        manual.refresh_from_db()
+        assert manual.nom == "Organisme créé à la main"
+        assert manual.external_id is None
+        assert OrganismeModel.objects.get(external_id="ext-123").id != manual.id
+
+    def test_unknown_parent_is_reported_in_errors(self, api_key_client):
+        response = api_key_client.post(
+            URL,
+            data={"organismes": [_organisme_payload(parent_external_id="ghost")]},
+            content_type="application/json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json() == {
+            "created": 0,
+            "updated": 0,
+            "errors": [
+                {
+                    "entity_id": None,
+                    "error": "parent_external_id ghost inconnu "
+                    "dans le référentiel FINESS",
+                }
+            ],
+        }
 
 
 def test_upsert_errors_are_serialized_without_exception(api_key_client, use_case):

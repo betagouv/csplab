@@ -10,6 +10,16 @@ from drf_spectacular.utils import (
 from rest_framework import serializers
 from rest_framework_simplejwt.settings import api_settings
 
+from presentation.api.openapi_examples import (
+    INVALID_CREDENTIALS,
+    INVALID_REFRESH_TOKEN,
+    REFRESH_IP_NOT_ALLOWED,
+)
+from presentation.api.serializers import (
+    DetailErrorSerializer,
+    TokenRefreshErrorSerializer,
+)
+
 
 def _format_lifetime(lifetime: timedelta) -> str:
     seconds = int(lifetime.total_seconds())
@@ -88,26 +98,13 @@ obtain_token_schema = extend_schema(
         ),
         400: _missing_fields_response(["email", "password"]),
         401: OpenApiResponse(
-            response=OpenApiTypes.OBJECT,
+            response=DetailErrorSerializer,
             description=(
                 "Email ou mot de passe incorrect, compte désactivé, ou adresse IP "
                 "non autorisée pour ce compte. Le message est le même dans tous "
                 "les cas."
             ),
-            examples=[
-                OpenApiExample(
-                    "Error - invalid credentials",
-                    summary="Identifiants invalides",
-                    value={
-                        "detail": (
-                            "Aucun compte actif n'a été trouvé avec les "
-                            "identifiants fournis"
-                        )
-                    },
-                    response_only=True,
-                    status_codes=["401"],
-                )
-            ],
+            examples=[INVALID_CREDENTIALS],
         ),
     },
 )
@@ -126,20 +123,12 @@ refresh_token_schema = extend_schema(
         ),
         400: _missing_fields_response(["refresh"]),
         401: OpenApiResponse(
-            response=OpenApiTypes.OBJECT,
+            response=TokenRefreshErrorSerializer,
             description=(
                 "Jeton de rafraîchissement invalide, expiré ou révoqué, compte "
                 "désactivé, ou adresse IP non autorisée pour ce compte."
             ),
-            examples=[
-                OpenApiExample(
-                    "Error - invalid token",
-                    summary="Jeton invalide ou expiré",
-                    value={"detail": "Token is invalid", "code": "token_not_valid"},
-                    response_only=True,
-                    status_codes=["401"],
-                )
-            ],
+            examples=[INVALID_REFRESH_TOKEN, REFRESH_IP_NOT_ALLOWED],
         ),
     },
 )

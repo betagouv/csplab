@@ -667,6 +667,8 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 MAX_LOCALISATIONS_PER_OFFER = 50
 
+INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
+
 
 class LocalisationInputSerializer(LocalisationSerializer):
     zone_geographique = serializers.ChoiceField(
@@ -1497,6 +1499,14 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Dates de publication et de candidature de l'offre.",
     )
 
+    def validate_url_candidature(self, value: str | None) -> str | None:
+        if not value:
+            return value
+        try:
+            return str(HttpUrl(value))
+        except PydanticValidationError as e:
+            raise serializers.ValidationError(INVALID_APPLICATION_URL) from e
+
     def validate_localisation(self, value):
         if not value:
             return value
@@ -1701,11 +1711,17 @@ class OrganismeLocalisationInputSerializer(serializers.Serializer):
 
 
 class OrganismeUpsertInputSerializer(serializers.Serializer):
-    id = serializers.UUIDField(required=False, allow_null=True)
     nom = serializers.CharField(max_length=255)
     versant = serializers.ChoiceField(choices=[v.value for v in Verse])
     siret = serializers.CharField(max_length=14)
-    parent_id = serializers.UUIDField(allow_null=True)
+    parent_external_id = serializers.CharField(
+        max_length=50,
+        allow_null=True,
+        help_text=(
+            "external_id de l'organisme parent, dans le même référentiel, "
+            "ou null. Le parent existe déjà ou figure dans le même lot."
+        ),
+    )
     external_id = serializers.CharField(max_length=50)
     referentiel = serializers.CharField(max_length=50)
     millesime = serializers.CharField(max_length=25)

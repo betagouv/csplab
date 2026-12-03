@@ -36,7 +36,6 @@ from presentation.api.errors import validation_message
 from presentation.api.serializers import (
     DetailErrorSerializer,
     GenericErrorSerializer,
-    TokenErrorSerializer,
 )
 from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.ingestion.mappers import OrganismeInputMapper
@@ -58,7 +57,8 @@ logger = logging.getLogger(LoggerName.INGESTION.value)
 
 UPSERT_ORGANISMES_DESCRIPTION = (
     "Créer ou mettre à jour, entre 1 et 100 organismes à la fois, via un payload "
-    "JSON. L'upsert se base sur le couple (référentiel, external_id)."
+    "JSON. L'upsert se base sur le couple (référentiel, external_id). "
+    "L'identifiant d'un organisme créé est attribué par CSPLab."
 )
 
 
@@ -94,7 +94,6 @@ UPSERT_ORGANISMES_DESCRIPTION = (
             },
         ),
         400: GenericErrorSerializer,
-        401: GenericErrorSerializer,
         500: GenericErrorSerializer,
     },
 )
@@ -104,7 +103,6 @@ class OrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
 
     def post(self, request):
         container = create_ingestion_container()
-        logger = container.logger_service()
 
         serializer = UpsertOrganismesRequestSerializer(data=request.data)
         if not serializer.is_valid():
@@ -149,7 +147,12 @@ class OrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
             usecase = container.upsert_organismes_usecase()
             result = usecase.execute(UpsertOrganismesInput(organismes=valid_organismes))
             upsert_errors = [
-                {"entity_id": str(error["entity_id"]), "error": error["error"]}
+                {
+                    "entity_id": str(error["entity_id"])
+                    if error["entity_id"] is not None
+                    else None,
+                    "error": error["error"],
+                }
                 for error in result["errors"]
             ]
             return Response(
@@ -184,7 +187,6 @@ SUPPRIMER_ORGANISMES_DESCRIPTION = (
         responses={
             200: OrganismePublicSerializer(many=True),
             400: GenericErrorSerializer,
-            401: TokenErrorSerializer,
             404: DetailErrorSerializer,
             500: GenericErrorSerializer,
         },
@@ -197,7 +199,6 @@ SUPPRIMER_ORGANISMES_DESCRIPTION = (
         responses={
             200: SupprimerOrganismesResponseSerializer,
             400: GenericErrorSerializer,
-            401: GenericErrorSerializer,
             500: GenericErrorSerializer,
         },
     ),

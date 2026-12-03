@@ -522,6 +522,7 @@ def test_invalid_category_returns_400(mock_offer_summaries_container, jwt_client
     response = jwt_client.get(URL, {"category": "INVALID"})
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["error"].startswith("category : ")
     assert "INVALID" in response.json()["error"]
     assert "A, APLUS, B, C" in response.json()["error"]
 
