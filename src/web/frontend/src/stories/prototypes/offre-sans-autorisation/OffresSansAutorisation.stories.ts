@@ -48,8 +48,8 @@ export const SansDroitPublier: Story = { name: '9. Agent sans le droit « Publie
 export const Recrutements: Story = { name: '10. Mes recrutements', render: story({ nom: 'recrutements' }) }
 export const Parametres: Story = { name: '11. Paramètres de l\'organisme (vrais écrans)', render: story({ nom: 'parametres' }) }
 
-// Liens directs vers un tiroir « Modifier les droits d'accès » (Alice, 02/12/2026), pour les diapositives : à
-// l'ouverture, la story ouvre le menu « … » d'une personne puis « Modifier les droits d'accès », au clavier comme le
+// Liens directs vers un tiroir « Modifier le rôle » (Alice, 02/12/2026), pour les diapositives : à
+// l'ouverture, la story ouvre le menu « … » d'une personne puis « Modifier le rôle », au clavier comme le
 // ferait une personne (le menu ne s'ouvre pas sur un simple clic programmé). Le menu de gauche est replié pour laisser
 // la place au tiroir : l'état est lu au montage, puis on remet celui d'avant pour ne pas changer les autres stories.
 async function attendre<T>(trouver: () => T | null | undefined, delai = 10000): Promise<T> {
@@ -97,7 +97,7 @@ function ouvrirDroits(personne: string): Pick<Story, 'beforeEach' | 'play'> {
 }
 
 export const ParametresDroits: Story = {
-  name: '11 bis. Paramètres — modifier les droits d\'un agent',
+  name: '11 bis. Paramètres — modifier le rôle d\'un agent',
   render: story({ nom: 'parametres' }),
   ...ouvrirDroits('Julien Lefèvre'),
 }

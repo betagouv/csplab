@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId } from 'vue'
-import { useRoute } from 'vue-router'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES } from '@/router/names'
 
-// « Rôle dans le recrutement » en tableau comparatif (Alice, 02/12/2026), sur le modèle du « Type d'utilisateur »
+// « Rôle dans le recrutement » en tableau comparatif (Alice, 02/12/2026), sur le modèle du « Rôle dans l'organisme »
 // (`ComparatifTypes.vue`) : les rôles en colonnes qu'on choisit d'un clic, leurs missions en lignes.
-// Vocabulaire (Alice, 02/12/2026) : les droits sont les accès donnés au compte d'un utilisateur, une fois pour toutes,
-// dans les paramètres de l'organisme ; le rôle est ce qu'on attend d'une personne dans un recrutement donné, et se
-// choisit à chaque recrutement. Le tableau parle donc de missions, pas de droits, et le tiroir de l'équipe s'appelle
-// « Modifier le rôle » (« Modifier les droits d'accès » dans l'application, menu compris).
+// Vocabulaire (Alice et Marion, 03/12/2026) : un compte, puis deux niveaux de rôle, dans l'organisme et dans le
+// recrutement (voir NOTES.md et `vocabulaire.ts`).
 // Tiroirs « Ajouter un membre » et « Modifier le rôle » de l'équipe d'un recrutement : le proto masque les vrais
 // boutons radio, affiche ce tableau à la place et coche le vrai bouton correspondant. Seuls les rôles proposés par
 // l'application apparaissent (sans le droit de nommer un responsable, la colonne « Responsable » n'est pas là).
@@ -35,28 +31,6 @@ const MISSIONS: { libelle: string, roles: Role[] }[] = [
 ]
 
 const LEGENDE = 'Rôle dans le recrutement'
-const TITRE_APP = 'Modifier les droits d\'accès'
-const TITRE = 'Modifier le rôle'
-
-const route = useRoute()
-
-/** Remplace le texte d'un élément s'il vaut exactement `avant` (texte posé par l'application). */
-function renommer(el: Element | null | undefined, avant: string, apres: string) {
-  const texte = el && [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.nodeValue?.trim() === avant)
-  if (texte) {
-    texte.nodeValue = apres
-  }
-}
-
-/** Équipe d'un recrutement : « Modifier les droits d'accès » devient « Modifier le rôle » (menu « … » et tiroir). */
-function renommerTitres() {
-  if (route.name !== RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.equipe) {
-    return
-  }
-  for (const el of document.querySelectorAll('[role="menuitem"], [role="menuitem"] *, .csp-drawer__title')) {
-    renommer(el, TITRE_APP, TITRE)
-  }
-}
 
 // --- Emplacement : à la place du groupe de boutons radio « Rôle dans le recrutement » d'un tiroir ouvert ---
 const hote = shallowRef<HTMLElement | null>(null)
@@ -65,7 +39,6 @@ const choisi = ref<Role>('recruteur')
 const proposes = ref<Role[]>([])
 
 function placer() {
-  renommerTitres()
   const fieldset = [...document.querySelectorAll<HTMLElement>('.csp-drawer fieldset.csp-radio-group')]
     .find(f => f.querySelector('legend')?.textContent?.trim() === LEGENDE)
   if (!fieldset) {

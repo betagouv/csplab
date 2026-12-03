@@ -178,7 +178,7 @@ export function organismeDetail(): OrganismeDetail {
 
 const POSTES = ['Responsable RH', 'Chargé·e de recrutement', 'Gestionnaire RH', 'Chef·fe de service', 'Juriste', 'Chargé·e de mission', 'Assistant·e RH']
 
-// Rôles changés pendant la session (tiroir « Modifier les droits d'accès »), en mémoire.
+// Rôles changés pendant la session (tiroir « Modifier le rôle »), en mémoire.
 const rolesModifies = new Map<string, string>()
 // Personnes trouvées par courriel, puis rattachées à l'organisme pendant la session.
 type AgentRecherche = components['schemas']['AgentRecherche']

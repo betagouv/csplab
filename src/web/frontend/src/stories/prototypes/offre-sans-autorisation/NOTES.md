@@ -490,6 +490,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 
 ## Vocabulaire : droits et rôle (Alice, 02/12/2026)
 
+**Remplacé le 03/12/2026** : voir « Un compte, deux niveaux de rôle » en fin de fichier.
+
 - **Droits** : les accès donnés au compte d'un utilisateur, une fois pour toutes, dans les paramètres de l'organisme
   (type superviseur ou agent, droits sur les offres). Ils répondent à « que peut faire cette personne chez nous ? ».
 - **Rôle** : ce qu'on attend d'une personne dans un recrutement donné (responsable, recruteur, contributeur). Il se
@@ -520,3 +522,20 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   - `CandidatureKanbanColumn.vue` : pied `__hint` et `border-top` d'accent ;
   - `CandidaturesToolbar.vue` : hauteurs du `CspSegmentedControl` `sm`, de `CspSearchBar` et de `CspButton` `md`, qui
     ne sont pas harmonisées dans le design system.
+
+## Un compte, deux niveaux de rôle (Alice et Marion, 03/12/2026)
+
+- **Le compte** : créé (ou retrouvé) par le courriel dans « Ajouter un utilisateur ».
+- **Rôle dans l'organisme** : superviseur, ou agent avec ou sans droits sur les offres (aucun, rédiger, rédiger et
+  publier). « Droits » ne désigne plus que ce complément du rôle d'agent.
+- **Rôle dans le recrutement** : responsable, recruteur, contributeur.
+- Dans le proto :
+  - « Type d'utilisateur » devient « Rôle dans l'organisme » (colonne et tiroirs des comptes utilisateurs) ;
+  - la colonne « Rôle » de l'équipe d'un recrutement devient « Rôle dans le recrutement » ;
+  - « Modifier les droits d'accès » devient « Modifier le rôle » aux deux niveaux (menu et tiroir) ;
+  - l'introduction des comptes utilisateurs dit « selon le rôle qui leur est attribué ».
+- Textes remplacés par `vraie-app/vocabulaire.ts`, colonnes par `vraie-app/roles.ts` (même exception d'import que
+  `colonnes.ts`). Le code de l'application n'est pas modifié.
+- **Pour Lucas** : `ROLE_FIELD_LABEL` (organisme.ts), colonne `role` d'`equipe-recrutement/columns.ts`,
+  `AgentActionsCell.vue`, `MembreActionsCell.vue`, `OrganismeAgentsView.vue`, `EquipeRecrutementView.vue`.
+- `FormEquipe.vue` et `EquipeRecrutementOffre.vue` ne sont plus affichés nulle part (fichiers gardés).

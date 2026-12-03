@@ -6,13 +6,13 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspRadio from '@/components/base/CspRadio/CspRadio.vue'
 import { droitsDe, roleDe } from './roles'
 
-// « Type d'utilisateur » en tableau comparatif (Alice, 01/12/2026), à la manière des comparateurs de forfaits : les
+// « Rôle dans l'organisme » (« Type d'utilisateur » dans l'application) en tableau comparatif (Alice, 01/12/2026), à la manière des comparateurs de forfaits : les
 // types en colonnes qu'on choisit d'un clic, et les droits de chacun en lignes.
 // Retour PO (Alice, 02/12/2026) : créer et publier les offres sont deux droits séparés (qui crée ne publie pas
 // forcément). Ils sortent du tableau, qui ne compare plus que superviseur et agent. Sous le tableau, pour un agent, un
 // choix à boutons radio (Alice, 02/12/2026) : « Rédiger les offres » ou « Rédiger et publier les
 // offres », et « Aucun droit sur les offres » pour pouvoir les retirer (coché par défaut). Le superviseur a tous les droits, offres comprises.
-// Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier les droits d'accès ») n'a que deux choix : le
+// Le vrai formulaire (tiroirs « Ajouter un utilisateur » et « Modifier le rôle ») n'a que deux choix : le
 // proto y ajoute un rôle par combinaison de droits (`roles.ts`), masque les boutons radio, affiche ce tableau à la
 // place et coche le vrai bouton correspondant. Le tiroir est élargi pour le tableau. Le code de l'application n'est
 // pas modifié.
@@ -108,7 +108,7 @@ const nom = useId()
   >
     <fieldset class="comparatif">
       <legend class="comparatif__legende">
-        Type d'utilisateur
+        Rôle dans l'organisme
       </legend>
       <div class="comparatif__grille">
         <span class="comparatif__coin" />
