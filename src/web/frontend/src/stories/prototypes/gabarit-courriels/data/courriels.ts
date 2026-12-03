@@ -67,7 +67,7 @@ export const COURRIELS: Courriel[] = [
     ...membre,
     id: 'recrutement',
     libelle: 'Invitation recrutement',
-    objet: `Invitation au recrutement : ${OFFRE}, ${ORGANISME}`,
+    objet: `Invitation : ${OFFRE}, ${ORGANISME}`,
     apercu: 'Accédez au recrutement et à ses candidatures.',
     avant: [
       `Vous êtes invité à rejoindre l’équipe de recrutement pour l’offre **${OFFRE}** au sein de l’organisme ${ORGANISME}.`,

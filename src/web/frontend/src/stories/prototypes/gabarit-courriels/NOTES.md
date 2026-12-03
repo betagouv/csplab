@@ -61,7 +61,7 @@ Le 2382 l'emporte :
 - « Vous aurez le rôle de [rôle] : » suivi des droits du rôle, repris de la description affichée dans l'application
   (`features/equipe-recrutement/constants/equipe-recrutement.ts`). Il faut donc un texte par rôle.
 - Bouton : « Accéder au recrutement ».
-- Objet : « Invitation au recrutement : [offre], [organisme] ». L'intitulé tient dans les 40 premiers caractères, et la
+- Objet : « Invitation : [offre], [organisme] ». L'intitulé tient dans les 40 premiers caractères, et la
   virgule évite un « de » qui ne s'accorde pas avec tous les noms d'organisme.
 
 ## À trancher
