@@ -114,7 +114,7 @@ class TestUserAdminRevokeApiTokens:
         assert list(BlacklistedToken.objects.values_list("token__jti", flat=True)) == [
             revoked["jti"]
         ]
-        assert AuditLogModel.objects.get().ressource_id == account.username
+        assert AuditLogModel.objects.get().object_id == account.username
         assert (
             "1 jeton(s) de rafraîchissement révoqué(s) pour 1 compte(s)."
             in response.text
@@ -133,7 +133,7 @@ class TestUserAdminRevokeApiTokens:
         account.refresh_from_db()
         assert not account.is_active
         assert BlacklistedToken.objects.count() == 1
-        assert AuditLogModel.objects.get().event_name == "CompteApiDesactive"
+        assert AuditLogModel.objects.get().action == "CompteApiDesactive"
         assert "Comptes désactivés" in response.text
 
     def test_refuses_to_deactivate_the_current_admin(self, admin_client):

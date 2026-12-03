@@ -3,6 +3,7 @@ from django.db import IntegrityError
 from faker import Faker
 
 from application.recruteur.services.create_note import create_note
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.factories.candidate.candidature_django_factory import (
     create_recrutement_and_candidature_for_agent,
@@ -10,15 +11,14 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 fake = Faker("fr_FR")
 
 
 def _logs(note_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource("Note", note_id)
+    return AuditLogModel.objects.filter(object_type="Note", object_id=note_id).order_by(
+        "occurred_at"
+    )
 
 
 class TestCreateNote:
@@ -42,8 +42,8 @@ class TestCreateNote:
         assert saved.publie_par_id == agent.utilisateur_id
         assert saved.supprimee_le is None
         (log,) = _logs(note.id)
-        assert log.event_name == "NoteAjoutee"
-        assert str(log.utilisateur_id) == str(agent.utilisateur_id)
+        assert log.action == "NoteAjoutee"
+        assert str(log.actor_id) == str(agent.utilisateur_id)
 
     @pytest.mark.xfail(
         strict=True,

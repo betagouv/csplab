@@ -24,9 +24,6 @@ from infrastructure.factories.identite.organisme_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 fake = Faker("fr_FR")
 
@@ -115,10 +112,10 @@ def test_refuses_siret_with_invalid_checksum(staff):
 def test_writes_an_audit_log(staff):
     organisme = _create(staff)
 
-    logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "Organisme", organisme.id
-    )
-    assert [(log.event_name, log.utilisateur_id) for log in logs] == [
+    logs = AuditLogModel.objects.filter(
+        object_type="Organisme", object_id=organisme.id
+    ).order_by("occurred_at")
+    assert [(log.action, log.actor_id) for log in logs] == [
         ("OrganismeCree", staff.username)
     ]
 

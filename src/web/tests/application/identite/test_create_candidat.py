@@ -14,15 +14,14 @@ from infrastructure.factories.identite.candidat_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 fake = Faker("fr_FR")
 
 
-def _candidat_logs(ressource_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource("Candidat", ressource_id)
+def _candidat_logs(object_id):
+    return AuditLogModel.objects.filter(
+        object_type="Candidat", object_id=object_id
+    ).order_by("occurred_at")
 
 
 def test_creates_user_and_profile_and_logs(db):
@@ -37,8 +36,8 @@ def test_creates_user_and_profile_and_logs(db):
     assert not utilisateur.has_usable_password()
     assert profil.resume == "CV"
     [log] = _candidat_logs(utilisateur.username)
-    assert log.event_name == "ProfilCandidatCree"
-    assert log.utilisateur_id == utilisateur.username
+    assert log.action == "ProfilCandidatCree"
+    assert log.actor_id == utilisateur.username
 
 
 def test_stores_the_normalized_email(db):

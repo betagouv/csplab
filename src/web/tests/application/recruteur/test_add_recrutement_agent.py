@@ -13,6 +13,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
@@ -26,9 +27,6 @@ from infrastructure.factories.identite.organisme_django_factory import (
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 
@@ -56,12 +54,12 @@ def test_responsable_adds_agent_to_recrutement(db):
         recrutement_id=recrutement.pk, agent_id=membre.utilisateur_id
     ).exists()
 
-    logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "RecrutementAgent", membre.utilisateur_id
-    )
+    logs = AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=membre.utilisateur_id
+    ).order_by("occurred_at")
     assert len(logs) == 1
-    assert logs[0].event_name == "AgentRecrutementAjoute"
-    assert logs[0].utilisateur_id == responsable.utilisateur_id
+    assert logs[0].action == "AgentRecrutementAjoute"
+    assert logs[0].actor_id == responsable.utilisateur_id
 
 
 def test_denied_when_demandeur_responsable_role_is_revoked(db):
@@ -133,15 +131,15 @@ def test_attaches_agent_to_organisme_when_not_attached(db):
     assert liaison.role == AgentOrganismeRole.AGENT.value
     assert liaison.date_revocation is None
 
-    organisme_logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "AgentOrganisme", bare_agent.utilisateur_id
-    )
-    assert [log.event_name for log in organisme_logs] == ["AgentOrganismeRoleAttache"]
-    assert organisme_logs[0].utilisateur_id == responsable.utilisateur_id
-    recrutement_logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "RecrutementAgent", bare_agent.utilisateur_id
-    )
-    assert [log.event_name for log in recrutement_logs] == ["AgentRecrutementAjoute"]
+    organisme_logs = AuditLogModel.objects.filter(
+        object_type="AgentOrganisme", object_id=bare_agent.utilisateur_id
+    ).order_by("occurred_at")
+    assert [log.action for log in organisme_logs] == ["AgentOrganismeRoleAttache"]
+    assert organisme_logs[0].actor_id == responsable.utilisateur_id
+    recrutement_logs = AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=bare_agent.utilisateur_id
+    ).order_by("occurred_at")
+    assert [log.action for log in recrutement_logs] == ["AgentRecrutementAjoute"]
 
 
 def test_reattaches_revoked_organisme_agent_with_agent_role(db):
@@ -194,12 +192,9 @@ def test_keeps_existing_organisme_role_of_attached_agent(db):
         ).role
         == AgentOrganismeRole.SUPERVISEUR.value
     )
-    assert (
-        PostgresAuditLogRepository().get_logs_for_ressource(
-            "AgentOrganisme", superviseur.utilisateur_id
-        )
-        == []
-    )
+    assert not AuditLogModel.objects.filter(
+        object_type="AgentOrganisme", object_id=superviseur.utilisateur_id
+    ).exists()
 
 
 @patch.object(
@@ -285,11 +280,11 @@ def test_reintegrates_previously_revoked_agent(db):
     assert recrutement_agent.role == AgentRecrutementRole.RECRUTEUR.value
     assert recrutement_agent.date_revocation is None
 
-    logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "RecrutementAgent", membre.utilisateur_id
-    )
+    logs = AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=membre.utilisateur_id
+    ).order_by("occurred_at")
     assert len(logs) == 1
-    assert logs[0].event_name == "AgentRecrutementReintegre"
+    assert logs[0].action == "AgentRecrutementReintegre"
 
 
 @patch.object(

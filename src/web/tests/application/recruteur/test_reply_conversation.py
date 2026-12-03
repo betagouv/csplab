@@ -43,7 +43,7 @@ def test_nothing_is_persisted_when_the_message_cannot_be_created(db):
         )
 
     assert not MessageModel.objects.exists()
-    assert not AuditLogModel.objects.filter(event_name="MessageCree").exists()
+    assert not AuditLogModel.objects.filter(action="MessageCree").exists()
 
 
 def test_nothing_is_persisted_when_a_document_is_incomplete(db):
@@ -66,7 +66,7 @@ def test_nothing_is_persisted_when_a_document_is_incomplete(db):
 
     assert not MessageModel.objects.exists()
     assert not DocumentModel.objects.exists()
-    assert not AuditLogModel.objects.filter(event_name="MessageCree").exists()
+    assert not AuditLogModel.objects.filter(action="MessageCree").exists()
 
 
 def _unknown_conversation():

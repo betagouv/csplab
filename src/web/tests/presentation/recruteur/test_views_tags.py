@@ -28,9 +28,6 @@ from infrastructure.factories.tag.tag_django_factory import (
     RecrutementAgentTagDjangoFactory,
     TagDjangoFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def _tags_url(organisme_id) -> str:
@@ -48,7 +45,9 @@ def _tag_url(organisme_id, tag_id) -> str:
 
 
 def _logs(tag_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource("Tag", tag_id)
+    return AuditLogModel.objects.filter(object_type="Tag", object_id=tag_id).order_by(
+        "occurred_at"
+    )
 
 
 @pytest.fixture(name="superviseur_organisme")
@@ -311,7 +310,7 @@ class TestCreateTag:
         }
         assert tag.organisme_id == superviseur_organisme.id
         (log,) = _logs(tag.id)
-        assert log.event_name == "TagCree"
+        assert log.action == "TagCree"
 
     def test_color_defaults_to_bleu(self, authenticated_client, superviseur_organisme):
         response = authenticated_client.post(
@@ -428,7 +427,7 @@ class TestUpdateTag:
         tag.refresh_from_db()
         assert (tag.name, tag.category, tag.color) == ("Profil expert", "note", "rose")
         (log,) = _logs(tag.id)
-        assert log.event_name == "TagModifie"
+        assert log.action == "TagModifie"
 
     def test_name_taken_in_category_ignoring_case_is_a_conflict(
         self, authenticated_client, superviseur_organisme
@@ -554,7 +553,7 @@ class TestDeleteTag:
         assert not TagModel.objects.filter(pk=tag.pk).exists()
         assert not CandidatureTagModel.objects.exists()
         (log,) = _logs(tag.id)
-        assert log.event_name == "TagSupprime"
+        assert log.action == "TagSupprime"
 
     def test_agent_is_forbidden(self, authenticated_client, agent_organisme):
         tag = TagDjangoFactory(organisme=agent_organisme)

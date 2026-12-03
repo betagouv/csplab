@@ -109,8 +109,8 @@ def _membre(organisme, recrutement, role):
 def _evenements_audit(agent):
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="RecrutementAgent", ressource_id=agent.utilisateur_id
-        ).values_list("event_name", flat=True)
+            object_type="RecrutementAgent", object_id=agent.utilisateur_id
+        ).values_list("action", flat=True)
     )
 
 

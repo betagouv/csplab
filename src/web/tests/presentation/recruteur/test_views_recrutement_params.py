@@ -791,7 +791,7 @@ class TestInitRecrutementEtapeView:
 
         assert response.status_code == status.HTTP_201_CREATED
         entries = AuditLogModel.objects.values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
         expected = [
             ("EtapeRecrutement", etape.id, "EtapeSupprimee", test_user.username)
@@ -944,7 +944,7 @@ class TestUpdateRecrutementEtapesView:
         assert EtapeModel.objects.get(id=entretien.id).nom == "Entretien RH"
         nouvelle_id = UUID(response.json()[-1]["uuid"])
         entries = AuditLogModel.objects.values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id"
         )
         expected = [
             ("EtapeRecrutement", second.id, "EtapeReordonnee", test_user.username),
@@ -1000,7 +1000,7 @@ class TestUpdateRecrutementEtapesView:
         assert response.status_code == status.HTTP_200_OK
         assert not EtapeModel.objects.filter(id=second.id).exists()
         assert AuditLogModel.objects.filter(
-            ressource_id=second.id, event_name="EtapeSupprimee"
+            object_id=second.id, action="EtapeSupprimee"
         ).exists()
 
     def test_etape_with_candidatures_cannot_be_deleted(

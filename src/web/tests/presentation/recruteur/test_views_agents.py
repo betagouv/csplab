@@ -53,8 +53,8 @@ def test_creates_the_agent_and_logs_the_caller(authenticated_client, test_user):
         "intitule_poste": "",
     }
     assert ProfilAgentModel.objects.filter(utilisateur=created).exists()
-    [log] = AuditLogModel.objects.filter(ressource_kind="Agent")
-    assert (log.event_name, log.utilisateur_id, log.ressource_id) == (
+    [log] = AuditLogModel.objects.filter(object_type="Agent")
+    assert (log.action, log.actor_id, log.object_id) == (
         "ProfilAgentCree",
         test_user.username,
         created.username,

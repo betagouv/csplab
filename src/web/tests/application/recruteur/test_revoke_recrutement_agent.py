@@ -20,6 +20,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
@@ -35,9 +36,6 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 
@@ -70,12 +68,12 @@ def test_responsable_revokes_agent(db):
         is not None
     )
 
-    logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "RecrutementAgent", membre.utilisateur_id
-    )
+    logs = AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=membre.utilisateur_id
+    ).order_by("occurred_at")
     assert len(logs) == 1
-    assert logs[0].event_name == "AgentRecrutementRevoque"
-    assert logs[0].utilisateur_id == responsable.utilisateur_id
+    assert logs[0].action == "AgentRecrutementRevoque"
+    assert logs[0].actor_id == responsable.utilisateur_id
 
 
 def test_staff_bypasses_role_check(db):
@@ -168,12 +166,9 @@ def test_denied_when_demandeur_is_not_responsable(db, role):
         ).date_revocation
         is None
     )
-    assert (
-        PostgresAuditLogRepository().get_logs_for_ressource(
-            "RecrutementAgent", membre.utilisateur_id
-        )
-        == []
-    )
+    assert not AuditLogModel.objects.filter(
+        object_type="RecrutementAgent", object_id=membre.utilisateur_id
+    ).exists()
 
 
 def test_raises_when_organisme_does_not_exist(db):

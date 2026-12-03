@@ -58,22 +58,22 @@ def test_deactivates_the_account_on_demand(accounts):
 
 
 @pytest.mark.parametrize(
-    ("deactivate", "event_name"),
+    ("deactivate", "action"),
     [(False, "JetonsApiRevoques"), (True, "CompteApiDesactive")],
 )
-def test_audits_and_logs_even_without_token(accounts, caplog, deactivate, event_name):
+def test_audits_and_logs_even_without_token(accounts, caplog, deactivate, action):
     caplog.set_level(logging.WARNING, logger="identite")
     account, admin = accounts
 
     revoke_api_tokens(account=account, actor=admin, deactivate=deactivate)
 
     log = AuditLogModel.objects.get()
-    assert (log.utilisateur_id, log.ressource_kind, log.ressource_id) == (
+    assert (log.actor_id, log.object_type, log.object_id) == (
         admin.username,
         "Utilisateur",
         account.username,
     )
-    assert log.event_name == event_name
+    assert log.action == action
     expected = (
         f"Revoked 0 refresh token(s) of user {account.pk} "
         f"(deactivated: {deactivate}), by user {admin.pk}."

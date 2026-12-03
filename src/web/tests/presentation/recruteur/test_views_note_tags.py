@@ -50,9 +50,9 @@ def _note_tag_url(organisme_id, recrutement_id, candidature_id, note_id, tag_id)
 
 def _note_events(note_id) -> list[str]:
     return list(
-        AuditLogModel.objects.filter(
-            ressource_kind="Note", ressource_id=note_id
-        ).values_list("event_name", flat=True)
+        AuditLogModel.objects.filter(object_type="Note", object_id=note_id).values_list(
+            "action", flat=True
+        )
     )
 
 

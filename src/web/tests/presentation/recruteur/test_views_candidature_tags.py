@@ -55,8 +55,8 @@ def _candidature_tag_url(organisme_id, recrutement_id, candidature_id, tag_id) -
 def _candidature_events(candidature_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="Candidature", ressource_id=candidature_id
-        ).values_list("event_name", flat=True)
+            object_type="Candidature", object_id=candidature_id
+        ).values_list("action", flat=True)
     )
 
 
