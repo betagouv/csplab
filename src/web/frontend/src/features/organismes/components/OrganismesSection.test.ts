@@ -121,6 +121,17 @@ describe('organismesSection', () => {
     expect(screen.queryByText(REJECTED_SIRET_MESSAGE)).not.toBeInTheDocument()
   })
 
+  it('shows under the siret field the error sent by the server for an invalid siret', async () => {
+    const user = setupUser()
+    server.use(organismeCreationFailure(400, apiError('invalid', { siret: ['SIRET invalide.'] })))
+    await renderSection()
+
+    await fillCreationForm(user)
+    await user.click(screen.getByRole('button', { name: 'Créer l\'organisme' }))
+
+    expect(await screen.findByRole('textbox', { name: 'SIRET de l\'organisme' })).toHaveAccessibleDescription(expect.stringContaining('SIRET invalide.'))
+  })
+
   it('renames an organisme from its actions, then shows the new name in the list', async () => {
     vi.mocked(getMe).mockResolvedValue(makeUser([], STAFF_ACTIONS))
     const user = setupUser()
