@@ -42,7 +42,7 @@ class TestStoreLog:
         )
 
     def test_multiple_logs_are_independent(self, db, repository):
-        actions = ["ProfilAgentCree", "DossierCandidatureInitialise"]
+        actions = ["ProfilAgentCree", "NoteAjoutee"]
         for action in actions:
             repository.store_log(AuditLogFactory.create_entity(action=action))
 

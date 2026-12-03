@@ -11,7 +11,6 @@ from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.errors.organisme_permission_errors import (
     AccesOrganismeRefuse,
     OperationOrganismeRefusee,
@@ -22,6 +21,7 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.enums.motif_refus import MotifRefus
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
@@ -111,8 +111,8 @@ def etapes_as_json(etapes: tuple[EtapeRecrutement, ...]) -> list[dict]:
 def _organisme_audit_logs():
     return list(
         AuditLogModel.objects.filter(
-            object_type="OrganismeRecruteur", object_id=UUID(ORGANISME_UUID)
-        ).order_by("occurred_at")
+            object_type=ObjectType.ORGANISME, object_id=UUID(ORGANISME_UUID)
+        )
     )
 
 
@@ -618,8 +618,8 @@ class TestInitEtapesRecrutementOrganismeView:
         assert _organisme_audit_logs() == []
 
     @patch.object(
-        AuditLogWriter,
-        "log_action",
+        AuditLogModel,
+        "save",
         new=Mock(side_effect=RuntimeError("audit log write failed")),
     )
     def test_audit_failure_returns_500(self, authenticated_client, test_user):
@@ -869,35 +869,40 @@ class TestPutEtapesRecrutementOrganismeView:
         assert response.status_code == status.HTTP_200_OK
         sourcing = response.json()[1]["uuid"]
         entries = AuditLogModel.objects.values_list(
-            "object_type", "object_id", "action", "actor_id"
+            "object_type",
+            "object_id",
+            "action",
+            "actor_id",
+            "details__id",
+            "details__name",
         )
+        organisme_id = UUID(ORGANISME_UUID)
         expected = [
             (
-                "EtapeRecrutement",
-                UUID(reception["entity_id"]),
-                "EtapeRenommee",
+                "organisme",
+                organisme_id,
+                action,
                 test_user.username,
-            ),
-            ("EtapeRecrutement", UUID(sourcing), "EtapeAjoutee", test_user.username),
+                etape_id,
+                nom,
+            )
+            for action, etape_id, nom in [
+                ("EtapeRenommee", reception["entity_id"], "Candidatures reçues"),
+                ("EtapeAjoutee", sourcing, "Sourcing"),
+                ("EtapeReordonnee", preselection["entity_id"], "Présélection"),
+                ("EtapeSupprimee", proposition["entity_id"], proposition["nom"]),
+            ]
+        ]
+        expected.append(
             (
-                "EtapeRecrutement",
-                UUID(preselection["entity_id"]),
-                "EtapeReordonnee",
-                test_user.username,
-            ),
-            (
-                "EtapeRecrutement",
-                UUID(proposition["entity_id"]),
-                "EtapeSupprimee",
-                test_user.username,
-            ),
-            (
-                "OrganismeRecruteur",
-                UUID(ORGANISME_UUID),
+                "organisme",
+                organisme_id,
                 "OrganismeEtapesMisesAJour",
                 test_user.username,
-            ),
-        ]
+                None,
+                None,
+            )
+        )
         assert sorted(entries, key=str) == sorted(expected, key=str)
 
     @pytest.mark.parametrize(
@@ -980,8 +985,8 @@ class TestPutEtapesRecrutementOrganismeView:
         assert not AuditLogModel.objects.exists()
 
     @patch.object(
-        AuditLogWriter,
-        "log_action",
+        AuditLogModel,
+        "save",
         new=Mock(side_effect=RuntimeError("audit log write failed")),
     )
     def test_audit_failure_returns_500(self, authenticated_client, test_user):

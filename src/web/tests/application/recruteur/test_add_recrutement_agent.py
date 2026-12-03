@@ -4,7 +4,6 @@ import pytest
 from django.utils import timezone
 
 from application.recruteur.services.add_recrutement_agent import add_recrutement_agent
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.errors.organisme_permission_errors import (
     AccesRecrutementRefuse,
 )
@@ -13,6 +12,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
@@ -54,11 +54,19 @@ def test_responsable_adds_agent_to_recrutement(db):
         recrutement_id=recrutement.pk, agent_id=membre.utilisateur_id
     ).exists()
 
-    logs = AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=membre.utilisateur_id
-    ).order_by("occurred_at")
+    logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(membre.utilisateur_id),
+        )
+    )
     assert len(logs) == 1
     assert logs[0].action == "AgentRecrutementAjoute"
+    assert logs[0].details == {
+        "type": "agent",
+        "id": str(membre.utilisateur_id),
+        "role": AgentRecrutementRole.CONTRIBUTEUR.value,
+    }
     assert logs[0].actor_id == responsable.utilisateur_id
 
 
@@ -131,14 +139,20 @@ def test_attaches_agent_to_organisme_when_not_attached(db):
     assert liaison.role == AgentOrganismeRole.AGENT.value
     assert liaison.date_revocation is None
 
-    organisme_logs = AuditLogModel.objects.filter(
-        object_type="AgentOrganisme", object_id=bare_agent.utilisateur_id
-    ).order_by("occurred_at")
+    organisme_logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.ORGANISME,
+            details__id=str(bare_agent.utilisateur_id),
+        )
+    )
     assert [log.action for log in organisme_logs] == ["AgentOrganismeRoleAttache"]
     assert organisme_logs[0].actor_id == responsable.utilisateur_id
-    recrutement_logs = AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=bare_agent.utilisateur_id
-    ).order_by("occurred_at")
+    recrutement_logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(bare_agent.utilisateur_id),
+        )
+    )
     assert [log.action for log in recrutement_logs] == ["AgentRecrutementAjoute"]
 
 
@@ -192,14 +206,12 @@ def test_keeps_existing_organisme_role_of_attached_agent(db):
         ).role
         == AgentOrganismeRole.SUPERVISEUR.value
     )
-    assert not AuditLogModel.objects.filter(
-        object_type="AgentOrganisme", object_id=superviseur.utilisateur_id
-    ).exists()
+    assert not AuditLogModel.objects.filter(object_type=ObjectType.ORGANISME).exists()
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=[None, RuntimeError("audit log write failed")]),
 )
 def test_rolls_back_organisme_attachment_when_recrutement_audit_log_fails(db):
@@ -226,8 +238,8 @@ def test_rolls_back_organisme_attachment_when_recrutement_audit_log_fails(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_rolls_back_membership_when_audit_log_write_fails(db):
@@ -280,16 +292,19 @@ def test_reintegrates_previously_revoked_agent(db):
     assert recrutement_agent.role == AgentRecrutementRole.RECRUTEUR.value
     assert recrutement_agent.date_revocation is None
 
-    logs = AuditLogModel.objects.filter(
-        object_type="RecrutementAgent", object_id=membre.utilisateur_id
-    ).order_by("occurred_at")
+    logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(membre.utilisateur_id),
+        )
+    )
     assert len(logs) == 1
     assert logs[0].action == "AgentRecrutementReintegre"
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_rolls_back_reintegration_when_audit_log_write_fails(db):
