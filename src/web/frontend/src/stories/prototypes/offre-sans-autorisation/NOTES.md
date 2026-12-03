@@ -589,7 +589,9 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 
 ## Du recrutement vers l'offre (Alice, 03/12/2026)
 
-- Page d'un recrutement : lien « Voir l'offre » à droite, sur la ligne des onglets (`vraie-app/LienOffre.vue`).
-- Essayé puis écarté par Alice : au bout de la ligne d'informations sous le titre. Le lien pouvait passer à la ligne, alors
-  que l'en-tête est déjà trop haut.
-- **Pour Lucas** : le recrutement doit connaître son offre ; `CspPageContainer` n'a pas d'emplacement au bout des onglets.
+- Page d'un recrutement : « Voir l'offre » au bout de la ligne d'informations sous le titre, au même format que les autres
+  (icône et texte gris), souligné et cliquable (`vraie-app/LienOffre.vue`).
+- Pour ne pas ajouter de ligne à l'en-tête, la ligne d'informations passe sous « Paramètres du recrutement ».
+- Essayés puis écartés par Alice : un lien bleu sur cette ligne (passait à la ligne), puis à droite des onglets.
+- **Pour Lucas** : le recrutement doit connaître son offre ; `CspMeta` n'a pas de version cliquable ; dans `CspPageHeader`,
+  les actions réservent leur largeur sur toute la hauteur de l'en-tête.
