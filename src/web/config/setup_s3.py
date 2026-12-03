@@ -10,11 +10,6 @@ from datetime import UTC, datetime, timedelta
 import boto3
 from botocore.exceptions import ClientError, EndpointConnectionError
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s %(asctime)s [s3-setup] %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
 logger = logging.getLogger("s3-setup")
 
 LOCAL_ENDPOINT_URL = re.compile(r"http://(localhost|127\.0\.0\.1)(:\d{1,5})?/?")
@@ -80,10 +75,18 @@ def purge_old_objects(s3, bucket_name: str, now: datetime) -> None:
         old = [{"Key": o["Key"]} for o in contents if o["LastModified"] < threshold]
         kept += len(contents) - len(old)
         if old:
-            s3.delete_objects(
+            response = s3.delete_objects(
                 Bucket=bucket_name, Delete={"Objects": old, "Quiet": True}
             )
-            deleted += len(old)
+            errors = response.get("Errors", [])
+            for error in errors:
+                logger.warning(
+                    "⚠️ '%s' non supprimé : %s %s",
+                    error["Key"],
+                    error["Code"],
+                    error["Message"],
+                )
+            deleted += len(old) - len(errors)
     logger.info(
         "🧹 Bucket '%s' : %d objet(s) de plus de %s supprimé(s), %d gardé(s)",
         bucket_name,
@@ -94,6 +97,11 @@ def purge_old_objects(s3, bucket_name: str, now: datetime) -> None:
 
 
 def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(levelname)s %(asctime)s [s3-setup] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
     parser = argparse.ArgumentParser(
         description="Crée le bucket S3 s'il n'existe pas ; avec --purge, supprime "
         "ses objets de plus d'une heure (bucket -test d'un hôte local seulement)"

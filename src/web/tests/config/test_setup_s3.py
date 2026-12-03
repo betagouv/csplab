@@ -1,9 +1,14 @@
+import logging
+import shlex
 import sys
-from datetime import timedelta
+import tomllib
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from botocore.exceptions import ClientError
+from botocore.stub import Stubber
+from django.conf import settings
 
 from config.setup_s3 import client, main, purge_old_objects, purge_refusal
 
@@ -36,6 +41,16 @@ def test_purge_refusal_names_a_bucket_without_test_suffix():
     assert refusal is not None
     assert "csplab-candidature-documents-dev" in refusal
     assert purge_refusal(LOCAL_ENDPOINT, "csplab-candidature-documents-test") is None
+
+
+def test_purge_task_targets_the_test_storage():
+    mise = tomllib.loads((settings.BASE_DIR / "mise.toml").read_text())
+    task = mise["tasks"]["s3:purge"]
+    argv = shlex.split(task["run"])
+    options = settings.STORAGES["candidature_documents"]["OPTIONS"]
+
+    assert argv[argv.index("--bucket-name") + 1] == options["bucket_name"]
+    assert task["env"]["WEB_S3_ENDPOINT_URL"] == options["endpoint_url"]
 
 
 @pytest.fixture
@@ -114,3 +129,46 @@ def test_purge_deletes_objects_older_than_one_hour(s3, disposable_bucket):
     purge_old_objects(s3, disposable_bucket, now=deposited_at + timedelta(minutes=61))
 
     assert keys(s3, disposable_bucket) == []
+
+
+def test_purge_logs_and_discounts_the_keys_the_server_refused(s3, caplog):
+    caplog.set_level(logging.INFO, logger="s3-setup")
+    now = datetime.now(UTC)
+    two_hours_ago = now - timedelta(hours=2)
+    with Stubber(s3) as stub:
+        stub.add_response(
+            "list_objects_v2",
+            {
+                "Contents": [
+                    {"Key": "supprime", "LastModified": two_hours_ago},
+                    {"Key": "verrouille", "LastModified": two_hours_ago},
+                ]
+            },
+            {"Bucket": "stub-test"},
+        )
+        stub.add_response(
+            "delete_objects",
+            {
+                "Errors": [
+                    {
+                        "Key": "verrouille",
+                        "Code": "AccessDenied",
+                        "Message": "Access Denied",
+                    }
+                ]
+            },
+            {
+                "Bucket": "stub-test",
+                "Delete": {
+                    "Objects": [{"Key": "supprime"}, {"Key": "verrouille"}],
+                    "Quiet": True,
+                },
+            },
+        )
+
+        purge_old_objects(s3, "stub-test", now=now)
+
+    assert caplog.messages == [
+        "⚠️ 'verrouille' non supprimé : AccessDenied Access Denied",
+        "🧹 Bucket 'stub-test' : 1 objet(s) de plus de 1:00:00 supprimé(s), 0 gardé(s)",
+    ]
