@@ -888,8 +888,8 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `customFields.offerCustomBlock1.customCodeTable3.label` | `criteres.diplome` | « Diplômes d'Etat requis », référentiel Talentsoft « Diplômes d'Etat » (`type`) de 26 codes, ex. `CSPU0002` « Diplôme d'Etat d'infirmier ». `criteres.diplome` reprend le libellé du référentiel pour un `clientCode` connu, sinon le `label` reçu. Utilisé seulement si `diploma` est absent. Une valeur du référentiel « Quotité de temps de travail » (`type`, codes `Temps_plein`, `Temps_noncomplet`) saisie par erreur est rejetée (passée à `null`, l'offre reste ingérée) et signalée dans Sentry ; elle n'est pas reprise dans `conditions.temps_travail`. API fake-ts : objet codé de type « Diplômes d'Etat », `label` = `criteres.diplome`, `clientCode` = son code Talentsoft retrouvé par le libellé, ou chaîne vide si `criteres.diplome` n'est pas l'un des 26 libellés du référentiel (texte libre d'un autre intégrateur, par exemple) ; `null` si `criteres.diplome` est vide. |
 | `experienceLevel.clientCode` | `criteres.experience` | Converti en nom d'`ExperienceLevel`. |
 | `specialisations[].clientCode` | `criteres.specialisations` | Remplacé par le libellé de la spécialisation. |
-| `languages[].languageName.clientCode` | `criteres.langues[].iso_code` | |
-| `languages[].languageLevel.clientCode` | `criteres.langues[].niveau` | |
+| `languages[].languageName.clientCode` | `criteres.langues[].iso_code` | Une langue sans `languageName` ou sans `languageLevel` (objet vide `{}`) est ignorée. |
+| `languages[].languageLevel.clientCode` | `criteres.langues[].niveau` | Traduit par le transcodeur de la source ; une langue au niveau inconnu est ignorée. |
 
 `criteres` n'est envoyé que si au moins un des champs niveau de diplôme, diplôme, expérience, spécialisations, langues, compétences requises ou documents requis est renseigné.
 
@@ -903,7 +903,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `location` | Libellé d'affichage ; le libellé repris vient de `customFields.location.shortText1`. |
 | `modificationDate` | |
 | `contractTypeCountry` | |
-| `organisationDescription` | Capturé nulle part dans la chaîne. API fake-ts : reprend la description de l'organisme Talentsoft lié à l'offre (comme `organisation.description`). |
+| `organisationDescription` | Capturé nulle part dans la chaîne, peut être `null`. API fake-ts : reprend la description de l'organisme Talentsoft lié à l'offre (comme `organisation.description`). |
 | `organisationLogoUrl` | |
 | `_links` | Métadonnées de transport. |
 | `_format` | Métadonnées de transport. |
