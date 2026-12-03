@@ -3,5 +3,8 @@
         role="option"
         id="offers-employer-option-{{ employer.id }}"
         aria-selected="false"
-        data-value="{{ employer.id }}">{{ employer.name }}</li>
+        data-value="{{ employer.id }}"
+        :aria-selected="isActive($el)"
+        @mousedown.prevent
+        @click="choose($el)">{{ employer.name }}</li>
 {% endfor %}

@@ -1,7 +1,11 @@
-<fieldset class="fr-fieldset" aria-labelledby="offers-employer-legend">
+<fieldset class="fr-fieldset"
+          aria-labelledby="offers-employer-legend"
+          x-data="employerFilter">
     <legend class="fr-fieldset__legend fr-text--bold" id="offers-employer-legend">Structure</legend>
     <div class="fr-fieldset__element">
-        <div class="fr-input-group csplab-combobox" data-combobox>
+        <div class="fr-input-group csplab-combobox"
+             x-data="employerCombobox"
+             @focusout="onFocusOut">
             <label class="fr-label" for="offers-employer">Rechercher un employeur</label>
             <input class="fr-input"
                    type="text"
@@ -13,24 +17,37 @@
                    aria-controls="offers-employer-listbox"
                    autocomplete="off"
                    value="{{ search.employer.name|default:'' }}"
+                   x-ref="input"
+                   x-model="employerName"
+                   :aria-expanded="expanded"
+                   :aria-activedescendant="activeId"
+                   @keydown.down.prevent="next"
+                   @keydown.up.prevent="previous"
+                   @keydown.enter="chooseActive"
+                   @keydown.escape.prevent="escape"
+                   @input="onInput"
+                   @change.stop
                    hx-get="{% url 'pages:employer_suggestions' %}"
                    hx-trigger="input changed delay:200ms"
                    hx-target="#offers-employer-listbox"
                    hx-swap="innerHTML"
-                   hx-sync="this:replace"
-                   data-combobox-input>
+                   hx-sync="this:replace">
             <ul class="csplab-combobox__listbox"
                 id="offers-employer-listbox"
                 role="listbox"
                 aria-label="Employeurs suggérés"
-                hidden>
+                hidden
+                x-ref="listbox"
+                :hidden="!expanded"
+                @htmx:after-swap="onOptions">
             </ul>
-            <input type="hidden"
-                   id="offers-employer-id"
-                   name="employeur"
-                   value="{{ search.employer.id|default:'' }}"
-                   data-combobox-value>
         </div>
+        <input type="hidden"
+               id="offers-employer-id"
+               name="employeur"
+               value="{{ search.employer.id|default:'' }}"
+               x-ref="employerValue"
+               :value="employerId">
     </div>
     <div class="fr-fieldset__element">
         <button type="button"
@@ -41,24 +58,34 @@
             <ul class="csplab-tree"
                 role="tree"
                 aria-label="Structures employeuses"
-                data-tree
-                data-tree-value="offers-employer-id"
-                data-tree-label="offers-employer">
+                x-data="structureTree"
+                @keydown="onKeydown"
+                @click="onClick"
+                @focusin="onFocusIn">
                 {% for versant in structure_tree %}
                     {% with versant_id=forloop.counter %}
                         <li role="treeitem"
+                            id="offers-tree-node-{{ versant_id }}"
                             aria-expanded="false"
-                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                            :aria-expanded="isExpanded($el)"
+                            :tabindex="tabIndexOf($el)">
                             <span class="csplab-tree__label" id="offers-tree-{{ versant_id }}"><span class="csplab-tree__toggle fr-icon-arrow-right-s-line fr-icon--sm"
                                                                                                      aria-hidden="true"></span>{{ versant.name }}</span>
-                            <ul role="group" hidden>
+                            <ul role="group" hidden :hidden="isCollapsedGroup($el)">
                                 {% for kind in versant.types %}
-                                    <li role="treeitem" aria-expanded="false" tabindex="-1">
+                                    <li role="treeitem"
+                                        id="offers-tree-node-{{ versant_id }}-{{ forloop.counter }}"
+                                        aria-expanded="false"
+                                        tabindex="-1"
+                                        :aria-expanded="isExpanded($el)"
+                                        :tabindex="tabIndexOf($el)">
                                         <span class="csplab-tree__label"
                                               id="offers-tree-{{ versant_id }}-{{ forloop.counter }}"><span class="csplab-tree__toggle fr-icon-arrow-right-s-line fr-icon--sm"
                                                                                                             aria-hidden="true"></span>{{ kind.name }}</span>
                                         <ul role="group"
                                             hidden
+                                            :hidden="isCollapsedGroup($el)"
                                             hx-get="{% url 'pages:structure_leaves' %}?versant={{ versant.name|urlencode }}&amp;type={{ kind.name|urlencode }}"
                                             hx-trigger="tree:expand once"
                                             hx-swap="innerHTML">

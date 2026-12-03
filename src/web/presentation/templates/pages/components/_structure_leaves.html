@@ -1,7 +1,10 @@
 {% for structure in structures %}
     <li class="csplab-tree__leaf"
         role="treeitem"
+        id="offers-tree-leaf-{{ structure.id }}"
         aria-selected="false"
         tabindex="-1"
-        data-value="{{ structure.id }}">{{ structure.name }}</li>
+        data-value="{{ structure.id }}"
+        :aria-selected="isSelectedEmployer($el)"
+        :tabindex="tabIndexOf($el)">{{ structure.name }}</li>
 {% endfor %}
