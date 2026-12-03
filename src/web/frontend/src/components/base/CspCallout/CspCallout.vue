@@ -135,7 +135,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.35;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--csp-callout-title);
 }
 

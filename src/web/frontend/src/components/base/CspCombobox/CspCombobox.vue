@@ -185,13 +185,13 @@ const announcedStatus = useDebounce(statusMessage, 1000)
   flex-direction: column;
   gap: var(--csp-field-hint-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
 .csp-combobox__hint {
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: var(--csp-font-weight-regular);
   color: var(--text-mention-grey);
 }
 
@@ -258,7 +258,7 @@ const announcedStatus = useDebounce(statusMessage, 1000)
 }
 
 .csp-combobox-content__item-label {
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
 }
 
 .csp-combobox-content__item-description {
@@ -271,7 +271,7 @@ const announcedStatus = useDebounce(statusMessage, 1000)
   align-items: center;
   gap: var(--csp-menu-item-gap);
   color: var(--text-action-high-blue-france);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
 }
 
 .csp-combobox-content__separator {

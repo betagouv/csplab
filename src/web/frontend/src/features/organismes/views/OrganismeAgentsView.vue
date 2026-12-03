@@ -252,7 +252,7 @@ async function handleRevocation(): Promise<void> {
 }
 
 .organisme-agents-section__title {
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   margin: 0 0 var(--csp-space-2);
   font-size: 1.125rem;
 }

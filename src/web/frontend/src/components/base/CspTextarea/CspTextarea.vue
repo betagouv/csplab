@@ -151,7 +151,7 @@ const attrs = useAttrs()
 .csp-textarea-group__label {
   margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 

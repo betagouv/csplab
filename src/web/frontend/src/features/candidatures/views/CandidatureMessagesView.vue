@@ -172,7 +172,7 @@ function startConversation(): void {
 .candidature-messages__title {
   margin: 0;
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: var(--csp-font-weight-regular);
 }
 
 .candidature-messages__none {
@@ -180,7 +180,7 @@ function startConversation(): void {
   padding: 0 var(--csp-space-4);
   color: var(--text-mention-grey);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
 }
 
 @container panel (max-width: 48rem) {

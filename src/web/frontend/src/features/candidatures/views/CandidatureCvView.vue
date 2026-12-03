@@ -111,7 +111,7 @@ const titleId = useId()
 .candidature-cv__title {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-title-grey);
 }
 
