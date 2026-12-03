@@ -9,6 +9,25 @@ Seul l'en-tête change.
 - **A. Institutionnelle** : bloc-marque empilé avec la devise, CSPLab à côté.
 - **B. Compacte** : une ligne, sans la devise. Le bouton remonte de 75 px sur téléphone.
 
+## Mode design
+
+Interrupteur applicable à A comme à B, demandé pour donner du corps au courriel. Pas d'identité graphique encore :
+proposition libre, sur le thème du recrutement.
+
+- Liseré bleu, corail et menthe au-dessus de l'en-tête.
+- Bandeau lavande : étiquette (Invitation, Candidature, Message), titre et illustration propre à chaque courriel
+  (bâtiment, équipe, candidature validée, enveloppe, bulles de dialogue).
+- Coins arrondis sur la carte, le bandeau et le bouton ; pied teinté en gris.
+- Sans images, le bandeau garde son étiquette et son titre. Sur téléphone, l'illustration passe à 80 px.
+- Le bouton reste visible sans défiler sur 375 × 667 px (bas du bouton à 565 px au pire, variante A). HTML d'environ 9 Ko.
+
+À trancher :
+
+- les cinq titres du bandeau sont des propositions, absents des tickets. Le titre s'ajoute à la version texte ;
+- les illustrations sont en SVG dans le prototype. En production, il faudra des PNG hébergés, car Gmail et Outlook
+  n'affichent pas le SVG ;
+- Outlook sur ordinateur n'affiche pas les coins arrondis : les angles y seront droits.
+
 ## Écarts avec les tickets 2383 à 2387
 
 Le 2382 l'emporte :

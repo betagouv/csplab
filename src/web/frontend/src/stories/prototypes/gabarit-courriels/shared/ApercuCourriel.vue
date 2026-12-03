@@ -14,6 +14,7 @@ const sombre = ref(false)
 const sansImages = ref(false)
 const texteBrut = ref(false)
 const sansNom = ref(false)
+const design = ref(false)
 
 const optionsCourriel = COURRIELS.map(c => ({ value: c.id, label: c.libelle }))
 const optionsEcran = [
@@ -23,14 +24,14 @@ const optionsEcran = [
 
 const courriel = computed(() => COURRIELS.find(c => c.id === choix.value)!)
 const nom = computed(() => sansNom.value ? '' : courriel.value.destinataire)
-const texte = computed(() => courrielTexte(courriel.value, nom.value))
+const texte = computed(() => courrielTexte(courriel.value, nom.value, design.value))
 
 const apercus = computed(() => props.entetes.map(({ titre, html }) => {
-  let source = courrielHtml(courriel.value, html, nom.value)
+  let source = courrielHtml(courriel.value, html, nom.value, design.value)
   // L'aperçu force le thème choisi, quel que soit celui du poste.
-  source = source.replace('@media (prefers-color-scheme: dark)', sombre.value ? '@media all' : '@media not all')
+  source = source.replaceAll('@media (prefers-color-scheme: dark)', sombre.value ? '@media all' : '@media not all')
   if (sansImages.value) {
-    source = source.replace(/<img src="[^"]*"/g, '<img')
+    source = source.replace(/(<img[^>]*?) src="[^"]*"/g, '$1')
   }
   return { titre, source }
 }))
@@ -50,6 +51,10 @@ const apercus = computed(() => props.entetes.map(({ titre, html }) => {
         legend="Écran"
         size="sm"
         :options="optionsEcran"
+      />
+      <CspSwitch
+        v-model="design"
+        label="Mode design"
       />
       <CspSwitch
         v-model="sombre"
