@@ -1,0 +1,25 @@
+{
+  "name": "csplab-candidate-front",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.1.14",
+    "@astrojs/vue": "7.1.6",
+    "@gouvfr/dsfr": "1.14.2",
+    "astro": "7.4.13",
+    "reka-ui": "2.9.10",
+    "vue": "3.5.45"
+  },
+  "devDependencies": {
+    "sass": "1.108.2"
+  }
+}

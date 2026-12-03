@@ -1,0 +1,18 @@
+---
+interface Props {
+  offerId: number
+  title: string
+  favorite: boolean
+}
+
+const { offerId, title, favorite } = Astro.props
+---
+
+<button
+  type="button"
+  class:list={['fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-btn--icon-left csplab-offer__favorite', favorite ? 'fr-icon-star-fill' : 'fr-icon-star-line']}
+  aria-pressed={String(favorite)}
+  data-favorite-url={`/offres/${offerId}/favori`}
+>
+  Favori<span class="fr-sr-only"> : {title}</span>
+</button>

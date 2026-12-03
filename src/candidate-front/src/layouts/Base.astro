@@ -1,0 +1,51 @@
+---
+import '@gouvfr/dsfr/dist/dsfr.min.css'
+import '@gouvfr/dsfr/dist/utility/utility.min.css'
+import '../../../web/presentation/assets/styles/main.scss'
+import { ClientRouter } from 'astro:transitions'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+
+interface Props {
+  title: string
+  description: string
+}
+
+const { title, description } = Astro.props
+---
+
+<!doctype html>
+<html lang="fr" data-fr-scheme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content={description}>
+    <meta name="theme-color" content="#000091">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>{title} | CSPLab</title>
+    <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+    <meta property="og:title" content="CSPLab">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <slot name="head" />
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <div class="fr-skiplinks">
+      <nav role="navigation" class="fr-container" aria-label="Accès rapide">
+        <ul class="fr-skiplinks__list">
+          <li><a class="fr-link" href="#content">Contenu</a></li>
+          <li><a class="fr-link" href="#footer">Pied de page</a></li>
+        </ul>
+      </nav>
+    </div>
+    <Header />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '@gouvfr/dsfr/dist/dsfr.module.min.js'
+    </script>
+  </body>
+</html>

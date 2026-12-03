@@ -1,0 +1,126 @@
+---
+import type { OffersPage } from '../../lib/offers'
+import EmployerCombobox from '../../../../web/frontend/src/islands/EmployerCombobox.vue'
+import StructureTree from '../../../../web/frontend/src/islands/StructureTree.vue'
+import OffersResults from '../../components/OffersResults.astro'
+import Base from '../../layouts/Base.astro'
+import { fetchDjangoJson } from '../../lib/django'
+
+const data = await fetchDjangoJson<OffersPage>(Astro.request, `/offres.json${Astro.url.search}`, Astro.response.headers)
+const { search, options } = data
+---
+
+<Base title="Offres d'emploi" description="Recherchez parmi les offres d'emploi de la fonction publique.">
+  <meta slot="head" name="csrf-token" content={data.csrf_token}>
+  <div class="fr-pb-6w">
+    <div class="fr-container">
+      <nav role="navigation" class="fr-breadcrumb" aria-label="vous êtes ici :">
+        <button type="button" class="fr-breadcrumb__button" aria-expanded="false" aria-controls="breadcrumb">Voir le fil d’Ariane</button>
+        <div class="fr-collapse" id="breadcrumb">
+          <ol class="fr-breadcrumb__list">
+            <li><a class="fr-breadcrumb__link" href="/">Accueil</a></li>
+            <li><a class="fr-breadcrumb__link" aria-current="page">Offres d'emploi</a></li>
+          </ol>
+        </div>
+      </nav>
+    </div>
+    <div class="fr-container">
+      <h1 class="fr-mb-4w">Nos offres</h1>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-4">
+          <form id="offers-form" class="csplab-offers__filters" action="/offres" method="get" role="search" aria-label="Rechercher une offre" transition:persist="offers-form" data-offers-form>
+            <div class="fr-search-bar fr-mb-3w">
+              <label class="fr-label" for="offers-q">Taper un métier, mot-clé ou référence</label>
+              <input class="fr-input" type="search" id="offers-q" name="q" value={search.query} placeholder="Taper un métier, mot-clé ou référence">
+              <button class="fr-btn" type="submit">Rechercher</button>
+            </div>
+            <section class="fr-accordion csplab-offers__accordion">
+              <h2 class="fr-accordion__title fr-hidden-md">
+                <button type="button" class="fr-accordion__btn" aria-expanded="false" aria-controls="offers-filters">Filtres</button>
+              </h2>
+              <h2 class="fr-h6 fr-hidden fr-unhidden-md">Filtres</h2>
+              <div class="fr-collapse csplab-offers__filters-collapse" id="offers-filters">
+                <fieldset class="fr-fieldset" aria-labelledby="offers-location-legend">
+                  <legend class="fr-fieldset__legend fr-text--bold" id="offers-location-legend">Localisation</legend>
+                  <div class="fr-fieldset__element">
+                    <button type="button" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-map-pin-2-line fr-btn--icon-left" data-geolocate data-geolocate-latitude="offers-lat" data-geolocate-longitude="offers-lon" data-geolocate-message="offers-geolocation-message">
+                      Géolocalisez-moi
+                    </button>
+                    <p class="fr-message fr-mt-1v" id="offers-geolocation-message">{search.position && 'Recherche autour de votre position.'}</p>
+                    <input type="hidden" id="offers-lat" name="lat" value={search.position?.[0] ?? ''}>
+                    <input type="hidden" id="offers-lon" name="lon" value={search.position?.[1] ?? ''}>
+                  </div>
+                  <div class="fr-fieldset__element">
+                    <div class="fr-select-group">
+                      <label class="fr-label" for="offers-distance">Distance maximale en kilomètres</label>
+                      <select class="fr-select" id="offers-distance" name="distance">
+                        <option value="">Indifférente</option>
+                        {options.distances.map(distance => <option value={distance} selected={distance === search.distance}>{distance} km</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="fr-fieldset__element">
+                    <div class="fr-select-group">
+                      <label class="fr-label" for="offers-region">Région</label>
+                      <select class="fr-select" id="offers-region" name="region">
+                        <option value="">Toutes les régions</option>
+                        {options.regions.map(region => <option value={region} selected={region === search.region}>{region}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                </fieldset>
+                <div class="fr-select-group">
+                  <label class="fr-label" for="offers-domain">Domaine</label>
+                  <select class="fr-select" id="offers-domain" name="domaine">
+                    <option value="">Tous les domaines</option>
+                    {options.domains.map(domain => <option value={domain} selected={domain === search.domain}>{domain}</option>)}
+                  </select>
+                </div>
+                <div class="fr-select-group">
+                  <label class="fr-label" for="offers-versant">Versant</label>
+                  <select class="fr-select" id="offers-versant" name="versant">
+                    <option value="">Toutes les fonctions publiques</option>
+                    {options.versants.map(versant => <option value={versant} selected={versant === search.versant}>{versant}</option>)}
+                  </select>
+                </div>
+                <fieldset class="fr-fieldset" aria-labelledby="offers-employer-legend">
+                  <legend class="fr-fieldset__legend fr-text--bold" id="offers-employer-legend">Structure</legend>
+                  <div class="fr-fieldset__element">
+                    <div class="fr-input-group">
+                      <EmployerCombobox client:load inputId="offers-employer" fieldId="offers-employer-id" suggestionsUrl="/offres/employeurs.json" />
+                    </div>
+                    <input type="hidden" id="offers-employer-id" name="employeur" value={search.employer?.id ?? ''} data-employer-name={search.employer?.name ?? ''}>
+                  </div>
+                  <div class="fr-fieldset__element">
+                    <button type="button" class="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-list-unordered fr-btn--icon-left" aria-expanded="false" aria-controls="offers-structure-tree">Parcourir les structures</button>
+                    <div class="fr-collapse" id="offers-structure-tree">
+                      <StructureTree client:idle fieldId="offers-employer-id" treeUrl="/offres/structures.json" leavesUrl="/offres/structures/employeurs.json" />
+                    </div>
+                  </div>
+                </fieldset>
+                <div class="fr-toggle fr-mb-3w">
+                  <input type="checkbox" class="fr-toggle__input" id="offers-telework" name="teletravail" value="1" checked={search.telework}>
+                  <label class="fr-toggle__label" for="offers-telework">Télétravail possible</label>
+                </div>
+                <a class="fr-link fr-icon-delete-line fr-link--icon-left" href="/offres">Effacer tous les filtres</a>
+              </div>
+            </section>
+          </form>
+        </div>
+        <div class="fr-col-12 fr-col-md-8">
+          <div id="results-zone" class="csplab-results-loading">
+            <OffersResults data={data} />
+          </div>
+          <div id="results-live-region" class="fr-sr-only" role="status" aria-live="polite" transition:persist="results-live-region"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/offers-search'
+  import '../../scripts/drawer'
+  import '../../scripts/favorite'
+  import '../../../../web/presentation/static/candidate/js/geolocate.js'
+</script>

@@ -10,6 +10,9 @@ export const employer = ref<Employer | null>(null)
 let field: HTMLInputElement | null = null
 
 export function bindEmployerField(fieldId: string): void {
+  if (typeof document === 'undefined') {
+    return
+  }
   const input = document.getElementById(fieldId)
   if (!(input instanceof HTMLInputElement) || input === field) {
     return

@@ -1,0 +1,67 @@
+---
+import type { OffersPage } from '../lib/offers'
+import { formatSince, pageUrl, plural } from '../lib/offers'
+import FavoriteButton from './FavoriteButton.astro'
+
+interface Props {
+  data: OffersPage
+}
+
+const { data } = Astro.props
+const { total, offers, page, favorites } = data
+---
+
+<h2 class="fr-h5 fr-mb-3w">{total} {plural(total, 'offre')} d'emploi {plural(total, 'trouvée')}</h2>
+{offers.length > 0
+  ? (
+      <ul class="csplab-offers__list">
+        {offers.map(offer => (
+          <li class="csplab-offer fr-enlarge-link fr-mb-3w">
+            <div class="csplab-offer__logo"><span>{offer.versant}</span></div>
+            <div class="csplab-offer__body">
+              <p class="fr-tag fr-tag--sm fr-mb-1w">{offer.domain}</p>
+              <h3 class="fr-h6 fr-mb-1w">
+                <a href={`/offres/${offer.id}`} data-drawer-open>{offer.title}</a>
+              </h3>
+              <p class="fr-text--xs fr-mb-1v">
+                <span class="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true"></span>
+                {offer.place}
+              </p>
+              <p class="fr-text--xs fr-mb-1v">
+                <span class="fr-icon-building-line fr-icon--sm" aria-hidden="true"></span>
+                {offer.employer}
+              </p>
+              <p class="fr-text--xs fr-mb-2w">
+                <span class="fr-icon-calendar-line fr-icon--sm" aria-hidden="true"></span>
+                En ligne depuis le {formatSince(offer.since)}
+              </p>
+              <FavoriteButton offerId={offer.id} title={offer.title} favorite={favorites.includes(offer.id)} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  : <p>Aucune offre ne correspond à votre recherche.</p>}
+{page.count > 1 && (
+  <nav role="navigation" class="fr-pagination" aria-label="Pagination">
+    <ul class="fr-pagination__list">
+      <li>
+        {page.previous
+          ? <a class="fr-pagination__link fr-pagination__link--prev fr-pagination__link--lg-label" href={pageUrl(Astro.url, page.previous)}>Page précédente</a>
+          : <a class="fr-pagination__link fr-pagination__link--prev fr-pagination__link--lg-label" aria-disabled="true" role="link">Page précédente</a>}
+      </li>
+      {page.range.map(number => (
+        <li>
+          {number === null
+            ? <a class="fr-pagination__link fr-unhidden-lg">…</a>
+            : <a class="fr-pagination__link" href={pageUrl(Astro.url, number)} aria-current={number === page.number ? 'page' : undefined} title={`Page ${number}`}>{number}</a>}
+        </li>
+      ))}
+      <li>
+        {page.next
+          ? <a class="fr-pagination__link fr-pagination__link--next fr-pagination__link--lg-label" href={pageUrl(Astro.url, page.next)}>Page suivante</a>
+          : <a class="fr-pagination__link fr-pagination__link--next fr-pagination__link--lg-label" aria-disabled="true" role="link">Page suivante</a>}
+      </li>
+    </ul>
+  </nav>
+)}

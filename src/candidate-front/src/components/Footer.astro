@@ -1,0 +1,54 @@
+---
+const governmentLinks = [
+  { id: 'gouvernement', host: 'info.gouv.fr', href: 'https://www.info.gouv.fr' },
+  { id: 'servicepublic', host: 'service-public.gouv.fr', href: 'https://service-public.gouv.fr' },
+  { id: 'legifrance', host: 'legifrance.gouv.fr', href: 'https://legifrance.gouv.fr' },
+  { id: 'datagouv', host: 'data.gouv.fr', href: 'https://data.gouv.fr' },
+]
+const bottomLinks = [
+  { label: 'Accessibilité : non conforme', href: '/accessibilite' },
+  { label: 'Mentions légales', href: '/mentions-legales' },
+  { label: 'Données personnelles', href: '/confidentialite' },
+  { label: 'Gestion des cookies', href: '#' },
+  { label: 'Conditions générales d\'utilisation', href: '/conditions-generales' },
+]
+---
+
+<footer class="fr-footer" role="contentinfo" id="footer">
+  <div class="fr-container">
+    <div class="fr-footer__body">
+      <div class="fr-footer__brand fr-enlarge-link">
+        <a id="footer-operator" href="/" title="Retour à la page d'accueil — CSPLab">
+          <p class="fr-logo">République<br>française</p>
+        </a>
+      </div>
+      <div class="fr-footer__content">
+        <p class="fr-footer__content-desc">
+          Aider les candidats à comprendre et à trouver plus facilement leur voie dans le service public
+        </p>
+        <ul class="fr-footer__content-list">
+          {governmentLinks.map(link => (
+            <li class="fr-footer__content-item">
+              <a target="_blank" rel="noopener external" title={`${link.host} - Ouvre une nouvelle fenêtre`} id={`footer__content-link-${link.id}`} class="fr-footer__content-link" href={link.href}>{link.host}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="fr-footer__bottom">
+      <ul class="fr-footer__bottom-list">
+        {bottomLinks.map(link => (
+          <li class="fr-footer__bottom-item">
+            <a class="fr-footer__bottom-link" href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="fr-footer__bottom-copy">
+        <p>
+          Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous
+          <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener external" title="Licence etalab-2.0 - Ouvre une nouvelle fenêtre">licence etalab-2.0</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
