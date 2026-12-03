@@ -115,7 +115,7 @@ const icone = (t: Type) => TYPES.find(x => x.id === t)!.icone
         id="historique-titre"
         class="historique__titre"
       >
-        Historique d'activité de l'offre
+        Historique d'activité
       </h2>
       <p class="historique__aide">
         Retrouvez les actions effectuées sur l'offre : création, modifications, publication et diffusion, et qui les a faites.

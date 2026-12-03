@@ -123,7 +123,7 @@ const onglets = computed<CspTabItem<Onglet>[]>(() => [
   ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),
   // Onglet « Recrutement » pour une offre qui en a un (retour PO, 01/12/2026, piste à tester).
   ...(avecRecrutement.value ? [{ value: 'recrutement' as const, label: 'Recrutement', icon: 'ri:team-line' }] : []),
-  { value: 'activite', label: 'Activité', icon: 'ri:history-line' },
+  { value: 'activite', label: 'Historique d\'activité', icon: 'ri:history-line' },
 ])
 const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
 // Historique d'activité, le plus récent d'abord.
@@ -176,7 +176,7 @@ const menu = computed(() => [
     items: [
       ...(avecRecrutement.value ? [{ label: 'Voir le recrutement', icon: 'ri:team-line', onSelect: () => aller({ nom: 'recrutement', id: o.value.id }) }] : []),
       ...(horsAts.value ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
-      { label: 'Activité', icon: 'ri:history-line', onSelect: () => (onglet.value = 'activite') },
+      { label: 'Historique d\'activité', icon: 'ri:history-line', onSelect: () => (onglet.value = 'activite') },
     ],
   },
   ...(o.value.etat === 'publiee' && peutPublier.value && !horsAts.value

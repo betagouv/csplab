@@ -610,3 +610,14 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   l'ancienne est passée.
 - Mots écartés par Alice : « dépublié », « suspendu » (mal adapté à la fin de publication), « plus en ligne » (négation).
 - À surveiller : « Hors ligne » et « Hors ATS » (colonne Candidatures) se ressemblent sans vouloir dire la même chose.
+
+## « Historique d'activité » partout (Alice, 03/12/2026)
+
+- Un seul nom pour la même chose, avec la même icône (`ri:history-line`) :
+  - page d'une offre : onglet, titre et menu « … » (avant : « Activité », « Historique d'activité de l'offre ») ;
+  - page d'un recrutement : onglet « Activités et tâches » et sa page à venir ;
+  - panneau d'une candidature : l'encart « Dernières activités » ; son onglet s'appelait déjà « Historique d'activité ».
+- Inchangés, car ce n'est pas l'historique : colonnes « Dernière activité » (une date) et « N activités récentes » (un nombre).
+- À trancher : « Activités et tâches » annonçait aussi des tâches. Le nouveau nom ne les couvre pas.
+- L'ancien prototype `creation-offre` n'est pas modifié (« Journal d'activité », « Historique »).
+- **Pour Lucas** : `RECRUTEMENT_DETAIL_TAB_LABELS`, `ActivitesTachesView.vue`, `CandidatureActivites.vue`.

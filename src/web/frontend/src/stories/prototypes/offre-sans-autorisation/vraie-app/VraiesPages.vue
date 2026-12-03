@@ -17,7 +17,7 @@ import ComparatifTypes from './ComparatifTypes.vue'
 import { ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
 import LienOffre from './LienOffre.vue'
-import { installerParametresRecrutement, retirerOngletEquipe } from './parametres-recrutement'
+import { adapterOnglets, installerParametresRecrutement } from './parametres-recrutement'
 import { appliquerRoles } from './roles'
 import { appliquerVocabulaire } from './vocabulaire'
 
@@ -38,14 +38,14 @@ let app: App | undefined
 let remettreColonnes: (() => void) | undefined
 let remettreRoles: (() => void) | undefined
 let arreterVocabulaire: (() => void) | undefined
-let remettreOnglet: (() => void) | undefined
+let remettreOnglets: (() => void) | undefined
 
 onMounted(() => {
   installerFauxServeur()
   remettreColonnes = appliquerColonnes()
   remettreRoles = appliquerRoles()
   arreterVocabulaire = appliquerVocabulaire()
-  remettreOnglet = retirerOngletEquipe()
+  remettreOnglets = adapterOnglets()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
   const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/parametres/equipe' }
@@ -77,7 +77,7 @@ onBeforeUnmount(() => {
   remettreColonnes?.()
   remettreRoles?.()
   arreterVocabulaire?.()
-  remettreOnglet?.()
+  remettreOnglets?.()
 })
 </script>
 
