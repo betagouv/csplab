@@ -573,6 +573,8 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   préparer » est masquée tant que le bandeau est là, puis revient.
 - Perdus avec la page de succès, à replacer ou non : l'incitation à multidiffuser, et le délai de 24 heures de France
   Travail (toujours visible dans l'onglet Multidiffusion).
-- À trancher : pas de confirmation avant de publier ; « Sites de diffusion » et « Multidiffusion » contiennent maintenant
+- **Confirmation depuis la liste « Mes offres »** (Alice, 03/12/2026) : « Publier l'offre ? », avec les sites et la date de
+  fin (`ActionsOffreCell.vue`). Pas de confirmation dans le formulaire ni sur la page de l'offre.
+- À trancher : « Sites de diffusion » et « Multidiffusion » contiennent maintenant
   aussi la date (renommer en « Publication » ?).
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).

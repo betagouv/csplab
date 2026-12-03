@@ -6,7 +6,7 @@ import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import { dupliquer } from '../dupliquer'
 import { useNav } from '../nav'
-import { db, retirer, sauvegarder, UTILISATEUR } from '../store'
+import { CANAUX_DIFFUSION, dateLongue, db, retirer, sauvegarder, UTILISATEUR } from '../store'
 import { actionOffre, horsAts } from '../suivi'
 
 // Menu « … » d'une offre. Une seule action pour arrêter la diffusion (retour PO, point 6), appelée « Mettre en pause »
@@ -22,6 +22,17 @@ const hors = computed(() => horsAts(props.row))
 const action = computed(() => props.row.etat === 'retiree' && peutPublier.value && !hors.value
   ? { type: 'remettre', label: 'Remettre en ligne', ecran: { nom: 'offre' as const, id: props.row.id, section: 'remettre' } }
   : actionOffre(props.row, Boolean(peutPublier.value)))
+// Publier depuis la liste demande une confirmation (Alice, 03/12/2026) : ici, on n'a pas relu l'offre avant.
+const publication = ref(false)
+const sites = computed(() => CANAUX_DIFFUSION.filter(c => props.row.canaux.includes(c.id)).map(c => c.nom).join(', '))
+function agir() {
+  if (action.value?.type === 'publier') {
+    publication.value = true
+  }
+  else if (action.value) {
+    aller(action.value.ecran)
+  }
+}
 const retrait = ref(false)
 function confirmerRetrait() {
   retirer(props.row, 'pause')
@@ -56,7 +67,7 @@ const sections = computed(() => [{
       :label="action.label"
       size="sm"
       :variant="action.type === 'continuer' ? 'secondary' : 'primary'"
-      @click.stop="aller(action.ecran)"
+      @click.stop="agir"
     />
     <CspDropdownMenu
       :sections="sections"
@@ -73,6 +84,26 @@ const sections = computed(() => [{
       </template>
     </CspDropdownMenu>
 
+    <CspDialog
+      v-model:open="publication"
+      title="Publier l'offre ?"
+      size="sm"
+    >
+      <p class="texte">
+        « {{ row.titre }} » sera publiée sur {{ sites }}, jusqu'au {{ dateLongue(row.dateFin) }}.
+      </p>
+      <template #footer>
+        <CspButton
+          label="Annuler"
+          variant="secondary"
+          @click="publication = false"
+        />
+        <CspButton
+          label="Publier"
+          @click="aller({ nom: 'publier', id: row.id })"
+        />
+      </template>
+    </CspDialog>
     <CspDialog
       v-model:open="retrait"
       title="Mettre l'offre en pause ?"
