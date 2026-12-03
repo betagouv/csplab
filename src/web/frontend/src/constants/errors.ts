@@ -1,0 +1,25 @@
+import type { ApiErrorCode } from '@/api/errors'
+
+export const UNEXPECTED_ERROR_TEXT = 'Une erreur inattendue est survenue. Réessayez dans quelques instants.'
+
+export const NETWORK_ERROR_TEXT = 'Vérifiez votre connexion, puis réessayez.'
+
+const SESSION_EXPIRED_TEXT = 'Votre session a expiré. Rechargez la page, puis réessayez.'
+
+export const ERROR_TEXTS: Record<ApiErrorCode, string> = {
+  invalid: 'Certaines informations saisies ne sont pas valides.',
+  not_authenticated: SESSION_EXPIRED_TEXT,
+  authentication_failed: SESSION_EXPIRED_TEXT,
+  csrf_failed: SESSION_EXPIRED_TEXT,
+  permission_denied: 'Vous n\'avez pas les droits pour effectuer cette action.',
+  not_found: 'Cet élément n\'existe pas ou n\'est plus accessible.',
+  throttled: 'Trop de demandes en peu de temps. Réessayez dans quelques instants.',
+  unsupported_media_type: 'Ce format de fichier n\'est pas pris en charge.',
+  method_not_allowed: UNEXPECTED_ERROR_TEXT,
+  not_acceptable: UNEXPECTED_ERROR_TEXT,
+  parse_error: UNEXPECTED_ERROR_TEXT,
+  server_error: UNEXPECTED_ERROR_TEXT,
+  error: UNEXPECTED_ERROR_TEXT,
+  siret_already_exists: 'Ce SIRET est déjà utilisé par un autre organisme.',
+  agent_already_attached: 'Cet utilisateur est déjà rattaché à l\'organisme.',
+}
