@@ -1502,10 +1502,14 @@ class OffersInputSerializer(serializers.Serializer):
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:
             return value
+        field = self.fields["url_candidature"]
         try:
-            return str(HttpUrl(value))
+            normalized = str(HttpUrl(value))
         except PydanticValidationError as e:
             raise serializers.ValidationError(INVALID_APPLICATION_URL) from e
+        if len(normalized) > field.max_length:
+            field.fail("max_length", max_length=field.max_length)
+        return normalized
 
     def validate_localisation(self, value):
         if not value:
@@ -1533,18 +1537,6 @@ class OffersInputSerializer(serializers.Serializer):
         if len(roles) != len(set(roles)):
             raise serializers.ValidationError("Au plus un contact par rôle.")
         return sorted(value, key=lambda contact: CONTACT_ROLES.index(contact["role"]))
-
-    def validate_url_candidature(self, value: str | None) -> str | None:
-        if value is None:
-            return None
-        field = self.fields["url_candidature"]
-        try:
-            normalized = str(HttpUrl(value))
-        except PydanticValidationError:
-            field.fail("invalid")
-        if len(normalized) > field.max_length:
-            field.fail("max_length", max_length=field.max_length)
-        return normalized
 
     def validate(self, data):
         if data.get("titre_long") == data["titre"]:

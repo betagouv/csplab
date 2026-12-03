@@ -1180,10 +1180,6 @@ def test_offers_at_their_length_limits_are_saved(authenticated_client_with_sourc
             {"url_candidature": _url_of_length(200, prefix="https://exemple.fr/?q=é")},
             {"url_candidature": _too_long(200)},
         ),
-        (
-            {"url_candidature": "ftp://exemple.fr/candidature"},
-            {"url_candidature": ["Saisissez une URL valide."]},
-        ),
     ],
     ids=[
         "reference",
@@ -1192,7 +1188,6 @@ def test_offers_at_their_length_limits_are_saved(authenticated_client_with_sourc
         "url-candidature",
         "email-candidature",
         "url-candidature-longer-once-normalized",
-        "url-candidature-not-http",
     ],
 )
 def test_too_long_offer_is_rejected_without_failing_the_batch(

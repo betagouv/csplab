@@ -19,7 +19,3 @@ enregistrée.
   accentués encodés, domaine accentué en `xn--…`, `/` ajouté après le domaine quand
   le lien n'a pas de chemin ;
 - `email_candidature` : 254 caractères.
-
-Une `url_candidature` acceptée comme URL mais refusée à la normalisation (par exemple
-`ftp://…`) était déjà rejetée : l'erreur est désormais rattachée au champ,
-`{"url_candidature": ["Saisissez une URL valide."]}`, au lieu d'un texte libre.

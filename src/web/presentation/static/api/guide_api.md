@@ -398,11 +398,8 @@ longueur et de valeurs autorisées**.
 | `titre` | Obligatoire. **150 caractères maximum.** |
 | `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. Peut être vide. **1 500 caractères maximum.** |
 | `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
-| `url_candidature` | Lien web pour candidater. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
+| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
 | `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
-| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. |
-| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. |
-| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**
 > `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
