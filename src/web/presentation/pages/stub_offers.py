@@ -31,7 +31,7 @@ _HAND_WRITTEN = [
         "region": "Nouvelle-Aquitaine",
         "place": "Gironde (33)",
         "versant": "Fonction publique Hospitalière",
-        "employer": "Centre Hospitalier Universitaire de Bordeaux",
+        "employer": "Centre hospitalier universitaire de Bordeaux",
         "since": date(2026, 11, 2),
         "telework": False,
     },
