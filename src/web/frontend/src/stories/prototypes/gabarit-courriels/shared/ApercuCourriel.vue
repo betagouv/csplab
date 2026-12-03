@@ -14,6 +14,7 @@ const sombre = ref(false)
 const sansImages = ref(false)
 const texteBrut = ref(false)
 const sansNom = ref(false)
+const role = ref(0)
 const design = ref(false)
 
 const optionsCourriel = COURRIELS.map(c => ({ value: c.id, label: c.libelle }))
@@ -22,7 +23,18 @@ const optionsEcran = [
   { value: 'telephone' as const, label: 'Téléphone' },
 ]
 
-const courriel = computed(() => COURRIELS.find(c => c.id === choix.value)!)
+const brut = computed(() => COURRIELS.find(c => c.id === choix.value)!)
+const optionsRole = computed(() => brut.value.roles?.map((r, i) => ({ value: String(i), label: r.libelle })) ?? [])
+const roleChoisi = computed({
+  get: () => String(role.value),
+  set: (v: string) => {
+    role.value = Number(v)
+  },
+})
+const courriel = computed(() => {
+  const variante = brut.value.roles?.[role.value]
+  return variante ? { ...brut.value, avant: variante.avant } : brut.value
+})
 const nom = computed(() => sansNom.value ? '' : courriel.value.destinataire)
 const texte = computed(() => courrielTexte(courriel.value, nom.value, design.value))
 
@@ -45,6 +57,13 @@ const apercus = computed(() => props.entetes.map(({ titre, html }) => {
         legend="Courriel"
         size="sm"
         :options="optionsCourriel"
+      />
+      <CspSegmentedControl
+        v-if="optionsRole.length"
+        v-model="roleChoisi"
+        legend="Rôle"
+        size="sm"
+        :options="optionsRole"
       />
       <CspSegmentedControl
         v-model="ecran"

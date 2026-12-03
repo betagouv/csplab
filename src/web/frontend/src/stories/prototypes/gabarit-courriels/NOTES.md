@@ -35,6 +35,17 @@ Le 2382 l'emporte :
 - signature candidat « L'équipe [organisme] » ;
 - mention de non-réponse dans le pied seulement.
 
+## Invitation à un organisme : texte revu
+
+- « Vous êtes invité à rejoindre l'organisme **[organisme]** sur l'ATS CSPLab. » Le nom de l'organisme est en gras.
+- Puis une phrase de droits selon le rôle. Le ticket 2383 parle de « Responsable organisme ou Agent », or l'application
+  ne connaît que Superviseur et Agent :
+  - Superviseur : administrer l'organisme, inviter des utilisateurs, attribuer les responsables des recrutements et
+    gérer toutes les offres d'emploi ;
+  - Agent : accéder à l'espace de l'organisme et participer aux recrutements auxquels il est rattaché, avec en option
+    « rédiger » ou « rédiger et publier » les offres d'emploi (droits du prototype offre-sans-autorisation).
+- Le sélecteur « Rôle » de l'aperçu montre les quatre cas. « Rôle de » devient « rôle d' » devant Agent.
+
 ## Invitation au recrutement : texte revu
 
 - « Vous êtes invité à rejoindre l'équipe de recrutement pour l'offre **[offre]** au sein de l'organisme [organisme]. »

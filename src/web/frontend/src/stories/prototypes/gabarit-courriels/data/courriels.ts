@@ -11,6 +11,8 @@ export interface Courriel {
   objet: string
   apercu: string
   avant: string[]
+  // Textes selon le rôle attribué : remplacent `avant` quand un rôle est choisi.
+  roles?: { libelle: string, avant: string[] }[]
   bouton: string
   lien: string
   apres: string[]
@@ -23,6 +25,18 @@ const SITE = 'https://csplab.beta.gouv.fr'
 
 export const URL_DONNEES_PERSONNELLES = `${SITE}/confidentialite`
 export const ADRESSE_EXPEDITION = 'notifications@csplab.beta.gouv.fr'
+
+// Droits repris des descriptions de l'application (organismes/constants/organisme.ts) ; droits sur les offres
+// d'après le prototype offre-sans-autorisation (retour PO du 02/12/2026).
+const INVITATION_ORGANISME = `Vous êtes invité à rejoindre l’organisme **${ORGANISME}** sur l’ATS CSPLab.`
+const AGENT = 'Vous aurez le rôle d’Agent : vous pourrez accéder à l’espace de l’organisme et participer aux recrutements auxquels vous serez rattaché'
+
+const ROLES_ORGANISME = [
+  { libelle: 'Superviseur', avant: [INVITATION_ORGANISME, 'Vous aurez le rôle de Superviseur : vous pourrez administrer l’organisme, inviter des utilisateurs, attribuer les responsables des recrutements et gérer toutes les offres d’emploi.'] },
+  { libelle: 'Agent', avant: [INVITATION_ORGANISME, `${AGENT}.`] },
+  { libelle: 'Agent qui rédige', avant: [INVITATION_ORGANISME, `${AGENT}, ainsi que rédiger les offres d’emploi.`] },
+  { libelle: 'Agent qui rédige et publie', avant: [INVITATION_ORGANISME, `${AGENT}, ainsi que rédiger et publier les offres d’emploi.`] },
+]
 
 const membre = {
   destinataire: 'Claude Bernard',
@@ -43,7 +57,8 @@ export const COURRIELS: Courriel[] = [
     libelle: 'Invitation organisme',
     objet: `Invitation à rejoindre ${ORGANISME}`,
     apercu: 'Activez votre compte pour accéder à votre espace.',
-    avant: [`Vous êtes invité à rejoindre l’organisme ${ORGANISME} en tant que Responsable organisme sur l’ATS CSPLab.`],
+    avant: ROLES_ORGANISME[0]!.avant,
+    roles: ROLES_ORGANISME,
     bouton: 'Activer mon compte',
     lien: `${SITE}/exemple/organisme`,
     apres: ['Ce lien est personnel et ne fonctionne qu’une fois. Si vous n’attendiez pas cette invitation, ignorez ce message.'],
