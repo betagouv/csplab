@@ -23,6 +23,10 @@ Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, 
 
 Sentry reçoit le 500 par ce journal (`LoggingIntegration`, voir `config/settings/_sentry.py`) : n'ajoutez pas de `capture_exception`, l'événement partirait deux fois.
 
+## Une ressource absente répond toujours `not_found`
+
+Un 404 ne dit pas quelle ressource manque : le texte est fixe, sans identifiant, et le code reste `not_found`. Le rattachement d'un agent répond donc pareil pour un agent introuvable et pour un organisme introuvable, et le front n'en tire que le statut. Les prochains ensembles de vues suivent la même règle ; un code dédié (`agent_not_found`, par exemple) ne s'ajoute que le jour où un écran doit distinguer les deux cas.
+
 ## Codes métier
 
 | Code | Statut | Levé par |
