@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from django.db import models
 from django.db.models import (
     BooleanField,
@@ -269,6 +271,13 @@ class RecrutementAgentQuerySet(TaggedQuerySet):
             self.responsables()
             .filter(agent_id=agent_id, recrutement__organisme_id=organisme_id)
             .exists()
+        )
+
+    def active_by_agent_in_organisme(
+        self, agent_id: UUID, organisme_id: UUID
+    ) -> "RecrutementAgentQuerySet":
+        return self.active().filter(
+            agent_id=agent_id, recrutement__organisme_id=organisme_id
         )
 
     def organisme_as_responsable(self, agent_id) -> "RecrutementAgentQuerySet":

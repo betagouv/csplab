@@ -17,12 +17,20 @@ from application.recruteur.services.update_organisme_agent import (
 )
 from domain.recruteur.errors.organisme_agent_errors import AgentDejaRattache
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
+from infrastructure.django_apps.tag.models import RecrutementAgentTagModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
     create_organisme_with_agent,
+)
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementAgentDjangoFactory,
+)
+from infrastructure.factories.tag.tag_django_factory import (
+    RecrutementAgentTagDjangoFactory,
 )
 
 audit_log_fails = patch.object(
@@ -30,6 +38,14 @@ audit_log_fails = patch.object(
     "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
+
+_save_origine = AuditLogModel.save
+
+
+def _fail_on_tag_detached(self, *args, **kwargs):
+    if self.action == AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED:
+        raise RuntimeError("audit log write failed")
+    return _save_origine(self, *args, **kwargs)
 
 
 def _organisme_with_agent(*, revoked_at=None):
@@ -112,6 +128,29 @@ def test_revoke_rolls_back_revocation_when_audit_fails(db):
 
     liaison.refresh_from_db()
     assert liaison.date_revocation is None
+
+
+@patch.object(AuditLogModel, "save", new=_fail_on_tag_detached)
+def test_revoke_rolls_back_cascade_when_tag_audit_fails(db):
+    superviseur, organisme, liaison = _organisme_with_agent()
+    membre = RecrutementAgentDjangoFactory(
+        recrutement__organisme=organisme, agent=liaison.agent
+    )
+    RecrutementAgentTagDjangoFactory(recrutement_agent=membre)
+
+    with pytest.raises(RuntimeError):
+        revoke_organisme_agent(
+            organisme_id=organisme.id,
+            agent_id=liaison.agent_id,
+            utilisateur=superviseur,
+        )
+
+    liaison.refresh_from_db()
+    assert liaison.date_revocation is None
+    membre.refresh_from_db()
+    assert membre.date_revocation is None
+    assert RecrutementAgentTagModel.objects.by_members([membre.pk]).exists()
+    assert not AuditLogModel.objects.exists()
 
 
 def _a_lock_waiter_appears(*, within=5.0):
