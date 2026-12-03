@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CreateOrganismePayload, OrganismesList, UpdateOrganismePayload, Versant } from '../types'
+import type { CreateOrganismePayload, OrganismesList, SiretRejection, UpdateOrganismePayload, Versant } from '../types'
 import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import { computed, ref, useId } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
@@ -13,7 +13,7 @@ import { isSiretValid } from '../siret'
 const props = defineProps<{
   organisme?: OrganismesList | null
   saving?: boolean
-  rejectedSiret?: string | null
+  siretRejection?: SiretRejection | null
 }>()
 
 const emit = defineEmits<{
@@ -34,8 +34,8 @@ const siretError = computed(() => {
   if (siretValidationError.value) {
     return siretValidationError.value
   }
-  if (props.rejectedSiret && props.rejectedSiret === siret.value) {
-    return 'Ce SIRET est déjà utilisé ou n\'est pas valide.'
+  if (props.siretRejection && props.siretRejection.siret === siret.value) {
+    return props.siretRejection.message
   }
   return null
 })
