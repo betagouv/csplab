@@ -46,6 +46,12 @@ Le 2382 l'emporte :
     « rédiger » ou « rédiger et publier » les offres d'emploi (droits du prototype offre-sans-autorisation).
 - Le sélecteur « Rôle » de l'aperçu montre les quatre cas. « Rôle de » devient « rôle d' » devant Agent.
 
+## Accusé de réception : texte revu
+
+- « Votre candidature à l'offre **[offre]** au [organisme] a bien été reçue le [date]. » L'intitulé de l'offre est en
+  gras.
+- Point ouvert : « au » ne s'accorde pas avec tous les noms d'organisme (« au Services du Premier ministre »).
+
 ## Invitation au recrutement : texte revu
 
 - « Vous êtes invité à rejoindre l'équipe de recrutement pour l'offre **[offre]** au sein de l'organisme [organisme]. »
