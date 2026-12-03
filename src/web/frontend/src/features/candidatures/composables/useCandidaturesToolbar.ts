@@ -48,7 +48,7 @@ export function provideCandidaturesToolbar(): void {
 }
 
 function injectContext(): CandidaturesToolbarContext {
-  const context = inject(KEY)
+  const context = inject(KEY, null)
   if (!context) {
     throw new Error('useCandidaturesToolbar must be used within provideCandidaturesToolbar')
   }

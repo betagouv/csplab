@@ -27,7 +27,7 @@ export function provideMembreEquipeActions(
 }
 
 export function useMembreEquipeActions(): MembreEquipeActions {
-  const actions = inject(KEY)
+  const actions = inject(KEY, null)
   if (!actions) {
     throw new Error('useMembreEquipeActions must be used within provideMembreEquipeActions')
   }

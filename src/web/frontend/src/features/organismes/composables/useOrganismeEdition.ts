@@ -13,7 +13,7 @@ export function provideOrganismeEdition(): Request<OrganismesList> {
 }
 
 export function useOrganismeEdition(): Request<OrganismesList> {
-  const edition = inject(KEY)
+  const edition = inject(KEY, null)
   if (!edition) {
     throw new Error('useOrganismeEdition must be used within provideOrganismeEdition')
   }

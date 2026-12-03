@@ -21,7 +21,7 @@ export function provideAgentActions(): AgentActions {
 }
 
 export function useAgentActions(): AgentActions {
-  const actions = inject(KEY)
+  const actions = inject(KEY, null)
   if (!actions) {
     throw new Error('useAgentActions must be used within provideAgentActions')
   }
