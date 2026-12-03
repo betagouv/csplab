@@ -57,6 +57,19 @@ class TestOffersView:
         assert [t.name for t in response.templates][0] == "pages/offers.html"
 
 
+class TestOffersJsonView:
+    def test_returns_the_filtered_page_of_offers(self, db, client: Client):
+        domain = "Médical et paramédical"
+
+        response = client.get(reverse("pages:offers_json"), {"domaine": domain})
+
+        data = response.json()
+        assert data["total"] == sum(offer["domain"] == domain for offer in OFFERS)
+        assert data["search"]["domain"] == domain
+        assert all(offer["domain"] == domain for offer in data["offers"])
+        assert response.cookies["csrftoken"]
+
+
 class TestEmployerSuggestionsView:
     def test_suggests_employers_matching_the_text(self, db, client: Client):
         response = client.get(
@@ -112,3 +125,19 @@ class TestOfferFavoriteView:
         assert response.status_code == HTTPStatus.OK
         assert client.session["favorites"] == [OFFERS[0]["id"]]
         assert 'aria-pressed="true"' in response.content.decode()
+
+    def test_answers_in_json_when_asked(self, db, client: Client):
+        url = reverse("pages:offer_favorite", args=[OFFERS[0]["id"]])
+
+        response = client.post(url, headers={"Accept": "application/json"})
+
+        assert response.json() == {"favorite": True}
+
+
+class TestOfferDetailJsonView:
+    def test_returns_the_offer(self, db, client: Client):
+        offer = OFFERS[0]
+
+        response = client.get(reverse("pages:offer_detail_json", args=[offer["id"]]))
+
+        assert response.json()["offer"]["title"] == offer["title"]

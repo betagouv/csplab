@@ -5,6 +5,7 @@ from itertools import groupby
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, JsonResponse
+from django.middleware.csrf import get_token
 from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -219,26 +220,76 @@ class OffersView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        search = OfferSearch.from_params(self.request.GET)
-        offers = search.results()
-        page = Paginator(offers, _OFFERS_PER_PAGE).get_page(
-            self.request.GET.get("page")
-        )
-        page.pages_list = list(  # type: ignore[attr-defined]
-            page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
-        )
         context.update(
+            _offers_page(self.request),
             breadcrumb_data={"links": [], "current": "Offres d'emploi"},
-            search=search,
-            offers=page,
-            total=len(offers),
-            favorites=self.request.session.get("favorites", []),
             regions=_REGIONS,
             domains=_DOMAINS,
             versants=_VERSANTS,
             distances=DISTANCES_KM,
         )
         return context
+
+
+def _offers_page(request) -> dict:
+    search = OfferSearch.from_params(request.GET)
+    offers = search.results()
+    page = Paginator(offers, _OFFERS_PER_PAGE).get_page(request.GET.get("page"))
+    page.pages_list = list(  # type: ignore[attr-defined]
+        page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
+    )
+    return {
+        "search": search,
+        "offers": page,
+        "total": len(offers),
+        "favorites": request.session.get("favorites", []),
+    }
+
+
+def _offer_json(offer: dict) -> dict:
+    return {**offer, "since": offer["since"].isoformat()}
+
+
+class OffersJsonView(View):
+    def get(self, request):
+        context = _offers_page(request)
+        search, page = context["search"], context["offers"]
+        return JsonResponse(
+            {
+                "search": {
+                    "query": search.query,
+                    "region": search.region,
+                    "domain": search.domain,
+                    "versant": search.versant,
+                    "telework": search.telework,
+                    "employer": search.employer and _employer(search.employer),
+                    "position": search.position,
+                    "distance": search.distance,
+                },
+                "total": context["total"],
+                "offers": [_offer_json(offer) for offer in page],
+                "page": {
+                    "number": page.number,
+                    "previous": page.previous_page_number()
+                    if page.has_previous()
+                    else None,
+                    "next": page.next_page_number() if page.has_next() else None,
+                    "count": page.paginator.num_pages,
+                    "range": [
+                        None if number == page.paginator.ELLIPSIS else number
+                        for number in page.pages_list  # type: ignore[attr-defined]
+                    ],
+                },
+                "favorites": context["favorites"],
+                "csrf_token": get_token(request),
+                "options": {
+                    "regions": _REGIONS,
+                    "domains": _DOMAINS,
+                    "versants": _VERSANTS,
+                    "distances": DISTANCES_KM,
+                },
+            }
+        )
 
 
 def _employer(structure: dict) -> dict:
@@ -264,28 +315,49 @@ class StructureLeavesView(View):
         return JsonResponse({"employers": [_employer(s) for s in structures]})
 
 
+_MISSIONS = [
+    "Assurer l'accueil, l'écoute et la prise en charge des usagers",
+    "Participer à l'organisation et à la continuité du service",
+    "Contribuer au travail d'équipe et au suivi des dossiers",
+    "Rédiger les comptes rendus et assurer la traçabilité des actions",
+]
+_PROFILE = [
+    "Diplôme ou expérience en lien avec le poste",
+    "Sens du service public, rigueur et capacité d'adaptation",
+    "Goût du travail en équipe",
+]
+
+
+def _offer_or_404(offer_id: int) -> dict:
+    offer = next((o for o in OFFERS if o["id"] == offer_id), None)
+    if offer is None:
+        raise Http404
+    return offer
+
+
 class OfferDetailView(TemplateView):
     template_name = "pages/components/_offer_drawer.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        offer = next((o for o in OFFERS if o["id"] == kwargs["offer_id"]), None)
-        if offer is None:
-            raise Http404
-        context["offer"] = offer
+        context["offer"] = _offer_or_404(kwargs["offer_id"])
         context["favorites"] = self.request.session.get("favorites", [])
-        context["missions"] = [
-            "Assurer l'accueil, l'écoute et la prise en charge des usagers",
-            "Participer à l'organisation et à la continuité du service",
-            "Contribuer au travail d'équipe et au suivi des dossiers",
-            "Rédiger les comptes rendus et assurer la traçabilité des actions",
-        ]
-        context["profile"] = [
-            "Diplôme ou expérience en lien avec le poste",
-            "Sens du service public, rigueur et capacité d'adaptation",
-            "Goût du travail en équipe",
-        ]
+        context["missions"] = _MISSIONS
+        context["profile"] = _PROFILE
         return context
+
+
+class OfferDetailJsonView(View):
+    def get(self, request, offer_id):
+        offer = _offer_or_404(offer_id)
+        return JsonResponse(
+            {
+                "offer": _offer_json(offer),
+                "favorite": offer_id in request.session.get("favorites", []),
+                "missions": _MISSIONS,
+                "profile": _PROFILE,
+            }
+        )
 
 
 class OfferFavoriteView(View):
@@ -299,6 +371,8 @@ class OfferFavoriteView(View):
         else:
             favorites.append(offer_id)
         request.session["favorites"] = favorites
+        if request.accepts("application/json") and not request.accepts("text/html"):
+            return JsonResponse({"favorite": offer_id in favorites})
         return render(
             request,
             "pages/components/_favorite_button.html",
