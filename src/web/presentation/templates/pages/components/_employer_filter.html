@@ -1,18 +1,18 @@
 <fieldset class="fr-fieldset" aria-labelledby="offers-employer-legend">
     <legend class="fr-fieldset__legend fr-text--bold" id="offers-employer-legend">Structure</legend>
     <div class="fr-fieldset__element">
-        <div class="fr-input-group"
-             data-island="employer-combobox"
-             data-input-id="offers-employer"
-             data-field-id="offers-employer-id"
-             data-suggestions-url="{% url 'pages:employer_suggestions' %}">
-            <label class="fr-label" for="offers-employer">Rechercher un employeur</label>
-            <input class="fr-input"
-                   type="text"
-                   id="offers-employer"
-                   autocomplete="off"
-                   value="{{ search.employer.name|default:'' }}">
-        </div>
+        <csplab-employer-combobox input-id="offers-employer"
+                                  field-id="offers-employer-id"
+                                  suggestions-url="{% url 'pages:employer_suggestions' %}">
+            <div class="fr-input-group">
+                <label class="fr-label" for="offers-employer">Rechercher un employeur</label>
+                <input class="fr-input"
+                       type="text"
+                       id="offers-employer"
+                       autocomplete="off"
+                       value="{{ search.employer.name|default:'' }}">
+            </div>
+        </csplab-employer-combobox>
         <input type="hidden"
                id="offers-employer-id"
                name="employeur"
@@ -25,10 +25,10 @@
                 aria-expanded="false"
                 aria-controls="offers-structure-tree">Parcourir les structures</button>
         <div class="fr-collapse" id="offers-structure-tree">
-            <div data-island="structure-tree"
-                 data-field-id="offers-employer-id"
-                 data-tree-url="{% url 'pages:structure_tree' %}"
-                 data-leaves-url="{% url 'pages:structure_leaves' %}"></div>
+            <csplab-structure-tree field-id="offers-employer-id"
+                                   tree-url="{% url 'pages:structure_tree' %}"
+                                   leaves-url="{% url 'pages:structure_leaves' %}">
+            </csplab-structure-tree>
         </div>
     </div>
 </fieldset>

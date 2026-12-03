@@ -86,7 +86,7 @@ function onHighlight(payload: { value: unknown } | undefined): void {
     :reset-search-term-on-select="false"
     @highlight="onHighlight"
   >
-    <div class="csplab-combobox">
+    <div class="fr-input-group csplab-combobox">
       <label
         class="fr-label"
         :for="inputId"
