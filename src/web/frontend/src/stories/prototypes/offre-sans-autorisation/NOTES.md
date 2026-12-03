@@ -599,3 +599,13 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - Essayés puis écartés par Alice : un lien bleu sur cette ligne (passait à la ligne), puis à droite des onglets.
 - **Pour Lucas** : le recrutement doit connaître son offre ; `CspMeta` n'a pas de version cliquable ; dans `CspPageHeader`,
   les actions réservent leur largeur sur toute la hauteur de l'en-tête.
+
+## Onglet « Hors ligne » (Alice, 03/12/2026)
+
+- Dans « Mes offres d'emploi », l'onglet « En pause » devient **« Hors ligne »** : En préparation, En ligne, Hors ligne,
+  Archivée. Il réunit deux statuts, en badge : **« En pause »** (mise en pause à la main) et **« Publication terminée »**
+  (date de fin atteinte). Une offre en pause dont la date de fin passe devient « Publication terminée ».
+- Mêmes badges sur la page de l'offre. L'action reste « Remettre en ligne » ; la fenêtre demande une nouvelle date si
+  l'ancienne est passée.
+- Mots écartés par Alice : « dépublié », « suspendu » (mal adapté à la fin de publication), « plus en ligne » (négation).
+- À surveiller : « Hors ligne » et « Hors ATS » (colonne Candidatures) se ressemblent sans vouloir dire la même chose.

@@ -23,13 +23,13 @@ import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, UTILISATEUR } from './store'
-import { etatPreparation } from './suivi'
+import { dateHorsLigne, etatPreparation, publicationTerminee, statutHorsLigne } from './suivi'
 import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
 // des champs qui restent à remplir, puis des onglets (revue UI, 27/11/2026) : les trois parties de la création
 // (Annonce, Formulaire de candidature, Diffusion) et l'Activité. Un bloc par étape. Chaque bloc se modifie à part, avec le crayon.
-// En préparation → En ligne → En pause (date de fin ou mise en pause) → En ligne (remise en ligne). Publier, prolonger et mettre en pause
+// En préparation → En ligne → Hors ligne (en pause, ou publication terminée à la date de fin) → En ligne (remise en ligne). Publier, prolonger et mettre en pause
 // demandent le droit « Publier ».
 const props = defineProps<{ id: string, section?: string }>()
 const { aller, notifier } = useNav()
@@ -38,11 +38,10 @@ const o = computed(() => db.offres.find(x => x.id === props.id)!)
 const ETATS = {
   brouillon: { label: 'En préparation', type: 'new' as const },
   publiee: { label: 'En ligne', type: 'success' as const },
-  retiree: { label: 'En pause', type: 'warning' as const },
   archivee: { label: 'Archivée', type: 'info' as const },
 }
 // En préparation : « Brouillon » ou « Prête à publier » selon les champs obligatoires (Alice, 30/11/2026).
-const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : ETATS[o.value.etat]))
+const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]))
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier))
 const modifiable = computed(() => o.value.etat !== 'archivee')
 // Offre gérée hors ATS (téléversée) : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
@@ -82,7 +81,7 @@ const meta = computed(() => [
   o.value.etat === 'publiee'
     ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `Jusqu'au ${dateLongue(o.value.dateFin)}` }
     : o.value.etat === 'retiree'
-      ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `En pause ${le(o.value.retireeLe)}` }
+      ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `${publicationTerminee(o.value) ? 'Terminée' : 'En pause'} ${le(dateHorsLigne(o.value))}` }
       : { icon: 'ri:calendar-line', srLabel: 'Création', label: `Créée ${le(o.value.creeLe)}` },
   // Origine d'une offre téléversée, sur sa page plutôt que dans les listes (retour PO, 01/12/2026).
   ...(televersement.value ? [{ icon: 'ri:upload-2-line', srLabel: 'Origine', label: televersement.value }] : []),

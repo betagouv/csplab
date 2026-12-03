@@ -1,7 +1,7 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import AtsApp from './variants/mvp/AtsApp.vue'
 
-// Création manuelle des offres, parcours SANS autorisation (MVP) : brouillon → publiée → dépubliée.
+// Création manuelle des offres, parcours SANS autorisation (MVP) : brouillon → en ligne → hors ligne (en pause ou publication terminée).
 // D'après le doc « Création manuelle des offres ». Le proto « ATS — fiches de poste et offres » (avec validation)
 // reste à côté. Données fictives, conservées pendant la session.
 const meta = {
@@ -42,7 +42,7 @@ export const Brouillon: Story = { name: '4. Offre en préparation complète — 
 export const Publier: Story = { name: '5. Publier — date de fin, puis onglet Recrutement', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }) }
 export const Publiee: Story = { name: '6. Offre publiée — modifiable, prolonger ou retirer', render: story({ nom: 'offre', id: 'OFF-2026-0131' }) }
 export const FinProche: Story = { name: '6 bis. Offre publiée qui se termine dans 4 jours', render: story({ nom: 'offre', id: 'OFF-2026-0118' }) }
-export const Depubliee: Story = { name: '7. Offre dépubliée — prolonger pour la remettre en ligne', render: story({ nom: 'offre', id: 'OFF-2026-0122' }) }
+export const Depubliee: Story = { name: '7. Publication terminée — remettre en ligne avec une nouvelle date', render: story({ nom: 'offre', id: 'OFF-2026-0122' }) }
 export const Duplication: Story = { name: '8. Offre en préparation issue d\'une duplication', render: story({ nom: 'offre', id: 'OFF-2026-0156' }) }
 export const SansDroitPublier: Story = { name: '9. Agent sans le droit « Publier »', render: story({ nom: 'offre', id: 'OFF-2026-0145' }, false) }
 export const Recrutements: Story = { name: '10. Mes recrutements', render: story({ nom: 'recrutements' }) }

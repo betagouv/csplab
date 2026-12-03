@@ -31,7 +31,7 @@ import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, dateTri, db, fiche, joursRestants, plusJours, UTILISATEUR } from './store'
-import { actionOffre, categorieOffre, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
+import { actionOffre, categorieOffre, dateHorsLigne, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
 const props = defineProps<{ filtre?: string }>()
@@ -44,7 +44,7 @@ const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
 type Onglet = CategorieOffre
 // Accès direct depuis le tableau de bord. À l'ouverture, on arrive sur les offres en ligne (retour Alice).
-const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'en_pause', en_pause: 'en_pause', archivee: 'archivee' }
+const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'hors_ligne', en_pause: 'hors_ligne', archivee: 'archivee' }
 const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || 'en_ligne')
 
 // --- Filtres (retour PO, L3), dans un tiroir et appliqués au clic, comme sur les autres listes ---
@@ -137,7 +137,7 @@ const filtrees = computed(() => trouvees.value.filter((o) => {
     && (!actif('fin') || finFiltre(o, f.fin))
 }))
 
-// --- Onglets par statut : En préparation, En ligne, En pause, Archivée, puis Toutes ---
+// --- Onglets par statut : En préparation, En ligne, Hors ligne, Archivée ---
 // Les compteurs des onglets restent les totaux, même quand la vue est filtrée (Alice).
 const parPhase = computed(() => {
   const m = new Map<CategorieOffre, number>()
@@ -187,16 +187,16 @@ const lignes = computed(() => {
 // Socle commun (Alice, 25/11/2026) : Offre d'emploi, Statut, Responsable, Activité sur l'offre, puis
 // Fin de publication et Candidatures seulement là où elles existent (pas pour un brouillon ; pas de fin pour une archivée).
 const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
-  const avecFin = ['en_ligne', 'en_pause'].includes(onglet.value)
+  const avecFin = ['en_ligne', 'hors_ligne'].includes(onglet.value)
   const avecCandidatures = onglet.value !== 'brouillon'
   return [
     { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
     // Champs obligatoires remplis, dans « En préparation » (retour PO, 26/11/2026).
     ...(onglet.value === 'brouillon' ? [{ id: 'completion', header: 'Champs obligatoires remplis', wrapHeader: true, sortable: true, accessor: (o: Offre) => champsObligatoires(o).filter(c => c.ok).length / Math.max(1, champsObligatoires(o).length), cellComponent: CompletionCell, width: '8.5rem' }] : []),
     // En ligne : date de publication, à la place du statut « créée manuellement / téléversée » (retour PO, 01/12/2026).
-    // En pause : depuis quand (Alice, 30/11/2026).
+    // Hors ligne : en pause ou publication terminée, et depuis quand (Alice, 30/11 et 03/12/2026).
     ...(onglet.value === 'en_ligne' ? [{ id: 'publication', header: 'Date de publication', wrapHeader: true, sortable: true, accessor: (o: Offre) => o.dateDebut, cellComponent: MiseEnLigneCell, width: '8rem' }] : []),
-    ...(onglet.value === 'en_pause' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => dateTri(o.retireeLe ?? ''), cellComponent: StatutLigneCell, width: '11rem' }] : []),
+    ...(onglet.value === 'hors_ligne' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => dateTri(dateHorsLigne(o)), cellComponent: StatutLigneCell, width: '13rem' }] : []),
     ...(onglet.value === 'brouillon' ? [{ id: 'statut', header: 'Statut', sortable: true, accessor: (o: Offre) => etatPreparation(o), cellComponent: EtatPreparationCell, width: '8rem' }] : []),
     { id: 'responsable', header: 'Responsable', accessor: o => responsable(o), cellComponent: ResponsablesCell, width: '15rem' },
     { id: 'activite', header: 'Dernière activité', wrapHeader: true, sortable: true, accessor: (o: Offre) => dateActivite(o), cellComponent: ActiviteOffreCell, width: '11rem' },

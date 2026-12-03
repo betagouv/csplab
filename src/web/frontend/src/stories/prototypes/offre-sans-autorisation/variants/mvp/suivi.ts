@@ -4,7 +4,7 @@
 import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { champsObligatoires, manquesAnnonce } from './aide'
-import { aujourdhui, aValiderParMoi, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
+import { aujourdhui, aValiderParMoi, dateLongue, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
 
 export type StatutListe = 'brouillon' | 'validation_attente' | 'validation_refusee' | 'validee' | 'prete' | 'publiee' | 'retiree' | 'archivee'
 
@@ -90,13 +90,16 @@ export function referenceCsp(o: Offre): string {
 
 // --- Tableau « Mes offres d'emploi » (sans autorisation) : onglets par statut (Alice, 25/11/2026) ---
 
-export type CategorieOffre = 'brouillon' | 'en_ligne' | 'en_pause' | 'archivee'
+export type CategorieOffre = 'brouillon' | 'en_ligne' | 'hors_ligne' | 'archivee'
 
-/** Libellés des badges de statut. « En pause » remplace « Dépubliée » : offre retirée, qu'on peut remettre en ligne. */
+/**
+ * Catégories (et onglets) des offres. « Hors ligne » (Alice, 03/12/2026) remplace l'onglet « En pause » : il réunit les
+ * offres mises en pause et celles dont la publication est terminée (date de fin atteinte), voir `statutHorsLigne`.
+ */
 export const CATEGORIES_OFFRE: { id: CategorieOffre, label: string, badge: 'info' | 'new' | 'warning' | 'error' | 'success' }[] = [
   { id: 'brouillon', label: 'En préparation', badge: 'new' },
   { id: 'en_ligne', label: 'En ligne', badge: 'success' },
-  { id: 'en_pause', label: 'En pause', badge: 'warning' },
+  { id: 'hors_ligne', label: 'Hors ligne', badge: 'warning' },
   { id: 'archivee', label: 'Archivée', badge: 'info' },
 ]
 
@@ -109,7 +112,7 @@ export function horsAts(o: Offre): boolean {
 }
 
 export function categorieOffre(o: Offre): CategorieOffre {
-  return o.etat === 'publiee' ? 'en_ligne' : o.etat === 'retiree' ? 'en_pause' : o.etat === 'archivee' ? 'archivee' : 'brouillon'
+  return o.etat === 'publiee' ? 'en_ligne' : o.etat === 'retiree' ? 'hors_ligne' : o.etat === 'archivee' ? 'archivee' : 'brouillon'
 }
 
 /** « 15 octobre 2026 », « Aujourd'hui, 11:27 », « Hier » ou « 2026-10-15 » → nombre de jours écoulés. */
@@ -129,7 +132,7 @@ function joursDepuis(date: string | undefined): number | null {
 
 /** Temps passé dans le statut : « depuis 6 jours ». */
 export function depuis(o: Offre): string {
-  const date = { brouillon: o.creeLe, en_ligne: o.dateDebut, en_pause: o.dateFin && o.dateFin < aujourdhui() ? o.dateFin : o.retireeLe, archivee: o.archiveeLe }[categorieOffre(o)]
+  const date = { brouillon: o.creeLe, en_ligne: o.dateDebut, hors_ligne: o.dateFin && o.dateFin < aujourdhui() ? o.dateFin : o.retireeLe, archivee: o.archiveeLe }[categorieOffre(o)]
   const j = joursDepuis(date)
   if (j === null) {
     return ''
@@ -151,7 +154,7 @@ export function prochaineEtape(o: Offre, peutPublier = true): ActionAFaire {
     case 'en_ligne':
       // Rien à faire tant que la fin n'approche pas : les candidatures ont leur propre colonne (retour PO, L6).
       return termineBientot(o) ? { label: 'Prolonger la publication', ecran: offre } : { label: '—' }
-    case 'en_pause':
+    case 'hors_ligne':
       return { label: 'Remettre en ligne', ecran: { ...offre, section: 'remettre' } }
     case 'archivee':
       return { label: '—' }
@@ -175,12 +178,27 @@ export function responsables(o: Offre): string[] {
  * « Dernière activité » (Alice, 30/11/2026), comme dans les autres tableaux de l'app : la date du dernier événement
  * de l'offre (historique d'activité ; pour un brouillon, aussi la dernière modification enregistrée).
  */
+/** Les deux statuts d'une offre hors ligne : mise en pause, ou date de fin passée. */
+export function publicationTerminee(o: Offre): boolean {
+  return o.etat === 'retiree' && Boolean(o.dateFin) && o.dateFin < aujourdhui()
+}
+export function statutHorsLigne(o: Offre): { label: string, type: 'warning' | 'info' } {
+  return publicationTerminee(o) ? { label: 'Publication terminée', type: 'info' } : { label: 'En pause', type: 'warning' }
+}
+/** Date depuis laquelle l'offre est hors ligne : date de fin si elle est passée, sinon date de mise en pause. */
+export function dateHorsLigne(o: Offre): string {
+  return publicationTerminee(o) ? dateLongue(o.dateFin) : o.retireeLe ?? ''
+}
+
 /**
- * Colonne « Statut » de l'onglet En pause (Alice, 30/11/2026) : depuis quand. Plus de « créée manuellement /
+ * Colonne « Statut » de l'onglet Hors ligne (Alice, 30/11/2026) : depuis quand. Plus de « créée manuellement /
  * téléversée » dans les listes (retour PO, 01/12/2026) : l'origine est rappelée sur la page de l'offre.
  */
-export function statutLigne(o: Offre): { label: string, date: string } {
-  return { label: 'En pause', date: `depuis ${le(o.retireeLe ?? '')}` }
+export function statutLigne(o: Offre): { label: string, type: 'warning' | 'info', date: string } {
+  const date = dateHorsLigne(o)
+  const iso = dateTri(date)
+  // Date courte (« 30 nov. 2026 »), comme dans les autres colonnes.
+  return { ...statutHorsLigne(o), date: `depuis ${/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `le ${dateCourte(iso)}` : le(date)}` }
 }
 
 export function derniereActivite(o: Offre): string {
