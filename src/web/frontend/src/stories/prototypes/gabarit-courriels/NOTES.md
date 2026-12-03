@@ -44,7 +44,7 @@ Le 2382 l'emporte :
     gérer toutes les offres d'emploi ;
   - Agent : accéder à l'espace de l'organisme et participer aux recrutements auxquels il est rattaché, avec en option
     « rédiger » ou « rédiger et publier » les offres d'emploi (droits du prototype offre-sans-autorisation).
-- Objet : « Invitation à rejoindre [organisme] sur l'ATS CSPLab ».
+- Objet : « Rejoignez l'organisme [organisme] sur ATS CSPLab ».
 - Le sélecteur « Rôle » de l'aperçu montre les quatre cas. « Rôle de » devient « rôle d' » devant Agent.
 
 ## Accusé de réception : texte revu
@@ -62,8 +62,7 @@ Le 2382 l'emporte :
 - « Vous aurez le rôle de [rôle] : » suivi des droits du rôle, repris de la description affichée dans l'application
   (`features/equipe-recrutement/constants/equipe-recrutement.ts`). Il faut donc un texte par rôle.
 - Bouton : « Accéder au recrutement ».
-- Objet : « Invitation : [offre], [organisme] ». L'intitulé tient dans les 40 premiers caractères, et la
-  virgule évite un « de » qui ne s'accorde pas avec tous les noms d'organisme.
+- Objet : « Suivez le recrutement [offre] sur ATS CSPLab ».
 
 ## À trancher
 
