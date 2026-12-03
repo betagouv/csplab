@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Offre } from '../store'
 import { computed } from 'vue'
-import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import { statutLigne } from '../suivi'
 
-// Statut dans « Hors ligne » : badge « En pause » ou « Publication terminée », et depuis quand (Alice, 03/12/2026).
+// Statut dans « Hors ligne », en texte simple, sans badge (Alice, 03/12/2026) : « En pause » et depuis quand, ou
+// « Publication terminée » (depuis quand : colonne « Fin de publication »).
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Offre }>()
 const s = computed(() => statutLigne(props.row))
@@ -12,12 +12,11 @@ const s = computed(() => statutLigne(props.row))
 
 <template>
   <span class="statut">
-    <CspBadge
-      :label="s.label"
-      :type="s.type"
-      size="sm"
-    />
-    <span class="statut__date">{{ s.date }}</span>
+    <span>{{ s.label }}</span>
+    <span
+      v-if="s.date"
+      class="statut__date"
+    >{{ s.date }}</span>
   </span>
 </template>
 
@@ -25,8 +24,7 @@ const s = computed(() => statutLigne(props.row))
 .statut {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--csp-space-1);
+  gap: 2px;
 }
 
 .statut__date {

@@ -194,11 +194,15 @@ export function dateHorsLigne(o: Offre): string {
  * Colonne « Statut » de l'onglet Hors ligne (Alice, 30/11/2026) : depuis quand. Plus de « créée manuellement /
  * téléversée » dans les listes (retour PO, 01/12/2026) : l'origine est rappelée sur la page de l'offre.
  */
-export function statutLigne(o: Offre): { label: string, type: 'warning' | 'info', date: string } {
+export function statutLigne(o: Offre): { label: string, date?: string } {
+  const { label } = statutHorsLigne(o)
+  if (publicationTerminee(o)) {
+    return { label }
+  }
   const date = dateHorsLigne(o)
   const iso = dateTri(date)
-  // Date courte (« 30 nov. 2026 »), comme dans les autres colonnes.
-  return { ...statutHorsLigne(o), date: `depuis ${/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `le ${dateCourte(iso)}` : le(date)}` }
+  // Date courte (« 28 nov. 2026 »), comme dans les autres colonnes.
+  return { label, date: `depuis ${/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `le ${dateCourte(iso)}` : le(date)}` }
 }
 
 export function derniereActivite(o: Offre): string {
