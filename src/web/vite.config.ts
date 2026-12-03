@@ -53,7 +53,10 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
     manifest: 'manifest.json',
     rollupOptions: {
-      input: resolve(__dirname, 'frontend/src/app/main.ts'),
+      input: {
+        app: resolve(__dirname, 'frontend/src/app/main.ts'),
+        islands: resolve(__dirname, 'frontend/src/islands/main.ts'),
+      },
     },
   },
   server,
