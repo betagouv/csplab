@@ -87,14 +87,22 @@ const sections = computed(() => [{
     <CspDialog
       v-model:open="publication"
       title="Publier l'offre ?"
-      size="sm"
+      size="md"
     >
-      <p class="texte">
-        « {{ row.titre }} » sera publiée sur {{ sites }}, jusqu'au {{ dateLongue(row.dateFin) }}.
+      <!-- Intitulé en évidence, une information par ligne (Alice, 03/12/2026 : « pas super lisible ») -->
+      <p class="publication__titre">
+        {{ row.titre }}
       </p>
+      <dl class="publication__infos">
+        <dt>Publiée sur</dt>
+        <dd>{{ sites }}</dd>
+        <dt>Jusqu'au</dt>
+        <dd>{{ dateLongue(row.dateFin) }}</dd>
+      </dl>
       <template #footer>
         <!-- Relire l'offre avant de publier (Alice, 03/12/2026) -->
         <CspButton
+          class="publication__voir"
           label="Voir l'offre"
           variant="tertiary-no-outline"
           @click="aller({ nom: 'offre', id: row.id })"
@@ -146,5 +154,34 @@ const sections = computed(() => [{
 
 .texte {
   margin: 0;
+}
+
+.publication__titre {
+  margin: 0 0 var(--csp-space-4);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-title-grey);
+}
+
+.publication__infos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--csp-space-2) var(--csp-space-4);
+  margin: 0;
+
+  dt {
+    color: var(--text-mention-grey);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-title-grey);
+  }
+}
+
+// À gauche, à l'écart des deux boutons de décision.
+.publication__voir {
+  margin-right: auto;
+  margin-left: -1.25rem; // texte du bouton aligné sur le reste de la fenêtre
 }
 </style>
