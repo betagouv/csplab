@@ -19,6 +19,7 @@ export default defineConfig({
     },
   },
   vite: {
+    build: { assetsInlineLimit: 0 },
     css: { lightningcss: { errorRecovery: true } },
     resolve: { dedupe: ['vue', 'reka-ui'] },
     server: { fs: { allow: ['..'] } },
