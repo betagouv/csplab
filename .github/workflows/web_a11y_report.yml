@@ -53,7 +53,10 @@ jobs:
       - name: Write the axe report
         id: report
         continue-on-error: true
-        run: AXE_REPORT_PATH="$RUNNER_TEMP/axe-report.md" mise run web:test:a11y
+        run: |
+          AXE_REPORT_PATH="$RUNNER_TEMP/axe-report.md" \
+          AXE_SUMMARY_PATH="$RUNNER_TEMP/axe-summary.json" \
+            mise run web:test:a11y
       - name: Copy the axe report into the job summary
         run: |
           touch "$RUNNER_TEMP/axe-report.md"
@@ -73,13 +76,13 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPORT_OUTCOME: ${{ steps.report.outcome }}
         run: |
-          report="$RUNNER_TEMP/axe-report.md"
-          violations=$(sed -n 's/^## Violations (\([0-9]*\))$/\1/p' "$report")
-          to_check=$(sed -n 's/^## À vérifier à la main (\([0-9]*\))$/\1/p' "$report")
-          if [ -z "$violations" ]; then
-            text="Le rapport axe hebdomadaire de l'ATS n'a pas pu être produit."
+          summary="$RUNNER_TEMP/axe-summary.json"
+          if [ ! -f "$summary" ]; then
+            text="Le rapport axe de l'ATS n'a pas pu être produit."
           else
-            text="Rapport axe hebdomadaire de l'ATS : $violations violation(s), $to_check règle(s) à vérifier à la main."
+            violations=$(jq .violations "$summary")
+            to_check=$(jq .incomplete "$summary")
+            text="Rapport axe de l'ATS : $violations règle(s) en violation, $to_check règle(s) à vérifier à la main."
             if [ "$REPORT_OUTCOME" = failure ]; then
               text="$text Au moins un test d'accessibilité a échoué, le rapport peut être incomplet."
             fi
