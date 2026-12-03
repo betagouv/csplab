@@ -55,26 +55,26 @@
                                 <fieldset class="fr-fieldset" aria-labelledby="offers-location-legend">
                                     <legend class="fr-fieldset__legend fr-text--bold"
                                             id="offers-location-legend">Localisation</legend>
-                                    <div class="fr-fieldset__element">
+                                    <div class="fr-fieldset__element" x-data="geolocate">
                                         <button type="button"
                                                 class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-map-pin-2-line fr-btn--icon-left"
-                                                data-geolocate
-                                                data-geolocate-latitude="offers-lat"
-                                                data-geolocate-longitude="offers-lon"
-                                                data-geolocate-message="offers-geolocation-message">
-                                            Géolocalisez-moi
-                                        </button>
-                                        <p class="fr-message fr-mt-1v" id="offers-geolocation-message">
+                                                @click="locate">Géolocalisez-moi</button>
+                                        <p class="fr-message fr-mt-1v"
+                                           id="offers-geolocation-message"
+                                           x-text="message"
+                                           :class="{ 'fr-message--error': isError }">
                                             {% if search.position %}Recherche autour de votre position.{% endif %}
                                         </p>
                                         {% localize off %}
                                             <input type="hidden"
                                                    id="offers-lat"
                                                    name="lat"
+                                                   x-ref="latitude"
                                                    value="{% if search.position %}{{ search.position.0 }}{% endif %}">
                                             <input type="hidden"
                                                    id="offers-lon"
                                                    name="lon"
+                                                   x-ref="longitude"
                                                    value="{% if search.position %}{{ search.position.1 }}{% endif %}">
                                         {% endlocalize %}
                                     </div>
@@ -171,5 +171,8 @@
             nonce="{{ csp_nonce }}"></script>
     <script type="module"
             src="{% static 'candidate/js/tree.js' %}"
+            nonce="{{ csp_nonce }}"></script>
+    <script src="{% static 'js/alpinejs-csp-3.17.5.min.js' %}"
+            defer
             nonce="{{ csp_nonce }}"></script>
 {% endblock page_js %}
