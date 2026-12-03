@@ -4,6 +4,7 @@ import {
   DialogOverlay,
   DialogPortal,
   DialogRoot,
+  DialogTitle,
 } from 'reka-ui'
 import { computed, useSlots } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
@@ -27,12 +28,14 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
       <DialogOverlay class="csp-sidebar-overlay" />
       <DialogContent
         class="csp-sidebar csp-sidebar--mobile"
-        :aria-label="$attrs['aria-label'] ?? 'Menu de navigation'"
         :aria-describedby="undefined"
         :style="{
           '--sidebar-width': SIDEBAR_WIDTH,
         }"
       >
+        <DialogTitle class="sr-only">
+          Menu de navigation
+        </DialogTitle>
         <header class="csp-sidebar__header">
           <div
             v-if="hasLogo"
