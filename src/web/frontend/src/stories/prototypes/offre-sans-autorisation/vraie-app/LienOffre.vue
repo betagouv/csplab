@@ -4,24 +4,27 @@ import { useRoute } from 'vue-router'
 import { offreDe } from './donnees'
 import { pointDeRoute } from './parametres-recrutement'
 
-// Page d'un recrutement : « Voir l'offre » au bout de la ligne d'informations, sous le titre (Alice, 03/12/2026). C'est le
-// pendant du lien « N candidatures » de la page de l'offre, au même endroit. Pas dans les Paramètres du recrutement.
+// Page d'un recrutement : « Voir l'offre » à droite, sur la ligne des onglets (Alice, 03/12/2026). Sous le titre, le lien
+// pouvait ajouter une ligne à un en-tête déjà trop haut ; ici il n'en ajoute jamais. Pas dans les Paramètres du recrutement.
 const emit = defineEmits<{ ouvrir: [id: string] }>()
 const route = useRoute()
 const offre = computed(() => (pointDeRoute(route.name) ? undefined : offreDe(String(route.params.recrutementUuid ?? ''))))
 
 const hote = shallowRef<HTMLElement | null>(null)
 function placer() {
-  const liste = offre.value && document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-header__subtitle .csp-meta-list')
-  if (!liste) {
+  const onglets = offre.value && document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-container__tabs')
+  if (!onglets) {
     hote.value = null
     return
   }
-  if (hote.value?.isConnected && hote.value.parentElement === liste) {
+  if (hote.value?.isConnected && hote.value.parentElement === onglets) {
     return
   }
-  const el = document.createElement('li')
-  liste.append(el)
+  const el = document.createElement('div')
+  // Posé par-dessus la ligne des onglets, centré en hauteur : ne change pas sa taille.
+  onglets.style.position = 'relative'
+  Object.assign(el.style, { position: 'absolute', top: '0', bottom: '0', right: 'var(--csp-page-container-padding-inline)', display: 'flex', alignItems: 'center' })
+  onglets.append(el)
   hote.value = el
 }
 const observateur = new MutationObserver(placer)
@@ -46,7 +49,7 @@ onBeforeUnmount(() => observateur.disconnect())
 </template>
 
 <style scoped lang="scss">
-// Même lien que « N candidatures » sur la page de l'offre.
+// Même style que « N candidatures » sur la page de l'offre.
 .lien {
   padding: 0;
   border: 0;

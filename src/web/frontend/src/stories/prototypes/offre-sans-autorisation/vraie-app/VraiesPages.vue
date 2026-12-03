@@ -134,6 +134,30 @@ onBeforeUnmount(() => {
     display: none;
   }
 
+  // Mode de vue, nombre de candidatures, recherche et filtres toujours sur une seule ligne : en fenêtre étroite, c'est la
+  // recherche qui rétrécit (Alice, 02 et 03/12/2026). Sauf pendant une sélection, qui ajoute des boutons.
+  .csp-table-toolbar:has(.csp-segmented):not(.csp-table-toolbar--selection) {
+    flex-wrap: nowrap;
+
+    .csp-table-toolbar__status,
+    .csp-table-toolbar__actions {
+      flex-wrap: nowrap;
+    }
+
+    .csp-table-toolbar__status {
+      flex-shrink: 0;
+    }
+
+    .csp-table-toolbar__actions .csp-search-bar {
+      flex: 0 1 20rem;
+      min-width: 0;
+    }
+
+    .csp-btn {
+      flex-shrink: 0;
+    }
+  }
+
   .csp-table-toolbar {
     --proto-hauteur-barre: 2.25rem;
 

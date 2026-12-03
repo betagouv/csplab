@@ -516,6 +516,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   - pas de liseré de couleur en tête des colonnes ;
   - dans la barre du dessus, le mode de vue (Kanban, Liste), la recherche et « Filtres » ont la même hauteur
     (2,25 rem, au lieu de 32, 35 et 39 px), alignés avec le nombre de candidatures.
+  - complété le 03/12/2026 : cette barre reste sur une seule ligne en fenêtre étroite (la recherche rétrécit).
 - Le reste est inchangé.
 - Fait par une feuille de style du proto (`VraiesPages.vue`), sans toucher au code de l'application.
 - **Pour Lucas** : dans l'application, cela correspond à :
@@ -588,7 +589,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 
 ## Du recrutement vers l'offre (Alice, 03/12/2026)
 
-- Page d'un recrutement : lien « Voir l'offre » au bout de la ligne d'informations sous le titre (`vraie-app/LienOffre.vue`),
-  pendant du lien « N candidatures » de la page de l'offre. Emplacement proposé, à valider par Alice ; autre piste : un
-  bouton à côté de « Paramètres du recrutement ».
-- **Pour Lucas** : le recrutement doit connaître son offre (`RecrutementView.vue`, ligne `CspMetaList`).
+- Page d'un recrutement : lien « Voir l'offre » à droite, sur la ligne des onglets (`vraie-app/LienOffre.vue`).
+- Essayé puis écarté par Alice : au bout de la ligne d'informations sous le titre. Le lien pouvait passer à la ligne, alors
+  que l'en-tête est déjà trop haut.
+- **Pour Lucas** : le recrutement doit connaître son offre ; `CspPageContainer` n'a pas d'emplacement au bout des onglets.
