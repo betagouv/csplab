@@ -99,26 +99,23 @@
   overflow-y: auto;
   list-style: none;
 
-  [role='group'] {
-    padding-left: $sp-3w;
-    margin: 0;
-    list-style: none;
-  }
-
   [role='treeitem'] {
     padding: 0;
     cursor: pointer;
 
-    &.csplab-tree__leaf {
-      padding: $sp-1w $sp-1w $sp-1w $sp-7v;
+    &[data-indent='2'] {
+      padding-left: $sp-3w;
+    }
+
+    &[data-indent='3'] {
+      padding-left: $sp-6w;
     }
 
     &:focus {
       outline: none;
     }
 
-    &:focus-visible > .csplab-tree__label,
-    &.csplab-tree__leaf:focus-visible {
+    &:focus-visible > .csplab-tree__label {
       outline: 2px solid var(--border-action-high-blue-france);
       outline-offset: -2px;
     }
@@ -137,9 +134,13 @@
 .csplab-tree__label {
   display: block;
   padding: $sp-1w;
-}
 
-.csplab-tree__leaf[aria-selected='true'] {
-  background: var(--background-action-low-blue-france);
-  font-weight: 700;
+  .csplab-tree__leaf > & {
+    padding-left: $sp-7v;
+  }
+
+  .csplab-tree__leaf[aria-selected='true'] > & {
+    background: var(--background-action-low-blue-france);
+    font-weight: 700;
+  }
 }

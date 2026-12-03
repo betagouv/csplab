@@ -14,6 +14,7 @@ from presentation.pages.views import (
     OffersView,
     PrivacyView,
     StructureLeavesView,
+    StructureTreeView,
     TermsView,
 )
 
@@ -23,11 +24,16 @@ urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("offres", OffersView.as_view(), name="offers"),
     path(
-        "offres/employeurs",
+        "offres/employeurs.json",
         EmployerSuggestionsView.as_view(),
         name="employer_suggestions",
     ),
-    path("offres/structures", StructureLeavesView.as_view(), name="structure_leaves"),
+    path("offres/structures.json", StructureTreeView.as_view(), name="structure_tree"),
+    path(
+        "offres/structures/employeurs.json",
+        StructureLeavesView.as_view(),
+        name="structure_leaves",
+    ),
     path("offres/<int:offer_id>", OfferDetailView.as_view(), name="offer_detail"),
     path(
         "offres/<int:offer_id>/favori",

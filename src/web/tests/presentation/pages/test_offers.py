@@ -60,13 +60,25 @@ class TestOffersView:
 class TestEmployerSuggestionsView:
     def test_suggests_employers_matching_the_text(self, db, client: Client):
         response = client.get(
-            reverse("pages:employer_suggestions"),
-            {"employeur_nom": "prefecture gironde"},
+            reverse("pages:employer_suggestions"), {"q": "prefecture gironde"}
         )
 
-        assert [e["name"] for e in response.context["employers"]] == [
+        assert [e["name"] for e in response.json()["employers"]] == [
             "Préfecture de la Gironde"
         ]
+
+
+class TestStructureTreeView:
+    def test_lists_the_types_of_each_versant(self, db, client: Client):
+        response = client.get(reverse("pages:structure_tree"))
+
+        versants = response.json()["versants"]
+        assert {versant["name"] for versant in versants} == {
+            "Fonction publique de l'État",
+            "Fonction publique Hospitalière",
+            "Fonction publique Territoriale",
+        }
+        assert all(versant["types"] for versant in versants)
 
 
 class TestStructureLeavesView:
@@ -76,7 +88,9 @@ class TestStructureLeavesView:
             {"versant": "Fonction publique Territoriale", "type": "Régions"},
         )
 
-        assert {s["type"] for s in response.context["structures"]} == {"Régions"}
+        names = [e["name"] for e in response.json()["employers"]]
+        assert names
+        assert all(name.startswith("Région") for name in names)
 
 
 class TestOfferDetailView:

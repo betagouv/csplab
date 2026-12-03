@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% load static l10n dsfr_tags %}
+{% load static l10n dsfr_tags vite_tags %}
 {% block page_title %}
     Offres d'emploi
 {% endblock page_title %}
@@ -28,7 +28,6 @@
                           hx-target="#results-zone"
                           hx-swap="innerHTML"
                           hx-push-url="true"
-                          hx-params="not employeur_nom"
                           hx-indicator="#results-zone"
                           hx-disinherit="*"
                           data-omit-empty-params>
@@ -166,10 +165,16 @@
     <script type="module"
             src="{% static 'candidate/js/geolocate.js' %}"
             nonce="{{ csp_nonce }}"></script>
-    <script type="module"
-            src="{% static 'candidate/js/combobox.js' %}"
-            nonce="{{ csp_nonce }}"></script>
-    <script type="module"
-            src="{% static 'candidate/js/tree.js' %}"
-            nonce="{{ csp_nonce }}"></script>
+    {% if debug %}
+        <script type="module"
+                src="{% vite_dev_asset '@vite/client' %}"
+                nonce="{{ csp_nonce }}"></script>
+        <script type="module"
+                src="{% vite_dev_asset 'src/islands/main.ts' %}"
+                nonce="{{ csp_nonce }}"></script>
+    {% else %}
+        <script type="module"
+                src="{% vite_asset 'src/islands/main.ts' %}"
+                nonce="{{ csp_nonce }}"></script>
+    {% endif %}
 {% endblock page_js %}

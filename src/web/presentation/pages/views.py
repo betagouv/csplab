@@ -4,7 +4,7 @@ from itertools import groupby
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -237,31 +237,31 @@ class OffersView(TemplateView):
             domains=_DOMAINS,
             versants=_VERSANTS,
             distances=DISTANCES_KM,
-            structure_tree=structure_tree(),
         )
         return context
 
 
-class EmployerSuggestionsView(TemplateView):
-    template_name = "pages/components/_employer_options.html"
+def _employer(structure: dict) -> dict:
+    return {"id": structure["id"], "name": structure["name"]}
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["employers"] = suggest_employers(
-            self.request.GET.get("employeur_nom", "")
+
+class EmployerSuggestionsView(View):
+    def get(self, request):
+        employers = suggest_employers(request.GET.get("q", ""))
+        return JsonResponse({"employers": [_employer(e) for e in employers]})
+
+
+class StructureTreeView(View):
+    def get(self, request):
+        return JsonResponse({"versants": structure_tree()})
+
+
+class StructureLeavesView(View):
+    def get(self, request):
+        structures = structures_of(
+            request.GET.get("versant", ""), request.GET.get("type", "")
         )
-        return context
-
-
-class StructureLeavesView(TemplateView):
-    template_name = "pages/components/_structure_leaves.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["structures"] = structures_of(
-            self.request.GET.get("versant", ""), self.request.GET.get("type", "")
-        )
-        return context
+        return JsonResponse({"employers": [_employer(s) for s in structures]})
 
 
 class OfferDetailView(TemplateView):
