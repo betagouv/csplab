@@ -110,7 +110,7 @@ function observer() {
 watch(onglet, () => nextTick(observer))
 onMounted(observer)
 onBeforeUnmount(() => observateur?.disconnect())
-const LIBELLES_ONGLET: Record<GroupeOffre, string> = { annonce: 'Annonce', candidature: 'Formulaire de candidature', diffusion: 'Multidiffusion' }
+const LIBELLES_ONGLET: Record<GroupeOffre, string> = { annonce: 'Annonce', candidature: 'Formulaire de candidature', diffusion: 'Diffusion' }
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
   // Offre téléversée : ni formulaire de candidature ni multidiffusion (Alice, 01/12/2026).
   ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),

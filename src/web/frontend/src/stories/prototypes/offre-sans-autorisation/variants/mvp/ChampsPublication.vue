@@ -19,9 +19,6 @@ const erreur = computed(() => manquesDates(o.value)[0])
 
 <template>
   <div class="champs">
-    <p class="mention mention--haut">
-      L'offre est mise en ligne dès que vous publiez.
-    </p>
     <ChampDate
       v-model="o.dateFin"
       label="Date de fin de publication"
@@ -54,10 +51,5 @@ const erreur = computed(() => manquesDates(o.value)[0])
   margin: calc(-1 * var(--csp-space-2)) 0 0;
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
-
-  &--haut {
-    margin: 0;
-    font-size: var(--csp-font-size-sm);
-  }
 }
 </style>

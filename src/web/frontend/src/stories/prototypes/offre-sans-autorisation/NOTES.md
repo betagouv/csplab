@@ -562,7 +562,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 
 - **Page récapitulative avec vue candidat retirée** (`PublierOffre.vue`), ainsi que la page « Votre offre est en ligne »
   (`PublicationReussie.vue`) : fichiers supprimés, récupérables dans l'historique. « Aperçu candidat » reste dans l'en-tête.
-- **Date de fin de publication en partie 3**, sous les sites de diffusion (avec la case « Recrutement urgent »). Champ
+- **Date de fin de publication en partie 3** (avec la case « Recrutement urgent »). Champ
   obligatoire avant la première publication, pré-rempli à un mois quand on ouvre l'étape ; contrôlé pendant la saisie.
   Offre en ligne : la date se change avec « Prolonger ».
 - **« Publier » met l'offre en ligne au clic**, partout (formulaire, page de l'offre, liste « Mes offres »), puis ouvre la
@@ -575,6 +575,7 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
   Travail (toujours visible dans l'onglet Multidiffusion).
 - **Confirmation depuis la liste « Mes offres »** (Alice, 03/12/2026) : « Publier l'offre ? », avec les sites et la date de
   fin (`ActionsOffreCell.vue`). Pas de confirmation dans le formulaire ni sur la page de l'offre.
-- À trancher : « Sites de diffusion » et « Multidiffusion » contiennent maintenant
-  aussi la date (renommer en « Publication » ?).
+- **Partie 3 renommée « Diffusion »** (Alice, 03/12/2026), dans le formulaire et en onglet de la page de l'offre. Deux
+  encarts : « Choisir le Service Public » (date de fin, recrutement urgent) et « Multidiffusion » (sites partenaires). Le
+  nom de l'étape, « Sites de diffusion », est inchangé.
 - Données de démo : date de fin ajoutée aux deux brouillons prêts à publier (version v14).
