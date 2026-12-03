@@ -61,12 +61,13 @@ Le 2382 l'emporte :
 - « Vous aurez le rôle de [rôle] : » suivi des droits du rôle, repris de la description affichée dans l'application
   (`features/equipe-recrutement/constants/equipe-recrutement.ts`). Il faut donc un texte par rôle.
 - Bouton : « Accéder au recrutement ».
+- Objet : « Invitation au recrutement : [offre], [organisme] ». L'intitulé tient dans les 40 premiers caractères, et la
+  virgule évite un « de » qui ne s'accorde pas avec tous les noms d'organisme.
 
 ## À trancher
 
 - **Marianne** : le fichier officiel n'est pas dans le dépôt, un rectangle gris tient sa place.
 - **Bloc-marque** : « République Française » et la devise sont en vrai texte, car le 2382 exclut le texte dans les images. À valider au regard de la charte de l'État, comme l'absence de devise et le rendu en mode sombre.
-- **Objet de l'invitation à un recrutement** : l'intitulé arrive après les 40 premiers caractères.
 - **Textes d'aperçu** : seul celui du nouveau message vient du ticket, les quatre autres sont des propositions.
 - **Réponse du candidat** : une seule phrase dans le ticket 2387, le 2382 en demande 2 à 3.
 
