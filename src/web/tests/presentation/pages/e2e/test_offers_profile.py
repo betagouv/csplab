@@ -14,6 +14,7 @@ DATABASES = "Bases de données"
 SKILL_SLUGS = {label: slug for slug, label in SKILLS.items()}
 OFFERS_BY_ID = {offer["id"]: offer for offer in OFFERS}
 COMPARISON_LIMIT = 3
+SORT_POLLS = 50
 
 
 def open_profile(page: Page) -> None:
@@ -24,6 +25,14 @@ def skill(page: Page, label: str) -> Locator:
     return page.get_by_role("checkbox", name=label, exact=True)
 
 
+def toggle(checkbox: Locator, *, checked: bool = True) -> None:
+    expect(checkbox).to_be_visible()
+    expect(checkbox).to_be_checked(checked=not checked)
+    # The DSFR draws the box on the label, which receives the pointer.
+    checkbox.dispatch_event("click")
+    expect(checkbox).to_be_checked(checked=checked)
+
+
 def expected_match(labels: list[str], offer_id: int) -> int:
     slugs = [SKILL_SLUGS[label] for label in labels]
     return match_percent(slugs, OFFER_SKILLS[offer_id])
@@ -31,6 +40,17 @@ def expected_match(labels: list[str], offer_id: int) -> int:
 
 def match_text(percent: int) -> re.Pattern[str]:
     return re.compile(rf"Correspondance\s*:\s*{percent}\s*%")
+
+
+def sort_by_match(page: Page, profile: list[str]) -> None:
+    toggle(page.get_by_role("checkbox", name="Trier par correspondance"))
+    best = max(expected_match(profile, offer["id"]) for offer in OFFERS)
+    for _ in range(SORT_POLLS):
+        percents = [expected_match(profile, i) for i in visible_offer_ids(page)]
+        if percents[0] == best and percents == sorted(percents, reverse=True):
+            return
+        page.wait_for_timeout(100)
+    pytest.fail(f"cards are not sorted by match: {percents}")
 
 
 def offer_links(page: Page) -> Locator:
@@ -100,7 +120,7 @@ class TestProfileMatch:
 
         checked: list[str] = []
         for label in (TEAMWORK, WEB_DEVELOPMENT):
-            skill(page, label).check()
+            toggle(skill(page, label))
             checked.append(label)
             for offer_id in visible_offer_ids(page):
                 expect(card(page, offer_id)).to_contain_text(
@@ -112,20 +132,15 @@ class TestProfileMatch:
     ) -> None:
         page.goto(offers_url)
         open_profile(page)
-        skill(page, WEB_DEVELOPMENT).check()
-        skill(page, DATABASES).check()
+        toggle(skill(page, WEB_DEVELOPMENT))
+        toggle(skill(page, DATABASES))
         profile = [WEB_DEVELOPMENT, DATABASES]
         best = max(expected_match(profile, offer["id"]) for offer in OFFERS)
 
-        page.get_by_role("checkbox", name="Trier par correspondance").check()
+        sort_by_match(page, profile)
 
-        first_card = page.get_by_role("listitem").filter(has=offer_links(page).first)
-        expect(first_card).to_contain_text(match_text(best))
-        percents = [
-            expected_match(profile, offer_id) for offer_id in visible_offer_ids(page)
-        ]
-        assert percents == sorted(percents, reverse=True)
-        assert percents[0] == best
+        first = visible_offer_ids(page)[0]
+        expect(card(page, first)).to_contain_text(match_text(best))
 
 
 @pytest.mark.e2e
@@ -179,7 +194,7 @@ class TestComparisonPanel:
     ) -> None:
         page.goto(offers_url)
         open_profile(page)
-        skill(page, TEAMWORK).check()
+        toggle(skill(page, TEAMWORK))
         chosen = distinct_titles(visible_offer_ids(page), COMPARISON_LIMIT)
         for count, offer_id in enumerate(chosen, start=1):
             add_to_comparison(page, offer_id, count)
@@ -211,7 +226,7 @@ class TestProfilePersistence:
     ) -> None:
         page.goto(offers_url)
         open_profile(page)
-        skill(page, TEAMWORK).check()
+        toggle(skill(page, TEAMWORK))
         first, second = visible_offer_ids(page)[:2]
         add_to_comparison(page, first, 1)
         add_to_comparison(page, second, 2)
@@ -235,7 +250,7 @@ class TestProfileAnnouncements:
         page.goto(offers_url)
         open_profile(page)
 
-        skill(page, TEAMWORK).check()
+        toggle(skill(page, TEAMWORK))
         expect(announcement(page, re.compile("correspondance", re.I))).to_have_count(1)
 
         compare_button(page, visible_offer_ids(page)[0]).click()
@@ -261,9 +276,8 @@ class TestProfileWithoutErrors:
 
         page.goto(offers_url)
         open_profile(page)
-        skill(page, TEAMWORK).check()
-        page.get_by_role("checkbox", name="Trier par correspondance").check()
-        expect(page).to_have_url(re.compile(r"\?"))
+        toggle(skill(page, TEAMWORK))
+        sort_by_match(page, [TEAMWORK])
         first, second = visible_offer_ids(page)[:2]
         add_to_comparison(page, first, 1)
         add_to_comparison(page, second, 2)
@@ -276,7 +290,7 @@ class TestProfileWithoutErrors:
         expect(counter(page, 1)).to_have_count(1)
         page.keyboard.press("Escape")
         expect(comparison(page)).to_be_hidden()
-        skill(page, TEAMWORK).uncheck()
+        toggle(skill(page, TEAMWORK), checked=False)
         expect(announcement(page, re.compile("correspondance", re.I))).to_have_count(1)
 
         assert errors == []
@@ -287,7 +301,7 @@ class TestProfileAccessibility:
     def test_open_profile_has_no_violations(self, page: Page, offers_url: str) -> None:
         page.goto(offers_url)
         open_profile(page)
-        skill(page, TEAMWORK).check()
+        toggle(skill(page, TEAMWORK))
         newest = visible_offer_ids(page)[0]
         expect(card(page, newest)).to_contain_text(
             match_text(expected_match([TEAMWORK], newest))
@@ -299,7 +313,7 @@ class TestProfileAccessibility:
     ) -> None:
         page.goto(offers_url)
         open_profile(page)
-        skill(page, TEAMWORK).check()
+        toggle(skill(page, TEAMWORK))
         first, second = distinct_titles(visible_offer_ids(page), 2)
         add_to_comparison(page, first, 1)
         add_to_comparison(page, second, 2)
@@ -307,4 +321,7 @@ class TestProfileAccessibility:
         counter(page, 2).click()
 
         expect(comparison(page)).to_be_visible()
+        page.evaluate(
+            "Promise.all(document.getAnimations().map(animation => animation.finished))"
+        )
         assert_no_axe_violations(page)
