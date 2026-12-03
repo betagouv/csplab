@@ -129,7 +129,7 @@ run = [
 [tasks.test]
 alias = "web:test"
 description = "Backend tests (e2e and accessibility excluded)"
-depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs", "s3:purge"]
 env = { _.file = "env.test" }
 run = "pytest --numprocesses=logical --create-db -m 'not accessibility and not e2e' --no-cov"
 
@@ -255,7 +255,7 @@ run = [
 [tasks."test:cov"]
 alias = "web:test:cov"
 description = "Web tests with an HTML coverage report"
-depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs", "s3:purge"]
 env = { _.file = "env.test" }
 run = [
   "mkdir -p tests/cov_html",
@@ -281,6 +281,13 @@ run = [
   "python config/setup_s3.py --bucket-name csplab-candidature-documents-dev",
   "python config/setup_s3.py --bucket-name csplab-candidature-documents-test",
 ]
+
+[tasks."s3:purge"]
+alias = "web:s3:purge"
+description = "Delete the local test bucket objects older than one hour"
+depends = ["install:py", "//:services:rustfs"]
+env = { WEB_S3_ENDPOINT_URL = "http://localhost:9000", WEB_S3_ACCESS_KEY_ID = "rustfsadmin", WEB_S3_SECRET_ACCESS_KEY = "rustfsadmin" }
+run = "python config/setup_s3.py --bucket-name csplab-candidature-documents-test --purge"
 
 [tasks.superuser]
 alias = "web:superuser"
