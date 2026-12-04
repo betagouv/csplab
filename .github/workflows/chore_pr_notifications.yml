@@ -1,0 +1,41 @@
+name: PR notifications
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened, converted_to_draft, review_requested, review_request_removed, closed]
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  queue: max
+
+jobs:
+  send-event:
+    if: >-
+      (!github.event.pull_request.draft || github.event.action == 'converted_to_draft')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the pull request event to n8n
+        env:
+          WEBHOOK_URL: ${{ secrets.PR_NOTIFICATIONS_WEBHOOK_URL }}
+          WEBHOOK_TOKEN: ${{ secrets.N8N_WEBHOOK_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          jq '{
+            event: env.EVENT_NAME,
+            action,
+            pullRequest: (.pull_request | {
+              number, title, url: .html_url, merged,
+              author: .user.login,
+              requestedReviewers: [.requested_reviewers[].login]
+            }),
+            requestedReviewer: .requested_reviewer.login,
+            review: (.review | if . then {state, reviewer: .user.login} else null end)
+          }' "$GITHUB_EVENT_PATH" \
+            | curl -fsS -X POST -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" \
+              --data @- "$WEBHOOK_URL" \
+            || echo "::warning title=Tchap notification::The event did not reach n8n"
