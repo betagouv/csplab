@@ -1,11 +1,11 @@
-# ADR-013 : Granularité et nommage des écrans du front
-
-**Statut:** Proposé
-**Date:** 2026.11.17
-**Decideurs:** Équipe front
-**Tags:** conventions, naming, frontend
-
 ---
+status: proposé
+date: 2026-11-17
+decision-makers:
+  - Équipe front
+---
+
+# ADR-013 : Granularité et nommage des écrans du front
 
 ## Contexte
 

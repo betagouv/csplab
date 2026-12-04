@@ -1,7 +1,12 @@
-# ADR-004: FK Cross-Bounded Context, Intégrité Référentielle et Mapping d'Erreurs Domaine
+---
+status: accepté
+date: 2026-06-16
+decision-makers:
+  - Élodie R
+  - Vincent Porte
+---
 
-## Status
-Accepted
+# ADR-004: FK Cross-Bounded Context, Intégrité Référentielle et Mapping d'Erreurs Domaine
 
 ## Context
 

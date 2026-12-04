@@ -1,11 +1,11 @@
-# ADR-012 : Stratégie de tests du front
-
-**Statut:** Proposé
-**Date:** 2026.11.16
-**Decideurs:** Équipe front
-**Tags:** testing, frontend
-
 ---
+status: proposé
+date: 2026-11-16
+decision-makers:
+  - Équipe front
+---
+
+# ADR-012 : Stratégie de tests du front
 
 ## Contexte
 

@@ -1,8 +1,12 @@
 ---
-title: "DDR-002 : Ossature de page pilotée par la configuration"
-created: 2026-07-23
 status: accepté
+date: 2026-07-23
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-002 : Ossature de page pilotée par la configuration
 
 ## Contexte
 

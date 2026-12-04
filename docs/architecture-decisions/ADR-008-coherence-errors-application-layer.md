@@ -1,11 +1,11 @@
-# ADR-008 : Erreurs de cohérence applicative dans la couche application
-
-**Status:** Proposal
-**Date:** 2026.08.18
-**Deciders:** Élodie R
-**Tags:** ddd, application, architecture, errors
-
 ---
+status: proposé
+date: 2026-08-18
+decision-makers:
+  - Élodie R
+---
+
+# ADR-008 : Erreurs de cohérence applicative dans la couche application
 
 ## Context
 

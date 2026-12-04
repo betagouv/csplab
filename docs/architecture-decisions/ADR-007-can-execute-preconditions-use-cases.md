@@ -1,11 +1,12 @@
-# ADR-007 : `can_execute` — préconditions de coordination des use cases
-
-**Status:** Proposal — Amended by ADR-009
-**Date:** 2026.08.18
-**Deciders:** Élodie R
-**Tags:** ddd, application, architecture
-
 ---
+status: proposé
+date: 2026-08-18
+decision-makers:
+  - Élodie R
+amended-by: ADR-009
+---
+
+# ADR-007 : `can_execute` — préconditions de coordination des use cases
 
 > ⚠️ **Amendée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 
