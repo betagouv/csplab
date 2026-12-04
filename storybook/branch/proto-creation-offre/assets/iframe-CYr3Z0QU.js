@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-lyzKcos2.js";e();

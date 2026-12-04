@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{n as t}from"./format-81QWajbA.js";function n(e){return`${e.nom} ${e.prenom}`.trim()}function r(e){return t(e)||e.email}function i(e){return[t(e),n(e),e.email]}function a(){return(a=e((()=>{})))()}export{a as i,r as n,n as r,i as t};

@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{f as t,m as n,p as r}from"./names-9ZLdHdTT.js";function i(e){return{label:o,to:r(e)}}function a(e,t){return{label:s,to:n(e,t)}}var o,s;function c(){return(c=e((()=>{t(),o=`Accueil`,s=`Recrutements`})))()}export{a,c as i,s as n,i as r,o as t};
