@@ -1,19 +1,12 @@
 import subprocess
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-FORBIDDEN_DOMAINS = [
-    ".".join(["demo", "csplab", "beta", "gouv", "fr"]),
-]
 
-
-@pytest.mark.parametrize("domain", FORBIDDEN_DOMAINS)
-def test_forbidden_domain_is_absent_from_repository(domain):
-    result = subprocess.run(  # noqa: S603
-        ["git", "grep", "--fixed-strings", "--ignore-case", "-I", "-n", domain],  # noqa: S607
+def test_old_demo_domain_is_absent_from_repository():
+    result = subprocess.run(
+        ["git", "grep", "-I", "-n", "-i", "demo[.]csplab[.]beta[.]gouv[.]fr"],  # noqa: S607
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
