@@ -6,7 +6,8 @@ on:
   pull_request_review:
     types: [submitted]
 
-permissions: {}
+permissions:
+  pull-requests: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -24,15 +25,22 @@ jobs:
           WEBHOOK_URL: ${{ secrets.PR_NOTIFICATIONS_WEBHOOK_URL }}
           WEBHOOK_TOKEN: ${{ secrets.N8N_WEBHOOK_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          jq '{
+          reviews=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate \
+            --jq '.[] | select(.state != "COMMENTED" and .state != "PENDING") | {reviewer: .user.login, state, at: .submitted_at}' \
+            | jq -s 'group_by(.reviewer) | map(max_by(.at) | select(.state != "DISMISSED") | {reviewer, state: (.state | ascii_downcase)})')
+          jq --argjson reviews "$reviews" '{
             event: env.EVENT_NAME,
             action,
             pullRequest: (.pull_request | {
-              number, title, url: .html_url, merged,
+              number, title, url: .html_url, state, draft, merged,
               author: .user.login,
-              requestedReviewers: [.requested_reviewers[].login]
+              requestedReviewers: [.requested_reviewers[].login],
+              requestedTeams: [.requested_teams[].name]
             }),
+            reviews: $reviews,
             requestedReviewer: .requested_reviewer.login,
             review: (.review | if . then {state, reviewer: .user.login} else null end)
           }' "$GITHUB_EVENT_PATH" \
