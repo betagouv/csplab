@@ -7,7 +7,7 @@ liens:
   - https://github.com/betagouv/csplab/issues/2712
 ---
 
-`GET /api/v1/offres/sources/{source_id}` : `profession.metier_libelle` renvoie
+`GET /api/v1/offres` et `GET /api/v1/offres/sources/{source_id}` : `profession.metier_libelle` renvoie
 désormais le libellé de l'emploi de référence du code `profession.metier`
 (nomenclature INGRES `RMFP_EMPL_REF_CSP`), le même que `libelle_emploi_csp` dans
 `GET /api/v1/metiers`. Il renvoyait jusqu'ici le libellé du premier métier de ce code,
