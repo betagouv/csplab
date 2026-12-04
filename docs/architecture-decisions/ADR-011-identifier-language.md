@@ -1,6 +1,6 @@
 ---
 status: proposé
-date: 2026-10-12
+date: 2026-12-04
 decision-makers:
   - Antoine Augusti
   - Lucas Poulain

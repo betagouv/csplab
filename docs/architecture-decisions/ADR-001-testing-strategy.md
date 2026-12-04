@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-03-12
+date: 2026-12-04
 decision-makers:
   - Élodie Royant
   - Lucas Poulain
