@@ -149,6 +149,8 @@ select = [
 "**/tests/*" = [
     "S101", # use of assert
     "S311", # standard pseudo-random generators not suitable for crypto
+    "S603", # subprocess call without shell=True
+    "S607", # starting a process with a partial executable path
     "PLW0108", # Lambda may be unnecessary; consider inlining inner function
 ]
 "**/infrastructure/factories/*" = [
