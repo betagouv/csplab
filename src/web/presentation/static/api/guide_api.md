@@ -418,7 +418,7 @@ Exemple de réponse :
 
 > **Consulter les offres transmises :** sur l'environnement de démonstration
 > uniquement, les offres transmises peuvent être consultées dans l'interface « Fret » :
-> [https://demo.csplab.beta.gouv.fr/fret](https://demo.csplab.beta.gouv.fr/fret).
+> [https://demo.csplab.incubateur.net/fret](https://demo.csplab.incubateur.net/fret).
 
 ### Structure d'une offre et contraintes sur les champs
 
