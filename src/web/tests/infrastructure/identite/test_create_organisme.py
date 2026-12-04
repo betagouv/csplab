@@ -1,30 +1,24 @@
 import pytest
 
-from config.app_config import AppConfig
-from infrastructure.di.identite.identite_container import IdentiteContainer
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
 from infrastructure.factories.identite.organisme_factory import OrganismeFactory
-from infrastructure.gateways.shared.logger import LoggerService
 from infrastructure.mappers.organisme_identite_mapper import OrganismeIdentiteMapper
+from infrastructure.repositories.identite.postgres_organisme_repository import (
+    PostgresOrganismeRepository,
+)
 
 
-@pytest.fixture(name="identite_integration_container")
-def identite_integration_container_fixture(db):
-    container = IdentiteContainer()
-    app_config = AppConfig.from_django_settings()
-    logger_service = LoggerService()
-    container.app_config.override(app_config)
-    container.logger_service.override(logger_service)
-    return container
+@pytest.fixture(name="repo")
+def repo_fixture(db):
+    return PostgresOrganismeRepository()
 
 
-def test_get_ids_by_referentiel_and_external_id_batch(identite_integration_container):
+def test_get_ids_by_referentiel_and_external_id_batch(repo):
     model_a = OrganismeDjangoFactory(referentiel="FINESS", external_id="ext-a")
     model_b = OrganismeDjangoFactory(referentiel="RNE", external_id="ext-b")
-    repo = identite_integration_container.postgres_organisme_repository()
 
     ids = repo.get_ids_by_referentiel_and_external_id(
         [("FINESS", "ext-a"), ("RNE", "ext-b"), ("RNE", "unknown")]
@@ -36,19 +30,14 @@ def test_get_ids_by_referentiel_and_external_id_batch(identite_integration_conta
     }
 
 
-def test_get_ids_by_referentiel_and_external_id_batch_vide(
-    identite_integration_container,
-):
-    repo = identite_integration_container.postgres_organisme_repository()
-
+def test_get_ids_by_referentiel_and_external_id_batch_vide(repo):
     assert repo.get_ids_by_referentiel_and_external_id([]) == {}
 
 
-def test_upsert_batch_cree_et_met_a_jour(identite_integration_container):
+def test_upsert_batch_cree_et_met_a_jour(repo):
     existing = OrganismeDjangoFactory(
         nom="Ancien nom", referentiel="FINESS", external_id="ext-existing"
     )
-    repo = identite_integration_container.postgres_organisme_repository()
 
     organisme_modifie = OrganismeIdentiteMapper().to_domain(existing)
     organisme_modifie.remplacer(
