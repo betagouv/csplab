@@ -53,8 +53,8 @@ export function organismeCreation(
   })
 }
 
-export function organismeCreationFailure(status: number) {
-  return http.post(ORGANISMES_PATH, ({ response }) => response.untyped(failure(status)))
+export function organismeCreationFailure(status: number, body?: Record<string, unknown>) {
+  return http.post(ORGANISMES_PATH, ({ response }) => response.untyped(failure(status, body)))
 }
 
 export function organismeUpdate(
@@ -118,8 +118,8 @@ export function organismeAgentAddition(
   })
 }
 
-export function organismeAgentAdditionFailure(status: number) {
-  return http.post(AGENTS_PATH, ({ response }) => response.untyped(failure(status)))
+export function organismeAgentAdditionFailure(status: number, body?: Record<string, unknown>) {
+  return http.post(AGENTS_PATH, ({ response }) => response.untyped(failure(status, body)))
 }
 
 export function organismeAgentUpdate(

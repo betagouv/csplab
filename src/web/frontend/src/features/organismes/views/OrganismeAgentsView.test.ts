@@ -5,6 +5,7 @@ import { AGENT_RECHERCHE, CREATED_AGENT, NOUVEL_AGENT } from '@/test/fixtures/ag
 import { AGENT_ORGANISME } from '@/test/fixtures/organismes'
 import { MTE_UUID } from '@/test/fixtures/utilisateur'
 import { agentCreation, agentSearch, agentSearchFailure } from '@/test/handlers/agents'
+import { apiError } from '@/test/handlers/http'
 import {
   organismeAgentAddition,
   organismeAgentAdditionFailure,
@@ -83,7 +84,7 @@ describe('organismeAgentsView', () => {
   it('surfaces a conflict on the email field when the agent is already attached, until the email changes', async () => {
     const user = setupUser()
     const loads = watchAgentLoads()
-    server.use(organismeAgentAdditionFailure(409))
+    server.use(organismeAgentAdditionFailure(409, apiError('agent_already_attached')))
     await renderView()
 
     await searchFromAttachDrawer(user, AGENT_RECHERCHE.email)
