@@ -175,6 +175,8 @@ def test_api_error_declares_the_error_codes(ats_schema):
         "throttled",
         "server_error",
         "error",
+        "siret_already_exists",
+        "agent_already_attached",
     }
     assert "fields" in schemas["ApiError"]["properties"]
     assert "fields" not in schemas["ApiError"].get("required", [])
