@@ -13,6 +13,7 @@ from application.recruteur.errors.application_errors_recruteur import (
 )
 from domain.identite.errors.organisme_permission_errors import (
     OperationOrganismeRefusee,
+    OrganismeInaccessible,
     OrganismePermissionError,
 )
 from infrastructure.authentication.session_authentication import CsrfFailed
@@ -77,6 +78,7 @@ def _drf_code(exc: exceptions.APIException) -> ErrorCode:
 
 _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (CandidatureInaccessible, 404, ErrorCode.NOT_FOUND),
+    (OrganismeInaccessible, 404, ErrorCode.NOT_FOUND),
     (OrganismePermissionError, 403, ErrorCode.PERMISSION_DENIED),
     (OperationOrganismeRefusee, 403, ErrorCode.PERMISSION_DENIED),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
