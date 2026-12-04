@@ -1,7 +1,7 @@
 ---
 titre: "Lecture des offres : `profession`, `organisation_siret` et dates de l'offre"
 type: ajoute
-date: 2026-11-28
+date: 2026-12-04
 pr: 2707
 liens:
   - https://github.com/betagouv/csplab/issues/2682
