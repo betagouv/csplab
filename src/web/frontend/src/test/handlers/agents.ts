@@ -11,8 +11,12 @@ export function agentSearch(
 ) {
   return http.get(SEARCH_PATH, ({ params, query, response }) => {
     onRequest?.(params.organisme_uuid, query.get('email'))
-    return response(200).json(agent)
+    return response(200).json([agent])
   })
+}
+
+export function agentSearchEmpty() {
+  return http.get(SEARCH_PATH, ({ response }) => response(200).json([]))
 }
 
 export function agentSearchFailure(status: number) {
