@@ -9,6 +9,8 @@ from domain.identite.errors.organisme_permission_errors import (
     AccesRecrutementInconnu,
     AccesRecrutementRefuse,
     OperationOrganismeRefusee,
+    OrganismeInaccessible,
+    OrganismePermissionError,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_agent_errors import (
@@ -155,6 +157,19 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
     PermissionAction.MANAGE_TAG_ON_MEMBER: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
+}
+
+# Action -> lecture de la même ressource : refus masqué en 404 si elle l'est aussi
+_MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
+    PermissionAction.GET_ORGANISME: PermissionAction.GET_ORGANISME,
+    PermissionAction.UPDATE_ORGANISME: PermissionAction.GET_ORGANISME,
+    PermissionAction.INITIALIZE_ORGANISME_STEPS: PermissionAction.GET_ORGANISME,
+    PermissionAction.GET_MOTIFS_REFUS: PermissionAction.GET_MOTIFS_REFUS,
+    PermissionAction.LIST_ORGANISME_AGENTS: PermissionAction.LIST_ORGANISME_AGENTS,
+    PermissionAction.ATTACH_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
+    PermissionAction.UPDATE_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
+    PermissionAction.REVOKE_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
+    PermissionAction.SEARCH_AGENT: PermissionAction.SEARCH_AGENT,
 }
 
 _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(
@@ -363,6 +378,55 @@ class PermissionService:
             raise RoleRecrutementNonAutorise(role)
 
     def authorize(
+        self,
+        *,
+        action: PermissionAction,
+        utilisateur: UserModel | Utilisateur,
+        organisme_id: UUID | None = None,
+        recrutement_id: UUID | None = None,
+    ) -> AgentOrganismeRole | None:
+        try:
+            return self._authorize(
+                action=action,
+                utilisateur=utilisateur,
+                organisme_id=organisme_id,
+                recrutement_id=recrutement_id,
+            )
+        except (OrganismePermissionError, OperationOrganismeRefusee) as exc:
+            if self._should_mask_as_404(
+                action=action,
+                utilisateur=utilisateur,
+                organisme_id=organisme_id,
+                recrutement_id=recrutement_id,
+            ):
+                raise OrganismeInaccessible(cast(UUID, organisme_id)) from exc
+            raise
+
+    def _should_mask_as_404(
+        self,
+        *,
+        action: PermissionAction,
+        utilisateur: UserModel | Utilisateur,
+        organisme_id: UUID | None,
+        recrutement_id: UUID | None,
+    ) -> bool:
+        lecture = _MASQUAGE_EN_404.get(action)
+        if lecture is None:
+            return False
+        if lecture == action:
+            return True
+        try:
+            self._authorize(
+                action=lecture,
+                utilisateur=utilisateur,
+                organisme_id=organisme_id,
+                recrutement_id=recrutement_id,
+            )
+        except (OrganismePermissionError, OperationOrganismeRefusee):
+            return True
+        return False
+
+    def _authorize(
         self,
         *,
         action: PermissionAction,

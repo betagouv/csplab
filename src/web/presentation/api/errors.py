@@ -11,9 +11,17 @@ from rest_framework.settings import api_settings
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
 )
+from domain.commons.errors.organisme_errors import OrganismeNexistePas
+from domain.identite.errors.agent_errors import ProfilAgentNexistePas
+from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
 from domain.identite.errors.organisme_permission_errors import (
     OperationOrganismeRefusee,
+    OrganismeInaccessible,
     OrganismePermissionError,
+)
+from domain.recruteur.errors.organisme_agent_errors import (
+    AgentDejaRattache,
+    AgentNonRattache,
 )
 from infrastructure.authentication.session_authentication import CsrfFailed
 
@@ -32,6 +40,8 @@ class ErrorCode(StrEnum):
     THROTTLED = "throttled"
     SERVER_ERROR = "server_error"
     ERROR = "error"
+    SIRET_ALREADY_EXISTS = "siret_already_exists"
+    AGENT_ALREADY_ATTACHED = "agent_already_attached"
 
 
 @dataclass(frozen=True)
@@ -39,7 +49,7 @@ class AtsError:
     status: int
     code: ErrorCode
     message: str
-    fields: dict[str, Any] | None = None
+    fields: dict[str, list[str]] | None = None
 
     def body(self) -> dict[str, Any]:
         body: dict[str, Any] = {"code": self.code, "message": self.message}
@@ -61,10 +71,20 @@ def validation_message(exc: DRFValidationError) -> str:
     return str(detail)
 
 
-def _fields(exc: DRFValidationError) -> dict[str, Any]:
+def _flatten(detail: Any, path: str = "") -> dict[str, list[str]]:
+    if isinstance(detail, dict):
+        flat: dict[str, list[str]] = {}
+        for key, child in detail.items():
+            flat.update(_flatten(child, f"{path}.{key}" if path else str(key)))
+        return flat
+    messages = detail if isinstance(detail, list) else [detail]
+    return {path: [str(message) for message in messages]}
+
+
+def _fields(exc: DRFValidationError) -> dict[str, list[str]]:
     if isinstance(exc.detail, dict):
-        return exc.detail
-    return {api_settings.NON_FIELD_ERRORS_KEY: exc.detail}
+        return _flatten(exc.detail)
+    return _flatten({api_settings.NON_FIELD_ERRORS_KEY: exc.detail})
 
 
 def _drf_code(exc: exceptions.APIException) -> ErrorCode:
@@ -77,8 +97,14 @@ def _drf_code(exc: exceptions.APIException) -> ErrorCode:
 
 _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (CandidatureInaccessible, 404, ErrorCode.NOT_FOUND),
+    (OrganismeInaccessible, 404, ErrorCode.NOT_FOUND),
     (OrganismePermissionError, 403, ErrorCode.PERMISSION_DENIED),
     (OperationOrganismeRefusee, 403, ErrorCode.PERMISSION_DENIED),
+    (OrganismeNexistePas, 404, ErrorCode.NOT_FOUND),
+    (ProfilAgentNexistePas, 404, ErrorCode.NOT_FOUND),
+    (AgentNonRattache, 404, ErrorCode.NOT_FOUND),
+    (AgentDejaRattache, 409, ErrorCode.AGENT_ALREADY_ATTACHED),
+    (OrganismeSiretExisteDeja, 409, ErrorCode.SIRET_ALREADY_EXISTS),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
     (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
@@ -88,6 +114,8 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
 _FIXED_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.PERMISSION_DENIED: "Accès refusé.",
     ErrorCode.NOT_FOUND: "Ressource introuvable.",
+    ErrorCode.SIRET_ALREADY_EXISTS: "Un organisme avec ce SIRET existe déjà.",
+    ErrorCode.AGENT_ALREADY_ATTACHED: "Cet agent est déjà rattaché à l'organisme.",
 }
 
 
