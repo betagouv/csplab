@@ -18,10 +18,7 @@ from application.recruteur.services.update_organisme_etapes import (
     update_organisme_etapes,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    OperationOrganismeRefusee,
-)
+from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
 from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
 )
@@ -29,7 +26,7 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.etape_data import EtapeData
-from presentation.api.authentication import SessionApiMixin
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.api.serializers import (
     GenericErrorSerializer,
     generic_response_format,
@@ -49,72 +46,37 @@ from presentation.recruteur.serializers import (
     get=extend_schema(
         summary="Récupérer un organisme",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            200: OrganismeReadSerializer,
-        },
+        responses={200: OrganismeReadSerializer},
     ),
     put=extend_schema(
         summary="Modifier un organisme",
         tags=["recruteur"],
         request=UpdateOrganismeSerializer,
-        responses={
-            **generic_response_format,
-            200: OrganismeDetailSerializer,
-            400: GenericErrorSerializer,
-        },
+        responses={200: OrganismeDetailSerializer},
     ),
 )
-class OrganismeDetailView(ConditionalGetMixin, SessionApiMixin, APIView):
+class OrganismeDetailView(
+    ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, APIView
+):
     serializer_class = OrganismeDetailSerializer
 
     def get(self, request: Request, organisme_uuid: UUID) -> Response:
-        try:
-            organisme = get_organisme(
-                organisme_id=organisme_uuid, utilisateur=request.user
-            )
-            return Response(OrganismeReadSerializer(organisme).data)
-        except OrganismeNexistePas as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_404_NOT_FOUND)
-        except (AccesOrganismeRefuse, OperationOrganismeRefusee) as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_403_FORBIDDEN)
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        organisme = get_organisme(organisme_id=organisme_uuid, utilisateur=request.user)
+        return Response(OrganismeReadSerializer(organisme).data)
 
     def put(self, request: Request, organisme_uuid: UUID) -> Response:
         serializer = UpdateOrganismeSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
-        try:
-            data = serializer.validated_data
-            organisme = update_organisme(
-                organisme_id=organisme_uuid,
-                utilisateur=request.user,
-                nom=data["nom"],
-                versant=Verse(data["versant"]),
-                gestion_ats=data["gestion_ats"],
-            )
-            return Response(
-                OrganismeDetailSerializer(organisme).data,
-                status=status.HTTP_200_OK,
-            )
-        except (AccesOrganismeRefuse, OperationOrganismeRefusee) as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_403_FORBIDDEN)
-        except OrganismeNexistePas as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_404_NOT_FOUND)
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        data = serializer.validated_data
+        organisme = update_organisme(
+            organisme_id=organisme_uuid,
+            utilisateur=request.user,
+            nom=data["nom"],
+            versant=Verse(data["versant"]),
+            gestion_ats=data["gestion_ats"],
+        )
+        return Response(OrganismeDetailSerializer(organisme).data)
 
 
 @extend_schema_view(
@@ -210,66 +172,32 @@ class EtapesRecrutementOrganismeView(ConditionalGetMixin, SessionApiMixin, APIVi
     get=extend_schema(
         summary="Liste des motifs de refus d'une candidature",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            200: MotifRefusSerializer(many=True),
-        },
+        responses={200: MotifRefusSerializer(many=True)},
     ),
 )
-class MotifsRefusOrganismeView(ConditionalGetMixin, SessionApiMixin, APIView):
+class MotifsRefusOrganismeView(
+    ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, APIView
+):
     def get(self, request: Request, organisme_uuid: UUID) -> Response:
-        try:
-            motifs = list_motifs_refus(
-                organisme_id=organisme_uuid,
-                utilisateur=request.user,
-            )
-            data = [{"value": m.value, "label": m.label} for m in motifs]
-            return Response(MotifRefusSerializer(data, many=True).data)
-        except AccesOrganismeRefuse as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_403_FORBIDDEN)
-        except OrganismeNexistePas as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_404_NOT_FOUND)
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        motifs = list_motifs_refus(
+            organisme_id=organisme_uuid,
+            utilisateur=request.user,
+        )
+        data = [{"value": m.value, "label": m.label} for m in motifs]
+        return Response(MotifRefusSerializer(data, many=True).data)
 
 
 @extend_schema(
     summary="Initialiser les étapes de recrutement par défaut d'un organisme",
     tags=["recruteur"],
     request=None,
-    responses={
-        **generic_response_format,
-        201: EtapeOrganismeSerializer(many=True),
-    },
+    responses={201: EtapeOrganismeSerializer(many=True)},
 )
-class InitEtapesRecrutementOrganismeView(SessionApiMixin, APIView):
+class InitEtapesRecrutementOrganismeView(AtsErrorsMixin, SessionApiMixin, APIView):
     def post(self, request: Request, organisme_uuid: UUID) -> Response:
-        try:
-            organisme = initialize_organisme_etapes(
-                organisme_id=organisme_uuid,
-                utilisateur=request.user,
-            )
-            serializer = EtapeOrganismeSerializer(
-                organisme.etapes_with_actions, many=True
-            )
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        except AccesOrganismeRefuse:
-            return Response(
-                GenericErrorSerializer({"error": "Forbidden."}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        except OrganismeNexistePas:
-            return Response(
-                GenericErrorSerializer({"error": "organisme_uuid: Not found."}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        organisme = initialize_organisme_etapes(
+            organisme_id=organisme_uuid,
+            utilisateur=request.user,
+        )
+        serializer = EtapeOrganismeSerializer(organisme.etapes_with_actions, many=True)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

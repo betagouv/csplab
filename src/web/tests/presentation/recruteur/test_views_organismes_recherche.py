@@ -5,9 +5,6 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 
-from domain.identite.errors.organisme_permission_errors import (
-    OperationOrganismeRefusee,
-)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeQuerySet
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
@@ -36,7 +33,10 @@ class TestRechercheOrganismes:
         response = authenticated_client.get(RECHERCHE_URL, {"nom": "mairie"})
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": OperationOrganismeRefusee().message}
+        assert response.json() == {
+            "code": "permission_denied",
+            "message": "Accès refusé.",
+        }
 
     def test_returns_uuid_nom_siret(self, staff_client):
         organisme = OrganismeDjangoFactory(nom="Mairie de Lyon")
@@ -103,26 +103,30 @@ class TestRechercheOrganismes:
             staff_client.get(RECHERCHE_URL, {"nom": "mairie"})
 
     @pytest.mark.parametrize(
-        "params",
+        ("params", "invalid_field"),
         [
-            {},
-            {"nom": ""},
-            {"nom": "ab"},
-            {"nom": "a" * 256},
-            {"nom": "mairie", "taille": 0},
-            {"nom": "mairie", "taille": 1_001},
-            {"nom": "mairie", "taille": "abc"},
+            ({}, "nom"),
+            ({"nom": ""}, "nom"),
+            ({"nom": "ab"}, "nom"),
+            ({"nom": "a" * 256}, "nom"),
+            ({"nom": "mairie", "taille": 0}, "taille"),
+            ({"nom": "mairie", "taille": 1_001}, "taille"),
+            ({"nom": "mairie", "taille": "abc"}, "taille"),
         ],
     )
-    def test_invalid_query_is_rejected(self, staff_client, params):
+    def test_invalid_query_is_rejected(self, staff_client, params, invalid_field):
         response = staff_client.get(RECHERCHE_URL, params)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert list(response.json()) == ["error"]
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == [invalid_field]
 
     @patch.object(OrganismeQuerySet, "search_name", side_effect=Exception("unexpected"))
     def test_returns_500_on_unexpected_error(self, _search_name, staff_client):
         response = staff_client.get(RECHERCHE_URL, {"nom": "mairie"})
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == {
+            "code": "server_error",
+            "message": "Une erreur inattendue est survenue.",
+        }
