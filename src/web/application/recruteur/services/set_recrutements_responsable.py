@@ -1,10 +1,10 @@
 from typing import TypedDict
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
 from django.db import transaction
 from django.utils import timezone
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -12,18 +12,15 @@ from application.recruteur.context_services.organisme_agent_service import (
     attach_agent_to_organisme,
     get_profil_agent,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import RecrutementInexistant
 from domain.recruteur.value_objects.roles import AgentRecrutementRole
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
     RecrutementModel,
 )
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 class RecrutementResponsableFailure(TypedDict):
@@ -106,15 +103,21 @@ def set_recrutements_responsable(
             RecrutementAgentModel.objects.bulk_create(roles_to_create)
 
         for recrutement_id in successes:
-            AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-                utilisateur_id=utilisateur.username,
-                entity=Entity(entity_id=recrutement_id),
-                ressource_kind="RecrutementAgent",
-                event_name=(
-                    "AgentRecrutementModifie"
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.RECRUTEMENT,
+                object_id=recrutement_id,
+                action=(
+                    AuditAction.RECRUTEMENT_AGENT_UPDATED
                     if recrutement_id in existing_agent_roles
-                    else "AgentRecrutementAjoute"
+                    else AuditAction.RECRUTEMENT_AGENT_ADDED
                 ),
+                details={
+                    "type": "agent",
+                    "id": agent_id,
+                    "role": AgentRecrutementRole.RESPONSABLE.value,
+                },
             )
 
     return {"reussites": successes, "echecs": failures}

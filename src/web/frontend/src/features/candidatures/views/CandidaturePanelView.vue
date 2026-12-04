@@ -22,17 +22,12 @@ import { tabItems } from '@/composables/navigation/tabs'
 import { useRouteTab } from '@/composables/navigation/useRouteTab'
 import { useUnsavedChangesGuard } from '@/composables/navigation/useUnsavedChanges'
 import { useDocumentTitle } from '@/composables/ui/useDocumentTitle'
-import MessagesSection from '@/features/messages/components/MessagesSection.vue'
 import { useConversations } from '@/features/messages/composables/useConversations'
 import { can } from '@/utils/authorizedActions'
 import CandidatureActivites from '../components/CandidatureActivites.vue'
-import CandidatureCv from '../components/CandidatureCv.vue'
-import CandidatureDocuments from '../components/CandidatureDocuments.vue'
 import CandidatureEtiquettes from '../components/CandidatureEtiquettes.vue'
-import CandidatureHistorique from '../components/CandidatureHistorique.vue'
 import CandidatureMotifRefus from '../components/CandidatureMotifRefus.vue'
 import CandidatureNoteForm from '../components/CandidatureNoteForm.vue'
-import CandidatureNotes from '../components/CandidatureNotes.vue'
 import ChangerEtapePopover from '../components/ChangerEtapePopover.vue'
 import EditMotifRefusDialog from '../components/EditMotifRefusDialog.vue'
 import RefusCandidatureDialog from '../components/RefusCandidatureDialog.vue'
@@ -68,6 +63,7 @@ const metaItems = computed(() => candidature.value ? formatCandidatureMeta(candi
 
 const etape = computed(() => candidature.value?.etape_actuelle ?? null)
 const canChangeEtape = computed(() => can(candidature.value?.authorized_actions, 'change_etape_candidatures'))
+const canEditMotifRefus = computed(() => can(candidature.value?.authorized_actions, 'update_motif_refus'))
 const canManageTags = computed(() => can(candidature.value?.authorized_actions, 'manage_tag_on_application'))
 const navigation = useCandidatureNavigation(() => props.candidatureUuid)
 const { position, goPrevious, goNext } = navigation
@@ -107,6 +103,7 @@ useDocumentTitle(
   () => candidature.value && formatCandidatName(candidature.value.candidat),
 )
 const TABS_WITHOUT_ASIDE: CandidaturePanelTabKey[] = ['historique', 'messages']
+const isCvTab = computed(() => activeTab.value === 'candidature')
 const isMessagesTab = computed(() => activeTab.value === 'messages')
 const isNotesTab = computed(() => activeTab.value === 'notes')
 const showAside = computed(() => !TABS_WITHOUT_ASIDE.includes(activeTab.value))
@@ -137,9 +134,7 @@ const { edit: editMotifRefus, editing: editingMotifRefus } = useMotifRefusEdit((
 
 function confirmMotifRefus(motifRefus: MotifRefus): void {
   motifRefusDialogOpen.value = false
-  if (etape.value) {
-    editMotifRefus({ etapeUuid: etape.value.uuid, motifRefus })
-  }
+  editMotifRefus(motifRefus)
 }
 
 async function requestEtapeChange(targetEtapeUuid: string): Promise<void> {
@@ -258,52 +253,12 @@ function handleUpdateOpen(open: boolean): void {
               fill
               class="candidature-panel__main"
             >
-              <template #candidature>
-                <div class="candidature-panel__tab candidature-panel__tab--cv">
-                  <CandidatureCv
-                    v-if="candidature"
-                    :candidature="candidatureParams"
-                    :candidat-nom="title"
-                  />
-                </div>
-              </template>
-              <template #historique>
-                <div class="candidature-panel__tab">
-                  <CandidatureHistorique
-                    v-if="candidature"
-                    :candidature="candidatureParams"
-                  />
-                </div>
-              </template>
-              <template #documents>
-                <div class="candidature-panel__tab">
-                  <CandidatureDocuments
-                    v-if="candidature"
-                    :candidature="candidatureParams"
-                  />
-                </div>
-              </template>
-
-              <template #notes>
-                <div class="candidature-panel__tab">
-                  <CandidatureNotes
-                    v-if="candidature"
-                    :candidature="candidatureParams"
-                    :routes="panelRouteNames.notes"
-                  />
-                </div>
-              </template>
-
-              <template #messages>
-                <div class="candidature-panel__tab">
-                  <MessagesSection
-                    v-if="candidature"
-                    :candidature="candidatureParams"
-                    :candidat-nom="formatCandidatName(candidature.candidat)"
-                    :routes="panelRouteNames.conversations"
-                  />
-                </div>
-              </template>
+              <div
+                class="candidature-panel__tab"
+                :class="{ 'candidature-panel__tab--cv': isCvTab }"
+              >
+                <router-view v-if="candidature" />
+              </div>
             </CspTabsPanels>
             <aside
               v-show="showAside"
@@ -314,7 +269,7 @@ function handleUpdateOpen(open: boolean): void {
                 <CandidatureMotifRefus
                   v-if="candidature.motif_refus"
                   :motif="candidature.motif_refus.label"
-                  :editable="canChangeEtape"
+                  :editable="canEditMotifRefus"
                   @edit="motifRefusDialogOpen = true"
                 />
                 <CandidatureActivites

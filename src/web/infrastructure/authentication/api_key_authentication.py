@@ -4,9 +4,13 @@ from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed, Throttled
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
+from infrastructure.authentication.rate_throttle import ClientIpIdentMixin
 from infrastructure.authentication.rejection import reject
 from infrastructure.django_apps.commons.enums import Canal
 from infrastructure.django_apps.utils.ip import get_client_ip, ip_in_networks
+
+INVALID_API_KEY_MESSAGE = "Clé d'API invalide."
+IP_NOT_ALLOWED_MESSAGE = "Adresse IP non autorisée."
 
 
 class IngestionApiKeyUser:
@@ -32,12 +36,12 @@ class ApiKeyAuthentication(BaseAuthentication):
             return None
         key = auth_header[len("Api-Key ") :]
         if key != settings.INGESTION_API_KEY:
-            raise _reject("invalid key", "Invalid API key.", request)
+            raise _reject("invalid key", INVALID_API_KEY_MESSAGE, request)
         allowed_ranges = settings.INGESTION_API_KEY_ALLOWED_IP_RANGES
         if allowed_ranges and not ip_in_networks(
             get_client_ip(request), allowed_ranges
         ):
-            raise _reject("IP not allowed", "IP address not allowed.", request)
+            raise _reject("IP not allowed", IP_NOT_ALLOWED_MESSAGE, request)
         return (IngestionApiKeyUser(), None)
 
     def authenticate_header(self, request):
@@ -74,7 +78,7 @@ class ApiKeyRateThrottleDaily(ApiKeyRateThrottle):
     scope = "api_key_daily"
 
 
-class NonApiKeyUserRateThrottle(UserRateThrottle):
+class NonApiKeyUserRateThrottle(ClientIpIdentMixin, UserRateThrottle):
     """
     UserRateThrottle that skips ingestion API key requests, which are rate-limited
     by ApiKeyRateThrottle / ApiKeyRateThrottleDaily instead.

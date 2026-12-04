@@ -41,7 +41,11 @@ Sidebar de navigation adaptée au DSFR.
 ## Usage
 
 \`\`\`vue
-<CspAppShell :navigation="navigation">
+<CspAppShell
+  :navigation="navigation"
+  :user-name="displayName"
+  @logout="logout"
+>
   <!-- contenu de page -->
 </CspAppShell>
 \`\`\`

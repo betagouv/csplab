@@ -17,7 +17,6 @@ from application.recruteur.services.change_etape_candidatures import (
 )
 from application.recruteur.services.read_conversation import mark_as_read
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.errors.recrutement_errors import (
     MotifRefusRequis,
     RecrutementEtapeInexistante,
@@ -328,6 +327,13 @@ class TestRecrutementDetailView:
             assert response.json()["authorized_actions"] == _authorized_actions(
                 organisme_role, recrutement_role
             )
+
+    def test_returns_403_when_operation_is_refused(self, authenticated_client):
+        with patch.object(PermissionService, "authorize", return_value=None):
+            response = authenticated_client.get(RECRUTEMENT_DETAIL_URL)
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == {"error": "Forbidden."}
 
     def test_staff_gets_detail_without_organisme_role(self, api_client):
         api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
@@ -1068,7 +1074,7 @@ def _corps(etape_id, candidature_ids, motif_refus=None) -> dict:
 def _audit() -> list[tuple]:
     return list(
         AuditLogModel.objects.order_by("occurred_at").values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id", "details"
         )
     )
 
@@ -1102,20 +1108,23 @@ class TestRecrutementCandidaturesEtapeView:
                 pk__in=[c.id for c in candidatures]
             ).values_list("etape_id", flat=True)
         ) == {cible.id}
+        etape_cible = {"type": "etape", "id": str(cible.id), "name": cible.nom}
         assert _audit() == [
             (
-                "CandidatureRecruteur",
+                "candidature",
                 UUID(reussite),
                 "CandidatureEtapeModifiee",
                 test_user.username,
+                etape_cible,
             )
             for reussite in data["reussites"]
         ] + [
             (
-                "Recrutement",
+                "recrutement",
                 recrutement.pk,
                 "EtapeCandidaturesChangees",
                 test_user.username,
+                etape_cible,
             )
         ]
 
@@ -1209,9 +1218,7 @@ class TestRecrutementCandidaturesEtapeView:
             test_user
         )
 
-        with patch.object(
-            AuditLogWriter, "log_action", side_effect=Exception("unexpected")
-        ):
+        with patch.object(AuditLogModel, "save", side_effect=Exception("unexpected")):
             response = authenticated_client.patch(
                 _etape_url(organisme.id, recrutement.pk),
                 data=_corps(cible.id, [c.id for c in candidatures]),
@@ -1353,9 +1360,38 @@ class TestRecrutementCandidaturesEtapeView:
         assert etrangere.etape_id == autre_origine.id
         assert etrangere.updated_by_recruteur is None
         assert [kind for kind, *_ in _audit()] == [
-            "CandidatureRecruteur",
-            "Recrutement",
+            "candidature",
+            "recrutement",
         ]
+
+    def test_does_not_audit_the_recrutement_when_no_candidature_moves(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _, cible, _ = _recrutement_et_candidatures(
+            test_user, nombre=0
+        )
+        autre_recrutement = RecrutementDjangoFactory(organisme=organisme)
+        autre_origine = EtapeModel.objects.get(
+            recrutement=autre_recrutement,
+            categorie=CategorieEtapeRecrutement.ENTREE.value,
+        )
+        etrangere = CandidatureDjangoFactory(etape=autre_origine)
+        absente = uuid4()
+
+        response = authenticated_client.patch(
+            _etape_url(organisme.id, recrutement.pk),
+            data=_corps(cible.id, [etrangere.id, absente]),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert data["reussites"] == []
+        assert [echec["candidature_uuid"] for echec in data["echecs"]] == [
+            str(etrangere.id),
+            str(absente),
+        ]
+        assert _audit() == []
 
     def test_refuses_access_before_checking_the_recrutement(self, authenticated_client):
         organisme = OrganismeDjangoFactory()

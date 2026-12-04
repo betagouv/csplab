@@ -1,9 +1,9 @@
 from collections.abc import Sequence
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -13,7 +13,6 @@ from application.recruteur.context_services.authorized_actions import (
 from application.recruteur.errors.application_errors_recruteur import (
     RecrutementEtapeIncoherents,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
@@ -27,15 +26,13 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.etape_data import EtapeData
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.etape import (
     EtapeModel,
     etapes_ordonnees,
 )
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def update_recrutement_etapes(
@@ -72,7 +69,7 @@ def update_recrutement_etapes(
         finales: list[EtapeModel] = []
         ajoutees: list[EtapeModel] = []
         renommees: list[EtapeModel] = []
-        journal: list[tuple[UUID, str]] = []
+        journal: list[tuple[UUID, AuditAction]] = []
         for rang, etape_data in enumerate(etapes):
             if etape_data.etape_uuid is None:
                 etape = EtapeModel(
@@ -83,7 +80,7 @@ def update_recrutement_etapes(
                 )
                 etape.nb_candidatures = 0  # type: ignore[attr-defined]
                 ajoutees.append(etape)
-                journal.append((etape.id, "EtapeAjoutee"))
+                journal.append((etape.id, AuditAction.ETAPE_ADDED))
             else:
                 etape = _etape_existante(
                     anciennes_par_id,
@@ -94,9 +91,9 @@ def update_recrutement_etapes(
                 if etape.nom != etape_data.nom:
                     etape.nom = etape_data.nom
                     renommees.append(etape)
-                    journal.append((etape.id, "EtapeRenommee"))
+                    journal.append((etape.id, AuditAction.ETAPE_RENAMED))
                 if rang_ancien[etape.id] != rang:
-                    journal.append((etape.id, "EtapeReordonnee"))
+                    journal.append((etape.id, AuditAction.ETAPE_REORDERED))
             finales.append(etape)
 
         conservees = {etape.id for etape in finales}
@@ -107,7 +104,7 @@ def update_recrutement_etapes(
                 raise SupressionEtapeImpossible(
                     etape_id=etape.id, nombre_candidatures=nb_candidatures
                 )
-        journal += [(etape.id, "EtapeSupprimee") for etape in supprimees]
+        journal += [(etape.id, AuditAction.ETAPE_DELETED) for etape in supprimees]
 
         EtapeModel.objects.filter(pk__in=[etape.pk for etape in supprimees]).delete()
         EtapeModel.objects.bulk_create(ajoutees)
@@ -116,19 +113,22 @@ def update_recrutement_etapes(
         recrutement.ordre_etapes = [str(etape.id) for etape in finales]
         recrutement.save(update_fields=["ordre_etapes", "updated_at"])
 
-        audit_log_writer = AuditLogWriter(repository=PostgresAuditLogRepository())
+        noms = {etape.id: etape.nom for etape in [*anciennes, *finales]}
         for etape_id, event_name in journal:
-            audit_log_writer.log_action(
-                utilisateur_id=utilisateur.username,
-                entity=Entity(entity_id=etape_id),
-                ressource_kind="EtapeRecrutement",
-                event_name=event_name,
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.RECRUTEMENT,
+                object_id=recrutement.pk,
+                action=event_name,
+                details={"type": "etape", "id": etape_id, "name": noms[etape_id]},
             )
-        audit_log_writer.log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=recrutement.pk),
-            ressource_kind="Recrutement",
-            event_name="RecrutementEtapesMisesAJour",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.RECRUTEMENT,
+            object_id=recrutement.pk,
+            action=AuditAction.RECRUTEMENT_ETAPES_UPDATED,
         )
     set_etape_actions_of_recrutement(
         finales,

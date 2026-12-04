@@ -1,15 +1,14 @@
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.context_services.authorized_actions import (
     set_etape_actions_of_recrutement,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import (
     RecrutementInexistant,
@@ -18,15 +17,13 @@ from domain.recruteur.errors.recrutement_errors import (
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.etape import (
     EtapeModel,
     etapes_ordonnees,
 )
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def initialize_recrutement_etapes(
@@ -72,22 +69,24 @@ def initialize_recrutement_etapes(
         recrutement.ordre_etapes = [str(etape.id) for etape in nouvelles]
         recrutement.save(update_fields=["ordre_etapes", "updated_at"])
 
-        audit_log_writer = AuditLogWriter(repository=PostgresAuditLogRepository())
         for etape, event_name in [
-            *((etape, "EtapeSupprimee") for etape in anciennes),
-            *((etape, "EtapeAjoutee") for etape in nouvelles),
+            *((etape, AuditAction.ETAPE_DELETED) for etape in anciennes),
+            *((etape, AuditAction.ETAPE_ADDED) for etape in nouvelles),
         ]:
-            audit_log_writer.log_action(
-                utilisateur_id=utilisateur.username,
-                entity=Entity(entity_id=etape.id),
-                ressource_kind="EtapeRecrutement",
-                event_name=event_name,
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.RECRUTEMENT,
+                object_id=recrutement.pk,
+                action=event_name,
+                details={"type": "etape", "id": etape.id, "name": etape.nom},
             )
-        audit_log_writer.log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=recrutement.pk),
-            ressource_kind="Recrutement",
-            event_name="RecrutementEtapesReinitialisees",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.RECRUTEMENT,
+            object_id=recrutement.pk,
+            action=AuditAction.RECRUTEMENT_ETAPES_RESET,
         )
     for etape in nouvelles:
         etape.nb_candidatures = 0  # type: ignore[attr-defined]

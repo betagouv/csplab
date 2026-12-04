@@ -21,10 +21,12 @@ import {
 import { failure, http } from './http'
 
 type EtapeChangePayload = components['schemas']['PatchedChangerEtapeCandidatures'] | undefined
+type MotifRefusPayload = components['schemas']['PatchedUpdateMotifRefus'] | undefined
 type NoteChangePayload = components['schemas']['PatchedUpdateNote'] | undefined
 
 const LISTE = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/liste'
 const ETAPE = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/candidatures/etape'
+const MOTIF_REFUS = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/candidatures/{candidature_uuid}/motif-refus'
 const MOTIFS = '/recruteur/organismes/{organisme_uuid}/parametres/motifs-refus'
 const CANDIDATURE = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/candidatures/{candidature_uuid}'
 const DOCUMENTS = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/candidatures/{candidature_uuid}/documents'
@@ -85,6 +87,15 @@ export function etapeChangeFailure(status: number, onRequest?: (payload: EtapeCh
   return http.patch(ETAPE, async ({ request, response }) => {
     await onRequest?.(await request.json())
     return response.untyped(failure(status))
+  })
+}
+
+export function motifRefusUpdate(onRequest?: (candidatureUuid: string, payload: MotifRefusPayload) => void) {
+  return http.patch(MOTIF_REFUS, async ({ params, request, response }) => {
+    const payload = await request.json()
+    onRequest?.(params.candidature_uuid, payload)
+    const motif = MOTIFS_REFUS.find(({ value }) => value === payload?.motif_refus)!
+    return response(200).json(motif)
   })
 }
 

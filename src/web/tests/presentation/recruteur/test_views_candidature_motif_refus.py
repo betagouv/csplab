@@ -67,7 +67,7 @@ def _patch(client, organisme, recrutement, candidature, data=None):
 def _assert_untouched(candidature, motif=INITIAL_MOTIF) -> None:
     stored = CandidatureModel.objects.get(pk=candidature.pk)
     assert stored.motif_refus == motif
-    assert not AuditLogModel.objects.filter(ressource_id=candidature.id).exists()
+    assert not AuditLogModel.objects.filter(object_id=candidature.id).exists()
 
 
 AUTHORIZED_ROLES = [
@@ -111,7 +111,7 @@ class TestCandidatureMotifRefusView:
         assert candidature.motif_refus == MotifRefus.AUTRE.value
         assert candidature.etape_id == refus_id
         assert candidature.updated_by_recruteur is not None
-        assert AuditLogModel.objects.filter(ressource_id=candidature.id).count() == 1
+        assert AuditLogModel.objects.filter(object_id=candidature.id).count() == 1
 
     def test_same_motif_is_a_no_op(self, authenticated_client, test_user):
         organisme, recrutement, candidature = _refused_candidature(

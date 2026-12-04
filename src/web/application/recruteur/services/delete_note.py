@@ -1,20 +1,17 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 from django.utils import timezone
 
+from application.commons.services.log_action import log_action
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.note_errors import NoteIntrouvable
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def delete_note(
@@ -43,9 +40,11 @@ def delete_note(
     with transaction.atomic():
         note.supprimee_le = timezone.now()
         note.save(update_fields=["supprimee_le", "updated_at"])
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=note.id),
-            ressource_kind="Note",
-            event_name="NoteSupprimee",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.NOTE_DELETED,
+            details={"type": "note", "id": note.id},
         )

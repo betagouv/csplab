@@ -49,8 +49,6 @@ const {
 const { recrutementDetail } = useRecrutementDetail(() => props)
 const actions = computed(() => recrutementDetail.value?.authorized_actions)
 const canAdd = computed(() => can(actions.value, 'add_recrutement_agent'))
-const canChangeRole = computed(() => can(actions.value, 'update_recrutement_agent'))
-const canRevoke = computed(() => can(actions.value, 'revoke_recrutement_agent'))
 const canGrantResponsable = computed(() => can(actions.value, 'grant_recrutement_responsable'))
 const roleOptions = computed(() =>
   canGrantResponsable.value
@@ -58,7 +56,12 @@ const roleOptions = computed(() =>
     : RECRUTEMENT_ROLE_OPTIONS.filter(option => option.value !== 'responsable'),
 )
 const canChangeTag = computed(() => can(actions.value, 'manage_tag_on_member'))
-const { revocation, roleChange, tagChange } = provideMembreEquipeActions({ canRevoke, canChangeRole, canChangeTag })
+const { revocation, roleChange, tagChange } = provideMembreEquipeActions({ canChangeTag })
+const roleChangeOptions = computed(() =>
+  canGrantResponsable.value || roleChange.requested?.recrutement_role !== 'responsable'
+    ? roleOptions.value
+    : RECRUTEMENT_ROLE_OPTIONS.map(option => option.value === 'responsable' ? { ...option, disabled: true } : option),
+)
 const { addToast } = useToast()
 
 const showSkeleton = useMinimumPending(pending)
@@ -75,7 +78,7 @@ const tagChangeMembre = computed(() => {
 })
 
 const columns = computed(() =>
-  canChangeRole.value || canChangeTag.value || canRevoke.value
+  canChangeTag.value || membres.value.some(membre => membre.authorized_actions.length > 0)
     ? [...EQUIPE_RECRUTEMENT_COLUMNS, EQUIPE_RECRUTEMENT_ACTIONS_COLUMN]
     : EQUIPE_RECRUTEMENT_COLUMNS,
 )
@@ -283,7 +286,7 @@ const countLabel = computed(() => {
         :email="roleChange.requested.email"
         :role="roleChange.requested.recrutement_role"
         role-label="Rôle dans le recrutement"
-        :options="roleOptions"
+        :options="roleChangeOptions"
         :submitting="changingRole"
         @submit="handleRoleChange"
         @cancel="roleDrawerOpen = false"

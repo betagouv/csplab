@@ -19,17 +19,19 @@ from infrastructure.django_apps.utils.admin import ReadOnlyAdminMixin
 class AuditLogAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "occurred_at",
-        "utilisateur_id",
-        "event_name",
-        "ressource_kind",
-        "ressource_id",
+        "actor_id",
+        "actor_type",
+        "action",
+        "object_type",
+        "object_id",
     )
     list_filter = (
-        "event_name",
-        "ressource_kind",
+        "action",
+        "actor_type",
+        "object_type",
         "occurred_at",
     )
-    search_fields = ("utilisateur_id", "ressource_id")
+    search_fields = ("actor_id", "object_id")
 
 
 def stat_snapshot_list_view(request: HttpRequest) -> HttpResponse:

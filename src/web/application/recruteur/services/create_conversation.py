@@ -1,24 +1,21 @@
 from uuid import UUID, uuid4
 
-from ddd.entity import Entity
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from infrastructure.django_apps.candidate.models.document import DocumentModel
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
     MessageDocumentModel,
     MessageModel,
 )
 from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def create_conversation(
@@ -61,12 +58,41 @@ def create_conversation(
             MessageDocumentModel(id=uuid4(), message=message, document=document)
             for document in attachements
         )
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=auteur_id,
-            entity=Entity(entity_id=conversation.id),
-            ressource_kind="Conversation",
-            event_name="ConversationCreee",
+        log_action(
+            actor_id=auteur_id,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.CONVERSATION_CREATED,
+            details={"type": "conversation", "id": conversation.id},
         )
+        log_action(
+            actor_id=auteur_id,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            action=AuditAction.MESSAGE_CREATED,
+            details={
+                "type": "message",
+                "id": message.id,
+                "related_type": "conversation",
+                "related_id": conversation.id,
+            },
+        )
+        for document in attachements:
+            log_action(
+                actor_id=auteur_id,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=candidature_id,
+                action=AuditAction.DOCUMENT_ADDED,
+                details={
+                    "type": "document",
+                    "id": document.id,
+                    "related_type": "message",
+                    "related_id": message.id,
+                },
+            )
 
     return (
         ConversationModel.objects.by_candidature(candidature_id)

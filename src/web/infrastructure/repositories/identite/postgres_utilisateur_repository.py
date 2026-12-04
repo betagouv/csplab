@@ -1,12 +1,8 @@
 from domain.identite.entities.utilisateurs import Utilisateur
-from domain.identite.errors.identite_errors import (
-    UtilisateurExisteDeja,
-    UtilisateurNexistePas,
-)
+from domain.identite.errors.identite_errors import UtilisateurNexistePas
 from domain.identite.repositories.utilisateur_repository_interface import (
     IUtilisateurRepository,
 )
-from domain.identite.value_objects.email import normalize_email
 from infrastructure.django_apps.users.models import UserModel
 from infrastructure.mappers.utilisateur_mapper import UtilisateurMapper
 
@@ -21,19 +17,3 @@ class PostgresUtilisateurRepository(IUtilisateurRepository):
         except UserModel.DoesNotExist as e:
             raise UtilisateurNexistePas(username) from e
         return self._mapper.to_domain(utilisateur)
-
-    def get_by_email(self, email: str) -> Utilisateur:
-        try:
-            return self._mapper.to_domain(
-                UserModel.objects.get(email=normalize_email(email))
-            )
-        except UserModel.DoesNotExist as e:
-            raise UtilisateurNexistePas(email) from e
-
-    def create(self, utilisateur: Utilisateur) -> Utilisateur:
-        if UserModel.objects.filter(username=utilisateur.entity_id).exists():
-            raise UtilisateurExisteDeja(utilisateur.entity_id)
-        model = self._mapper.from_domain(utilisateur)
-        model.set_unusable_password()
-        model.save()
-        return self._mapper.to_domain(model)

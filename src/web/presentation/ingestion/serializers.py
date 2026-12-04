@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 import pycountry
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
+from pydantic import ValidationError as PydanticValidationError
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.contract_kind import ContractKind
@@ -50,6 +51,7 @@ from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
 )
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from presentation.api.fields_mask import apply_fields_mask
 from presentation.api.serializers import GenericErrorSerializer
 from presentation.commons.countries import COUNTRY_NAMES
 from presentation.commons.markdown import forbidden_markdown
@@ -170,18 +172,6 @@ class ConcoursUploadResponseSerializer(serializers.Serializer):
     created = serializers.IntegerField()
     updated = serializers.IntegerField()
     validation_errors = ValidationErrorSerializer(many=True, allow_null=True)
-
-
-class ListOffersResponseSerializer(serializers.Serializer):
-    reference = serializers.CharField()
-    source_id = serializers.UUIDField()
-    titre = serializers.CharField(source="title")
-    organisation = serializers.CharField(source="organization")
-    nature_offre = serializers.CharField(source="offer_nature", allow_null=True)
-    categories = serializers.ListField(child=serializers.CharField())
-    debut_publication = serializers.DateTimeField(source="publication_date")
-    url_offre = serializers.CharField(source="offer_url", allow_null=True)
-    date_archivage = serializers.DateTimeField(source="archived_at", allow_null=True)
 
 
 class ListOffersFiltersSerializer(serializers.Serializer):
@@ -666,6 +656,8 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 MAX_LOCALISATIONS_PER_OFFER = 50
 
+INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
+
 
 class LocalisationInputSerializer(LocalisationSerializer):
     zone_geographique = serializers.ChoiceField(
@@ -778,12 +770,22 @@ class ContactSerializer(serializers.Serializer):
     emails = serializers.ListField(child=serializers.EmailField())
 
 
+class ProfessionResponseSerializer(serializers.Serializer):
+    referentiel = serializers.CharField(
+        source="job_family_referential", allow_null=True
+    )
+    domaine = serializers.CharField(source="functional_area_code", allow_null=True)
+    metier = serializers.CharField(source="code_emploi_csp", allow_null=True)
+    metier_libelle = serializers.CharField(allow_null=True)
+
+
 class OfferDetailResponseSerializer(serializers.Serializer):
     reference = serializers.CharField()
     source_id = serializers.UUIDField()
     titre = serializers.CharField(source="title")
     titre_long = serializers.CharField(source="long_title", allow_null=True)
     organisation = serializers.CharField(source="organization")
+    organisation_siret = serializers.CharField(allow_null=True)
     employeur = serializers.CharField(source="employer", allow_null=True)
     profil = serializers.CharField(source="profile")
     mission = serializers.CharField()
@@ -797,8 +799,9 @@ class OfferDetailResponseSerializer(serializers.Serializer):
     versant = serializers.CharField(source="verse", allow_null=True)
     categories = serializers.ListField(child=serializers.CharField())
     nature_offre = serializers.CharField(source="offer_nature", allow_null=True)
-    type_contrat = serializers.CharField(source="contract_kind", allow_null=True)
+    type_contrat = serializers.SerializerMethodField()
     vacance_poste = serializers.CharField(source="job_vacancy", allow_null=True)
+    profession = ProfessionResponseSerializer(source="*")
     url_offre = serializers.CharField(source="offer_url", allow_null=True)
     url_candidature = serializers.CharField(source="application_url", allow_null=True)
     email_candidature = serializers.EmailField(
@@ -812,7 +815,7 @@ class OfferDetailResponseSerializer(serializers.Serializer):
     fin_publication = serializers.DateTimeField(
         source="end_publication_date", allow_null=True
     )
-    debut_contrat = serializers.SerializerMethodField()
+    debut_contrat = serializers.DateTimeField(source="beginning_date", allow_null=True)
     fin_candidature = serializers.DateTimeField(
         source="application_deadline", allow_null=True
     )
@@ -820,29 +823,54 @@ class OfferDetailResponseSerializer(serializers.Serializer):
         source="job_vacancy_date", allow_null=True
     )
     date_archivage = serializers.DateTimeField(source="archived_at", allow_null=True)
+    date_creation = serializers.DateTimeField(source="created_at")
+    date_mise_a_jour = serializers.DateTimeField(source="updated_at")
 
     @extend_schema_field(LocalisationSerializer(many=True))
     def get_localisation(self, obj):
         return [
             {
-                "zone_geographique": str(loc.area),
-                "pays": str(loc.country),
-                "region": loc.region.code if loc.region else None,
-                "departement": loc.department.code if loc.department else None,
-                "localisation_label": loc.label,
+                "zone_geographique": loc.area,
+                "pays": loc.country,
+                "region": loc.region,
+                "departement": loc.department,
+                "localisation_label": loc.label or None,
                 "latitude": loc.latitude,
                 "longitude": loc.longitude,
             }
-            for loc in obj.localisations
+            for loc in obj.localisations.all()
         ]
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_type_contrat(self, obj):
+        return ContractKind[obj.contract_kind].value if obj.contract_kind else None
 
     @extend_schema_field(serializers.DictField(allow_null=True))
     def get_criteres(self, obj):
-        return obj.criteria.to_dict() if obj.criteria else None
+        criteria = OfferCriteria.from_dict(obj.criteria)
+        return criteria.to_dict() if criteria else None
 
-    @extend_schema_field(serializers.DateTimeField(allow_null=True))
-    def get_debut_contrat(self, obj):
-        return obj.beginning_date.value if obj.beginning_date else None
+
+class ListOffersResponseSerializer(OfferDetailResponseSerializer):
+    contacts = None  # type: ignore[assignment]
+    email_candidature = None
+
+    def get_fields(self):
+        mask = self.context.get("fields_mask")
+        fields = {
+            name: field
+            for name, field in super().get_fields().items()
+            if mask is None or name in mask
+        }
+        for field in fields.values():
+            field.required = False
+            field.read_only = False
+        return fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        mask = self.context.get("fields_mask")
+        return data if mask is None else apply_fields_mask(data, mask)
 
 
 class ListOffersErrorSerializer(serializers.Serializer):
@@ -886,6 +914,13 @@ class ListMetiersResponseSerializer(serializers.Serializer):
         help_text="Code CSP du RMFP, à renseigner dans `profession.metier` de "
         "l'API d'ingestion d'offres. Plusieurs métiers peuvent partager le même "
         "code. Toujours renseigné.",
+    )
+    libelle_emploi_csp = serializers.CharField(
+        source="emploi_reference.label",
+        allow_null=True,
+        help_text="Libellé de l'emploi de référence du `code_emploi_csp`, commun "
+        "à tous les métiers de ce code. `null` si l'emploi de référence n'est pas "
+        "encore connu.",
     )
     actif = serializers.BooleanField(
         source="is_active",
@@ -943,10 +978,11 @@ _DATE_HELP_TEXT = (
 
 class IdentityInputSerializer(serializers.Serializer):
     reference = serializers.CharField(
+        max_length=100,
         help_text="Référence de l'offre, unique par source. La valeur `auto` "
         "demande à CSPLab de générer une référence au format CSP-AAAA-NNNNNN : elle "
         "crée toujours une nouvelle offre. Une référence au format CSP-AAAA-NNNNNN "
-        "n'est acceptée que si elle désigne une offre existante de la source."
+        "n'est acceptée que si elle désigne une offre existante de la source.",
     )
     versant = serializers.ChoiceField(
         choices=[v.value for v in Verse],
@@ -957,8 +993,9 @@ class IdentityInputSerializer(serializers.Serializer):
 
 class OrganismeInputSerializer(OrganismeSerializer):
     nom = serializers.CharField(
+        max_length=500,
         help_text="Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par "
-        "`GET /api/v1/organismes`."
+        "`GET /api/v1/organismes`.",
     )
     siret = serializers.CharField(
         max_length=14,
@@ -1402,17 +1439,21 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Organisme qui recrute.",
     )
     url_offre = serializers.URLField(
+        max_length=200,
         allow_null=True,
         help_text="Lien vers l'offre sur le site de la source. Obligatoire, peut "
         "être `null`.",
     )
     url_candidature = serializers.URLField(
+        max_length=200,
         allow_null=True,
         required=False,
         help_text="Lien pour candidater. Renseigner soit `url_candidature`, soit "
-        "`email_candidature`, mais pas les deux.",
+        "`email_candidature`, mais pas les deux. 200 caractères maximum, une fois "
+        f"normalisé (voir le [guide]({_GUIDE_API_URL}#informations-generales)).",
     )
     email_candidature = serializers.EmailField(
+        max_length=254,
         allow_null=True,
         required=False,
         help_text="Adresse e-mail à laquelle candidater. Renseigner soit "
@@ -1490,6 +1531,18 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Dates de publication et de candidature de l'offre.",
     )
 
+    def validate_url_candidature(self, value: str | None) -> str | None:
+        if not value:
+            return value
+        field = self.fields["url_candidature"]
+        try:
+            normalized = str(HttpUrl(value))
+        except PydanticValidationError as e:
+            raise serializers.ValidationError(INVALID_APPLICATION_URL) from e
+        if len(normalized) > field.max_length:
+            field.fail("max_length", max_length=field.max_length)
+        return normalized
+
     def validate_localisation(self, value):
         if not value:
             return value
@@ -1537,7 +1590,6 @@ class OffersInputSerializer(serializers.Serializer):
         conditions = data.get("conditions") or None
         debut_contrat = conditions.get("debut_contrat") if conditions else None
         criteria = OfferCriteria.from_dict(data.get("criteres"))
-        application_url = data.get("url_candidature")
 
         offer = OfferModel(
             id=uuid4(),
@@ -1570,7 +1622,7 @@ class OffersInputSerializer(serializers.Serializer):
             application_deadline=publication.get("fin_candidature"),
             job_vacancy_date=publication.get("debut_vacance_poste"),
             beginning_date=debut_contrat or None,
-            application_url=str(HttpUrl(application_url)) if application_url else None,
+            application_url=data.get("url_candidature"),
             application_email=data.get("email_candidature"),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
@@ -1683,11 +1735,17 @@ class OrganismeLocalisationInputSerializer(serializers.Serializer):
 
 
 class OrganismeUpsertInputSerializer(serializers.Serializer):
-    id = serializers.UUIDField(required=False, allow_null=True)
     nom = serializers.CharField(max_length=255)
     versant = serializers.ChoiceField(choices=[v.value for v in Verse])
     siret = serializers.CharField(max_length=14)
-    parent_id = serializers.UUIDField(allow_null=True)
+    parent_external_id = serializers.CharField(
+        max_length=50,
+        allow_null=True,
+        help_text=(
+            "external_id de l'organisme parent, dans le même référentiel, "
+            "ou null. Le parent existe déjà ou figure dans le même lot."
+        ),
+    )
     external_id = serializers.CharField(max_length=50)
     referentiel = serializers.CharField(max_length=50)
     millesime = serializers.CharField(max_length=25)

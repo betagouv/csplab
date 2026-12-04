@@ -2,7 +2,9 @@ from dataclasses import dataclass
 from enum import Enum
 
 from drf_spectacular.openapi import AutoSchema as SpectacularAutoSchema
+from drf_spectacular.plumbing import ResolvedComponent, build_examples_list
 from rest_framework.authentication import BaseAuthentication
+from rest_framework.serializers import Serializer
 from rest_framework.throttling import BaseThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 
@@ -19,7 +21,20 @@ from infrastructure.authentication.rate_throttle import (
     DocumentationRateThrottle,
 )
 from infrastructure.authentication.rejection import AuthRejectionRateThrottle
+from presentation.api.openapi_examples import (
+    API_KEY_IP_NOT_ALLOWED,
+    INVALID_API_KEY,
+    INVALID_JWT,
+    JWT_IP_NOT_ALLOWED,
+    JWT_ON_API_KEY_ROUTE,
+    MISSING_CREDENTIALS,
+)
 from presentation.api.openapi_hooks import PUBLIC_PATH
+from presentation.api.serializers import (
+    ApiErrorSerializer,
+    DetailErrorSerializer,
+    TokenErrorSerializer,
+)
 
 
 class Caller(Enum):
@@ -48,6 +63,12 @@ _THROTTLE_DOCS = [
 _AUTHENTICATION_CALLERS = {
     IpRestrictedJWTAuthentication: Caller.JWT,
     ApiKeyAuthentication: Caller.API_KEY,
+}
+
+
+_UNAUTHORIZED_EXAMPLES = {
+    Caller.JWT: [INVALID_JWT, JWT_IP_NOT_ALLOWED],
+    Caller.API_KEY: [INVALID_API_KEY, API_KEY_IP_NOT_ALLOWED],
 }
 
 _CUMULATIVE_NOTE = (
@@ -123,8 +144,6 @@ def rate_limits_markdown(view: APIView) -> str:
 
 
 class AutoSchema(SpectacularAutoSchema):
-    """Appends the rate limits of the view to each public operation."""
-
     def get_operation(self, path, path_regex, path_prefix, method, registry):
         operation = super().get_operation(
             path, path_regex, path_prefix, method, registry
@@ -135,4 +154,76 @@ class AutoSchema(SpectacularAutoSchema):
         operation["description"] = "\n\n".join(
             part for part in (description, rate_limits_markdown(self.view)) if part
         )
+        callers = _callers(self.view.get_authenticators())
+        if callers != [Caller.ANONYMOUS]:
+            responses = {**operation["responses"], "401": self._unauthorized(callers)}
+            operation["responses"] = dict(sorted(responses.items()))
+        return operation
+
+    def _unauthorized(self, callers: list[Caller]) -> dict:
+        examples = [
+            MISSING_CREDENTIALS,
+            *(e for caller in callers for e in _UNAUTHORIZED_EXAMPLES[caller]),
+        ]
+        serializers: list[type[Serializer]] = [DetailErrorSerializer]
+        if Caller.JWT in callers:
+            serializers.insert(0, TokenErrorSerializer)
+        else:
+            examples.append(JWT_ON_API_KEY_ROUTE)
+        refs = [self.resolve_serializer(s, "response").ref for s in serializers]
+        component = ResolvedComponent(
+            name="Unauthorized"
+            + "".join(c.name.title().replace("_", "") for c in callers),
+            type=ResolvedComponent.RESPONSE,
+            object=tuple(callers),
+            schema={
+                "description": "Authentification absente ou refusée.",
+                "content": {
+                    "application/json": {
+                        "schema": refs[0] if len(refs) == 1 else {"anyOf": refs},
+                        "examples": build_examples_list(examples),
+                    }
+                },
+            },
+        )
+        self.registry.register_on_missing(component)
+        return component.ref
+
+
+def _ats_errors(path: str, has_input: bool, is_paginated: bool) -> dict[str, str]:
+    errors = {}
+    if has_input:
+        errors["400"] = "Données envoyées invalides."
+    errors["401"] = "Non authentifié."
+    errors["403"] = "Accès refusé."
+    if "{" in path or is_paginated:
+        errors["404"] = "Ressource introuvable."
+    errors["429"] = "Trop de requêtes."
+    errors["500"] = "Erreur inattendue."
+    return errors
+
+
+class AtsAutoSchema(AutoSchema):
+    def get_operation(self, path, path_regex, path_prefix, method, registry):
+        operation = super().get_operation(
+            path, path_regex, path_prefix, method, registry
+        )
+        if operation is None:
+            return operation
+        error_schema = self.resolve_serializer(ApiErrorSerializer, "response").ref
+        responses = operation["responses"]
+        paginated = {p["name"] for p in self._get_pagination_parameters()}
+        has_filter = any(
+            p["in"] == "query" and p["name"] not in paginated
+            for p in operation.get("parameters", [])
+        )
+        has_input = "requestBody" in operation or has_filter
+        for code, description in _ats_errors(path, has_input, bool(paginated)).items():
+            responses.setdefault(
+                code,
+                {
+                    "description": description,
+                    "content": {"application/json": {"schema": error_schema}},
+                },
+            )
         return operation

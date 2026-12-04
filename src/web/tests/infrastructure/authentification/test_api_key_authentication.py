@@ -2,6 +2,7 @@ import logging
 from unittest.mock import patch
 
 import pytest
+from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.test import RequestFactory, override_settings
 from rest_framework.exceptions import AuthenticationFailed, Throttled
@@ -44,7 +45,7 @@ class TestApiKeyAuthenticationIpRestriction:
     def test_rejects_ip_outside_allowed_range(self, rf):
         auth = ApiKeyAuthentication()
         request = self._make_request(rf, ip="10.0.0.1")
-        with pytest.raises(AuthenticationFailed, match="IP address not allowed"):
+        with pytest.raises(AuthenticationFailed, match="Adresse IP non autorisée"):
             auth.authenticate(request)
 
     @patch(
@@ -72,7 +73,7 @@ class TestApiKeyAuthenticationIpRestriction:
         request = self._make_request(
             rf, ip="10.0.0.1", forwarded_for="192.168.1.1, 10.0.0.1"
         )
-        with pytest.raises(AuthenticationFailed, match="IP address not allowed"):
+        with pytest.raises(AuthenticationFailed, match="Adresse IP non autorisée"):
             auth.authenticate(request)
 
     @patch(
@@ -93,7 +94,7 @@ class TestApiKeyAuthenticationIpRestriction:
         auth = ApiKeyAuthentication()
         request = self._make_request(rf, ip="203.0.113.7")
         request.META["REMOTE_ADDR"] = "172.17.0.5"
-        with pytest.raises(AuthenticationFailed, match="IP address not allowed"):
+        with pytest.raises(AuthenticationFailed, match="Adresse IP non autorisée"):
             auth.authenticate(request)
 
     @patch(
@@ -102,7 +103,7 @@ class TestApiKeyAuthenticationIpRestriction:
     def test_rejects_missing_client_ip(self, rf):
         auth = ApiKeyAuthentication()
         request = rf.get("/", HTTP_AUTHORIZATION="Api-Key test-ingestion-api-key")
-        with pytest.raises(AuthenticationFailed, match="IP address not allowed"):
+        with pytest.raises(AuthenticationFailed, match="Adresse IP non autorisée"):
             auth.authenticate(request)
 
     @patch(
@@ -267,6 +268,31 @@ class TestNonApiKeyUserRateThrottle:
         for _ in range(2):
             assert NonApiKeyUserRateThrottle().allow_request(request, view=None) is True
         assert NonApiKeyUserRateThrottle().allow_request(request, view=None) is False
+
+    @patch.object(NonApiKeyUserRateThrottle, "THROTTLE_RATES", {"user": "2/minute"})
+    def test_anonymous_counter_ignores_x_forwarded_for(self, rf):
+        cache.clear()
+
+        def request(forwarded_for):
+            anonymous = rf.get(
+                "/",
+                HTTP_X_REAL_IP="203.0.113.7",
+                HTTP_X_FORWARDED_FOR=forwarded_for,
+            )
+            anonymous.user = AnonymousUser()
+            return anonymous
+
+        for forwarded_for in ("1.1.1.1", "2.2.2.2"):
+            assert (
+                NonApiKeyUserRateThrottle().allow_request(
+                    request(forwarded_for), view=None
+                )
+                is True
+            )
+        assert (
+            NonApiKeyUserRateThrottle().allow_request(request("3.3.3.3"), view=None)
+            is False
+        )
 
 
 @pytest.fixture(name="logs")

@@ -43,11 +43,6 @@ function parametresItem(organismeUuid: string): NavItem {
   }
 }
 
-export function isNavItemActive(item: NavItem, matchedRouteNames: string[]): boolean {
-  const names = item.match ?? [item.to]
-  return matchedRouteNames.some(name => names.includes(name))
-}
-
 export function navigationFor(options: {
   canListOrganismes: boolean
   organismeUuid: string | null

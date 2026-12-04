@@ -1,19 +1,21 @@
 from uuid import UUID
 
-from ddd.entity import Entity
 from django.db import transaction
 
+from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotFound
-from infrastructure.django_apps.tag.models import TagModel
-from infrastructure.django_apps.users.models import UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.tag.models import (
+    CandidatureTagModel,
+    NoteTagModel,
+    RecrutementAgentTagModel,
+    TagModel,
 )
+from infrastructure.django_apps.users.models import UserModel
 
 
 def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> None:
@@ -28,10 +30,68 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
             tag = TagModel.objects.by_id(organisme_id, tag_id).select_for_update().get()
         except TagModel.DoesNotExist as exc:
             raise TagNotFound(tag_id) from exc
+        candidature_ids = list(
+            CandidatureTagModel.objects.by_tag(tag_id).values_list(
+                "candidature_id", flat=True
+            )
+        )
+        notes = list(
+            NoteTagModel.objects.on_active_notes()
+            .by_tag(tag_id)
+            .values_list("note_id", "note__candidature_id")
+        )
+        members = list(
+            RecrutementAgentTagModel.objects.on_active_members()
+            .by_tag(tag_id)
+            .values_list(
+                "recrutement_agent__recrutement_id", "recrutement_agent__agent_id"
+            )
+        )
         tag.delete()
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=tag_id),
-            ressource_kind="Tag",
-            event_name="TagSupprime",
+        for candidature_id in candidature_ids:
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=candidature_id,
+                action=AuditAction.CANDIDATURE_TAG_DETACHED,
+                details={"type": "tag", "id": tag_id, "name": tag.name},
+            )
+        for note_id, candidature_id in notes:
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.CANDIDATURE,
+                object_id=candidature_id,
+                action=AuditAction.NOTE_TAG_DETACHED,
+                details={
+                    "type": "tag",
+                    "id": tag_id,
+                    "name": tag.name,
+                    "related_type": "note",
+                    "related_id": note_id,
+                },
+            )
+        for recrutement_id, agent_id in members:
+            log_action(
+                actor_id=utilisateur.username,
+                actor_type=ActorType.AGENT,
+                object_type=ObjectType.RECRUTEMENT,
+                object_id=recrutement_id,
+                action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED,
+                details={
+                    "type": "tag",
+                    "id": tag_id,
+                    "name": tag.name,
+                    "related_type": "agent",
+                    "related_id": agent_id,
+                },
+            )
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.AGENT,
+            object_type=ObjectType.ORGANISME,
+            object_id=organisme_id,
+            action=AuditAction.TAG_DELETED,
+            details={"type": "tag", "id": tag_id, "name": tag.name},
         )

@@ -1,6 +1,8 @@
 import json
+import logging
 import re
 from datetime import datetime
+from unittest.mock import patch
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -14,6 +16,7 @@ from referentiel.value_objects.offer_conditions import JobVacancy
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from config.logger_names import LoggerName
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -39,14 +42,19 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 from presentation.ingestion.serializers import (
     DUPLICATE_LANGUAGE,
+    INVALID_APPLICATION_URL,
     INVALID_LANGUAGE_CODE,
     INVALID_SIRET,
     MISSING_SIRET,
     SIRET_WITH_TALENTSOFT_ORGANISME,
     UNKNOWN_SIRET,
     ConditionsInputSerializer,
+    OffersInputSerializer,
 )
-from presentation.ingestion.views.offers import UNKNOWN_GENERATED_REFERENCE
+from presentation.ingestion.views.offers import (
+    UNKNOWN_GENERATED_REFERENCE,
+    UNREADABLE_OFFER,
+)
 
 fake = Faker("fr_FR")
 
@@ -1068,6 +1076,14 @@ APPLICATION_CHANNEL_ERROR = {
             {"url_candidature": None, "email_candidature": "pas-un-email"},
             {"email_candidature": ["Saisissez une adresse e-mail valide."]},
         ),
+        (
+            {"url_candidature": "ftp://exemple.gouv.fr/candidature"},
+            {"url_candidature": [INVALID_APPLICATION_URL]},
+        ),
+        (
+            {"url_candidature": "https://exemple.gouv.fr:99999/candidature"},
+            {"url_candidature": [INVALID_APPLICATION_URL]},
+        ),
     ],
 )
 def test_invalid_application_channels_are_rejected(
@@ -1092,6 +1108,116 @@ def test_invalid_application_channels_are_rejected(
             "error": expected_error,
         }
     ]
+
+
+def _url_of_length(length: int, prefix: str = "https://exemple.fr/?q=") -> str:
+    return prefix + "a" * (length - len(prefix))
+
+
+def _email_of_length(length: int) -> str:
+    return f"{'a' * 64}@{'b' * 63}.{'c' * 63}.{'d' * (length - 196)}.fr"
+
+
+def _too_long(max_length: int) -> list[str]:
+    return [f"Assurez-vous que ce champ comporte au plus {max_length}\xa0caractères."]
+
+
+def test_offers_at_their_length_limits_are_saved(authenticated_client_with_source):
+    reference = "r" * 100
+    url = _url_of_length(200)
+    email = _email_of_length(254)
+    offers_payload = [
+        PayloadOfferFactory.create(
+            identification={"reference": reference, "versant": "FPT"},
+            organisation={"nom": "n" * 500},
+            url_offre=url,
+            url_candidature=_url_of_length(195, prefix="https://exemple.fr/?q=é"),
+        ),
+        PayloadOfferFactory.create(
+            identification={"reference": "REF-EMAIL", "versant": "FPT"},
+            url_candidature=None,
+            email_candidature=email,
+        ),
+    ]
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": offers_payload},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == []
+    email_offer, long_offer = _upserted_offers()
+    assert long_offer.reference == reference
+    assert long_offer.organization == "n" * 500
+    assert long_offer.offer_url == url
+    assert long_offer.application_url == "https://exemple.fr/?q=%C3%A9" + "a" * 172
+    assert email_offer.application_email == email
+
+
+@pytest.mark.parametrize(
+    "overrides,expected_error",
+    [
+        (
+            {"identification": {"reference": "r" * 101, "versant": "FPT"}},
+            {"identification": {"reference": _too_long(100)}},
+        ),
+        (
+            {"organisation": {"nom": "n" * 501}},
+            {"organisation": {"nom": _too_long(500)}},
+        ),
+        ({"url_offre": _url_of_length(201)}, {"url_offre": _too_long(200)}),
+        (
+            {"url_candidature": _url_of_length(201)},
+            {"url_candidature": _too_long(200)},
+        ),
+        (
+            {"url_candidature": None, "email_candidature": _email_of_length(255)},
+            {"email_candidature": _too_long(254)},
+        ),
+        (
+            {"url_candidature": _url_of_length(200, prefix="https://exemple.fr/?q=é")},
+            {"url_candidature": _too_long(200)},
+        ),
+    ],
+    ids=[
+        "reference",
+        "nom",
+        "url-offre",
+        "url-candidature",
+        "email-candidature",
+        "url-candidature-longer-once-normalized",
+    ],
+)
+def test_too_long_offer_is_rejected_without_failing_the_batch(
+    authenticated_client_with_source, overrides, expected_error
+):
+    too_long_offer = PayloadOfferFactory.create(
+        **(
+            {"identification": {"reference": "REF-TROP-LONG", "versant": "FPT"}}
+            | overrides
+        )
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={
+            "source_id": SOURCE_UUID,
+            "offres": [MINIMAL_VALID_OFFER, too_long_offer],
+        },
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == [
+        {
+            "index": 1,
+            "offre": too_long_offer["identification"],
+            "error": expected_error,
+        }
+    ]
+    assert [offer.reference for offer in _upserted_offers()] == ["REF-001"]
 
 
 @pytest.mark.parametrize(
@@ -1407,6 +1533,35 @@ def test_database_error_returns_500_and_saves_nothing(
 
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert not OfferModel.objects.exists()
+
+
+def test_unexpected_error_on_one_offer_is_logged_without_its_message(
+    authenticated_client_with_source, caplog
+):
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(
+            OffersInputSerializer,
+            "to_pending_offer",
+            side_effect=ValueError("détail interne"),
+        ),
+    ):
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [MINIMAL_VALID_OFFER]},
+            content_type="application/json",
+        )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == [
+        {
+            "index": 0,
+            "offre": MINIMAL_VALID_OFFER["identification"],
+            "error": {"non_field_errors": [UNREADABLE_OFFER]},
+        }
+    ]
+    [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+    assert record.exc_info[0] is ValueError
 
 
 DUPLICATE_LOCALISATION_MESSAGE = (

@@ -1,16 +1,13 @@
 from uuid import uuid4
 
-from ddd.entity import Entity
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError, transaction
 
-from domain.commons.services.audit_log_writer import AuditLogWriter
+from application.commons.services.log_action import log_action
 from domain.identite.errors.candidat_errors import ProfilCandidatExisteDeja
 from domain.identite.value_objects.email import normalize_email
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.users.models import ProfilCandidatModel, UserModel
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def create_candidat(
@@ -35,10 +32,11 @@ def create_candidat(
             if "users_profilcandidatmodel_utilisateur_id_key" in str(exc):
                 raise ProfilCandidatExisteDeja(email) from exc
             raise
-        AuditLogWriter(repository=PostgresAuditLogRepository()).log_action(
-            utilisateur_id=utilisateur.username,
-            entity=Entity(entity_id=utilisateur.username),
-            ressource_kind="Candidat",
-            event_name="ProfilCandidatCree",
+        log_action(
+            actor_id=utilisateur.username,
+            actor_type=ActorType.CANDIDAT,
+            object_type=ObjectType.USER,
+            object_id=utilisateur.username,
+            action=AuditAction.CANDIDAT_PROFILE_CREATED,
         )
     return profil

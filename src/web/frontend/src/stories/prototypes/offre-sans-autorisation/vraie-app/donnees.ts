@@ -131,6 +131,7 @@ export function recrutementsArchives(): RecrutementsArchives[] {
     date_archivage: iso(o.modifieLe),
     finalise: true,
     recrute: null,
+    candidatures: { total: candidaturesDe(uuidDe(o.id), o).length },
   }))
 }
 

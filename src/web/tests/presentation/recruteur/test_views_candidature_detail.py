@@ -65,7 +65,9 @@ class TestCandidatureDetailView:
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
         cv = DocumentDjangoFactory(candidature=candidature)
-        utilisateur = candidature.candidat.utilisateur
+        candidat = candidature.candidat
+        utilisateur = candidat.utilisateur
+        assert candidat.telephone and candidat.ville
 
         response = authenticated_client.get(
             _detail_url(organisme.id, recrutement.pk, candidature.id)
@@ -79,6 +81,8 @@ class TestCandidatureDetailView:
             "prenom": utilisateur.first_name,
             "nom": utilisateur.last_name,
             "email": utilisateur.email,
+            "telephone": candidat.telephone,
+            "ville": candidat.ville,
         }
         assert data["recrutement_intitule"] == recrutement.offre.title
         assert data["etape_actuelle"] == {

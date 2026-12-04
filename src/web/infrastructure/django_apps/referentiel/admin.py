@@ -3,6 +3,9 @@ from referentiel.value_objects.category import Category
 
 from infrastructure.django_apps.referentiel.models.concours import ConcoursModel
 from infrastructure.django_apps.referentiel.models.corps import CorpsModel
+from infrastructure.django_apps.referentiel.models.emploi_reference import (
+    EmploiReferenceModel,
+)
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.django_apps.referentiel.models.offer_localisation import (
@@ -163,9 +166,11 @@ class MetierAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "libelle_long",
         "domaine_fonctionnel_code",
         "offer_family_code",
+        "emploi_reference",
         "processed_at",
         "archived_at",
     )
+    list_select_related = ("emploi_reference",)
     list_filter = (
         "domaine_fonctionnel_code",
         "offer_family_code",
@@ -179,3 +184,16 @@ class MetierAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "domaine_fonctionnel_code",
         "offer_family_code",
     )
+
+
+@admin.register(EmploiReferenceModel)
+class EmploiReferenceAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "code",
+        "label",
+        "functional_area_code",
+        "job_family_referential",
+        "archived_at",
+    )
+    list_filter = ("job_family_referential", "functional_area_code", "archived_at")
+    search_fields = ("code", "label")

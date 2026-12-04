@@ -1,9 +1,6 @@
 # Servir l'ATS sur un hôte HTTPS local nommé
 
-Par défaut, l'ATS tourne sur `http://localhost:8000` et charge Vite depuis
-`http://localhost:5173`. On peut aussi le servir derrière un nom stable en HTTPS
-(ex. `https://csplab.localhost`, sans port). Le dépôt ne code aucun hôte en dur ;
-le reverse-proxy (Caddy, Traefik, valet + portless…) reste propre à chaque machine.
+Par défaut, l'ATS tourne sur `http://localhost:8000` et charge Vite depuis `http://localhost:5173`. On peut aussi le servir derrière un nom stable en HTTPS (ex. `https://csplab.localhost`, sans port). Le dépôt ne code aucun hôte en dur dans sa configuration par défaut ; chacun choisit son reverse-proxy (Caddy, Traefik, valet, portless…). Pour portless, le dépôt fournit une configuration optionnelle, décrite plus bas.
 
 ## Contrat pour servir l'ATS sur un hôte HTTPS local nommé, quel que soit le reverse-proxy
 
@@ -29,16 +26,16 @@ le reverse-proxy (Caddy, Traefik, valet + portless…) reste propre à chaque ma
    WEB_CSRF_TRUSTED_ORIGINS=https://csplab.localhost
    ```
 
-## Exemple : portless
+## Configuration portless
 
-En utilisant [portless](https://www.npmjs.com/package/portless), on peut :
+[portless](https://github.com/vercel-labs/portless) donne un nom `.localhost` en HTTPS à chaque serveur de dev, sur un port choisi par lui. `MISE_ENV=portless mise install` l'installe avec les autres outils du dépôt, à la version que `mise.portless.lock` épingle. Au premier lancement d'une tâche, portless démarre son proxy, crée une autorité de certification locale et peut demander le mot de passe de la session. En option, `portless service install` démarre le proxy avec la machine ; on relance cette commande après une mise à jour de Node, car le service appelle Node par son chemin complet.
 
-1. Configurer un alias via `portless alias csplab 8000`
+L'environnement mise `portless` charge `mise.portless.toml`, `src/web/mise.portless.toml` et `src/web/frontend/mise.portless.toml` par-dessus la configuration par défaut. Les deux derniers remplacent les tâches de serveur de leur dossier, qui passent alors par portless depuis n'importe quel dossier du dépôt :
 
-2. Référencer des tâches dans un fichier `mise.local.toml` (gitignoré) qui surchargeront le `mise.local` versionné :
-- `front:portless` : Vite via portless, `WEB_VITE_DEV_ORIGIN` sur l'hôte nommé ;
-- `back:portless` : `//src/web:dev` avec la même origine ;
-- `open:portless` : attend le back puis ouvre `https://csplab.localhost` ;
-- `dev` : override du `dev` versionné vers les trois ci-dessus.
+- `mise run dev` sert Django sur `https://csplab.localhost` et Vite sur `https://vite.csplab.localhost` ;
+- `mise run storybook` sert Storybook sur `https://storybook.csplab.localhost` ;
+- `WEB_VITE_DEV_ORIGIN` et `WEB_CSRF_TRUSTED_ORIGINS` suivent ces noms, par-dessus `env.d/web`.
 
-Résultat : `mise dev` prépare, sert et ouvre l'ATS sur `https://csplab.localhost`.
+Dans un worktree créé par `git worktree add`, portless préfixe chaque nom par le dernier segment de la branche (`https://<branche>.csplab.localhost`), ce qui permet de servir plusieurs branches en même temps. Le clone principal garde les noms sans préfixe, quelle que soit sa branche, comme un worktree sans branche.
+
+On active l'environnement par commande (`MISE_ENV=portless mise run dev`), pour toutes ses commandes en exportant `MISE_ENV=portless` dans son shell, ou pour un clone par un fichier `.miserc.local.toml` qui contient `env = ["portless"]` ([doc de mise](https://mise.jdx.dev/configuration/environments.html)). Un `mise.local.toml` qui définit des tâches de même nom (`dev`, `storybook`…) passe avant celles de l'environnement : on les retire de son `mise.local.toml`.

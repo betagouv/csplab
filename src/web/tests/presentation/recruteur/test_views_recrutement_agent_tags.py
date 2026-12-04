@@ -9,6 +9,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel, TagCategory
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -58,11 +59,13 @@ def _equipe_url(organisme_id, recrutement_id) -> str:
     )
 
 
-def _member_events(agent_id) -> list[str]:
+def _member_events(recrutement_id, agent_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="RecrutementAgent", ressource_id=agent_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.RECRUTEMENT,
+            object_id=recrutement_id,
+            details__related_id=str(agent_id),
+        ).values_list("action", flat=True)
     )
 
 
@@ -124,7 +127,7 @@ class TestRecrutementAgentTagsView:
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert not RecrutementAgentTagModel.objects.exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     def test_revoked_member_is_not_found(self, authenticated_client, test_user):
         organisme, recrutement, membre = _equipe(
@@ -142,7 +145,7 @@ class TestRecrutementAgentTagsView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert not RecrutementAgentTagModel.objects.exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     def test_tag_of_another_organisme_is_not_found(
         self, authenticated_client, test_user
@@ -160,7 +163,7 @@ class TestRecrutementAgentTagsView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert not RecrutementAgentTagModel.objects.exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     def test_tag_of_another_category_is_rejected(self, authenticated_client, test_user):
         organisme, recrutement, membre = _equipe(
@@ -177,7 +180,7 @@ class TestRecrutementAgentTagsView:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "tag_uuid" in response.json()
         assert not RecrutementAgentTagModel.objects.exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     def test_member_already_tagged_is_a_conflict(self, authenticated_client, test_user):
         organisme, recrutement, membre = _equipe(
@@ -197,7 +200,7 @@ class TestRecrutementAgentTagsView:
                 recrutement_agent=membre
             ).values_list("pk", flat=True)
         ) == [pose.pk]
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     @ROLES_AUTORISES
     def test_tags_the_member(
@@ -221,7 +224,18 @@ class TestRecrutementAgentTagsView:
                 recrutement_agent=membre
             ).values_list("tag_id", flat=True)
         ) == [tag.id]
-        assert _member_events(membre.agent_id) == ["EtiquettePosee"]
+        assert _member_events(recrutement.pk, membre.agent_id) == [
+            AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED
+        ]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED
+        ).details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+            "related_type": "agent",
+            "related_id": str(membre.agent_id),
+        }
 
 
 class TestRecrutementAgentTagDetailView:
@@ -248,7 +262,7 @@ class TestRecrutementAgentTagDetailView:
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert RecrutementAgentTagModel.objects.filter(pk=pose.pk).exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     def test_revoked_member_is_not_found(self, authenticated_client, test_user):
         organisme, recrutement, membre = _equipe(
@@ -265,7 +279,7 @@ class TestRecrutementAgentTagDetailView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert RecrutementAgentTagModel.objects.filter(pk=pose.pk).exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     def test_tag_not_on_member_is_not_found(self, authenticated_client, test_user):
         organisme, recrutement, membre = _equipe(
@@ -284,7 +298,7 @@ class TestRecrutementAgentTagDetailView:
             "error": f"L'étiquette {autre.id} n'est pas posée sur ce membre"
         }
         assert RecrutementAgentTagModel.objects.filter(pk=pose.pk).exists()
-        assert _member_events(membre.agent_id) == []
+        assert _member_events(recrutement.pk, membre.agent_id) == []
 
     @ROLES_AUTORISES
     def test_removes_only_this_member_tag(
@@ -307,7 +321,18 @@ class TestRecrutementAgentTagDetailView:
         assert list(RecrutementAgentTagModel.objects.values_list("pk", flat=True)) == [
             autre_membre_pose.pk
         ]
-        assert _member_events(membre.agent_id) == ["EtiquetteRetiree"]
+        assert _member_events(recrutement.pk, membre.agent_id) == [
+            AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED
+        ]
+        assert AuditLogModel.objects.get(
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED
+        ).details == {
+            "type": "tag",
+            "id": str(pose.tag_id),
+            "name": pose.tag.name,
+            "related_type": "agent",
+            "related_id": str(membre.agent_id),
+        }
 
 
 class TestReinstatedMemberTag:

@@ -705,6 +705,9 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
             event_name: string;
+            type: string | null;
+            related_type: string | null;
+            name: string | null;
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -766,6 +769,8 @@ export interface components {
             nom: string;
             /** Format: email */
             email: string;
+            telephone?: string | null;
+            ville?: string | null;
         };
         CandidatureAChanger: {
             /** Format: uuid */
@@ -812,6 +817,9 @@ export interface components {
             total: number | null;
             a_traiter: number | null;
             en_cours: number | null;
+        };
+        CandidaturesTotal: {
+            total: number;
         };
         /**
          * @description * `ENTREE` - entree
@@ -1342,6 +1350,7 @@ export interface components {
             date_archivage: string;
             finalise: boolean;
             recrute: string | null;
+            candidatures: components["schemas"]["CandidaturesTotal"];
         };
         Responsable: {
             nom: string;

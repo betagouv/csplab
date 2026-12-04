@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
@@ -26,7 +27,7 @@ AGENTS_URL = reverse(
     kwargs={"organisme_uuid": ORGANISME_UUID},
 )
 SENT_DATE = "2001-01-01T00:00:00Z"
-LIST_QUERY_COUNT = 7
+LIST_QUERY_COUNT = 6
 
 
 def _url(organisme_id):
@@ -39,7 +40,7 @@ def _url(organisme_id):
 def _audit_logs():
     return list(
         AuditLogModel.objects.values_list(
-            "ressource_kind", "ressource_id", "event_name", "utilisateur_id"
+            "object_type", "object_id", "action", "actor_id", "details"
         )
     )
 
@@ -100,10 +101,11 @@ class TestOrganismeAgentsView:
         assert data[str(autre_agent.utilisateur_id)]["poste"] == "Recruteur"
         assert _audit_logs() == [
             (
-                "OrganismeRecruteur",
+                "organisme",
                 organisme.id,
                 "OrganismeAgentsConsultes",
                 test_user.username,
+                {},
             )
         ]
 
@@ -198,10 +200,15 @@ class TestOrganismeAgentsView:
         ).exists()
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                bare_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleAttache",
                 test_user.username,
+                {
+                    "type": "agent",
+                    "id": str(bare_agent.utilisateur_id),
+                    "role": AgentOrganismeRole.AGENT.value,
+                },
             )
         ]
 
@@ -235,10 +242,15 @@ class TestOrganismeAgentsView:
         assert revoked.date_revocation is None
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                revoked.agent_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleAttache",
                 test_user.username,
+                {
+                    "type": "agent",
+                    "id": str(revoked.agent_id),
+                    "role": AgentOrganismeRole.SUPERVISEUR.value,
+                },
             )
         ]
 
@@ -265,10 +277,15 @@ class TestOrganismeAgentsView:
         ).exists()
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                bare_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleAttache",
                 staff.username,
+                {
+                    "type": "agent",
+                    "id": str(bare_agent.utilisateur_id),
+                    "role": AgentOrganismeRole.SUPERVISEUR.value,
+                },
             )
         ]
 
@@ -412,10 +429,15 @@ class TestOrganismeAgentsView:
         assert liaison.date_revocation is None
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                autre_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleModifie",
                 test_user.username,
+                {
+                    "type": "agent",
+                    "id": str(autre_agent.utilisateur_id),
+                    "role": AgentOrganismeRole.SUPERVISEUR.value,
+                },
             )
         ]
 
@@ -568,26 +590,27 @@ class TestOrganismeAgentsView:
         assert liaison.date_revocation >= before
         assert _audit_logs() == [
             (
-                "AgentOrganisme",
-                autre_agent.utilisateur_id,
+                "organisme",
+                organisme.id,
                 "AgentOrganismeRoleRevoque",
                 test_user.username,
+                {"type": "agent", "id": str(autre_agent.utilisateur_id)},
             )
         ]
 
-    def test_revoke_already_revoked_agent_overwrites_date(
+    def test_revoke_already_revoked_agent_keeps_date_and_skips_audit(
         self, authenticated_client, test_user
     ):
         _, organisme = create_organisme_with_agent(
             role=AgentOrganismeRole.SUPERVISEUR,
             utilisateur=test_user,
         )
+        revoked_at = timezone.now()
         revoked = OrganismeAgentDjangoFactory(
             organisme=organisme,
             role=AgentOrganismeRole.AGENT.value,
-            date_revocation=timezone.now(),
+            date_revocation=revoked_at,
         )
-        before = timezone.now()
 
         response = authenticated_client.put(
             _url(organisme.id),
@@ -600,8 +623,10 @@ class TestOrganismeAgentsView:
         )
 
         assert response.status_code == status.HTTP_200_OK
+        assert parse_datetime(response.json()["date_revocation"]) == revoked_at
         revoked.refresh_from_db()
-        assert revoked.date_revocation >= before
+        assert revoked.date_revocation == revoked_at
+        assert _audit_logs() == []
 
     def test_revoke_agent_forbidden_for_membre(self, authenticated_client, test_user):
         _, organisme = create_organisme_with_agent(

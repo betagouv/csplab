@@ -201,6 +201,10 @@ class CandidaturesActivesSerializer(serializers.Serializer):
     en_cours = serializers.IntegerField(source="candidatures_en_cours", allow_null=True)
 
 
+class CandidaturesTotalSerializer(serializers.Serializer):
+    total = serializers.IntegerField(source="candidatures_total")
+
+
 class UnreadConversationsSerializer(serializers.Serializer):
     unread_conversations = serializers.SerializerMethodField()
 
@@ -264,6 +268,7 @@ class RecrutementsArchivesSerializer(RecrutementsSerializer):
     date_archivage = serializers.DateTimeField(source="offre.archived_at")
     finalise = serializers.BooleanField()
     recrute = RecruteField(allow_null=True)
+    candidatures = CandidaturesTotalSerializer(source="*")
 
     class Meta:
         model = RecrutementModel
@@ -278,6 +283,7 @@ class RecrutementsArchivesSerializer(RecrutementsSerializer):
             "date_archivage",
             "finalise",
             "recrute",
+            "candidatures",
         ]
 
 
@@ -800,6 +806,12 @@ class CandidatDetailSerializer(serializers.Serializer):
     prenom = serializers.CharField(source="candidat.utilisateur.first_name")
     nom = serializers.CharField(source="candidat.utilisateur.last_name")
     email = serializers.EmailField(source="candidat.utilisateur.email")
+    telephone = serializers.CharField(
+        source="candidat.telephone", allow_null=True, required=False
+    )
+    ville = serializers.CharField(
+        source="candidat.ville", allow_null=True, required=False
+    )
 
 
 @extend_schema_field(MotifRefusSerializer(allow_null=True))
@@ -845,8 +857,13 @@ class CandidatureDetailSerializer(serializers.Serializer):
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
+    utilisateur_id = serializers.UUIDField(source="actor_id")
+    event_name = serializers.CharField(source="action", max_length=255)
     utilisateur_prenom = serializers.CharField()
     utilisateur_nom = serializers.CharField()
+    type = serializers.CharField(source="details.type", allow_null=True)
+    related_type = serializers.CharField(source="details.related_type", allow_null=True)
+    name = serializers.CharField(source="details.name", allow_null=True)
 
     class Meta:
         model = AuditLogModel
@@ -856,6 +873,9 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "utilisateur_nom",
             "occurred_at",
             "event_name",
+            "type",
+            "related_type",
+            "name",
         ]
 
 

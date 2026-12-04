@@ -335,6 +335,8 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          $ref: '#/components/responses/UnauthorizedJwt'
         '404':
           content:
             application/json:
@@ -1440,6 +1442,8 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          $ref: '#/components/responses/UnauthorizedJwt'
         '500':
           content:
             application/json:
@@ -1496,11 +1500,11 @@ paths:
       security:
       - jwtAuth: []
       responses:
-        '401':
+        '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenError'
+                $ref: '#/components/schemas/FakeTsTalentsoftOrganisme'
           description: ''
           headers:
             X-RateLimit-Limit:
@@ -1509,6 +1513,8 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          $ref: '#/components/responses/UnauthorizedJwt'
         '403':
           content:
             application/json:
@@ -1540,19 +1546,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FakeTsTalentsoftOrganisme'
           description: ''
           headers:
             X-RateLimit-Limit:
@@ -1641,6 +1634,8 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          $ref: '#/components/responses/UnauthorizedJwt'
         '404':
           content:
             application/json:
@@ -1726,14 +1721,14 @@ paths:
     post:
       operationId: token_create
       description: |-
-        Takes a set of user credentials and returns an access and refresh JSON web
-        token pair to prove the authentication of those credentials.
+        Échange l'email et le mot de passe d'un compte contre un jeton d'accès, valable 15 minutes, et un jeton de rafraîchissement, valable 1 jour.
 
         **Limites d'appels**
 
         | Appel | Limite | Décompte |
         |---|---|---|
         | Sans authentification | 5 appels par minute | par adresse IP |
+      summary: Obtenir un jeton
       tags:
       - token
       requestBody:
@@ -1756,7 +1751,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenObtainPair'
-          description: ''
+          description: Jetons obtenus.
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                Error-MissingField:
+                  value:
+                    email:
+                    - Ce champ est obligatoire.
+                    password:
+                    - Ce champ est obligatoire.
+                  summary: Champ obligatoire manquant
+          description: Champ obligatoire manquant.
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+              examples:
+                Erreur-IdentifiantsInvalides:
+                  value:
+                    detail: Aucun compte actif n'a été trouvé avec les identifiants
+                      fournis
+                  summary: Email ou mot de passe incorrect, ou adresse IP non autorisée
+          description: Email ou mot de passe incorrect, compte désactivé, ou adresse
+            IP non autorisée pour ce compte. Le message est le même dans tous les
+            cas.
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -1787,8 +1825,7 @@ paths:
     post:
       operationId: token_refresh_create
       description: |-
-        Takes a refresh type JSON web token and returns an access type JSON web
-        token if the refresh token is valid.
+        Échange un jeton de rafraîchissement valide contre un nouveau jeton d'accès, valable 15 minutes. Le jeton de rafraîchissement reste le même : obtenez-en un nouveau avec `POST /api/token` quand il expire.
 
         **Limites d'appels**
 
@@ -1796,6 +1833,7 @@ paths:
         |---|---|---|
         | Sans authentification | 5 appels par minute | par adresse IP |
         | Authentification refusée | 10 appels par minute | par adresse IP |
+      summary: Rafraîchir un jeton
       tags:
       - token
       requestBody:
@@ -1818,7 +1856,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenRefresh'
-          description: ''
+          description: Jeton d'accès obtenu.
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                Error-MissingField:
+                  value:
+                    refresh:
+                    - Ce champ est obligatoire.
+                  summary: Champ obligatoire manquant
+          description: Champ obligatoire manquant.
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefreshError'
+              examples:
+                Erreur-JetonDeRafraichissementInvalide:
+                  value:
+                    detail: Token is invalid
+                    code: token_not_valid
+                  summary: Jeton de rafraîchissement invalide, expiré ou révoqué
+                Erreur-IPInterditeAuRafraichissement:
+                  value:
+                    detail: Échec de l'authentification.
+                  summary: Adresse IP non autorisée
+          description: Jeton de rafraîchissement invalide, expiré ou révoqué, compte
+            désactivé, ou adresse IP non autorisée pour ce compte.
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -2005,30 +2087,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DetailError'
-              examples:
-                Error-InvalidAPIKey:
-                  value:
-                    detail: Invalid API key.
-                  summary: Clé d'API invalide
-                  description: La clé d'API du header `Authorization` est inconnue.
-                Error-JWTToken:
-                  value:
-                    detail: Informations d'authentification non fournies.
-                  summary: Appel avec un jeton JWT
-                  description: 'La route n''accepte que la clé d''API de CSPLab :
-                    un jeton JWT n''est pas reconnu.'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedApiKey'
         '500':
           content:
             application/json:
@@ -2251,6 +2310,8 @@ paths:
                         interlocuteurs
                       conditions_particulieres: []
                       code_emploi_csp: ERAMT001
+                      libelle_emploi_csp: Cheffe / Chef de projet politique de la
+                        ville
                       actif: true
                       referentiel: RMFPv2
                   summary: Liste de tous les métiers
@@ -2277,6 +2338,9 @@ paths:
                       conditions_particulieres:
                       - Déplacements nationaux et internationaux
                       code_emploi_csp: ERAGR001
+                      libelle_emploi_csp: Chargée / Chargé de la sécurité sanitaire
+                        de l'alimentation, de la santé des végétaux et du bien-être
+                        animal
                       actif: true
                       referentiel: RMFPv2
                   summary: Liste des métiers filtrés
@@ -2310,30 +2374,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenError'
-              examples:
-                Error-InvalidToken:
-                  value:
-                    detail: Le jeton fourni n'est pas valide.
-                    code: token_not_valid
-                    messages:
-                    - token_class: AccessToken
-                      token_type: access
-                      message: Token is invalid or expired
-                  summary: Token JWT invalide ou expiré
-                  description: Le token dans le header `Authorization` est invalide
-                    ou expiré.
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedJwtApiKey'
         '404':
           content:
             application/json:
@@ -2423,6 +2464,13 @@ paths:
         Les filtres à valeurs multiples acceptent une liste de valeurs séparées par une
         virgule. Une valeur invalide pour l'un de ces filtres renvoie une erreur `400`.
 
+        L'en-tête `X-Fields` choisit les champs renvoyés pour chaque offre. Sans
+        `X-Fields`, les textes longs (`titre_long`, `mission`, `profil`, `employeur`,
+        `complements`, `conditions_exercice`, `descriptif_service`), `url_candidature`,
+        `criteres`, `date_creation` et `date_mise_a_jour` ne sont pas renvoyés, et
+        `conditions` ne contient que les salaires. `contacts` et `email_candidature` ne
+        sont jamais renvoyés par cette route.
+
 
         Cette API est à l'usage exclusif des personnes autorisées.
 
@@ -2443,6 +2491,19 @@ paths:
         Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
       summary: Liste des offres
       parameters:
+      - in: header
+        name: X-Fields
+        schema:
+          type: string
+        description: 'Champs à renvoyer pour chaque offre, séparés par une virgule.
+          Les accolades choisissent les sous-champs de `localisation`, `profession`,
+          `criteres` et `conditions`, et `*` renvoie tous les champs. Exemple : `reference,titre,localisation{departement,pays},criteres{experience}`.
+          Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, `organisation_siret`,
+          `versant`, `categories`, `nature_offre`, `type_contrat`, `vacance_poste`,
+          `profession`, `url_offre`, `localisation`, `debut_publication`, `fin_publication`,
+          `debut_contrat`, `fin_candidature`, `debut_vacance_poste`, `date_archivage`
+          et `conditions{salaire_titulaire,salaire_contractuel}`. Un champ inconnu
+          ou non exposé renvoie une erreur `400`.'
       - in: query
         name: actif
         schema:
@@ -3501,12 +3562,36 @@ paths:
                       titre: Responsable de la Division des Affaires Financières H/F
                       organisation: Ecole Nationale Supérieure de Techniques Avancées
                         (ENSTA)
-                      nature_offre: TITULAIRE_CONTRACTUEL
+                      organisation_siret: '13001911300011'
+                      versant: FPE
                       categories:
                       - A
-                      debut_publication: '2026-04-17T14:44:49.873000+00:00'
+                      nature_offre: TITULAIRE_CONTRACTUEL
+                      type_contrat: CDD ou CDI
+                      vacance_poste: '1'
+                      profession:
+                        referentiel: RMFPv2
+                        domaine: FIN
+                        metier: FIN001
+                        metier_libelle: Responsable budgétaire
                       url_offre: https://test.com/offre-emploi/2026-999999/
+                      localisation:
+                      - zone_geographique: EU
+                        pays: FRA
+                        region: '11'
+                        departement: '91'
+                        localisation_label: Palaiseau
+                        latitude: 48.7144
+                        longitude: 2.2463
+                      debut_publication: '2026-04-17T14:44:49.873000+00:00'
+                      fin_publication: '2026-06-17T00:00:00+00:00'
+                      debut_contrat: '2026-09-01T00:00:00+00:00'
+                      fin_candidature: '2026-06-01T00:00:00+00:00'
+                      debut_vacance_poste: '2026-09-01T00:00:00+00:00'
                       date_archivage: null
+                      conditions:
+                        salaire_titulaire: Selon grille indiciaire
+                        salaire_contractuel: Entre 3 000 et 3 500 € bruts mensuels
                   summary: Liste des offres d'emploi actives
                   description: Les offres d'emploi sans date d'archivage sont retournées
                     paginées
@@ -3521,15 +3606,53 @@ paths:
                       titre: Responsable de la Division des Affaires Financières H/F
                       organisation: Ecole Nationale Supérieure de Techniques Avancées
                         (ENSTA)
-                      nature_offre: TITULAIRE_CONTRACTUEL
+                      organisation_siret: '13001911300011'
+                      versant: FPE
                       categories:
                       - A
-                      debut_publication: '2026-04-17T14:44:49.873000+00:00'
+                      nature_offre: TITULAIRE_CONTRACTUEL
+                      type_contrat: CDD ou CDI
+                      vacance_poste: '1'
+                      profession:
+                        referentiel: RMFPv2
+                        domaine: FIN
+                        metier: FIN001
+                        metier_libelle: Responsable budgétaire
                       url_offre: https://test.com/offre-emploi/2026-999999/
+                      localisation:
+                      - zone_geographique: EU
+                        pays: FRA
+                        region: '11'
+                        departement: '91'
+                        localisation_label: Palaiseau
+                        latitude: 48.7144
+                        longitude: 2.2463
+                      debut_publication: '2026-04-17T14:44:49.873000+00:00'
+                      fin_publication: '2026-06-17T00:00:00+00:00'
+                      debut_contrat: '2026-09-01T00:00:00+00:00'
+                      fin_candidature: '2026-06-01T00:00:00+00:00'
+                      debut_vacance_poste: '2026-09-01T00:00:00+00:00'
                       date_archivage: '2026-05-17T12:42:42.873000+00:00'
+                      conditions:
+                        salaire_titulaire: Selon grille indiciaire
+                        salaire_contractuel: Entre 3 000 et 3 500 € bruts mensuels
                   summary: Liste des offres d'emploi archivées
                   description: Les offres d'emploi avec une date d'archivage sont
                     retournées paginées
+                Success-X-Fields:
+                  value:
+                    count: 1
+                    next: null
+                    previous: null
+                    results:
+                    - reference: 2026-999999
+                      titre: Responsable de la Division des Affaires Financières H/F
+                      localisation:
+                      - departement: '91'
+                      criteres:
+                        experience: CONFIRME
+                  summary: Champs choisis avec X-Fields
+                  description: 'Réponse à `X-Fields: reference,titre,localisation{departement},criteres{experience}`'
           description: ''
           headers:
             X-RateLimit-Limit:
@@ -3552,30 +3675,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenError'
-              examples:
-                Error-InvalidToken:
-                  value:
-                    detail: Le jeton fourni n'est pas valide.
-                    code: token_not_valid
-                    messages:
-                    - token_class: AccessToken
-                      token_type: access
-                      message: Token is invalid or expired
-                  summary: Token JWT invalide ou expiré
-                  description: Le token dans le header `Authorization` est invalide
-                    ou expiré.
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedJwtApiKey'
         '404':
           content:
             application/json:
@@ -3719,30 +3819,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ArchiveOffer401Error'
-              examples:
-                Error-InvalidToken:
-                  value:
-                    detail: Le jeton fourni n'est pas valide.
-                    code: token_not_valid
-                    messages:
-                    - token_class: AccessToken
-                      token_type: access
-                      message: Token is invalid or expired
-                  summary: Token JWT invalide ou expiré
-                  description: Le token dans le header `Authorization` est invalide
-                    ou expiré.
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedJwtApiKey'
         '403':
           content:
             application/json:
@@ -3922,18 +3999,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedJwtApiKey'
         '403':
           content:
             application/json:
@@ -4055,18 +4121,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedJwtApiKey'
         '403':
           content:
             application/json:
@@ -4515,30 +4570,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenError'
-              examples:
-                Error-InvalidToken:
-                  value:
-                    detail: Le jeton fourni n'est pas valide.
-                    code: token_not_valid
-                    messages:
-                    - token_class: AccessToken
-                      token_type: access
-                      message: Token is invalid or expired
-                  summary: Token JWT invalide ou expiré
-                  description: Le token dans le header `Authorization` est invalide
-                    ou expiré.
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedJwt'
         '404':
           content:
             application/json:
@@ -4643,18 +4675,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedApiKey'
         '500':
           content:
             application/json:
@@ -4691,7 +4712,7 @@ paths:
     post:
       operationId: v1_organismes_creer_modifier_create
       description: |-
-        Créer ou mettre à jour, entre 1 et 100 organismes à la fois, via un payload JSON. L'upsert se base sur le couple (référentiel, external_id).
+        Créer ou mettre à jour, entre 1 et 100 organismes à la fois, via un payload JSON. L'upsert se base sur le couple (référentiel, external_id). L'identifiant d'un organisme créé est attribué par CSPLab.
 
         **Limites d'appels**
 
@@ -4741,18 +4762,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedApiKey'
         '500':
           content:
             application/json:
@@ -4839,18 +4849,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
+          $ref: '#/components/responses/UnauthorizedApiKey'
         '500':
           content:
             application/json:
@@ -4884,11 +4883,112 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
 components:
+  responses:
+    UnauthorizedApiKey:
+      description: Authentification absente ou refusée.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DetailError'
+          examples:
+            Erreur-AuthentificationAbsente:
+              value:
+                detail: Informations d'authentification non fournies.
+              summary: Appel sans jeton JWT ni clé d'API
+            Erreur-CleAPIInvalide:
+              value:
+                detail: Clé d'API invalide.
+              summary: Clé d'API invalide
+            Erreur-IPInterditeAvecCleAPI:
+              value:
+                detail: Adresse IP non autorisée.
+              summary: Adresse IP non autorisée (clé d'API)
+            Erreur-JWTSurRouteCleAPI:
+              value:
+                detail: Informations d'authentification non fournies.
+              summary: Appel avec un jeton JWT sur une route réservée à la clé d'API
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+    UnauthorizedJwt:
+      description: Authentification absente ou refusée.
+      content:
+        application/json:
+          schema:
+            anyOf:
+            - $ref: '#/components/schemas/TokenError'
+            - $ref: '#/components/schemas/DetailError'
+          examples:
+            Erreur-AuthentificationAbsente:
+              value:
+                detail: Informations d'authentification non fournies.
+              summary: Appel sans jeton JWT ni clé d'API
+            Erreur-JetonJWTInvalide:
+              value:
+                detail: Le type de jeton fourni n'est pas valide
+                code: token_not_valid
+                messages:
+                - token_class: AccessToken
+                  token_type: access
+                  message: Token is invalid
+              summary: Jeton JWT invalide ou expiré
+            Erreur-IPInterditeAvecJWT:
+              value:
+                detail: Échec de l'authentification.
+              summary: Adresse IP non autorisée (jeton JWT)
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+    UnauthorizedJwtApiKey:
+      description: Authentification absente ou refusée.
+      content:
+        application/json:
+          schema:
+            anyOf:
+            - $ref: '#/components/schemas/TokenError'
+            - $ref: '#/components/schemas/DetailError'
+          examples:
+            Erreur-AuthentificationAbsente:
+              value:
+                detail: Informations d'authentification non fournies.
+              summary: Appel sans jeton JWT ni clé d'API
+            Erreur-JetonJWTInvalide:
+              value:
+                detail: Le type de jeton fourni n'est pas valide
+                code: token_not_valid
+                messages:
+                - token_class: AccessToken
+                  token_type: access
+                  message: Token is invalid
+              summary: Jeton JWT invalide ou expiré
+            Erreur-IPInterditeAvecJWT:
+              value:
+                detail: Échec de l'authentification.
+              summary: Adresse IP non autorisée (jeton JWT)
+            Erreur-CleAPIInvalide:
+              value:
+                detail: Clé d'API invalide.
+              summary: Clé d'API invalide
+            Erreur-IPInterditeAvecCleAPI:
+              value:
+                detail: Adresse IP non autorisée.
+              summary: Adresse IP non autorisée (clé d'API)
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
   schemas:
-    ArchiveOffer401Error:
-      oneOf:
-      - $ref: '#/components/schemas/TokenError'
-      - $ref: '#/components/schemas/ArchiveOfferUnauthorized'
     ArchiveOfferForbidden:
       type: object
       properties:
@@ -4921,13 +5021,6 @@ components:
           type: string
       required:
       - statut
-    ArchiveOfferUnauthorized:
-      type: object
-      properties:
-        detail:
-          type: string
-      required:
-      - detail
     ArchiveOfferUnavailable:
       type: object
       properties:
@@ -6424,6 +6517,7 @@ components:
             demande à CSPLab de générer une référence au format CSP-AAAA-NNNNNN :
             elle crée toujours une nouvelle offre. Une référence au format CSP-AAAA-NNNNNN
             n''est acceptée que si elle désigne une offre existante de la source.'
+          maxLength: 100
         versant:
           allOf:
           - $ref: '#/components/schemas/VersantEnum'
@@ -6504,6 +6598,12 @@ components:
           description: Code CSP du RMFP, à renseigner dans `profession.metier` de
             l'API d'ingestion d'offres. Plusieurs métiers peuvent partager le même
             code. Toujours renseigné.
+        libelle_emploi_csp:
+          type: string
+          nullable: true
+          description: Libellé de l'emploi de référence du `code_emploi_csp`, commun
+            à tous les métiers de ce code. `null` si l'emploi de référence n'est pas
+            encore connu.
         actif:
           type: boolean
           description: '`true` si le métier est actif, `false` s''il est archivé.'
@@ -6519,6 +6619,7 @@ components:
       - description
       - domaine_fonctionnel_code
       - libelle
+      - libelle_emploi_csp
       - referentiel
       - versants
     ListOffersNotFound:
@@ -6538,35 +6639,95 @@ components:
           format: uuid
         titre:
           type: string
+        titre_long:
+          type: string
+          nullable: true
         organisation:
           type: string
-        nature_offre:
+        organisation_siret:
+          type: string
+          nullable: true
+        employeur:
+          type: string
+          nullable: true
+        profil:
+          type: string
+        mission:
+          type: string
+        complements:
+          type: string
+          nullable: true
+        conditions_exercice:
+          type: string
+          nullable: true
+        descriptif_service:
+          type: string
+          nullable: true
+        versant:
           type: string
           nullable: true
         categories:
           type: array
           items:
             type: string
+        nature_offre:
+          type: string
+          nullable: true
+        type_contrat:
+          type: string
+          nullable: true
+        vacance_poste:
+          type: string
+          nullable: true
+        profession:
+          $ref: '#/components/schemas/ProfessionResponse'
+        url_offre:
+          type: string
+          nullable: true
+        url_candidature:
+          type: string
+          nullable: true
+        localisation:
+          type: array
+          items:
+            $ref: '#/components/schemas/Localisation'
+        criteres:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        conditions:
+          type: object
+          additionalProperties: {}
+          nullable: true
         debut_publication:
           type: string
           format: date-time
-        url_offre:
+        fin_publication:
           type: string
+          format: date-time
+          nullable: true
+        debut_contrat:
+          type: string
+          format: date-time
+          nullable: true
+        fin_candidature:
+          type: string
+          format: date-time
+          nullable: true
+        debut_vacance_poste:
+          type: string
+          format: date-time
           nullable: true
         date_archivage:
           type: string
           format: date-time
           nullable: true
-      required:
-      - categories
-      - date_archivage
-      - debut_publication
-      - nature_offre
-      - organisation
-      - reference
-      - source_id
-      - titre
-      - url_offre
+        date_creation:
+          type: string
+          format: date-time
+        date_mise_a_jour:
+          type: string
+          format: date-time
     Localisation:
       type: object
       properties:
@@ -6871,6 +7032,9 @@ components:
           nullable: true
         organisation:
           type: string
+        organisation_siret:
+          type: string
+          nullable: true
         employeur:
           type: string
           nullable: true
@@ -6900,9 +7064,12 @@ components:
         type_contrat:
           type: string
           nullable: true
+          readOnly: true
         vacance_poste:
           type: string
           nullable: true
+        profession:
+          $ref: '#/components/schemas/ProfessionResponse'
         url_offre:
           type: string
           nullable: true
@@ -6943,7 +7110,6 @@ components:
           type: string
           format: date-time
           nullable: true
-          readOnly: true
         fin_candidature:
           type: string
           format: date-time
@@ -6956,6 +7122,12 @@ components:
           type: string
           format: date-time
           nullable: true
+        date_creation:
+          type: string
+          format: date-time
+        date_mise_a_jour:
+          type: string
+          format: date-time
       required:
       - categories
       - complements
@@ -6964,6 +7136,8 @@ components:
       - contacts
       - criteres
       - date_archivage
+      - date_creation
+      - date_mise_a_jour
       - debut_contrat
       - debut_publication
       - debut_vacance_poste
@@ -6976,6 +7150,8 @@ components:
       - mission
       - nature_offre
       - organisation
+      - organisation_siret
+      - profession
       - profil
       - reference
       - source_id
@@ -7028,18 +7204,22 @@ components:
           nullable: true
           description: Lien vers l'offre sur le site de la source. Obligatoire, peut
             être `null`.
+          maxLength: 200
         url_candidature:
           type: string
           format: uri
           nullable: true
           description: Lien pour candidater. Renseigner soit `url_candidature`, soit
-            `email_candidature`, mais pas les deux.
+            `email_candidature`, mais pas les deux. 200 caractères maximum, une fois
+            normalisé (voir le [guide](/pages/guide_api#informations-generales)).
+          maxLength: 200
         email_candidature:
           type: string
           format: email
           nullable: true
           description: Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
             soit `email_candidature`, mais pas les deux.
+          maxLength: 254
         profession:
           allOf:
           - $ref: '#/components/schemas/ProfessionInput'
@@ -7152,6 +7332,7 @@ components:
           type: string
           description: Nom de l'organisme. Reprendre de préférence le `nom` renvoyé
             par `GET /api/v1/organismes`.
+          maxLength: 500
         siret:
           type: string
           description: 'SIRET de l''organisme, à retrouver avec `GET /api/v1/organismes`
@@ -7290,10 +7471,6 @@ components:
     OrganismeUpsertInput:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          nullable: true
         nom:
           type: string
           maxLength: 255
@@ -7302,10 +7479,12 @@ components:
         siret:
           type: string
           maxLength: 14
-        parent_id:
+        parent_external_id:
           type: string
-          format: uuid
           nullable: true
+          description: external_id de l'organisme parent, dans le même référentiel,
+            ou null. Le parent existe déjà ou figure dans le même lot.
+          maxLength: 50
         external_id:
           type: string
           maxLength: 50
@@ -7334,7 +7513,7 @@ components:
       - external_id
       - millesime
       - nom
-      - parent_id
+      - parent_external_id
       - referentiel
       - siret
       - versant
@@ -7514,6 +7693,26 @@ components:
       - RMFPv2
       type: string
       description: '* `RMFPv2` - RMFPv2'
+    ProfessionResponse:
+      type: object
+      properties:
+        referentiel:
+          type: string
+          nullable: true
+        domaine:
+          type: string
+          nullable: true
+        metier:
+          type: string
+          nullable: true
+        metier_libelle:
+          type: string
+          nullable: true
+      required:
+      - domaine
+      - metier
+      - metier_libelle
+      - referentiel
     PublicationInput:
       type: object
       properties:
@@ -7749,15 +7948,21 @@ components:
         email:
           type: string
           writeOnly: true
+          description: Email du compte.
         password:
           type: string
           writeOnly: true
+          description: Mot de passe du compte.
         access:
           type: string
           readOnly: true
+          description: 'Jeton d''accès, valable 15 minutes. À envoyer dans l''en-tête
+            `Authorization: Bearer <jeton>` des autres routes.'
         refresh:
           type: string
           readOnly: true
+          description: Jeton de rafraîchissement, valable 1 jour. À envoyer à `POST
+            /api/token/refresh` pour obtenir un nouveau jeton d'accès.
       required:
       - access
       - email
@@ -7766,15 +7971,27 @@ components:
     TokenRefresh:
       type: object
       properties:
-        access:
-          type: string
-          readOnly: true
         refresh:
           type: string
           writeOnly: true
+          description: Jeton de rafraîchissement obtenu avec `POST /api/token`.
+        access:
+          type: string
+          readOnly: true
+          description: 'Jeton d''accès, valable 15 minutes. À envoyer dans l''en-tête
+            `Authorization: Bearer <jeton>` des autres routes.'
       required:
       - access
       - refresh
+    TokenRefreshError:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+      - detail
     TypeContratEnum:
       enum:
       - CDD

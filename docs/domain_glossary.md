@@ -28,6 +28,7 @@ On écrit le terme sans accent et on l'associe à des mots anglais : `Candidatur
 - `versant` : fonction publique d'État, territoriale ou hospitalière.
 - `categorie` : catégorie statutaire A, B ou C.
 - `corps`, `grade`, `concours`, `metier`, `domaineFonctionnel`, `referentiel` : notions statutaires et nomenclatures de la fonction publique.
+- `emploiReference` : emploi de référence du répertoire des métiers de la fonction publique (RMFP), qui regroupe les métiers d'un même code CSP. L'API publique le nomme `emploi_csp` (`code_emploi_csp`, `libelle_emploi_csp`).
 - `siret` : identifiant d'un établissement au répertoire SIRENE.
 
 Dans le code, on abrège le nom du service en `csp`.

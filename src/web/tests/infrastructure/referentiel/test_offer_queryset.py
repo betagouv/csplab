@@ -1,8 +1,16 @@
 from datetime import datetime, timezone
 
+from referentiel.value_objects.job_family_referential import JobFamilyReferential
+
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.ingestion.source_django_factory import (
     SourceDjangoFactory,
+)
+from infrastructure.factories.referentiel.emploi_reference_django_factory import (
+    EmploiReferenceDjangoFactory,
+)
+from infrastructure.factories.referentiel.metier_django_factory import (
+    MetierDjangoFactory,
 )
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
@@ -40,3 +48,36 @@ def test_by_references(db):
     offers = OfferModel.objects.by_references(["REF-1", "REF-3"])
 
     assert list(offers) == [offer]
+
+
+def test_with_metier_libelle_takes_the_emploi_reference_label(db):
+    emploi_reference = EmploiReferenceDjangoFactory(code="ERAGR001")
+    MetierDjangoFactory(offer_family_code="ERAGR001", libelle_long="Premier métier")
+    MetierDjangoFactory(offer_family_code="ERAGR001", libelle_long="Second métier")
+    OfferDjangoFactory(
+        code_emploi_csp="ERAGR001", job_family_referential=JobFamilyReferential.RMFPV2
+    )
+
+    (offer,) = OfferModel.objects.with_metier_libelle()
+
+    assert offer.metier_libelle == emploi_reference.label
+
+
+def test_with_metier_libelle_is_none_for_an_unknown_code(db):
+    EmploiReferenceDjangoFactory(code="ERAGR001")
+    OfferDjangoFactory(
+        code_emploi_csp="ERAGR999", job_family_referential=JobFamilyReferential.RMFPV2
+    )
+
+    (offer,) = OfferModel.objects.with_metier_libelle()
+
+    assert offer.metier_libelle is None
+
+
+def test_with_metier_libelle_is_none_without_referential(db):
+    EmploiReferenceDjangoFactory(code="ERAGR001")
+    OfferDjangoFactory(code_emploi_csp="ERAGR001", job_family_referential=None)
+
+    (offer,) = OfferModel.objects.with_metier_libelle()
+
+    assert offer.metier_libelle is None

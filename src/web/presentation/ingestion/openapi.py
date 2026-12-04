@@ -1,24 +1,5 @@
 from drf_spectacular.utils import OpenApiExample
 
-_EXAMPLE_INVALID_TOKEN = OpenApiExample(
-    "Error - invalid token",
-    summary="Token JWT invalide ou expiré",
-    description="Le token dans le header `Authorization` est invalide ou expiré.",
-    value={
-        "detail": "Le jeton fourni n'est pas valide.",
-        "code": "token_not_valid",
-        "messages": [
-            {
-                "token_class": "AccessToken",
-                "token_type": "access",
-                "message": "Token is invalid or expired",
-            }
-        ],
-    },
-    response_only=True,
-    status_codes=["401"],
-)
-
 _EXAMPLE_SERVER_ERROR = OpenApiExample(
     "Error - unexpected server error",
     summary="Erreur serveur inattendue",
@@ -168,23 +149,6 @@ CONCOURS_UPLOAD_EXAMPLES = [
         response_only=True,
         status_codes=["400"],
     ),
-    OpenApiExample(
-        "Error - invalid API key",
-        summary="Clé d'API invalide",
-        description="La clé d'API du header `Authorization` est inconnue.",
-        value={"detail": "Invalid API key."},
-        response_only=True,
-        status_codes=["401"],
-    ),
-    OpenApiExample(
-        "Error - JWT token",
-        summary="Appel avec un jeton JWT",
-        description="La route n'accepte que la clé d'API de CSPLab : un jeton JWT "
-        "n'est pas reconnu.",
-        value={"detail": "Informations d'authentification non fournies."},
-        response_only=True,
-        status_codes=["401"],
-    ),
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -252,24 +216,6 @@ ARCHIVE_OFFER_EXAMPLES = [
         response_only=True,
         status_codes=["404"],
     ),
-    OpenApiExample(
-        "Error - invalid token",
-        summary="Token JWT invalide ou expiré",
-        description="Le token dans le header `Authorization` est invalide ou expiré.",
-        value={
-            "detail": "Le jeton fourni n'est pas valide.",
-            "code": "token_not_valid",
-            "messages": [
-                {
-                    "token_class": "AccessToken",
-                    "token_type": "access",
-                    "message": "Token is invalid or expired",
-                }
-            ],
-        },
-        response_only=True,
-        status_codes=["401"],
-    ),
 ]
 
 LIST_OFFERS_DESCRIPTION = (
@@ -307,9 +253,72 @@ critères suivants :
 Les filtres à valeurs multiples acceptent une liste de valeurs séparées par une
 virgule. Une valeur invalide pour l'un de ces filtres renvoie une erreur `400`.
 
+L'en-tête `X-Fields` choisit les champs renvoyés pour chaque offre. Sans
+`X-Fields`, les textes longs (`titre_long`, `mission`, `profil`, `employeur`,
+`complements`, `conditions_exercice`, `descriptif_service`), `url_candidature`,
+`criteres`, `date_creation` et `date_mise_a_jour` ne sont pas renvoyés, et
+`conditions` ne contient que les salaires. `contacts` et `email_candidature` ne
+sont jamais renvoyés par cette route.
+
 """
     + _API_COMMON_FOOTER
 )
+
+LIST_OFFERS_X_FIELDS_DESCRIPTION = (
+    "Champs à renvoyer pour chaque offre, séparés par une virgule. Les accolades "
+    "choisissent les sous-champs de `localisation`, `profession`, `criteres` et "
+    "`conditions`, et `*` renvoie tous les champs. Exemple : "
+    "`reference,titre,localisation{departement,pays},criteres{experience}`. "
+    "Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, "
+    "`organisation_siret`, `versant`, `categories`, `nature_offre`, "
+    "`type_contrat`, `vacance_poste`, `profession`, `url_offre`, `localisation`, "
+    "`debut_publication`, `fin_publication`, `debut_contrat`, `fin_candidature`, "
+    "`debut_vacance_poste`, `date_archivage` et "
+    "`conditions{salaire_titulaire,salaire_contractuel}`. "
+    "Un champ inconnu ou non exposé "
+    "renvoie une erreur `400`."
+)
+
+_LIST_OFFERS_EXAMPLE_OFFER = {
+    "reference": "2026-999999",
+    "source_id": "12345678-1234-4234-b234-123456789abc",
+    "titre": "Responsable de la Division des Affaires Financières H/F",
+    "organisation": "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)",
+    "organisation_siret": "13001911300011",
+    "versant": "FPE",
+    "categories": ["A"],
+    "nature_offre": "TITULAIRE_CONTRACTUEL",
+    "type_contrat": "CDD ou CDI",
+    "vacance_poste": "1",
+    "profession": {
+        "referentiel": "RMFPv2",
+        "domaine": "FIN",
+        "metier": "FIN001",
+        "metier_libelle": "Responsable budgétaire",
+    },
+    "url_offre": "https://test.com/offre-emploi/2026-999999/",
+    "localisation": [
+        {
+            "zone_geographique": "EU",
+            "pays": "FRA",
+            "region": "11",
+            "departement": "91",
+            "localisation_label": "Palaiseau",
+            "latitude": 48.7144,
+            "longitude": 2.2463,
+        }
+    ],
+    "debut_publication": "2026-04-17T14:44:49.873000+00:00",
+    "fin_publication": "2026-06-17T00:00:00+00:00",
+    "debut_contrat": "2026-09-01T00:00:00+00:00",
+    "fin_candidature": "2026-06-01T00:00:00+00:00",
+    "debut_vacance_poste": "2026-09-01T00:00:00+00:00",
+    "date_archivage": None,
+    "conditions": {
+        "salaire_titulaire": "Selon grille indiciaire",
+        "salaire_contractuel": "Entre 3 000 et 3 500 € bruts mensuels",
+    },
+}
 
 LIST_OFFERS_EXAMPLES = [
     OpenApiExample(
@@ -318,19 +327,7 @@ LIST_OFFERS_EXAMPLES = [
         description=(
             "Les offres d'emploi sans date d'archivage sont retournées paginées"
         ),
-        value={
-            "reference": "2026-999999",
-            "source_id": "12345678-1234-4234-b234-123456789abc",
-            "titre": "Responsable de la Division des Affaires Financières H/F",
-            "organisation": (
-                "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)"
-            ),
-            "nature_offre": "TITULAIRE_CONTRACTUEL",
-            "categories": ["A"],
-            "debut_publication": "2026-04-17T14:44:49.873000+00:00",
-            "url_offre": "https://test.com/offre-emploi/2026-999999/",
-            "date_archivage": None,
-        },
+        value=_LIST_OFFERS_EXAMPLE_OFFER,
         response_only=True,
         status_codes=["200"],
     ),
@@ -340,23 +337,27 @@ LIST_OFFERS_EXAMPLES = [
         description=(
             "Les offres d'emploi avec une date d'archivage sont retournées paginées"
         ),
+        value=_LIST_OFFERS_EXAMPLE_OFFER
+        | {"date_archivage": "2026-05-17T12:42:42.873000+00:00"},
+        response_only=True,
+        status_codes=["200"],
+    ),
+    OpenApiExample(
+        "Success - X-Fields",
+        summary="Champs choisis avec X-Fields",
+        description=(
+            "Réponse à `X-Fields: reference,titre,localisation{departement},"
+            "criteres{experience}`"
+        ),
         value={
             "reference": "2026-999999",
-            "source_id": "12345678-1234-4234-b234-123456789abc",
             "titre": "Responsable de la Division des Affaires Financières H/F",
-            "organisation": (
-                "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)"
-            ),
-            "nature_offre": "TITULAIRE_CONTRACTUEL",
-            "categories": ["A"],
-            "debut_publication": "2026-04-17T14:44:49.873000+00:00",
-            "url_offre": "https://test.com/offre-emploi/2026-999999/",
-            "date_archivage": "2026-05-17T12:42:42.873000+00:00",
+            "localisation": [{"departement": "91"}],
+            "criteres": {"experience": "CONFIRME"},
         },
         response_only=True,
         status_codes=["200"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -409,6 +410,7 @@ LIST_METIERS_EXAMPLES = [
             ],
             "conditions_particulieres": [],
             "code_emploi_csp": "ERAMT001",
+            "libelle_emploi_csp": "Cheffe / Chef de projet politique de la ville",
             "actif": True,
             "referentiel": "RMFPv2",
         },
@@ -445,6 +447,10 @@ LIST_METIERS_EXAMPLES = [
             ],
             "conditions_particulieres": ["Déplacements nationaux et internationaux"],
             "code_emploi_csp": "ERAGR001",
+            "libelle_emploi_csp": (
+                "Chargée / Chargé de la sécurité sanitaire de l'alimentation, "
+                "de la santé des végétaux et du bien-être animal"
+            ),
             "actif": True,
             "referentiel": "RMFPv2",
         },
@@ -459,7 +465,6 @@ LIST_METIERS_EXAMPLES = [
         response_only=True,
         status_codes=["400"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -523,7 +528,6 @@ LIST_ORGANISMES_EXAMPLES = [
         response_only=True,
         status_codes=["400"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
     _EXAMPLE_SERVER_ERROR,
 ]
 

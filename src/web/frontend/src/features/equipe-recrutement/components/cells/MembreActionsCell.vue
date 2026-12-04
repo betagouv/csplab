@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import { formatAgentLabel } from '@/features/agents/format'
+import { can } from '@/utils/authorizedActions'
 import { useMembreEquipeActions } from '../../composables/useMembreEquipeActions'
 
 defineOptions({ inheritAttrs: false })
@@ -12,14 +13,14 @@ const props = defineProps<{
   row: MembreEquipe
 }>()
 
-const { revocation, roleChange, tagChange, canRevoke, canChangeRole, canChangeTag } = useMembreEquipeActions()
+const { revocation, roleChange, tagChange, canChangeTag } = useMembreEquipeActions()
 
 const membreLabel = computed(() => formatAgentLabel(props.row))
 
 const sections = computed(() => {
   const editItems = [
     {
-      allowed: canChangeRole.value,
+      allowed: can(props.row.authorized_actions, 'update_recrutement_agent'),
       label: 'Modifier les droits d\'accès',
       icon: 'ri:shield-user-line',
       onSelect: () => roleChange.request(props.row),
@@ -31,7 +32,7 @@ const sections = computed(() => {
       onSelect: () => tagChange.request(props.row),
     },
   ].filter(({ allowed }) => allowed).map(({ allowed: _allowed, ...item }) => item)
-  const revokeItems = canRevoke.value
+  const revokeItems = can(props.row.authorized_actions, 'revoke_recrutement_agent')
     ? [{
         label: 'Retirer de l\'équipe',
         icon: 'ri:user-unfollow-line',
@@ -46,6 +47,7 @@ const sections = computed(() => {
 <template>
   <div class="membre-actions-cell">
     <CspDropdownMenu
+      v-if="sections.length > 0"
       :sections="sections"
       side="bottom"
       align="end"

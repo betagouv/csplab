@@ -1,9 +1,12 @@
+from contextlib import ExitStack
 from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
 import pytest
+from django.conf import settings
 from huey.api import PeriodicTask
-from huey.contrib.djhuey import lock_task
+from huey.consumer_options import ConsumerConfig
+from huey.contrib.djhuey import HUEY, lock_task
 from huey.exceptions import TaskLockedException
 
 from application.ingestion.interfaces.load_documents_input import LoadDocumentsInput
@@ -16,6 +19,7 @@ from presentation.ingestion.tasks import (
     clean_documents,
     ingest_concours,
     ingest_corps,
+    ingest_emplois_reference,
     ingest_metiers,
     load_documents,
     vectorize_documents,
@@ -55,30 +59,42 @@ class TestIngestionPipelines:
         with patch("presentation.ingestion.tasks.HUEY") as mock:
             yield mock
 
-    @pytest.mark.parametrize(
-        ("task", "document_type"),
-        [
-            pytest.param(ingest_corps, DocumentType.CORPS, id="corps"),
-            pytest.param(ingest_metiers, DocumentType.METIERS, id="metiers"),
-        ],
-    )
-    def test_loads_then_cleans_then_vectorizes(
-        self, mock_huey, mock_container, task, document_type
-    ):
-        assert issubclass(task.task_class, PeriodicTask)
+    def test_corps_loads_then_cleans_then_vectorizes(self, mock_huey, mock_container):
+        assert issubclass(ingest_corps.task_class, PeriodicTask)
 
-        task.call_local()
+        ingest_corps.call_local()
 
         mock_huey.enqueue.assert_called_once()
         (pipeline,) = mock_huey.enqueue.call_args.args
         assert _pipeline_steps(pipeline) == [
             (
                 load_documents.task_class,
-                ({"document_type": document_type},),
+                ({"document_type": DocumentType.CORPS},),
                 {"usecase_name": "load_documents_usecase"},
             ),
-            (clean_documents.task_class, (document_type,), {}),
-            (vectorize_documents.task_class, (document_type,), {}),
+            (clean_documents.task_class, (DocumentType.CORPS,), {}),
+            (vectorize_documents.task_class, (DocumentType.CORPS,), {}),
+        ]
+        mock_container.load_documents_usecase.assert_not_called()
+
+    def test_metiers_import_emplois_reference_before_vectorizing(
+        self, mock_huey, mock_container
+    ):
+        assert issubclass(ingest_metiers.task_class, PeriodicTask)
+
+        ingest_metiers.call_local()
+
+        mock_huey.enqueue.assert_called_once()
+        (pipeline,) = mock_huey.enqueue.call_args.args
+        assert _pipeline_steps(pipeline) == [
+            (
+                load_documents.task_class,
+                ({"document_type": DocumentType.METIERS},),
+                {"usecase_name": "load_documents_usecase"},
+            ),
+            (clean_documents.task_class, (DocumentType.METIERS,), {}),
+            (ingest_emplois_reference.task_class, (), {}),
+            (vectorize_documents.task_class, (DocumentType.METIERS,), {}),
         ]
         mock_container.load_documents_usecase.assert_not_called()
 
@@ -95,7 +111,9 @@ class TestIngestionPipelines:
         ]
         mock_container.clean_documents_usecase.assert_not_called()
 
-    @pytest.mark.parametrize("task", [load_documents, clean_documents])
+    @pytest.mark.parametrize(
+        "task", [load_documents, clean_documents, ingest_emplois_reference]
+    )
     def test_retries_on_failure(self, task):
         assert task.task_class.default_retries == INGESTION_TASK_RETRIES
         assert task.task_class.default_retry_delay == INGESTION_TASK_RETRY_DELAY_SECONDS
@@ -235,6 +253,21 @@ class TestCleanTasks:
             clean_documents.call_local(DocumentType.METIERS)
 
         usecase.execute.assert_called_once_with(DocumentType.METIERS)
+
+    def test_consumer_startup_flushes_stale_clean_documents_locks(self, monkeypatch):
+        lock_names = [
+            f"clean-documents-{document_type.value}" for document_type in DocumentType
+        ]
+        with ExitStack() as held_locks:
+            for lock_name in lock_names:
+                held_locks.enter_context(lock_task(lock_name))
+            monkeypatch.setattr(HUEY, "_locks", set())
+            # create_consumer sets HUEY._timeout_handler; monkeypatch restores it.
+            monkeypatch.setattr(HUEY, "_timeout_handler", None)
+
+            HUEY.create_consumer(**ConsumerConfig(**settings.HUEY["consumer"]).values)
+
+            assert [name for name in lock_names if HUEY.is_locked(name)] == []
 
 
 class TestVectorizeTasks:

@@ -20,6 +20,8 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
@@ -35,9 +37,6 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
-)
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
 )
 
 
@@ -70,12 +69,15 @@ def test_responsable_revokes_agent(db):
         is not None
     )
 
-    logs = PostgresAuditLogRepository().get_logs_for_ressource(
-        "RecrutementAgent", membre.utilisateur_id
+    logs = list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(membre.utilisateur_id),
+        )
     )
     assert len(logs) == 1
-    assert logs[0].event_name == "AgentRecrutementRevoque"
-    assert logs[0].utilisateur_id == responsable.utilisateur_id
+    assert logs[0].action == "AgentRecrutementRevoque"
+    assert logs[0].actor_id == responsable.utilisateur_id
 
 
 def test_staff_bypasses_role_check(db):
@@ -168,12 +170,7 @@ def test_denied_when_demandeur_is_not_responsable(db, role):
         ).date_revocation
         is None
     )
-    assert (
-        PostgresAuditLogRepository().get_logs_for_ressource(
-            "RecrutementAgent", membre.utilisateur_id
-        )
-        == []
-    )
+    assert not AuditLogModel.objects.exists()
 
 
 def test_raises_when_organisme_does_not_exist(db):
@@ -282,10 +279,7 @@ def test_rolls_back_revocation_when_audit_log_write_fails(db, monkeypatch):
     def _raise(*args, **kwargs):
         raise RuntimeError("audit log write failed")
 
-    monkeypatch.setattr(
-        "application.recruteur.services.revoke_recrutement_agent.AuditLogWriter.log_action",
-        _raise,
-    )
+    monkeypatch.setattr(AuditLogModel.objects, "create", _raise)
 
     with pytest.raises(RuntimeError):
         revoke_recrutement_agent(

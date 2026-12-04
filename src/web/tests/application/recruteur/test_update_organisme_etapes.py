@@ -5,7 +5,6 @@ import pytest
 from application.recruteur.services.update_organisme_etapes import (
     update_organisme_etapes,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
@@ -18,8 +17,8 @@ from infrastructure.factories.recruteur.etapes_recrutement_factory import (
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_rolls_back_when_audit_log_fails(db):

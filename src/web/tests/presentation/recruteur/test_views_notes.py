@@ -10,6 +10,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.tag.models import NoteTagModel, TagCategory, TagColor
@@ -37,6 +38,43 @@ NOMBRE_REQUETES_LISTE_ATTENDU = (
     + 1  # prefetch tags_liaisons (tag via select_related)
     + 1  # agent's recrutement role, for the authorized actions
 )
+NOMBRE_REQUETES_CREATION_ATTENDU = (
+    2  # authentication: session + user
+    + 1  # organisme exists
+    + 1  # agent's organisme role
+    + 1  # recrutement belongs to organisme
+    + 1  # candidature belongs to recrutement
+    + 1  # savepoint
+    + 1  # insert note (tags: empty prefetch cache, no query)
+    + 1  # audit log: insert
+    + 1  # release savepoint
+)
+NOMBRE_REQUETES_MODIFICATION_ATTENDU = (
+    2  # authentication: session + user
+    + 1  # organisme exists
+    + 1  # agent's organisme role
+    + 1  # recrutement belongs to organisme
+    + 1  # candidature belongs to recrutement
+    + 1  # savepoint
+    + 1  # note select for update (author via select_related)
+    + 1  # prefetch tags_liaisons (tag via select_related)
+    + 1  # update note
+    + 1  # audit log: insert
+    + 1  # release savepoint
+)
+NOMBRE_REQUETES_VISIBILITE_ATTENDU = (
+    2  # authentication: session + user
+    + 1  # organisme exists
+    + 1  # agent's organisme role
+    + 1  # recrutement belongs to organisme
+    + 1  # candidature belongs to recrutement
+    + 1  # savepoint
+    + 1  # note select for update (author via select_related)
+    + 1  # prefetch tags_liaisons (tag via select_related)
+    + 1  # update note
+    + 1  # audit log: insert
+    + 1  # release savepoint
+)
 
 
 def _notes_url(organisme_id, recrutement_id, candidature_id) -> str:
@@ -50,11 +88,23 @@ def _notes_url(organisme_id, recrutement_id, candidature_id) -> str:
     )
 
 
-def _note_events(note_id) -> list[str]:
+def _note_events(candidature_id, note_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="Note", ressource_id=note_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            details__id=str(note_id),
+        ).values_list("action", flat=True)
+    )
+
+
+def _note_actors(candidature_id, note_id) -> list:
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            details__id=str(note_id),
+        ).values_list("actor_id", "actor_type")
     )
 
 
@@ -422,7 +472,39 @@ class TestCandidatureNotesView:
         assert response.json()["est_privee"] is True
         note_id = response.json()["uuid"]
         assert NoteModel.objects.get(id=note_id).est_privee is True
-        assert _note_events(note_id) == ["NoteAjoutee"]
+        assert _note_events(candidature.id, note_id) == ["NoteAjoutee"]
+        assert _note_actors(candidature.id, note_id) == [(test_user.username, "agent")]
+
+    def test_ignores_notes_of_other_candidatures(self, authenticated_client, test_user):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        kept = NoteDjangoFactory(candidature=candidature)
+        NoteDjangoFactory()
+
+        response = authenticated_client.get(
+            _notes_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [n["uuid"] for n in response.json()["results"]] == [str(kept.id)]
+
+    def test_post_does_not_load_tags_of_the_new_note(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+
+        with django_assert_num_queries(NOMBRE_REQUETES_CREATION_ATTENDU):
+            response = authenticated_client.post(
+                _notes_url(organisme.id, recrutement.pk, candidature.id),
+                data={"message": "Nouvelle note"},
+                format="json",
+            )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["tags"] == []
 
 
 class TestCandidatureNoteDetailView:
@@ -491,6 +573,7 @@ class TestCandidatureNoteDetailView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert NoteModel.objects.get(id=note.id).message == "avant"
+        assert _note_events(candidature.id, note.id) == []
 
     def test_patch_note_of_another_candidature(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -506,6 +589,7 @@ class TestCandidatureNoteDetailView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert NoteModel.objects.get(id=note.id).message == "avant"
+        assert _note_events(candidature.id, note.id) == []
 
     def test_delete_unknown_note(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -530,6 +614,78 @@ class TestCandidatureNoteDetailView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert NoteModel.objects.get(id=note.id).supprimee_le is None
+        assert _note_events(candidature.id, note.id) == []
+
+    def test_delete_note_of_another_candidature(self, authenticated_client, test_user):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        note = NoteDjangoFactory(publie_par=agent)
+
+        response = authenticated_client.delete(
+            _note_detail_url(organisme.id, recrutement.pk, candidature.id, note.id)
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert NoteModel.objects.get(id=note.id).supprimee_le is None
+        assert _note_events(candidature.id, note.id) == []
+
+    def test_delete_twice_is_not_found(self, authenticated_client, test_user):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
+        url = _note_detail_url(organisme.id, recrutement.pk, candidature.id, note.id)
+
+        first = authenticated_client.delete(url)
+        supprimee_le = NoteModel.objects.get(id=note.id).supprimee_le
+        second = authenticated_client.delete(url)
+
+        assert first.status_code == status.HTTP_204_NO_CONTENT
+        assert second.status_code == status.HTTP_404_NOT_FOUND
+        assert NoteModel.objects.get(id=note.id).supprimee_le == supprimee_le
+        assert _note_events(candidature.id, note.id) == ["NoteSupprimee"]
+
+    def test_patch_deleted_note_is_not_found(self, authenticated_client, test_user):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        note = NoteDjangoFactory(
+            candidature=candidature,
+            publie_par=agent,
+            message="avant",
+            supprimee_le=timezone.now(),
+        )
+
+        response = authenticated_client.patch(
+            _note_detail_url(organisme.id, recrutement.pk, candidature.id, note.id),
+            data={"message": "après"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert NoteModel.objects.get(id=note.id).message == "avant"
+        assert _note_events(candidature.id, note.id) == []
+
+    def test_patch_loads_the_note_tags_in_one_query(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
+        liaisons = NoteTagDjangoFactory.create_batch(2, note=note)
+        url = _note_detail_url(organisme.id, recrutement.pk, candidature.id, note.id)
+
+        with django_assert_num_queries(NOMBRE_REQUETES_MODIFICATION_ATTENDU):
+            response = authenticated_client.patch(
+                url, data={"message": "Message modifié"}, format="json"
+            )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert sorted(t["uuid"] for t in response.json()["tags"]) == sorted(
+            str(liaison.tag_id) for liaison in liaisons
+        )
 
     def test_patch_updates_and_persists_the_note(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -611,7 +767,8 @@ class TestCandidatureNoteDetailView:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert NoteModel.objects.get(id=note.id).supprimee_le is not None
-        assert _note_events(note.id) == ["NoteSupprimee"]
+        assert _note_events(candidature.id, note.id) == ["NoteSupprimee"]
+        assert _note_actors(candidature.id, note.id) == [(test_user.username, "agent")]
 
     def test_patch_without_est_privee_keeps_note_private(
         self, authenticated_client, test_user
@@ -632,7 +789,8 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
+        assert _note_actors(candidature.id, note.id) == [(test_user.username, "agent")]
 
     def test_patch_shares_a_private_note(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -651,7 +809,7 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is False
         assert NoteModel.objects.get(id=note.id).est_privee is False
-        assert _note_events(note.id) == ["NotePartagee"]
+        assert _note_events(candidature.id, note.id) == ["NotePartagee"]
 
     def test_patch_keeps_a_team_note_for_me_and_logs_an_edit(
         self, authenticated_client, test_user
@@ -670,7 +828,7 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
 
     def test_patch_team_note_staying_shared_logs_an_edit(
         self, authenticated_client, test_user
@@ -688,7 +846,7 @@ class TestCandidatureNoteDetailView:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is False
-        assert _note_events(note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
 
 
 class TestCandidatureNoteVisibiliteView:
@@ -781,7 +939,7 @@ class TestCandidatureNoteVisibiliteView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
 
     def test_shares_a_private_note(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -800,7 +958,7 @@ class TestCandidatureNoteVisibiliteView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is False
         assert NoteModel.objects.get(id=note.id).est_privee is False
-        assert _note_events(note.id) == ["NotePartagee"]
+        assert _note_events(candidature.id, note.id) == ["NotePartagee"]
 
     @pytest.mark.parametrize("est_privee", [True, False])
     def test_same_visibility_changes_nothing(
@@ -823,4 +981,28 @@ class TestCandidatureNoteVisibiliteView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is est_privee
         assert NoteModel.objects.get(id=note.id).updated_at == updated_at
-        assert _note_events(note.id) == []
+        assert _note_events(candidature.id, note.id) == []
+
+    def test_put_loads_the_note_tags_in_one_query(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        note = NoteDjangoFactory(
+            candidature=candidature, publie_par=agent, est_privee=False
+        )
+        liaisons = NoteTagDjangoFactory.create_batch(2, note=note)
+        url = _note_visibilite_url(
+            organisme.id, recrutement.pk, candidature.id, note.id
+        )
+
+        with django_assert_num_queries(NOMBRE_REQUETES_VISIBILITE_ATTENDU):
+            response = authenticated_client.put(
+                url, data={"est_privee": True}, format="json"
+            )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert sorted(t["uuid"] for t in response.json()["tags"]) == sorted(
+            str(liaison.tag_id) for liaison in liaisons
+        )

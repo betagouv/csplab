@@ -9,8 +9,8 @@ from application.recruteur.services.add_recrutement_agent_tag import (
 from application.recruteur.services.remove_recrutement_agent_tag import (
     remove_recrutement_agent_tag,
 )
-from domain.commons.services.audit_log_writer import AuditLogWriter
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     RecrutementAgentTagModel,
@@ -37,11 +37,13 @@ def _superviseur_et_membre():
     return superviseur, membre
 
 
-def _member_events(agent_id) -> list[str]:
+def _member_events(recrutement_id, agent_id) -> list[str]:
     return list(
         AuditLogModel.objects.filter(
-            ressource_kind="RecrutementAgent", ressource_id=agent_id
-        ).values_list("event_name", flat=True)
+            object_type=ObjectType.RECRUTEMENT,
+            object_id=recrutement_id,
+            details__related_id=str(agent_id),
+        ).values_list("action", flat=True)
     )
 
 
@@ -97,7 +99,9 @@ def test_add_recrutement_agent_tag_locks_the_member(transactional_db):
             "tag_id", flat=True
         )
     ) == [tag.id]
-    assert _member_events(membre.agent_id) == ["EtiquettePosee"]
+    assert _member_events(membre.recrutement_id, membre.agent_id) == [
+        AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED
+    ]
 
 
 def test_remove_recrutement_agent_tag_locks_the_member(transactional_db):
@@ -128,12 +132,14 @@ def test_remove_recrutement_agent_tag_locks_the_member(transactional_db):
     assert resultat == {"revocation": "bloquée par le verrou"}
     assert membre.date_revocation is None
     assert not RecrutementAgentTagModel.objects.filter(pk=pose.pk).exists()
-    assert _member_events(membre.agent_id) == ["EtiquetteRetiree"]
+    assert _member_events(membre.recrutement_id, membre.agent_id) == [
+        AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED
+    ]
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_add_recrutement_agent_tag_rolls_back_when_audit_log_fails(db):
@@ -157,8 +163,8 @@ def test_add_recrutement_agent_tag_rolls_back_when_audit_log_fails(db):
 
 
 @patch.object(
-    AuditLogWriter,
-    "log_action",
+    AuditLogModel,
+    "save",
     new=Mock(side_effect=RuntimeError("audit log write failed")),
 )
 def test_remove_recrutement_agent_tag_rolls_back_when_audit_log_fails(db):

@@ -9,9 +9,6 @@ from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 
-from domain.identite.entities.agent import Agent
-from domain.identite.entities.candidat import Candidat
-from domain.identite.entities.utilisateurs import Utilisateur
 from domain.identite.value_objects.email import normalize_email
 from infrastructure.django_apps.utils.ip import (
     IPAddressInput,
@@ -157,21 +154,14 @@ class ProfilCandidatModel(models.Model):
         to_field="username",
     )
     resume = models.TextField()
+    telephone = models.CharField("Téléphone", max_length=30, null=True, blank=True)
+    ville = models.CharField("Ville", max_length=255, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Profil Candidat"
         verbose_name_plural = "Profils Candidats"
-
-    def to_entity(self) -> Candidat:
-        return Candidat.build(
-            entity_id=self.utilisateur.username,
-            email=self.utilisateur.email,
-            prenom=self.utilisateur.first_name,
-            nom=self.utilisateur.last_name,
-            resume=self.resume,
-        )
 
     def __str__(self):
         return self.utilisateur.email
@@ -200,22 +190,6 @@ class ProfilAgentModel(models.Model):
     class Meta:
         verbose_name = "Profil Agent"
         verbose_name_plural = "Profils Agents"
-
-    def to_entity(self) -> Agent:
-        return Agent.build(
-            entity_id=self.utilisateur.username,
-            email=self.utilisateur.email,
-            prenom=self.utilisateur.first_name,
-            nom=self.utilisateur.last_name,
-            intitule_poste=self.intitule_poste,
-        )
-
-    @classmethod
-    def from_entity(cls, utilisateur: Utilisateur, agent: Agent) -> "ProfilAgentModel":
-        return cls(
-            utilisateur_id=utilisateur.entity_id,
-            intitule_poste=agent.intitule_poste,
-        )
 
     def __str__(self):
         return self.utilisateur.email

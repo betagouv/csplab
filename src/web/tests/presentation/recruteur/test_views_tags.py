@@ -6,6 +6,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.tag.models import (
@@ -28,9 +29,6 @@ from infrastructure.factories.tag.tag_django_factory import (
     RecrutementAgentTagDjangoFactory,
     TagDjangoFactory,
 )
-from infrastructure.repositories.commons.postgres_audit_log_repository import (
-    PostgresAuditLogRepository,
-)
 
 
 def _tags_url(organisme_id) -> str:
@@ -47,8 +45,14 @@ def _tag_url(organisme_id, tag_id) -> str:
     )
 
 
-def _logs(tag_id):
-    return PostgresAuditLogRepository().get_logs_for_ressource("Tag", tag_id)
+def _logs(organisme_id, tag_id):
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.ORGANISME,
+            object_id=organisme_id,
+            details__id=str(tag_id),
+        )
+    )
 
 
 @pytest.fixture(name="superviseur_organisme")
@@ -310,8 +314,8 @@ class TestCreateTag:
             "usage_count": 0,
         }
         assert tag.organisme_id == superviseur_organisme.id
-        (log,) = _logs(tag.id)
-        assert log.event_name == "TagCree"
+        (log,) = _logs(tag.organisme_id, tag.id)
+        assert log.action == "TagCree"
 
     def test_color_defaults_to_bleu(self, authenticated_client, superviseur_organisme):
         response = authenticated_client.post(
@@ -427,8 +431,8 @@ class TestUpdateTag:
         }
         tag.refresh_from_db()
         assert (tag.name, tag.category, tag.color) == ("Profil expert", "note", "rose")
-        (log,) = _logs(tag.id)
-        assert log.event_name == "TagModifie"
+        (log,) = _logs(tag.organisme_id, tag.id)
+        assert log.action == "TagModifie"
 
     def test_name_taken_in_category_ignoring_case_is_a_conflict(
         self, authenticated_client, superviseur_organisme
@@ -544,7 +548,12 @@ class TestDeleteTag:
     def test_superviseur_deletes_tag_and_its_usages(
         self, authenticated_client, superviseur_organisme
     ):
-        tag = CandidatureTagDjangoFactory(tag__organisme=superviseur_organisme).tag
+        _, first = create_recrutement_with_candidature(superviseur_organisme)
+        _, second = create_recrutement_with_candidature(superviseur_organisme)
+        tag = TagDjangoFactory(organisme=superviseur_organisme)
+        CandidatureTagDjangoFactory(tag=tag, candidature=first)
+        CandidatureTagDjangoFactory(tag=tag, candidature=second)
+        other_usage = CandidatureTagDjangoFactory()
 
         response = authenticated_client.delete(
             _tag_url(superviseur_organisme.id, tag.id)
@@ -552,17 +561,114 @@ class TestDeleteTag:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not TagModel.objects.filter(pk=tag.pk).exists()
-        assert not CandidatureTagModel.objects.exists()
-        (log,) = _logs(tag.id)
-        assert log.event_name == "TagSupprime"
+        assert not CandidatureTagModel.objects.filter(tag_id=tag.pk).exists()
+        assert CandidatureTagModel.objects.filter(pk=other_usage.pk).exists()
+        (log,) = _logs(tag.organisme_id, tag.id)
+        assert log.action == AuditAction.TAG_DELETED
+        detached = AuditLogModel.objects.filter(
+            action=AuditAction.CANDIDATURE_TAG_DETACHED
+        )
+        assert {(log.object_type, log.object_id) for log in detached} == {
+            (ObjectType.CANDIDATURE, first.pk),
+            (ObjectType.CANDIDATURE, second.pk),
+        }
+        assert all(
+            log.details == {"type": "tag", "id": str(tag.id), "name": tag.name}
+            for log in detached
+        )
+
+    def test_logs_a_detachment_for_each_active_note_only(
+        self, authenticated_client, superviseur_organisme
+    ):
+        _, candidature = create_recrutement_with_candidature(superviseur_organisme)
+        tag = TagDjangoFactory(
+            organisme=superviseur_organisme, category=TagCategory.NOTE
+        )
+        kept = NoteTagDjangoFactory(tag=tag, note__candidature=candidature)
+        NoteTagDjangoFactory()
+        NoteTagDjangoFactory(
+            tag=tag,
+            note__candidature=candidature,
+            note__supprimee_le=datetime.now(UTC),
+        )
+
+        response = authenticated_client.delete(
+            _tag_url(superviseur_organisme.id, tag.id)
+        )
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        (log,) = AuditLogModel.objects.filter(action=AuditAction.NOTE_TAG_DETACHED)
+        assert (log.object_type, log.object_id) == (
+            ObjectType.CANDIDATURE,
+            candidature.pk,
+        )
+        assert log.details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+            "related_type": "note",
+            "related_id": str(kept.note_id),
+        }
+
+    def test_logs_a_detachment_for_each_active_recrutement_agent_only(
+        self, authenticated_client, superviseur_organisme
+    ):
+        tag = TagDjangoFactory(
+            organisme=superviseur_organisme, category=TagCategory.RECRUTEMENT_AGENT
+        )
+        kept = RecrutementAgentTagDjangoFactory(
+            tag=tag, recrutement_agent__recrutement__organisme=superviseur_organisme
+        )
+        RecrutementAgentTagDjangoFactory()
+        RecrutementAgentTagDjangoFactory(
+            tag=tag,
+            recrutement_agent__recrutement__organisme=superviseur_organisme,
+            recrutement_agent__date_revocation=datetime.now(UTC),
+        )
+
+        response = authenticated_client.delete(
+            _tag_url(superviseur_organisme.id, tag.id)
+        )
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        (log,) = AuditLogModel.objects.filter(
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED
+        )
+        assert (log.object_type, log.object_id) == (
+            ObjectType.RECRUTEMENT,
+            kept.recrutement_agent.recrutement_id,
+        )
+        assert log.details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": tag.name,
+            "related_type": "agent",
+            "related_id": str(kept.recrutement_agent.agent_id),
+        }
+
+    def test_unused_tag_writes_only_the_deletion(
+        self, authenticated_client, superviseur_organisme
+    ):
+        tag = TagDjangoFactory(organisme=superviseur_organisme)
+
+        response = authenticated_client.delete(
+            _tag_url(superviseur_organisme.id, tag.id)
+        )
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert list(AuditLogModel.objects.values_list("action", flat=True)) == [
+            AuditAction.TAG_DELETED
+        ]
 
     def test_agent_is_forbidden(self, authenticated_client, agent_organisme):
         tag = TagDjangoFactory(organisme=agent_organisme)
+        usage = CandidatureTagDjangoFactory(tag=tag)
 
         response = authenticated_client.delete(_tag_url(agent_organisme.id, tag.id))
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert TagModel.objects.filter(pk=tag.pk).exists()
+        assert CandidatureTagModel.objects.filter(pk=usage.pk).exists()
         assert not AuditLogModel.objects.exists()
 
     def test_staff_deletes_tag(self, staff_client):

@@ -95,7 +95,7 @@ export function candidatureDetail(candidatureUuid: string): CandidatureDetail {
     document_uuid: null,
     navigation_candidature_uuids: etape.candidatures.map(({ uuid }) => uuid),
     tags: [],
-    authorized_actions: ['change_etape_candidatures'],
+    authorized_actions: ['change_etape_candidatures', 'update_motif_refus'],
   }
 }
 
@@ -174,6 +174,9 @@ export const ACTIVITE: Activite = {
   utilisateur_nom: NOTE.publie_par_nom,
   occurred_at: '2026-09-29T10:00:00',
   event_name: 'NoteAjoutee',
+  type: null,
+  related_type: null,
+  name: null,
 }
 
 export function etapeChangeBody(etapeCibleUuid: string, candidatureUuids: string[], motifRefus?: MotifRefus): components['schemas']['PatchedChangerEtapeCandidatures'] {

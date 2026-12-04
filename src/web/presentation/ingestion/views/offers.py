@@ -1,12 +1,13 @@
 import logging
 
 from drf_spectacular.utils import (
-    PolymorphicProxySerializer,
+    OpenApiParameter,
     extend_schema,
     extend_schema_view,
     inline_serializer,
 )
 from referentiel.exceptions.offer_errors import OfferDoesNotExist
+from referentiel.value_objects.offer_criteria import OfferCriteria
 from rest_framework import serializers, status
 from rest_framework import serializers as drf_serializers
 from rest_framework.exceptions import NotFound
@@ -19,13 +20,12 @@ from application.ingestion.context_services.offer_organismes import OfferOrganis
 from application.ingestion.interfaces.archive_offer_by_reference_input import (
     ArchiveOfferByReferenceInput,
 )
-from application.ingestion.interfaces.get_offers_by_source_input import (
-    GetOffersBySourceInput,
-)
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
+from application.ingestion.services.liste_offres import list_offers
 from application.ingestion.services.offer_references import (
     unknown_generated_references,
 )
+from application.ingestion.services.offres_par_source import list_source_offers
 from application.ingestion.services.upsert_offers import upsert_offers
 from config.logger_names import LoggerName
 from domain.ingestion.exceptions.source_authorization_error import (
@@ -35,13 +35,21 @@ from domain.ingestion.exceptions.vector_deletion_error import VectorDeletionErro
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
 from infrastructure.django_apps.users.models import UserModel
 from presentation.api.authentication import PublicApiMixin
-from presentation.api.serializers import GenericErrorSerializer, TokenErrorSerializer
+from presentation.api.errors import validation_message
+from presentation.api.fields_mask import (
+    InvalidFieldsMask,
+    parse_fields_mask,
+    resolve_fields_mask,
+)
+from presentation.api.serializers import GenericErrorSerializer
 from presentation.commons.pagination import TaillePageNumberPagination
+from presentation.commons.serializers import LocalisationSerializer
 from presentation.ingestion.openapi import (
     ARCHIVE_OFFER_DESCRIPTION,
     ARCHIVE_OFFER_EXAMPLES,
     LIST_OFFERS_DESCRIPTION,
     LIST_OFFERS_EXAMPLES,
+    LIST_OFFERS_X_FIELDS_DESCRIPTION,
     OFFERS_BY_SOURCE_DESCRIPTION,
     UPSERT_OFFERS_DESCRIPTION,
     UPSERT_OFFERS_EXAMPLES,
@@ -49,10 +57,12 @@ from presentation.ingestion.openapi import (
 from presentation.ingestion.serializers import (
     ArchiveOfferRequestSerializer,
     ArchiveOfferSuccessSerializer,
+    ConditionsInputSerializer,
     ListOffersFiltersSerializer,
     ListOffersResponseSerializer,
     OfferDetailResponseSerializer,
     OffersInputSerializer,
+    ProfessionResponseSerializer,
     UpsertOffersRequestSerializer,
     UpsertOffersResponseSerializer,
 )
@@ -64,8 +74,27 @@ UNKNOWN_GENERATED_REFERENCE = (
     "format CSP-AAAA-NNNNNN sont générées par CSPLab : utilisez `auto` pour créer "
     "une offre."
 )
+UNREADABLE_OFFER = "Erreur inattendue : l'offre n'a pas été enregistrée."
 
 STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
+
+LIST_OFFERS_DEFAULT_FIELDS = (
+    "reference,source_id,titre,organisation,organisation_siret,versant,categories,"
+    "nature_offre,type_contrat,vacance_poste,profession,url_offre,localisation,"
+    "debut_publication,fin_publication,debut_contrat,fin_candidature,"
+    "debut_vacance_poste,date_archivage,"
+    "conditions{salaire_titulaire,salaire_contractuel}"
+)
+LIST_OFFERS_SUBFIELDS = {
+    "localisation": frozenset(LocalisationSerializer().fields),
+    "profession": frozenset(ProfessionResponseSerializer().fields),
+    "criteres": frozenset(OfferCriteria().to_dict()),
+    "conditions": frozenset(ConditionsInputSerializer().fields),
+}
+LIST_OFFERS_ALLOWED_FIELDS = {
+    name: LIST_OFFERS_SUBFIELDS.get(name)
+    for name in ListOffersResponseSerializer().fields
+}
 
 
 @extend_schema(
@@ -73,11 +102,18 @@ STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
     description=LIST_OFFERS_DESCRIPTION,
     examples=LIST_OFFERS_EXAMPLES,
     tags=["offres"],
-    parameters=[ListOffersFiltersSerializer],
+    parameters=[
+        ListOffersFiltersSerializer,
+        OpenApiParameter(
+            "X-Fields",
+            str,
+            OpenApiParameter.HEADER,
+            description=LIST_OFFERS_X_FIELDS_DESCRIPTION,
+        ),
+    ],
     responses={
         200: ListOffersResponseSerializer(many=True),
         400: GenericErrorSerializer,
-        401: TokenErrorSerializer,
         404: inline_serializer(
             name="ListOffersNotFound",
             fields={"detail": drf_serializers.CharField()},
@@ -88,30 +124,33 @@ STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
 class OffersListView(PublicApiMixin, APIView):
     serializer_class = ListOffersResponseSerializer
     pagination_class = TaillePageNumberPagination
-    usecase = None
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.container = create_ingestion_container()
-        self.logger = self.container.logger_service()
-        if self.usecase is None:
-            self.usecase = self.container.list_offers_usecase()
 
     def get(self, request):
         try:
             filters = ListOffersFiltersSerializer(data=self.request.query_params)
             filters.is_valid(raise_exception=True)
-            input_data = GetFilteredOffersInput(**filters.validated_data)
-
-            result = self.usecase.execute(input_data)
+            mask = resolve_fields_mask(
+                parse_fields_mask(
+                    request.headers.get("X-Fields", LIST_OFFERS_DEFAULT_FIELDS)
+                ),
+                LIST_OFFERS_ALLOWED_FIELDS,
+            )
+            result = list_offers(
+                GetFilteredOffersInput(**filters.validated_data), mask.keys()
+            )
 
             paginator = TaillePageNumberPagination()
             items = paginator.paginate_queryset(result, request, view=self)
             return paginator.get_paginated_response(
-                ListOffersResponseSerializer(items, many=True).data
+                ListOffersResponseSerializer(
+                    items, many=True, context={"fields_mask": mask}
+                ).data
             )
-        except DRFValidationError as e:
+        except InvalidFieldsMask as e:
             serializer = GenericErrorSerializer({"error": str(e)})
+            return Response(serializer.data, status=status.HTTP_400_BAD_REQUEST)
+        except DRFValidationError as e:
+            serializer = GenericErrorSerializer({"error": validation_message(e)})
             return Response(
                 serializer.data,
                 status=status.HTTP_400_BAD_REQUEST,
@@ -119,7 +158,7 @@ class OffersListView(PublicApiMixin, APIView):
         except NotFound:
             raise
         except Exception as e:
-            self.logger.error("Unexpected error in OffersListView: %s", str(e))
+            logger.error("Unexpected error in OffersListView: %s", str(e))
             serializer = GenericErrorSerializer({"error": "Unexpected error"})
             return Response(
                 serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -132,7 +171,6 @@ class OffersListView(PublicApiMixin, APIView):
     tags=["offres"],
     responses={
         200: OfferDetailResponseSerializer(many=True),
-        401: TokenErrorSerializer,
         403: inline_serializer(
             name="OffersBySourceForbidden",
             fields={"detail": drf_serializers.CharField()},
@@ -148,23 +186,10 @@ class OffersBySourceView(PublicApiMixin, APIView):
     serializer_class = OfferDetailResponseSerializer
     pagination_class = TaillePageNumberPagination
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.container = create_ingestion_container()
-        self.logger = self.container.logger_service()
-
     def get(self, request, source_id):
-        utilisateur_username = (
-            request.user.username if isinstance(request.user, UserModel) else None
-        )
+        user = request.user if isinstance(request.user, UserModel) else None
         try:
-            usecase = self.container.get_offers_by_source_usecase()
-            result = usecase.execute(
-                GetOffersBySourceInput(
-                    source_id=source_id,
-                    utilisateur_username=utilisateur_username,
-                )
-            )
+            result = list_source_offers(source_id, user)
             paginator = TaillePageNumberPagination()
             items = paginator.paginate_queryset(result, request, view=self)
             return paginator.get_paginated_response(
@@ -179,7 +204,7 @@ class OffersBySourceView(PublicApiMixin, APIView):
         except NotFound:
             raise
         except Exception as e:
-            self.logger.error("Unexpected error in OffersBySourceView: %s", str(e))
+            logger.error("Unexpected error in OffersBySourceView: %s", str(e))
             return Response(
                 {"error": "Unexpected error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -199,17 +224,6 @@ class OffersBySourceView(PublicApiMixin, APIView):
                 "type": "object",
                 "additionalProperties": {"type": "array", "items": {"type": "string"}},
             },
-            401: PolymorphicProxySerializer(
-                component_name="ArchiveOffer401Error",
-                serializers=[
-                    TokenErrorSerializer,
-                    inline_serializer(
-                        name="ArchiveOfferUnauthorized",
-                        fields={"detail": drf_serializers.CharField()},
-                    ),
-                ],
-                resource_type_field_name=None,
-            ),
             403: inline_serializer(
                 name="ArchiveOfferForbidden",
                 fields={"detail": drf_serializers.CharField()},
@@ -295,7 +309,6 @@ class ArchiveOffersView(PublicApiMixin, APIView):
     responses={
         201: UpsertOffersResponseSerializer,
         400: GenericErrorSerializer,
-        401: TokenErrorSerializer,
         403: inline_serializer(
             name="UpsertOffersForbidden",
             fields={"detail": drf_serializers.CharField()},
@@ -344,12 +357,17 @@ class OffersUpsertView(PublicApiMixin, APIView):
             try:
                 valid_offers.append(serializer.to_pending_offer(source_id))
                 valid_indexes.append(index)
-            except Exception as e:
+            except Exception:
+                logger.exception(
+                    "OffersUpsertView: cannot read offer %s (reference %s)",
+                    index,
+                    serializer.validated_data["identification"]["reference"],
+                )
                 errors.append(
                     {
                         "index": index,
                         "offre": offer_data.get("identification", {}),
-                        "error": str(e),
+                        "error": {"non_field_errors": [UNREADABLE_OFFER]},
                     }
                 )
 

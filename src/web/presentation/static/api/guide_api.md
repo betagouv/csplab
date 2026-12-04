@@ -197,7 +197,11 @@ réponse jusqu'à ce qu'il vaille `null`.
 > Les filtres à valeurs multiples acceptent une liste de valeurs séparées par une
 > virgule. Une valeur invalide pour l'un de ces filtres renvoie une erreur `400`.
 
-Chaque offre renvoyée contient notamment :
+### Champs renvoyés
+
+Les champs reprennent ceux de la section 2 (offres d'une source), qui portent les
+noms de `POST /api/v1/offres/creer_modifier`. Sans en-tête `X-Fields`, chaque offre
+contient les champs suivants :
 
 | Information | Signification | Peut être vide ? |
 |---|---|---|
@@ -205,11 +209,47 @@ Chaque offre renvoyée contient notamment :
 | `source_id` | Identifiant de la source ayant transmis l'offre | Non |
 | `titre` | Intitulé du poste | Non |
 | `organisation` | Organisme employeur | Non |
-| `nature_offre` | Nature de l'offre | Oui |
+| `organisation_siret` | SIRET de l'organisme (voir section 2) | Oui |
+| `versant` | Versant de la fonction publique | Oui |
 | `categories` | Catégories (A+, A, B, C…), dans l'ordre d'envoi | Non |
-| `debut_publication` | Date de début de publication | Non |
+| `nature_offre` | Nature de l'offre | Oui |
+| `type_contrat` | Type de contrat | Oui |
+| `vacance_poste` | Vacance du poste | Oui |
+| `profession` | Métier de l'offre (voir section 2) | Non |
 | `url_offre` | Lien vers l'annonce | Oui |
+| `localisation` | Lieux de l'offre, le premier étant le lieu principal (voir section 2) | Oui |
+| `debut_publication` | Date de début de publication | Non |
+| `fin_publication` | Date de fin de publication | Oui |
+| `debut_contrat` | Date de début du contrat | Oui |
+| `fin_candidature` | Date limite de candidature | Oui |
+| `debut_vacance_poste` | Date à partir de laquelle le poste est vacant | Oui |
 | `date_archivage` | Date d'archivage de l'offre | Oui |
+| `conditions` | Réduit aux salaires : `salaire_titulaire` et `salaire_contractuel` (voir le bloc « Conditions » de la section 4) | Oui |
+
+Les autres champs de la section 2 ne sont renvoyés que sur demande, avec
+`X-Fields` : `titre_long`, `url_candidature`, les textes longs en Markdown
+(`mission`, `profil`, `employeur`, `complements`, `conditions_exercice`,
+`descriptif_service`), `criteres`, les autres champs de `conditions`,
+`date_creation` et `date_mise_a_jour`. `contacts` et `email_candidature`, qui contiennent souvent les
+coordonnées d'agents, ne sont jamais renvoyés par cette route.
+
+### Choisir les champs renvoyés
+
+L'en-tête `X-Fields` liste les champs à renvoyer, séparés par une virgule. Les
+accolades choisissent les sous-champs de `localisation`, `profession`, `criteres` et
+`conditions`, et `*` renvoie tous les champs disponibles :
+
+```
+X-Fields: reference,titre,localisation{departement,pays},criteres{experience}
+```
+
+Un champ inconnu ou non disponible (`contacts`, `email_candidature`) renvoie une
+erreur `400` qui liste les champs refusés, comme une syntaxe invalide (accolades
+vides ou non fermées, sous-champs sur plus d'un niveau). Un en-tête `X-Fields` vide
+renvoie aussi une erreur `400` : n'envoyez pas l'en-tête pour recevoir les champs par
+défaut. Demander moins de champs allège les
+réponses, en particulier sur des pages de 1 000 offres. L'en-tête n'apparaît pas
+dans les liens `next` et `previous` : renvoyez-le à chaque appel.
 
 > **Règle métier clé :** une offre dont `date_archivage` est **vide** est **active** ;
 > une offre dont `date_archivage` est **renseigné** est **archivée**.
@@ -219,7 +259,7 @@ Chaque offre renvoyée contient notamment :
 | Code | Signification |
 |---|---|
 | `200 OK` | La page d'offres est renvoyée |
-| `400` | Filtre invalide |
+| `400` | Filtre ou `X-Fields` invalide |
 | `401` | Authentification absente ou invalide |
 | `404` | Page inexistante |
 | `500` | Erreur inattendue du serveur |
@@ -245,6 +285,7 @@ le bloc « Description » de la section 4).
 | Champ | Signification | Peut être vide ? |
 |---|---|---|
 | `titre_long` | Intitulé long du poste | Oui |
+| `organisation_siret` | SIRET de l'organisme de l'offre, rattaché par `organisation.siret` ou par l'organisme Talentsoft. Vide pour une offre Talentsoft dont l'organisme n'est pas encore relié au référentiel | Oui |
 | `employeur` | Présentation de l'employeur | Oui |
 | `profil` | Profil recherché | Non |
 | `mission` | Missions du poste | Non |
@@ -254,6 +295,7 @@ le bloc « Description » de la section 4).
 | `versant` | Versant de la fonction publique | Oui |
 | `type_contrat` | Type de contrat | Oui |
 | `vacance_poste` | Vacance du poste | Oui |
+| `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
 | `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
 | `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
 | `localisation` | Liste des lieux de l'offre, dans l'ordre d'envoi, le premier étant le lieu principal (`zone_geographique`, `pays`, `region`, `departement`, `localisation_label`, `latitude`, `longitude`). Liste vide si l'offre n'est pas localisée | Oui |
@@ -264,6 +306,8 @@ le bloc « Description » de la section 4).
 | `debut_contrat` | Date de début du contrat | Oui |
 | `fin_candidature` | Date limite de candidature | Oui |
 | `debut_vacance_poste` | Date à partir de laquelle le poste est vacant | Oui |
+| `date_creation` | Date de création de l'offre dans CSPLab | Non |
+| `date_mise_a_jour` | Date de la dernière modification de l'offre dans CSPLab, pour ne relire que les offres modifiées depuis votre dernier appel | Non |
 
 **Réponses possibles :**
 
@@ -389,7 +433,7 @@ longueur et de valeurs autorisées**.
 #### Bloc « Identification » (`identification`) — obligatoire
 | Champ | Règle |
 |---|---|
-| `reference` | Obligatoire. Référence de l'offre, unique dans la source, ou `"auto"` pour que CSPLab la génère (voir plus haut). |
+| `reference` | Obligatoire. Référence de l'offre, unique dans la source, ou `"auto"` pour que CSPLab la génère (voir plus haut). **100 caractères maximum.** |
 | `versant` | Obligatoire. Valeurs autorisées : **FPT** (Territoriale), **FPE** (État), **FPH** (Hospitalière). |
 
 #### Informations générales
@@ -397,9 +441,9 @@ longueur et de valeurs autorisées**.
 |---|---|
 | `titre` | Obligatoire. **150 caractères maximum.** |
 | `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. Peut être vide. **1 500 caractères maximum.** |
-| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. |
-| `url_candidature` | Lien web pour candidater. Voir la règle ci-dessous. |
-| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. |
+| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
+| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
+| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**
 > `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
@@ -408,7 +452,7 @@ longueur et de valeurs autorisées**.
 #### Bloc « Organisation » (`organisation`) — obligatoire
 | Champ | Règle |
 |---|---|
-| `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). |
+| `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). **500 caractères maximum.** |
 | `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre dont le SIRET est vide, invalide, ou ne correspond à aucun organisme, est rejetée. |
 | `talentsoft_organisme_entity_code` | Réservé au service d'ingestion de CSPLab : ne pas envoyer ce champ. Une offre envoyée avec un jeton JWT qui le renseigne est rejetée. |
 
@@ -593,6 +637,7 @@ Chaque métier renvoyé contient :
 | `activites` | Liste des activités (peut être vide) |
 | `conditions_particulieres` | Conditions particulières (peut être vide) |
 | `code_emploi_csp` | Code CSP du RMFP, à renseigner dans `profession.metier` lors de l'envoi d'une offre. Plusieurs métiers peuvent partager le même code. Toujours renseigné. |
+| `libelle_emploi_csp` | Libellé de l'emploi de référence du `code_emploi_csp` (nomenclature INGRES `RMFP_EMPL_REF_CSP`), commun à tous les métiers de ce code. `null` si l'emploi de référence n'est pas encore connu. |
 | `actif` | `true` si le métier est actif, `false` s'il est archivé. |
 | `referentiel` | Référentiel du `code_emploi_csp` (`RMFPv2`), à renseigner dans `profession.referentiel` lors de l'envoi d'une offre. |
 
@@ -740,7 +785,7 @@ sont accessibles qu'avec une **clé d'API** et ne concernent pas les partenaires
 
 | Route | À quoi ça sert |
 |---|---|
-| `POST /api/v1/organismes/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes, identifiés par le couple `referentiel` + `external_id` |
+| `POST /api/v1/organismes/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes, identifiés par le couple `referentiel` + `external_id`. CSPLab attribue l'`id` d'un organisme créé : un `id` envoyé est ignoré. Le parent est désigné par `parent_external_id`, dans le même référentiel : il existe déjà (non supprimé) ou figure dans le même lot, sinon l'organisme est rejeté dans `errors`. Un organisme ne peut pas être son propre parent, et les enfants d'un parent rejeté dans le même lot sont rejetés aussi. Un même couple `referentiel` + `external_id` envoyé plusieurs fois dans un lot n'est enregistré qu'une fois : les entrées suivantes sont rejetées dans `errors`. L'`entity_id` d'une erreur vaut `null` quand l'organisme rejeté n'existait pas encore |
 | `PUT /api/v1/organismes` | Supprimer de 1 à 100 organismes, identifiés de la même façon. Un organisme supprimé n'est plus renvoyé par `GET /api/v1/organismes` |
 | `POST /api/v1/talentsoft_organisme/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes Talentsoft, identifiés par leur `entity_code` |
 | `POST /api/v1/concours/upload` | Importer des concours GRECO depuis un fichier CSV (voir [section 7](#7-importer-des-concours-fichier-csv-post-apiv1concoursupload)) |
@@ -753,12 +798,28 @@ sont accessibles qu'avec une **clé d'API** et ne concernent pas les partenaires
 |---|---|---|
 | `200` / `201` | Succès | La demande a été traitée |
 | `400` | Erreur de la demande | Données envoyées invalides ou incomplètes |
-| `401` | Authentification | Identité non prouvée (jeton manquant/expiré) |
+| `401` | Authentification | Identité non prouvée : jeton ou clé d'API absents ou refusés (voir [ci-dessous](#le-corps-dune-reponse-401)) |
 | `403` | Autorisation | Identité prouvée, mais action non permise |
 | `404` | Introuvable | L'élément ou la page demandés n'existent pas |
 | `429` | Trop de requêtes | Nombre d'appels autorisés dépassé : attendre avant de réessayer (voir « [Limitations d'usage](#limitations-dusage-quotas) ») |
 | `500` | Erreur serveur | Problème inattendu côté CSPLab |
 | `503` | Service indisponible | Traitement momentanément impossible : réessayer plus tard |
+
+### Le corps d'une réponse `401`
+
+Le corps d'un refus d'authentification dépend du mode d'authentification utilisé. La
+documentation de chaque route donne les exemples des modes qu'elle accepte.
+
+| Cas | Corps renvoyé |
+|---|---|
+| Jeton JWT invalide ou expiré | `detail`, `code` (`token_not_valid`) et `messages` |
+| Jeton JWT utilisé depuis une adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
+| Clé d'API invalide | `{"detail": "Clé d'API invalide."}` |
+| Clé d'API utilisée depuis une adresse IP non autorisée | `{"detail": "Adresse IP non autorisée."}` |
+| Aucune authentification, ou jeton JWT sur une route réservée à la clé d'API | `{"detail": "Informations d'authentification non fournies."}` |
+| `POST /api/token` : identifiants invalides ou adresse IP non autorisée | `{"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"}` |
+| `POST /api/token/refresh` : jeton invalide, expiré ou révoqué | `detail` et `code` (`token_not_valid`) |
+| `POST /api/token/refresh` : adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
 
 
 
