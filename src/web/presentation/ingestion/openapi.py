@@ -567,7 +567,7 @@ retrouvent avec `GET /api/v1/organismes` (filtres `nom` et `siret`).
 # Consulter les offres transmises
 
 Sur l'environnement de démonstration uniquement, les offres transmises peuvent être \
-consultées dans l'interface « Fret » : https://demo.csplab.beta.gouv.fr/fret
+consultées dans l'interface « Fret » : https://demo.csplab.incubateur.net/fret
 
 # Permissions
 
