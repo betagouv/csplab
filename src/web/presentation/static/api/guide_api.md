@@ -637,6 +637,7 @@ Chaque métier renvoyé contient :
 | `activites` | Liste des activités (peut être vide) |
 | `conditions_particulieres` | Conditions particulières (peut être vide) |
 | `code_emploi_csp` | Code CSP du RMFP, à renseigner dans `profession.metier` lors de l'envoi d'une offre. Plusieurs métiers peuvent partager le même code. Toujours renseigné. |
+| `libelle_emploi_csp` | Libellé de l'emploi de référence du `code_emploi_csp` (nomenclature INGRES `RMFP_EMPL_REF_CSP`), commun à tous les métiers de ce code. `null` si l'emploi de référence n'est pas encore connu. |
 | `actif` | `true` si le métier est actif, `false` s'il est archivé. |
 | `referentiel` | Référentiel du `code_emploi_csp` (`RMFPv2`), à renseigner dans `profession.referentiel` lors de l'envoi d'une offre. |
 

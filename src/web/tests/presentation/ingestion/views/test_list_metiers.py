@@ -7,6 +7,9 @@ from django.urls import reverse
 from rest_framework import status
 
 from infrastructure.django_apps.referentiel.models.metier import MetierQuerySet
+from infrastructure.factories.referentiel.emploi_reference_django_factory import (
+    EmploiReferenceDjangoFactory,
+)
 from infrastructure.factories.referentiel.metier_django_factory import (
     MetierDjangoFactory,
 )
@@ -72,9 +75,23 @@ def test_response_matches_db_record_field_by_field(jwt_client):
             "activites": metier.activites,
             "conditions_particulieres": metier.conditions_particulieres,
             "code_emploi_csp": metier.offer_family_code,
+            "libelle_emploi_csp": None,
             "actif": True,
             "referentiel": "RMFPv2",
         }
+    ]
+
+
+def test_returns_the_emploi_reference_label(jwt_client):
+    emploi_reference = EmploiReferenceDjangoFactory(code="ERAGR001")
+    MetierDjangoFactory(offer_family_code="ERAGR001", emploi_reference=emploi_reference)
+    MetierDjangoFactory(offer_family_code="ERAGR001", emploi_reference=emploi_reference)
+
+    response = jwt_client.get(URL)
+
+    assert [metier["libelle_emploi_csp"] for metier in response.json()["results"]] == [
+        emploi_reference.label,
+        emploi_reference.label,
     ]
 
 
@@ -255,7 +272,8 @@ def test_unexpected_error_returns_500(jwt_client):
 
 
 def test_does_not_trigger_n_plus_one_queries(jwt_client, django_assert_num_queries):
-    MetierDjangoFactory.create_batch(5)
+    for _ in range(5):
+        MetierDjangoFactory(emploi_reference=EmploiReferenceDjangoFactory())
 
     with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
         response = jwt_client.get(URL)

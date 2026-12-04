@@ -2310,6 +2310,8 @@ paths:
                         interlocuteurs
                       conditions_particulieres: []
                       code_emploi_csp: ERAMT001
+                      libelle_emploi_csp: Cheffe / Chef de projet politique de la
+                        ville
                       actif: true
                       referentiel: RMFPv2
                   summary: Liste de tous les métiers
@@ -2336,6 +2338,9 @@ paths:
                       conditions_particulieres:
                       - Déplacements nationaux et internationaux
                       code_emploi_csp: ERAGR001
+                      libelle_emploi_csp: Chargée / Chargé de la sécurité sanitaire
+                        de l'alimentation, de la santé des végétaux et du bien-être
+                        animal
                       actif: true
                       referentiel: RMFPv2
                   summary: Liste des métiers filtrés
@@ -6593,6 +6598,12 @@ components:
           description: Code CSP du RMFP, à renseigner dans `profession.metier` de
             l'API d'ingestion d'offres. Plusieurs métiers peuvent partager le même
             code. Toujours renseigné.
+        libelle_emploi_csp:
+          type: string
+          nullable: true
+          description: Libellé de l'emploi de référence du `code_emploi_csp`, commun
+            à tous les métiers de ce code. `null` si l'emploi de référence n'est pas
+            encore connu.
         actif:
           type: boolean
           description: '`true` si le métier est actif, `false` s''il est archivé.'
@@ -6608,6 +6619,7 @@ components:
       - description
       - domaine_fonctionnel_code
       - libelle
+      - libelle_emploi_csp
       - referentiel
       - versants
     ListOffersNotFound:

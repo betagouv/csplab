@@ -16,4 +16,5 @@ def list_metiers(
         .by_active(active)
         .by_versant(versant)
         .stable_order()
+        .select_related("emploi_reference")
     )
