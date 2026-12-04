@@ -1002,11 +1002,16 @@ class TestPutEtapesRecrutementOrganismeView:
 
 class TestOrganismeDetailViewDbVerified:
     @pytest.mark.parametrize(
-        "arrange",
-        [_superviseur, _membre_agent],
+        ("arrange", "message"),
+        [
+            (_superviseur, OperationOrganismeRefusee().message),
+            (_membre_agent, AccesOrganismeRefuse(UUID(ORGANISME_UUID)).message),
+        ],
         ids=["superviseur", "membre"],
     )
-    def test_put_non_staff_is_forbidden(self, authenticated_client, test_user, arrange):
+    def test_put_non_staff_is_forbidden(
+        self, authenticated_client, test_user, arrange, message
+    ):
         arrange(test_user)
         nom_avant = OrganismeModel.objects.get(pk=UUID(ORGANISME_UUID)).nom
         body = {"nom": fake.name(), "gestion_ats": True, "versant": "FPT"}
@@ -1014,7 +1019,7 @@ class TestOrganismeDetailViewDbVerified:
         response = authenticated_client.put(ORGANISME_URL, body)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": OperationOrganismeRefusee().message}
+        assert response.json() == {"error": message}
         assert OrganismeModel.objects.get(pk=UUID(ORGANISME_UUID)).nom == nom_avant
         assert not AuditLogModel.objects.exists()
 

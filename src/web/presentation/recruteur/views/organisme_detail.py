@@ -104,7 +104,7 @@ class OrganismeDetailView(ConditionalGetMixin, SessionApiMixin, APIView):
                 OrganismeDetailSerializer(organisme).data,
                 status=status.HTTP_200_OK,
             )
-        except OperationOrganismeRefusee as e:
+        except (AccesOrganismeRefuse, OperationOrganismeRefusee) as e:
             serializer = GenericErrorSerializer({"error": str(e)})
             return Response(serializer.data, status=status.HTTP_403_FORBIDDEN)
         except OrganismeNexistePas as e:
