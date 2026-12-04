@@ -1,7 +1,7 @@
 ---
 titre: "Métiers : nouveau champ `libelle_emploi_csp`"
 type: ajoute
-date: 2026-12-02
+date: 2026-12-04
 pr: 2768
 liens:
   - https://github.com/betagouv/csplab/issues/2712
