@@ -9,6 +9,7 @@ import { MTE_UUID } from '@/test/fixtures/utilisateur'
 import { agentCreation, agentSearch } from '@/test/handlers/agents'
 import {
   equipe,
+  equipeFailure,
   membreAddition,
   membreAdditionFailure,
   membreTagAddition,
@@ -215,6 +216,20 @@ describe('equipeRecrutementView', () => {
     expect(await screen.findByRole('heading', { name: 'Rôle modifié' })).toBeInTheDocument()
     expect(await screen.findByRole('cell', { name: 'Contributeur' })).toBeInTheDocument()
     expect(sent).toHaveBeenCalledWith(MTE_UUID, RECRUTEMENT_UUID, { agent_id: MEMBRE_EQUIPE.uuid, recrutement_role: 'contributeur' })
+  })
+
+  it('confirms the role change and closes the drawer when the team fails to reload', async () => {
+    const user = setupUser()
+    server.use(membreUpdate(() => server.use(equipeFailure(403))))
+    await renderView()
+
+    await chooseAction(user, 'Modifier les droits d\'accès')
+    await user.click(await screen.findByRole('radio', { name: /^Contributeur/ }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
+
+    expect(await screen.findByRole('heading', { name: 'Rôle modifié' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'La modification du rôle a échoué' })).not.toBeInTheDocument()
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it.each([

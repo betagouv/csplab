@@ -14,6 +14,10 @@ export function equipe(
   })
 }
 
+export function equipeFailure(status: number) {
+  return http.get(EQUIPE_PATH, ({ response }) => response.untyped(failure(status)))
+}
+
 export function membreAddition(
   membre: MembreEquipe = MEMBRE_EQUIPE,
   onRequest?: (organismeUuid: string, recrutementUuid: string, payload: MembreEquipePayload) => void,
