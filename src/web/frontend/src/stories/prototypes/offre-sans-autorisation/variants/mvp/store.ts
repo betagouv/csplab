@@ -216,6 +216,8 @@ export interface Offre {
   retireeLe?: string
   archiveeLe?: string
   historique: Evenement[]
+  /** Recrutement clos (Alice, 04/12/2026, ticket 2455) : date de clôture. Absent : recrutement en cours. */
+  recrutementClos?: { le: string, offreArchivee?: boolean }
 }
 
 export const LIBELLES_ETAT: Record<EtatOffre, string> = {

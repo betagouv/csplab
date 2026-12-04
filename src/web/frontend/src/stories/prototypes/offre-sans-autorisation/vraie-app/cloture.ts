@@ -1,0 +1,71 @@
+// Clôture d'un recrutement (Alice, 04/12/2026, ticket betagouv/csplab#2455), parcours « D » : clôture guidée (bilan,
+// retrait de l'offre, « Rouvrir ») et clôture suggérée (bandeau). Règles du ticket :
+// - une candidature est « en cours » si elle n'est ni en refus ni à l'étape de recrutement ;
+// - s'il y a au moins un candidat retenu, les candidatures en cours passent en refus à la clôture (le candidat voit
+//   « Non retenue ») ; sinon elles restent à leur étape (le candidat voit « Ce recrutement est terminé ») ;
+// - aucun message n'est envoyé, la clôture n'est jamais bloquée ;
+// - ensuite, plus aucun changement d'étape (droit retiré dans `donnees.ts`) ; messagerie, notes et étiquettes restent.
+// Pas modélisés : la candidature retirée par le candidat, ce que voit le candidat, l'historique de chaque candidature.
+
+import type { Offre } from '../variants/mvp/store'
+import { archiverOffre, aujourdhui, journal, maintenant, sauvegarder } from '../variants/mvp/store'
+import { publicationTerminee } from '../variants/mvp/suivi'
+import { candidaturesDe, changerEtape, ETAPES } from './candidatures'
+import { uuidDe } from './donnees'
+
+export interface Bilan { retenus: number, enCours: number, refusees: number }
+
+export function bilan(o: Offre): Bilan {
+  const liste = candidaturesDe(uuidDe(o.id), o)
+  return {
+    retenus: liste.filter(c => c.etape.categorie === 'ACCEPTE').length,
+    enCours: liste.filter(c => c.etape.categorie === 'ENTREE' || c.etape.categorie === 'EN_COURS').length,
+    refusees: liste.filter(c => c.etape.categorie === 'REFUS').length,
+  }
+}
+
+/** Clôt le recrutement ; archive aussi l'offre si on l'a demandé et qu'elle est encore en ligne. */
+export function clore(o: Offre, retirerOffre: boolean) {
+  const b = bilan(o)
+  if (b.retenus && b.enCours) {
+    const refus = ETAPES.find(e => e.categorie === 'REFUS')!
+    const liste = candidaturesDe(uuidDe(o.id), o)
+    changerEtape(refus.uuid, liste.filter(c => c.etape.categorie === 'ENTREE' || c.etape.categorie === 'EN_COURS').map(c => c.uuid))
+  }
+  const archiver = retirerOffre && o.etat === 'publiee'
+  o.recrutementClos = { le: aujourdhui(), offreArchivee: archiver }
+  journal(o, 'Recrutement clos')
+  if (archiver) {
+    archiverOffre(o)
+  }
+  sauvegarder()
+}
+
+/**
+ * Rouvrir (variante B) : les candidatures peuvent de nouveau changer d'étape ; celles passées en refus y restent. Une
+ * offre archivée par la clôture revient hors ligne : on choisit ensuite de la remettre en ligne.
+ */
+export function rouvrir(o: Offre) {
+  if (o.recrutementClos?.offreArchivee && o.etat === 'archivee') {
+    o.etat = 'retiree'
+    o.archiveeLe = undefined
+    o.retireeLe = o.retireeLe ?? maintenant()
+  }
+  o.recrutementClos = undefined
+  journal(o, 'Recrutement rouvert')
+  sauvegarder()
+}
+
+/** Clôture suggérée (variante C) : la raison de proposer de clore, ou rien. */
+export function raisonDeClore(o: Offre): string | undefined {
+  if (o.recrutementClos) {
+    return undefined
+  }
+  if (bilan(o).retenus) {
+    return 'Un candidat est à l\'étape de recrutement. Si le poste est pourvu, vous pouvez clore le recrutement.'
+  }
+  if (publicationTerminee(o)) {
+    return 'La publication de l\'offre est terminée. Quand toutes les candidatures sont traitées, vous pouvez clore le recrutement.'
+  }
+  return undefined
+}

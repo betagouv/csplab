@@ -5,10 +5,10 @@
 import type { Offre } from '../variants/mvp/store'
 import type { Utilisateur } from '@/api/utilisateur'
 import type { components } from '@/types/api'
-import { CANDIDATURE_LISTE, RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatures'
+import { RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatures'
 import { dateTri, db, UTILISATEUR } from '../variants/mvp/store'
 import { referenceCsp } from '../variants/mvp/suivi'
-import { candidaturesDe } from './candidatures'
+import { candidaturesDe, ETAPES } from './candidatures'
 import { roleDe } from './roles'
 
 type RecrutementsActifs = components['schemas']['RecrutementsActifs']
@@ -112,7 +112,7 @@ function commun(o: Offre) {
 
 /** En cours : offre en ligne, ou retirée avec des candidatures encore à traiter (même règle que le proto). */
 export function recrutementsActifs(): RecrutementsActifs[] {
-  return db.offres.filter(o => avecCandidatures(o) && (o.etat === 'publiee' || o.etat === 'retiree')).map((o) => {
+  return db.offres.filter(o => avecCandidatures(o) && !o.recrutementClos && (o.etat === 'publiee' || o.etat === 'retiree')).map((o) => {
     const liste = candidaturesDe(uuidDe(o.id), o)
     const aTraiter = liste.filter(c => c.etape.categorie === 'ENTREE').length
     const enCours = liste.filter(c => c.etape.categorie === 'EN_COURS').length
@@ -126,9 +126,9 @@ export function recrutementsActifs(): RecrutementsActifs[] {
 }
 
 export function recrutementsArchives(): RecrutementsArchives[] {
-  return db.offres.filter(o => avecCandidatures(o) && o.etat === 'archivee').map(o => ({
+  return db.offres.filter(o => avecCandidatures(o) && (o.etat === 'archivee' || o.recrutementClos)).map(o => ({
     ...commun(o),
-    date_archivage: iso(o.modifieLe),
+    date_archivage: o.recrutementClos?.le ?? iso(o.modifieLe),
     finalise: true,
     recrute: null,
     candidatures: { total: candidaturesDe(uuidDe(o.id), o).length },
@@ -147,14 +147,15 @@ export function recrutementDetail(uuid: string): RecrutementDetail | undefined {
     ...RECRUTEMENT_DETAIL,
     uuid,
     intitule: o.titre,
-    archive: o.etat === 'archivee',
+    archive: o.etat === 'archivee' || Boolean(o.recrutementClos),
     date_publication: iso(o.dateDebut),
     localisations: [{ ...RECRUTEMENT_DETAIL.localisations[0], localisation_label: o.lieu || 'Lieu à préciser' }],
     organisme_recruteur: { ...RECRUTEMENT_DETAIL.organisme_recruteur, nom: db.organisme.nom },
     categorie_offre: categorie,
-    etapes: CANDIDATURE_LISTE.etapes,
+    etapes: ETAPES,
     recrutement_role: 'responsable',
-    authorized_actions: ACTIONS,
+    // Recrutement clos : plus de changement d'étape ; le kanban masque alors lui-même glisser-déposer et sélection.
+    authorized_actions: o.recrutementClos ? ACTIONS.filter(a => a !== 'change_etape_candidatures') : ACTIONS,
   }
 }
 

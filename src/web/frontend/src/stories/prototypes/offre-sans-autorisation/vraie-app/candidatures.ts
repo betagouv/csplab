@@ -10,8 +10,13 @@ import { candidatures as compte } from '../variants/mvp/recrutement'
 type CandidatureListe = components['schemas']['CandidatureListe']
 type CandidatureDetail = components['schemas']['CandidatureDetail']
 
-export const ETAPES = CANDIDATURE_LISTE.etapes
+// Étape « Recrutement » (catégorie ACCEPTE) ajoutée aux étapes de test (Alice, 04/12/2026) : la clôture d'un recrutement
+// dépend de la présence d'un candidat retenu (ticket 2455).
+const RECRUTEMENT = { uuid: 'dddddddd-0001-0001-0001-0000000000a4', nom: 'Recrutement', categorie: 'ACCEPTE' as const, motif_refus_required: false }
+export const ETAPES = [...CANDIDATURE_LISTE.etapes, RECRUTEMENT]
 const [RECEPTION, ENTRETIEN, REFUS] = ETAPES
+/** Candidats retenus (étape « Recrutement ») dans les recrutements de démonstration. */
+const RETENUS: Record<string, number> = { 'OFF-2026-0131': 1 }
 
 const PRENOMS = ['Inès', 'Thomas', 'Clara', 'Mehdi', 'Julie', 'Antoine', 'Sarah', 'Lucas', 'Emma', 'Yanis', 'Chloé', 'Hugo', 'Léa', 'Karim', 'Manon', 'Nathan', 'Zoé', 'Bastien', 'Aïcha', 'Romain']
 const NOMS = ['Garnier', 'Rousseau', 'Faure', 'Benali', 'Mercier', 'Lambert', 'Girard', 'Bonnet', 'Fontaine', 'Chevalier', 'Robin', 'Masson', 'Nicolas', 'Henry', 'Roux', 'Perrin', 'Morel', 'Gauthier', 'Dumas', 'Blanc']
@@ -31,7 +36,7 @@ function generer(o: Offre, recrutementUuid: string): CandidatureListe[] {
   const suffixe = recrutementUuid.slice(-8)
   return Array.from({ length: total }, (_, i) => {
     // Les nouvelles sont les plus récentes ; parmi les autres, deux tiers en entretien, un tiers refusées.
-    const etape = i < nouvelles ? RECEPTION : (i - nouvelles) % 3 === 2 ? REFUS : ENTRETIEN
+    const etape = i < nouvelles ? RECEPTION : i >= total - (RETENUS[o.id] ?? 0) ? RECRUTEMENT : (i - nouvelles) % 3 === 2 ? REFUS : ENTRETIEN
     const jours = Math.floor(i * 1.5)
     return {
       uuid: `ca0d0000-0000-4000-8000-${suffixe}${String(i).padStart(4, '0')}`,
@@ -93,7 +98,8 @@ export function detailCandidature(candidatureUuid: string): CandidatureDetail | 
     document_uuid: null,
     navigation_candidature_uuids: liste.filter(x => x.etape.uuid === c.etape.uuid).map(x => x.uuid),
     tags: [],
-    authorized_actions: ['change_etape_candidatures', 'update_motif_refus'],
+    // Recrutement clos : plus de changement d'étape (ticket 2455).
+    authorized_actions: o.recrutementClos ? [] : ['change_etape_candidatures', 'update_motif_refus'],
   }
 }
 

@@ -621,3 +621,30 @@ désormais le parcours normal (story 5), la fenêtre de succès est retirée (`p
 - À trancher : « Activités et tâches » annonçait aussi des tâches. Le nouveau nom ne les couvre pas.
 - L'ancien prototype `creation-offre` n'est pas modifié (« Journal d'activité », « Historique »).
 - **Pour Lucas** : `RECRUTEMENT_DETAIL_TAB_LABELS`, `ActivitesTachesView.vue`, `CandidatureActivites.vue`.
+
+## Clôture d'un recrutement (Alice, 04/12/2026, ticket betagouv/csplab#2455)
+
+Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée (C). Stories 15 et 15 bis.
+- **Action** : menu « … » à côté de « Paramètres du recrutement » (emplacement du ticket, choisi par défaut : Alice n'a
+  pas tranché). « Clore le recrutement », ou « Rouvrir le recrutement » une fois clos.
+- **Fenêtre guidée** : texte du ticket ; bilan (retenus, en cours, refusées) ; alerte du ticket selon le cas ; si l'offre
+  est encore en ligne, case « Retirer aussi l'offre de Choisir le Service Public » (cochée, l'offre est archivée).
+- **Règles du ticket** (`vraie-app/cloture.ts`) :
+  - avec un candidat retenu, les candidatures en cours passent en refus ;
+  - sans candidat retenu, elles restent à leur étape ;
+  - ensuite, plus de changement d'étape : le proto retire le droit `change_etape_candidatures`, et l'application masque
+    d'elle-même glisser-déposer, cases à cocher et « Changer d'étape » ;
+  - le recrutement passe dans « Recrutements terminés ».
+- **Recrutement terminé** : bandeau « Recrutement terminé le… Les candidatures ne peuvent plus changer d'étape », avec
+  « Rouvrir le recrutement ». Rouvrir rend les changements d'étape ; les refus de la clôture restent. Une offre archivée
+  par la clôture revient « Hors ligne » (en pause), on choisit ensuite de la remettre en ligne.
+- **Clôture suggérée** : bandeau au-dessus des onglets quand un candidat est à l'étape de recrutement, ou quand la
+  publication est terminée, avec « Clore le recrutement » et « Plus tard » (masqué pour la session).
+- **Données** : étape « Recrutement » (catégorie ACCEPTE) ajoutée au kanban de démonstration, et un candidat retenu dans
+  « Gestionnaire de paie — renfort contractuels ».
+- **Pas modélisé** : ce que voit le candidat (« Non retenue », « Ce recrutement est terminé »), la trace dans
+  l'historique de chaque candidature, la candidature retirée par le candidat, le refus du serveur, le contrôle d'accès
+  (responsables et superviseurs). L'événement « Recrutement clos » est dans l'historique d'activité de l'offre ; celui du
+  recrutement est encore « à venir ».
+- **Questions du ticket**, tranchées pour la démonstration (à valider en raffinement) : on peut rouvrir ; l'offre en ligne
+  est retirée si on garde la case cochée.

@@ -125,3 +125,8 @@ export const RecrutementKanban: Story = {
     remettreMenu()
   },
 }
+
+// Clôture d'un recrutement, parcours D (Alice, 04/12/2026, ticket betagouv/csplab#2455) : un candidat retenu (les candidatures
+// en cours passeront en refus), ou aucun et une publication terminée (elles resteront à leur étape).
+export const ClotureAvecRetenu: Story = { name: '15. Clore un recrutement — un candidat retenu', render: story({ nom: 'recrutement', id: 'OFF-2026-0131' }) }
+export const ClotureSansRetenu: Story = { name: '15 bis. Clore un recrutement — publication terminée, personne de retenu', render: story({ nom: 'recrutement', id: 'OFF-2026-0122' }) }

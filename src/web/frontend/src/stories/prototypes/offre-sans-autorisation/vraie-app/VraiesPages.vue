@@ -11,6 +11,7 @@ import { routes } from '@/router/routes'
 import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
 import BoutonParametres from './BoutonParametres.vue'
+import ClotureRecrutement from './ClotureRecrutement.vue'
 import { appliquerColonnes } from './colonnes'
 import ComparatifRolesRecrutement from './ComparatifRolesRecrutement.vue'
 import ComparatifTypes from './ComparatifTypes.vue'
@@ -64,7 +65,7 @@ onMounted(() => {
     actif.value = to.path.startsWith(BASE) ? 'recrutements' : 'parametres'
   })
 
-  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonParametres), h(LienOffre, { onOuvrir: (id: string) => aller({ nom: 'offre', id }) }), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
+  app = createApp({ render: () => h(CspToaster, null, () => [h(RouterView), h(BoutonParametres), h(ClotureRecrutement), h(LienOffre, { onOuvrir: (id: string) => aller({ nom: 'offre', id }) }), h(ComparatifTypes), h(ComparatifRolesRecrutement)]) })
   app.use(createPinia())
   app.use(PiniaColada, { queryOptions: { refetchOnWindowFocus: false } })
   app.use(router)

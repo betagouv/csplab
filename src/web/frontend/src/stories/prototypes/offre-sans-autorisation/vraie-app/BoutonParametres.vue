@@ -21,6 +21,8 @@ function placer() {
   }
   menu.style.display = 'none'
   const el = document.createElement('span')
+  // Repère pour le menu « … » de la clôture (`ClotureRecrutement.vue`), placé juste après.
+  el.className = 'parametres-hote'
   menu.after(el)
   hote.value = el
 }
