@@ -4,7 +4,7 @@ Vue.js guidelines. The [mise guide](../guides/mise.md) gives the commands that r
 
 ## Project Structure
 
-The project **is** the ATS, so there is no top-level `ats/` feature. Business code is split into features; reusable business-agnostic code lives in root folders.
+The project **is** the ATS, so there is no top-level `ats/` feature. Business code is split into features; reusable business-agnostic code lives in root folders. [ADR-010](../architecture-decisions/ADR-010-frontend-location.md) sets the place of the frontend, `src/web/frontend`.
 
 ```
 src/web/frontend/src/
@@ -12,14 +12,16 @@ src/web/frontend/src/
 ├── router/                 # Route tree (routes.ts), shared route names (names.ts), shared breadcrumb items (breadcrumb.ts)
 ├── views/                  # App-level pages WITHOUT business logic (NotFound, Forbidden)
 │
-├── features/               # Business modules (self-contained) — business views & components ONLY
+├── features/               # Business modules (self-contained): business views & components ONLY
 │   ├── recrutements/
 │   │   ├── views/          # Views mounted by the router (*View.vue)
 │   │   ├── components/     # Feature-specific components
 │   │   ├── composables/    # Feature-specific hooks
-│   │   ├── stores/         # Feature Pinia stores (if needed)
+│   │   ├── constants/      # Feature-specific constants
 │   │   ├── utils/          # Feature-specific helpers
 │   │   ├── api.ts          # Feature API calls
+│   │   ├── columns.ts      # Table columns
+│   │   ├── format.ts       # Display formatting
 │   │   └── types.ts        # Feature types
 │   └── etapes-recrutement/
 │
@@ -29,57 +31,57 @@ src/web/frontend/src/
 │   └── ErrorBoundary.vue   # Generic technical components (non-Csp) live at the root
 │
 ├── composables/            # Global TECHNICAL composables
-│   ├── async/              # useAsyncState, useDebounce
-│   ├── ui/                 # useDisclosure, useSidebar, useToast, useColorMode
-│   └── dnd/                # Drag & drop
+│   ├── async/              # useDebounce, useMinimumPending
+│   ├── data/               # useTableSelection, useTextSearch
+│   ├── dnd/                # Drag & drop
+│   ├── navigation/         # useRouteTab, useUnsavedChanges
+│   ├── storage/            # useDraft
+│   └── ui/                 # useDisclosure, useSidebar, useToast, useColorMode
 │
 ├── stores/                 # Global Pinia stores (session, ui)
 ├── api/                    # HTTP client, query keys, path parameters
 ├── utils/                  # Pure helpers
-├── types/                  # Global technical types
-├── constants/              # Global constants
-├── styles/                 # Global CSS (tokens, reset)
-└── assets/                 # Static assets (images, fonts)
+├── types/                  # Types generated from the internal OpenAPI schema (api.d.ts)
+├── styles/                 # Global CSS (tokens, variables)
+├── stories/                # Storybook pages (introduction, design decisions)
+└── test/                   # Test setup, MSW handlers, fixtures
 ```
 
 ### Where does the code go?
 
-| Code                                | Location                              |
-| ----------------------------------- | ------------------------------------- |
-| Business route-level page           | `features/<feature>/views/*View.vue`  |
-| App-level page (no business logic)  | `views/*View.vue`                     |
-| Feature-specific component          | `features/<feature>/components/`       |
-| Feature-specific hook               | `features/<feature>/composables/`      |
-| Feature API calls                   | `features/<feature>/api.ts`            |
-| Feature store                       | `features/<feature>/stores/`           |
-| Concrete app shell                  | `app/App.vue`, around `CspAppShell`   |
-| App config (navigation…)            | `app/` (e.g. `navigation.ts`)         |
-| Generic UI ingredient (`Csp*`)      | `components/base/`                     |
-| Generic layout block (`Csp*`)       | `components/layout/`                   |
-| Generic technical component         | `components/` (e.g. `ErrorBoundary`)  |
-| Technical reusable hook             | `composables/<category>/`             |
-| Global store                        | `stores/`                             |
+- Business route-level page: `features/<feature>/views/*View.vue`
+- App-level page (no business logic): `views/*View.vue`
+- Feature-specific component: `features/<feature>/components/`
+- Feature-specific hook: `features/<feature>/composables/`
+- Feature API calls: `features/<feature>/api.ts`
+- Concrete app shell: `app/App.vue`, around `CspAppShell`
+- App config (navigation…): `app/` (e.g. `navigation.ts`)
+- Generic UI ingredient (`Csp*`): `components/base/`
+- Generic layout block (`Csp*`): `components/layout/`
+- Generic technical component: `components/` (e.g. `ErrorBoundary`)
+- Technical reusable hook: `composables/<category>/`
+- Global store: `stores/`
 
 Business code lives in its feature. Root folders hold only reusable, business-agnostic code, except the query keys, path parameters, and the addresses and checks of candidature documents in `api/`. App config (navigation) lives in `app/`. `app/App.vue` composes the app shell: it gives `CspAppShell` the navigation, the user's name and the logout action.
 
 ### What is (and isn't) a feature
 
-A feature is a **business domain** (`recrutements`, `etapes-recrutement`, `candidatures`). It contains only business views and business components (with their composables, api, types, stores). A feature provides views and components; `router/routes.ts` mounts them.
+A feature is a **business domain** (`recrutements`, `etapes-recrutement`, `candidatures`). It contains only business views and business components (with their composables, api, types). A feature provides views and components; `router/routes.ts` mounts them.
 
 The following are **not** features:
 
-| Not a feature            | Where it goes                          |
-| ------------------------ | -------------------------------------- |
-| A page with no business logic (404, 403)  | `views/`                  |
-| The concrete app shell (sidebar + nav + user)         | `app/App.vue`             |
-| App navigation config                     | `app/navigation.ts`       |
-| Generic UI / layout building blocks       | `components/`             |
-| Technical, business-agnostic logic        | `composables/`, `utils/` |
+- A page with no business logic (404, 403): `views/`
+- The concrete app shell (sidebar + nav + user): `app/App.vue`
+- App navigation config: `app/navigation.ts`
+- Generic UI / layout building blocks: `components/`
+- Technical, business-agnostic logic: `composables/`, `utils/`
 
 - **There is no `features/shared/`.** Cross-feature business code either becomes its own feature, or is promoted to a root folder if it is business-agnostic.
 - When two features need the same *business* type or component, the owning feature exposes it and the other imports it (e.g. `candidatures` imports `EtapeRecrutement` from `etapes-recrutement`).
 - `FEATURE_DEPENDENCIES` in `src/web/eslint.config.mjs` declares the features each feature imports, and `no-restricted-imports` enforces it outside tests. A feature missing from it imports no other feature, and the configuration throws when the graph has a cycle. Root folders import no feature; `app/` and `router/` may import any feature. An import from another feature uses the `@/features/` alias.
 - The UI kit (`components/`) imports no `api/`, `stores/` or `app/`: its callers pass it data and actions through props and events, and `no-restricted-imports` enforces it outside tests. The kit imports `utils/` and the composables that read neither the API nor a store, such as `useSidebar`, `useToast`, `useColorMode`, `useDebounce` and the drag and drop primitives.
+
+Checked by: ESLint (`no-restricted-imports`) for the imports between features and from the UI kit; the reviewer checks the folder of a new file.
 
 ### App shell
 
@@ -101,6 +103,8 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
   </CspToaster>
 </template>
 ```
+
+Checked by: the reviewer.
 
 ## Routing
 
@@ -127,6 +131,8 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
   ],
 }
 ```
+
+Checked by: `router/routes.test.ts` for the component a route mounts, vue-tsc for the props built with `satisfies`; the reviewer checks the rest.
 
 ## Components
 
@@ -168,13 +174,15 @@ function handleSave() {
 </style>
 ```
 
+Checked by: ESLint (`import/first`, `vue/define-macros-order`, `vue/block-order`); the reviewer checks the order of state and functions.
+
 ### Component Naming
 
 A **view** is a component mounted by the router: a page, a tab or a panel. It lives in the `views/` folder of its feature and its name ends with `View` ([ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md)). One suffix covers every view, whatever its role: a tab that becomes a page keeps its name. The route tree gives the role:
 
-- **Page**: mounted by a route under the shell, renders `CspPageContainer` (`RecrutementView`).
-- **Tab**: mounted by a child route in the `<router-view>` of a page or a panel, chosen by tabs or by a selector such as kanban / list (`ActivitesTachesView`).
-- **Panel**: mounted by a child route that opens a `CspDrawer` over the page, which stays mounted underneath (`CandidaturePanelView`).
+- Page: mounted by a route under the shell, renders `CspPageHeader` and `CspPageContainer` (`RecrutementView`). [DDR-002](../user-interface-decisions/DDR-002-configured-page-frame.md) gives the page frame to these layout components, and a page chooses its `width` among the widths of [DDR-005](../user-interface-decisions/DDR-005-page-content-width.md).
+- Tab: mounted by a child route in the `<router-view>` of a page or a panel, chosen by tabs or by a selector such as kanban / list (`ActivitesTachesView`).
+- Panel: mounted by a child route that opens a `CspDrawer` over the page, which stays mounted underneath (`CandidaturePanelView`).
 
 A page or a panel sets the document title, a tab does not. A view does not render another view, except through `<router-view>` and except the error pages of `views/` (`ForbiddenView`, `NotFoundView`), which a page renders instead of its content.
 
@@ -189,11 +197,15 @@ A component with no listed shape keeps a name that says what it does (`Candidatu
 
 The `Csp` prefix is reserved for the components of the UI kit, in `components/base/` and `components/layout/`.
 
+Checked by: `router/routes.test.ts` for the folder and the suffix of a screen, ESLint for the name of a component in a template (`vue/component-name-in-template-casing`); the reviewer checks the other suffixes and the `Csp` prefix.
+
 ### Props & Emits
 
 - Always type with `defineProps<T>()` and `defineEmits<T>()`
 - Optional props with `?` and default value if needed
 - Emits: name the action, not the DOM event (`save` not `click`)
+
+Checked by: ESLint (`vue/prop-name-casing`, `vue/custom-event-name-casing`, and `vue/require-explicit-emits` as a warning) and vue-tsc for the types; the reviewer checks the name of an event.
 
 ### Forms in a drawer or popover
 
@@ -202,10 +214,14 @@ The `Csp` prefix is reserved for the components of the UI kit, in `components/ba
 - Derive errors with `computed`. The parent passes a server rejection to the form as a prop (`emailError`, `rejectedSiret`).
 - A test reopens the drawer and checks that the form is empty.
 
+Checked by: the test this section asks for; the reviewer checks that it exists.
+
 ### Confirmation dialogs
 
 - The sentence that asks for the confirmation, or explains what the dialog does, goes in the `description` prop or slot of `CspDialog`. The dialog shows it at the top of its body and links it with `aria-describedby`, so a screen reader reads it with the title when the dialog opens.
 - A test checks the sentence with `toHaveAccessibleDescription` on the dialog.
+
+Checked by: the test this section asks for; the reviewer checks that it exists.
 
 ## Composables
 
@@ -213,27 +229,26 @@ A composable encapsulates reusable logic with reactive state.
 
 ### Where to Place a Composable
 
-| Type                                            | Location                          |
-| ----------------------------------------------- | --------------------------------- |
-| Business logic of a feature                     | `features/<feature>/composables/` |
-| Technical, business-agnostic (reused anywhere)  | `composables/<category>/`         |
+- Business logic of a feature: `features/<feature>/composables/`
+- Technical, business-agnostic (reused anywhere): `composables/<category>/`
 
 Global technical composables are grouped by category to avoid a flat dumping ground:
 
-- `composables/async/` — `useAsyncState`, `useDebounce`
-- `composables/ui/` — `useDisclosure`, `useSidebar`, `useToast`, `useColorMode`
-- `composables/dnd/` — drag & drop primitives
+- `composables/async/`: `useDebounce`, `useMinimumPending`
+- `composables/data/`: `useTableSelection`, `useTextSearch`
+- `composables/dnd/`: drag & drop primitives
+- `composables/navigation/`: `useRouteTab`, `useUnsavedChanges`
+- `composables/storage/`: `useDraft`
+- `composables/ui/`: `useDisclosure`, `useSidebar`, `useToast`, `useColorMode`
 
 A composable is "technical" only if it contains **no** business/domain knowledge. As soon as it references a domain concept (recrutement, étape, candidature…), it belongs to a feature.
 
 ### When to Create a Composable
 
-| Situation                                  | Solution                     |
-| ------------------------------------------ | ---------------------------- |
-| Logic reused in 2+ components              | **Composable**               |
-| Complex logic in a single component        | **Composable** (for clarity) |
-| State shared between non-parent components | **Pinia Store**              |
-| Simple data transformation                 | `utils/` function            |
+- Logic reused in 2+ components: a composable
+- Complex logic in a single component: a composable (for clarity)
+- State shared between non-parent components: a Pinia store
+- Simple data transformation: a `utils/` function
 
 ### Convention
 
@@ -264,6 +279,8 @@ export function useCandidat(id: string) {
 - `use` prefix
 - Return an object (no destructuring of the return)
 - Expose state + actions
+
+Checked by: the reviewer.
 
 ## Stores (Pinia)
 
@@ -331,15 +348,17 @@ One file or folder runs with `mise run front:test -- src/features/recrutements`.
 
 `mise run front:mutation -- recrutements` runs Stryker on the TypeScript files of a feature: it changes the code one small step at a time and reruns the tests. A mutation that survives shows a behavior that no test protects. A person reads the report (`src/web/reports/mutation/index.html`) and chooses the mutations that deserve a test.
 
+Checked by: ESLint (`eslint-plugin-testing-library`, the `test/*` rules and `csplab/no-api-module-mock`) and `src/test/setup.ts`, which fails a test that writes to the console or sends a request without a handler; the reviewer checks the rest.
+
 ## API Calls
 
 ### Where to Place Code
 
-- HTTP client + error handling → `api/client.ts`, `api/errors.ts`
-- Cross-cutting API modules (e.g. current user) → `api/`
-- Query keys → `api/queryKeys.ts`, one tree that follows the API paths, split into `organismeKeys`, `recrutementKeys` and `candidatureKeys`: `recrutementKeys.kanban(params)` is `['organismes', organismeUuid, 'recrutements', recrutementUuid, 'kanban']`. At each level, `root(params)` is the prefix of the subtree and `detail(params)` the key of the detail query, so invalidating `recrutementKeys.root(params)` invalidates every query of that recrutement ([Pinia Colada](https://pinia-colada.esm.dev/guide/query-keys.html)). The queries of a feature (`features/<feature>/queries.ts`) and its invalidations take their keys from these objects.
-- Path parameters → `api/params.ts`. Keys, queries and the API functions they call take the params object as is.
-- Feature-specific calls → `features/<feature>/api.ts`
+- HTTP client + error handling: `api/client.ts`, `api/errors.ts`
+- Cross-cutting API modules (e.g. current user): `api/`
+- Query keys: `api/queryKeys.ts`, one tree that follows the API paths, split into `organismeKeys`, `recrutementKeys` and `candidatureKeys`: `recrutementKeys.kanban(params)` is `['organismes', organismeUuid, 'recrutements', recrutementUuid, 'kanban']`. At each level, `root(params)` is the prefix of the subtree and `detail(params)` the key of the detail query, so invalidating `recrutementKeys.root(params)` invalidates every query of that recrutement ([Pinia Colada](https://pinia-colada.esm.dev/guide/query-keys.html)). The queries of a feature (`features/<feature>/queries.ts`) and its invalidations take their keys from these objects.
+- Path parameters: `api/params.ts`. Keys, queries and the API functions they call take the params object as is.
+- Feature-specific calls: `features/<feature>/api.ts`
 
 ### Convention
 
@@ -364,6 +383,8 @@ export async function getCandidat(uuid: string): Promise<Candidat> {
 - One exported `async` function per endpoint
 - Types come from the generated OpenAPI schema (`@/types/api`)
 - The client (`api`) handles CSRF, auth redirect and error mapping
+
+Checked by: vue-tsc against the generated types, and the CI task `web:lint:types`, which fails when `types/api.d.ts` differs from the internal schema; the reviewer checks the place of a call.
 
 ## TypeScript
 
@@ -395,7 +416,9 @@ export interface CreateCandidatDto {
 - BEM light for elements and modifiers ( `__element`, `--modifier`)
 - Use `csp-` prefix for global or shared component classes (e.g., `.csp-btn`, `.csp-input`)
 - CSS variables for tokens (colors, spacing)
-- No global styles except reset/tokens
+- No global styles except tokens and variables
+
+Checked by: `styles/csp-variables.test.ts` for the `--csp-*` variables (see below); the reviewer checks the rest.
 
 ### CSS variables
 
@@ -422,19 +445,19 @@ Limit nesting to **2 levels max**. Use `&` for modifiers and pseudo-classes.
 <style scoped lang="scss">
 // Good: 2 levels max
 .candidat-card {
-  padding: var(--spacing-md);
-  border-radius: var(--radius-sm);
+  padding: var(--csp-space-4);
+  background: var(--csp-surface-background);
 
   .header {
     display: flex;
   }
 
   &--highlighted {
-    border: 2px solid var(--color-primary);
+    padding: var(--csp-space-6);
   }
 
   &:hover {
-    background: var(--color-hover);
+    background: var(--background-default-grey-hover);
   }
 }
 </style>
@@ -467,14 +490,16 @@ Use BEM or flat classes instead of deep nesting:
 }
 ```
 
-## Naming (What ESLint Doesn't Cover)
+Checked by: the reviewer.
+
+## Naming
 
 We write identifiers in English, except the terms that the [domain glossary](../domain/domain_glossary.md) keeps in French.
 
-| Element        | Convention          | Example                     |
-| -------------- | ------------------- | --------------------------- |
-| Vue files      | PascalCase          | `CandidatCard.vue`          |
-| TS files       | camelCase           | `useCandidat.ts`, `api.ts`  |
-| Route names    | kebab-case          | `candidat-detail`           |
-| Emitted events | camelCase verb      | `save`, `updateStatus`      |
-| Boolean props  | `is/has/can` prefix | `isEditable`, `hasError`    |
+- Vue files: PascalCase (`CandidatCard.vue`)
+- TS files: camelCase (`useCandidat.ts`, `api.ts`)
+- Route names: kebab-case (`candidat-detail`)
+- Emitted events: camelCase verb (`save`, `updateStatus`)
+- Boolean props: `is/has/can` prefix (`isEditable`, `hasError`)
+
+Checked by: ESLint for props and events (`vue/prop-name-casing`, `vue/custom-event-name-casing`); the reviewer checks file names, route names, boolean props and the language of identifiers.
