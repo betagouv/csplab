@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import { PARAMETRES_RECRUTEMENT_ROUTES } from './parametres-recrutement'
 
-// Page d'un recrutement : « Paramètres du recrutement » à la place du menu « … » (Alice, 03/12/2026). Le vrai bouton
+// Page d'un recrutement : bouton « Paramètres » (icône réglages ; d'abord « Paramètres du recrutement ») à la place du
+// menu « … » (Alice, 03 et 04/12/2026). Il ouvre la page « Paramètres du recrutement ». Le vrai bouton
 // « … » est masqué et le nôtre se place juste après, dans la zone d'actions de l'en-tête.
 const route = useRoute()
 const router = useRouter()
@@ -45,7 +46,9 @@ function ouvrir() {
     :to="hote"
   >
     <CspButton
-      label="Paramètres du recrutement"
+      label="Paramètres"
+      icon="ri:settings-3-line"
+      is-icon-left
       variant="tertiary"
       size="sm"
       @click="ouvrir"

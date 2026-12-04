@@ -12,7 +12,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { useToast } from '@/composables/ui/useToast'
 import { le } from '../variants/mvp/store'
 import { dateCourte } from '../variants/mvp/suivi'
-import { bilan, clore, raisonDeClore, rouvrir } from './cloture'
+import { bandeauRecrutement, bilan, clore, rouvrir } from './cloture'
 import { offreDe } from './donnees'
 import { dansParametresRecrutement } from './parametres-recrutement'
 
@@ -122,7 +122,7 @@ const dateFin = computed(() => {
 // Toujours affiché tant que la raison existe : pas de « Plus tard » (Alice, 04/12/2026).
 const suggestion = computed(() => {
   void version.value
-  return offre.value ? raisonDeClore(offre.value) : undefined
+  return offre.value ? bandeauRecrutement(offre.value) : undefined
 })
 </script>
 
@@ -179,9 +179,10 @@ const suggestion = computed(() => {
         :size="18"
       />
       <p class="bandeau__texte">
-        {{ suggestion }}
+        <strong v-if="suggestion.titre">{{ suggestion.titre }} · </strong>{{ suggestion.texte }}
       </p>
       <CspButton
+        v-if="suggestion.clore"
         label="Clore le recrutement"
         variant="secondary"
         size="sm"

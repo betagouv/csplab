@@ -638,8 +638,10 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
 - **Recrutement terminé** : bandeau « Recrutement terminé le… Les candidatures ne peuvent plus changer d'étape », avec
   « Rouvrir le recrutement ». Rouvrir rend les changements d'étape ; les refus de la clôture restent. Une offre archivée
   par la clôture revient « Hors ligne » (en pause), on choisit ensuite de la remettre en ligne.
-- **Clôture suggérée** : bandeau au-dessus des onglets quand un candidat est à l'étape de recrutement, ou quand la
-  publication est terminée, avec « Clore le recrutement ». Pas de « Plus tard » : le bandeau reste tant que la raison existe (Alice).
+- **Bandeau au-dessus des onglets** (révisé par Alice, 04/12/2026) :
+  - offre hors ligne : « Offre hors ligne · L'offre est arrivée en fin de publication. » ou « … · La publication de l'offre
+    a été mise en pause. », sans bouton (« Clore le recrutement » reste dans le menu « … ») ;
+  - sinon, un candidat à l'étape de recrutement : suggestion de clore, avec « Clore le recrutement ». Pas de « Plus tard » : le bandeau reste tant que la raison existe (Alice).
 - **Données** : étape « Recrutement » (catégorie ACCEPTE) ajoutée au kanban de démonstration, et un candidat retenu dans
   « Gestionnaire de paie — renfort contractuels ».
 - **Pas modélisé** : ce que voit le candidat (« Non retenue », « Ce recrutement est terminé »), la trace dans
@@ -654,3 +656,6 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
 - « Recrutements en cours », colonne « Publication » : sous le nombre de jours, « Offre hors ligne » quand l'offre est en
   pause ou que sa publication est terminée (d'abord « Publication terminée », élargi par Alice pour couvrir les deux) (`vraie-app/PublicationRecrutementCell.vue`, posée par `colonnes.ts`).
 - **Pour Lucas** : l'API des recrutements en cours ne donne pas l'état de publication de l'offre.
+
+- Bouton de la page d'un recrutement renommé « Paramètres », avec l'icône des réglages devant (Alice, 04/12/2026). La page
+  qu'il ouvre s'appelle toujours « Paramètres du recrutement ».

@@ -56,16 +56,27 @@ export function rouvrir(o: Offre) {
   sauvegarder()
 }
 
-/** Clôture suggérée (variante C) : la raison de proposer de clore, ou rien. */
-export function raisonDeClore(o: Offre): string | undefined {
+/**
+ * Bandeau du recrutement en cours (variante C, Alice 04/12/2026) :
+ * - offre hors ligne (en pause, ou publication terminée) : information seule, sans bouton ; « Clore le recrutement »
+ *   reste dans le menu « … » ;
+ * - sinon, un candidat à l'étape de recrutement : suggestion de clore, avec le bouton.
+ */
+export interface Bandeau { titre?: string, texte: string, clore: boolean }
+
+export function bandeauRecrutement(o: Offre): Bandeau | undefined {
   if (o.recrutementClos) {
     return undefined
   }
-  if (bilan(o).retenus) {
-    return 'Un candidat est à l\'étape de recrutement. Si le poste est pourvu, vous pouvez clore le recrutement.'
+  if (o.etat === 'retiree') {
+    return {
+      titre: 'Offre hors ligne',
+      texte: publicationTerminee(o) ? 'L\'offre est arrivée en fin de publication.' : 'La publication de l\'offre a été mise en pause.',
+      clore: false,
+    }
   }
-  if (publicationTerminee(o)) {
-    return 'La publication de l\'offre est terminée. Quand toutes les candidatures sont traitées, vous pouvez clore le recrutement.'
+  if (bilan(o).retenus) {
+    return { texte: 'Un candidat est à l\'étape de recrutement. Si le poste est pourvu, vous pouvez clore le recrutement.', clore: true }
   }
   return undefined
 }
