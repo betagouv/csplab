@@ -659,3 +659,11 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
 
 - Bouton de la page d'un recrutement renommé « Paramètres », avec l'icône des réglages devant (Alice, 04/12/2026). La page
   qu'il ouvre s'appelle toujours « Paramètres du recrutement ».
+
+### Retours PO sur la clôture (04/12/2026)
+
+1. Alerte sans candidat retenu : « … le candidat verra le statut « Offre close » : « Ce recrutement est terminé ». »
+2. « Rouvrir le recrutement » seulement dans le menu « … » : retiré du bandeau du recrutement terminé.
+3. et 4. La clôture archive toujours l'offre ; si elle est encore en ligne, elle est retirée de Choisir le Service Public.
+   Plus de case pour la garder en ligne : la fenêtre l'annonce simplement. À la réouverture, l'offre revient « Hors ligne ».
+5. Bilan : candidats retenus rapportés au nombre de postes ouverts (« 1 / 1 retenu pour 1 poste ouvert »).

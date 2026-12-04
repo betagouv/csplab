@@ -13,26 +13,31 @@ import { publicationTerminee } from '../variants/mvp/suivi'
 import { candidaturesDe, changerEtape, ETAPES } from './candidatures'
 import { uuidDe } from './donnees'
 
-export interface Bilan { retenus: number, enCours: number, refusees: number }
+export interface Bilan { retenus: number, postes: number, enCours: number, refusees: number }
 
 export function bilan(o: Offre): Bilan {
   const liste = candidaturesDe(uuidDe(o.id), o)
   return {
     retenus: liste.filter(c => c.etape.categorie === 'ACCEPTE').length,
+    // Postes ouverts : à comparer aux candidats retenus (retours PO, 04/12/2026).
+    postes: Number(o.nbPostes) || 1,
     enCours: liste.filter(c => c.etape.categorie === 'ENTREE' || c.etape.categorie === 'EN_COURS').length,
     refusees: liste.filter(c => c.etape.categorie === 'REFUS').length,
   }
 }
 
-/** Clôt le recrutement ; archive aussi l'offre si on l'a demandé et qu'elle est encore en ligne. */
-export function clore(o: Offre, retirerOffre: boolean) {
+/**
+ * Clôt le recrutement et archive toujours l'offre (retours PO, 04/12/2026) : retirée de Choisir le Service Public si elle
+ * était encore en ligne, sans option pour la garder.
+ */
+export function clore(o: Offre) {
   const b = bilan(o)
   if (b.retenus && b.enCours) {
     const refus = ETAPES.find(e => e.categorie === 'REFUS')!
     const liste = candidaturesDe(uuidDe(o.id), o)
     changerEtape(refus.uuid, liste.filter(c => c.etape.categorie === 'ENTREE' || c.etape.categorie === 'EN_COURS').map(c => c.uuid))
   }
-  const archiver = retirerOffre && o.etat === 'publiee'
+  const archiver = o.etat !== 'archivee'
   o.recrutementClos = { le: aujourdhui(), offreArchivee: archiver }
   journal(o, 'Recrutement clos')
   if (archiver) {

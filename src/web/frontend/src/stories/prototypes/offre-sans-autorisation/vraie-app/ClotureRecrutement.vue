@@ -5,7 +5,6 @@ import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
-import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
@@ -17,8 +16,8 @@ import { offreDe } from './donnees'
 import { dansParametresRecrutement } from './parametres-recrutement'
 
 // Clôture d'un recrutement, parcours D (Alice, 04/12/2026, ticket 2455) : menu « … » à côté de « Paramètres du
-// recrutement », fenêtre guidée (bilan, alerte, retrait de l'offre), bandeau du recrutement terminé avec « Rouvrir », et
-// bandeau qui suggère de clore. Règles dans `cloture.ts`. Le code de l'application n'est pas modifié.
+// recrutement », fenêtre guidée (bilan, alerte, archivage de l'offre), bandeau du recrutement terminé (« Rouvrir » est
+// seulement dans le menu « … »), et bandeau qui suggère de clore. Règles dans `cloture.ts`. Le code de l'application n'est pas modifié.
 const route = useRoute()
 const cache = useQueryCache()
 const { addToast } = useToast()
@@ -67,13 +66,11 @@ const menu = computed(() => [{
 
 // --- Clôture guidée (variante B) : bilan, alerte du ticket, retrait de l'offre ---
 const cloture = ref(false)
-const chiffres = ref<Bilan>({ retenus: 0, enCours: 0, refusees: 0 })
-const retirerOffre = ref(true)
+const chiffres = ref<Bilan>({ retenus: 0, postes: 1, enCours: 0, refusees: 0 })
 const offreEnLigne = computed(() => offre.value?.etat === 'publiee')
 function ouvrirCloture() {
   if (offre.value) {
     chiffres.value = bilan(offre.value)
-    retirerOffre.value = true
     cloture.value = true
   }
 }
@@ -85,22 +82,22 @@ const alerte = computed(() => {
   }
   return retenus
     ? `${n} candidature${s(n)} en cours passer${n > 1 ? 'ont' : 'a'} à l'étape de refus. Les candidats verront «\u00A0Votre candidature n'a pas été retenue\u00A0».`
-    : `Aucun candidat n'a été retenu. ${n} candidature${s(n)} ${n > 1 ? 'sont' : 'est'} encore en cours. Elle${s(n)} rester${n > 1 ? 'ont' : 'a'} à leur étape et le candidat verra «\u00A0Ce recrutement est terminé\u00A0».`
+    : `Aucun candidat n'a été retenu. ${n} candidature${s(n)} ${n > 1 ? 'sont' : 'est'} encore en cours. Elle${s(n)} rester${n > 1 ? 'ont' : 'a'} à leur étape et le candidat verra le statut «\u00A0Offre close\u00A0» : «\u00A0Ce recrutement est terminé\u00A0».`
 })
 function confirmerCloture() {
   if (!offre.value) {
     return
   }
-  const archivee = retirerOffre.value && offreEnLigne.value
-  clore(offre.value, retirerOffre.value)
+  const enLigne = offreEnLigne.value
+  clore(offre.value)
   cloture.value = false
   void cache.invalidateQueries()
   addToast({
     variant: 'success',
     title: 'Recrutement clos',
-    description: archivee
-      ? 'Il est dans les recrutements terminés. L\'offre a été retirée de Choisir le Service Public.'
-      : 'Il est dans les recrutements terminés.',
+    description: enLigne
+      ? 'Il est dans les recrutements terminés. L\'offre a été retirée de Choisir le Service Public et archivée.'
+      : 'Il est dans les recrutements terminés. L\'offre a été archivée.',
   })
 }
 
@@ -162,13 +159,6 @@ const suggestion = computed(() => {
       <p class="bandeau__texte">
         Recrutement terminé {{ dateFin }}. Les candidatures ne peuvent plus changer d'étape.
       </p>
-      <CspButton
-        v-if="offre.recrutementClos"
-        label="Rouvrir le recrutement"
-        variant="tertiary"
-        size="sm"
-        @click="reouverture = true"
-      />
     </div>
     <div
       v-else-if="suggestion"
@@ -206,8 +196,8 @@ const suggestion = computed(() => {
         aria-label="Bilan des candidatures"
       >
         <li>
-          <span class="cloture__nombre">{{ chiffres.retenus }}</span>
-          candidat{{ s(chiffres.retenus) }} retenu{{ s(chiffres.retenus) }}
+          <span class="cloture__nombre">{{ chiffres.retenus }} / {{ chiffres.postes }}</span>
+          retenu{{ s(chiffres.retenus) }} pour {{ chiffres.postes }} poste{{ s(chiffres.postes) }} ouvert{{ s(chiffres.postes) }}
         </li>
         <li>
           <span class="cloture__nombre">{{ chiffres.enCours }}</span>
@@ -223,12 +213,14 @@ const suggestion = computed(() => {
         variant="warning"
         :description="alerte"
       />
-      <CspCheckbox
-        v-if="offreEnLigne"
-        v-model="retirerOffre"
-        label="Retirer aussi l'offre de Choisir le Service Public"
-        hint="Elle passera dans les offres archivées."
-      />
+      <!-- L'offre est toujours archivée à la clôture (retours PO, 04/12/2026) -->
+      <p class="cloture__offre">
+        <CspIcon
+          name="ri:archive-line"
+          :size="16"
+        />
+        {{ offreEnLigne ? 'L\'offre sera retirée de Choisir le Service Public et archivée.' : 'L\'offre sera archivée.' }}
+      </p>
     </div>
     <template #footer>
       <CspButton
@@ -315,6 +307,14 @@ const suggestion = computed(() => {
     font-size: var(--csp-font-size-sm);
     color: var(--text-mention-grey);
   }
+}
+
+.cloture__offre {
+  display: flex;
+  gap: var(--csp-space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
 }
 
 .cloture__nombre {
