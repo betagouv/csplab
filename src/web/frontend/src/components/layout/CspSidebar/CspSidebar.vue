@@ -6,14 +6,9 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui'
-import { computed, useSlots } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_COLLAPSED, useSidebar } from '@/composables/ui/useSidebar'
-
-const slots = useSlots()
-const hasLogo = computed(() => Boolean(slots.logo))
-const hasFooter = computed(() => Boolean(slots.footer))
 
 const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = useSidebar()
 </script>
@@ -38,7 +33,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
         </DialogTitle>
         <header class="csp-sidebar__header">
           <div
-            v-if="hasLogo"
+            v-if="$slots.logo"
             class="csp-sidebar__brand"
           >
             <slot name="logo" />
@@ -62,7 +57,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
         </nav>
 
         <div
-          v-if="hasFooter"
+          v-if="$slots.footer"
           class="csp-sidebar__footer"
         >
           <slot name="footer" />
@@ -84,7 +79,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   >
     <div class="csp-sidebar__header">
       <div
-        v-if="hasLogo && isExpanded"
+        v-if="$slots.logo && isExpanded"
         class="csp-sidebar__brand"
       >
         <slot name="logo" />
@@ -112,7 +107,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
     </div>
 
     <div
-      v-if="hasFooter"
+      v-if="$slots.footer"
       class="csp-sidebar__footer"
     >
       <slot name="footer" />
