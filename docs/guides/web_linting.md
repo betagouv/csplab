@@ -9,7 +9,7 @@ The web app uses different tools depending on the source type:
 
 ## ESLint setup
 
-One ESLint config, [src/web/eslint.config.mjs](src/web/eslint.config.mjs), covers the Vite frontend, the Django app SCSS and the candidate app JS.
+One ESLint config, [src/web/eslint.config.mjs](../../src/web/eslint.config.mjs), covers the Vite frontend, the Django app SCSS and the candidate app JS.
 
 ## In the editor
 

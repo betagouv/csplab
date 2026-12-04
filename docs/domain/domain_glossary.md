@@ -1,6 +1,6 @@
 # Glossaire métier
 
-On écrit les identifiants en anglais, sauf les termes de la section « Termes gardés en français » ([ADR-011](ADR/ADR-011-identifier-language.md)). Quand on introduit un nouveau terme français dans un identifiant, on l'ajoute ici.
+On écrit les identifiants en anglais, sauf les termes de la section « Termes gardés en français » ([ADR-011](../architecture-decisions/ADR-011-identifier-language.md)). Quand on introduit un nouveau terme français dans un identifiant, on l'ajoute ici.
 
 ## Ajouter un terme
 

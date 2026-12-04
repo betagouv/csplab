@@ -43,7 +43,7 @@ Les tests simulent le serveur avec Mock Service Worker. Les réponses par défau
 
 Quelques parcours critiques ont aussi un test de bout en bout avec Playwright, qui vérifie que le front et le back s'accordent.
 
-Les conventions d'écriture des tests restent dans [`frontend_conventions.md`](../frontend_conventions.md).
+Les conventions d'écriture des tests restent dans [`frontend_conventions.md`](../conventions/frontend_conventions.md).
 
 ## Conséquences
 

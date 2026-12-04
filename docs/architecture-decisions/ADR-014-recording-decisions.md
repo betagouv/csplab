@@ -68,7 +68,7 @@ On écrit le contexte et les conséquences d'une décision avec l'objectif, non 
 
 - Une personne qui arrive ou un agent de code lit dans l'en-tête d'une décision son statut, les personnes qui l'ont prise et les décisions qui la remplacent ou l'amendent.
 - Le dossier des ADR et celui des décisions de design contiennent le texte des décisions en vigueur, celui des décisions remplacées qui reste juste, et l'en-tête des autres.
-- Cette ADR remplace la décision de design [« Pourquoi des DDR »](../../src/web/frontend/src/stories/ddr/content/ddr-000-pourquoi-des-ddr.md) : on écrit les décisions de design dans le format décrit ici.
+- Cette ADR remplace la décision de design [« Pourquoi des DDR »](../user-interface-decisions/DDR-000-why-design-decision-records.md) : on écrit les décisions de design dans le format décrit ici.
 - On lit moins vite certaines raisons passées : le relevé qui a motivé une décision est dans une issue sur GitHub, et le texte d'une décision réduite à son en-tête dans l'historique git.
 - L'auteur d'une décision écrit un en-tête complet, et le lien dans la décision liée.
 - On réécrit les ADR et les décisions de design existantes dans ce format, selon les issues de l'[epic de la documentation](https://github.com/betagouv/csplab/issues/2529).

@@ -1,5 +1,5 @@
 # Loaded over mise.toml when MISE_ENV=portless: Django, Vite and Storybook run
-# behind the portless proxy on https://*.csplab.localhost (docs/local_https_named_host.md).
+# behind the portless proxy on https://*.csplab.localhost (docs/guides/local_https_named_host.md).
 # In a linked worktree, portless prefixes every host with the last segment of the branch name.
 
 [tools]

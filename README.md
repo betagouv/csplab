@@ -17,7 +17,7 @@ Le monorepo est organisé en services :
 
 ### Prérequis
 
-- [mise](https://mise.jdx.dev/getting-started.html) : lanceur de tâches du repo ([docs/mise.md](docs/mise.md)), il installe et épingle lui-même les outils déclarés dans la section `[tools]` de `mise.toml`.
+- [mise](https://mise.jdx.dev/getting-started.html) : lanceur de tâches du repo ([docs/guides/mise.md](docs/guides/mise.md)), il installe et épingle lui-même les outils déclarés dans la section `[tools]` de `mise.toml`.
 - Docker + Docker Compose (Colima, Docker Desktop, OrbStack…)
 - [scw](https://www.scaleway.com/en/docs/scaleway-cli/quickstart/), installé par mise : les secrets des services sont lus dans Scaleway Secret Manager. `scw init` enregistre une [clé d'API](https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/) et le projet CSPLab (identifiants fournis par l'équipe) dans `~/.config/scw/config.yaml`.
 - [poppler](https://poppler.freedesktop.org/) : requis pour le service OCR en local (géré automatiquement en production via l'`Aptfile`)
@@ -37,9 +37,9 @@ Pour repartir de zéro sur une machine existante (fichiers d'env réinitialisés
 
 ### Configuration
 
-Les fichiers `env.d/*`, créés depuis les exemples, portent la configuration locale (ports, bases Docker, `SCALEWAY_ENV=dev`). Les secrets viennent de Scaleway Secret Manager et sont injectés par mise à chaque tâche : `mise run secrets:check` vérifie l'accès et liste ce qui est disponible. Détail dans [docs/mise.md](docs/mise.md), section Secrets.
+Les fichiers `env.d/*`, créés depuis les exemples, portent la configuration locale (ports, bases Docker, `SCALEWAY_ENV=dev`). Les secrets viennent de Scaleway Secret Manager et sont injectés par mise à chaque tâche : `mise run secrets:check` vérifie l'accès et liste ce qui est disponible. Détail dans [docs/guides/mise.md](docs/guides/mise.md), section Secrets.
 
-Pour personnaliser Docker Compose (ex : changer les ports), voir [docs/docker_compose_override.md](docs/docker_compose_override.md).
+Pour personnaliser Docker Compose (ex : changer les ports), voir [docs/guides/docker_compose_override.md](docs/guides/docker_compose_override.md).
 
 🤓 développement ...
 

@@ -1,4 +1,4 @@
-# Task naming and layout: docs/mise.md. Personal overrides go to mise.local.toml.
+# Task naming and layout: docs/guides/mise.md. Personal overrides go to mise.local.toml.
 
 min_version = "2026.10.25"
 monorepo_root = true
@@ -53,7 +53,7 @@ Everyday commands (mise tasks --all for the full list):
   mise run web:db:reset                 fresh web database
   mise run onboard                      first-time machine setup
 
-Tasks run from anywhere; docs/mise.md explains naming and aliases.
+Tasks run from anywhere; docs/guides/mise.md explains naming and aliases.
 EOF
 """
 

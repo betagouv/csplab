@@ -1,6 +1,6 @@
 # Frontend Conventions
 
-Vue.js guidelines. For technical setup, see [frontend_vue.md](./frontend_vue.md).
+Vue.js guidelines. For technical setup, see [frontend_vue.md](../guides/frontend_vue.md).
 
 ## Project Structure
 
@@ -305,7 +305,7 @@ export const useCandidatsStore = defineStore('candidats', () => {
 
 ## Testing
 
-[ADR-012](./ADR/ADR-012-frontend-testing-strategy.md) sets what to test and at which level. When writing a test:
+[ADR-012](../architecture-decisions/ADR-012-frontend-testing-strategy.md) sets what to test and at which level. When writing a test:
 
 - Find an element by its role and accessible name (`findByRole`, `getByRole`), as a screen reader does.
 - Interact through `setupUser()` from `src/test/render.ts`.
@@ -399,7 +399,7 @@ export interface CreateCandidatDto {
 
 ### CSS variables
 
-We name CSS variables on three levels. The design principle is [DDR-007, « Un seul dessin par rôle »](../src/web/frontend/src/stories/ddr/content/ddr-007-dessin-par-role.md).
+We name CSS variables on three levels. The design principle is [DDR-007, « Un seul dessin par rôle »](../user-interface-decisions/DDR-007-one-design-per-role.md).
 
 - Primitives are the DSFR tokens, in `styles/dsfr-tokens-options.css` and `styles/dsfr-tokens-decisions.css`, and the scales of the kit: `--csp-space-*`, `--csp-font-size-*`, `--csp-font-weight-*`, `--csp-line-height-*`, `--csp-z-*`, `--csp-motion-easing-*`, `--csp-motion-duration-*`.
 - A role variable is named `--csp-<role>-<property>`, with the state last (`-hover`, `-active`, `-drag`, `-drop`, `-current`, `-disabled`), as in `--csp-raised-shadow-hover`. Its value is a primitive, another role variable, or a written value when no scale gives it, such as a radius, a shadow or a duration.
@@ -469,7 +469,7 @@ Use BEM or flat classes instead of deep nesting:
 
 ## Naming (What ESLint Doesn't Cover)
 
-We write identifiers in English, except the terms that the [domain glossary](domain_glossary.md) keeps in French ([ADR-011](ADR/ADR-011-identifier-language.md)).
+We write identifiers in English, except the terms that the [domain glossary](../domain/domain_glossary.md) keeps in French ([ADR-011](../architecture-decisions/ADR-011-identifier-language.md)).
 
 | Element        | Convention          | Example                     |
 | -------------- | ------------------- | --------------------------- |

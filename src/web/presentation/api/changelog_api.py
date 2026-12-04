@@ -336,7 +336,7 @@ def page_size_error(count: int) -> str | None:
     return (
         f"{count} changements publiés (seuil : {PAGE_MAX_FRAGMENTS}) : la page "
         "/pages/changelog_api les affiche tous, il est temps de la découper par "
-        "année ou en mois repliés (voir docs/changelog_api.md)"
+        "année ou en mois repliés (voir docs/guides/changelog_api.md)"
     )
 
 
