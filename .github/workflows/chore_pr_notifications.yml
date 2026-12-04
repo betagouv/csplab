@@ -2,9 +2,9 @@ name: PR notifications
 
 on:
   pull_request:
-    types: [opened, ready_for_review, reopened, converted_to_draft, review_requested, review_request_removed, closed]
+    types: [opened, edited, ready_for_review, reopened, converted_to_draft, review_requested, review_request_removed, closed]
   pull_request_review:
-    types: [submitted]
+    types: [submitted, dismissed]
 
 permissions:
   pull-requests: read
@@ -17,6 +17,7 @@ jobs:
   send-event:
     if: >-
       (!github.event.pull_request.draft || github.event.action == 'converted_to_draft')
+      && (github.event.action != 'edited' || github.event.changes.title)
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
@@ -31,7 +32,7 @@ jobs:
           reviews=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate \
             --jq '.[] | select(.state != "COMMENTED" and .state != "PENDING") | {reviewer: .user.login, state, at: .submitted_at}' \
             | jq -s 'group_by(.reviewer) | map(max_by(.at) | select(.state != "DISMISSED") | {reviewer, state: (.state | ascii_downcase)})')
-          jq --argjson reviews "$reviews" '{
+          payload=$(jq --argjson reviews "$reviews" '{
             event: env.EVENT_NAME,
             action,
             pullRequest: (.pull_request | {
@@ -43,7 +44,8 @@ jobs:
             reviews: $reviews,
             requestedReviewer: .requested_reviewer.login,
             review: (.review | if . then {state, reviewer: .user.login} else null end)
-          }' "$GITHUB_EVENT_PATH" \
+          }' "$GITHUB_EVENT_PATH")
+          printf '%s' "$payload" \
             | curl -fsS -X POST -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" \
               --data @- "$WEBHOOK_URL" \
             || echo "::warning title=Tchap notification::The event did not reach n8n"
