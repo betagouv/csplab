@@ -87,62 +87,64 @@ provideCspDrawerFooter(footerId)
         ]"
       >
         <header class="csp-drawer__header">
-          <div
-            v-if="$slots.start"
-            class="csp-drawer__start"
-          >
-            <slot name="start" />
-          </div>
-
-          <div class="csp-drawer__heading">
+          <div class="csp-drawer__top">
             <div
-              v-if="$slots.title || title"
-              class="csp-drawer__title-row"
+              v-if="$slots.start"
+              class="csp-drawer__start"
             >
-              <DialogTitle class="csp-drawer__title">
-                <slot name="title">
-                  {{ title }}
-                </slot>
-              </DialogTitle>
-              <slot name="title-end" />
+              <slot name="start" />
             </div>
 
-            <DialogDescription
-              v-if="$slots.description || description"
-              class="csp-drawer__description"
-            >
-              <slot name="description">
-                {{ description }}
-              </slot>
-            </DialogDescription>
+            <div class="csp-drawer__heading">
+              <div
+                v-if="$slots.title || title"
+                class="csp-drawer__title-row"
+              >
+                <DialogTitle class="csp-drawer__title">
+                  <slot name="title">
+                    {{ title }}
+                  </slot>
+                </DialogTitle>
+                <slot name="title-end" />
+              </div>
+            </div>
 
             <div
-              v-if="$slots.meta"
-              class="csp-drawer__meta"
+              v-if="$slots.end"
+              class="csp-drawer__end"
             >
-              <slot name="meta" />
+              <slot name="end" />
             </div>
+
+            <DialogClose
+              v-if="showClose"
+              as-child
+            >
+              <CspButton
+                class="csp-drawer__close"
+                variant="tertiary-no-outline"
+                size="sm"
+                icon="ri:close-line"
+                :aria-label="closeLabel"
+              />
+            </DialogClose>
           </div>
+
+          <DialogDescription
+            v-if="$slots.description || description"
+            class="csp-drawer__description"
+          >
+            <slot name="description">
+              {{ description }}
+            </slot>
+          </DialogDescription>
 
           <div
-            v-if="$slots.end"
-            class="csp-drawer__end"
+            v-if="$slots.meta"
+            class="csp-drawer__meta"
           >
-            <slot name="end" />
+            <slot name="meta" />
           </div>
-
-          <DialogClose
-            v-if="showClose"
-            as-child
-          >
-            <CspButton
-              class="csp-drawer__close"
-              variant="tertiary-no-outline"
-              size="sm"
-              icon="ri:close-line"
-              :aria-label="closeLabel"
-            />
-          </DialogClose>
         </header>
 
         <div class="csp-drawer__body">
@@ -267,12 +269,18 @@ provideCspDrawerFooter(footerId)
 
 .csp-drawer__header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--csp-space-4);
+  flex-direction: column;
+  gap: var(--csp-space-1);
   padding-block: var(--csp-space-6);
   padding-inline: var(--csp-drawer-padding-inline, var(--csp-space-6));
   border-bottom: 1px solid var(--csp-divider-color);
+}
+
+.csp-drawer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--csp-space-4);
 }
 
 .csp-drawer__start {
@@ -299,10 +307,7 @@ provideCspDrawerFooter(footerId)
 }
 
 .csp-drawer__heading {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: var(--csp-space-1);
   min-width: 0;
 }
 
