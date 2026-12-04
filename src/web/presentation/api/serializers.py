@@ -33,7 +33,9 @@ class TokenErrorSerializer(serializers.Serializer):
 class ApiErrorSerializer(serializers.Serializer):
     code = serializers.ChoiceField(choices=[code.value for code in ErrorCode])
     message = serializers.CharField()
-    fields = serializers.DictField(required=False)
+    fields = serializers.DictField(
+        child=serializers.ListField(child=serializers.CharField()), required=False
+    )
 
 
 generic_response_format = {
