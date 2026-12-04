@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-05-12
+date: 2026-12-04
 decision-makers:
   - Lucas Poulain
   - Sofian Thibaut

@@ -1,6 +1,6 @@
 ---
 status: remplacé
-date: 2026-05-28
+date: 2026-12-04
 decision-makers:
   - Élodie Royant
   - Vincent Porte

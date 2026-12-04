@@ -1,6 +1,6 @@
 ---
 status: remplacé
-date: 2026-06-25
+date: 2026-12-04
 decision-makers:
   - Antoine Augusti
   - Élodie Royant

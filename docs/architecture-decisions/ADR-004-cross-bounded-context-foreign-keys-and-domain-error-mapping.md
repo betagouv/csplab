@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-06-16
+date: 2026-12-04
 decision-makers:
   - Élodie Royant
   - Vincent Porte
