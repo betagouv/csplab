@@ -19,6 +19,7 @@ from presentation.ingestion.tasks import (
     clean_documents,
     ingest_concours,
     ingest_corps,
+    ingest_emplois_reference,
     ingest_metiers,
     load_documents,
     vectorize_documents,
@@ -58,30 +59,42 @@ class TestIngestionPipelines:
         with patch("presentation.ingestion.tasks.HUEY") as mock:
             yield mock
 
-    @pytest.mark.parametrize(
-        ("task", "document_type"),
-        [
-            pytest.param(ingest_corps, DocumentType.CORPS, id="corps"),
-            pytest.param(ingest_metiers, DocumentType.METIERS, id="metiers"),
-        ],
-    )
-    def test_loads_then_cleans_then_vectorizes(
-        self, mock_huey, mock_container, task, document_type
-    ):
-        assert issubclass(task.task_class, PeriodicTask)
+    def test_corps_loads_then_cleans_then_vectorizes(self, mock_huey, mock_container):
+        assert issubclass(ingest_corps.task_class, PeriodicTask)
 
-        task.call_local()
+        ingest_corps.call_local()
 
         mock_huey.enqueue.assert_called_once()
         (pipeline,) = mock_huey.enqueue.call_args.args
         assert _pipeline_steps(pipeline) == [
             (
                 load_documents.task_class,
-                ({"document_type": document_type},),
+                ({"document_type": DocumentType.CORPS},),
                 {"usecase_name": "load_documents_usecase"},
             ),
-            (clean_documents.task_class, (document_type,), {}),
-            (vectorize_documents.task_class, (document_type,), {}),
+            (clean_documents.task_class, (DocumentType.CORPS,), {}),
+            (vectorize_documents.task_class, (DocumentType.CORPS,), {}),
+        ]
+        mock_container.load_documents_usecase.assert_not_called()
+
+    def test_metiers_import_emplois_reference_before_vectorizing(
+        self, mock_huey, mock_container
+    ):
+        assert issubclass(ingest_metiers.task_class, PeriodicTask)
+
+        ingest_metiers.call_local()
+
+        mock_huey.enqueue.assert_called_once()
+        (pipeline,) = mock_huey.enqueue.call_args.args
+        assert _pipeline_steps(pipeline) == [
+            (
+                load_documents.task_class,
+                ({"document_type": DocumentType.METIERS},),
+                {"usecase_name": "load_documents_usecase"},
+            ),
+            (clean_documents.task_class, (DocumentType.METIERS,), {}),
+            (ingest_emplois_reference.task_class, (), {}),
+            (vectorize_documents.task_class, (DocumentType.METIERS,), {}),
         ]
         mock_container.load_documents_usecase.assert_not_called()
 
@@ -98,7 +111,9 @@ class TestIngestionPipelines:
         ]
         mock_container.clean_documents_usecase.assert_not_called()
 
-    @pytest.mark.parametrize("task", [load_documents, clean_documents])
+    @pytest.mark.parametrize(
+        "task", [load_documents, clean_documents, ingest_emplois_reference]
+    )
     def test_retries_on_failure(self, task):
         assert task.task_class.default_retries == INGESTION_TASK_RETRIES
         assert task.task_class.default_retry_delay == INGESTION_TASK_RETRY_DELAY_SECONDS

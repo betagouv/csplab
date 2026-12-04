@@ -33,6 +33,9 @@ class MetierQuerySet(models.QuerySet):
     def stable_order(self) -> "MetierQuerySet":
         return self.order_by("offer_family_code", "id")
 
+    def without_emploi_reference(self) -> "MetierQuerySet":
+        return self.filter(emploi_reference__isnull=True)
+
     def link_emplois_reference(self) -> int:
         emplois_reference = EmploiReferenceModel.objects.filter(
             code=OuterRef("offer_family_code"),
