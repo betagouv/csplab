@@ -1,0 +1,54 @@
+import re
+
+FieldsMask = dict[str, "FieldsMask | None"]
+
+_NAME = re.compile(r"\w+|\*")
+
+
+class InvalidFieldsMask(ValueError):
+    pass
+
+
+def parse_fields_mask(raw: str) -> FieldsMask:
+    try:
+        mask, rest = _parse(re.sub(r"\s", "", raw))
+        if rest:
+            raise InvalidFieldsMask
+    except InvalidFieldsMask:
+        raise InvalidFieldsMask(f"X-Fields invalide : « {raw} ».") from None
+    return mask
+
+
+def _parse(text: str) -> tuple[FieldsMask, str]:
+    mask: FieldsMask = {}
+    while True:
+        match = _NAME.match(text)
+        if not match:
+            raise InvalidFieldsMask
+        text = text[match.end() :]
+        submask = None
+        if text.startswith("{"):
+            submask, text = _parse(text[1:])
+            if not text.startswith("}"):
+                raise InvalidFieldsMask
+            text = text[1:]
+        mask[match.group()] = submask
+        if not text.startswith(","):
+            return mask, text
+        text = text[1:]
+
+
+def apply_fields_mask(data: dict, mask: FieldsMask) -> dict:
+    return {
+        name: _apply_submask(value, mask[name])
+        for name, value in data.items()
+        if name in mask
+    }
+
+
+def _apply_submask(value, submask: FieldsMask | None):
+    if submask is None or value is None:
+        return value
+    if isinstance(value, list):
+        return [_apply_submask(item, submask) for item in value]
+    return {name: item for name, item in value.items() if name in submask}

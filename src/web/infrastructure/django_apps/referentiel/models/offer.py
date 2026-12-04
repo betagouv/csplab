@@ -1,5 +1,5 @@
 import operator
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from datetime import timedelta
 from functools import reduce
 from uuid import UUID
@@ -35,6 +35,17 @@ KEYWORDS_SEARCH_WEIGHTS = {
     "B": ("long_title",),
     "C": ("mission", "profile", "organization", "employer", "complements"),
 }
+API_LONG_FIELDS = {
+    "titre_long": "long_title",
+    "employeur": "employer",
+    "profil": "profile",
+    "mission": "mission",
+    "complements": "complements",
+    "conditions_exercice": "exercise_conditions",
+    "descriptif_service": "service_description",
+    "criteres": "criteria",
+    "conditions": "conditions",
+}
 
 
 class OfferQuerySet(models.QuerySet):
@@ -67,6 +78,20 @@ class OfferQuerySet(models.QuerySet):
         ).stable_order()
         return self.annotate(
             metier_libelle=Subquery(metiers.values("libelle_long")[:1])
+        )
+
+    def for_api_fields(self, fields: Collection[str]) -> "OfferQuerySet":
+        qs = self
+        if "localisation" in fields:
+            qs = qs.with_localisations()
+        if "profession" in fields:
+            qs = qs.with_metier_libelle()
+        if "organisation_siret" in fields:
+            qs = qs.with_organisation_siret()
+        return qs.defer(
+            "contacts",
+            "application_email",
+            *(source for name, source in API_LONG_FIELDS.items() if name not in fields),
         )
 
     def with_localisation_in(

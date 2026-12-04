@@ -34,6 +34,7 @@ from infrastructure.di.ingestion.ingestion_factory import create_ingestion_conta
 from infrastructure.django_apps.users.models import UserModel
 from presentation.api.authentication import PublicApiMixin
 from presentation.api.errors import validation_message
+from presentation.api.fields_mask import parse_fields_mask
 from presentation.api.serializers import GenericErrorSerializer
 from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.ingestion.openapi import (
@@ -67,6 +68,15 @@ UNREADABLE_OFFER = "Erreur inattendue : l'offre n'a pas été enregistrée."
 
 STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
 
+LIST_OFFERS_DEFAULT_FIELDS = (
+    "reference,source_id,titre,organisation,organisation_siret,versant,categories,"
+    "nature_offre,type_contrat,vacance_poste,profession,url_offre,localisation,"
+    "debut_publication,fin_publication,debut_contrat,fin_candidature,"
+    "debut_vacance_poste,date_archivage,"
+    "conditions{salaire_titulaire,salaire_contractuel}"
+)
+LIST_OFFERS_FIELDS_MASK = parse_fields_mask(LIST_OFFERS_DEFAULT_FIELDS)
+
 
 @extend_schema(
     summary="Liste des offres",
@@ -92,12 +102,17 @@ class OffersListView(PublicApiMixin, APIView):
         try:
             filters = ListOffersFiltersSerializer(data=self.request.query_params)
             filters.is_valid(raise_exception=True)
-            result = list_offers(GetFilteredOffersInput(**filters.validated_data))
+            mask = LIST_OFFERS_FIELDS_MASK
+            result = list_offers(
+                GetFilteredOffersInput(**filters.validated_data), mask.keys()
+            )
 
             paginator = TaillePageNumberPagination()
             items = paginator.paginate_queryset(result, request, view=self)
             return paginator.get_paginated_response(
-                ListOffersResponseSerializer(items, many=True).data
+                ListOffersResponseSerializer(
+                    items, many=True, context={"fields_mask": mask}
+                ).data
             )
         except DRFValidationError as e:
             serializer = GenericErrorSerializer({"error": validation_message(e)})

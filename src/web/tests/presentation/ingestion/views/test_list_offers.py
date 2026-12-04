@@ -7,6 +7,7 @@ from django.core.cache import cache
 from django.urls import reverse
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
+from referentiel.value_objects.contract_kind import ContractKind
 from referentiel.value_objects.domaine_fonctionnel import DomaineFonctionnel
 from referentiel.value_objects.experience_level import ExperienceLevel
 from referentiel.value_objects.offer_conditions import Management, WorkingPlace
@@ -17,8 +18,14 @@ from rest_framework import status
 from infrastructure.authentication.rejection import AuthRejectionRateThrottle
 from infrastructure.django_apps.commons.models import AuditLoginLogModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeDjangoFactory,
+)
 from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
     TalentsoftOrganismeDjangoFactory,
+)
+from infrastructure.factories.referentiel.metier_django_factory import (
+    MetierDjangoFactory,
 )
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
@@ -32,6 +39,7 @@ NOMBRE_REQUETES_ATTENDU = (
     1  # view JWT authentication
     + 1  # JWT account's allowed networks
     + 2  # pagination: count + page
+    + 1  # prefetch of the offers' localisations
     + 1  # ApiRequestLoggerMiddleware re-decodes the JWT to log the request
     + 2  # logging: DJ tries an UPDATE (manually-assigned pk) then falls back to INSERT
 )
@@ -473,15 +481,65 @@ class TestOffersListViewDbVerified:
                 "source_id": str(offer.source_id),
                 "titre": offer.title,
                 "organisation": offer.organization,
-                "nature_offre": offer.offer_nature,
+                "organisation_siret": None,
+                "versant": offer.verse,
                 "categories": offer.categories,
-                "debut_publication": offer.publication_date.isoformat().replace(
-                    "+00:00", "Z"
-                ),
+                "nature_offre": offer.offer_nature,
+                "type_contrat": None,
+                "vacance_poste": None,
+                "profession": {
+                    "referentiel": None,
+                    "domaine": None,
+                    "metier": None,
+                    "metier_libelle": None,
+                },
                 "url_offre": offer.offer_url,
+                "localisation": [
+                    {
+                        "zone_geographique": "EU",
+                        "pays": "FRA",
+                        "region": "11",
+                        "departement": "75",
+                        "localisation_label": None,
+                        "latitude": None,
+                        "longitude": None,
+                    }
+                ],
+                "debut_publication": "2024-01-15T00:00:00Z",
+                "fin_publication": "2025-01-15T00:00:00Z",
+                "debut_contrat": "2024-12-31T00:00:00Z",
+                "fin_candidature": None,
+                "debut_vacance_poste": None,
                 "date_archivage": None,
+                "conditions": None,
             }
         ]
+
+    def test_returns_the_computed_fields_of_the_offer(self, jwt_client):
+        organisme = OrganismeDjangoFactory()
+        metier = MetierDjangoFactory()
+        OfferDjangoFactory(
+            organisme=organisme,
+            code_emploi_csp=metier.offer_family_code,
+            job_family_referential=metier.job_family_referential,
+            functional_area_code=metier.domaine_fonctionnel_code,
+            contract_kind=ContractKind.CDD_CDI.name,
+            job_vacancy="1",
+        )
+
+        response = jwt_client.get(URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        (result,) = response.json()["results"]
+        assert result["organisation_siret"] == organisme.siret
+        assert result["type_contrat"] == ContractKind.CDD_CDI.value
+        assert result["vacance_poste"] == "1"
+        assert result["profession"] == {
+            "referentiel": "RMFPv2",
+            "domaine": metier.domaine_fonctionnel_code,
+            "metier": metier.offer_family_code,
+            "metier_libelle": metier.libelle_long,
+        }
 
     def test_organisation_filter_includes_child_organizations(self, jwt_client):
         parent = TalentsoftOrganismeDjangoFactory(has_children=True)
@@ -510,3 +568,15 @@ class TestOffersListViewDbVerified:
             response = jwt_client.get(URL)
 
         assert response.status_code == status.HTTP_200_OK
+
+
+def test_returns_the_salaries_by_default(jwt_client):
+    OfferDjangoFactory(
+        conditions={"salaire_titulaire": "Grille", "temps_travail": "TEMPS_PLEIN"}
+    )
+
+    response = jwt_client.get(URL)
+
+    assert response.json()["results"][0]["conditions"] == {
+        "salaire_titulaire": "Grille"
+    }

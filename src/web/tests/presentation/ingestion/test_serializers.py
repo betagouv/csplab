@@ -1,4 +1,6 @@
 import pytest
+import yaml
+from django.conf import settings
 
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
@@ -288,3 +290,9 @@ def test_localisation_input_serializers_reject_blank_region_and_departement(
 
     assert not serializer.is_valid()
     assert set(serializer.errors) == {"region", "departement"}
+
+
+def test_list_offers_response_schema_declares_no_required_field():
+    schema = yaml.safe_load((settings.STATIC_DIR / "api" / "schema.yaml").read_text())
+
+    assert "required" not in schema["components"]["schemas"]["ListOffersResponse"]
