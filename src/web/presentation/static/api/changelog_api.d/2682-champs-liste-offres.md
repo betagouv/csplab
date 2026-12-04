@@ -1,7 +1,7 @@
 ---
 titre: "Lecture des offres : la liste renvoie versant, lieux, métier, salaires et dates"
 type: ajoute
-date: 2026-11-28
+date: 2026-12-04
 pr: 2710
 liens:
   - https://github.com/betagouv/csplab/issues/2682
