@@ -649,8 +649,8 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
 - **Questions du ticket**, tranchées pour la démonstration (à valider en raffinement) : on peut rouvrir ; l'offre en ligne
   est retirée si on garde la case cochée.
 
-## « Publication terminée » dans la liste des recrutements (Alice, 04/12/2026)
+## « Offre hors ligne » dans la liste des recrutements (Alice, 04/12/2026)
 
-- « Recrutements en cours », colonne « Publication » : sous le nombre de jours, « Publication terminée » quand la date de fin
-  de l'offre est passée (`vraie-app/PublicationRecrutementCell.vue`, posée par `colonnes.ts`).
+- « Recrutements en cours », colonne « Publication » : sous le nombre de jours, « Offre hors ligne » quand l'offre est en
+  pause ou que sa publication est terminée (d'abord « Publication terminée », élargi par Alice pour couvrir les deux) (`vraie-app/PublicationRecrutementCell.vue`, posée par `colonnes.ts`).
 - **Pour Lucas** : l'API des recrutements en cours ne donne pas l'état de publication de l'offre.
