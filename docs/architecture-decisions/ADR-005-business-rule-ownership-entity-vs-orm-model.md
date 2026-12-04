@@ -1,7 +1,14 @@
-# ADR-005: Responsabilité des règles métier — entité de domaine vs modèle ORM
+---
+status: remplacé
+date: 2026-06-25
+decision-makers:
+  - Antoine Augusti
+  - Élodie R
+  - Vincent Porte
+superseded-by: ADR-009
+---
 
-## Status
-Superseded by ADR-009
+# ADR-005: Responsabilité des règles métier — entité de domaine vs modèle ORM
 
 > ⚠️ **Remplacée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 

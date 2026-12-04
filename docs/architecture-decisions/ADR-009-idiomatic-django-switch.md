@@ -1,11 +1,19 @@
-# ADR-009 : Retour à un Django idiomatique — abandon de la clean architecture stricte
-
-**Status:** Accepté
-**Date:** 2026.09.02
-**Deciders:** Vincent P
-**Tags:** django, architecture, refactoring, supersedes
-
 ---
+status: accepté
+date: 2026-09-02
+decision-makers:
+  - Vincent Porte
+supersedes:
+  - ADR-003
+  - ADR-005
+amends:
+  - ADR-001
+  - ADR-002
+  - ADR-006
+  - ADR-007
+---
+
+# ADR-009 : Retour à un Django idiomatique — abandon de la clean architecture stricte
 
 ## Context
 
