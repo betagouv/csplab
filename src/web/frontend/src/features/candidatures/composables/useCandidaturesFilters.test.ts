@@ -5,6 +5,7 @@ import type {
 } from '../types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
+import { withScope } from '@/test/scope'
 import { createCandidaturesFilters } from './useCandidaturesFilters'
 
 const ETAPE_RECEPTION = 'cccccccc-0001-0001-0001-000000000001'
@@ -101,7 +102,7 @@ function makeListe(): RecrutementListe {
 }
 
 function setup() {
-  return { filters: createCandidaturesFilters(shallowRef(makeRecrutementEtapes())) }
+  return { filters: withScope(() => createCandidaturesFilters(shallowRef(makeRecrutementEtapes()))) }
 }
 
 describe('useCandidaturesFilters', () => {

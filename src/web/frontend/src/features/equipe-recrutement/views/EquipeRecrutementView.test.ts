@@ -175,6 +175,9 @@ describe('equipeRecrutementView', () => {
     await renderView()
 
     await chooseAction(user, 'Retirer de l\'équipe')
+    expect(await screen.findByRole('dialog', { name: 'Retirer de l’équipe' })).toHaveAccessibleDescription(
+      expect.stringContaining('perdra l\'accès aux candidatures de ce recrutement.'),
+    )
     await user.click(await screen.findByRole('button', { name: 'Retirer de l’équipe' }))
 
     expect(await screen.findByRole('heading', { name: 'Membre retiré' })).toBeInTheDocument()

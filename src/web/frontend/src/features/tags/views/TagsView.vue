@@ -180,7 +180,10 @@ async function confirmDeletion(): Promise<void> {
       :title="deletedTag ? `Supprimer l'étiquette ${quote(deletedTag.name)}` : null"
       size="sm"
     >
-      <template v-if="deletedTag">
+      <template
+        v-if="deletedTag"
+        #description
+      >
         {{ usageText(deletedTag) }}
       </template>
 

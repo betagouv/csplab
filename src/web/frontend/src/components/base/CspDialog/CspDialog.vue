@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from 'reka-ui'
-import { computed, useAttrs, useSlots } from 'vue'
+import { useAttrs } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 
 export interface CspDialogProps {
@@ -29,7 +29,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<CspDialogProps>(), {
+withDefaults(defineProps<CspDialogProps>(), {
   open: undefined,
   defaultOpen: false,
   modal: true,
@@ -46,12 +46,6 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
-const slots = useSlots()
-
-const hasTrigger = computed(() => Boolean(slots.trigger))
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasFooter = computed(() => Boolean(slots.footer))
 </script>
 
 <template>
@@ -62,7 +56,7 @@ const hasFooter = computed(() => Boolean(slots.footer))
     @update:open="value => emit('update:open', value)"
   >
     <DialogTrigger
-      v-if="hasTrigger"
+      v-if="$slots.trigger"
       as-child
     >
       <slot name="trigger" />
@@ -71,35 +65,26 @@ const hasFooter = computed(() => Boolean(slots.footer))
     <DialogPortal>
       <DialogOverlay class="csp-dialog__overlay" />
       <DialogContent
-        v-bind="attrs"
+        v-bind="$slots.description || description ? attrs : { 'aria-describedby': undefined, ...attrs }"
         :aria-label="ariaLabel"
         class="csp-dialog"
         :class="[
           `csp-dialog--${size}`,
           {
-            'csp-dialog--has-footer': hasFooter,
+            'csp-dialog--has-footer': $slots.footer,
           },
         ]"
       >
         <header class="csp-dialog__header">
           <div class="csp-dialog__heading">
             <DialogTitle
-              v-if="hasTitle"
+              v-if="$slots.title || title"
               class="csp-dialog__title"
             >
               <slot name="title">
                 {{ title }}
               </slot>
             </DialogTitle>
-
-            <DialogDescription
-              v-if="hasDescription"
-              class="csp-dialog__description"
-            >
-              <slot name="description">
-                {{ description }}
-              </slot>
-            </DialogDescription>
           </div>
 
           <DialogClose
@@ -117,11 +102,19 @@ const hasFooter = computed(() => Boolean(slots.footer))
         </header>
 
         <div class="csp-dialog__body">
+          <DialogDescription
+            v-if="$slots.description || description"
+            class="csp-dialog__description"
+          >
+            <slot name="description">
+              {{ description }}
+            </slot>
+          </DialogDescription>
           <slot />
         </div>
 
         <footer
-          v-if="hasFooter"
+          v-if="$slots.footer"
           class="csp-dialog__footer"
         >
           <slot name="footer" />
@@ -206,9 +199,6 @@ const hasFooter = computed(() => Boolean(slots.footer))
 }
 
 .csp-dialog__heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-1);
   min-width: 0;
 }
 
@@ -220,9 +210,11 @@ const hasFooter = computed(() => Boolean(slots.footer))
 }
 
 .csp-dialog__description {
-  color: var(--text-mention-grey);
-  font-size: 0.875rem;
-  line-height: 1.4;
+  margin: 0;
+
+  &:not(:last-child) {
+    margin-block-end: var(--csp-space-5);
+  }
 }
 
 .csp-dialog__body {

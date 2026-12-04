@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick } from 'vue'
+import { nextTick } from 'vue'
+import { withScope } from '@/test/scope'
 import { useTextSearch } from './useTextSearch'
 
 interface Row {
@@ -12,11 +13,6 @@ const ROWS: Row[] = [
   { nom: 'Préfecture de Paris', siret: null },
   { nom: 'Mairie de Lyon', siret: '21690123400018' },
 ]
-
-function withScope<T>(fn: () => T): T {
-  const scope = effectScope()
-  return scope.run(fn) as T
-}
 
 describe('useTextSearch', () => {
   beforeEach(() => vi.useFakeTimers())

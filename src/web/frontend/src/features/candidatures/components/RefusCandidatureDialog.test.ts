@@ -12,7 +12,7 @@ describe('refusCandidatureDialog', () => {
     })
 
     const dialog = await screen.findByRole('dialog', { name: 'Refus de candidature' })
-    expect(dialog).toHaveTextContent('Vous êtes sur le point de refuser la candidature de Alice Dupont.')
+    expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Vous êtes sur le point de refuser la candidature de Alice Dupont.'))
     expect(screen.getByRole('button', { name: 'Valider le refus' })).toBeDisabled()
 
     await user.click(screen.getByRole('combobox', { name: /Motif de refus/ }))
@@ -28,7 +28,7 @@ describe('refusCandidatureDialog', () => {
       props: { open: true, candidats: [CANDIDAT_ALICE, CANDIDAT_BRUNO], motifs: MOTIFS_REFUS },
     })
 
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Vous êtes sur le point de refuser 2 candidatures.')
+    expect(await screen.findByRole('dialog')).toHaveAccessibleDescription(expect.stringContaining('Vous êtes sur le point de refuser 2 candidatures.'))
 
     await user.click(screen.getByRole('button', { name: 'Annuler' }))
 
