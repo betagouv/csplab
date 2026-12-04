@@ -26,7 +26,9 @@ from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
     TalentsoftOrganismeModel,
 )
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
-from infrastructure.django_apps.referentiel.models.metier import MetierModel
+from infrastructure.django_apps.referentiel.models.emploi_reference import (
+    EmploiReferenceModel,
+)
 from infrastructure.django_apps.utils.models import BaseDatedModel, related_model
 
 SEARCH_CONFIG = "french"
@@ -72,13 +74,11 @@ class OfferQuerySet(models.QuerySet):
         )
 
     def with_metier_libelle(self) -> "OfferQuerySet":
-        metiers = MetierModel.objects.filter(
-            offer_family_code=OuterRef("code_emploi_csp"),
+        emplois_reference = EmploiReferenceModel.objects.filter(
+            code=OuterRef("code_emploi_csp"),
             job_family_referential=OuterRef("job_family_referential"),
-        ).stable_order()
-        return self.annotate(
-            metier_libelle=Subquery(metiers.values("libelle_long")[:1])
         )
+        return self.annotate(metier_libelle=Subquery(emplois_reference.values("label")))
 
     def for_api_fields(self, fields: Collection[str]) -> "OfferQuerySet":
         qs = self

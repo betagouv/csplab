@@ -21,6 +21,9 @@ from infrastructure.factories.identite.organisme_django_factory import (
 from infrastructure.factories.ingestion.source_django_factory import (
     SourceDjangoFactory,
 )
+from infrastructure.factories.referentiel.emploi_reference_django_factory import (
+    EmploiReferenceDjangoFactory,
+)
 from infrastructure.factories.referentiel.metier_django_factory import (
     MetierDjangoFactory,
 )
@@ -222,7 +225,10 @@ class TestOffersBySourceViewDbVerified:
             languages=[OfferLanguage(iso_code="en", level=LanguageLevel.B2)],
         )
         organisme = OrganismeDjangoFactory()
-        metier = MetierDjangoFactory()
+        emploi_reference = EmploiReferenceDjangoFactory()
+        metier = MetierDjangoFactory(
+            offer_family_code=emploi_reference.code, emploi_reference=emploi_reference
+        )
         offer = OfferDjangoFactory(
             source=source,
             organisme=organisme,
@@ -285,7 +291,7 @@ class TestOffersBySourceViewDbVerified:
                     "referentiel": "RMFPv2",
                     "domaine": metier.domaine_fonctionnel_code,
                     "metier": metier.offer_family_code,
-                    "metier_libelle": metier.libelle_long,
+                    "metier_libelle": emploi_reference.label,
                 },
                 "url_offre": "https://exemple.gouv.fr/offres/e2e-1",
                 "url_candidature": "https://exemple.gouv.fr/candidature/e2e-1",
