@@ -119,17 +119,11 @@ const dateFin = computed(() => {
   const o = offre.value
   return o?.recrutementClos?.le ? `le ${dateCourte(o.recrutementClos.le)}` : o?.archiveeLe ? le(o.archiveeLe) : ''
 })
-const plusTard = ref(new Set<string>())
+// Toujours affiché tant que la raison existe : pas de « Plus tard » (Alice, 04/12/2026).
 const suggestion = computed(() => {
   void version.value
-  const o = offre.value
-  return o && !plusTard.value.has(o.id) ? raisonDeClore(o) : undefined
+  return offre.value ? raisonDeClore(offre.value) : undefined
 })
-function masquer() {
-  if (offre.value) {
-    plusTard.value = new Set([...plusTard.value, offre.value.id])
-  }
-}
 </script>
 
 <template>
@@ -187,12 +181,6 @@ function masquer() {
       <p class="bandeau__texte">
         {{ suggestion }}
       </p>
-      <CspButton
-        label="Plus tard"
-        variant="tertiary-no-outline"
-        size="sm"
-        @click="masquer"
-      />
       <CspButton
         label="Clore le recrutement"
         variant="secondary"

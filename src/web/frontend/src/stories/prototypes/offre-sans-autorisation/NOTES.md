@@ -639,7 +639,7 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
   « Rouvrir le recrutement ». Rouvrir rend les changements d'étape ; les refus de la clôture restent. Une offre archivée
   par la clôture revient « Hors ligne » (en pause), on choisit ensuite de la remettre en ligne.
 - **Clôture suggérée** : bandeau au-dessus des onglets quand un candidat est à l'étape de recrutement, ou quand la
-  publication est terminée, avec « Clore le recrutement » et « Plus tard » (masqué pour la session).
+  publication est terminée, avec « Clore le recrutement ». Pas de « Plus tard » : le bandeau reste tant que la raison existe (Alice).
 - **Données** : étape « Recrutement » (catégorie ACCEPTE) ajoutée au kanban de démonstration, et un candidat retenu dans
   « Gestionnaire de paie — renfort contractuels ».
 - **Pas modélisé** : ce que voit le candidat (« Non retenue », « Ce recrutement est terminé »), la trace dans
