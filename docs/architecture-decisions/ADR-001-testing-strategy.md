@@ -2,7 +2,7 @@
 status: accepté
 date: 2026-03-12
 decision-makers:
-  - Élodie R
+  - Élodie Royant
   - Lucas Poulain
   - Vincent Porte
 amended-by: ADR-009

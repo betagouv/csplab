@@ -2,7 +2,8 @@
 status: remplacé
 date: 2026-05-28
 decision-makers:
-  - Élodie R
+  - Élodie Royant
+  - Vincent Porte
 superseded-by: ADR-009
 ---
 

@@ -2,7 +2,8 @@
 status: proposé
 date: 2026-08-18
 decision-makers:
-  - Élodie R
+  - Élodie Royant
+  - Vincent Porte
 amended-by: ADR-009
 ---
 

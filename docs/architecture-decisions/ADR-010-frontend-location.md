@@ -3,6 +3,8 @@ status: proposé
 date: 2026-09-03
 decision-makers:
   - Lucas Poulain
+  - Sofian Thibaut
+  - Vincent Porte
 ---
 
 # ADR-010 : Sortir le frontend Vue de la couche `presentation`

@@ -2,7 +2,8 @@
 status: proposé
 date: 2026-08-18
 decision-makers:
-  - Élodie R
+  - Élodie Royant
+  - Vincent Porte
 ---
 
 # ADR-008 : Erreurs de cohérence applicative dans la couche application
