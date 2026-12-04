@@ -7,6 +7,7 @@
 import type { Component } from 'vue'
 // eslint-disable-next-line no-restricted-imports -- proto : remplace une cellule du vrai tableau, voir plus haut
 import { RECRUTEMENTS_ACTIFS_COLUMNS, RECRUTEMENTS_ARCHIVES_COLUMNS } from '@/features/recrutements/columns'
+import PublicationRecrutementCell from './PublicationRecrutementCell.vue'
 import ResponsablesRecrutementCell from './ResponsablesRecrutementCell.vue'
 
 const TABLEAUX = [RECRUTEMENTS_ACTIFS_COLUMNS, RECRUTEMENTS_ARCHIVES_COLUMNS] as { id: string, minWidth?: string, cellComponent?: Component }[][]
@@ -17,6 +18,12 @@ const TABLEAUX = [RECRUTEMENTS_ACTIFS_COLUMNS, RECRUTEMENTS_ARCHIVES_COLUMNS] as
 const ID_PROTO = 'responsables-proto'
 
 export function appliquerColonnes(): () => void {
+  // « Publication terminée » sous le nombre de jours (Alice, 04/12/2026).
+  const publication = (RECRUTEMENTS_ACTIFS_COLUMNS as { id: string, cellComponent?: Component }[]).find(c => c.id === 'date_publication')
+  const cellulePublication = publication?.cellComponent
+  if (publication) {
+    publication.cellComponent = PublicationRecrutementCell
+  }
   const origines = TABLEAUX.map(colonnes => colonnes.find(c => c.id === 'responsables'))
     .filter(c => c !== undefined)
     .map(c => ({ colonne: c, cellule: c.cellComponent, largeur: c.minWidth }))
@@ -28,6 +35,9 @@ export function appliquerColonnes(): () => void {
     colonne.minWidth = '15rem'
   }
   return () => {
+    if (publication) {
+      publication.cellComponent = cellulePublication
+    }
     for (const { colonne, cellule, largeur } of origines) {
       colonne.cellComponent = cellule
       colonne.id = 'responsables'
