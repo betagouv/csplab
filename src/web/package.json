@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
-    "@iconify-icons/ri": "^1.2.11",
+    "@iconify-icons/ri": "^2.0.0",
     "@pinia/colada-devtools": "^1.1.2",
     "@storybook/addon-docs": "^10.6.5",
     "@storybook/vue3": "^10.6.5",

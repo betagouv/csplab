@@ -223,8 +223,8 @@ importers:
         specifier: ^10.0.0
         version: 10.0.0(@typescript-eslint/typescript-estree@8.74.0(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint-plugin-format@2.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@4.1.12)
       '@iconify-icons/ri':
-        specifier: ^1.2.11
-        version: 1.2.11
+        specifier: ^2.0.0
+        version: 2.0.0
       '@pinia/colada-devtools':
         specifier: ^1.1.2
         version: 1.1.2
@@ -1028,8 +1028,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@iconify-icons/ri@1.2.11':
-    resolution: {integrity: sha512-fgwo9R5oItnQuslMdfLldrMp4LpdF83+SDzcMDV799yzCGyvuo4ldzOC36k4FC6XkCdxViiaF00toYHJDDPMTA==}
+  '@iconify-icons/ri@2.0.0':
+    resolution: {integrity: sha512-SxuwfHD3OSvHgFAUWkyr+MVMf2tZo1otmNexZMabT1iKHvx4H+fKpj7NZWHy5P0KpcEEuKAJJJJAkmYMkVu3Qw==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -5842,7 +5842,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@iconify-icons/ri@1.2.11':
+  '@iconify-icons/ri@2.0.0':
     dependencies:
       '@iconify/types': 2.0.0
 
