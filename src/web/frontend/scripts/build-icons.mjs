@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { argv, exit } from 'node:process'
 
 const SRC = new URL('../src', import.meta.url).pathname
-const RI_DIR = dirname(createRequire(import.meta.url).resolve('@iconify-icons/ri/package.json'))
+const require = createRequire(import.meta.url)
 const CUSTOM = join(SRC, 'app/icons.custom.ts')
 const TARGET = join(SRC, 'app/icons.generated.ts')
 const ICON_PATTERN = /\bri:[a-z0-9]+(?:-[a-z0-9]+)*\b/g
@@ -37,9 +37,19 @@ for (const file of walk(SRC)) {
   }
 }
 
+function isRemixIcon(name) {
+  try {
+    require.resolve(`@iconify-icons/ri/${name.slice(3)}`)
+    return true
+  }
+  catch {
+    return false
+  }
+}
+
 const names = [...used.keys()].filter(name => !custom.has(name)).sort()
 
-const unknown = names.filter(name => !existsSync(join(RI_DIR, `${name.slice(3)}.js`)))
+const unknown = names.filter(name => !isRemixIcon(name))
 if (unknown.length > 0) {
   console.error(`✗ ${unknown.length} icon(s) not found in @iconify-icons/ri (typo? or add to icons.custom.ts):`)
   for (const name of unknown) {
