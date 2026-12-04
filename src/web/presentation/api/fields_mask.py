@@ -1,8 +1,10 @@
 import re
+from collections.abc import Mapping
 
 FieldsMask = dict[str, "FieldsMask | None"]
 
 _NAME = re.compile(r"\w+|\*")
+_MAX_DEPTH = 2
 
 
 class InvalidFieldsMask(ValueError):
@@ -19,7 +21,7 @@ def parse_fields_mask(raw: str) -> FieldsMask:
     return mask
 
 
-def _parse(text: str) -> tuple[FieldsMask, str]:
+def _parse(text: str, depth: int = 0) -> tuple[FieldsMask, str]:
     mask: FieldsMask = {}
     while True:
         match = _NAME.match(text)
@@ -28,7 +30,9 @@ def _parse(text: str) -> tuple[FieldsMask, str]:
         text = text[match.end() :]
         submask = None
         if text.startswith("{"):
-            submask, text = _parse(text[1:])
+            if depth >= _MAX_DEPTH:
+                raise InvalidFieldsMask
+            submask, text = _parse(text[1:], depth + 1)
             if not text.startswith("}"):
                 raise InvalidFieldsMask
             text = text[1:]
@@ -36,6 +40,33 @@ def _parse(text: str) -> tuple[FieldsMask, str]:
         if not text.startswith(","):
             return mask, text
         text = text[1:]
+
+
+def resolve_fields_mask(
+    mask: FieldsMask, allowed: Mapping[str, frozenset[str] | None]
+) -> FieldsMask:
+    if "*" in mask:
+        mask = dict.fromkeys(allowed) | mask
+        del mask["*"]
+    refused = []
+    for name, submask in mask.items():
+        if name not in allowed:
+            refused.append(name)
+        elif submask is not None:
+            subfields = allowed[name] or frozenset()
+            refused += [
+                f"{name}.{subname}"
+                for subname, subsubmask in submask.items()
+                if subname not in subfields | {"*"} or subsubmask is not None
+            ]
+    if refused:
+        raise InvalidFieldsMask(
+            "Champs inconnus ou non exposés dans X-Fields : " + ", ".join(refused) + "."
+        )
+    return {
+        name: None if submask is None or "*" in submask else submask
+        for name, submask in mask.items()
+    }
 
 
 def apply_fields_mask(data: dict, mask: FieldsMask) -> dict:
