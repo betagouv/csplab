@@ -73,6 +73,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           WEBHOOK_URL: ${{ secrets.A11Y_REPORT_WEBHOOK_URL }}
+          WEBHOOK_TOKEN: ${{ secrets.N8N_WEBHOOK_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPORT_OUTCOME: ${{ steps.report.outcome }}
         run: |
@@ -80,4 +81,5 @@ jobs:
           [ -f "$summary" ] || echo '{}' > "$summary"
           jq --arg runUrl "$RUN_URL" --arg outcome "$REPORT_OUTCOME" \
             '{rules: ., runUrl: $runUrl, testsFailed: ($outcome == "failure")}' "$summary" \
-            | curl -fsS -X POST -H "Content-Type: application/json" --data @- "$WEBHOOK_URL"
+            | curl -fsS -X POST -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" \
+              --data @- "$WEBHOOK_URL"
