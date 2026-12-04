@@ -2,7 +2,8 @@
 status: proposé
 date: 2026-11-17
 decision-makers:
-  - Équipe front
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
 
 # ADR-013 : Granularité et nommage des écrans du front

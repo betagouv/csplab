@@ -2,7 +2,8 @@
 status: proposé
 date: 2026-11-16
 decision-makers:
-  - Équipe front
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
 
 # ADR-012 : Stratégie de tests du front

@@ -2,7 +2,7 @@
 status: accepté
 date: 2026-06-16
 decision-makers:
-  - Élodie R
+  - Élodie Royant
   - Vincent Porte
 ---
 

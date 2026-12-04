@@ -2,7 +2,10 @@
 status: proposé
 date: 2026-10-12
 decision-makers:
+  - Antoine Augusti
   - Lucas Poulain
+  - Sofian Thibaut
+  - Vincent Porte
 ---
 
 # ADR-011 : Langue des identifiants

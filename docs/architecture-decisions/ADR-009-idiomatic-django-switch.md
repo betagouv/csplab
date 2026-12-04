@@ -2,6 +2,9 @@
 status: accepté
 date: 2026-09-02
 decision-makers:
+  - Antoine Augusti
+  - Lucas Poulain
+  - Sofian Thibaut
   - Vincent Porte
 supersedes:
   - ADR-003
