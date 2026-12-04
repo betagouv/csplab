@@ -153,7 +153,7 @@ class TestAccessRightsFlow:
         expect(page.get_by_role("tab", name="Comptes utilisateurs")).to_be_visible()
 
         page.goto(organisme_url)
-        expect(page.get_by_role("heading", level=1)).to_have_text("Accès refusé")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Page introuvable")
 
     def test_agent_without_organisme_lands_on_an_empty_navigation(
         self, sign_in, live_server
