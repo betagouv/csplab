@@ -28,7 +28,14 @@ Par défaut, l'ATS tourne sur `http://localhost:8000` et charge Vite depuis `htt
 
 ## Configuration portless
 
-[portless](https://github.com/vercel-labs/portless) donne un nom `.localhost` en HTTPS à chaque serveur de dev, sur un port choisi par lui. `MISE_ENV=portless mise install` l'installe avec les autres outils du dépôt, à la version que `mise.portless.lock` épingle. Au premier lancement d'une tâche, portless démarre son proxy, crée une autorité de certification locale et peut demander le mot de passe de la session. En option, `portless service install` démarre le proxy avec la machine ; on relance cette commande après une mise à jour de Node, car le service appelle Node par son chemin complet.
+[portless](https://github.com/vercel-labs/portless) donne un nom `.localhost` en HTTPS à chaque serveur de dev, sur un port choisi par lui. `MISE_ENV=portless mise install` l'installe avec les autres outils du dépôt, à la version que `mise.portless.lock` épingle.
+
+Le proxy de portless écoute sur le port 443 et demande le mot de passe de la session à son démarrage. `mise run` lance les serveurs sans terminal où le saisir : on démarre donc le proxy avant la première tâche, dans un terminal, par l'une de ces commandes.
+
+- `MISE_ENV=portless mise exec -- portless service install` démarre le proxy, puis le redémarre avec la machine. On relance cette commande après une mise à jour de Node, car le service appelle Node par son chemin complet.
+- `MISE_ENV=portless mise exec -- portless proxy start` démarre le proxy jusqu'au prochain arrêt de la machine.
+
+Au premier démarrage, portless crée une autorité de certification locale et l'ajoute au trousseau.
 
 L'environnement mise `portless` charge `mise.portless.toml`, `src/web/mise.portless.toml` et `src/web/frontend/mise.portless.toml` par-dessus la configuration par défaut. Les deux derniers donnent la commande `portless run` qui lance chaque serveur de leur dossier (variables `django_launcher`, `vite_launcher` et `storybook_launcher`) ; les tâches restent celles de `mise.toml`, et elles passent par portless depuis n'importe quel dossier du dépôt :
 
