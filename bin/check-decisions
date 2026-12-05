@@ -6,14 +6,19 @@ set -euo pipefail
 list='// [] | [.] | flatten | join(",")'
 fields="[.status // \"\", .date // \"\", (.[\"decision-makers\"] | [select(tag == \"!!seq\") | .[]] | length), (.supersedes $list), (.[\"superseded-by\"] $list), (.amends $list), (.[\"amended-by\"] $list)] | join(\"|\")"
 
-for file in docs/architecture-decisions/*.md docs/user-interface-decisions/*.md; do
-  id=$(basename "$file" | grep -oE '^(ADR|DDR)-[0-9]{3}' || true)
-  if [ -z "$id" ] || [ "$(head -n 1 "$file")" != "---" ]; then
-    echo "$file||unreadable"
-    continue
-  fi
-  echo "$file|$id|$(yq --front-matter=extract "$fields" "$file")"
-done | awk -F'|' '
+records=$(
+  for file in docs/architecture-decisions/*.md docs/user-interface-decisions/*.md; do
+    id=$(basename "$file" | grep -oE '^(ADR|DDR)-[0-9]{3}' || true)
+    if [ -z "$id" ] || [ "$(head -n 1 "$file")" != "---" ]; then
+      echo "$file||unreadable"
+      continue
+    fi
+    header=$(yq --front-matter=extract "$fields" "$file") || exit 1
+    echo "$file|$id|$header"
+  done
+)
+
+echo "$records" | awk -F'|' '
   function fail(file, message) { print file ": " message; failed = 1 }
   function check_links(id, key, back_key, targets,    n, i, parts) {
     n = split(targets, parts, ",")
