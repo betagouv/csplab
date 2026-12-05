@@ -4,7 +4,7 @@
 set -euo pipefail
 
 list='// [] | [.] | flatten | join(",")'
-fields="[.status // \"\", .date // \"\", (.[\"decision-makers\"] // [] | length), (.supersedes $list), (.[\"superseded-by\"] $list), (.amends $list), (.[\"amended-by\"] $list)] | join(\"|\")"
+fields="[.status // \"\", .date // \"\", (.[\"decision-makers\"] | [select(tag == \"!!seq\") | .[]] | length), (.supersedes $list), (.[\"superseded-by\"] $list), (.amends $list), (.[\"amended-by\"] $list)] | join(\"|\")"
 
 for file in docs/architecture-decisions/*.md docs/user-interface-decisions/*.md; do
   id=$(basename "$file" | grep -oE '^(ADR|DDR)-[0-9]{3}' || true)
