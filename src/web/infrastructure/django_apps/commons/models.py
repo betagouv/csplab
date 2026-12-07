@@ -4,7 +4,8 @@ from uuid import UUID
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from config.logger_names import LoggerName
@@ -15,6 +16,7 @@ from infrastructure.django_apps.commons.enums import (
     ObjectType,
     Resultat,
 )
+from infrastructure.django_apps.users.models import UserModel
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
@@ -36,6 +38,24 @@ class StatSnapshotModel(models.Model):
         ordering = ["-date"]
 
 
+class AuditLogQuerySet(models.QuerySet):
+    def by_candidature(self, candidature_id: UUID) -> "AuditLogQuerySet":
+        return self.filter(
+            object_type=ObjectType.CANDIDATURE, object_id=candidature_id
+        ).order_by("-occurred_at", "-id")
+
+    def with_actor_names(self) -> "AuditLogQuerySet":
+        actor = UserModel.objects.filter(username=OuterRef("actor_id"))
+        return self.annotate(
+            utilisateur_prenom=Coalesce(
+                Subquery(actor.values("first_name")[:1]), Value("")
+            ),
+            utilisateur_nom=Coalesce(
+                Subquery(actor.values("last_name")[:1]), Value("")
+            ),
+        )
+
+
 class AuditLogModel(BaseDatedModel):
     event_id = models.UUIDField(db_index=True, null=True)
     occurred_at = models.DateTimeField()
@@ -45,6 +65,8 @@ class AuditLogModel(BaseDatedModel):
     object_type = models.CharField(max_length=20, choices=ObjectType.choices)
     object_id = models.UUIDField()
     details = models.JSONField(default=dict, blank=True, encoder=DjangoJSONEncoder)
+
+    objects = AuditLogQuerySet.as_manager()
 
     class Meta:
         db_table = "audit_logs"
