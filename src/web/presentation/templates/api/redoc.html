@@ -4,21 +4,19 @@
     Documentation de l'API
 {% endblock page_title %}
 {% block meta_description %}
-    Documentation de référence de l'API publique CSPLab : routes et schémas.
+    Documentation de référence de l'API publique CSPLab : routes, schémas, changelog et contacts.
 {% endblock meta_description %}
 {% block page_css %}
     <link rel="stylesheet" href="{% static 'css/redoc.css' %}">
 {% endblock page_css %}
-{% block header %}
-    {% include "api/_header.html" %}
-{% endblock header %}
 {% block main %}
-    <div class="fr-container fr-pt-6w fr-pb-4w">
+    <div class="fr-container fr-pt-6w fr-pb-2w">
         <h1>Référence des routes de l'API</h1>
         <p class="fr-text--lead fr-mb-2w">La référence des routes de l'API publique CSPLab.</p>
-        <a class="fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-download-line fr-mb-0"
+        <a class="fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-download-line fr-mb-4w"
            href="{{ schema_url }}"
            download="csplab-openapi.json">Télécharger la spécification OpenAPI (JSON)</a>
+        {% include "api/_navigation.html" %}
     </div>
     <div id="redoc-container" class="csplab-redoc"></div>
 {% endblock main %}

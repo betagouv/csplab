@@ -12,9 +12,6 @@
           title="Changelog de l'API CSPLab en Markdown"
           href="{% url 'api:changelog_markdown' %}">
 {% endblock page_css %}
-{% block header %}
-    {% include "api/_header.html" %}
-{% endblock header %}
 {% block main %}
     <div class="fr-container fr-pt-6w fr-pb-8w">
         <h1>Changelog de l'API</h1>
@@ -44,6 +41,7 @@
                    title="Flux Atom - nouvelle fenêtre">Flux Atom</a>
             </li>
         </ul>
+        {% include "api/_navigation.html" %}
         <div class="fr-grid-row fr-grid-row--gutters">
             <div class="fr-col-12 fr-col-md-3">
                 <form method="get" action="{% url 'pages:api_changelog' %}">

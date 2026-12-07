@@ -10,23 +10,23 @@ from dsfr.models import DsfrConfig
 from presentation.api.changelog_api import published_fragments, title_html
 from presentation.pages.views import _render_guide
 
+API_DOCUMENTATION_PAGES = ["pages:api_guide", "api:redoc", "pages:api_changelog"]
 
-@pytest.mark.parametrize(
-    "url_name", ["pages:api_guide", "api:redoc", "pages:api_changelog"]
-)
+
+@pytest.mark.parametrize("url_name", API_DOCUMENTATION_PAGES)
 def test_api_documentation_pages_share_the_navigation(db, client: Client, url_name):
     response = client.get(reverse(url_name))
 
-    content = response.content.decode()
-    assert 'aria-label="Documentation de l\'API"' in content
-    for page in ("pages:api_guide", "api:redoc", "pages:api_changelog"):
-        assert f'href="{reverse(page)}"' in content
-    assert response.context["tchap_url"] in content
-    assert response.context["ticket_form_url"] in content
-    assert content.count('aria-current="page"') == 1
-    assert re.search(
-        rf'href="{re.escape(reverse(url_name))}"\s+aria-current="page"', content
+    nav = re.search(
+        r'<nav class="fr-mb-6w" aria-label="Documentation de l\'API">.*?</nav>',
+        response.content.decode(),
+        re.S,
     )
+    assert nav
+    for page in API_DOCUMENTATION_PAGES:
+        assert (f'href="{reverse(page)}"' in nav[0]) == (page != url_name)
+    assert response.context["tchap_url"] in nav[0]
+    assert response.context["ticket_form_url"] in nav[0]
 
 
 class TestApiGuideView:
