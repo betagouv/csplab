@@ -266,7 +266,7 @@ changement, avec ses routes, sa PR et ses tickets ; mêmes filtres
 ## Optional
 
 - [Flux Atom du changelog]({url(reverse("api:changelog_atom"))})
-- [Documentation Redoc]({url(reverse("api:redoc"))})
+- [Référence des routes]({url(reverse("api:redoc"))})
 - [Page du changelog]({url(reverse("pages:api_changelog"))})
 """
     return HttpResponse(content, content_type="text/plain; charset=utf-8")
