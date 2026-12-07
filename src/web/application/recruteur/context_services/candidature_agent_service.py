@@ -24,7 +24,6 @@ from domain.recruteur.errors.recrutement_errors import (
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.messagerie.models import ConversationModel
-from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.users.models import UserModel
 
 logger = logging.getLogger(__name__)
@@ -70,15 +69,6 @@ class CandidatureAgentService:
         except _CAUSES_CANDIDATURE_INACCESSIBLE as exc:
             raise self.inaccessible(exc) from exc
         return organisme_role
-
-    def check_exists(self) -> None:
-        try:
-            if not OrganismeModel.objects.by_id(self.organisme_id).exists():
-                raise OrganismeNexistePas(str(self.organisme_id))
-            self._check_recrutement()
-            self._check_candidature()
-        except _CAUSES_CANDIDATURE_INACCESSIBLE as exc:
-            raise self.inaccessible(exc) from exc
 
     def lock_candidature(self) -> None:
         if (
