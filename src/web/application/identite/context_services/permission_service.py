@@ -70,6 +70,9 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
     PermissionAction.GET_CANDIDATURE: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
+    PermissionAction.LIST_CANDIDATURE_LOGS: frozenset(
+        {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
+    ),
     PermissionAction.CHANGE_ETAPE_CANDIDATURES: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
@@ -198,6 +201,13 @@ _ROLES_RECRUTEMENT_REQUIS: dict[PermissionAction, frozenset[AgentRecrutementRole
         {AgentRecrutementRole.RESPONSABLE}
     ),
     PermissionAction.GET_CANDIDATURE: frozenset(
+        {
+            AgentRecrutementRole.RESPONSABLE,
+            AgentRecrutementRole.RECRUTEUR,
+            AgentRecrutementRole.CONTRIBUTEUR,
+        }
+    ),
+    PermissionAction.LIST_CANDIDATURE_LOGS: frozenset(
         {
             AgentRecrutementRole.RESPONSABLE,
             AgentRecrutementRole.RECRUTEUR,

@@ -8,6 +8,7 @@ class PermissionAction(Enum):
     LIST_RECRUTEMENTS = "list_recrutements"
     GET_RECRUTEMENT = "get_recrutement"
     GET_CANDIDATURE = "get_candidature"
+    LIST_CANDIDATURE_LOGS = "list_candidature_logs"
     CHANGE_ETAPE_CANDIDATURES = "change_etape_candidatures"
     UPDATE_MOTIF_REFUS = "update_motif_refus"
     GET_RECRUTEMENT_ETAPES = "get_recrutement_etapes"

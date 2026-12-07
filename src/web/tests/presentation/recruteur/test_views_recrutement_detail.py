@@ -368,6 +368,32 @@ class TestRecrutementDetailView:
         assert "grant_recrutement_responsable" in staff
 
     @pytest.mark.parametrize(
+        ("organisme_role", "recrutement_role"),
+        [
+            (AgentOrganismeRole.SUPERVISEUR, None),
+            (AgentOrganismeRole.AGENT, AgentRecrutementRole.RESPONSABLE),
+            (AgentOrganismeRole.AGENT, AgentRecrutementRole.RECRUTEUR),
+            (AgentOrganismeRole.AGENT, AgentRecrutementRole.CONTRIBUTEUR),
+        ],
+    )
+    def test_exposes_list_candidature_logs_to_every_role_reading_candidatures(
+        self, authenticated_client, test_user, organisme_role, recrutement_role
+    ):
+        agent, organisme = create_organisme_with_agent(
+            role=organisme_role, utilisateur=test_user
+        )
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        if recrutement_role is not None:
+            RecrutementAgentDjangoFactory(
+                recrutement=recrutement, agent=agent, role=recrutement_role.value
+            )
+
+        response = authenticated_client.get(_detail_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert "list_candidature_logs" in response.json()["authorized_actions"]
+
+    @pytest.mark.parametrize(
         ("organisme_role", "recrutement_role", "expose"),
         [
             (AgentOrganismeRole.SUPERVISEUR, None, True),
