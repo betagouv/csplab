@@ -33,20 +33,19 @@ from presentation.api.changelog_api import (
     published_fragments,
     published_routes,
 )
+from presentation.api.navigation import ApiDocumentationMixin
 from presentation.api.serializers import ChangelogErrorSerializer, ChangelogSerializer
 
 logger = logging.getLogger(LoggerName.WEB.value)
 
 
-class RedocView(TemplateView):
+class RedocView(ApiDocumentationMixin, TemplateView):
     template_name = "api/redoc.html"
+    api_documentation_page = "redoc"
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            schema_url=reverse("api:public_schema"),
-            tchap_url=settings.CSPLAB_TCHAP_URL,
-            ticket_form_url=settings.CSPLAB_TICKET_FORM_URL,
-            **kwargs,
+            schema_url=reverse("api:public_schema"), **kwargs
         )
 
 

@@ -19,6 +19,7 @@ from presentation.api.changelog_api import (
     published_routes,
     title_html,
 )
+from presentation.api.navigation import ApiDocumentationMixin
 
 _TOC_MAX_LEVEL = 3
 _MARKDOWN_TOC_TITLE = "Sommaire"
@@ -175,8 +176,9 @@ class LegalNoticesView(TemplateView):
     template_name = "pages/legal_notices.html"
 
 
-class ApiGuideView(TemplateView):
+class ApiGuideView(ApiDocumentationMixin, TemplateView):
     template_name = "pages/api_guide.html"
+    api_documentation_page = "guide"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -195,8 +197,9 @@ _BADGES = {
 }
 
 
-class ApiChangelogView(TemplateView):
+class ApiChangelogView(ApiDocumentationMixin, TemplateView):
     template_name = "pages/api_changelog.html"
+    api_documentation_page = "changelog"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -1,0 +1,47 @@
+{% extends "partials/header.html" %}
+{% block main_menu %}
+    <div class="fr-header__menu fr-modal"
+         id="fr-menu-mobile"
+         aria-labelledby="fr-btn-menu-mobile">
+        <div class="fr-container">
+            <button class="fr-btn--close fr-btn" aria-controls="fr-menu-mobile">Fermer</button>
+            <div class="fr-header__menu-links"></div>
+            <nav class="fr-nav"
+                 id="fr-navigation"
+                 role="navigation"
+                 aria-label="Documentation de l'API">
+                <ul class="fr-nav__list">
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{% url 'pages:api_guide' %}"
+                           {% if api_documentation_page == "guide" %}aria-current="page"{% endif %}>Guide de l'API</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{% url 'api:redoc' %}"
+                           {% if api_documentation_page == "redoc" %}aria-current="page"{% endif %}>Référence des routes</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{% url 'pages:api_changelog' %}"
+                           {% if api_documentation_page == "changelog" %}aria-current="page"{% endif %}>Changelog</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{{ tchap_url }}"
+                           target="_blank"
+                           rel="noopener"
+                           title="Nous contacter sur Tchap - nouvelle fenêtre">Nous contacter sur Tchap</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{{ ticket_form_url }}"
+                           target="_blank"
+                           rel="noopener"
+                           title="Créer un ticket - nouvelle fenêtre">Créer un ticket</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+{% endblock main_menu %}

@@ -11,6 +11,24 @@ from presentation.api.changelog_api import published_fragments, title_html
 from presentation.pages.views import _render_guide
 
 
+@pytest.mark.parametrize(
+    "url_name", ["pages:api_guide", "api:redoc", "pages:api_changelog"]
+)
+def test_api_documentation_pages_share_the_navigation(db, client: Client, url_name):
+    response = client.get(reverse(url_name))
+
+    content = response.content.decode()
+    assert 'aria-label="Documentation de l\'API"' in content
+    for page in ("pages:api_guide", "api:redoc", "pages:api_changelog"):
+        assert f'href="{reverse(page)}"' in content
+    assert response.context["tchap_url"] in content
+    assert response.context["ticket_form_url"] in content
+    assert content.count('aria-current="page"') == 1
+    assert re.search(
+        rf'href="{re.escape(reverse(url_name))}"\s+aria-current="page"', content
+    )
+
+
 class TestApiGuideView:
     def test_page_loads_successfully(self, db, client: Client):
         response = client.get(reverse("pages:api_guide"))
