@@ -4,6 +4,174 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-07
+
+### Candidatures
+
+#### <!-- 2 --> Modified
+
+- Retire la soumission de candidature inutilisée ([#2771](https://github.com/betagouv/csplab/pull/2771))
+
+
+### Design-system
+
+#### <!-- 2 --> Modified
+
+- Retire au kit ses imports de l'API et des stores ([#2757](https://github.com/betagouv/csplab/pull/2757))
+- Ajoute un composant commun pour la zone de messages des champs ([#2759](https://github.com/betagouv/csplab/pull/2759))
+
+#### <!-- 3 --> Fixed
+
+- Nomme les cartes d'après leur titre ([#2592](https://github.com/betagouv/csplab/pull/2592))
+- Nomme le bouton du compte d'après son texte visible ([#2667](https://github.com/betagouv/csplab/pull/2667))
+- Place le bandeau d'information au début du contenu principal ([#2715](https://github.com/betagouv/csplab/pull/2715))
+- Corrige les en-têtes vides, l'ordre des titres et les repères de l'ATS ([#2720](https://github.com/betagouv/csplab/pull/2720))
+- Lit la présence des slots dans le gabarit ([#2810](https://github.com/betagouv/csplab/pull/2810))
+
+
+### Identite
+
+#### <!-- 2 --> Modified
+
+- Renomme OrganismeAction en PermissionAction ([#2581](https://github.com/betagouv/csplab/pull/2581))
+- Renomme PermissionService et sa méthode authorize ([#2590](https://github.com/betagouv/csplab/pull/2590))
+- Retire la chaîne de création de l'agent morte ([#2722](https://github.com/betagouv/csplab/pull/2722))
+- Retire le container DI et un mapper sans appelant ([#2823](https://github.com/betagouv/csplab/pull/2823))
+
+#### <!-- 3 --> Fixed
+
+- Décompte par adresse IP les appels anonymes du throttle user ([#2678](https://github.com/betagouv/csplab/pull/2678))
+
+#### <!-- 4 --> Documentation
+
+- Documente en français les routes de jeton dans Redoc ([#2679](https://github.com/betagouv/csplab/pull/2679))
+
+
+### Ingestion
+
+#### <!-- 0 --> Breaking Changes
+
+- Borne et normalise criteres et conditions dans l'API offres ([#2580](https://github.com/betagouv/csplab/pull/2580))
+- Rattache l'offre à l'organisme de son SIRET dans l'API offres ([#2586](https://github.com/betagouv/csplab/pull/2586))
+- Attribue l'identifiant des organismes créés par lot côté serveur ([#2641](https://github.com/betagouv/csplab/pull/2641))
+
+#### <!-- 1 --> Added
+
+- Habille la documentation Redoc de l'API aux couleurs du DSFR ([#2610](https://github.com/betagouv/csplab/pull/2610))
+- Ajoute un script interactif pour créer et supprimer les webhooks Talentsoft ([#2509](https://github.com/betagouv/csplab/pull/2509))
+- Ajoute le lien entre une offre et un organisme ([#2585](https://github.com/betagouv/csplab/pull/2585))
+- Ajoute la profession, le SIRET et les dates aux offres d'une source ([#2707](https://github.com/betagouv/csplab/pull/2707))
+- Enrichit la liste des offres de l'API v1 ([#2710](https://github.com/betagouv/csplab/pull/2710))
+- Choisit les champs de la liste des offres avec X-Fields ([#2708](https://github.com/betagouv/csplab/pull/2708))
+- Importe les emplois de référence RMFP_EMPL_REF_CSP depuis INGRES ([#2767](https://github.com/betagouv/csplab/pull/2767))
+- Renvoie le libellé de l'emploi de référence dans la liste des métiers ([#2768](https://github.com/betagouv/csplab/pull/2768))
+- Ajoute un bloc de navigation commun aux pages de documentation de l'API ([#2843](https://github.com/betagouv/csplab/pull/2843))
+
+#### <!-- 2 --> Modified
+
+- Ajoute le service d'enregistrement des offres ([#2582](https://github.com/betagouv/csplab/pull/2582))
+- Enregistre les offres de l'API via le service ([#2583](https://github.com/betagouv/csplab/pull/2583))
+- Retire le use case d'enregistrement des offres ([#2584](https://github.com/betagouv/csplab/pull/2584))
+- Lit la liste des offres de l'API v1 via un QuerySet ([#2705](https://github.com/betagouv/csplab/pull/2705))
+- Lit les offres d'une source de l'API v1 via un QuerySet ([#2706](https://github.com/betagouv/csplab/pull/2706))
+
+#### <!-- 3 --> Fixed
+
+- Garde l'URL des routes lisible au survol dans la documentation de l'API ([#2645](https://github.com/betagouv/csplab/pull/2645))
+- Réserve l'import de concours à la clé d'API ([#2688](https://github.com/betagouv/csplab/pull/2688))
+- Documente les 401 selon l'authentification et traduit les refus ([#2694](https://github.com/betagouv/csplab/pull/2694))
+- Désigne le parent d'un organisme par son external_id ([#2642](https://github.com/betagouv/csplab/pull/2642))
+- Ne renvoie plus le message brut d'une exception dans les offres rejetées ([#2748](https://github.com/betagouv/csplab/pull/2748))
+- Journalise l'erreur 500 de l'upsert des organismes ([#2739](https://github.com/betagouv/csplab/pull/2739))
+- Purge au démarrage de Huey les verrous de nettoyage ([#2713](https://github.com/betagouv/csplab/pull/2713))
+- Rejette une offre trop longue au lieu du lot entier ([#2745](https://github.com/betagouv/csplab/pull/2745))
+- Renvoie le libellé de l'emploi de référence dans metier_libelle ([#2769](https://github.com/betagouv/csplab/pull/2769))
+
+#### <!-- 4 --> Documentation
+
+- Met à jour le guide de l'API et le rend plus lisible avec le DSFR ([#2627](https://github.com/betagouv/csplab/pull/2627))
+- Documente les limites d'appels de chaque route dans Redoc ([#2611](https://github.com/betagouv/csplab/pull/2611))
+- Corrige l'adresse de l'interface Fret de démo dans la documentation de l'API ([#2821](https://github.com/betagouv/csplab/pull/2821))
+- Documente la compression gzip des réponses de l'API ([#2813](https://github.com/betagouv/csplab/pull/2813))
+
+
+### Recruteur
+
+#### <!-- 0 --> Breaking Changes
+
+- Uniformise le 404 des candidatures inaccessibles ([#2704](https://github.com/betagouv/csplab/pull/2704))
+
+#### <!-- 1 --> Added
+
+- Expose les actions autorisées des étapes d'organisme ([#2527](https://github.com/betagouv/csplab/pull/2527))
+- Ajoute les actions autorisées aux étapes de recrutement ([#2538](https://github.com/betagouv/csplab/pull/2538))
+- Indique si un motif de refus est requis par étape ([#2568](https://github.com/betagouv/csplab/pull/2568))
+- Modifie le motif de refus d'une candidature ([#2655](https://github.com/betagouv/csplab/pull/2655))
+- Intègre l'étiquette d'un membre de l'équipe de recrutement ([#2637](https://github.com/betagouv/csplab/pull/2637))
+- Personnalise les étapes selon leurs actions autorisées ([#2625](https://github.com/betagouv/csplab/pull/2625))
+- Interdit de modifier un autre Responsable ([#2675](https://github.com/betagouv/csplab/pull/2675))
+- Retire le motif disponibilité ([#2698](https://github.com/betagouv/csplab/pull/2698))
+- Expose le téléphone et la ville du candidat ([#2662](https://github.com/betagouv/csplab/pull/2662))
+- Edition motif refus ([#2723](https://github.com/betagouv/csplab/pull/2723))
+- Ajoute un gestionnaire d'erreurs commun à l'ATS ([#2733](https://github.com/betagouv/csplab/pull/2733))
+- Suit les droits de chaque membre ([#2724](https://github.com/betagouv/csplab/pull/2724))
+- Trie les recrutements sur le total de candidatures ([#2669](https://github.com/betagouv/csplab/pull/2669))
+- Expose type, related_type et name des activités ([#2783](https://github.com/betagouv/csplab/pull/2783))
+- Journalise documents et message d'une conversation ([#2785](https://github.com/betagouv/csplab/pull/2785))
+- Journalise les retraits d'une étiquette supprimée ([#2786](https://github.com/betagouv/csplab/pull/2786))
+
+#### <!-- 2 --> Modified
+
+- Réserve View aux écrans et Section aux blocs ([#2525](https://github.com/betagouv/csplab/pull/2525))
+- Découpe les recrutements en un écran par onglet ([#2528](https://github.com/betagouv/csplab/pull/2528))
+- Renomme not_supprimes en actives (organismes) ([#2654](https://github.com/betagouv/csplab/pull/2654))
+- Ouvre la modale de refus selon motif_refus_required ([#2624](https://github.com/betagouv/csplab/pull/2624))
+- Uniformise l'affichage du nom des personnes ([#2702](https://github.com/betagouv/csplab/pull/2702))
+- Remonte le rôle du demandeur dans les listes ([#2690](https://github.com/betagouv/csplab/pull/2690))
+- Découpe le panneau en un écran par onglet ([#2619](https://github.com/betagouv/csplab/pull/2619))
+- Imbrique les sous-routes de notes et messages ([#2622](https://github.com/betagouv/csplab/pull/2622))
+- Réunit les formulaires d'ajout d'un agent à un organisme ou à une équipe ([#2760](https://github.com/betagouv/csplab/pull/2760))
+- Prépare le schéma du journal d'audit ([#2775](https://github.com/betagouv/csplab/pull/2775))
+- Journal d'audit des étapes et des agents ([#2778](https://github.com/betagouv/csplab/pull/2778))
+- Journal d'audit des notes, messages et comptes ([#2779](https://github.com/betagouv/csplab/pull/2779))
+- Rattache les anciennes lignes du journal d'audit ([#2780](https://github.com/betagouv/csplab/pull/2780))
+
+#### <!-- 3 --> Fixed
+
+- Uniformise le 404 des endpoints de candidature ([#2636](https://github.com/betagouv/csplab/pull/2636))
+- Met à jour la liste du kanban après un changement d'étape ([#2666](https://github.com/betagouv/csplab/pull/2666))
+- Renomme le bouton d'ajout d'étape ([#2695](https://github.com/betagouv/csplab/pull/2695))
+- Nomme un agent en attente par email ([#2700](https://github.com/betagouv/csplab/pull/2700))
+- Met au pluriel le titre de la colonne des messages ([#2670](https://github.com/betagouv/csplab/pull/2670))
+- Traduit OperationOrganismeRefusee en 403 au détail ([#2744](https://github.com/betagouv/csplab/pull/2744))
+- Trie par clé les candidatures verrouillées en lot ([#2746](https://github.com/betagouv/csplab/pull/2746))
+- Pas d'audit d'étape pour un lot sans déplacement ([#2747](https://github.com/betagouv/csplab/pull/2747))
+- Garde la date d'origine d'un agent déjà révoqué ([#2750](https://github.com/betagouv/csplab/pull/2750))
+
+
+### Referentiel
+
+#### <!-- 1 --> Added
+
+- Crée la table des emplois de référence et la relie aux métiers ([#2766](https://github.com/betagouv/csplab/pull/2766))
+
+#### <!-- 2 --> Modified
+
+- Retire IBatchUpdate et IUnitOfWork ([#2719](https://github.com/betagouv/csplab/pull/2719))
+
+
+### Tooling
+
+#### <!-- 1 --> Added
+
+- Affiche les secrets de démo et de prod à recopier dans Vaultwarden ([#2626](https://github.com/betagouv/csplab/pull/2626))
+- Ajoute un environnement mise optionnel pour portless ([#2692](https://github.com/betagouv/csplab/pull/2692))
+
+#### <!-- 4 --> Documentation
+
+- Ajoute deux ADR, format des décisions et rangement des docs ([#2652](https://github.com/betagouv/csplab/pull/2652))
+
+
 ## [0.7.0] - 2026-11-23
 
 ### Candidatures
