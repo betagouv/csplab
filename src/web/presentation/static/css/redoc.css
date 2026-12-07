@@ -70,3 +70,74 @@
 .csplab-redoc button:has(> .http-verb):not(:disabled):active {
     background-color: #2a2a2a;
 }
+
+/* Aligns the Redoc side menu with the DSFR side menu of the other documentation pages. */
+.csplab-redoc .menu-content {
+    border-right: 1px solid var(--border-default-grey);
+}
+
+.csplab-redoc .menu-content [role="search"] {
+    padding: 1rem 1.5rem 0.5rem 1rem;
+}
+
+.csplab-redoc .menu-content label {
+    position: relative;
+    padding: 0.75rem 1.5rem 0.75rem 1rem;
+    color: var(--text-action-high-grey);
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+.csplab-redoc .menu-content label.-depth0 {
+    padding-bottom: 0.5rem;
+    color: var(--text-title-grey);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+    opacity: 1;
+    text-transform: none;
+}
+
+.csplab-redoc .menu-content label.-depth1 {
+    font-weight: 700;
+}
+
+.csplab-redoc .menu-content label.-depth2 {
+    padding-left: 1.75rem;
+    font-weight: 400;
+}
+
+.csplab-redoc .menu-content label.-depth3 {
+    padding-left: 2.5rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.csplab-redoc .menu-content label:hover {
+    background-color: var(--background-default-grey-hover);
+}
+
+.csplab-redoc .menu-content li[aria-expanded="true"] > label.-depth1 {
+    background-color: var(--background-open-blue-france);
+}
+
+.csplab-redoc .menu-content label.active {
+    background-color: transparent;
+    color: var(--text-active-blue-france);
+}
+
+.csplab-redoc .menu-content label.active::before {
+    content: "";
+    position: absolute;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    left: 0;
+    width: 2px;
+    background-color: var(--border-active-blue-france);
+}
+
+.csplab-redoc .menu-content label > svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentcolor;
+}
