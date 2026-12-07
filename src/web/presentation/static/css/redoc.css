@@ -73,7 +73,7 @@
 
 /* Aligns the Redoc side menu with the DSFR side menu of the other documentation pages. */
 .csplab-redoc .menu-content {
-    box-shadow: inset -1px 0 0 0 var(--border-default-grey);
+    border-right: 1px solid var(--border-default-grey);
 }
 
 .csplab-redoc .menu-content [role="search"] {
