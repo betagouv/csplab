@@ -28,7 +28,7 @@ const close = computed(() => Boolean(offre.value?.recrutementClos) || offre.valu
 // Les candidatures changent d'étape dans le kanban sans passer par le proto : on recalcule à chaque changement de page.
 const version = ref(0)
 
-// --- Emplacements : le menu après « Paramètres », les bandeaux en tête du contenu de l'onglet ---
+// --- Emplacements : le menu après « Paramètres », les bandeaux dans l'en-tête de la page ---
 const hoteMenu = shallowRef<HTMLElement | null>(null)
 const hoteBandeau = shallowRef<HTMLElement | null>(null)
 function placer() {
@@ -42,15 +42,17 @@ function placer() {
     parametres.after(el)
     hoteMenu.value = el
   }
-  // Dans le contenu de l'onglet, au-dessus de la barre d'outils, plutôt que collé aux onglets (Alice, 08/12/2026).
-  const contenu = offre.value && document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-container__content--with-tabs')
-  if (!contenu) {
+  // Dans l'en-tête de la page, sous la ligne d'informations : l'information concerne tout le recrutement, pas seulement
+  // les candidatures (Alice, 08/12/2026). Elle reste au-dessus du filet des onglets, avec de l'espace.
+  const entete = offre.value && document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-header__main-row')
+  if (!entete) {
     hoteBandeau.value = null
   }
-  else if (!hoteBandeau.value?.isConnected || contenu.firstElementChild !== hoteBandeau.value) {
+  else if (!hoteBandeau.value?.isConnected || hoteBandeau.value.parentElement !== entete || entete.lastElementChild !== hoteBandeau.value) {
     hoteBandeau.value?.remove()
     const el = document.createElement('div')
-    contenu.prepend(el)
+    el.className = 'bandeau-hote'
+    entete.append(el)
     hoteBandeau.value = el
   }
 }
@@ -266,21 +268,15 @@ const suggestion = computed(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--csp-space-2) var(--csp-space-3);
-  margin-bottom: var(--csp-space-4);
-  padding: var(--csp-space-3) var(--csp-space-4);
-  border-left: 4px solid var(--border-default-grey);
+  padding: var(--csp-space-2) var(--csp-space-4);
   border-radius: var(--csp-surface-radius);
-  background: var(--background-alt-grey);
+  background: var(--background-contrast-grey);
   font-size: var(--csp-font-size-sm);
   color: var(--text-default-grey);
 }
 
 .bandeau--suggestion {
-  border-left-color: var(--border-plain-info);
-  background: color-mix(in sRGB, var(--background-contrast-info) 15%, var(--background-default-grey));
-}
-
-.bandeau--suggestion > :first-child {
+  background: var(--background-contrast-info);
   color: var(--text-default-info);
 }
 
@@ -330,5 +326,14 @@ const suggestion = computed(() => {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-title-grey);
+}
+</style>
+
+<style lang="scss">
+// Hôte du bandeau, dernier élément de la ligne principale de l'en-tête (grille de `shared/entete.scss`) : toute la largeur,
+// sous les informations.
+.vraies-pages .csp-page-header__main-row > .bandeau-hote {
+  grid-column: 1 / -1;
+  margin-top: var(--csp-space-4);
 }
 </style>
