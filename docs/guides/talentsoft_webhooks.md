@@ -1,42 +1,26 @@
-# Talentsoft Webhooks
+# Webhooks Talentsoft
 
-Webhooks can be used to subscribe to certain events. When one of those events is triggered, Talentsoft will send a HTTP `POST` payload to the webhook's configured URL. Webhooks can be used to be notified about vacancies status changes, application progression, or candidate hiring.
+Par un [webhook](https://developers.cegid.com/docreference/BusinessUnits/Recruiting-developer-portal/webhooks/_index.html), Talentsoft prévient l'ingestion quand une offre est créée, modifiée, supprimée ou change de statut. Par défaut, il envoie ces changements toutes les 15 minutes.
 
-By default, the mechanism to call peers to inform them of any change **is triggered every 15 minutes** but can be modified by the client.
+## Avant de créer un webhook
 
-## Documentation
+Les identifiants « back » de l'instance Talentsoft sont à déclarer dans les deux services :
 
-- [API](https://developers.cegid.com/api-details#api=cegid-talentsoft-recruiting-customer&product=cegid-talentsoft#webhooks) (see "Webhooks" endpoints)
-- [Webhooks](https://developers.cegid.com/docreference/BusinessUnits/Recruiting-developer-portal/webhooks/_index.html)
+1. Dans l'administration Django du web, une `Source` de type `TALENTSOFT`, avec le client ID dans `client_id_back`.
+2. Dans le [secret](env_variables.md) `TALENTSOFT_CREDENTIALS` de l'ingestion, une entrée avec `client_id`, `client_secret`, `base_url` et `"role": "back"`.
 
-## Creating and deleting webhooks
+L'ingestion lit ces déclarations à son démarrage : la redémarrer après un changement.
 
-### Prerequisites
+## Créer ou supprimer un webhook
 
-Before creating webhooks for an instance, its back credentials must already be configured on both services, otherwise every webhook received is rejected:
+La [tâche mise](mise.md) `mise run ingestion:talentsoft:webhooks` pose les questions une par une : action, instance, adresse à appeler et événements, ou `hookId` à supprimer. Elle propose les instances du secret `TALENTSOFT_CREDENTIALS` chargé en local, ou la saisie d'autres identifiants. Elle contacte Talentsoft après une confirmation finale.
 
-- **web**: a `Source` of type `TALENTSOFT` (Django admin) whose `client_id_back` is the client ID of the webhooks. Ingestion loads the sources from web at startup only: restart ingestion after adding or changing one. Without it, ingestion answers `403 Invalid client_id`.
-- **ingestion**: an entry `{"client_id", "client_secret", "base_url", "role": "back"}` in `TALENTSOFT_CREDENTIALS` (Scaleway secret), used to verify the webhook signatures. Without it, ingestion answers `500 TalentSoft credentials not configured`. The script also lists the instances from these credentials.
+Elle affiche ensuite un résumé, à copier dans Vaultwarden : ses `hookId` sont nécessaires pour supprimer les webhooks. Après une suppression, la note est à mettre à jour.
 
+## En cas de blocage
 
-Use the interactive script:
+- Création ou suppression refusée par Talentsoft : les opérations déjà faites sont conservées, et leurs `hookId` sont dans le résumé. Une coupure réseau ou un Ctrl+C arrête la tâche avant ce résumé : les webhooks déjà créés restent actifs, et leurs `hookId` ne sont pas affichés.
+- Webhook refusé avec « Invalid client_id » (403) : la `Source` manque dans le web, ou l'ingestion est à redémarrer.
+- Webhook refusé avec « TalentSoft credentials not configured » (500) : l'entrée manque dans `TALENTSOFT_CREDENTIALS`, ou l'ingestion est à redémarrer.
 
-```sh
-mise run ingestion:talentsoft:webhooks
-```
-
-It asks for:
-
-1. the action: create or delete webhooks;
-2. the Talentsoft instance, among the `back` credentials of `TALENTSOFT_CREDENTIALS` (loaded from Scaleway, see `env.d/ingestion-example`), or other credentials typed by hand (the client secret is not echoed);
-3. to create: the callback URL (prod, demo or another URL) and the events, `vacancy_new vacancy_update vacancy_deleted vacancy_status` by default;
-4. to delete: the `hookId`s to delete, separated by spaces, commas or new lines.
-
-Nothing is sent to Talentsoft before a final confirmation.
-
-The script then prints a summary to copy into Vaultwarden: date, instance, client ID, callback URL and the `hookId` of each event. Keep it: these `hookId`s are needed to delete webhooks later. If a creation fails, the script stops, the webhooks already created stay active, and their `hookId`s are still printed in the summary. After a deletion, update the Vaultwarden entry from the summary of deleted `hookId`s.
-
-The script calls these endpoints, with a token from `POST {base_url}api/token` (`client_credentials` grant, `Customer` scope):
-
-- `POST {base_url}api/system/v1/webhooks` with `{"event", "callbackUrl", "pingUrl"}`, which returns `data.hookId`;
-- `DELETE {base_url}api/system/v1/webhooks/{hookId}`.
+La [documentation de l'API](https://developers.cegid.com/api-details#api=cegid-talentsoft-recruiting-customer&product=cegid-talentsoft#webhooks) décrit les appels que fait la tâche.
