@@ -32,6 +32,14 @@ bin/start_flower.sh &
 wait
 """
 
+[tasks."flower:remote"]
+alias = "ingestion:flower:remote"
+description = "Run Flower locally on the demo or prod Celery broker, through a Scalingo SSH tunnel (-- demo|prod)"
+tools = { scalingo-cli = "1" }
+depends = ["install"]
+raw = true
+run = "bin/flower_remote.sh"
+
 [tasks."db:create"]
 alias = "ingestion:db:create"
 description = "Create the ingestion database"

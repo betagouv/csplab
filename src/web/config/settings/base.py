@@ -437,7 +437,10 @@ def _doc_api_markdown(filename: str) -> str:
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CSPLab API",
-    "DESCRIPTION": "Référence des routes de l'API CSPLab.",
+    "DESCRIPTION": (
+        "API publique de CSPLab : offres d'emploi de la fonction publique, "
+        "métiers, organismes et concours."
+    ),
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "PREPROCESSING_HOOKS": [

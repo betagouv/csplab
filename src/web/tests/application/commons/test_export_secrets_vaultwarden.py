@@ -23,12 +23,15 @@ SECRETS = [
 ]
 
 
+PROD_SERVICES = ("web", "ocr", "ingestion")
+
+
 def _diff(secrets, previous_secrets):
-    grouped = group_by_service(secrets)
+    grouped = group_by_service(secrets, PROD_SERVICES)
     previous = (
         None
         if previous_secrets is None
-        else fingerprints(group_by_service(previous_secrets), KEY)
+        else fingerprints(group_by_service(previous_secrets, PROD_SERVICES), KEY)
     )
     return {
         diff.name: diff
@@ -76,10 +79,10 @@ def test_unchanged_secrets_are_up_to_date():
 
 @pytest.fixture
 def fetch_secrets():
-    cache.delete("secrets_export:prod")
+    cache.delete_many(["secrets_export:prod", "secrets_export:demo"])
     with patch("scaleway_secrets.fetch.fetch_secrets", return_value=SECRETS) as mock:
         yield mock
-    cache.delete("secrets_export:prod")
+    cache.delete_many(["secrets_export:prod", "secrets_export:demo"])
 
 
 @pytest.mark.parametrize("env", ["", "dev", "staging"])
@@ -96,6 +99,15 @@ def test_reads_the_three_services_of_the_env(fetch_secrets):
     fetch_secrets.assert_called_once_with(("web", "ocr", "ingestion"), "prod")
     assert export.last_exported_at is None
     assert export.needs_update
+
+
+def test_demo_skips_ocr(fetch_secrets):
+    fetch_secrets.return_value = [s for s in SECRETS if s[0] != "ocr"]
+
+    export = prepare_secrets_export("demo")
+
+    fetch_secrets.assert_called_once_with(("web", "ingestion"), "demo")
+    assert [note.name for note in export.notes] == ["/web/demo", "/ingestion/demo"]
 
 
 def test_saved_export_makes_next_one_up_to_date_without_storing_values(

@@ -1,5 +1,4 @@
 from unittest.mock import Mock, patch
-from uuid import uuid4
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -16,11 +15,14 @@ from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import MessageModel
 from infrastructure.factories.candidate.candidature_django_factory import (
-    CandidatureDjangoFactory,
     create_recrutement_and_candidature_for_agent,
 )
 from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationDjangoFactory,
+)
+from tests.utils.conversation_denials import (
+    CONVERSATION_DENIALS,
+    conversation_without_message,
 )
 from tests.utils.message_documents import PDF_BYTES
 
@@ -126,56 +128,20 @@ def test_nothing_is_persisted_when_the_audit_log_fails(db):
     assert not MessageModel.objects.exists()
 
 
-def _unknown_conversation():
+@pytest.mark.parametrize("build_ids", CONVERSATION_DENIALS)
+def test_conversation_not_of_the_candidature_is_not_found(db, build_ids):
     agent, organisme, recrutement, candidature = (
         create_recrutement_and_candidature_for_agent()
     )
-    return (
-        organisme.id,
-        recrutement.pk,
-        candidature.pk,
-        uuid4(),
-        agent.utilisateur,
-    )
+    ids = build_ids(organisme, recrutement, candidature, conversation_without_message)
 
-
-def _conversation_from_another_candidature():
-    agent, organisme, recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent()
-    )
-    other_candidature = CandidatureDjangoFactory(etape=candidature.etape)
-    return (
-        organisme.id,
-        recrutement.pk,
-        candidature.pk,
-        ConversationDjangoFactory(candidature=other_candidature).pk,
-        agent.utilisateur,
-    )
-
-
-@pytest.mark.parametrize(
-    "build_args,error",
-    [
-        (_unknown_conversation, ConversationInexistante),
-        (_conversation_from_another_candidature, ConversationInexistante),
-    ],
-    ids=[
-        "unknown_conversation",
-        "conversation_from_another_candidature",
-    ],
-)
-def test_conversation_not_of_the_candidature_is_not_found(db, build_args, error):
-    organisme_id, recrutement_id, candidature_id, conversation_id, utilisateur = (
-        build_args()
-    )
-
-    with pytest.raises(error):
+    with pytest.raises(ConversationInexistante):
         reply_conversation(
-            organisme_id=organisme_id,
-            recrutement_id=recrutement_id,
-            candidature_id=candidature_id,
-            conversation_id=conversation_id,
+            organisme_id=ids.organisme_id,
+            recrutement_id=ids.recrutement_id,
+            candidature_id=ids.candidature_id,
+            conversation_id=ids.conversation_id,
             content=fake.sentence(nb_words=30),
             documents=[],
-            utilisateur=utilisateur,
+            utilisateur=agent.utilisateur,
         )

@@ -139,7 +139,7 @@ scalingo --app csplab-web run python manage.py export_secrets_vaultwarden
 ```
 
 - It reads `SCALEWAY_ENV` and refuses anything other than `demo` or `prod`.
-- It reads every secret under `/web/{env}`, `/ocr/{env}` and `/ingestion/{env}` with the app's `SCW_*` credentials, which must be allowed to read the three paths. If one of the three paths returns no secret (missing rights, wrong project, typo), the command stops with an error instead of printing an empty note that would overwrite a valid backup.
+- It reads every secret under `/web/{env}`, `/ocr/{env}` and `/ingestion/{env}` with the app's `SCW_*` credentials, which must be allowed to read these paths. Demo has no OCR app yet, so `/ocr/demo` is skipped. If one of the paths returns no secret (missing rights, wrong project, typo), the command stops with an error instead of printing an empty note that would overwrite a valid backup.
 - For each note to update, it prints the added, removed and changed names, then the full note content to paste in place of the old one. Notes without changes are listed as up to date, without their content.
 - The state of the last export lives in the Django cache (Redis), under `secrets_export:{env}`, without expiry: the date of the last run and, for each secret name, an HMAC-SHA256 of its value keyed with `SECRET_KEY`. No value is stored in clear, and reading Redis does not allow brute-forcing a weak secret.
 - `--force` prints every note in full, even the up-to-date ones, without clearing the saved state: as on a regular run, the state is saved only after confirmation.

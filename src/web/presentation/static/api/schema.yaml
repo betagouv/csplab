@@ -2,7 +2,8 @@ openapi: 3.0.3
 info:
   title: CSPLab API
   version: 0.0.1
-  description: Référence des routes de l'API CSPLab.
+  description: 'API publique de CSPLab : offres d''emploi de la fonction publique,
+    métiers, organismes et concours.'
 paths:
   /api/changelog.atom:
     get:
