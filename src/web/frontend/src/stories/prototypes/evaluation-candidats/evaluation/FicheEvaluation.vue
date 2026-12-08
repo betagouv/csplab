@@ -3,7 +3,7 @@
 import type { Avis, CritereId, Evaluation } from '../data/evaluations'
 // Onglet « Évaluation » du panneau d'une candidature, en petits blocs (Alice, 08/12/2026) : profil, avis sur la
 // candidature (5 critères notés de 1 à 3, autres outils ; la date d'entretien vient du changement d'étape), priorité légale (sélection multiple).
-// L'avis d'entretien est dans la colonne de droite du panneau (`AvisEntretien.vue`), visible depuis tous les onglets. Tout s'enregistre au fil de la saisie.
+// L'avis d'entretien est le 1er bloc (`AvisEntretien.vue`). Tout s'enregistre au fil de la saisie.
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
@@ -14,6 +14,7 @@ import { BAREME, criteres, CRITERES_IDS, evaluationDe, nbNotes, PRIORITES_MUTATI
 import NoteCritere from '../shared/NoteCritere.vue'
 import SelecteurMultiple from '../shared/SelecteurMultiple.vue'
 import TotalNote from '../shared/TotalNote.vue'
+import AvisEntretien from './AvisEntretien.vue'
 
 const props = defineProps<{ candidature: CandidatureParams }>()
 
@@ -75,6 +76,10 @@ const statut = computed(() => {
       :title="evaluation.prioritesMutation.length > 1 ? 'Priorités légales de mutation' : 'Priorité légale de mutation'"
       :description="`${evaluation.prioritesMutation.join(', ')} : ce candidat doit être reçu en entretien.`"
     />
+
+    <div class="fiche-evaluation__section">
+      <AvisEntretien :candidature="candidature" />
+    </div>
 
     <section class="fiche-evaluation__section">
       <h3 class="fiche-evaluation__titre">

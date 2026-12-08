@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Avis d'entretien, en haut de la colonne de droite du panneau d'une candidature (Alice, 08/12/2026) : la personne
-// qui évalue le retrouve à tout moment, quel que soit l'onglet ouvert (CV, Évaluation, Documents, Notes).
+// Avis d'entretien, 1er bloc de l'onglet « Évaluation » (Alice, 08/12/2026) : la personne qui évalue le trouve tout de
+// suite. Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
+// kanban peuvent leur suffire.
 // Un bouton tant qu'il est vide, puis un champ long ; la conclusion alimente la colonne « Avis » de la grille.
 /* eslint-disable no-restricted-imports -- proto : reprend les briques du panneau d'une candidature */
 import type { Avis, Evaluation } from '../data/evaluations'
@@ -8,9 +9,8 @@ import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
+import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
-import CandidatureAsideTitle from '@/features/candidatures/components/CandidatureAsideTitle.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { evaluationDe } from '../data/evaluations'
 
@@ -53,15 +53,18 @@ async function ajouter() {
     class="avis-entretien"
     :aria-labelledby="titreId"
   >
-    <CandidatureAsideTitle :id="titreId">
+    <h3
+      :id="titreId"
+      class="avis-entretien__titre"
+    >
       Avis d'entretien
-    </CandidatureAsideTitle>
+    </h3>
     <CspTextarea
       v-if="evaluation.observations || ajout"
       ref="champ"
       v-model="evaluation.observations"
       aria-label="Avis d'entretien"
-      :rows="6"
+      :rows="8"
     />
     <CspButton
       v-else
@@ -73,11 +76,10 @@ async function ajouter() {
       size="sm"
       @click="ajouter"
     />
-    <!-- Boutons radio les uns sous les autres : le sélecteur segmenté ne tient pas dans la colonne de droite. -->
-    <CspRadioGroup
+    <CspSegmentedControl
       v-model="conclusion"
       :options="AVIS"
-      label="Conclusion de l'entretien"
+      legend="Conclusion de l'entretien"
       size="sm"
     />
   </section>
@@ -87,7 +89,13 @@ async function ajouter() {
 .avis-entretien {
   display: flex;
   flex-direction: column;
-  gap: var(--csp-space-3);
+  gap: 1rem;
+}
+
+.avis-entretien__titre {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 
 .avis-entretien__ajout {

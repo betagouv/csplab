@@ -31,13 +31,12 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   (motivation, rémunération attendue, comment le candidat a connu l'offre, observations, conclusion).
   **En petits blocs** (Alice, 08/12/2026) : Profil · Avis sur la candidature (5 critères, total, autres outils ; la date
   d'entretien n'est plus demandée : elle est remplie au passage à l'étape Entretien, Alice, 08/12/2026) · Priorité légale (champ de sélection multiple : le premier choix, puis « +1 », « +2 »… ; aide « Un
-  candidat prioritaire doit être reçu en entretien ») . **Avis d'entretien** déplacé en haut de la colonne de droite du
-  panneau (Alice, 08/12/2026 : la personne qui évalue doit le trouver à tout moment) : visible depuis les onglets
-  Candidature, Évaluation, Documents et Notes (la colonne est masquée sur Historique et Messages, comme dans
-  l'application). Bouton « Ajouter un avis d'entretien », puis un champ long ; conclusion favorable / non favorable
-  en boutons radio les uns sous les autres (le sélecteur segmenté ne tient pas dans la colonne), qui alimente la
-  colonne « Avis » de la grille. Motivation, rémunération et « comment le candidat a connu l'offre » ne sont plus
-  demandés.
+  candidat prioritaire doit être reçu en entretien ») . **Avis d'entretien** en 1er bloc de l'onglet (Alice, 08/12/2026 :
+  la personne qui évalue doit le trouver tout de suite) : bouton « Ajouter un avis d'entretien », puis un champ long,
+  et la conclusion favorable / non favorable qui alimente la colonne « Avis » de la grille. Essayé en haut de la
+  colonne de droite du panneau, puis **écarté** : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
+  kanban peuvent suffire à certains ; la colonne de droite doit rester commune à tous. Motivation, rémunération et
+  « comment le candidat a connu l'offre » ne sont plus demandés.
 - **Colonne de droite du panneau** (activités, étiquettes, note rapide), comme la maquette Figma : l'application la
   passe sous le contenu dès que le panneau fait moins de 64rem, donc sur la plupart des portables ; avec l'onglet
   Évaluation, la page défilait sans fin. Le proto utilise une copie du panneau (`evaluation/CandidaturePanelViewProto.vue`)

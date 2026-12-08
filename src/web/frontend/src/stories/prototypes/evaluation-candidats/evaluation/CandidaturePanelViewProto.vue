@@ -43,7 +43,6 @@ import { formatCandidatName, formatCandidatureMeta } from '@/features/candidatur
 import { candidatureDetailQuery } from '@/features/candidatures/queries'
 import { useConversations } from '@/features/messages/composables/useConversations'
 import { can } from '@/utils/authorizedActions'
-import AvisEntretien from './AvisEntretien.vue'
 
 const props = defineProps<{
   organismeUuid: string
@@ -271,7 +270,6 @@ function handleUpdateOpen(open: boolean): void {
               aria-label="Suivi de la candidature"
             >
               <template v-if="candidature">
-                <AvisEntretien :candidature="candidatureParams" />
                 <CandidatureMotifRefus
                   v-if="candidature.motif_refus"
                   :motif="candidature.motif_refus.label"
