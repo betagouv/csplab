@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{At as t,Nt as n,gt as r,m as i}from"./iframe-91HuXbt1.js";function a(e,i=250){let a=n(o(e)),s;return r(e,e=>{clearTimeout(s),s=setTimeout(()=>{a.value=e},i)}),t(()=>clearTimeout(s)),a}function o(e){return typeof e==`function`?e():e.value}function s(){return(s=e((()=>{i()})))()}export{a as n,s as t};
