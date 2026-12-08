@@ -29,6 +29,12 @@ const AVIS: { value: Avis | 'aucun', label: string }[] = [
   { value: 'favorable', label: 'Favorable' },
   { value: 'non_favorable', label: 'Non favorable' },
 ]
+// Autres outils : « concluant », pour ne pas confondre avec l'avis du manager (Alice, 08/12/2026).
+const OUTILS: typeof AVIS = [
+  { value: 'aucun', label: 'Non renseigné' },
+  { value: 'favorable', label: 'Concluant' },
+  { value: 'non_favorable', label: 'Non concluant' },
+]
 
 function avis(cle: 'outils' | 'conclusion') {
   return computed({
@@ -154,7 +160,7 @@ function dateLisible(iso: string): string {
       </ul>
       <CspSegmentedControl
         v-model="outils"
-        :options="AVIS"
+        :options="OUTILS"
         legend="Autres outils d'aide à la décision (mise en situation, tests, références, CREP…)"
         size="sm"
       />

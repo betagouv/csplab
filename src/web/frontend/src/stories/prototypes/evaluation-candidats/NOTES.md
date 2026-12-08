@@ -16,6 +16,8 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - 5 critères notés 1 à 3 (3 compétences à compléter par poste, expérience, formation) ; total sur 15 coloré
   (5-8 orange, 9-11 jaune, 12-15 vert). Le classement = le tri sur le total.
 - Autres outils d'aide à la décision (tests, références, CREP) : favorable / non favorable.
+  Dans le proto : « Concluant / Non concluant », en texte simple, sans couleur (Alice, 08/12/2026 : « favorable » dans
+  cette colonne se confondait avec l'avis du manager, colonne « Avis »).
 - Priorités légales de mutation : un candidat prioritaire doit être reçu en entretien.
 - Une seule personne évalue (« entretien conduit par ») : pas de notes multiples par candidat.
 

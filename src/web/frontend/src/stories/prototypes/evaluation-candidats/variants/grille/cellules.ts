@@ -77,12 +77,18 @@ export const PrioriteCell = defineComponent({
 })
 
 const AVIS = { favorable: 'Favorable', non_favorable: 'Non favorable' } as const
+// Autres outils (tests, références, CREP) : d'autres mots que l'avis du manager, et sans couleur, pour ne pas les
+// confondre avec la colonne « Avis » (Alice, 08/12/2026).
+const OUTILS = { favorable: 'Concluant', non_favorable: 'Non concluant' } as const
 
 export function avisCell(cle: 'outils' | 'conclusion') {
   return defineComponent({
     props: { row: { type: Object as () => LigneGrille, required: true } },
     setup: props => () => {
       const v = props.row.evaluation[cle]
+      if (v && cle === 'outils') {
+        return h('span', OUTILS[v])
+      }
       return v
         ? h(CspBadge, { label: AVIS[v], type: v === 'favorable' ? 'success' : 'error', variant: 'soft', size: 'sm' })
         : h('span', { class: 'grille-vide' }, '—')
