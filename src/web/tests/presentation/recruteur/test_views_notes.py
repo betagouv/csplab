@@ -36,7 +36,9 @@ NOMBRE_REQUETES_LISTE_ATTENDU = (
     + 1  # candidature belongs to recrutement
     + 2  # pagination: count + page (author via select_related)
     + 1  # prefetch tags_liaisons (tag via select_related)
-    + 1  # agent's recrutement role, for the authorized actions
+)
+NOMBRE_REQUETES_LISTE_AGENT_ATTENDU = (
+    NOMBRE_REQUETES_LISTE_ATTENDU + 1  # authorize reads the agent's recrutement role
 )
 NOMBRE_REQUETES_CREATION_ATTENDU = (
     2  # authentication: session + user
@@ -448,6 +450,31 @@ class TestCandidatureNotesView:
             NoteTagDjangoFactory.create_batch(2, note=note)
 
         with django_assert_num_queries(NOMBRE_REQUETES_LISTE_ATTENDU):
+            response = authenticated_client.get(
+                _notes_url(organisme.id, recrutement.pk, candidature.id)
+            )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["count"] == NB_NOTES_N_PLUS_UN
+
+    def test_agent_does_not_reread_its_role_on_the_recrutement(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                role=AgentOrganismeRole.AGENT, utilisateur=test_user
+            )
+        )
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=agent,
+            role=AgentRecrutementRole.RECRUTEUR.value,
+        )
+        NoteDjangoFactory.create_batch(
+            NB_NOTES_N_PLUS_UN, candidature=candidature, publie_par=agent
+        )
+
+        with django_assert_num_queries(NOMBRE_REQUETES_LISTE_AGENT_ATTENDU):
             response = authenticated_client.get(
                 _notes_url(organisme.id, recrutement.pk, candidature.id)
             )

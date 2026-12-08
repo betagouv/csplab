@@ -212,11 +212,7 @@ class RecrutementQuerySet(models.QuerySet):
 
     def with_role_of(self, agent_id) -> "RecrutementQuerySet":
         return self.annotate(
-            recrutement_role=Subquery(
-                RecrutementAgentModel.objects.by_recrutement_and_agent(
-                    OuterRef("pk"), agent_id
-                ).values("role")[:1]
-            )
+            recrutement_role=recrutement_role_of(OuterRef("pk"), agent_id)
         )
 
     def with_organisme_role(self, role: AgentOrganismeRole) -> "RecrutementQuerySet":
