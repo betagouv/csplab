@@ -35,18 +35,22 @@ def update_tag(
         except TagModel.DoesNotExist as exc:
             raise TagNotFound(tag_id) from exc
 
+        ancien_nom = tag.name
         tag.name = name
         tag.color = color
         try:
             tag.save(update_fields=["updated_at", "name", "color"])
         except IntegrityError as exc:
             raise TagAlreadyExists(tag.name) from exc
+        details = {"type": "tag", "id": tag.id, "name": tag.name}
+        if ancien_nom != tag.name:
+            details["old_name"] = ancien_nom
         log_action(
             actor_id=utilisateur.username,
             actor_type=ActorType.AGENT,
             object_type=ObjectType.ORGANISME,
             object_id=organisme_id,
             action=AuditAction.TAG_UPDATED,
-            details={"type": "tag", "id": tag.id, "name": tag.name},
+            details=details,
         )
     return tag

@@ -494,8 +494,38 @@ class TestOrganismeAgentsView:
                     "type": "agent",
                     "id": str(autre_agent.utilisateur_id),
                     "role": AgentOrganismeRole.SUPERVISEUR.value,
+                    "old_role": AgentOrganismeRole.AGENT.value,
                 },
             )
+        ]
+
+    def test_update_agent_to_same_role_logs_no_old_role(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        autre_agent = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(autre_agent.utilisateur_id),
+                "role": AgentOrganismeRole.AGENT.value,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [details for *_, details in _audit_logs()] == [
+            {
+                "type": "agent",
+                "id": str(autre_agent.utilisateur_id),
+                "role": AgentOrganismeRole.AGENT.value,
+            }
         ]
 
     def test_update_revoked_agent_keeps_revocation(

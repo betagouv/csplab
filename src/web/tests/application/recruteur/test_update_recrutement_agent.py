@@ -82,6 +82,7 @@ def test_responsable_updates_agent_role(db):
         "type": "agent",
         "id": str(membre.utilisateur_id),
         "role": AgentRecrutementRole.RECRUTEUR.value,
+        "old_role": AgentRecrutementRole.CONTRIBUTEUR.value,
     }
     assert logs[0].actor_id == responsable.utilisateur_id
 

@@ -972,6 +972,7 @@ class TestUpdateRecrutementEtapesView:
             "actor_id",
             "details__id",
             "details__name",
+            "details__old_name",
         )
         expected = [
             (
@@ -981,12 +982,13 @@ class TestUpdateRecrutementEtapesView:
                 test_user.username,
                 str(etape_id),
                 nom,
+                old_name,
             )
-            for etape_id, action, nom in [
-                (second.id, "EtapeReordonnee", "Second"),
-                (entretien.id, "EtapeReordonnee", "Entretien RH"),
-                (entretien.id, "EtapeRenommee", "Entretien RH"),
-                (nouvelle_id, "EtapeAjoutee", response.json()[-1]["nom"]),
+            for etape_id, action, nom, old_name in [
+                (second.id, "EtapeReordonnee", "Second", None),
+                (entretien.id, "EtapeReordonnee", "Entretien RH", None),
+                (entretien.id, "EtapeRenommee", "Entretien RH", "Entretien"),
+                (nouvelle_id, "EtapeAjoutee", response.json()[-1]["nom"], None),
             ]
         ]
         expected.append(
@@ -995,6 +997,7 @@ class TestUpdateRecrutementEtapesView:
                 recrutement.pk,
                 "RecrutementEtapesMisesAJour",
                 test_user.username,
+                None,
                 None,
                 None,
             )
