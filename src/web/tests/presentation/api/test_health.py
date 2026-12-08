@@ -1,0 +1,58 @@
+import pytest
+from django.core.cache import cache
+from django.test import override_settings
+from django.urls import reverse
+from rest_framework import status
+
+from application.commons.services.check_health import (
+    WORKER_HEARTBEAT_CACHE_KEY,
+    record_worker_heartbeat,
+)
+
+URL = reverse("api:health")
+PROBE_CREDENTIAL = "probe-credential"
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def no_heartbeat():
+    cache.delete(WORKER_HEARTBEAT_CACHE_KEY)
+
+
+@override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
+def test_returns_200_when_every_check_passes(api_client):
+    record_worker_heartbeat()
+
+    response = api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data == {
+        "database": "ok",
+        "redis": "ok",
+        "s3": "ok",
+        "worker": "ok",
+    }
+
+
+@override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
+def test_returns_503_when_a_check_fails(api_client):
+    response = api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
+
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    assert response.data["worker"] == "error"
+
+
+@override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
+@pytest.mark.parametrize("headers", [{}, {"HTTP_X_HEALTHCHECK_TOKEN": "wrong"}])
+def test_rejects_a_missing_or_wrong_token(api_client, headers):
+    response = api_client.get(URL, **headers)
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@override_settings(HEALTHCHECK_TOKEN="")
+def test_rejects_every_request_when_no_token_is_configured(api_client):
+    response = api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN="")
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
