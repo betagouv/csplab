@@ -29,6 +29,16 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - **Onglet « Évaluation »** dans le panneau d'une candidature (2e onglet), quel que soit l'affichage : profil
   statutaire, présélection (5 critères, total, autres outils, priorité de mutation, date d'entretien), entretien
   (motivation, rémunération attendue, comment le candidat a connu l'offre, observations, conclusion).
+  **En petits blocs** (Alice, 08/12/2026) : Profil · Avis sur la candidature (5 critères, total, autres outils, date
+  d'entretien) · Priorité légale (champ de sélection multiple : le premier choix, puis « +1 », « +2 »… ; aide « Un
+  candidat prioritaire doit être reçu en entretien ») · Avis d'entretien (bouton « Ajouter un avis d'entretien », puis
+  un champ long). Les autres champs de l'entretien (motivation, rémunération, comment le candidat a connu l'offre,
+  conclusion favorable / non favorable) ne sont plus dans la fiche ; la colonne « Avis » de la grille garde les
+  données de démo et le passage en Refus.
+- **Colonne de droite du panneau** (activités, étiquettes, note rapide), comme la maquette Figma : l'application la
+  passe sous le contenu dès que le panneau fait moins de 64rem, donc sur la plupart des portables ; avec l'onglet
+  Évaluation, la page défilait sans fin. Le proto utilise une copie du panneau (`evaluation/CandidaturePanelViewProto.vue`)
+  qui la garde à droite jusqu'à 44rem, colonne de 18rem. À discuter à l'intégration.
 - ~~A1. Affichage « Grille » à côté de Kanban et Liste~~ : écartée par Alice le 08/12/2026 au profit de A1 bis (« la
   version dans le menu fonctionne beaucoup mieux »). Retirée du proto.
 - **A1 bis. Onglet « Grille de sélection »** (retenue, Alice, 08/12/2026) : la grille au niveau des onglets du
@@ -102,6 +112,8 @@ distinctes, ou un onglet de page lu sur la route parente.
   (3 boutons radio, recliquer efface). Candidat à un composant partagé si la notation est retenue.
 - **Total coloré** (`TotalNote.vue`) : paliers de couleur propres à la grille, faits avec les couleurs DSFR
   émeraude / tournesol / terre battue.
+- **Sélection multiple** : pas de composant ; le proto assemble CspPopover et CspCheckboxGroup avec l'apparence de
+  CspSelect (`shared/SelecteurMultiple.vue`), le champ montre le premier choix puis « +X ».
 - Saisie de date : toujours au format AAAA-MM-JJ (CspInput n'accepte pas `type="date"`, voir l'autre proto).
 
 ## Suite prévue

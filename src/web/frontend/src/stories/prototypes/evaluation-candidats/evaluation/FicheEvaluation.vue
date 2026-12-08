@@ -1,21 +1,21 @@
 <script setup lang="ts">
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
 import type { Avis, CritereId, Evaluation } from '../data/evaluations'
-// Onglet « Évaluation » du panneau d'une candidature : la fiche individuelle de la grille du ministère de la Culture,
-// en deux temps. Présélection sur dossier (profil statutaire, 5 critères notés de 1 à 3, autres outils, priorité
-// légale de mutation), puis entretien (champs libres et conclusion). Tout s'enregistre au fil de la saisie.
+// Onglet « Évaluation » du panneau d'une candidature, en petits blocs (Alice, 08/12/2026) : profil, avis sur la
+// candidature (5 critères notés de 1 à 3, autres outils, date d'entretien), priorité légale (sélection multiple),
+// avis d'entretien (un bouton, puis un champ long). Tout s'enregistre au fil de la saisie.
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
-import CspCheckboxGroup from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
-import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
-import { BAREME, criteres, CRITERES_IDS, evaluationDe, nbNotes, PRIORITES_MUTATION, total, VECTEURS } from '../data/evaluations'
+import { BAREME, criteres, CRITERES_IDS, evaluationDe, nbNotes, PRIORITES_MUTATION, total } from '../data/evaluations'
 import NoteCritere from '../shared/NoteCritere.vue'
+import SelecteurMultiple from '../shared/SelecteurMultiple.vue'
 import TotalNote from '../shared/TotalNote.vue'
 
 const props = defineProps<{ candidature: CandidatureParams }>()
@@ -25,19 +25,14 @@ const ligne = computed(() => liste.data.value?.results.find(c => c.uuid === prop
 const evaluation = computed<Evaluation | undefined>(() => ligne.value && evaluationDe(ligne.value))
 const libelles = computed(() => criteres(props.candidature.recrutementUuid))
 
-const AVIS: { value: Avis | 'aucun', label: string }[] = [
-  { value: 'aucun', label: 'Non renseigné' },
-  { value: 'favorable', label: 'Favorable' },
-  { value: 'non_favorable', label: 'Non favorable' },
-]
 // Autres outils : « concluant », pour ne pas confondre avec l'avis du manager (Alice, 08/12/2026).
-const OUTILS: typeof AVIS = [
+const OUTILS: { value: Avis | 'aucun', label: string }[] = [
   { value: 'aucun', label: 'Non renseigné' },
   { value: 'favorable', label: 'Concluant' },
   { value: 'non_favorable', label: 'Non concluant' },
 ]
 
-function avis(cle: 'outils' | 'conclusion') {
+function avis(cle: 'outils') {
   return computed({
     get: () => evaluation.value?.[cle] ?? 'aucun',
     set: (v: Avis | 'aucun') => {
@@ -48,10 +43,8 @@ function avis(cle: 'outils' | 'conclusion') {
   })
 }
 const outils = avis('outils')
-const conclusion = avis('conclusion')
 
 const OPTIONS_PRIORITE = PRIORITES_MUTATION.map(p => ({ value: p, label: p }))
-const OPTIONS_VECTEUR = VECTEURS.map(v => ({ value: v, label: v }))
 
 function note(id: CritereId) {
   return computed({
@@ -73,8 +66,16 @@ const statut = computed(() => {
   return p.statut === 'titulaire' ? `Titulaire — ${p.corps}` : 'Contractuel(le)'
 })
 
-function dateLisible(iso: string): string {
-  return iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''
+// Avis d'entretien : un bouton tant qu'il est vide, puis un champ long.
+const ajoutAvis = ref(false)
+watch(() => props.candidature.candidatureUuid, () => {
+  ajoutAvis.value = false
+})
+const champAvis = ref<InstanceType<typeof CspTextarea> | null>(null)
+async function ajouterAvis() {
+  ajoutAvis.value = true
+  await nextTick()
+  ;(champAvis.value?.$el as HTMLElement | undefined)?.querySelector('textarea')?.focus()
 }
 </script>
 
@@ -117,7 +118,7 @@ function dateLisible(iso: string): string {
     <section class="fiche-evaluation__section">
       <div class="fiche-evaluation__entete">
         <h3 class="fiche-evaluation__titre">
-          Présélection sur dossier
+          Avis sur la candidature
         </h3>
         <TotalNote
           :total="total(evaluation)"
@@ -157,17 +158,6 @@ function dateLisible(iso: string): string {
         legend="Autres outils d'aide à la décision (mise en situation, tests, références, CREP…)"
         size="sm"
       />
-      <div>
-        <CspCheckboxGroup
-          v-model="evaluation.prioritesMutation"
-          :options="OPTIONS_PRIORITE"
-          label="Priorités légales de mutation (cumulables)"
-          size="sm"
-        />
-        <p class="fiche-evaluation__aide">
-          Un candidat prioritaire doit être reçu en entretien.
-        </p>
-      </div>
       <CspInput
         v-model="evaluation.dateEntretien"
         label="Sélectionné pour un entretien le"
@@ -176,49 +166,39 @@ function dateLisible(iso: string): string {
     </section>
 
     <section class="fiche-evaluation__section">
-      <div class="fiche-evaluation__entete">
-        <h3 class="fiche-evaluation__titre">
-          Entretien
-        </h3>
-        <span
-          v-if="evaluation.dateEntretien"
-          class="fiche-evaluation__aide"
-        >{{ dateLisible(evaluation.dateEntretien) }}, conduit par {{ evaluation.entretienConduitPar || '—' }}</span>
-      </div>
-      <template v-if="evaluation.dateEntretien">
-        <CspTextarea
-          v-model="evaluation.motivation"
-          label="Motivation pour le poste"
-          :rows="3"
-        />
-        <CspInput
-          v-model="evaluation.remuneration"
-          label="Rémunération attendue"
-        />
-        <CspSelect
-          v-model="evaluation.vecteur"
-          :options="OPTIONS_VECTEUR"
-          label="Comment le candidat a connu l'offre"
-          placeholder="Choisir"
-        />
-        <CspTextarea
-          v-model="evaluation.observations"
-          label="Observations complémentaires"
-          :rows="3"
-        />
-        <CspSegmentedControl
-          v-model="conclusion"
-          :options="AVIS"
-          legend="Conclusion de l'entretien"
-          size="sm"
-        />
-      </template>
-      <p
+      <h3 class="fiche-evaluation__titre">
+        Priorité légale
+      </h3>
+      <SelecteurMultiple
+        v-model="evaluation.prioritesMutation"
+        :options="OPTIONS_PRIORITE"
+        label="Priorités légales de mutation"
+        hint="Un candidat prioritaire doit être reçu en entretien."
+        placeholder="Aucune"
+      />
+    </section>
+
+    <section class="fiche-evaluation__section">
+      <h3 class="fiche-evaluation__titre">
+        Avis d'entretien
+      </h3>
+      <CspTextarea
+        v-if="evaluation.observations || ajoutAvis"
+        ref="champAvis"
+        v-model="evaluation.observations"
+        label="Avis d'entretien"
+        :rows="8"
+      />
+      <CspButton
         v-else
-        class="fiche-evaluation__aide"
-      >
-        Pas encore d'entretien prévu.
-      </p>
+        class="fiche-evaluation__ajout"
+        label="Ajouter un avis d'entretien"
+        icon="ri:add-line"
+        is-icon-left
+        variant="secondary"
+        size="sm"
+        @click="ajouterAvis"
+      />
     </section>
 
     <p
@@ -234,7 +214,7 @@ function dateLisible(iso: string): string {
 .fiche-evaluation {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   padding-block: 1rem;
 }
 
@@ -242,12 +222,13 @@ function dateLisible(iso: string): string {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-default-grey);
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: var(--csp-field-radius);
+}
 
-  &:last-of-type {
-    border-bottom: 0;
-  }
+.fiche-evaluation__ajout {
+  align-self: flex-start;
 }
 
 .fiche-evaluation__entete {
@@ -259,8 +240,8 @@ function dateLisible(iso: string): string {
 
 .fiche-evaluation__titre {
   margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 
 .fiche-evaluation__aide {

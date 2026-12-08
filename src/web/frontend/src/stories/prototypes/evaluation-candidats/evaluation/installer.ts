@@ -52,7 +52,12 @@ function avecOngletEvaluation(panneau: RouteRecordRaw): RouteRecordRaw {
     return panneau
   }
   const tabs = { candidature: cv.name }
-  return { ...panneau, children: [onglets[0]!, routeEvaluation(tabs, cv.props), ...onglets.slice(1)] } as RouteRecordRaw
+  // Panneau du proto : la colonne de droite reste à droite sur un portable (Alice, 08/12/2026).
+  return {
+    ...panneau,
+    component: () => import('./CandidaturePanelViewProto.vue'),
+    children: [onglets[0]!, routeEvaluation(tabs, cv.props), ...onglets.slice(1)],
+  } as RouteRecordRaw
 }
 
 /**
