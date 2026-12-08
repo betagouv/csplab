@@ -11,8 +11,12 @@ from scaleway_secrets import fetch as scaleway_secrets
 
 from application.exceptions import ApplicationError
 
-SERVICES = ("web", "ocr", "ingestion")
-EXPORTABLE_ENVS = ("demo", "prod")
+# No OCR app on demo yet.
+SERVICES_BY_ENV = {
+    "demo": ("web", "ingestion"),
+    "prod": ("web", "ocr", "ingestion"),
+}
+EXPORTABLE_ENVS = tuple(SERVICES_BY_ENV)
 
 # {service: {NAME: fingerprint}}
 Fingerprints = dict[str, dict[str, str]]
@@ -60,8 +64,9 @@ def fingerprint(value: str, key: str) -> str:
 
 def group_by_service(
     secrets: Iterable[tuple[str, str, str]],
+    services: Iterable[str],
 ) -> dict[str, dict[str, str]]:
-    grouped: dict[str, dict[str, str]] = {service: {} for service in SERVICES}
+    grouped: dict[str, dict[str, str]] = {service: {} for service in services}
     for service, name, value in secrets:
         grouped[service][name] = value
     return grouped
@@ -110,8 +115,9 @@ def prepare_secrets_export(env: str, force: bool = False) -> SecretsExport:
         raise UnexportableEnvError(
             f"SCALEWAY_ENV doit valoir {' ou '.join(EXPORTABLE_ENVS)}, pas « {env} »."
         )
+    services = SERVICES_BY_ENV[env]
     state = cache.get(_cache_key(env))
-    secrets = group_by_service(scaleway_secrets.fetch_secrets(SERVICES, env))
+    secrets = group_by_service(scaleway_secrets.fetch_secrets(services, env), services)
     empty = [f"/{service}/{env}" for service, values in secrets.items() if not values]
     if empty:
         raise MissingSecretsError(
