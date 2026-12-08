@@ -2,15 +2,13 @@
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
 import type { Avis, CritereId, Evaluation } from '../data/evaluations'
 // Onglet « Évaluation » du panneau d'une candidature, en petits blocs (Alice, 08/12/2026) : profil, avis sur la
-// candidature (5 critères notés de 1 à 3, autres outils ; la date d'entretien vient du changement d'étape), priorité légale (sélection multiple),
-// avis d'entretien (un bouton, puis un champ long). Tout s'enregistre au fil de la saisie.
+// candidature (5 critères notés de 1 à 3, autres outils ; la date d'entretien vient du changement d'étape), priorité légale (sélection multiple).
+// L'avis d'entretien est dans la colonne de droite du panneau (`AvisEntretien.vue`), visible depuis tous les onglets. Tout s'enregistre au fil de la saisie.
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
-import { computed, nextTick, ref, watch } from 'vue'
-import CspButton from '@/components/base/CspButton/CspButton.vue'
+import { computed } from 'vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
-import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { BAREME, criteres, CRITERES_IDS, evaluationDe, nbNotes, PRIORITES_MUTATION, total } from '../data/evaluations'
 import NoteCritere from '../shared/NoteCritere.vue'
@@ -25,18 +23,13 @@ const evaluation = computed<Evaluation | undefined>(() => ligne.value && evaluat
 const libelles = computed(() => criteres(props.candidature.recrutementUuid))
 
 // Autres outils : « concluant », pour ne pas confondre avec l'avis du manager (Alice, 08/12/2026).
-const AVIS: { value: Avis | 'aucun', label: string }[] = [
-  { value: 'aucun', label: 'Non renseigné' },
-  { value: 'favorable', label: 'Favorable' },
-  { value: 'non_favorable', label: 'Non favorable' },
-]
-const OUTILS: typeof AVIS = [
+const OUTILS: { value: Avis | 'aucun', label: string }[] = [
   { value: 'aucun', label: 'Non renseigné' },
   { value: 'favorable', label: 'Concluant' },
   { value: 'non_favorable', label: 'Non concluant' },
 ]
 
-function avis(cle: 'outils' | 'conclusion') {
+function avis(cle: 'outils') {
   return computed({
     get: () => evaluation.value?.[cle] ?? 'aucun',
     set: (v: Avis | 'aucun') => {
@@ -47,7 +40,6 @@ function avis(cle: 'outils' | 'conclusion') {
   })
 }
 const outils = avis('outils')
-const conclusion = avis('conclusion')
 
 const OPTIONS_PRIORITE = PRIORITES_MUTATION.map(p => ({ value: p, label: p }))
 
@@ -70,18 +62,6 @@ const statut = computed(() => {
   }
   return p.statut === 'titulaire' ? `Titulaire — ${p.corps}` : 'Contractuel(le)'
 })
-
-// Avis d'entretien : un bouton tant qu'il est vide, puis un champ long.
-const ajoutAvis = ref(false)
-watch(() => props.candidature.candidatureUuid, () => {
-  ajoutAvis.value = false
-})
-const champAvis = ref<InstanceType<typeof CspTextarea> | null>(null)
-async function ajouterAvis() {
-  ajoutAvis.value = true
-  await nextTick()
-  ;(champAvis.value?.$el as HTMLElement | undefined)?.querySelector('textarea')?.focus()
-}
 </script>
 
 <template>
@@ -175,35 +155,6 @@ async function ajouterAvis() {
         label="Priorités légales de mutation"
         hint="Un candidat prioritaire doit être reçu en entretien."
         placeholder="Aucune"
-      />
-    </section>
-
-    <section class="fiche-evaluation__section">
-      <h3 class="fiche-evaluation__titre">
-        Avis d'entretien
-      </h3>
-      <CspTextarea
-        v-if="evaluation.observations || ajoutAvis"
-        ref="champAvis"
-        v-model="evaluation.observations"
-        label="Avis d'entretien"
-        :rows="8"
-      />
-      <CspButton
-        v-else
-        class="fiche-evaluation__ajout"
-        label="Ajouter un avis d'entretien"
-        icon="ri:add-line"
-        is-icon-left
-        variant="secondary"
-        size="sm"
-        @click="ajouterAvis"
-      />
-      <CspSegmentedControl
-        v-model="conclusion"
-        :options="AVIS"
-        legend="Conclusion de l'entretien"
-        size="sm"
       />
     </section>
 
