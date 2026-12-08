@@ -55,7 +55,8 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   **Colonnes calées sur la fiche d'évaluation** (Alice, 08/12/2026) : rang, candidat, total, 5 critères, autres
   outils, priorité légale, avis d'entretien (conclusion). Retirées : suites de la présélection et de l'entretien
   (l'étape du kanban les donne déjà), statut, position actuelle et années d'expérience (dans le dossier du candidat).
-  Raison : on ne doit pas se demander d'où sortent les champs, ni retrouver ce qui existe déjà ailleurs. « Valider le classement » enregistre qui et quand, et fige les notes jusqu'à « Rouvrir le classement ».
+  Raison : on ne doit pas se demander d'où sortent les champs, ni retrouver ce qui existe déjà ailleurs.
+  Le Profil reste dans la fiche d'évaluation (décision d'Alice, 08/12/2026), mais pas dans la grille. « Valider le classement » enregistre qui et quand, et fige les notes jusqu'à « Rouvrir le classement ».
   Encart d'alerte pour les prioritaires sans entretien prévu.
 
 - **Rappel du classement sur les cartes du kanban** (Alice, 08/12/2026) : sous la date, une pastille bleue avec le
