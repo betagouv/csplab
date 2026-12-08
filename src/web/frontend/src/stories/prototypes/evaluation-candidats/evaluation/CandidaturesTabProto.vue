@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
-// Copie de l'onglet Candidatures de l'application (CandidaturesTabView), pour afficher la barre du proto.
+// Onglet « Grille de sélection » : copie de l'onglet Candidatures de l'application (CandidaturesTabView), avec la barre du proto.
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
@@ -11,11 +11,10 @@ import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
 import CandidaturesToolbar from './CandidaturesToolbarProto.vue'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   organismeUuid: string
   recrutementUuid: string
-  affichages?: boolean
-}>(), { affichages: true })
+}>()
 
 const { recrutementDetail, pending: pendingDetail, error } = useRecrutementDetail(() => props)
 const liste = useQuery(() => candidatureListeQuery(props))
@@ -47,7 +46,6 @@ const isNotFound = computed(() =>
     <CandidaturesToolbar
       :organisme-uuid="organismeUuid"
       :recrutement-uuid="recrutementUuid"
-      :affichages="affichages"
     />
     <router-view />
   </template>

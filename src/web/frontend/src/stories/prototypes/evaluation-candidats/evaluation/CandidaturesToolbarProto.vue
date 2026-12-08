@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
-// Copie de la barre de l'application (CandidaturesToolbar), avec le sélecteur à trois affichages du proto.
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+// Copie de la barre de l'application (CandidaturesToolbar) pour l'onglet « Grille de sélection » : recherche et filtres,
+// sans le sélecteur Kanban / Liste.
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
@@ -10,19 +9,13 @@ import { useDisclosure } from '@/composables/ui/useDisclosure'
 import CandidaturesFiltersDrawer from '@/features/candidatures/components/CandidaturesFiltersDrawer.vue'
 import { useCandidaturesFilters } from '@/features/candidatures/composables/useCandidaturesFilters'
 import { useCandidaturesToolbar } from '@/features/candidatures/composables/useCandidaturesToolbar'
-import CandidaturesLayoutSwitch from './AffichageCandidatures.vue'
 
-// `affichages` : false dans l'onglet « Grille de sélection » (A1 bis), où il n'y a pas de Kanban ni de Liste.
-withDefaults(defineProps<{
+defineProps<{
   organismeUuid: string
   recrutementUuid: string
-  affichages?: boolean
-}>(), { affichages: true })
+}>()
 
 const toolbar = useCandidaturesToolbar()
-
-const route = useRoute()
-const currentLayout = computed(() => route.meta.candidaturesLayout ?? 'kanban')
 
 const filters = useCandidaturesFilters()
 
@@ -59,16 +52,6 @@ function applyFilters() {
     :selection-count="toolbar.selectionCount"
     :selection-label="toolbar.selectionLabel"
   >
-    <template
-      v-if="affichages"
-      #start
-    >
-      <CandidaturesLayoutSwitch
-        :organisme-uuid="organismeUuid"
-        :recrutement-uuid="recrutementUuid"
-        :current="currentLayout"
-      />
-    </template>
     <template #selection-actions>
       <CspButton
         v-for="action in toolbar.selectionActions"

@@ -24,15 +24,17 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - **Onglet « Évaluation »** dans le panneau d'une candidature (2e onglet), quel que soit l'affichage : profil
   statutaire, présélection (5 critères, total, autres outils, priorité de mutation, date d'entretien), entretien
   (motivation, rémunération attendue, comment le candidat a connu l'offre, observations, conclusion).
-- **A1. Affichage « Grille »** à côté de Kanban et Liste : en-tête remplie depuis l'offre, une ligne par candidat,
-  notes modifiables dans le tableau, total, rang (ex aequo au même rang), tri par total par défaut, suites de la
-  présélection et de l'entretien déduites de l'étape. « Valider le classement » enregistre qui et quand, et fige les
-  notes jusqu'à « Rouvrir le classement ». Encart d'alerte pour les prioritaires sans entretien prévu.
-- **A1 bis. Onglet « Grille de sélection »** (Alice, 08/12/2026) : la même grille, montée au niveau des onglets du
+- ~~A1. Affichage « Grille » à côté de Kanban et Liste~~ : écartée par Alice le 08/12/2026 au profit de A1 bis (« la
+  version dans le menu fonctionne beaucoup mieux »). Retirée du proto.
+- **A1 bis. Onglet « Grille de sélection »** (retenue, Alice, 08/12/2026) : la grille au niveau des onglets du
   recrutement (Candidatures · Grille de sélection · Historique d'activité). Le sélecteur de l'onglet Candidatures
   revient à Kanban / Liste ; la grille garde la recherche et les filtres. Raison : la grille n'est pas un autre affichage
   des mêmes candidatures mais une autre tâche (noter, classer, valider), avec son en-tête et son état. Nom choisi pour
   ne pas doubler « Évaluation » (onglet du panneau d'une candidature) et reprendre le vocabulaire de la grille.
+  Contenu de la grille : en-tête remplie depuis l'offre, une ligne par candidat, notes modifiables dans le tableau,
+  total, rang (ex aequo au même rang), tri par total par défaut, suites de la présélection et de l'entretien déduites
+  de l'étape. « Valider le classement » enregistre qui et quand, et fige les notes jusqu'à « Rouvrir le classement ».
+  Encart d'alerte pour les prioritaires sans entretien prévu.
 
 ## Hypothèses (à valider)
 
@@ -47,13 +49,13 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 
 ## Branchement dans les vrais écrans (proto seulement)
 
-`evaluation/installer.ts` copie les routes de l'application avant de créer le routeur du proto : l'onglet Candidatures
-utilise une copie de sa barre (`CandidaturesToolbarProto.vue`, sélecteur à trois affichages `AffichageCandidatures.vue`),
-la grille est une copie de la route Liste, et l'onglet « Évaluation » est ajouté à chaque panneau. Les libellés et noms
-de routes partagés sont complétés le temps du proto puis remis. À l'intégration : un vrai 3e affichage et un vrai
-onglet, plutôt que ces ajouts.
+`evaluation/installer.ts` copie les routes de l'application avant de créer le routeur du proto : l'onglet « Grille de
+sélection » reprend une copie de l'onglet Candidatures (`CandidaturesTabProto.vue`, barre sans sélecteur
+`CandidaturesToolbarProto.vue`) avec la grille, copiée de la route Liste, et l'onglet « Évaluation » est ajouté à chaque
+panneau. Les libellés et noms de routes partagés sont complétés le temps du proto puis remis. À l'intégration : de vrais
+onglets plutôt que ces ajouts.
 
-En A1 bis, la page du recrutement est une copie (`RecrutementViewProto.vue`) : l'application lit l'onglet actif de la
+La page du recrutement est une copie (`RecrutementViewProto.vue`) : l'application lit l'onglet actif de la
 page et celui du panneau d'une candidature dans la même clé de route (`meta.tab`). Quand le panneau est ouvert depuis la
 grille, son onglet écrasait celui de la page (« Candidatures » s'affichait actif). À l'intégration : deux clés
 distinctes, ou un onglet de page lu sur la route parente.

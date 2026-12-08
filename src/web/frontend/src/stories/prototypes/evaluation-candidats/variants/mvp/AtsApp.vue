@@ -13,7 +13,7 @@ import { db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR }
 // Racine du proto « Offres sans autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
 // `competences` : affichage des compétences à comparer ; `sansLinkedin` : LinkedIn désactivé par l'organisme (retour PO, 01/12/2026).
-const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, grille?: 'affichage' | 'onglet' }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false })
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false })
 provide(AFFICHAGE_COMPETENCES, props.competences)
 sitesDesactives.ids = props.sansLinkedin ? ['linkedin'] : []
 
@@ -98,7 +98,6 @@ provide(NAV, { ecran, aller, notifier, flash })
     :offre-id="ecran.id"
     :vue="ecran.vue"
     :chemin="ecran.chemin"
-    :grille="grille"
   />
   <VraiesPages
     v-else-if="ecran.nom === 'recrutements'"
