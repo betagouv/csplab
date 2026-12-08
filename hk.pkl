@@ -29,9 +29,8 @@ local linters = new Mapping<String, Step> {
     )
     check = "echo 'Move to one of the five folders of docs/ (ADR-015):' {{files}}; exit 1"
   }
-  ["decisions"] {
-    glob = List("docs/architecture-decisions/**", "docs/user-interface-decisions/**")
-    check = "bin/check-decisions"
+  ["mdschema"] = (Builtins.mdschema) {
+    glob = List("docs/architecture-decisions/*.md", "docs/user-interface-decisions/*.md")
   }
 }
 
