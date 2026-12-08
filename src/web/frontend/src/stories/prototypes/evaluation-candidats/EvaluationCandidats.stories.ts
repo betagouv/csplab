@@ -39,8 +39,8 @@ function story(chemin?: string): Story['render'] {
 }
 
 // Rappel du classement sur les cartes, avec des étiquettes (Alice, 08/12/2026 : « trop de tags et de badges ») : la
-// version « discret » est celle de toutes les autres stories ; « pastilles » (1re version) et « coin » à comparer.
-export const Depart: Story = { name: '0. Kanban — rappel du classement discret (texte gris)', render: story(), beforeEach: () => {
+// version « discret », retenue par Alice, est celle de toutes les autres stories ; « pastilles » et « coin » écartées.
+export const Depart: Story = { name: '0. Kanban — rappel du classement discret (retenu)', render: story(), beforeEach: () => {
   styleRappel.value = 'discret'
 } }
 export const RappelPastilles: Story = { name: '0 bis. Kanban — rappel en pastilles de couleur (1re version)', render: story(), beforeEach: () => {

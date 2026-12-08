@@ -43,7 +43,7 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   celui de l'application (`evaluation/kanban/`), seule la carte change.
   **Allégé** (Alice, 08/12/2026 : « trop de tags et de badges » avec les étiquettes des cartes) : trois façons à
   comparer (`shared/styleRappel.ts`), avec des étiquettes de démo sur les cartes.
-  - « Discret » (par défaut) : texte gris sur la ligne de la date, « 🏅 2e · 13/15 », barré si refusé ;
+  - **« Discret » : retenue par Alice le 08/12/2026.** Texte gris sur la ligne de la date, « 🏅 2e · 13/15 », barré si refusé ;
   - « Pastilles » (1re version) : pastille bleue, total coloré, badge « Non favorable » ;
   - « Coin » : le rang seul en haut à droite, le reste au survol.
   Raison : les étiquettes sont le seul élément coloré de la carte ; le rappel ne doit pas leur faire concurrence.
@@ -72,8 +72,8 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - Valider le classement fige les notes (choix du proto, à confirmer). Rouvrir le classement efface l'ordre final.
 - **Candidatures refusées** (décision d'Alice, 08/12/2026) : elles passent en avis « non favorable » mais **gardent
   leur rang**. Raison : le manager peut proposer un ordre qui sera revu au regard des priorités légales ; garder l'ordre
-  initial reste utile. Affichage : pastille de rang grise + « Non favorable » sur la carte, colonne « Avis » dans la
-  grille. Passer une candidature à l'étape Refus (kanban ou panneau) met son avis à « non favorable ». À challenger
+  initial reste utile. Affichage : rang barré en gris sur la carte (version discrète, la carte grisée du Figma porte
+  l'avis), colonne « Avis » dans la grille. Passer une candidature à l'étape Refus (kanban ou panneau) met son avis à « non favorable ». À challenger
   avec l'équipe.
 
 ## Branchement dans les vrais écrans (proto seulement)
