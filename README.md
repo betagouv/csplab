@@ -49,36 +49,4 @@ git add .
 git commit
 ```
 
-Le hook commit-msg vérifie le format de chaque message de commit, et la CI celui du titre de PR. `mise x -- cz commit`, facultatif, remplace `git commit` en posant les questions qui composent le message. `mise run lint` vérifie le tout avant de pousser.
-
-### Format des messages de commit
-
-Les commits et les titres de PR suivent le format [Conventional Commits](https://www.conventionalcommits.org/), en français :
-
-```
-<type>(<scope>): <subject>
-```
-
-Types autorisés : `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Le changelog range les entrées par scope ; la liste des scopes est donc fermée, et un scope hors liste est refusé au commit comme au titre de PR :
-
-| Scope | Périmètre |
-|---|---|
-| `recruteur` | Espace recruteur |
-| `candidatures` | Candidatures et parcours candidat |
-| `messages` | Messagerie |
-| `identite` | Authentification et comptes |
-| `ingestion` | Service d'ingestion |
-| `referentiel` | Données de référence |
-| `ocr` | Service OCR |
-| `notebook` | Notebooks d'analyse |
-| `design-system` | Composants d'interface génériques, hors domaine fonctionnel |
-| `tooling` | Outillage de développement, CI |
-| `release` | Versions et changelog |
-
-Un changement technique (`web`, `front`, `ui`…) prend le scope du domaine fonctionnel qu'il touche ; un composant d'interface générique, utilisé par plusieurs domaines, prend `design-system`. La liste est déclarée deux fois dans `cz.toml` (le motif `schema_pattern` et les choix de la question `scope`) : modifier les deux ensemble.
-
-**Exemples :**
-
-- `feat(identite): ajoute le support de l'authentification HTTP basic`
-- `fix(recruteur): corrige le filtre des offres`
-- `docs(tooling): met à jour le guide d'installation`
+Les règles de contribution au dépôt sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
