@@ -61,18 +61,36 @@ export interface Evaluation {
 }
 
 /**
- * Classement validé (Alice, 08/12/2026) : deux rangs. Le rang des notes (calculé sur le total) reste visible ; le rang
- * final est l'ordre validé, où la personne qui valide peut remonter un candidat (priorité légale de mutation…) avec un
- * motif.
+ * Classement à deux rangs (Alice, 08/12/2026). Le rang des notes (calculé sur le total) reste visible ; le rang final
+ * est l'ordre envoyé, où l'équipe peut remonter un candidat (priorité légale de mutation…) avec un motif.
+ *
+ * Circuit de validation (Alice, 08/12/2026) : l'équipe de recrutement, qui remplit la grille, valide son classement et
+ * l'envoie pour vérification aux personnes qui valident (en lecture sur la grille). Elles valident (le recrutement est
+ * terminé) ou demandent un changement d'ordre : le classement revient alors à l'équipe, avec leur commentaire.
  */
+export type EtatClassement = 'en_verification' | 'valide' | 'a_revoir'
+
+export interface PassageCircuit {
+  qui: string
+  le: string
+  action: 'envoye' | 'valide' | 'a_revoir'
+  commentaire?: string
+}
+
 export interface Classement {
+  /** Personne qui a envoyé le classement. */
   par: string
   le: string
-  /** Candidatures évaluées, dans l'ordre final. */
+  etat: EtatClassement
+  /** Candidatures évaluées, dans l'ordre envoyé. */
   ordre: string[]
   /** Motif, pour chaque candidature remontée au-dessus de sa place selon les notes. */
   motifs: Record<string, string>
+  historique: PassageCircuit[]
 }
+
+/** Personnes identifiées pour valider le classement (démo). */
+export const VALIDEURS = ['Isabelle Fournier']
 
 export const MOTIFS_REMONTEE = ['Priorité légale de mutation', 'Résultat de l\'entretien', 'Autre']
 
@@ -281,25 +299,62 @@ export function ordreNotes(liste: CandidatureListe[]): CandidatureListe[] {
     .map(x => x.c)
 }
 
-export function validerClassement(recrutementUuid: string, ordre: string[], motifs: Record<string, string>): void {
-  classements.set(recrutementUuid, { par: UTILISATEUR, le: new Date().toISOString(), ordre, motifs })
+/** L'équipe valide son classement et l'envoie pour vérification. */
+export function envoyerClassement(recrutementUuid: string, ordre: string[], motifs: Record<string, string>): void {
+  const le = new Date().toISOString()
+  const historique = [...(classements.get(recrutementUuid)?.historique ?? []), { qui: UTILISATEUR, le, action: 'envoye' as const }]
+  classements.set(recrutementUuid, { par: UTILISATEUR, le, etat: 'en_verification', ordre, motifs, historique })
 }
 
-/** Rang final d'une candidature dans le classement validé, ou null. */
+/** Réponse de la personne qui valide : classement validé, ou changement d'ordre demandé (avec commentaire). */
+export function repondreClassement(recrutementUuid: string, decision: 'valide' | 'a_revoir', commentaire?: string): void {
+  const c = classements.get(recrutementUuid)
+  if (!c) {
+    return
+  }
+  c.etat = decision
+  c.historique.push({ qui: VALIDEURS[0]!, le: new Date().toISOString(), action: decision, commentaire })
+}
+
+/** Dernière réponse de la personne qui valide. */
+export function derniereReponse(c: Classement | undefined): PassageCircuit | undefined {
+  return [...(c?.historique ?? [])].reverse().find(p => p.action !== 'envoye')
+}
+
+/** Rang dans l'ordre envoyé (proposé ou validé), ou null. */
 export function rangFinal(recrutementUuid: string, uuid: string): number | null {
   const ordre = classements.get(recrutementUuid)?.ordre ?? []
   const i = ordre.indexOf(uuid)
   return i < 0 ? null : i + 1
 }
 
-/** Démo (story « classement validé ») : Léa Nicolas, prioritaire, remontée de la 4e à la 2e place. */
-export function validerClassementDemo(recrutementUuid: string, suffixe: string): void {
+/**
+ * Démo du circuit : Léa Nicolas, prioritaire, remontée de la 4e à la 2e place, envoyé par l'équipe. Selon l'étape :
+ * en vérification, validé, ou changement d'ordre demandé.
+ */
+export function classementDemo(recrutementUuid: string, suffixe: string, etat: EtatClassement = 'valide'): void {
   const uuid = (n: number) => `ca0d0000-0000-4000-8000-${suffixe}${String(n).padStart(4, '0')}`
+  const hier = new Date(Date.now() - 86_400_000).toISOString()
+  const maintenant = new Date().toISOString()
+  const historique: PassageCircuit[] = [{ qui: UTILISATEUR, le: hier, action: 'envoye' }]
+  if (etat === 'valide') {
+    historique.push({ qui: VALIDEURS[0]!, le: maintenant, action: 'valide' })
+  }
+  if (etat === 'a_revoir') {
+    historique.push({
+      qui: VALIDEURS[0]!,
+      le: maintenant,
+      action: 'a_revoir',
+      commentaire: 'Chloé Dumas bénéficie d\'une priorité légale (situation de handicap) : merci de la recevoir en entretien et de la reclasser avant validation.',
+    })
+  }
   classements.set(recrutementUuid, {
-    par: 'Isabelle Fournier',
-    le: new Date().toISOString(),
+    par: UTILISATEUR,
+    le: hier,
+    etat,
     ordre: [9, 4, 5, 8, 6].map(uuid),
     motifs: { [uuid(4)]: 'Priorité légale de mutation' },
+    historique,
   })
 }
 

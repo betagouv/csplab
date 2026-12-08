@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Tiroir « Valider le classement » (Alice, 08/12/2026) : on part de l'ordre des notes, la personne qui valide peut
-// remonter un candidat (glisser, ou flèches du menu de la ligne) ; chaque candidat remonté au-dessus de sa place selon
-// les notes demande un motif (priorité légale de mutation…). Le classement validé garde les deux rangs.
+// Tiroir « Valider et envoyer pour vérification » (Alice, 08/12/2026) : l'équipe part de l'ordre des notes (ou de
+// l'ordre déjà envoyé, si un changement a été demandé), peut remonter un candidat (glisser) ; chaque candidat remonté
+// au-dessus de sa place selon les notes demande un motif (priorité légale de mutation…). Le classement envoyé garde
+// les deux rangs.
 /* eslint-disable no-restricted-imports -- proto : format du nom de l'application */
 import type { CandidatureListe } from '@/features/candidatures/types'
 import { computed, ref, watch } from 'vue'
@@ -13,7 +14,7 @@ import CspDrawerFooter from '@/components/base/CspDrawer/CspDrawerFooter.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspSortableList from '@/components/base/CspSortableList/CspSortableList.vue'
 import { formatCandidatName } from '@/features/candidatures/format'
-import { evaluationDe, MOTIFS_REMONTEE, ordinal, ordreNotes, placesDe, total, validerClassement } from '../../data/evaluations'
+import { classementDe, derniereReponse, envoyerClassement, evaluationDe, MOTIFS_REMONTEE, ordinal, ordreNotes, placesDe, total, VALIDEURS } from '../../data/evaluations'
 import TotalNote from '../../shared/TotalNote.vue'
 
 const props = defineProps<{ recrutementUuid: string, candidatures: CandidatureListe[] }>()
@@ -26,10 +27,25 @@ const nonEvaluees = computed(() => props.candidatures.length - base.value.length
 const ordre = ref<CandidatureListe[]>([])
 const motifs = ref<Record<string, string>>({})
 
+// Changement d'ordre demandé : on repart de l'ordre envoyé (candidatures nouvellement évaluées à la fin).
+const precedent = computed(() => {
+  const c = classementDe(props.recrutementUuid)
+  return c?.etat === 'a_revoir' ? c : undefined
+})
+const demande = computed(() => derniereReponse(precedent.value))
+
 watch(open, (o) => {
   if (o) {
-    ordre.value = [...base.value]
-    motifs.value = {}
+    const p = precedent.value
+    if (p) {
+      const envoyees = p.ordre.map(u => base.value.find(c => c.uuid === u)).filter((c): c is CandidatureListe => Boolean(c))
+      ordre.value = [...envoyees, ...base.value.filter(c => !p.ordre.includes(c.uuid))]
+      motifs.value = { ...p.motifs }
+    }
+    else {
+      ordre.value = [...base.value]
+      motifs.value = {}
+    }
   }
 })
 
@@ -51,7 +67,7 @@ function valider() {
   const remontes = Object.fromEntries(ordre.value
     .map((c, i) => [c.uuid, remonte(c, i) ? motifs.value[c.uuid] : undefined] as const)
     .filter((x): x is readonly [string, string] => Boolean(x[1])))
-  validerClassement(props.recrutementUuid, ordre.value.map(c => c.uuid), remontes)
+  envoyerClassement(props.recrutementUuid, ordre.value.map(c => c.uuid), remontes)
   open.value = false
 }
 </script>
@@ -59,11 +75,17 @@ function valider() {
 <template>
   <CspDrawer
     v-model:open="open"
-    title="Valider le classement"
-    description="Le classement part de l'ordre des notes. Remontez un candidat si besoin, par exemple au titre d'une priorité légale de mutation : un motif est alors demandé. Les deux rangs restent visibles."
+    title="Valider et envoyer pour vérification"
+    :description="`Le classement part de l'ordre des notes. Remontez un candidat si besoin, par exemple au titre d'une priorité légale de mutation : un motif est alors demandé. Il sera envoyé pour vérification à ${VALIDEURS.join(', ')}.`"
     size="lg"
   >
     <div class="valider-classement">
+      <CspCallout
+        v-if="demande"
+        variant="warning"
+        :title="`Changement d'ordre demandé par ${demande.qui}`"
+        :description="demande.commentaire"
+      />
       <CspCallout
         v-if="prioritairesNonRemontes.length"
         variant="info"
@@ -162,8 +184,8 @@ function valider() {
         @click="open = false"
       />
       <CspButton
-        :label="motifsManquants ? `Motif à préciser (${motifsManquants})` : 'Valider le classement'"
-        icon="ri:check-line"
+        :label="motifsManquants ? `Motif à préciser (${motifsManquants})` : 'Valider et envoyer'"
+        icon="ri:send-plane-line"
         is-icon-left
         :disabled="motifsManquants > 0"
         @click="valider"

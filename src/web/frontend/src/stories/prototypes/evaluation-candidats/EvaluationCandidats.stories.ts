@@ -1,5 +1,6 @@
 import type { StoryObj } from '@storybook/vue3-vite'
-import { rouvrirClassement, validerClassementDemo } from './data/evaluations'
+import { classementDemo, rouvrirClassement } from './data/evaluations'
+import { roleGrille } from './shared/role'
 import { styleFiche } from './shared/styleFiche'
 import { styleRappel } from './shared/styleRappel'
 import AtsApp from './variants/mvp/AtsApp.vue'
@@ -69,22 +70,49 @@ export const FicheAccordeon: Story = {
     }
   },
 }
+const SUFFIXE = RECRUTEMENT.replace(/\D/g, '').slice(-8)
+/** Prépare l'étape du circuit et le rôle de la démo ; remet l'équipe de recrutement en sortant. */
+function circuit(etat: Parameters<typeof classementDemo>[2] | null, role: typeof roleGrille.value = 'equipe') {
+  return () => {
+    if (etat) {
+      classementDemo(uuidDe(RECRUTEMENT), SUFFIXE, etat)
+    }
+    else {
+      rouvrirClassement(uuidDe(RECRUTEMENT))
+    }
+    roleGrille.value = role
+    return () => {
+      roleGrille.value = 'equipe'
+    }
+  }
+}
+
 // A1 bis (Alice, 08/12/2026) : la grille est un onglet du recrutement, le sélecteur reste Kanban / Liste. A1 (la grille
 // en 3e affichage dans le sélecteur) est écartée : « la version dans le menu fonctionne beaucoup mieux ».
 export const GrilleOnglet: Story = {
-  name: 'A1 bis. Grille de sélection — onglet du recrutement',
+  name: 'A1 bis. Grille de sélection — remplie par l\'équipe',
   render: story('selection'),
-  beforeEach: () => rouvrirClassement(uuidDe(RECRUTEMENT)),
+  beforeEach: circuit(null),
 }
-// Classement validé à deux rangs (Alice, 08/12/2026) : rang des notes et rang final ; Léa Nicolas, prioritaire
-// (rapprochement de conjoint), remontée de la 4e à la 2e place avec le motif « Priorité légale de mutation ».
-export const ClassementValide: Story = {
-  name: 'A1 ter. Classement validé — rang des notes et rang final',
+// Circuit de validation (Alice, 08/12/2026) : l'équipe envoie son classement ; la personne qui valide (lecture seule)
+// valide ou demande un changement d'ordre. Démo : Léa Nicolas (rapprochement de conjoint) remontée de la 4e à la 2e place.
+export const CircuitAVerifier: Story = {
+  name: 'A2. Circuit — classement à vérifier (personne qui valide)',
   render: story('selection'),
-  beforeEach: () => validerClassementDemo(uuidDe(RECRUTEMENT), RECRUTEMENT.replace(/\D/g, '').slice(-8)),
+  beforeEach: circuit('en_verification', 'valideur'),
+}
+export const CircuitARevoir: Story = {
+  name: 'A2 bis. Circuit — changement d\'ordre demandé (équipe)',
+  render: story('selection'),
+  beforeEach: circuit('a_revoir'),
+}
+export const ClassementValide: Story = {
+  name: 'A2 ter. Circuit — classement validé, rang des notes et rang final',
+  render: story('selection'),
+  beforeEach: circuit('valide'),
 }
 export const KanbanValide: Story = {
-  name: 'A1 ter bis. Kanban après validation — rang final sur les cartes',
+  name: 'A2 quater. Kanban après validation — rang final sur les cartes',
   render: story(),
-  beforeEach: () => validerClassementDemo(uuidDe(RECRUTEMENT), RECRUTEMENT.replace(/\D/g, '').slice(-8)),
+  beforeEach: circuit('valide'),
 }

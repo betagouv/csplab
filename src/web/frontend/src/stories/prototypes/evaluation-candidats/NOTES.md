@@ -74,6 +74,19 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   D'après la maquette Figma, les étiquettes tiennent sur 2 lignes puis « +N », et les cartes de la colonne Refusée sont
   grisées avec des étiquettes réduites à un point : l'avis non favorable n'a donc pas besoin d'un badge en plus.
 
+- **Circuit de validation** (Alice, 08/12/2026) : l'équipe de recrutement (droits sur la grille) remplit la grille ;
+  quand elle estime le classement juste, « Valider et envoyer pour vérification » (même tiroir : ordre, remontées,
+  motifs). Les personnes identifiées comme valideuses voient la grille en **lecture seule** : « Valider le classement »
+  (le recrutement est terminé) ou « Demander un changement d'ordre » (commentaire obligatoire). Le classement revient
+  alors à l'équipe : encart avec la demande, notes de nouveau modifiables, le tiroir repart de l'ordre envoyé ; elle le
+  renvoie (« Valider et renvoyer pour vérification »). Chaque passage garde qui et quand. Dans la grille : « Rang
+  proposé » pendant la vérification, « Rang final » une fois validé ; sur les cartes du kanban, le rang final n'apparaît
+  qu'une fois validé. « Rouvrir le classement » est retiré.
+  Démo : un sélecteur « Voir la grille en tant que : Équipe de recrutement / Personne qui valide » (proto seulement),
+  et les stories A2 (à vérifier), A2 bis (changement demandé), A2 ter (validé), A2 quater (kanban après validation).
+  Hypothèses : la personne qui valide est un nouveau profil, en lecture sur la grille (Isabelle Fournier dans la démo) ;
+  une seule réponse suffit s'il y a plusieurs personnes qui valident (à confirmer).
+
 - **Validation à deux rangs** (Alice, 08/12/2026) : « Valider le classement » ouvre un tiroir qui part de l'ordre des
   notes (candidatures évaluées seulement ; ex aequo dans l'ordre de la liste). On réordonne par glisser-déposer ; un
   candidat remonté au-dessus de sa place selon les notes demande un motif (priorité légale de mutation, résultat de

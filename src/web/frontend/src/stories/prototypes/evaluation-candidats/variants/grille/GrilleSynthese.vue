@@ -3,7 +3,8 @@
 import type { LigneGrille } from './cellules'
 // Variante A1 — Grille de synthèse : 3e affichage des candidatures, à côté de Kanban et Liste. Reprend la grille du
 // ministère de la Culture : en-tête commune (remplie depuis l'offre), une ligne par candidat, 5 critères notés de 1 à 3
-// directement dans le tableau, total coloré, tri par total (= classement proposé), puis validation du classement.
+// directement dans le tableau, total coloré, tri par total (= classement proposé), puis circuit de validation : l'équipe
+// envoie le classement, la personne qui valide (lecture seule) valide ou demande un changement d'ordre.
 import type { CspColumnDef, CspTableSort } from '@/components/base/CspDataTable/table'
 import { useQuery } from '@pinia/colada'
 import { computed, markRaw, ref, useTemplateRef, watch } from 'vue'
@@ -12,6 +13,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useCandidatureLinkFocus } from '@/features/candidatures/composables/useCandidatureLinkFocus'
 import { provideCandidatureSequence } from '@/features/candidatures/composables/useCandidatureNavigation'
@@ -20,11 +22,13 @@ import { publishCandidaturesToolbar } from '@/features/candidatures/composables/
 import { formatCandidatName } from '@/features/candidatures/format'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { pluralize } from '@/utils/format'
-import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, evaluationDe, placesDe, rangFinal, rouvrirClassement, total } from '../../data/evaluations'
+import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, derniereReponse, evaluationDe, placesDe, rangFinal, repondreClassement, total, VALIDEURS } from '../../data/evaluations'
+import { roleGrille } from '../../shared/role'
 import { dateLongue, db } from '../../variants/mvp/store'
 import { referenceCsp } from '../../variants/mvp/suivi'
 import { offreDe } from '../../vraie-app/donnees'
 import { avisCell, CandidatCell, noteCell, PrioriteCell, rangFinalCell, TotalCell } from './cellules'
+import DemanderChangement from './DemanderChangement.vue'
 import ValiderClassement from './ValiderClassement.vue'
 
 const props = defineProps<{
@@ -40,6 +44,14 @@ const showSkeleton = useMinimumPending(liste.isPending)
 const offre = computed(() => offreDe(props.recrutementUuid))
 const libelles = computed(() => criteres(props.recrutementUuid))
 const classement = computed(() => classementDe(props.recrutementUuid))
+const etat = computed(() => classement.value?.etat)
+// Classement envoyé (en vérification ou validé) : rang proposé ou final dans la grille. Changement demandé : la grille
+// revient à l'équipe, sans rang final.
+const envoye = computed(() => etat.value === 'en_verification' || etat.value === 'valide')
+const reponse = computed(() => derniereReponse(classement.value))
+const valideur = computed(() => roleGrille.value === 'valideur')
+const ROLES = [{ value: 'equipe', label: 'Équipe de recrutement' }, { value: 'valideur', label: 'Personne qui valide' }]
+const demandeChangement = ref(false)
 
 // Lignes : candidature + évaluation, rang calculé sur le total (ex aequo au même rang).
 // Lignes : candidature + évaluation. Le rang est calculé sur tout le recrutement (le même que sur les cartes du
@@ -55,7 +67,7 @@ const lignes = computed<LigneGrille[]>(() => {
 
 const tri = ref<CspTableSort | null>({ id: 'total', desc: true })
 // Classement validé : tri par rang final ; sinon par total.
-watch(classement, c => (tri.value = c ? { id: 'rang_final', desc: false } : { id: 'total', desc: true }), { immediate: true })
+watch(envoye, e => (tri.value = e ? { id: 'rang_final', desc: false } : { id: 'total', desc: true }), { immediate: true })
 const validation = ref(false)
 const remontees = computed(() => Object.keys(classement.value?.motifs ?? {}).length)
 const page = ref(1)
@@ -68,13 +80,14 @@ publishCandidaturesToolbar(() => ({
   pending: showSkeleton.value,
 }))
 
-const verrouille = () => Boolean(classement.value)
+// Notes figées pour la personne qui valide (lecture seule) et tant que le classement est envoyé.
+const verrouille = () => valideur.value || envoye.value
 
 const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
-  ...(classement.value
+  ...(envoye.value
     ? [{
         id: 'rang_final',
-        header: 'Rang final',
+        header: etat.value === 'valide' ? 'Rang final' : 'Rang proposé',
         sortable: true,
         align: 'center' as const,
         width: '5rem',
@@ -83,7 +96,7 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
         cellComponent: markRaw(rangFinalCell(uuid => classement.value?.motifs[uuid], uuid => rangFinal(props.recrutementUuid, uuid))),
       }]
     : []),
-  { id: 'rang', header: classement.value ? 'Rang notes' : 'Rang', sortable: true, wrapHeader: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
+  { id: 'rang', header: envoye.value ? 'Rang notes' : 'Rang', sortable: true, wrapHeader: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
   { id: 'candidat', header: 'Candidat', minWidth: '10rem', accessor: r => formatCandidatName(r.candidat), cellComponent: markRaw(CandidatCell) },
   { id: 'total', header: 'Total', sortable: true, align: 'center', width: '7rem', accessor: r => r.total ?? -1, cellComponent: markRaw(TotalCell) },
   ...CRITERES_IDS.map(id => ({
@@ -121,11 +134,22 @@ const entete = computed(() => {
   ]
 })
 
-const valideLe = computed(() => classement.value && new Date(classement.value.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))
+function dateDe(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
 </script>
 
 <template>
   <div class="grille">
+    <div class="grille__demo">
+      <CspSegmentedControl
+        v-model="roleGrille"
+        :options="ROLES"
+        legend="Démo — voir la grille en tant que"
+        size="sm"
+      />
+    </div>
+
     <section
       class="grille__entete"
       aria-label="En-tête de la grille"
@@ -140,13 +164,17 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
         </div>
       </dl>
       <div class="grille__classement">
-        <template v-if="classement">
-          <p class="grille__valide">
+        <!-- Classement validé : le recrutement est terminé. -->
+        <template v-if="etat === 'valide'">
+          <p class="grille__etat grille__etat--valide">
             <CspIcon
               name="ri:checkbox-circle-fill"
               aria-hidden="true"
             />
-            Classement validé par {{ classement.par }} le {{ valideLe }}
+            Classement validé par {{ reponse?.qui }} le {{ dateDe(reponse?.le ?? classement!.le) }}
+          </p>
+          <p class="grille__aide">
+            Envoyé par {{ classement!.par }} le {{ dateDe(classement!.le) }}
           </p>
           <p
             v-if="remontees"
@@ -154,27 +182,69 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
           >
             {{ remontees }} candidat{{ remontees > 1 ? 's' : '' }} remonté{{ remontees > 1 ? 's' : '' }} au-dessus du rang des notes
           </p>
-          <CspButton
-            label="Rouvrir le classement"
-            variant="tertiary"
-            size="sm"
-            @click="rouvrirClassement(recrutementUuid)"
-          />
         </template>
+
+        <!-- En vérification -->
+        <template v-else-if="etat === 'en_verification'">
+          <p class="grille__etat">
+            <CspIcon
+              name="ri:time-line"
+              aria-hidden="true"
+            />
+            {{ valideur ? 'Classement à vérifier' : `Envoyé pour vérification à ${VALIDEURS.join(', ')}` }}
+          </p>
+          <p class="grille__aide">
+            Envoyé par {{ classement!.par }} le {{ dateDe(classement!.le) }}
+          </p>
+          <div
+            v-if="valideur"
+            class="grille__actions"
+          >
+            <CspButton
+              label="Demander un changement d'ordre"
+              variant="secondary"
+              size="sm"
+              @click="demandeChangement = true"
+            />
+            <CspButton
+              label="Valider le classement"
+              icon="ri:check-line"
+              is-icon-left
+              size="sm"
+              @click="repondreClassement(recrutementUuid, 'valide')"
+            />
+          </div>
+        </template>
+
+        <!-- En cours de remplissage (ou changement demandé) -->
         <template v-else>
           <p class="grille__aide">
             {{ nonEvalues ? `${nonEvalues} ${pluralize(nonEvalues, 'candidature')} à évaluer` : 'Toutes les candidatures sont évaluées' }}
           </p>
           <CspButton
-            label="Valider le classement"
-            icon="ri:check-line"
+            v-if="!valideur"
+            :label="etat === 'a_revoir' ? 'Valider et renvoyer pour vérification' : 'Valider et envoyer pour vérification'"
+            icon="ri:send-plane-line"
             is-icon-left
             size="sm"
             @click="validation = true"
           />
+          <p
+            v-else
+            class="grille__aide"
+          >
+            En préparation par l'équipe de recrutement
+          </p>
         </template>
       </div>
     </section>
+
+    <CspCallout
+      v-if="etat === 'a_revoir' && reponse"
+      variant="warning"
+      :title="`Changement d'ordre demandé par ${reponse.qui} le ${dateDe(reponse.le)}`"
+      :description="reponse.commentaire"
+    />
 
     <CspCallout
       v-if="prioritairesSansEntretien.length"
@@ -196,8 +266,11 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
       >
         <strong>{{ b.value }}</strong> {{ b.label.toLowerCase() }}{{ i < BAREME.length - 1 ? ' · ' : '' }}
       </template>
-      <template v-if="classement">
-        — Notes figées tant que le classement est validé.
+      <template v-if="valideur">
+        — Grille en lecture seule.
+      </template>
+      <template v-else-if="envoye">
+        — Notes figées : le classement est envoyé.
       </template>
     </p>
 
@@ -229,6 +302,10 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
     v-model:open="validation"
     :recrutement-uuid="recrutementUuid"
     :candidatures="liste.data.value?.results ?? []"
+  />
+  <DemanderChangement
+    v-model:open="demandeChangement"
+    :recrutement-uuid="recrutementUuid"
   />
   <router-view />
 </template>
@@ -279,14 +356,32 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
   gap: 0.5rem;
 }
 
-.grille__valide {
+.grille__demo {
+  align-self: flex-start;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--border-default-grey);
+  border-radius: 0.25rem;
+}
+
+.grille__etat {
   display: flex;
   align-items: center;
   gap: 0.375rem;
   margin: 0;
-  color: var(--text-default-success);
+  color: var(--text-title-grey);
   font-size: 0.875rem;
   font-weight: 500;
+
+  &--valide {
+    color: var(--text-default-success);
+  }
+}
+
+.grille__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 .grille__aide {

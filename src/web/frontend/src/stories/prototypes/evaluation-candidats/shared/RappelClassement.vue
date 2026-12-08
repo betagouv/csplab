@@ -22,7 +22,11 @@ const liste = useQuery(() => candidatureListeQuery({
 
 const recrutementUuid = computed(() => String(route.params.recrutementUuid))
 // Classement validé : la pastille montre le rang final ; le rang des notes reste dans l'infobulle.
-const valide = computed(() => classementDe(recrutementUuid.value))
+// Seulement une fois validé par la personne qui valide (circuit de validation).
+const valide = computed(() => {
+  const c = classementDe(recrutementUuid.value)
+  return c?.etat === 'valide' ? c : undefined
+})
 const final = computed(() => (valide.value ? rangFinal(recrutementUuid.value, props.candidatureUuid) : null))
 const motif = computed(() => valide.value?.motifs[props.candidatureUuid])
 const toutes = computed(() => liste.data.value?.results ?? [])
