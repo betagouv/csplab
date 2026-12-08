@@ -104,7 +104,7 @@ describe('organismesSection', () => {
   it('forgets the refused siret once the drawer is closed', async () => {
     const user = setupUser()
     const loads = watchOrganismesLoads()
-    server.use(organismeCreationFailure(400, apiError('siret_already_exists')))
+    server.use(organismeCreationFailure(409, apiError('siret_already_exists')))
     await renderSection()
 
     await fillCreationForm(user)
