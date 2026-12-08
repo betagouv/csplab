@@ -89,6 +89,7 @@ import riMailLine from '@iconify-icons/ri/mail-line'
 import riMailUnreadFill from '@iconify-icons/ri/mail-unread-fill'
 import riMapPin2Line from '@iconify-icons/ri/map-pin-2-line'
 import riMapPinLine from '@iconify-icons/ri/map-pin-line'
+import riMedalLine from '@iconify-icons/ri/medal-line'
 import riMegaphoneLine from '@iconify-icons/ri/megaphone-line'
 import riMenuLine from '@iconify-icons/ri/menu-line'
 import riMoonLine from '@iconify-icons/ri/moon-line'
@@ -217,6 +218,7 @@ addIcon('ri:mail-line', riMailLine)
 addIcon('ri:mail-unread-fill', riMailUnreadFill)
 addIcon('ri:map-pin-2-line', riMapPin2Line)
 addIcon('ri:map-pin-line', riMapPinLine)
+addIcon('ri:medal-line', riMedalLine)
 addIcon('ri:megaphone-line', riMegaphoneLine)
 addIcon('ri:menu-line', riMenuLine)
 addIcon('ri:moon-line', riMoonLine)

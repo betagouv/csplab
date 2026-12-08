@@ -12,6 +12,7 @@ import TagList from '@/features/tags/components/TagList.vue'
 import { CANDIDATURE_PANEL_ROUTE_NAMES } from '@/router/names'
 import { formatElapsedDays } from '@/utils/date'
 import RappelClassement from '../../shared/RappelClassement.vue'
+import { styleRappel } from '../../shared/styleRappel'
 
 const props = defineProps<{
   candidature: KanbanCard
@@ -57,6 +58,7 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
     size="sm"
     class="candidature-kanban-card"
     :class="{
+      'candidature-kanban-card--rappel-coin': styleRappel === 'coin',
       'candidature-kanban-card--dragging': isDragging,
       'candidature-kanban-card--current': isCurrent,
       'candidature-kanban-card--moved': isJustMoved,
@@ -74,6 +76,11 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
       >
         {{ formatCandidatName(candidature.candidat) }}
       </RouterLink>
+      <!-- Proto : rang en haut à droite (variante « coin »). -->
+      <RappelClassement
+        v-if="styleRappel === 'coin'"
+        :candidature-uuid="candidature.uuid"
+      />
     </template>
     <p class="candidature-kanban-card__date">
       <CspIcon
@@ -83,9 +90,17 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
         aria-hidden="true"
       />
       {{ formatElapsedDays(candidature.date_soumission) }}
+      <!-- Proto : rappel du classement sur la ligne de la date (variante « discret »). -->
+      <RappelClassement
+        v-if="styleRappel === 'discret'"
+        :candidature-uuid="candidature.uuid"
+      />
     </p>
-    <!-- Proto : rappel du classement de la grille de sélection (Alice, 08/12/2026). -->
-    <RappelClassement :candidature-uuid="candidature.uuid" />
+    <!-- Proto : rappel du classement en pastilles (1re version, Alice, 08/12/2026). -->
+    <RappelClassement
+      v-if="styleRappel === 'pastilles'"
+      :candidature-uuid="candidature.uuid"
+    />
     <TagList
       v-if="candidature.tags.length > 0"
       :tags="candidature.tags"
@@ -183,6 +198,15 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
     position: absolute;
     inset: 0;
     border-radius: inherit;
+  }
+}
+
+// Proto : place pour le rang en haut à droite.
+.candidature-kanban-card--rappel-coin {
+  position: relative;
+
+  .candidature-kanban-card__link {
+    padding-right: 2rem;
   }
 }
 

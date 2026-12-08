@@ -1,5 +1,6 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import { rouvrirClassement, validerClassementDemo } from './data/evaluations'
+import { styleRappel } from './shared/styleRappel'
 import AtsApp from './variants/mvp/AtsApp.vue'
 import { uuidDe } from './vraie-app/donnees'
 
@@ -37,7 +38,23 @@ function story(chemin?: string): Story['render'] {
   })
 }
 
-export const Depart: Story = { name: '0. Point de départ — kanban des candidatures', render: story() }
+// Rappel du classement sur les cartes, avec des étiquettes (Alice, 08/12/2026 : « trop de tags et de badges ») : la
+// version « discret » est celle de toutes les autres stories ; « pastilles » (1re version) et « coin » à comparer.
+export const Depart: Story = { name: '0. Kanban — rappel du classement discret (texte gris)', render: story(), beforeEach: () => {
+  styleRappel.value = 'discret'
+} }
+export const RappelPastilles: Story = { name: '0 bis. Kanban — rappel en pastilles de couleur (1re version)', render: story(), beforeEach: () => {
+  styleRappel.value = 'pastilles'
+  return () => {
+    styleRappel.value = 'discret'
+  }
+} }
+export const RappelCoin: Story = { name: '0 ter. Kanban — rang seul en haut à droite', render: story(), beforeEach: () => {
+  styleRappel.value = 'coin'
+  return () => {
+    styleRappel.value = 'discret'
+  }
+} }
 export const Fiche: Story = { name: '1. Fiche d\'évaluation d\'un candidat (onglet du panneau)', render: story(`candidatures/${CANDIDATURE}/evaluation`) }
 // A1 bis (Alice, 08/12/2026) : la grille est un onglet du recrutement, le sélecteur reste Kanban / Liste. A1 (la grille
 // en 3e affichage dans le sélecteur) est écartée : « la version dans le menu fonctionne beaucoup mieux ».

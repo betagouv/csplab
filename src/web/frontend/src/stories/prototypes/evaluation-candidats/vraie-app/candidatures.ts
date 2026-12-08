@@ -5,6 +5,7 @@
 import type { Offre } from '../variants/mvp/store'
 import type { components } from '@/types/api'
 import { CANDIDATURE_LISTE } from '@/test/fixtures/candidatures'
+import { TAG_SENIOR, TAG_TO_RECALL } from '@/test/fixtures/tags'
 import { marquerRefusee } from '../data/evaluations'
 import { candidatures as compte } from '../variants/mvp/recrutement'
 
@@ -18,6 +19,10 @@ export const ETAPES = [...CANDIDATURE_LISTE.etapes, RECRUTEMENT]
 const [RECEPTION, ENTRETIEN, REFUS] = ETAPES
 /** Candidats retenus (étape « Recrutement ») dans les recrutements de démonstration. */
 const RETENUS: Record<string, number> = { 'OFF-2026-0131': 1 }
+
+// Étiquettes de démo sur quelques cartes (Alice, 08/12/2026) : pour juger la cohabitation avec le rappel du classement.
+const MOBILITE = { uuid: 'aaaaaaaa-0001-0001-0001-0000000000e1', name: 'Mobilité interne', category: 'candidature' as const, color: 'violet' as const, usage_count: 0 }
+const ETIQUETTES: Record<number, (typeof TAG_SENIOR)[]> = { 1: [TAG_TO_RECALL], 4: [TAG_SENIOR, MOBILITE], 5: [TAG_TO_RECALL], 8: [TAG_SENIOR], 9: [TAG_SENIOR, MOBILITE] }
 
 const PRENOMS = ['Inès', 'Thomas', 'Clara', 'Mehdi', 'Julie', 'Antoine', 'Sarah', 'Lucas', 'Emma', 'Yanis', 'Chloé', 'Hugo', 'Léa', 'Karim', 'Manon', 'Nathan', 'Zoé', 'Bastien', 'Aïcha', 'Romain']
 const NOMS = ['Garnier', 'Rousseau', 'Faure', 'Benali', 'Mercier', 'Lambert', 'Girard', 'Bonnet', 'Fontaine', 'Chevalier', 'Robin', 'Masson', 'Nicolas', 'Henry', 'Roux', 'Perrin', 'Morel', 'Gauthier', 'Dumas', 'Blanc']
@@ -44,7 +49,7 @@ function generer(o: Offre, recrutementUuid: string): CandidatureListe[] {
       date_soumission: ilYaJours(jours, 9 + (i % 8)),
       date_derniere_activite: ilYaJours(Math.max(0, jours - 1), 10 + (i % 7)),
       unread_conversations: i === 1 ? 1 : 0,
-      tags: [],
+      tags: ETIQUETTES[i] ?? [],
       candidat: {
         uuid: `ca0da000-0000-4000-8000-${suffixe}${String(i).padStart(4, '0')}`,
         prenom: PRENOMS[(graine + i) % PRENOMS.length],
@@ -98,7 +103,7 @@ export function detailCandidature(candidatureUuid: string): CandidatureDetail | 
     date_derniere_maj_recruteur: null,
     document_uuid: null,
     navigation_candidature_uuids: liste.filter(x => x.etape.uuid === c.etape.uuid).map(x => x.uuid),
-    tags: [],
+    tags: c.tags,
     // Recrutement clos : plus de changement d'étape (ticket 2455).
     authorized_actions: o.recrutementClos ? [] : ['change_etape_candidatures', 'update_motif_refus'],
   }

@@ -41,6 +41,14 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   lecteurs d'écran : « 2e ex aequo sur 9 candidatures évaluées, 13 sur 15 ». Le rang est calculé sur tout le
   recrutement, le même dans la grille (il ne change plus avec la recherche ou les filtres). Le kanban est une copie de
   celui de l'application (`evaluation/kanban/`), seule la carte change.
+  **Allégé** (Alice, 08/12/2026 : « trop de tags et de badges » avec les étiquettes des cartes) : trois façons à
+  comparer (`shared/styleRappel.ts`), avec des étiquettes de démo sur les cartes.
+  - « Discret » (par défaut) : texte gris sur la ligne de la date, « 🏅 2e · 13/15 », barré si refusé ;
+  - « Pastilles » (1re version) : pastille bleue, total coloré, badge « Non favorable » ;
+  - « Coin » : le rang seul en haut à droite, le reste au survol.
+  Raison : les étiquettes sont le seul élément coloré de la carte ; le rappel ne doit pas leur faire concurrence.
+  D'après la maquette Figma, les étiquettes tiennent sur 2 lignes puis « +N », et les cartes de la colonne Refusée sont
+  grisées avec des étiquettes réduites à un point : l'avis non favorable n'a donc pas besoin d'un badge en plus.
 
 - **Validation à deux rangs** (Alice, 08/12/2026) : « Valider le classement » ouvre un tiroir qui part de l'ordre des
   notes (candidatures évaluées seulement ; ex aequo dans l'ordre de la liste). On réordonne par glisser-déposer ; un

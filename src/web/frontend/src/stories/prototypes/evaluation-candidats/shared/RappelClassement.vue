@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Rappel du classement sur une carte du kanban (Alice, 08/12/2026) : rang dans la grille de sélection et total coloré.
-// Tant que la présélection n'est pas complète : « À évaluer » ou « 3 / 5 notés ». Le rang est celui de tout le
-// recrutement, comme dans la grille.
+// Rappel du classement sur une carte du kanban (Alice, 08/12/2026) : rang dans la grille de sélection et total. Trois
+// façons de l'afficher (`styleRappel.ts`). Le rang est celui de tout le recrutement, comme dans la grille.
 /* eslint-disable no-restricted-imports -- proto : liste des candidatures du recrutement, déjà chargée par le kanban */
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
@@ -10,6 +9,7 @@ import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { classementDe, evaluationDe, nbNotes, nombreEvalues, ordinal, placesDe, rangFinal } from '../data/evaluations'
+import { styleRappel } from './styleRappel'
 import TotalNote from './TotalNote.vue'
 
 const props = defineProps<{ candidatureUuid: string }>()
@@ -45,8 +45,9 @@ const description = computed(() => {
 </script>
 
 <template>
+  <!-- 1re version : pastilles de couleur -->
   <p
-    v-if="ligne"
+    v-if="ligne && styleRappel === 'pastilles'"
     class="rappel-classement"
     :title="description || undefined"
   >
@@ -82,9 +83,84 @@ const description = computed(() => {
       class="sr-only"
     >Classement : {{ description }}</span>
   </p>
+
+  <!-- Discret : texte gris sur la ligne de la date, sans couleur -->
+  <span
+    v-else-if="ligne && styleRappel === 'discret'"
+    class="rappel-discret"
+    :class="{ 'rappel-discret--refusee': refusee }"
+    :title="description || undefined"
+  >
+    <template v-if="place?.rang">
+      <CspIcon
+        :name="motif ? 'ri:arrow-up-line' : 'ri:medal-line'"
+        :size="14"
+        aria-hidden="true"
+      />
+      <span aria-hidden="true"><strong>{{ ordinal(final ?? place.rang) }}</strong> · {{ place.total }}/15</span>
+      <span class="sr-only">Classement : {{ description }}</span>
+    </template>
+    <template v-else>{{ notes ? `${notes}/5 notés` : 'À évaluer' }}</template>
+  </span>
+
+  <!-- Coin : le rang seul en haut à droite ; total et avis en infobulle -->
+  <span
+    v-else-if="ligne && styleRappel === 'coin' && place?.rang"
+    class="rappel-coin"
+    :class="{ 'rappel-coin--refusee': refusee }"
+    :title="description"
+  >
+    <CspIcon
+      v-if="motif"
+      name="ri:arrow-up-line"
+      :size="12"
+      aria-hidden="true"
+    />
+    <span aria-hidden="true">{{ ordinal(final ?? place.rang) }}</span>
+    <span class="sr-only">Classement : {{ description }}</span>
+  </span>
 </template>
 
 <style scoped lang="scss">
+.rappel-discret {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+  color: var(--text-mention-grey);
+  font-size: 0.75rem;
+  white-space: nowrap;
+
+  strong {
+    color: var(--text-title-grey);
+  }
+
+  &--refusee {
+    text-decoration: line-through;
+
+    strong {
+      color: var(--text-mention-grey);
+    }
+  }
+}
+
+.rappel-coin {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--text-title-grey);
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &--refusee {
+    color: var(--text-mention-grey);
+    text-decoration: line-through;
+  }
+}
+
 .rappel-classement {
   display: flex;
   align-items: center;
