@@ -29,58 +29,58 @@ def conversation_without_message(candidature):
     return ConversationDjangoFactory(candidature=candidature).pk
 
 
-def _conversation(conversation_of, candidature):
-    return conversation_of(candidature) if conversation_of else None
+def no_conversation(candidature):
+    return None
 
 
-def _unknown_organisme(organisme, recrutement, candidature, conversation_of=None):
+def _unknown_organisme(organisme, recrutement, candidature, conversation_of):
     return ConversationIds(
         uuid4(),
         recrutement.pk,
         candidature.pk,
-        _conversation(conversation_of, candidature),
+        conversation_of(candidature),
     )
 
 
-def _unknown_recrutement(organisme, recrutement, candidature, conversation_of=None):
+def _unknown_recrutement(organisme, recrutement, candidature, conversation_of):
     return ConversationIds(
         organisme.id,
         uuid4(),
         candidature.pk,
-        _conversation(conversation_of, candidature),
+        conversation_of(candidature),
     )
 
 
 def _recrutement_from_another_organisme(
-    organisme, recrutement, candidature, conversation_of=None
+    organisme, recrutement, candidature, conversation_of
 ):
     autre_recrutement = RecrutementDjangoFactory(organisme=OrganismeDjangoFactory())
     return ConversationIds(
         organisme.id,
         autre_recrutement.pk,
         candidature.pk,
-        _conversation(conversation_of, candidature),
+        conversation_of(candidature),
     )
 
 
 def _candidature_from_another_recrutement(
-    organisme, recrutement, candidature, conversation_of=None
+    organisme, recrutement, candidature, conversation_of
 ):
     _, autre_candidature = create_recrutement_with_candidature(organisme)
     return ConversationIds(
         organisme.id,
         recrutement.pk,
         autre_candidature.pk,
-        _conversation(conversation_of, autre_candidature),
+        conversation_of(autre_candidature),
     )
 
 
-def _unknown_candidature(organisme, recrutement, candidature, conversation_of=None):
+def _unknown_candidature(organisme, recrutement, candidature, conversation_of):
     return ConversationIds(
         organisme.id,
         recrutement.pk,
         uuid4(),
-        _conversation(conversation_of, candidature),
+        conversation_of(candidature),
     )
 
 

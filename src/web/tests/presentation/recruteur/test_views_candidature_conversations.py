@@ -33,7 +33,7 @@ from infrastructure.factories.messagerie.conversation_django_factory import (
 from presentation.recruteur.views.candidature_conversations import (
     ConversationPagination,
 )
-from tests.utils.conversation_denials import CANDIDATURE_DENIALS
+from tests.utils.conversation_denials import CANDIDATURE_DENIALS, no_conversation
 from tests.utils.conversation_views import AUTHORIZED_ROLES, HTTP_METHODS, grant
 from tests.utils.message_documents import INVALID_DOCUMENTS, valid_documents
 
@@ -125,7 +125,7 @@ class TestAccess:
             role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
         )
         recrutement, candidature = create_recrutement_with_candidature(organisme)
-        ids = build_ids(organisme, recrutement, candidature)
+        ids = build_ids(organisme, recrutement, candidature, no_conversation)
 
         response = _call(
             authenticated_client,
