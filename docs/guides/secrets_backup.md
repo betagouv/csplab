@@ -2,6 +2,14 @@
 
 Les [secrets](env_variables.md) de la démo et de la production sont dans Scaleway. Une copie dans le Vaultwarden de l'incubateur permet à l'équipe de les retrouver si le projet Scaleway est perdu.
 
+## Précautions
+
+La commande d'export affiche les valeurs en clair :
+
+- utiliser une machine de confiance, puis effacer tout l'affichage du terminal, défilement compris ;
+- ne jamais ajouter `--detached` : les valeurs iraient dans les journaux de l'application ;
+- les personnes qui ont accès à l'application peuvent relire la sortie dans l'onglet Activity de Scalingo ([documentation](https://doc.scalingo.com/platform/app/tasks)).
+
 ## Dans csplab
 
 La copie est faite à la main, après chaque changement de secret. Chaque note sécurisée de Vaultwarden correspond à un service et à un environnement, par exemple `/web/prod`.
@@ -16,14 +24,6 @@ La copie est faite à la main, après chaque changement de secret. Chaque note s
 3. Répondre `o` quand toutes les notes sont recopiées. Avec une autre réponse, la commande affichera les mêmes changements la fois suivante.
 
 Entre deux lancements, la commande garde dans Redis la date et une empreinte de chaque secret, sans sa valeur. `--force` affiche toutes les notes, même celles à jour.
-
-## Précautions
-
-Les valeurs sont affichées en clair :
-
-- utiliser une machine de confiance, puis effacer l'historique du terminal ;
-- ne jamais ajouter `--detached` : les valeurs iraient dans les journaux de l'application ;
-- les personnes qui ont accès à l'application peuvent relire la sortie dans l'onglet Activity de Scalingo ([documentation](https://doc.scalingo.com/platform/app/tasks)).
 
 ## En cas de blocage
 
