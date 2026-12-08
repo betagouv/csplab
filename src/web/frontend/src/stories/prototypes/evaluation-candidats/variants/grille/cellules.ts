@@ -98,34 +98,3 @@ export function avisCell(cle: 'outils' | 'conclusion') {
     },
   })
 }
-
-function dateCourte(iso: string): string {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-}
-
-/** Suites de la présélection : entretien prévu, non retenue (refus sans entretien), ou rien encore. */
-export function preselection(l: LigneGrille): string {
-  if (l.evaluation.dateEntretien) {
-    return `Entretien le ${dateCourte(l.evaluation.dateEntretien)}`
-  }
-  return l.etape.categorie === 'REFUS' ? 'Non retenue' : '—'
-}
-
-/** Suites de l'entretien : déduites de l'étape (Recrutement = retenue, Refus après entretien = non retenue). */
-export function suiteEntretien(l: LigneGrille): string {
-  if (!l.evaluation.dateEntretien) {
-    return '—'
-  }
-  if (l.etape.categorie === 'ACCEPTE') {
-    return 'Retenue'
-  }
-  if (l.etape.categorie === 'REFUS') {
-    return 'Non retenue'
-  }
-  return new Date(`${l.evaluation.dateEntretien}T23:59:00`) < new Date() ? 'À décider' : 'À venir'
-}
-
-export function statut(l: LigneGrille): string {
-  const p = l.evaluation.profil
-  return p.statut === 'titulaire' ? `Titulaire · ${p.categorie} · ${p.corps}` : `Contractuel · ${p.categorie}`
-}

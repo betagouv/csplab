@@ -51,8 +51,11 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   des mêmes candidatures mais une autre tâche (noter, classer, valider), avec son en-tête et son état. Nom choisi pour
   ne pas doubler « Évaluation » (onglet du panneau d'une candidature) et reprendre le vocabulaire de la grille.
   Contenu de la grille : en-tête remplie depuis l'offre, une ligne par candidat, notes modifiables dans le tableau,
-  total, rang (ex aequo au même rang), tri par total par défaut, suites de la présélection et de l'entretien déduites
-  de l'étape. « Valider le classement » enregistre qui et quand, et fige les notes jusqu'à « Rouvrir le classement ».
+  total, rang (ex aequo au même rang), tri par total par défaut.
+  **Colonnes calées sur la fiche d'évaluation** (Alice, 08/12/2026) : rang, candidat, total, 5 critères, autres
+  outils, priorité légale, avis d'entretien (conclusion). Retirées : suites de la présélection et de l'entretien
+  (l'étape du kanban les donne déjà), statut, position actuelle et années d'expérience (dans le dossier du candidat).
+  Raison : on ne doit pas se demander d'où sortent les champs, ni retrouver ce qui existe déjà ailleurs. « Valider le classement » enregistre qui et quand, et fige les notes jusqu'à « Rouvrir le classement ».
   Encart d'alerte pour les prioritaires sans entretien prévu.
 
 - **Rappel du classement sur les cartes du kanban** (Alice, 08/12/2026) : sous la date, une pastille bleue avec le

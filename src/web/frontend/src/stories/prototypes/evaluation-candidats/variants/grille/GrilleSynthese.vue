@@ -24,7 +24,7 @@ import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, evaluati
 import { dateLongue, db } from '../../variants/mvp/store'
 import { referenceCsp } from '../../variants/mvp/suivi'
 import { offreDe } from '../../vraie-app/donnees'
-import { avisCell, CandidatCell, noteCell, preselection, PrioriteCell, rangFinalCell, statut, suiteEntretien, TotalCell } from './cellules'
+import { avisCell, CandidatCell, noteCell, PrioriteCell, rangFinalCell, TotalCell } from './cellules'
 import ValiderClassement from './ValiderClassement.vue'
 
 const props = defineProps<{
@@ -95,13 +95,10 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
     cellComponent: markRaw(noteCell(id, () => libelles.value[id], verrouille)),
   })),
   { id: 'outils', header: 'Autres outils', wrapHeader: true, width: '8rem', cellComponent: markRaw(avisCell('outils')) },
-  { id: 'priorite', header: 'Priorité de mutation', wrapHeader: true, width: '7rem', cellComponent: markRaw(PrioriteCell) },
-  { id: 'preselection', header: 'Suite de la présélection', wrapHeader: true, minWidth: '9rem', accessor: preselection },
-  { id: 'entretien', header: 'Suite de l\'entretien', wrapHeader: true, minWidth: '8rem', accessor: suiteEntretien },
-  { id: 'conclusion', header: 'Avis', wrapHeader: true, width: '8rem', cellComponent: markRaw(avisCell('conclusion')) },
-  { id: 'statut', header: 'Statut', minWidth: '12rem', wrapHeader: true, accessor: statut },
-  { id: 'position', header: 'Position actuelle', minWidth: '12rem', wrapHeader: true, accessor: r => r.evaluation.profil.position },
-  { id: 'experience_annees', header: 'Années d\'expérience', sortable: true, align: 'center', width: '7rem', wrapHeader: true, accessor: r => r.evaluation.profil.anneesExperience },
+  // Colonnes calées sur la fiche d'évaluation (Alice, 08/12/2026) ; rien de ce qui existe déjà ailleurs (étape du
+  // kanban, profil du dossier).
+  { id: 'priorite', header: 'Priorité légale', wrapHeader: true, width: '7rem', cellComponent: markRaw(PrioriteCell) },
+  { id: 'conclusion', header: 'Avis d\'entretien', wrapHeader: true, width: '8rem', cellComponent: markRaw(avisCell('conclusion')) },
 ])
 
 // Candidats prioritaires (priorité légale de mutation) sans entretien prévu : ils doivent être reçus.
