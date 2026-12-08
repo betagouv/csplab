@@ -80,7 +80,10 @@ const statut = computed(() => {
       :description="`${evaluation.prioritesMutation.join(', ')} : ce candidat doit être reçu en entretien.`"
     />
 
-    <SectionFiche titre="Profil">
+    <SectionFiche
+      titre="Profil"
+      fixe
+    >
       <dl class="fiche-evaluation__profil">
         <div>
           <dt>Statut</dt>

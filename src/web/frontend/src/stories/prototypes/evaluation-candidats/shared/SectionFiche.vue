@@ -8,7 +8,8 @@ import { ref, useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { styleFiche } from './styleFiche'
 
-defineProps<{ titre: string }>()
+// `fixe` : toujours affichée, même en accordéon (le Profil, Alice, 08/12/2026).
+defineProps<{ titre: string, fixe?: boolean }>()
 
 const ouvert = ref(false)
 const id = useId()
@@ -16,8 +17,9 @@ const id = useId()
 
 <template>
   <section
-    v-if="styleFiche === 'sections'"
+    v-if="styleFiche === 'sections' || fixe"
     class="section-fiche"
+    :class="{ 'section-fiche--fixe': styleFiche === 'accordeon' }"
   >
     <div class="section-fiche__entete">
       <h3 class="section-fiche__titre">
@@ -70,6 +72,11 @@ const id = useId()
   border-bottom: 1px solid var(--border-default-grey);
 
   &:last-of-type {
+    border-bottom: 0;
+  }
+
+  // Au-dessus des accordéons : leur premier trait sert de séparation.
+  &--fixe {
     border-bottom: 0;
   }
 }

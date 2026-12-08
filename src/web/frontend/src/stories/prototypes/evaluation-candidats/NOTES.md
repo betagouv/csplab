@@ -119,8 +119,8 @@ distinctes, ou un onglet de page lu sur la route parente.
 - **Sélection multiple** : pas de composant ; le proto assemble CspPopover et CspCheckboxGroup avec l'apparence de
   CspSelect (`shared/SelecteurMultiple.vue`), le champ montre le premier choix puis « +X ».
 - **Accordéon** : pas de composant dans le design system. Le proto en monte un d'après l'accordéon du DSFR
-  (`shared/SectionFiche.vue` : en-tête bouton bleu, chevron, fond bleu clair ouvert, traits fins ; toutes les sections
-  fermées au départ), pour la story « 1 bis. Fiche d'évaluation en accordéon ». À noter : le DSFR déconseille
+  (`shared/SectionFiche.vue` : en-tête bouton bleu, chevron, fond bleu clair ouvert, traits fins ; le Profil reste affiché
+  hors de l'accordéon (Alice), les autres sections sont fermées au départ), pour la story « 1 bis. Fiche d'évaluation en accordéon ». À noter : le DSFR déconseille
   l'accordéon dans une modale et avec des composants complexes (ici des notes et des champs de saisie).
 - Saisie de date : toujours au format AAAA-MM-JJ (CspInput n'accepte pas `type="date"`, voir l'autre proto).
 
