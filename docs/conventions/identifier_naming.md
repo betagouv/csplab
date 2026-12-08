@@ -1,8 +1,12 @@
 # Nommage des identifiants
 
-On écrit les identifiants en anglais, sauf les termes du [glossaire métier](../domain/domain_glossary.md) ([ADR-011](../architecture-decisions/ADR-011-identifier-language.md)). Quand on introduit un nouveau terme français dans un identifiant, on l'ajoute au glossaire.
+On écrit les identifiants en anglais, sauf les termes du [glossaire métier](../domain/domain_glossary.md). Quand on introduit un nouveau terme français dans un identifiant, on l'ajoute au glossaire. On applique ces règles au code neuf ou modifié, y compris dans un fichier dont les noms voisins sont en français.
 
 Dans le code, on abrège le nom du service en `csp`.
+
+## Pourquoi deux langues
+
+On vise l'unicité et l'harmonie dans le nommage des concepts métiers et applicatifs. Une traduction des concepts métiers en anglais risquerait de nous éloigner du langage employé par les recruteurs et la DGAFP (`candidature`, `etape`) et de déformer le sens de notions statutaires propres au vocabulaire administratif français comme `corps`, `grade` ou `versant`.
 
 ## Ajouter un terme
 
