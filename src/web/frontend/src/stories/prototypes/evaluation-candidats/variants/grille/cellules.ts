@@ -71,9 +71,12 @@ export const TotalCell = defineComponent({
 
 export const PrioriteCell = defineComponent({
   props: { row: { type: Object as () => LigneGrille, required: true } },
-  setup: props => () => props.row.evaluation.prioriteMutation
-    ? h('span', { title: props.row.evaluation.prioriteMutation }, h(CspBadge, { label: 'Oui', type: 'warning', size: 'sm' }))
-    : h('span', { class: 'grille-vide' }, 'Non'),
+  setup: props => () => {
+    const p = props.row.evaluation.prioritesMutation
+    return p.length
+      ? h('span', { title: p.join('\n') }, h(CspBadge, { label: p.length > 1 ? `Oui (${p.length})` : 'Oui', type: 'warning', size: 'sm' }))
+      : h('span', { class: 'grille-vide' }, 'Non')
+  },
 })
 
 const AVIS = { favorable: 'Favorable', non_favorable: 'Non favorable' } as const

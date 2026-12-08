@@ -41,7 +41,7 @@ function remonte(c: CandidatureListe, index: number): boolean {
   return index < indexNotes(c)
 }
 
-const prioritairesNonRemontes = computed(() => ordre.value.filter((c, i) => evaluationDe(c).prioriteMutation && !remonte(c, i) && i > 0))
+const prioritairesNonRemontes = computed(() => ordre.value.filter((c, i) => evaluationDe(c).prioritesMutation.length && !remonte(c, i) && i > 0))
 const motifsManquants = computed(() => ordre.value.filter((c, i) => remonte(c, i) && !motifs.value[c.uuid]).length)
 const modifie = computed(() => ordre.value.some((c, i) => c.uuid !== base.value[i]?.uuid))
 
@@ -94,8 +94,9 @@ function valider() {
               <strong>{{ formatCandidatName(item.candidat) }}</strong>
               <span class="valider-classement__badges">
                 <CspBadge
-                  v-if="evaluationDe(item).prioriteMutation"
-                  label="Priorité de mutation"
+                  v-if="evaluationDe(item).prioritesMutation.length"
+                  :label="evaluationDe(item).prioritesMutation.length > 1 ? `${evaluationDe(item).prioritesMutation.length} priorités de mutation` : 'Priorité de mutation'"
+                  :title="evaluationDe(item).prioritesMutation.join(', ')"
                   type="warning"
                   size="sm"
                 />

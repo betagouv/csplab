@@ -8,6 +8,7 @@ import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
+import CspCheckboxGroup from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
@@ -49,15 +50,7 @@ function avis(cle: 'outils' | 'conclusion') {
 const outils = avis('outils')
 const conclusion = avis('conclusion')
 
-const priorite = computed({
-  get: () => evaluation.value?.prioriteMutation ?? 'aucune',
-  set: (v: string) => {
-    if (evaluation.value) {
-      evaluation.value.prioriteMutation = v === 'aucune' ? null : v
-    }
-  },
-})
-const OPTIONS_PRIORITE = [{ value: 'aucune', label: 'Aucune' }, ...PRIORITES_MUTATION.map(p => ({ value: p, label: p }))]
+const OPTIONS_PRIORITE = PRIORITES_MUTATION.map(p => ({ value: p, label: p }))
 const OPTIONS_VECTEUR = VECTEURS.map(v => ({ value: v, label: v }))
 
 function note(id: CritereId) {
@@ -91,10 +84,10 @@ function dateLisible(iso: string): string {
     class="fiche-evaluation"
   >
     <CspCallout
-      v-if="evaluation.prioriteMutation && !evaluation.dateEntretien"
+      v-if="evaluation.prioritesMutation.length && !evaluation.dateEntretien"
       variant="warning"
-      title="Priorité légale de mutation"
-      :description="`${evaluation.prioriteMutation} : ce candidat doit être reçu en entretien.`"
+      :title="evaluation.prioritesMutation.length > 1 ? 'Priorités légales de mutation' : 'Priorité légale de mutation'"
+      :description="`${evaluation.prioritesMutation.join(', ')} : ce candidat doit être reçu en entretien.`"
     />
 
     <section class="fiche-evaluation__section">
@@ -164,12 +157,17 @@ function dateLisible(iso: string): string {
         legend="Autres outils d'aide à la décision (mise en situation, tests, références, CREP…)"
         size="sm"
       />
-      <CspSelect
-        v-model="priorite"
-        :options="OPTIONS_PRIORITE"
-        label="Priorité légale de mutation"
-        hint="Un candidat prioritaire doit être reçu en entretien."
-      />
+      <div>
+        <CspCheckboxGroup
+          v-model="evaluation.prioritesMutation"
+          :options="OPTIONS_PRIORITE"
+          label="Priorités légales de mutation (cumulables)"
+          size="sm"
+        />
+        <p class="fiche-evaluation__aide">
+          Un candidat prioritaire doit être reçu en entretien.
+        </p>
+      </div>
       <CspInput
         v-model="evaluation.dateEntretien"
         label="Sélectionné pour un entretien le"

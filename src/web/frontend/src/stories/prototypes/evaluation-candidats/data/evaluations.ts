@@ -46,7 +46,8 @@ export interface Profil {
 export interface Evaluation {
   notes: Partial<Record<CritereId, Note>>
   outils: Avis | null
-  prioriteMutation: string | null
+  /** Priorités légales de mutation : cumulables (Alice, 08/12/2026). */
+  prioritesMutation: string[]
   profil: Profil
   /** Présélection : sélectionné pour un entretien à cette date (AAAA-MM-JJ). */
   dateEntretien: string
@@ -160,7 +161,8 @@ function generer(c: CandidatureListe): Evaluation {
   return {
     notes,
     outils: categorie === 'ACCEPTE' || (evaluee && i % 4 === 0) ? 'favorable' : evaluee && i % 7 === 3 ? 'non_favorable' : null,
-    prioriteMutation: i === 4 || i === 2 ? PRIORITES_MUTATION[i === 4 ? 0 : 1]! : null,
+    // Démo : Léa (i = 4) cumule deux priorités, Chloé (i = 2) en a une.
+    prioritesMutation: i === 4 ? [PRIORITES_MUTATION[0]!, PRIORITES_MUTATION[5]!] : i === 2 ? [PRIORITES_MUTATION[1]!] : [],
     profil: {
       statut: titulaire ? 'titulaire' : 'contractuel',
       categorie: i % 5 === 0 ? 'A' : i % 5 === 3 ? 'C' : 'B',

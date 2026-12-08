@@ -105,7 +105,7 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
 ])
 
 // Candidats prioritaires (priorité légale de mutation) sans entretien prévu : ils doivent être reçus.
-const prioritairesSansEntretien = computed(() => lignes.value.filter(l => l.evaluation.prioriteMutation && !l.evaluation.dateEntretien && l.etape.categorie !== 'REFUS'))
+const prioritairesSansEntretien = computed(() => lignes.value.filter(l => l.evaluation.prioritesMutation.length && !l.evaluation.dateEntretien && l.etape.categorie !== 'REFUS'))
 
 const nonEvalues = computed(() => lignes.value.filter(l => l.total === null).length)
 

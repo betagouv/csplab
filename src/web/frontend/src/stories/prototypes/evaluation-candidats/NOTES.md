@@ -19,6 +19,9 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   Dans le proto : « Concluant / Non concluant », en texte simple, sans couleur (Alice, 08/12/2026 : « favorable » dans
   cette colonne se confondait avec l'avis du manager, colonne « Avis »).
 - Priorités légales de mutation : un candidat prioritaire doit être reçu en entretien.
+  Les priorités sont **cumulables** (Alice, 08/12/2026) : cases à cocher dans la fiche, « Oui (2) » dans la grille
+  avec le détail au survol, « 2 priorités de mutation » dans le tiroir de validation. Démo : Léa Nicolas cumule
+  rapprochement de conjoint et proche aidant.
 - Une seule personne évalue (« entretien conduit par ») : pas de notes multiples par candidat.
 
 ## Écrans
