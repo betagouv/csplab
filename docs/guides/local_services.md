@@ -15,7 +15,7 @@
 - `mise run web:db:restore -- --from demo` remplace la base par la dernière sauvegarde de la démo. Avec `--from prod`, elle contient des données personnelles de candidats.
 - Sans `--from`, la même tâche reprend la sauvegarde la plus récente de `dumps/web/`, ou le fichier donné après `--`.
 
-`mise run ingestion:db:restore` fait de même pour l'ingestion. Le téléchargement demande la [commande Scalingo](https://doc.scalingo.com/tools/cli/start), `scalingo login` et un accès à l'application.
+`mise run ingestion:db:restore` fait de même pour l'ingestion. Le téléchargement demande un accès à l'application et une connexion avec la [commande Scalingo](https://doc.scalingo.com/tools/cli/start), que mise installe : `mise x scalingo-cli@1 -- scalingo login`.
 
 ## Dans un worktree
 
