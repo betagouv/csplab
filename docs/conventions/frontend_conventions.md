@@ -327,26 +327,33 @@ export const useCandidatsStore = defineStore('candidats', () => {
 - Find an element by its role and accessible name (`findByRole`, `getByRole`), as a screen reader does.
 - Interact through `setupUser()` from `src/test/render.ts`.
 - Assert what is displayed, the route and the arguments of the API call. A test title names a behavior: `it('shows an error when the recrutements fail to load')`.
-- `src/test/setup.ts` mocks `getMe` with an account that belongs to no organisme. A test that needs an organisme, a role or a failed load sets its own `vi.mocked(getMe)` value.
-- Vitest resets every mock before each test (`mockReset` in `vite.config.ts`): a mock gets back the implementation given to `vi.fn()`, and a value set by a previous test does not carry over.
+- `src/test/setup.ts` mocks the signed-in account (`getMe`) with one that belongs to no organisme. A test that needs an organisme, a role or a failed load sets its own `vi.mocked(getMe)` value.
+- [Vitest](https://vitest.dev/config/mockreset) resets every mock before each test (`mockReset` in `vite.config.ts`): a mock gets back the implementation given to `vi.fn()`, and a value set by a previous test does not carry over.
 - A test that writes with `console.warn` or `console.error` fails. A test that expects a message spies on it with `vi.spyOn(console, 'error').mockImplementation(() => {})` and asserts the call.
 - A test checks a notification on screen: `withToaster(component, props)` from `src/test/render.ts` mounts the component inside `CspToaster`, and the test finds the title of the toast with `findByRole('heading', { name })`. `src/test/setup.ts` dismisses the toasts after each test.
 - Data used by several test files goes in `src/test/fixtures/`, typed with the API types.
 - Follow `features/recrutements/views/RecrutementView.test.ts` for a page and `components/base/CspSearchBar/CspSearchBar.test.ts` for a component.
-- ESLint applies the Vue rules of `eslint-plugin-testing-library` to the tests and refuses a skipped test, a test without assertion, an `expect` inside a condition, an `expect` outside a test and an `expect` without a matcher.
+- [ESLint](https://eslint.org/docs/latest/) applies the Vue rules of [`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library) to the tests and refuses a skipped test, a test without assertion, an `expect` inside a condition, an `expect` outside a test and an `expect` without a matcher.
 
 Tests answer API calls with [Mock Service Worker](https://mswjs.io/docs/):
 
-- `src/test/server.ts` starts the server with the default handlers of each migrated feature, and `src/test/setup.ts` resets them after each test.
+- `src/test/server.ts` creates the server with the default handlers of each feature that calls the API. `src/test/setup.ts` starts it and resets the handlers after each test.
 - The default handlers of a feature and the factories for other answers are in `src/test/handlers/<feature>.ts`.
 - A test that needs another answer passes a factory to `server.use(...)`.
 - A request without a handler fails the test.
-- ESLint refuses a `vi.mock` of the `api` module of a feature that has a file in `src/test/handlers/`.
-- In a feature without handlers, tests mock its API module with `vi.mock`.
+- A new feature that calls the API gets its file in `src/test/handlers/`, added to `src/test/server.ts`. ESLint then refuses a `vi.mock` of its `api` module.
+- `getMe`, in `src/api/utilisateur.ts`, is the one API call mocked as a function.
 
 One file or folder runs with `mise run front:test -- src/features/recrutements`.
 
-`mise run front:mutation -- recrutements` runs Stryker on the TypeScript files of a feature: it changes the code one small step at a time and reruns the tests. A mutation that survives shows a behavior that no test protects. A person reads the report (`src/web/reports/mutation/index.html`) and chooses the mutations that deserve a test.
+`mise run front:mutation -- recrutements` runs [Stryker](https://stryker-mutator.io/docs/stryker-js/introduction/) on the TypeScript files of a feature: it changes the code one small step at a time and reruns the tests. A mutation that survives shows a behavior that no test protects. A person reads the report (`src/web/reports/mutation/index.html`) and chooses the mutations that deserve a test.
+
+Two kinds of tests open the built ATS in a browser, on the real back end and the demo dataset, with [Playwright](https://playwright.dev/python/docs/intro). They are Python tests, in `src/web/tests/presentation/ats/`:
+
+- `e2e/` follows the critical journeys: opening the ATS with a valid or an invalid session, moving a candidature, refusing in batch, access rights, tags. After a change, a test reloads the page and checks that the change is still there. An element used by several journeys is found through `e2e/locators.py`. `mise run web:test:e2e -- tests/presentation/ats` runs them.
+- `accessibility/` checks pages and dialogs with [axe](https://github.com/dequelabs/axe-core): see the [accessibility guide](../guides/accessibility_testing.md).
+
+`sign_in(SUPERVISEUR)` opens a page signed in as an account of the dataset, and `seed.py` names the accounts and the data.
 
 Checked by: ESLint (`eslint-plugin-testing-library`, the `test/*` rules and `csplab/no-api-module-mock`) and `src/test/setup.ts`, which fails a test that writes to the console or sends a request without a handler; the reviewer checks the rest.
 
