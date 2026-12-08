@@ -29,10 +29,10 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - **Onglet « Évaluation »** dans le panneau d'une candidature (2e onglet), quel que soit l'affichage : profil
   statutaire, présélection (5 critères, total, autres outils, priorité de mutation, date d'entretien), entretien
   (motivation, rémunération attendue, comment le candidat a connu l'offre, observations, conclusion).
-  **En petits blocs** (Alice, 08/12/2026) : Profil · Avis sur la candidature (5 critères, total, autres outils ; la date
+  **Sections titrées** (Alice, 08/12/2026 ; essayé en blocs encadrés, écarté : « moins ressembler à des blocs ») : Profil · Avis sur la candidature (5 critères, total, autres outils ; la date
   d'entretien n'est plus demandée : elle est remplie au passage à l'étape Entretien, Alice, 08/12/2026) · Priorité légale (champ de sélection multiple : le premier choix, puis « +1 », « +2 »… ; aide « Un
-  candidat prioritaire doit être reçu en entretien ») . **Avis d'entretien** en 1er bloc de l'onglet (Alice, 08/12/2026 :
-  la personne qui évalue doit le trouver tout de suite) : bouton « Ajouter un avis d'entretien », puis un champ long,
+  candidat prioritaire doit être reçu en entretien ») . **Avis d'entretien** en dernière section (essayé en 1re position,
+  puis remis à la fin par Alice) : bouton « Ajouter un avis d'entretien », puis un champ long,
   et la conclusion favorable / non favorable qui alimente la colonne « Avis » de la grille. Essayé en haut de la
   colonne de droite du panneau, puis **écarté** : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
   kanban peuvent suffire à certains ; la colonne de droite doit rester commune à tous. Motivation, rémunération et
@@ -118,6 +118,8 @@ distinctes, ou un onglet de page lu sur la route parente.
   émeraude / tournesol / terre battue.
 - **Sélection multiple** : pas de composant ; le proto assemble CspPopover et CspCheckboxGroup avec l'apparence de
   CspSelect (`shared/SelecteurMultiple.vue`), le champ montre le premier choix puis « +X ».
+- **Accordéon** : pas de composant dans le design system (piste évoquée par Alice pour replier les sections de
+  l'onglet Évaluation).
 - Saisie de date : toujours au format AAAA-MM-JJ (CspInput n'accepte pas `type="date"`, voir l'autre proto).
 
 ## Suite prévue

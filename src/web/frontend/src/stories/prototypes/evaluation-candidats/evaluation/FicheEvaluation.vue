@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
 import type { Avis, CritereId, Evaluation } from '../data/evaluations'
-// Onglet « Évaluation » du panneau d'une candidature, en petits blocs (Alice, 08/12/2026) : profil, avis sur la
+// Onglet « Évaluation » du panneau d'une candidature, en sections titrées (Alice, 08/12/2026) : profil, avis sur la
 // candidature (5 critères notés de 1 à 3, autres outils ; la date d'entretien vient du changement d'étape), priorité légale (sélection multiple).
-// L'avis d'entretien est le 1er bloc (`AvisEntretien.vue`). Tout s'enregistre au fil de la saisie.
+// L'avis d'entretien est la dernière section (`AvisEntretien.vue`). Tout s'enregistre au fil de la saisie.
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
@@ -76,10 +76,6 @@ const statut = computed(() => {
       :title="evaluation.prioritesMutation.length > 1 ? 'Priorités légales de mutation' : 'Priorité légale de mutation'"
       :description="`${evaluation.prioritesMutation.join(', ')} : ce candidat doit être reçu en entretien.`"
     />
-
-    <div class="fiche-evaluation__section">
-      <AvisEntretien :candidature="candidature" />
-    </div>
 
     <section class="fiche-evaluation__section">
       <h3 class="fiche-evaluation__titre">
@@ -163,6 +159,10 @@ const statut = computed(() => {
       />
     </section>
 
+    <section class="fiche-evaluation__section">
+      <AvisEntretien :candidature="candidature" />
+    </section>
+
     <p
       v-if="evaluation.modifieePar"
       class="fiche-evaluation__aide"
@@ -176,7 +176,7 @@ const statut = computed(() => {
 .fiche-evaluation {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
   padding-block: 1rem;
 }
 
@@ -184,9 +184,12 @@ const statut = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1rem 1.25rem 1.25rem;
-  border: 1px solid var(--border-default-grey);
-  border-radius: var(--csp-field-radius);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-default-grey);
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
 }
 
 .fiche-evaluation__ajout {
@@ -202,8 +205,8 @@ const statut = computed(() => {
 
 .fiche-evaluation__titre {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 }
 
 .fiche-evaluation__aide {

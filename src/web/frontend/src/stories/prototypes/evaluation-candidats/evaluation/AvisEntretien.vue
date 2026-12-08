@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Avis d'entretien, 1er bloc de l'onglet « Évaluation » (Alice, 08/12/2026) : la personne qui évalue le trouve tout de
-// suite. Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
+// Avis d'entretien, dernière section de l'onglet « Évaluation » (Alice, 08/12/2026). Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
 // kanban peuvent leur suffire.
 // Un bouton tant qu'il est vide, puis un champ long ; la conclusion alimente la colonne « Avis » de la grille.
 /* eslint-disable no-restricted-imports -- proto : reprend les briques du panneau d'une candidature */
@@ -94,8 +93,8 @@ async function ajouter() {
 
 .avis-entretien__titre {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 }
 
 .avis-entretien__ajout {
