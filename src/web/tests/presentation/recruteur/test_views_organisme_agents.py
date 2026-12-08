@@ -8,6 +8,7 @@ from rest_framework import status
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
+from infrastructure.django_apps.tag.models import RecrutementAgentTagModel
 from infrastructure.factories.identite.agent_django_factory import (
     AgentDjangoFactory,
 )
@@ -18,6 +19,12 @@ from infrastructure.factories.identite.organisme_django_factory import (
 )
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
+)
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementAgentDjangoFactory,
+)
+from infrastructure.factories.tag.tag_django_factory import (
+    RecrutementAgentTagDjangoFactory,
 )
 
 ORGANISME_UUID = str(uuid4())
@@ -611,6 +618,10 @@ class TestOrganismeAgentsView:
             role=AgentOrganismeRole.AGENT.value,
             date_revocation=revoked_at,
         )
+        membre = RecrutementAgentDjangoFactory(
+            recrutement__organisme=organisme, agent=revoked.agent
+        )
+        RecrutementAgentTagDjangoFactory(recrutement_agent=membre)
 
         response = authenticated_client.put(
             _url(organisme.id),
@@ -626,7 +637,128 @@ class TestOrganismeAgentsView:
         assert parse_datetime(response.json()["date_revocation"]) == revoked_at
         revoked.refresh_from_db()
         assert revoked.date_revocation == revoked_at
+        membre.refresh_from_db()
+        assert membre.date_revocation is None
+        assert RecrutementAgentTagModel.objects.by_members([membre.pk]).exists()
         assert _audit_logs() == []
+
+    def test_revoke_agent_removes_team_roles_and_tags(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        autre_agent = OrganismeAgentDjangoFactory(
+            organisme=organisme,
+            role=AgentOrganismeRole.AGENT.value,
+        ).agent
+        membre_etiquete = RecrutementAgentDjangoFactory(
+            recrutement__organisme=organisme, agent=autre_agent
+        )
+        pose = RecrutementAgentTagDjangoFactory(recrutement_agent=membre_etiquete)
+        membre_simple = RecrutementAgentDjangoFactory(
+            recrutement__organisme=organisme, agent=autre_agent
+        )
+        ailleurs = RecrutementAgentDjangoFactory(agent=autre_agent)
+        RecrutementAgentTagDjangoFactory(recrutement_agent=ailleurs)
+        before = timezone.now()
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(autre_agent.utilisateur_id),
+                "role": AgentOrganismeRole.AGENT.value,
+                "date_revocation": SENT_DATE,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        for membre in (membre_etiquete, membre_simple):
+            membre.refresh_from_db()
+            assert membre.date_revocation >= before
+            assert membre.updated_at >= before
+        assert not RecrutementAgentTagModel.objects.by_members(
+            [membre_etiquete.pk, membre_simple.pk]
+        ).exists()
+        ailleurs.refresh_from_db()
+        assert ailleurs.date_revocation is None
+        assert RecrutementAgentTagModel.objects.by_members([ailleurs.pk]).exists()
+        agent_id = str(autre_agent.utilisateur_id)
+        assert sorted(_audit_logs()) == sorted(
+            [
+                (
+                    "organisme",
+                    organisme.id,
+                    "AgentOrganismeRoleRevoque",
+                    test_user.username,
+                    {"type": "agent", "id": agent_id},
+                ),
+                (
+                    "recrutement",
+                    membre_etiquete.recrutement_id,
+                    "AgentRecrutementRevoque",
+                    test_user.username,
+                    {"type": "agent", "id": agent_id},
+                ),
+                (
+                    "recrutement",
+                    membre_simple.recrutement_id,
+                    "AgentRecrutementRevoque",
+                    test_user.username,
+                    {"type": "agent", "id": agent_id},
+                ),
+                (
+                    "recrutement",
+                    membre_etiquete.recrutement_id,
+                    "AgentRecrutementEtiquetteRetiree",
+                    test_user.username,
+                    {
+                        "type": "tag",
+                        "id": str(pose.tag_id),
+                        "name": pose.tag.name,
+                        "related_type": "agent",
+                        "related_id": agent_id,
+                    },
+                ),
+            ],
+        )
+
+    def test_revoke_agent_leaves_members_already_revoked_from_team_alone(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        autre_agent = OrganismeAgentDjangoFactory(
+            organisme=organisme,
+            role=AgentOrganismeRole.AGENT.value,
+        ).agent
+        retire_le = timezone.now()
+        ancien_membre = RecrutementAgentDjangoFactory(
+            recrutement__organisme=organisme,
+            agent=autre_agent,
+            date_revocation=retire_le,
+        )
+        RecrutementAgentTagDjangoFactory(recrutement_agent=ancien_membre)
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(autre_agent.utilisateur_id),
+                "role": AgentOrganismeRole.AGENT.value,
+                "date_revocation": SENT_DATE,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        ancien_membre.refresh_from_db()
+        assert ancien_membre.date_revocation == retire_le
+        assert RecrutementAgentTagModel.objects.by_members([ancien_membre.pk]).exists()
+        assert [row[0] for row in _audit_logs()] == ["organisme"]
 
     def test_revoke_agent_forbidden_for_membre(self, authenticated_client, test_user):
         _, organisme = create_organisme_with_agent(
