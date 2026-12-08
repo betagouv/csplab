@@ -224,7 +224,10 @@ async function handleRevocation(): Promise<void> {
       title="Révoquer les accès"
       size="sm"
     >
-      <template v-if="revocation.requested">
+      <template
+        v-if="revocation.requested"
+        #description
+      >
         {{ formatAgentLabel(revocation.requested) }} sera retiré de cet organisme et perdra
         immédiatement l'accès à ses recrutements. Son compte restera actif et pourra
         être rattaché à nouveau ultérieurement.

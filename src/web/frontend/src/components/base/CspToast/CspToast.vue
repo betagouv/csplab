@@ -6,7 +6,7 @@ import {
   ToastRoot,
   ToastTitle,
 } from 'reka-ui'
-import { computed, useAttrs, useSlots } from 'vue'
+import { computed, useAttrs } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
@@ -50,11 +50,6 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
-const slots = useSlots()
-
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasAction = computed(() => Boolean(slots.action) || Boolean(props.actionLabel))
 
 const iconByVariant: Record<NonNullable<CspToastProps['variant']>, string> = {
   default: 'ri:notification-3-line',
@@ -89,7 +84,7 @@ const resolvedIcon = computed(() => iconByVariant[props.variant])
 
       <div class="csp-toast__content">
         <ToastTitle
-          v-if="hasTitle"
+          v-if="$slots.title || title"
           as="h3"
           class="csp-toast__title"
         >
@@ -99,7 +94,7 @@ const resolvedIcon = computed(() => iconByVariant[props.variant])
         </ToastTitle>
 
         <ToastDescription
-          v-if="hasDescription"
+          v-if="$slots.description || description"
           as="p"
           class="csp-toast__description"
         >
@@ -116,7 +111,7 @@ const resolvedIcon = computed(() => iconByVariant[props.variant])
         </div>
 
         <ToastAction
-          v-if="hasAction"
+          v-if="$slots.action || actionLabel"
           as-child
           :alt-text="actionAltText"
           @click="emit('action')"

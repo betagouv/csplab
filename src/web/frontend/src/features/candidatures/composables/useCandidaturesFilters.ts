@@ -99,7 +99,7 @@ export function provideCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<E
 }
 
 export function useCandidaturesFilters(): CandidaturesFiltersContext {
-  const filters = inject(KEY)
+  const filters = inject(KEY, null)
   if (!filters) {
     throw new Error('useCandidaturesFilters must be used within provideCandidaturesFilters')
   }

@@ -365,7 +365,9 @@ function author(note: Note): string {
       title="Supprimer la note"
       size="sm"
     >
-      Cette note sera supprimée définitivement.
+      <template #description>
+        Cette note sera supprimée définitivement.
+      </template>
 
       <template #footer>
         <CspButton

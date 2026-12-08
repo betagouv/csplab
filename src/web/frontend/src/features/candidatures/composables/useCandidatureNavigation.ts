@@ -16,7 +16,7 @@ export function useCandidatureNavigation(candidatureUuid: MaybeRefOrGetter<strin
   const route = useRoute()
   const router = useRouter()
   const { names } = useCandidaturePanelRoutes()
-  const sequenceOf = inject(KEY)
+  const sequenceOf = inject(KEY, null)
   if (!sequenceOf) {
     throw new Error('useCandidatureNavigation must be used within provideCandidatureSequence')
   }

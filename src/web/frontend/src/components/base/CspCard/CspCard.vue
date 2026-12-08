@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId, useSlots } from 'vue'
+import { computed, useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspCardProps {
@@ -21,26 +21,17 @@ const props = withDefaults(defineProps<CspCardProps>(), {
   description: null,
 })
 
-const slots = useSlots()
-
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasHeader = computed(() => hasTitle.value || hasDescription.value)
-const hasStart = computed(() => Boolean(slots.start))
-const hasBody = computed(() => Boolean(slots.default))
-const hasEnd = computed(() => Boolean(slots.end))
-const hasFooter = computed(() => Boolean(slots.footer))
 const isLink = computed(() => Boolean(props.href))
 const titleId = useId()
 const NAMED_ROOTS = ['article', 'section']
-const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.as) ? titleId : undefined))
+const isNamedRoot = computed(() => NAMED_ROOTS.includes(props.as))
 </script>
 
 <template>
   <component
     :is="as"
     class="csp-card"
-    :aria-labelledby="labelledBy"
+    :aria-labelledby="isNamedRoot && ($slots.title || title) ? titleId : undefined"
     :class="[
       `csp-card--${variant}`,
       `csp-card--${size}`,
@@ -50,19 +41,19 @@ const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.
     ]"
   >
     <div
-      v-if="hasStart"
+      v-if="$slots.start"
       class="csp-card__start"
     >
       <slot name="start" />
     </div>
 
     <header
-      v-if="hasHeader"
+      v-if="$slots.title || title || $slots.description || description"
       class="csp-card__header"
     >
       <component
         :is="titleAs"
-        v-if="hasTitle"
+        v-if="$slots.title || title"
         :id="titleId"
         class="csp-card__title"
       >
@@ -82,7 +73,7 @@ const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.
       </component>
 
       <p
-        v-if="hasDescription"
+        v-if="$slots.description || description"
         class="csp-card__description"
       >
         <slot name="description">
@@ -92,21 +83,21 @@ const labelledBy = computed(() => (hasTitle.value && NAMED_ROOTS.includes(props.
     </header>
 
     <div
-      v-if="hasBody"
+      v-if="$slots.default"
       class="csp-card__body"
     >
       <slot />
     </div>
 
     <div
-      v-if="hasEnd"
+      v-if="$slots.end"
       class="csp-card__end"
     >
       <slot name="end" />
     </div>
 
     <footer
-      v-if="hasFooter"
+      v-if="$slots.footer"
       class="csp-card__footer"
     >
       <slot name="footer" />

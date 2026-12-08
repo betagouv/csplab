@@ -50,10 +50,17 @@ jobs:
       - name: Install web dependencies
         run: mise run web:install
       - uses: ./.github/actions/setup-playwright
-      - name: Write the axe report in the job summary
+      - name: Write the axe report
         id: report
         continue-on-error: true
-        run: AXE_REPORT_PATH="$GITHUB_STEP_SUMMARY" mise run web:test:a11y
+        run: |
+          AXE_REPORT_PATH="$RUNNER_TEMP/axe-report.md" \
+          AXE_SUMMARY_PATH="$RUNNER_TEMP/axe-summary.json" \
+            mise run web:test:a11y
+      - name: Copy the axe report into the job summary
+        run: |
+          touch "$RUNNER_TEMP/axe-report.md"
+          cat "$RUNNER_TEMP/axe-report.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Flag an incomplete report
         if: steps.report.outcome == 'failure'
         run: |
@@ -62,3 +69,17 @@ jobs:
             echo "> [!WARNING]"
             echo "> Au moins un test d'accessibilité a échoué, sur une violation du test strict ou sur une erreur qui laisse le rapport incomplet. Le journal de l'étape précédente en donne la raison."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Send the report summary to Tchap
+        if: github.event_name != 'pull_request'
+        env:
+          WEBHOOK_URL: ${{ secrets.A11Y_REPORT_WEBHOOK_URL }}
+          WEBHOOK_TOKEN: ${{ secrets.N8N_WEBHOOK_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_OUTCOME: ${{ steps.report.outcome }}
+        run: |
+          summary="$RUNNER_TEMP/axe-summary.json"
+          [ -f "$summary" ] || echo '{}' > "$summary"
+          jq --arg runUrl "$RUN_URL" --arg outcome "$REPORT_OUTCOME" \
+            '{rules: ., runUrl: $runUrl, testsFailed: ($outcome == "failure")}' "$summary" \
+            | curl -fsS -X POST -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" \
+              --data @- "$WEBHOOK_URL"

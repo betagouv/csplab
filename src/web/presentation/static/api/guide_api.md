@@ -160,6 +160,14 @@ page, défaut `100`, maximum `1000`). Chaque réponse contient `count` (nombre t
 d'éléments), `next` et `previous` (liens vers les pages voisines, `null` aux
 extrémités) et `results`. Une page au-delà de la dernière renvoie une erreur `404`.
 
+Les réponses JSON sont **compressées en gzip** quand l'appel envoie l'en-tête
+`Accept-Encoding: gzip` : elles portent alors l'en-tête `Content-Encoding: gzip`. Une
+grande page d'offres pèse ainsi plusieurs fois moins lourd. La plupart des clients
+HTTP envoient cet en-tête et décompressent la réponse d'eux-mêmes (navigateurs,
+`requests` en Python, `curl --compressed`…). Sans cet en-tête, la réponse n'est pas
+compressée. Les très petites réponses, comme celles d'une erreur, peuvent ne pas
+l'être non plus : fiez-vous à `Content-Encoding` plutôt que de supposer la compression.
+
 
 
 ## 1. Consulter les offres d'emploi — `GET /api/v1/offres`
@@ -418,7 +426,7 @@ Exemple de réponse :
 
 > **Consulter les offres transmises :** sur l'environnement de démonstration
 > uniquement, les offres transmises peuvent être consultées dans l'interface « Fret » :
-> [https://demo.csplab.beta.gouv.fr/fret](https://demo.csplab.beta.gouv.fr/fret).
+> [https://demo.csplab.incubateur.net/fret](https://demo.csplab.incubateur.net/fret).
 
 ### Structure d'une offre et contraintes sur les champs
 

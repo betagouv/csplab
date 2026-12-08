@@ -107,16 +107,15 @@ describe('useSidebar', () => {
   })
 
   it('throws when used outside a provider', () => {
+    expect.assertions(1)
     const Orphan = defineComponent({
       setup() {
-        useSidebar()
+        expect(() => useSidebar()).toThrow('useSidebar must be used within a CspSidebar provider')
         return () => h('div')
       },
     })
 
-    expect(() => createApp(Orphan).mount(document.createElement('div'))).toThrow(
-      'useSidebar must be used within a CspSidebar provider',
-    )
+    createApp(Orphan).mount(document.createElement('div'))
   })
 
   it('exposes sidebar context to child components', () => {

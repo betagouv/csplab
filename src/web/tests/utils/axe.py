@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from collections import defaultdict
@@ -28,9 +29,11 @@ CONTRAST = {
 # when the text sits in a span of the label that wraps the disabled control.
 ACTIVE_COMPONENTS = {"exclude": [["label:has(:disabled)"]]}
 
-# The report keeps the results axe leaves to a human check. Its path comes from the
-# environment because assert_no_axe_violations only receives the page.
+# The report keeps the results axe leaves to a human check, and the summary counts its
+# rules by result type. Their paths come from the environment because
+# assert_no_axe_violations only receives the page.
 REPORT_PATH = os.environ.get("AXE_REPORT_PATH")
+SUMMARY_PATH = os.environ.get("AXE_SUMMARY_PATH")
 EVERY_RULE_FOR_REPORT = {"rules": {"color-contrast": {"enabled": False}}}
 CONTRAST_FOR_REPORT = {"runOnly": {"type": "rule", "values": ["color-contrast"]}}
 REPORTED_RESULTS = ("violations", "incomplete")
@@ -82,11 +85,13 @@ def write_axe_report(path: str) -> None:
             " d'axe, bonnes pratiques comprises."
         ),
     ]
+    rule_counts = {}
     for kind, title in titles.items():
         by_rule: dict[str, list[tuple[dict, dict]]] = defaultdict(list)
         for reported in reported_pages:
             for result in reported[kind]:
                 by_rule[result["id"]].append((reported, result))
+        rule_counts[kind] = len(by_rule)
         lines += ["", f"## {title} ({len(by_rule)})", ""]
         if not by_rule:
             lines.append("Aucune.")
@@ -110,3 +115,6 @@ def write_axe_report(path: str) -> None:
                 )
     with open(path, "a", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
+    if SUMMARY_PATH:
+        with open(SUMMARY_PATH, "w", encoding="utf-8") as summary:
+            json.dump(rule_counts, summary)

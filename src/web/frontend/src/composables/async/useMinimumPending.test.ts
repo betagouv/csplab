@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
+import { withScope } from '@/test/scope'
 import { useMinimumPending } from './useMinimumPending'
 
 describe('useMinimumPending', () => {
@@ -13,14 +14,14 @@ describe('useMinimumPending', () => {
 
   it('is inactive when pending never starts', () => {
     const pending = ref(false)
-    const display = useMinimumPending(pending)
+    const display = withScope(() => useMinimumPending(pending))
 
     expect(display.value).toBe(false)
   })
 
   it('holds the skeleton until the minimum duration elapses', async () => {
     const pending = ref(true)
-    const display = useMinimumPending(pending, 400)
+    const display = withScope(() => useMinimumPending(pending, 400))
 
     vi.advanceTimersByTime(100)
     pending.value = false
@@ -37,7 +38,7 @@ describe('useMinimumPending', () => {
 
   it('hides immediately when pending lasted longer than the minimum', async () => {
     const pending = ref(true)
-    const display = useMinimumPending(pending, 400)
+    const display = withScope(() => useMinimumPending(pending, 400))
 
     vi.advanceTimersByTime(1000)
     pending.value = false
@@ -48,7 +49,7 @@ describe('useMinimumPending', () => {
 
   it('stays visible when pending restarts during the hold', async () => {
     const pending = ref(true)
-    const display = useMinimumPending(pending, 400)
+    const display = withScope(() => useMinimumPending(pending, 400))
 
     vi.advanceTimersByTime(100)
     pending.value = false

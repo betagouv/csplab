@@ -190,7 +190,7 @@ describe('tagsView', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Supprimer l\'étiquette À rappeler' }))
     const dialog = screen.getByRole('dialog', { name: 'Supprimer l\'étiquette «\u00A0À rappeler\u00A0»' })
-    expect(within(dialog).getByText('Cette étiquette est posée sur 3 candidatures. Elle en sera retirée.')).toBeInTheDocument()
+    expect(dialog).toHaveAccessibleDescription('Cette étiquette est posée sur 3 candidatures. Elle en sera retirée.')
 
     await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }))
 
@@ -208,7 +208,7 @@ describe('tagsView', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Supprimer l\'étiquette Entretien' }))
     const dialog = screen.getByRole('dialog', { name: 'Supprimer l\'étiquette «\u00A0Entretien\u00A0»' })
-    expect(within(dialog).getByText('Cette étiquette n\'est posée nulle part.')).toBeInTheDocument()
+    expect(dialog).toHaveAccessibleDescription('Cette étiquette n\'est posée nulle part.')
     await user.click(within(dialog).getByRole('button', { name: 'Annuler' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

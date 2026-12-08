@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 {% block page_title %}
-    Documentation de l'API
+    Référence des routes de l'API
 {% endblock page_title %}
 {% block meta_description %}
     Documentation de référence de l'API publique CSPLab : routes, schémas, changelog et contacts.
@@ -10,68 +10,13 @@
     <link rel="stylesheet" href="{% static 'css/redoc.css' %}">
 {% endblock page_css %}
 {% block main %}
-    <div class="fr-container fr-pt-6w fr-pb-4w">
-        <h1>Documentation de l'API</h1>
-        <p class="fr-text--lead fr-mb-2w">La référence des routes de l'API publique CSPLab.</p>
+    <div class="fr-container fr-pt-6w fr-pb-2w">
+        <h1>Référence des routes de l'API</h1>
+        <p class="fr-text--lead fr-mb-2w">Paramètres, corps de requête, réponses et exemples de chaque route de l'API publique CSPLab.</p>
         <a class="fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-download-line fr-mb-4w"
            href="{{ schema_url }}"
            download="csplab-openapi.json">Télécharger la spécification OpenAPI (JSON)</a>
-        <div class="fr-grid-row fr-grid-row--gutters">
-            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
-                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
-                    <div class="fr-tile__body">
-                        <div class="fr-tile__content">
-                            <h2 class="fr-tile__title">
-                                <a href="{% url 'pages:api_guide' %}">Guide de l'API</a>
-                            </h2>
-                            <p class="fr-tile__detail">Règles métier des routes et des champs</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
-                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
-                    <div class="fr-tile__body">
-                        <div class="fr-tile__content">
-                            <h2 class="fr-tile__title">
-                                <a href="{% url 'pages:api_changelog' %}">Changelog</a>
-                            </h2>
-                            <p class="fr-tile__detail">Historique complet, filtrable, et flux Atom</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
-                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
-                    <div class="fr-tile__body">
-                        <div class="fr-tile__content">
-                            <h2 class="fr-tile__title">
-                                <a href="{{ tchap_url }}"
-                                   target="_blank"
-                                   rel="noopener"
-                                   title="Nous contacter sur Tchap - nouvelle fenêtre">Nous contacter sur Tchap</a>
-                            </h2>
-                            <p class="fr-tile__detail">Salon public CSPLab</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
-                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
-                    <div class="fr-tile__body">
-                        <div class="fr-tile__content">
-                            <h2 class="fr-tile__title">
-                                <a href="{{ ticket_form_url }}"
-                                   target="_blank"
-                                   rel="noopener"
-                                   title="Créer un ticket - nouvelle fenêtre">Créer un ticket</a>
-                            </h2>
-                            <p class="fr-tile__detail">Bug ou demande d'évolution</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {% include "api/_navigation.html" %}
     </div>
     <div id="redoc-container" class="csplab-redoc"></div>
 {% endblock main %}
@@ -123,7 +68,7 @@
                 },
                 sidebar: {
                     width: "300px",
-                    backgroundColor: "#f6f6f6",
+                    backgroundColor: "#ffffff",
                     textColor: "#161616",
                     activeTextColor: "#000091",
                     groupItems: { textTransform: "none" },

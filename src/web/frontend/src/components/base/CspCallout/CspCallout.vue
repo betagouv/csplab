@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
+import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspCalloutProps {
@@ -19,12 +19,6 @@ const props = withDefaults(defineProps<CspCalloutProps>(), {
   icon: null,
   showIcon: true,
 })
-
-const slots = useSlots()
-
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasBody = computed(() => Boolean(slots.default))
 
 const iconByVariant: Record<NonNullable<CspCalloutProps['variant']>, string> = {
   default: 'ri:information-line',
@@ -55,7 +49,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
     <div class="csp-callout__content">
       <component
         :is="titleAs"
-        v-if="hasTitle"
+        v-if="$slots.title || title"
         class="csp-callout__title"
       >
         <slot name="title">
@@ -64,7 +58,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
       </component>
 
       <p
-        v-if="hasDescription"
+        v-if="$slots.description || description"
         class="csp-callout__description"
       >
         <slot name="description">
@@ -73,7 +67,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
       </p>
 
       <div
-        v-if="hasBody"
+        v-if="$slots.default"
         class="csp-callout__body"
       >
         <slot />

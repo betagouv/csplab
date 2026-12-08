@@ -380,8 +380,9 @@ describe('candidaturePanelView', () => {
       const { user, router, note } = await renderWithNote()
 
       await user.click(control())
-      const dialog = within(await unsavedDialog())
-      expect(dialog.getByText('Si vous quittez maintenant, votre saisie sera perdue.')).toBeInTheDocument()
+      const dialogElement = await unsavedDialog()
+      expect(dialogElement).toHaveAccessibleDescription('Si vous quittez maintenant, votre saisie sera perdue.')
+      const dialog = within(dialogElement)
       await user.click(dialog.getByRole('button', { name: 'Reprendre la modification' }))
 
       await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Modifications non enregistrées' })).not.toBeInTheDocument())

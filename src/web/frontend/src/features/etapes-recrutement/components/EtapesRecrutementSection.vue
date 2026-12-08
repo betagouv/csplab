@@ -336,7 +336,9 @@ function getMenuSections(
       title="Supprimer l'étape"
       size="sm"
     >
-      Voulez-vous vraiment supprimer l'étape {{ quote(deleteEtapeNom) }}&nbsp;? Cette action est irréversible.
+      <template #description>
+        Voulez-vous vraiment supprimer l'étape {{ quote(deleteEtapeNom) }}&nbsp;? Cette action est irréversible.
+      </template>
 
       <template #footer>
         <CspButton
@@ -358,7 +360,9 @@ function getMenuSections(
       title="Réinitialiser les étapes"
       size="sm"
     >
-      {{ texts.resetDescription }}
+      <template #description>
+        {{ texts.resetDescription }}
+      </template>
 
       <template #footer>
         <CspButton

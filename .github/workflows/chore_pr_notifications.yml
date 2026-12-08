@@ -1,0 +1,51 @@
+name: PR notifications
+
+on:
+  pull_request:
+    types: [opened, edited, ready_for_review, reopened, converted_to_draft, review_requested, review_request_removed, closed]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  queue: max
+
+jobs:
+  send-event:
+    if: >-
+      (!github.event.pull_request.draft || github.event.action == 'converted_to_draft')
+      && (github.event.action != 'edited' || github.event.changes.title)
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the pull request event to n8n
+        env:
+          WEBHOOK_URL: ${{ secrets.PR_NOTIFICATIONS_WEBHOOK_URL }}
+          WEBHOOK_TOKEN: ${{ secrets.N8N_WEBHOOK_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviews=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate \
+            --jq '.[] | select(.state != "COMMENTED" and .state != "PENDING") | {reviewer: .user.login, state, at: .submitted_at}' \
+            | jq -s 'group_by(.reviewer) | map(max_by(.at) | select(.state != "DISMISSED") | {reviewer, state: (.state | ascii_downcase)})')
+          payload=$(jq --argjson reviews "$reviews" '{
+            event: env.EVENT_NAME,
+            action,
+            pullRequest: (.pull_request | {
+              number, title, url: .html_url, state, draft, merged,
+              author: .user.login,
+              requestedReviewers: [.requested_reviewers[].login],
+              requestedTeams: [.requested_teams[].name]
+            }),
+            reviews: $reviews,
+            requestedReviewer: .requested_reviewer.login,
+            review: (.review | if . then {state, reviewer: .user.login} else null end)
+          }' "$GITHUB_EVENT_PATH")
+          printf '%s' "$payload" \
+            | curl -fsS -X POST -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" \
+              --data @- "$WEBHOOK_URL" \
+            || echo "::warning title=Tchap notification::The event did not reach n8n"
