@@ -26,15 +26,17 @@ const RECRUTEMENT = 'OFF-2026-0131'
 /** Candidature de démonstration, à l'étape Entretien, entretien passé. */
 const CANDIDATURE = 'ca0d0000-0000-4000-8000-202601310004'
 
-function story(chemin?: string): Story['render'] {
+function story(chemin?: string, grille: 'affichage' | 'onglet' = 'affichage'): Story['render'] {
   const depart = { nom: 'recrutement', id: RECRUTEMENT, chemin }
   return () => ({
     components: { AtsApp },
-    setup: () => ({ depart }),
-    template: '<AtsApp :depart="depart" />',
+    setup: () => ({ depart, grille }),
+    template: '<AtsApp :depart="depart" :grille="grille" />',
   })
 }
 
 export const Depart: Story = { name: '0. Point de départ — kanban des candidatures', render: story() }
 export const Fiche: Story = { name: '1. Fiche d\'évaluation d\'un candidat (onglet du panneau)', render: story(`candidatures/${CANDIDATURE}/evaluation`) }
-export const Grille: Story = { name: 'A1. Grille de synthèse', render: story('grille') }
+export const Grille: Story = { name: 'A1. Grille de synthèse — 3e affichage à côté de Kanban et Liste', render: story('grille') }
+// A1 bis (Alice, 08/12/2026) : la grille monte au niveau des onglets du recrutement, le sélecteur reste Kanban / Liste.
+export const GrilleOnglet: Story = { name: 'A1 bis. Grille de sélection — onglet du recrutement', render: story('selection', 'onglet') }

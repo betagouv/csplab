@@ -11,10 +11,11 @@ import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
 import CandidaturesToolbar from './CandidaturesToolbarProto.vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   organismeUuid: string
   recrutementUuid: string
-}>()
+  affichages?: boolean
+}>(), { affichages: true })
 
 const { recrutementDetail, pending: pendingDetail, error } = useRecrutementDetail(() => props)
 const liste = useQuery(() => candidatureListeQuery(props))
@@ -46,6 +47,7 @@ const isNotFound = computed(() =>
     <CandidaturesToolbar
       :organisme-uuid="organismeUuid"
       :recrutement-uuid="recrutementUuid"
+      :affichages="affichages"
     />
     <router-view />
   </template>

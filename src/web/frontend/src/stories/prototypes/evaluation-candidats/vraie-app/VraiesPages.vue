@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { App } from 'vue'
+import type { PlaceGrille } from '../evaluation/installer'
 import { PiniaColada } from '@pinia/colada'
 import { createHead } from '@unhead/vue/client'
 import { createPinia } from 'pinia'
@@ -28,7 +29,7 @@ import { appliquerVocabulaire } from './vocabulaire'
 // au serveur sont servis par le faux serveur. Quitter le parcours Recrutements ramène dans le proto.
 // `zone` : « parametres » ouvre les vrais Paramètres de l'organisme (membres, étapes, étiquettes ; Alice, 01/12/2026).
 // `chemin` : sous-page d'un recrutement à ouvrir directement (ex. « grille », « candidatures/<uuid>/evaluation »).
-const props = defineProps<{ offreId?: string, vue?: 'etapes' | 'equipe', zone?: 'recrutements' | 'parametres', chemin?: string }>()
+const props = defineProps<{ offreId?: string, vue?: 'etapes' | 'equipe', zone?: 'recrutements' | 'parametres', chemin?: string, grille?: PlaceGrille }>()
 const { aller } = useNav()
 
 const ORGANISME = `/organismes/${ORGANISME_UUID}`
@@ -50,12 +51,12 @@ onMounted(() => {
   remettreRoles = appliquerRoles()
   arreterVocabulaire = appliquerVocabulaire()
   remettreOnglets = adapterOnglets()
-  retirerEvaluation = installerEvaluation()
+  retirerEvaluation = installerEvaluation(props.grille)
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
   const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/parametres/equipe' }
   history.replace(props.zone === 'parametres' ? ORGANISME : props.offreId ? `${BASE}/${uuidDe(props.offreId)}${props.vue ? SOUS_PAGES[props.vue] : props.chemin ? `/${props.chemin}` : ''}` : BASE)
-  const router = createRouter({ history, routes: routesAvecEvaluation(routes) })
+  const router = createRouter({ history, routes: routesAvecEvaluation(routes, props.grille) })
   installerParametresRecrutement(router)
   // Recrutements et paramètres de l'organisme restent dans l'application ; le reste (accueil…) ramène au proto.
   router.beforeEach((to) => {

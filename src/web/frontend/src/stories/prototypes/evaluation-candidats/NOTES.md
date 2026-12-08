@@ -28,6 +28,11 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   notes modifiables dans le tableau, total, rang (ex aequo au même rang), tri par total par défaut, suites de la
   présélection et de l'entretien déduites de l'étape. « Valider le classement » enregistre qui et quand, et fige les
   notes jusqu'à « Rouvrir le classement ». Encart d'alerte pour les prioritaires sans entretien prévu.
+- **A1 bis. Onglet « Grille de sélection »** (Alice, 08/12/2026) : la même grille, montée au niveau des onglets du
+  recrutement (Candidatures · Grille de sélection · Historique d'activité). Le sélecteur de l'onglet Candidatures
+  revient à Kanban / Liste ; la grille garde la recherche et les filtres. Raison : la grille n'est pas un autre affichage
+  des mêmes candidatures mais une autre tâche (noter, classer, valider), avec son en-tête et son état. Nom choisi pour
+  ne pas doubler « Évaluation » (onglet du panneau d'une candidature) et reprendre le vocabulaire de la grille.
 
 ## Hypothèses (à valider)
 
@@ -47,6 +52,11 @@ utilise une copie de sa barre (`CandidaturesToolbarProto.vue`, sélecteur à tro
 la grille est une copie de la route Liste, et l'onglet « Évaluation » est ajouté à chaque panneau. Les libellés et noms
 de routes partagés sont complétés le temps du proto puis remis. À l'intégration : un vrai 3e affichage et un vrai
 onglet, plutôt que ces ajouts.
+
+En A1 bis, la page du recrutement est une copie (`RecrutementViewProto.vue`) : l'application lit l'onglet actif de la
+page et celui du panneau d'une candidature dans la même clé de route (`meta.tab`). Quand le panneau est ouvert depuis la
+grille, son onglet écrasait celui de la page (« Candidatures » s'affichait actif). À l'intégration : deux clés
+distinctes, ou un onglet de page lu sur la route parente.
 
 ## Design system — manques identifiés
 

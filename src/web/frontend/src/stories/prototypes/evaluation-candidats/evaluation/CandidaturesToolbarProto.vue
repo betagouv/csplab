@@ -12,10 +12,12 @@ import { useCandidaturesFilters } from '@/features/candidatures/composables/useC
 import { useCandidaturesToolbar } from '@/features/candidatures/composables/useCandidaturesToolbar'
 import CandidaturesLayoutSwitch from './AffichageCandidatures.vue'
 
-defineProps<{
+// `affichages` : false dans l'onglet « Grille de sélection » (A1 bis), où il n'y a pas de Kanban ni de Liste.
+withDefaults(defineProps<{
   organismeUuid: string
   recrutementUuid: string
-}>()
+  affichages?: boolean
+}>(), { affichages: true })
 
 const toolbar = useCandidaturesToolbar()
 
@@ -57,7 +59,10 @@ function applyFilters() {
     :selection-count="toolbar.selectionCount"
     :selection-label="toolbar.selectionLabel"
   >
-    <template #start>
+    <template
+      v-if="affichages"
+      #start
+    >
       <CandidaturesLayoutSwitch
         :organisme-uuid="organismeUuid"
         :recrutement-uuid="recrutementUuid"
