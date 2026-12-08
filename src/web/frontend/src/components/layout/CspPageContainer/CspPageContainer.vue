@@ -34,12 +34,6 @@ const activeTab = defineModel<T>('activeTab')
       <div class="csp-page-container__tabs">
         <CspTabsList :tabs="tabs" />
       </div>
-      <div
-        v-if="$slots.shared"
-        class="csp-page-container__shared"
-      >
-        <slot name="shared" />
-      </div>
       <CspTabsPanels
         :tabs="tabs"
         fill
@@ -113,23 +107,15 @@ const activeTab = defineModel<T>('activeTab')
   padding-inline: var(--csp-page-container-padding-inline);
 }
 
-.csp-page-container__shared {
-  padding-top: var(--csp-page-content-padding-block);
-  padding-inline: var(--csp-page-container-padding-inline);
-}
-
-.csp-page-container--reading .csp-page-container__content,
-.csp-page-container--reading .csp-page-container__shared {
+.csp-page-container--reading .csp-page-container__content {
   max-width: var(--csp-page-container-reading-width);
 }
 
-.csp-page-container--wide .csp-page-container__content,
-.csp-page-container--wide .csp-page-container__shared {
+.csp-page-container--wide .csp-page-container__content {
   max-width: var(--csp-page-container-wide-width);
 }
 
-.csp-page-container--large .csp-page-container__content,
-.csp-page-container--large .csp-page-container__shared {
+.csp-page-container--large .csp-page-container__content {
   max-width: var(--csp-page-container-large-width);
 }
 

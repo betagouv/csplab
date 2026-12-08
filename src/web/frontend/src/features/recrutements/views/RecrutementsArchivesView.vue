@@ -6,6 +6,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import { TABLE_PAGE_SIZE } from '@/components/base/CspDataTable/table'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
+import CspErrorState from '@/components/base/CspErrorState/CspErrorState.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
@@ -24,7 +25,7 @@ const props = defineProps<{
 
 const router = useRouter()
 
-const { pendingArchives, data: recrutementsData } = useRecrutements(() => props.organismeUuid, 'archives')
+const { pendingArchives, data: recrutementsData, error } = useRecrutements(() => props.organismeUuid, 'archives')
 
 const showArchivesSkeleton = useMinimumPending(pendingArchives, 300)
 
@@ -62,8 +63,12 @@ const archivesCountLabel = computed(() => {
 </script>
 
 <template>
+  <CspErrorState
+    v-if="error"
+    title="Une erreur est survenue lors du chargement des recrutements."
+  />
   <CspEmptyState
-    v-if="aucuneOffreArchivee"
+    v-else-if="aucuneOffreArchivee"
     icon="ri:archive-line"
     title="Aucun recrutement terminé"
   />

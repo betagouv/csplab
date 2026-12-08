@@ -11,6 +11,7 @@ import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import { TABLE_PAGE_SIZE } from '@/components/base/CspDataTable/table'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
+import CspErrorState from '@/components/base/CspErrorState/CspErrorState.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
@@ -40,7 +41,7 @@ const router = useRouter()
 const { canOnOrganisme } = useRouteOrganisme()
 const canAssignResponsable = computed(() => canOnOrganisme('set_recrutements_responsable'))
 
-const { pendingActifs, data: recrutementsData } = useRecrutements(() => props.organismeUuid, 'actifs')
+const { pendingActifs, data: recrutementsData, error } = useRecrutements(() => props.organismeUuid, 'actifs')
 
 const showActifsSkeleton = useMinimumPending(pendingActifs, 300)
 
@@ -178,8 +179,12 @@ const actifsCountLabel = computed(() => {
 </script>
 
 <template>
+  <CspErrorState
+    v-if="error"
+    title="Une erreur est survenue lors du chargement des recrutements."
+  />
   <CspEmptyState
-    v-if="aucunRecrutementActif"
+    v-else-if="aucunRecrutementActif"
     icon="ri:briefcase-line"
     title="Vous n’avez pas de recrutement en cours"
     :description="AUCUN_RECRUTEMENT_EN_COURS_DESCRIPTION"
