@@ -108,6 +108,9 @@ const MODELES: Note[][] = [
   ['2', '2', '3', '3', '1'],
 ]
 
+/** Candidat retenu : 14 / 15, au-dessus du meilleur des autres (13). */
+const RETENU: Note[] = ['3', '3', '3', '3', '2']
+
 const OBSERVATIONS = [
   'Bonne compréhension du poste. Expérience confirmée de la paie des contractuels.',
   'Profil débutant, motivé. À revoir sur les éléments variables de paie.',
@@ -132,7 +135,8 @@ function generer(c: CandidatureListe): Evaluation {
   const categorie = c.etape.categorie
   // Les nouvelles candidatures (catégorie de la 1re étape) ne sont pas encore évaluées.
   const evaluee = categorie !== 'ENTREE' && i !== 7
-  const modele = MODELES[i % MODELES.length]!
+  // Le candidat retenu (étape Recrutement) est en tête du classement, seul (retour Alice, 08/12/2026).
+  const modele = categorie === 'ACCEPTE' ? RETENU : MODELES[i % MODELES.length]!
   const notes: Evaluation['notes'] = {}
   if (evaluee) {
     CRITERES_IDS.forEach((id, k) => {
@@ -144,7 +148,7 @@ function generer(c: CandidatureListe): Evaluation {
   const titulaire = i % 3 !== 1
   return {
     notes,
-    outils: evaluee && i % 4 === 0 ? 'favorable' : evaluee && i % 7 === 3 ? 'non_favorable' : null,
+    outils: categorie === 'ACCEPTE' || (evaluee && i % 4 === 0) ? 'favorable' : evaluee && i % 7 === 3 ? 'non_favorable' : null,
     prioriteMutation: i === 5 || i === 2 ? PRIORITES_MUTATION[i === 5 ? 0 : 1]! : null,
     profil: {
       statut: titulaire ? 'titulaire' : 'contractuel',
