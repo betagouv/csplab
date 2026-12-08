@@ -1,6 +1,6 @@
 ---
 status: proposé
-date: 2026-12-04
+date: 2026-12-08
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti
@@ -75,7 +75,7 @@ On écrit le contexte et les conséquences d'une décision avec l'objectif, non 
 
 ## Confirmation
 
-La CI vérifie par `mise run check` l'en-tête de chaque décision et la présence de chaque lien dans les deux décisions, en erreur. Ce test est décrit dans [son issue](https://github.com/betagouv/csplab/issues/2531). Le relecteur d'une PR vérifie les sections à la main.
+La CI vérifie par `mise run check` le statut, la date et les décideurs de chaque décision, en erreur. Le relecteur d'une PR vérifie à la main les sections et la présence de chaque lien dans les deux décisions.
 
 ## Questions ouvertes
 

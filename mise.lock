@@ -2,51 +2,98 @@
 
 lockfile_version = 1
 
+[[tools."aqua:jackchuka/mdschema"]]
+version = "0.16.1"
+backend = "aqua:jackchuka/mdschema"
+specifiers = ["0.16"]
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-arm64"]
+checksum = "sha256:6ca601e33c921fc7d76070055a5372b3cd2453d0f7ffe0ea05112be78ac0ac7e"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250951"
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-arm64-musl"]
+checksum = "sha256:6ca601e33c921fc7d76070055a5372b3cd2453d0f7ffe0ea05112be78ac0ac7e"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250951"
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-x64"]
+checksum = "sha256:9abb8db2549b97391af3ab21b522fc4eef1158c8fc1ffc0000a6b07e2a66b9bc"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816251006"
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-x64-musl"]
+checksum = "sha256:9abb8db2549b97391af3ab21b522fc4eef1158c8fc1ffc0000a6b07e2a66b9bc"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816251006"
+
+[tools."aqua:jackchuka/mdschema"."platforms.macos-arm64"]
+checksum = "sha256:609c9a7b3d1ef9f153031ffc382c2bed180c9671ec026e0d74640a00bf0799a5"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250945"
+
+[tools."aqua:jackchuka/mdschema"."platforms.macos-x64"]
+checksum = "sha256:d2b7ca54d80a29dd09ad5b571775fa1e619a50287d9d263e868e6f970977bb9f"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250949"
+
+[tools."aqua:jackchuka/mdschema"."platforms.windows-x64"]
+checksum = "sha256:87cf5af4cbc231ce659cec955d302ae505a24fc87709c3387fbacbacf0d88d3c"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250946"
+
 [[tools.gh]]
-version = "2.102.0"
+version = "2.106.1"
 backend = "aqua:cli/cli"
 specifiers = ["2"]
 
 [tools.gh."platforms.linux-arm64"]
-checksum = "sha256:7862c86c72f43df3a2d93ddde6f473285b4e2af61b494849846827e513ef6484"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854680"
+checksum = "sha256:b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690890"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-arm64-musl"]
-checksum = "sha256:7862c86c72f43df3a2d93ddde6f473285b4e2af61b494849846827e513ef6484"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854680"
+checksum = "sha256:b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690890"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64"]
-checksum = "sha256:bb766f710eef8ede859c18578c72c327597cd4c8a85b06001b1f3843c6019386"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854672"
+checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64-musl"]
-checksum = "sha256:bb766f710eef8ede859c18578c72c327597cd4c8a85b06001b1f3843c6019386"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854672"
+checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-arm64"]
-checksum = "sha256:da922c20d1792e5b2cbf375593d7a658acf034c12c84e007e71c76ef959c337e"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_macOS_arm64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854720"
+checksum = "sha256:629e8b6ea3d0e915091e65ef6477515c839885eba7c188383dc8773702c746d1"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_arm64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690947"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-x64"]
-checksum = "sha256:b245f24eb2bf5f75b426b4c26da3651a107f8d5b6f4fddfbfccc5679041378b3"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_macOS_amd64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854716"
+checksum = "sha256:58e9120d5a62718d5e9f467478e58177fe27a5764c421181742bcd10d961a5ba"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690939"
 provenance = "github-attestations"
 
 [tools.gh."platforms.windows-x64"]
-checksum = "sha256:ae64e556ecc240b200f7eba60d550e4bb60d78e860e69dd88c449405b86067f4"
-url = "https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/599854760"
+checksum = "sha256:13a7ffb0aee8d0a172a6749916dd6d7b6b5013d4c3b08ef0533c6be769f61425"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829691011"
 provenance = "github-attestations"
 
 [[tools.gum]]
@@ -93,6 +140,7 @@ url_api = "https://api.github.com/repos/charmbracelet/gum/releases/assets/290080
 version = "2.4.0"
 backend = "packslip:github.com/jdx/hk"
 specifiers = ["2"]
+unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
 checksum = "sha256:836235bd8aa06f25e7ff28591b32efb5297abe55366e912095636a49ffe4d363"
@@ -203,44 +251,51 @@ url = "https://github.com/scaleway/scaleway-cli/releases/download/v2.62.0/scalew
 url_api = "https://api.github.com/repos/scaleway/scaleway-cli/releases/assets/539383805"
 
 [[tools.scalingo-cli]]
-version = "1.50.0"
+version = "1.53.0"
 backend = "aqua:Scalingo/cli"
 specifiers = ["1"]
 
 [tools.scalingo-cli."platforms.linux-arm64"]
-checksum = "sha256:01aa461476aad8ab46a03906fe44c87bb955d4f842b113760068438b83b3bb68"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633842993"
+checksum = "sha256:3df423f8d0972deb7b6e73eac100184c5bcc815689a2c0577a21d67b88d03b1f"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832693251"
 
 [tools.scalingo-cli."platforms.linux-arm64-musl"]
-checksum = "sha256:01aa461476aad8ab46a03906fe44c87bb955d4f842b113760068438b83b3bb68"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633842993"
+checksum = "sha256:3df423f8d0972deb7b6e73eac100184c5bcc815689a2c0577a21d67b88d03b1f"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832693251"
 
 [tools.scalingo-cli."platforms.linux-x64"]
-checksum = "sha256:8a912cd7ab17c41dbd0646be1477bb7b3b48d9251f490a703d472fa11da3aafd"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633842932"
+checksum = "sha256:a713e192e33e8b49132a906b09c763ad73999b7559763e99a410bbc95c96f656"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832693243"
 
 [tools.scalingo-cli."platforms.linux-x64-musl"]
-checksum = "sha256:8a912cd7ab17c41dbd0646be1477bb7b3b48d9251f490a703d472fa11da3aafd"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633842932"
+checksum = "sha256:a713e192e33e8b49132a906b09c763ad73999b7559763e99a410bbc95c96f656"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832693243"
 
 [tools.scalingo-cli."platforms.macos-arm64"]
-checksum = "sha256:082d50868b209d292f9a2d7dedf2c1f7e1b621721b337d3352e9a37ebb79b2fb"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633842928"
+checksum = "sha256:413391e621e065c392bc2fad849425f910c558cbcaa910456e9ffafa29948e80"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832693452"
 
 [tools.scalingo-cli."platforms.macos-x64"]
-checksum = "sha256:63be41eaf38460bccc8d3e623586095bd520384498988600c1add399a749e278"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633843063"
+checksum = "sha256:617057de6a3dd589e2ce3b765d1d47ce2e954af1f72c8c62ed7f4dfba129555b"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832693246"
 
 [tools.scalingo-cli."platforms.windows-x64"]
-checksum = "sha256:d4e32eb5c5eb6c3375dbddf84914f7fc65e6359aa3af5c12ea7af3466d08c0c5"
-url = "https://github.com/Scalingo/cli/releases/download/1.50.0/scalingo_1.50.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/633837917"
+checksum = "sha256:73fcdab32c360b79db525aa1fe57db54a41df6fc9b70badce191c43d8bb7f3ad"
+checksum_source = "mise-versions"
+url = "https://github.com/Scalingo/cli/releases/download/1.53.0/scalingo_1.53.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/Scalingo/cli/releases/assets/832683108"
 
 [[tools.uv]]
 version = "0.13.4"
