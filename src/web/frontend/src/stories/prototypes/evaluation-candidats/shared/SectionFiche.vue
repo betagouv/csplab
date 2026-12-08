@@ -9,7 +9,8 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { styleFiche } from './styleFiche'
 
 // `fixe` : toujours affichée, même en accordéon (le Profil, Alice, 08/12/2026).
-defineProps<{ titre: string, fixe?: boolean }>()
+// `resume` : repris sur la ligne de la section quand elle est fermée (Alice, 08/12/2026).
+defineProps<{ titre: string, fixe?: boolean, resume?: string }>()
 
 const ouvert = ref(false)
 const id = useId()
@@ -44,6 +45,10 @@ const id = useId()
         @click="ouvert = !ouvert"
       >
         <span class="accordeon__libelle">{{ titre }}</span>
+        <span
+          v-if="resume && !ouvert"
+          class="accordeon__resume"
+        >{{ resume }}</span>
         <slot name="entete" />
         <CspIcon
           class="accordeon__chevron"
@@ -128,6 +133,12 @@ const id = useId()
 
   &[aria-expanded='true'] {
     background-color: var(--background-open-blue-france);
+
+    .accordeon__resume {
+      color: var(--text-mention-grey);
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
 
     .accordeon__chevron {
       transform: rotate(180deg);

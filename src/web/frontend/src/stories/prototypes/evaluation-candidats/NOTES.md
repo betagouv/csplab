@@ -62,9 +62,10 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   celui de l'application (`evaluation/kanban/`), seule la carte change.
   **Allégé** (Alice, 08/12/2026 : « trop de tags et de badges » avec les étiquettes des cartes) : trois façons à
   comparer (`shared/styleRappel.ts`), avec des étiquettes de démo sur les cartes.
-  - **« Discret » : retenue par Alice le 08/12/2026.** Texte gris sur la ligne de la date, « 🏅 2e · 13/15 », barré si refusé ;
+  - « Discret » : texte gris sur la ligne de la date, « 🏅 2e · 13/15 », barré si refusé ;
   - « Pastilles » (1re version) : pastille bleue, total coloré, badge « Non favorable » ;
-  - « Coin » : le rang seul en haut à droite, le reste au survol.
+  - **« Coin » : retenue par Alice le 08/12/2026** (« classement discret en coin ») : le rang seul en haut à droite,
+    le reste au survol, barré si refusé.
   Raison : les étiquettes sont le seul élément coloré de la carte ; le rappel ne doit pas leur faire concurrence.
   D'après la maquette Figma, les étiquettes tiennent sur 2 lignes puis « +N », et les cartes de la colonne Refusée sont
   grisées avec des étiquettes réduites à un point : l'avis non favorable n'a donc pas besoin d'un badge en plus.
@@ -91,7 +92,7 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - Valider le classement fige les notes (choix du proto, à confirmer). Rouvrir le classement efface l'ordre final.
 - **Candidatures refusées** (décision d'Alice, 08/12/2026) : elles passent en avis « non favorable » mais **gardent
   leur rang**. Raison : le manager peut proposer un ordre qui sera revu au regard des priorités légales ; garder l'ordre
-  initial reste utile. Affichage : rang barré en gris sur la carte (version discrète, la carte grisée du Figma porte
+  initial reste utile. Affichage : rang barré en gris en haut à droite de la carte (la carte grisée du Figma porte
   l'avis), colonne « Avis » dans la grille. Passer une candidature à l'étape Refus (kanban ou panneau) met son avis à « non favorable ». À challenger
   avec l'équipe.
 
@@ -120,7 +121,9 @@ distinctes, ou un onglet de page lu sur la route parente.
   CspSelect (`shared/SelecteurMultiple.vue`), le champ montre le premier choix puis « +X ».
 - **Accordéon** : pas de composant dans le design system. Le proto en monte un d'après l'accordéon du DSFR
   (`shared/SectionFiche.vue` : en-tête bouton bleu, chevron, fond bleu clair ouvert, traits fins ; le Profil reste affiché
-  hors de l'accordéon (Alice), les autres sections sont fermées au départ), pour la story « 1 bis. Fiche d'évaluation en accordéon ». À noter : le DSFR déconseille
+  hors de l'accordéon (Alice), les autres sections sont fermées au départ ; fermées, elles
+  reprennent l'essentiel sur leur ligne : total « 12 / 15 », « 2 priorités », conclusion « Favorable » ou « Non
+  renseigné »), pour la story « 1 bis. Fiche d'évaluation en accordéon ». À noter : le DSFR déconseille
   l'accordéon dans une modale et avec des composants complexes (ici des notes et des champs de saisie).
 - Saisie de date : toujours au format AAAA-MM-JJ (CspInput n'accepte pas `type="date"`, voir l'autre proto).
 

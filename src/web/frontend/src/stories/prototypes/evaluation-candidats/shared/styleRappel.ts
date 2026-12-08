@@ -7,4 +7,5 @@ import { ref } from 'vue'
 
 export type StyleRappel = 'pastilles' | 'discret' | 'coin'
 
-export const styleRappel = ref<StyleRappel>('discret')
+// Version retenue par Alice (08/12/2026) : le rang seul en haut à droite.
+export const styleRappel = ref<StyleRappel>('coin')

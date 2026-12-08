@@ -44,6 +44,17 @@ function avis(cle: 'outils') {
 }
 const outils = avis('outils')
 
+// Résumés des sections fermées de l'accordéon (Alice, 08/12/2026).
+const resumePriorite = computed(() => {
+  const n = evaluation.value?.prioritesMutation.length ?? 0
+  return n ? `${n} priorité${n > 1 ? 's' : ''}` : 'Aucune priorité'
+})
+const LIBELLES_AVIS = { favorable: 'Favorable', non_favorable: 'Non favorable' } as const
+const resumeAvis = computed(() => {
+  const c = evaluation.value?.conclusion
+  return c ? LIBELLES_AVIS[c] : 'Non renseigné'
+})
+
 const OPTIONS_PRIORITE = PRIORITES_MUTATION.map(p => ({ value: p, label: p }))
 
 function note(id: CritereId) {
@@ -146,7 +157,10 @@ const statut = computed(() => {
       />
     </SectionFiche>
 
-    <SectionFiche titre="Priorité légale">
+    <SectionFiche
+      titre="Priorité légale"
+      :resume="resumePriorite"
+    >
       <SelecteurMultiple
         v-model="evaluation.prioritesMutation"
         :options="OPTIONS_PRIORITE"
@@ -156,7 +170,10 @@ const statut = computed(() => {
       />
     </SectionFiche>
 
-    <SectionFiche titre="Avis d'entretien">
+    <SectionFiche
+      titre="Avis d'entretien"
+      :resume="resumeAvis"
+    >
       <AvisEntretien :candidature="candidature" />
     </SectionFiche>
 

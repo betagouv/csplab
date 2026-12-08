@@ -39,21 +39,22 @@ function story(chemin?: string): Story['render'] {
   })
 }
 
-// Rappel du classement sur les cartes, avec des étiquettes (Alice, 08/12/2026 : « trop de tags et de badges ») : la
-// version « discret », retenue par Alice, est celle de toutes les autres stories ; « pastilles » et « coin » écartées.
-export const Depart: Story = { name: '0. Kanban — rappel du classement discret (retenu)', render: story(), beforeEach: () => {
-  styleRappel.value = 'discret'
+// Rappel du classement sur les cartes, avec des étiquettes (Alice, 08/12/2026 : « trop de tags et de badges ») : le
+// rang seul en haut à droite (« coin »), retenu par Alice, est la version de toutes les autres stories ; « pastilles »
+// et « texte sur la ligne de la date » gardées pour comparer.
+export const Depart: Story = { name: '0. Kanban — rang discret en haut à droite (retenu)', render: story(), beforeEach: () => {
+  styleRappel.value = 'coin'
 } }
 export const RappelPastilles: Story = { name: '0 bis. Kanban — rappel en pastilles de couleur (1re version)', render: story(), beforeEach: () => {
   styleRappel.value = 'pastilles'
   return () => {
-    styleRappel.value = 'discret'
+    styleRappel.value = 'coin'
   }
 } }
-export const RappelCoin: Story = { name: '0 ter. Kanban — rang seul en haut à droite', render: story(), beforeEach: () => {
-  styleRappel.value = 'coin'
+export const RappelTexte: Story = { name: '0 ter. Kanban — rappel en texte gris sur la ligne de la date', render: story(), beforeEach: () => {
+  styleRappel.value = 'discret'
   return () => {
-    styleRappel.value = 'discret'
+    styleRappel.value = 'coin'
   }
 } }
 export const Fiche: Story = { name: '1. Fiche d\'évaluation d\'un candidat (onglet du panneau)', render: story(`candidatures/${CANDIDATURE}/evaluation`) }
