@@ -1,26 +1,19 @@
 # Erreurs de l'API de l'ATS
 
-Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, plus `fields` pour une erreur de formulaire (`invalid`). Le format est décidé dans l'ADR de l'issue #2598. Les vues de l'API publique (`/api`, `/api/v1`) gardent leur format et ne sont pas concernées.
+`AtsErrorsMixin` donne aux erreurs d'une vue de l'ATS un format commun, `{ "code", "message" }`, plus `fields` pour un formulaire invalide. Le front peut ainsi reconnaître une erreur par son `code`. Les routes publiques, sous `/api`, gardent leur format. L'équipe discute du format des erreurs de l'ATS dans une [issue](https://github.com/betagouv/csplab/issues/2598).
 
 ## Adopter le format dans une vue
 
-1. Ajouter `AtsErrorsMixin` **avant** `SessionApiMixin` et `APIView` : `class MaVue(AtsErrorsMixin, SessionApiMixin, APIView)`. Placé après `APIView`, le mixin est ignoré sans erreur : ni le gestionnaire ni le schéma ne s'appliquent.
-2. Supprimer le `handle_exception` de la vue, ses `except Exception` et ses `Response(serializer.errors, status=400)`. Les exceptions remontent, et `serializer.is_valid(raise_exception=True)` produit l'erreur `invalid`.
-3. Retirer `generic_response_format` et `TokenErrorSerializer` des `@extend_schema` de la vue. Le schéma déclare déjà `ApiError` pour le 401, le 403, le 429 et le 500, pour le 400 quand l'opération a un corps ou un paramètre de requête hors pagination, et pour le 404 quand le chemin a un paramètre ou que la liste est paginée (page hors limites). Une déclaration explicite de la vue (un 409, par exemple) l'emporte
-4. Ajouter à `_STATUS_BY_EXCEPTION`, dans `presentation/api/errors.py`, chaque exception de service que la vue attrapait, avec son statut et son `ErrorCode`. La recherche suit l'héritage : une entrée pour une classe de base couvre ses sous-classes.
-5. Pour un nouveau code, l'ajouter à `ErrorCode`. Le renommer ou le retirer casse le front : c'est un contrat.
-6. Regénérer le schéma et les types : `mise run web:schema` puis `mise run front:types`.
+1. Placer le mixin en premier : `class MaVue(AtsErrorsMixin, SessionApiMixin, APIView)`.
+2. Laisser remonter les [exceptions](https://www.django-rest-framework.org/api-guide/exceptions/) : supprimer `handle_exception`, les `except Exception` et les `Response(serializer.errors, status=400)`. `serializer.is_valid(raise_exception=True)` produit l'erreur `invalid`.
+3. Associer chaque exception de service à un statut et à un code dans `_STATUS_BY_EXCEPTION`, dans `presentation/api/errors.py`. Une classe de base couvre ses sous-classes.
+4. Retirer `generic_response_format` et `TokenErrorSerializer` des [`@extend_schema`](https://drf-spectacular.readthedocs.io/en/latest/customization.html) de la vue. Le mixin déclare les erreurs courantes ; une erreur propre à la vue, comme un 409, reste à déclarer.
+5. [Régénérer le schéma](updating_API_schema.md).
 
-## Ce que fait le gestionnaire
+Les valeurs d'`ErrorCode` sont un contrat avec le front : en renommer ou en retirer une demande de vérifier ce qu'il en fait.
 
-`ats_exception_handler`, dans `config/exception_handler.py`, traduit l'exception par la table, puis :
+## En cas de blocage
 
-- il garde le statut et le code des exceptions de DRF absentes de la table ;
-- il pose `WWW-Authenticate` et `Clear-Site-Data` sur le 401 de session, et `Retry-After` sur un 429 ;
-- il répond 500 `server_error`, avec un texte fixe, à toute exception absente de la table, et la journalise avec sa trace.
-
-Sentry reçoit le 500 par ce journal (`LoggingIntegration`, voir `config/settings/_sentry.py`) : n'ajoutez pas de `capture_exception`, l'événement partirait deux fois.
-
-## Ce qui vérifie le format
-
-`tests/presentation/api/test_ats_schema.py` échoue si une vue qui a `AtsErrorsMixin` perd son schéma ou son gestionnaire, ou redéfinit `handle_exception`.
+- `test_ats_schema.py` échoue en citant une vue : `AtsErrorsMixin` y est placé après `APIView`, ou la vue redéfinit `handle_exception`.
+- 500 `server_error` : lire la trace dans le journal. Une exception de service est à ajouter à `_STATUS_BY_EXCEPTION` ; une autre exception signale un défaut du code.
+- Erreur en double dans Sentry : le journal l'envoie déjà. Supprimer le `capture_exception` de la vue.
