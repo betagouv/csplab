@@ -8,6 +8,7 @@ from application.commons.services.check_health import (
     WORKER_HEARTBEAT_CACHE_KEY,
     record_worker_heartbeat,
 )
+from infrastructure.django_apps.ingestion.models.api_log import ApiLogModel
 
 URL = reverse("api:health")
 PROBE_CREDENTIAL = "probe-credential"
@@ -56,3 +57,17 @@ def test_rejects_every_request_when_no_token_is_configured(api_client):
     response = api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN="")
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
+@pytest.mark.parametrize("credential", [PROBE_CREDENTIAL, "wrong"])
+def test_does_not_write_api_logs(api_client, credential):
+    api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN=credential)
+
+    assert not ApiLogModel.objects.exists()
+
+
+def test_huey_health_still_writes_api_logs(jwt_client):
+    jwt_client.get(reverse("api:health_huey"))
+
+    assert ApiLogModel.objects.filter(path=reverse("api:health_huey")).exists()
