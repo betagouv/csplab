@@ -1,5 +1,6 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import { rouvrirClassement, validerClassementDemo } from './data/evaluations'
+import { styleFiche } from './shared/styleFiche'
 import { styleRappel } from './shared/styleRappel'
 import AtsApp from './variants/mvp/AtsApp.vue'
 import { uuidDe } from './vraie-app/donnees'
@@ -56,6 +57,17 @@ export const RappelCoin: Story = { name: '0 ter. Kanban — rang seul en haut à
   }
 } }
 export const Fiche: Story = { name: '1. Fiche d\'évaluation d\'un candidat (onglet du panneau)', render: story(`candidatures/${CANDIDATURE}/evaluation`) }
+// Sections repliables, d'après l'accordéon du DSFR (Alice, 08/12/2026), à comparer avec la fiche en sections titrées.
+export const FicheAccordeon: Story = {
+  name: '1 bis. Fiche d\'évaluation en accordéon',
+  render: story(`candidatures/${CANDIDATURE}/evaluation`),
+  beforeEach: () => {
+    styleFiche.value = 'accordeon'
+    return () => {
+      styleFiche.value = 'sections'
+    }
+  },
+}
 // A1 bis (Alice, 08/12/2026) : la grille est un onglet du recrutement, le sélecteur reste Kanban / Liste. A1 (la grille
 // en 3e affichage dans le sélecteur) est écartée : « la version dans le menu fonctionne beaucoup mieux ».
 export const GrilleOnglet: Story = {

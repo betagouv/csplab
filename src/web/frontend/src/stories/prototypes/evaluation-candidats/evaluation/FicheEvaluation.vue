@@ -12,7 +12,9 @@ import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmen
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { BAREME, criteres, CRITERES_IDS, evaluationDe, nbNotes, PRIORITES_MUTATION, total } from '../data/evaluations'
 import NoteCritere from '../shared/NoteCritere.vue'
+import SectionFiche from '../shared/SectionFiche.vue'
 import SelecteurMultiple from '../shared/SelecteurMultiple.vue'
+import { styleFiche } from '../shared/styleFiche'
 import TotalNote from '../shared/TotalNote.vue'
 import AvisEntretien from './AvisEntretien.vue'
 
@@ -69,6 +71,7 @@ const statut = computed(() => {
   <div
     v-if="evaluation"
     class="fiche-evaluation"
+    :class="{ 'fiche-evaluation--accordeon': styleFiche === 'accordeon' }"
   >
     <CspCallout
       v-if="evaluation.prioritesMutation.length && !evaluation.dateEntretien"
@@ -77,10 +80,7 @@ const statut = computed(() => {
       :description="`${evaluation.prioritesMutation.join(', ')} : ce candidat doit être reçu en entretien.`"
     />
 
-    <section class="fiche-evaluation__section">
-      <h3 class="fiche-evaluation__titre">
-        Profil
-      </h3>
+    <SectionFiche titre="Profil">
       <dl class="fiche-evaluation__profil">
         <div>
           <dt>Statut</dt>
@@ -99,18 +99,15 @@ const statut = computed(() => {
           <dd>{{ evaluation.profil.anneesExperience }} ans</dd>
         </div>
       </dl>
-    </section>
+    </SectionFiche>
 
-    <section class="fiche-evaluation__section">
-      <div class="fiche-evaluation__entete">
-        <h3 class="fiche-evaluation__titre">
-          Avis sur la candidature
-        </h3>
+    <SectionFiche titre="Avis sur la candidature">
+      <template #entete>
         <TotalNote
           :total="total(evaluation)"
           :notes="nbNotes(evaluation)"
         />
-      </div>
+      </template>
       <p class="fiche-evaluation__aide">
         Notez chaque critère au regard des exigences du poste :
         <template
@@ -144,12 +141,9 @@ const statut = computed(() => {
         legend="Autres outils d'aide à la décision (mise en situation, tests, références, CREP…)"
         size="sm"
       />
-    </section>
+    </SectionFiche>
 
-    <section class="fiche-evaluation__section">
-      <h3 class="fiche-evaluation__titre">
-        Priorité légale
-      </h3>
+    <SectionFiche titre="Priorité légale">
       <SelecteurMultiple
         v-model="evaluation.prioritesMutation"
         :options="OPTIONS_PRIORITE"
@@ -157,11 +151,11 @@ const statut = computed(() => {
         hint="Un candidat prioritaire doit être reçu en entretien."
         placeholder="Aucune"
       />
-    </section>
+    </SectionFiche>
 
-    <section class="fiche-evaluation__section">
+    <SectionFiche titre="Avis d'entretien">
       <AvisEntretien :candidature="candidature" />
-    </section>
+    </SectionFiche>
 
     <p
       v-if="evaluation.modifieePar"
@@ -180,33 +174,17 @@ const statut = computed(() => {
   padding-block: 1rem;
 }
 
-.fiche-evaluation__section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-default-grey);
+// Accordéon : les sections se suivent sans espace, séparées par un trait (comme dans le DSFR).
+.fiche-evaluation--accordeon {
+  gap: 0;
 
-  &:last-of-type {
-    border-bottom: 0;
+  > :not(section) {
+    margin-block: 1rem;
   }
 }
 
 .fiche-evaluation__ajout {
   align-self: flex-start;
-}
-
-.fiche-evaluation__entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.fiche-evaluation__titre {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
 }
 
 .fiche-evaluation__aide {

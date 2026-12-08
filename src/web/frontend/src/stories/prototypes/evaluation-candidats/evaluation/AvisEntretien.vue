@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Avis d'entretien, dernière section de l'onglet « Évaluation » (Alice, 08/12/2026). Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
+// Avis d'entretien, dernière section de l'onglet « Évaluation » (Alice, 08/12/2026) ; le titre est celui de la section. Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
 // kanban peuvent leur suffire.
 // Un bouton tant qu'il est vide, puis un champ long ; la conclusion alimente la colonne « Avis » de la grille.
 /* eslint-disable no-restricted-imports -- proto : reprend les briques du panneau d'une candidature */
 import type { Avis, Evaluation } from '../data/evaluations'
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
@@ -33,7 +33,6 @@ const conclusion = computed({
   },
 })
 
-const titreId = useId()
 const ajout = ref(false)
 watch(() => props.candidature.candidatureUuid, () => {
   ajout.value = false
@@ -47,17 +46,10 @@ async function ajouter() {
 </script>
 
 <template>
-  <section
+  <div
     v-if="evaluation"
     class="avis-entretien"
-    :aria-labelledby="titreId"
   >
-    <h3
-      :id="titreId"
-      class="avis-entretien__titre"
-    >
-      Avis d'entretien
-    </h3>
     <CspTextarea
       v-if="evaluation.observations || ajout"
       ref="champ"
@@ -81,7 +73,7 @@ async function ajouter() {
       legend="Conclusion de l'entretien"
       size="sm"
     />
-  </section>
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -89,12 +81,6 @@ async function ajouter() {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-
-.avis-entretien__titre {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
 }
 
 .avis-entretien__ajout {
