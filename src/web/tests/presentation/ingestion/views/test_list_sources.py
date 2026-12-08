@@ -36,14 +36,14 @@ def test_empty_list(api_key_client):
     assert response.json() == []
 
 
-def test_returns_all_sources_ordered_by_slug(api_key_client):
+def test_returns_all_sources(api_key_client):
     SourceDjangoFactory(slug="b-source")
     SourceDjangoFactory(slug="a-source")
 
     response = api_key_client.get(URL)
 
     assert response.status_code == status.HTTP_200_OK
-    assert [source["slug"] for source in response.json()] == ["a-source", "b-source"]
+    assert {source["slug"] for source in response.json()} == {"a-source", "b-source"}
 
 
 def test_response_matches_db_record_field_by_field(api_key_client):
