@@ -28,7 +28,7 @@ const close = computed(() => Boolean(offre.value?.recrutementClos) || offre.valu
 // Les candidatures changent d'étape dans le kanban sans passer par le proto : on recalcule à chaque changement de page.
 const version = ref(0)
 
-// --- Emplacements : le menu après « Paramètres du recrutement », les bandeaux au-dessus des onglets ---
+// --- Emplacements : le menu après « Paramètres », les bandeaux en tête du contenu de l'onglet ---
 const hoteMenu = shallowRef<HTMLElement | null>(null)
 const hoteBandeau = shallowRef<HTMLElement | null>(null)
 function placer() {
@@ -42,13 +42,15 @@ function placer() {
     parametres.after(el)
     hoteMenu.value = el
   }
-  const page = offre.value && document.querySelector<HTMLElement>('.vraies-pages__main > main.csp-page-container')
-  if (!page) {
+  // Dans le contenu de l'onglet, au-dessus de la barre d'outils, plutôt que collé aux onglets (Alice, 08/12/2026).
+  const contenu = offre.value && document.querySelector<HTMLElement>('.vraies-pages__main .csp-page-container__content--with-tabs')
+  if (!contenu) {
     hoteBandeau.value = null
   }
-  else if (!hoteBandeau.value?.isConnected || hoteBandeau.value.nextElementSibling !== page) {
+  else if (!hoteBandeau.value?.isConnected || contenu.firstElementChild !== hoteBandeau.value) {
+    hoteBandeau.value?.remove()
     const el = document.createElement('div')
-    page.before(el)
+    contenu.prepend(el)
     hoteBandeau.value = el
   }
 }
@@ -264,14 +266,21 @@ const suggestion = computed(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--csp-space-2) var(--csp-space-3);
-  padding: var(--csp-space-2) var(--csp-page-container-padding-inline);
-  background: var(--background-contrast-grey);
+  margin-bottom: var(--csp-space-4);
+  padding: var(--csp-space-3) var(--csp-space-4);
+  border-left: 4px solid var(--border-default-grey);
+  border-radius: var(--csp-surface-radius);
+  background: var(--background-alt-grey);
   font-size: var(--csp-font-size-sm);
   color: var(--text-default-grey);
 }
 
 .bandeau--suggestion {
-  background: var(--background-contrast-info);
+  border-left-color: var(--border-plain-info);
+  background: color-mix(in sRGB, var(--background-contrast-info) 15%, var(--background-default-grey));
+}
+
+.bandeau--suggestion > :first-child {
   color: var(--text-default-info);
 }
 

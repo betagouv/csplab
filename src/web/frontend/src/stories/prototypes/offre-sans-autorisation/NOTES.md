@@ -667,3 +667,6 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
 3. et 4. La clôture archive toujours l'offre ; si elle est encore en ligne, elle est retirée de Choisir le Service Public.
    Plus de case pour la garder en ligne : la fenêtre l'annonce simplement. À la réouverture, l'offre revient « Hors ligne ».
 5. Bilan : candidats retenus rapportés au nombre de postes ouverts (« 1 / 1 retenu pour 1 poste ouvert »).
+
+- Bandeaux de la page d'un recrutement déplacés dans le contenu de l'onglet, au-dessus de la barre d'outils, en encart
+  (filet coloré à gauche, coins arrondis) : collés aux onglets, ils s'intégraient mal (Alice, 08/12/2026).
