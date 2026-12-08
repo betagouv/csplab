@@ -113,6 +113,12 @@ def main(client: httpx.Client, credentials: list[TalentsoftCredential]) -> int:
     except RuntimeError as error:
         failed = True
         print(f"\n❌ {error}\nArrêt : les opérations précédentes sont conservées.")
+    except (httpx.RequestError, KeyboardInterrupt) as error:
+        failed = True
+        print(
+            f"\n❌ {type(error).__name__} {error}\nArrêt : les opérations précédentes "
+            "sont conservées, et celle en cours a pu aboutir."
+        )
 
     separator = "-" * 72
     print("\n📋 À copier dans Vaultwarden :")

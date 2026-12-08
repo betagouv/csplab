@@ -75,6 +75,21 @@ def test_stops_at_first_failure_and_still_prints_created_hook_ids(
 
 
 @pytest.mark.usefixtures("token")
+@pytest.mark.parametrize("interruption", [httpx.ReadTimeout(""), KeyboardInterrupt()])
+def test_prints_created_hook_ids_when_interrupted(
+    answers, client, httpx_mock: HTTPXMock, capsys, interruption
+):
+    httpx_mock.add_response(url=WEBHOOKS_URL, json={"data": {"hookId": "h1"}})
+    httpx_mock.add_exception(interruption, url=WEBHOOKS_URL)
+    answers("1", "1", "3", "https://callback", "a b c", "o")
+
+    assert main(client, [BACK]) == 1
+
+    assert len(httpx_mock.get_requests(url=WEBHOOKS_URL)) == 2
+    assert "  a : h1" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("token")
 def test_deletes_hook_ids_with_manual_credentials(
     answers, client, httpx_mock: HTTPXMock, monkeypatch, capsys
 ):

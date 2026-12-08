@@ -19,7 +19,7 @@ Elle affiche ensuite un résumé, à copier dans Vaultwarden : ses `hookId` sont
 
 ## En cas de blocage
 
-- Création ou suppression refusée par Talentsoft : les opérations déjà faites sont conservées, et leurs `hookId` sont dans le résumé. Une coupure réseau ou un Ctrl+C arrête la tâche avant ce résumé : les webhooks déjà créés restent actifs, et leurs `hookId` ne sont pas affichés.
+- Création ou suppression interrompue par un refus de Talentsoft, une coupure réseau ou un Ctrl+C : les opérations déjà faites sont conservées, et leurs `hookId` sont dans le résumé. Après une coupure ou un Ctrl+C, l'opération en cours a pu aboutir sans que son `hookId` soit affiché.
 - Webhook refusé avec « Invalid client_id » (403) : la `Source` manque dans le web, ou l'ingestion est à redémarrer.
 - Webhook refusé avec « TalentSoft credentials not configured » (500) : l'entrée manque dans `TALENTSOFT_CREDENTIALS`, ou l'ingestion est à redémarrer.
 
