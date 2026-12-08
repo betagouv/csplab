@@ -53,6 +53,14 @@ def _version_of(
     )
 
 
+def recrutement_role_of(recrutement_id, agent_id) -> Subquery:
+    return Subquery(
+        RecrutementAgentModel.objects.by_recrutement_and_agent(
+            recrutement_id, agent_id
+        ).values("role")[:1]
+    )
+
+
 class RecrutementQuerySet(models.QuerySet):
     def active_by_id(self, recrutement_id) -> "RecrutementQuerySet":
         return self.filter(pk=recrutement_id, organisme__supprime_le__isnull=True)
