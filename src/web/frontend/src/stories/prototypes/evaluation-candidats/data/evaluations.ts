@@ -1,0 +1,216 @@
+// Évaluation des candidats d'un recrutement, d'après la « Grille de sélection et d'entretien » du ministère de la Culture
+// (2025, transmise par Alice le 08/12/2026) : présélection sur dossier (5 critères notés de 1 à 3, total sur 15), puis
+// fiche d'entretien. Données fictives et stables d'une session à l'autre, gardées en mémoire le temps de la session.
+
+import type { components } from '@/types/api'
+import { reactive } from 'vue'
+import { UTILISATEUR } from '../variants/mvp/store'
+import { offreDe } from '../vraie-app/donnees'
+
+type CandidatureListe = components['schemas']['CandidatureListe']
+
+/** 1 : ne satisfait pas, 2 : adéquation moyenne, 3 : conforme aux exigences du poste. */
+export type Note = '1' | '2' | '3'
+export type Avis = 'favorable' | 'non_favorable'
+export type CritereId = 'competence1' | 'competence2' | 'competence3' | 'experience' | 'formation'
+
+export const CRITERES_IDS: CritereId[] = ['competence1', 'competence2', 'competence3', 'experience', 'formation']
+
+export const BAREME: { value: Note, label: string }[] = [
+  { value: '3', label: 'Conforme aux exigences du poste' },
+  { value: '2', label: 'Adéquation moyenne aux exigences du poste' },
+  { value: '1', label: 'Ne satisfait pas aux exigences du poste' },
+]
+
+/** Priorités légales de mutation (onglet « Rappels réglementaires » de la grille, annexe 3). */
+export const PRIORITES_MUTATION = [
+  'Rapprochement de conjoint ou de partenaire',
+  'Situation de handicap',
+  'Affectation dans un quartier urbain difficile',
+  'Centre des intérêts matériels et moraux en outre-mer',
+  'Emploi supprimé (restructuration)',
+  'Proche aidant',
+  'Rapprochement de la résidence de l\'enfant',
+]
+
+export const VECTEURS = ['Choisir le service public', 'LinkedIn', 'Welcome to the Jungle', 'APEC', 'Bouche-à-oreille', 'Autre']
+
+export interface Profil {
+  statut: 'titulaire' | 'contractuel'
+  categorie: 'A' | 'B' | 'C'
+  corps: string
+  position: string
+  anneesExperience: number
+}
+
+export interface Evaluation {
+  notes: Partial<Record<CritereId, Note>>
+  outils: Avis | null
+  prioriteMutation: string | null
+  profil: Profil
+  /** Présélection : sélectionné pour un entretien à cette date (AAAA-MM-JJ). */
+  dateEntretien: string
+  entretienConduitPar: string
+  motivation: string
+  remuneration: string
+  vecteur: string
+  observations: string
+  conclusion: Avis | null
+  modifieePar: string | null
+}
+
+export interface Classement {
+  par: string
+  le: string
+}
+
+// --- Critères d'un recrutement : les 3 compétences viennent de l'offre, puis expérience et formation ---
+
+export function criteres(recrutementUuid: string): Record<CritereId, string> {
+  const competences = offreDe(recrutementUuid)?.competences ?? []
+  return {
+    competence1: competences[0] ?? 'Compétence 1',
+    competence2: competences[1] ?? 'Compétence 2',
+    competence3: competences[2] ?? 'Compétence 3',
+    experience: 'Expérience professionnelle en rapport avec le poste',
+    formation: 'Formation en rapport avec le poste',
+  }
+}
+
+export const CRITERES_COURTS: Record<Exclude<CritereId, `competence${number}`>, string> = {
+  experience: 'Expérience',
+  formation: 'Formation',
+}
+
+// --- Génération déterministe ---
+
+const CORPS = ['Secrétaire administratif', 'Adjoint administratif', 'Attaché d\'administration']
+const POSITIONS = [
+  'DDFiP de l\'Hérault — service paie',
+  'Rectorat de Montpellier — DRH',
+  'Mairie de Nîmes — pôle RH',
+  'CHU de Toulouse — bureau de la paie',
+  'Préfecture du Gard — SGCD',
+  'Cabinet comptable privé',
+  'DREAL Occitanie — SG',
+  'Région Occitanie — DRH',
+]
+
+/** Notes de démonstration, par rang du candidat : de bons profils et des profils moyens. */
+const MODELES: Note[][] = [
+  ['3', '3', '2', '3', '2'],
+  ['2', '2', '2', '1', '2'],
+  ['3', '2', '3', '3', '3'],
+  ['1', '2', '1', '2', '1'],
+  ['2', '3', '2', '2', '3'],
+  ['3', '3', '3', '2', '2'],
+  ['2', '1', '2', '2', '2'],
+  ['2', '2', '3', '3', '1'],
+]
+
+const OBSERVATIONS = [
+  'Bonne compréhension du poste. Expérience confirmée de la paie des contractuels.',
+  'Profil débutant, motivé. À revoir sur les éléments variables de paie.',
+  'Très à l\'aise sur RIFSEEP. Disponible au 1er février.',
+]
+
+const evaluations = reactive(new Map<string, Evaluation>())
+const classements = reactive(new Map<string, Classement>())
+
+function rang(c: CandidatureListe): number {
+  return Number(c.uuid.slice(-4))
+}
+
+function jourDecale(jours: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + jours)
+  return d.toISOString().slice(0, 10)
+}
+
+function generer(c: CandidatureListe): Evaluation {
+  const i = rang(c)
+  const categorie = c.etape.categorie
+  // Les nouvelles candidatures (catégorie de la 1re étape) ne sont pas encore évaluées.
+  const evaluee = categorie !== 'ENTREE' && i !== 7
+  const modele = MODELES[i % MODELES.length]!
+  const notes: Evaluation['notes'] = {}
+  if (evaluee) {
+    CRITERES_IDS.forEach((id, k) => {
+      notes[id] = modele[k]
+    })
+  }
+  const passeEntretien = categorie === 'EN_COURS' || categorie === 'ACCEPTE'
+  const entretienFait = categorie === 'ACCEPTE' || (passeEntretien && i % 2 === 0)
+  const titulaire = i % 3 !== 1
+  return {
+    notes,
+    outils: evaluee && i % 4 === 0 ? 'favorable' : evaluee && i % 7 === 3 ? 'non_favorable' : null,
+    prioriteMutation: i === 5 || i === 2 ? PRIORITES_MUTATION[i === 5 ? 0 : 1]! : null,
+    profil: {
+      statut: titulaire ? 'titulaire' : 'contractuel',
+      categorie: i % 5 === 0 ? 'A' : i % 5 === 3 ? 'C' : 'B',
+      corps: titulaire ? CORPS[i % CORPS.length]! : '',
+      position: POSITIONS[i % POSITIONS.length]!,
+      anneesExperience: 1 + ((i * 5) % 14),
+    },
+    dateEntretien: passeEntretien ? jourDecale(entretienFait ? -(2 + (i % 5)) : 2 + (i % 6)) : '',
+    entretienConduitPar: passeEntretien ? UTILISATEUR : '',
+    motivation: entretienFait ? 'Souhaite rejoindre un service RH de l\'État, intéressée par la paie des contractuels.' : '',
+    remuneration: entretienFait ? `${28 + (i % 6)} 000 € brut annuel` : '',
+    vecteur: entretienFait ? VECTEURS[i % 3]! : '',
+    observations: entretienFait ? OBSERVATIONS[i % OBSERVATIONS.length]! : '',
+    conclusion: categorie === 'ACCEPTE' ? 'favorable' : entretienFait ? (i % 4 === 2 ? 'non_favorable' : 'favorable') : null,
+    modifieePar: evaluee ? (i % 2 ? 'Julien Lefèvre' : UTILISATEUR) : null,
+  }
+}
+
+export function evaluationDe(c: CandidatureListe): Evaluation {
+  let e = evaluations.get(c.uuid)
+  if (!e) {
+    e = generer(c)
+    evaluations.set(c.uuid, e)
+  }
+  return e
+}
+
+/** Pour le panneau d'une candidature, qui n'a que l'identifiant : l'évaluation a déjà été créée par la liste. */
+export function evaluationParUuid(uuid: string): Evaluation | undefined {
+  return evaluations.get(uuid)
+}
+
+// --- Calculs ---
+
+/** Total sur 15, ou null tant que les 5 critères ne sont pas tous notés. */
+export function total(e: Evaluation): number | null {
+  const notes = CRITERES_IDS.map(id => e.notes[id])
+  if (notes.some(n => !n)) {
+    return null
+  }
+  return notes.reduce((s, n) => s + Number(n), 0)
+}
+
+export function nbNotes(e: Evaluation): number {
+  return CRITERES_IDS.filter(id => e.notes[id]).length
+}
+
+/** Couleurs de la grille : 5-8 orange, 9-11 jaune, 12-15 vert. */
+export function niveau(t: number | null): 'faible' | 'moyen' | 'bon' | null {
+  if (t === null) {
+    return null
+  }
+  return t >= 12 ? 'bon' : t >= 9 ? 'moyen' : 'faible'
+}
+
+// --- Validation du classement, par recrutement ---
+
+export function classementDe(recrutementUuid: string): Classement | undefined {
+  return classements.get(recrutementUuid)
+}
+
+export function validerClassement(recrutementUuid: string): void {
+  classements.set(recrutementUuid, { par: UTILISATEUR, le: new Date().toISOString() })
+}
+
+export function rouvrirClassement(recrutementUuid: string): void {
+  classements.delete(recrutementUuid)
+}

@@ -59,6 +59,7 @@ import riFullscreenLine from '@iconify-icons/ri/fullscreen-line'
 import riGlobalLine from '@iconify-icons/ri/global-line'
 import riGovernmentFill from '@iconify-icons/ri/government-fill'
 import riGovernmentLine from '@iconify-icons/ri/government-line'
+import riGridLine from '@iconify-icons/ri/grid-line'
 import riGroupLine from '@iconify-icons/ri/group-line'
 import riHistoryLine from '@iconify-icons/ri/history-line'
 import riHome4Line from '@iconify-icons/ri/home-4-line'
@@ -103,6 +104,7 @@ import riRefreshLine from '@iconify-icons/ri/refresh-line'
 import riRestartLine from '@iconify-icons/ri/restart-line'
 import riRouteLine from '@iconify-icons/ri/route-line'
 import riSave3Line from '@iconify-icons/ri/save-3-line'
+import riScales3Line from '@iconify-icons/ri/scales-3-line'
 import riSearchLine from '@iconify-icons/ri/search-line'
 import riSendPlaneFill from '@iconify-icons/ri/send-plane-fill'
 import riSendPlaneLine from '@iconify-icons/ri/send-plane-line'
@@ -184,6 +186,7 @@ addIcon('ri:fullscreen-line', riFullscreenLine)
 addIcon('ri:global-line', riGlobalLine)
 addIcon('ri:government-fill', riGovernmentFill)
 addIcon('ri:government-line', riGovernmentLine)
+addIcon('ri:grid-line', riGridLine)
 addIcon('ri:group-line', riGroupLine)
 addIcon('ri:history-line', riHistoryLine)
 addIcon('ri:home-4-line', riHome4Line)
@@ -228,6 +231,7 @@ addIcon('ri:refresh-line', riRefreshLine)
 addIcon('ri:restart-line', riRestartLine)
 addIcon('ri:route-line', riRouteLine)
 addIcon('ri:save-3-line', riSave3Line)
+addIcon('ri:scales-3-line', riScales3Line)
 addIcon('ri:search-line', riSearchLine)
 addIcon('ri:send-plane-fill', riSendPlaneFill)
 addIcon('ri:send-plane-line', riSendPlaneLine)

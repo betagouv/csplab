@@ -1,0 +1,112 @@
+<script setup lang="ts">
+import type { Ecran } from './nav'
+import { provide, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import VraiesPages from '../../vraie-app/VraiesPages.vue'
+import { AFFICHAGE_COMPETENCES, NAV } from './nav'
+import OffreEspace from './OffreEspace.vue'
+import OffresListe from './OffresListe.vue'
+import { mettreEnLigne } from './publication'
+import RedactionOffre from './RedactionOffre.vue'
+import { db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR } from './store'
+
+// Racine du proto « Offres sans autorisation ». Le menu latéral change la route ; la racine la suit.
+// `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
+// `competences` : affichage des compétences à comparer ; `sansLinkedin` : LinkedIn désactivé par l'organisme (retour PO, 01/12/2026).
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false })
+provide(AFFICHAGE_COMPETENCES, props.competences)
+sitesDesactives.ids = props.sansLinkedin ? ['linkedin'] : []
+
+const moi = db.organisme.agents.find(a => a.nom === UTILISATEUR)
+if (moi) {
+  moi.publier = props.publier
+}
+retraitsAutomatiques()
+
+const ecran = ref<Ecran>(props.depart.nom === 'creation' ? { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id } : props.depart)
+const flash = ref<string | null>(null)
+let timer: ReturnType<typeof setTimeout> | undefined
+
+const router = useRouter()
+const route = useRoute()
+const LISTES: Record<string, Ecran> = { '/accueil': { nom: 'offres' }, '/offres': { nom: 'offres' }, '/recrutements': { nom: 'recrutements' }, '/parametres': { nom: 'parametres' } }
+
+function chemin(e: Ecran): string {
+  if ('id' in e) {
+    return `/${e.nom}/${e.id}`
+  }
+  return e.nom === 'creation' ? `/creation-${Date.now()}` : `/${e.nom}`
+}
+// Le routeur de Storybook est partagé entre les stories : on l'aligne sur l'écran de départ.
+void router.replace(chemin(ecran.value))
+
+function aller(e: Ecran) {
+  // « Créer une offre » ouvre directement le formulaire vide (retour Alice du 25/11/2026) : plus d'écran de choix.
+  if (e.nom === 'creation') {
+    e = { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id }
+  }
+  const aPublier = e.nom === 'publier' ? e.id : undefined
+  const offre = aPublier && db.offres.find(o => o.id === aPublier)
+  if (offre) {
+    e = mettreEnLigne(offre)
+  }
+  ecran.value = e
+  void router.replace(chemin(e))
+  document.querySelector('.csp-page-container')?.scrollTo({ top: 0 })
+}
+
+const DETAILS = /^\/(offre|rediger|recrutement)\/(.+)$/
+watch(() => route.path, (p) => {
+  const d = DETAILS.exec(p)
+  const e = LISTES[p] ?? (d ? { nom: d[1], id: d[2] } as Ecran : undefined)
+  if (e && chemin(e) !== chemin(ecran.value)) {
+    ecran.value = e
+  }
+})
+
+function notifier(texte: string) {
+  flash.value = texte
+  clearTimeout(timer)
+  timer = setTimeout(() => (flash.value = null), 4000)
+}
+
+provide(NAV, { ecran, aller, notifier, flash })
+</script>
+
+<template>
+  <OffresListe
+    v-if="ecran.nom === 'offres'"
+    :key="ecran.filtre ?? 'toutes'"
+    :filtre="ecran.filtre"
+  />
+  <RedactionOffre
+    v-else-if="ecran.nom === 'rediger'"
+    :id="ecran.id"
+    :key="`r-${ecran.id}`"
+    :etape="ecran.etape"
+  />
+  <OffreEspace
+    v-else-if="ecran.nom === 'offre'"
+    :id="ecran.id"
+    :key="`o-${ecran.id}-${ecran.section ?? ''}`"
+    :section="ecran.section"
+  />
+  <!-- Vrais écrans de l'application (30/11/2026) ; l'ancienne reproduction reste dans RecrutementsListe.vue et RecrutementOffre.vue. -->
+  <VraiesPages
+    v-else-if="ecran.nom === 'recrutement'"
+    :key="`rec-${ecran.id}-${ecran.vue ?? ''}-${ecran.chemin ?? ''}`"
+    :offre-id="ecran.id"
+    :vue="ecran.vue"
+    :chemin="ecran.chemin"
+  />
+  <VraiesPages
+    v-else-if="ecran.nom === 'recrutements'"
+    key="recrutements"
+  />
+  <!-- Vrais Paramètres de l'organisme (Alice, 01/12/2026) ; l'ancien écran du proto (droits Créer et Publier) reste dans Parametres.vue. -->
+  <VraiesPages
+    v-else-if="ecran.nom === 'parametres'"
+    key="parametres"
+    zone="parametres"
+  />
+</template>

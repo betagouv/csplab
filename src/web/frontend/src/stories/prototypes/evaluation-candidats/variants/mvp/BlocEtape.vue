@@ -1,0 +1,327 @@
+<script setup lang="ts">
+import type { PartieOffre } from './etapes'
+import type { Offre } from './store'
+import { computed, ref, watch } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { avancementEtape, champsObligatoires } from './aide'
+import { ETAPES_OFFRE } from './etapes'
+import FormCandidature from './FormCandidature.vue'
+import FormDiffusion from './FormDiffusion.vue'
+import FormEtape from './FormEtape.vue'
+import FormPublication from './FormPublication.vue'
+import { resume } from './resume'
+import TexteEtoile from './TexteEtoile.vue'
+
+// Un bloc de la page de l'offre (façon Malt, retour Alice du 25/11/2026) : l'étape en lecture, et un crayon pour
+// la modifier sur place. On modifie une copie : « Annuler » ne change rien, « Enregistrer » applique.
+const props = defineProps<{ offre: Offre, partie: PartieOffre, modifiable: boolean, verrouille?: string }>()
+const emit = defineEmits<{ enregistre: [titre: string, champs: string[]] }>()
+const edition = defineModel<boolean>('edition', { default: false })
+const etape = computed(() => ETAPES_OFFRE.find(e => e.id === props.partie)!)
+const lignes = computed(() => resume(props.offre, props.partie))
+// Lecture plus aérée (Alice, 30/11/2026) : les champs remplis (et ceux à renseigner) un par un ; les champs facultatifs
+// vides regroupés sur une ligne en bas du bloc.
+const remplies = computed(() => lignes.value.filter(l => l.valeur || l.liste?.length || l.manque))
+const vides = computed(() => lignes.value.filter(l => !remplies.value.includes(l)).map(l => l.label))
+const champs = computed(() => champsObligatoires(props.offre).filter(c => c.partie === props.partie))
+const total = computed(() => champs.value.length)
+const reste = computed(() => champs.value.filter(c => !c.ok).length)
+
+const copie = ref<Offre | null>(null)
+watch(edition, (v) => {
+  copie.value = v ? JSON.parse(JSON.stringify(props.offre)) as Offre : null
+}, { immediate: true })
+
+// Les champs changés sont notés dans l'historique d'activité (revue UI, 27/11/2026).
+function enregistrer() {
+  const cible = props.offre
+  const avant = resume(cible, props.partie)
+  Object.assign(cible, JSON.parse(JSON.stringify(copie.value)))
+  const apres = resume(cible, props.partie)
+  const changes = apres.filter(l => JSON.stringify(l) !== JSON.stringify(avant.find(a => a.label === l.label))).map(l => l.label)
+  edition.value = false
+  emit('enregistre', etape.value.titre, changes)
+}
+</script>
+
+<template>
+  <section
+    :id="`bloc-${partie}`"
+    class="bloc"
+    :class="{ 'bloc--edition': edition }"
+  >
+    <header class="bloc__tete">
+      <h3 class="bloc__titre">
+        {{ etape.titre }}
+      </h3>
+      <span
+        v-if="reste"
+        class="bloc__reste"
+      >
+        <CspIcon
+          name="ri:error-warning-line"
+          :size="16"
+        />
+        <TexteEtoile :texte="avancementEtape(total, reste)" />
+      </span>
+      <span class="bloc__espace" />
+      <span
+        v-if="verrouille"
+        class="bloc__verrou"
+      >
+        <CspIcon
+          name="ri:lock-line"
+          :size="16"
+        />
+        {{ verrouille }}
+      </span>
+      <CspButton
+        v-else-if="modifiable && !edition"
+        icon="ri:pencil-line"
+        variant="tertiary-no-outline"
+        size="sm"
+        :aria-label="`Modifier : ${etape.titre}`"
+        title="Modifier"
+        @click="edition = true"
+      />
+    </header>
+
+    <template v-if="edition && copie">
+      <FormEtape
+        :offre="copie"
+        :partie="partie"
+      />
+      <div class="bloc__actions">
+        <!-- Offre en ligne : prévenir à côté des boutons, au moment de modifier (Alice, 26/11/2026) -->
+        <p
+          v-if="offre.etat === 'publiee'"
+          class="bloc__en-ligne"
+        >
+          <CspIcon
+            name="ri:information-line"
+            :size="16"
+          />
+          Offre en ligne : les modifications seront visibles tout de suite par les candidats.
+        </p>
+        <CspButton
+          label="Annuler"
+          variant="secondary"
+          @click="edition = false"
+        />
+        <!-- Multidiffusion d'une offre en ligne : le bouton publie sur les sites cochés (Alice, 30/11/2026) -->
+        <CspButton
+          :label="partie === 'diffusion' && offre.etat === 'publiee' ? 'Publier' : 'Enregistrer'"
+          :icon="partie === 'diffusion' && offre.etat === 'publiee' ? 'ri:send-plane-line' : undefined"
+          is-icon-left
+          @click="enregistrer"
+        />
+      </div>
+    </template>
+
+    <FormPublication
+      v-else-if="partie === 'publication'"
+      :offre="offre"
+      lecture
+    />
+    <!-- Multidiffusion : les mêmes cartes que dans le formulaire, avec l'état de publication (Alice, 27/11/2026) -->
+    <FormDiffusion
+      v-else-if="partie === 'diffusion'"
+      :offre="offre"
+      lecture
+    />
+    <!-- Formulaire de candidature : les mêmes lignes qu'en modification, le choix mis en évidence (Alice, 30/11/2026) -->
+    <FormCandidature
+      v-else-if="partie === 'formulaire' || partie === 'documents'"
+      :offre="offre"
+      :partie="partie"
+      lecture
+    />
+    <dl
+      v-else
+      class="lecture"
+    >
+      <div
+        v-for="l in remplies"
+        :key="l.label"
+        class="lecture__ligne"
+        :class="{ 'lecture__ligne--long': l.long || l.liste }"
+      >
+        <dt>{{ l.label }}</dt>
+        <dd v-if="l.liste && l.liste.length">
+          <ul class="puces">
+            <li
+              v-for="x in l.liste"
+              :key="x"
+            >
+              {{ x }}
+            </li>
+          </ul>
+        </dd>
+        <dd
+          v-else-if="l.valeur"
+          class="lecture__valeur"
+        >
+          {{ l.valeur }}
+        </dd>
+        <dd
+          v-else-if="l.manque"
+          class="lecture__manque"
+        >
+          À renseigner
+        </dd>
+        <dd
+          v-else
+          class="lecture__vide"
+        >
+          Non renseigné
+        </dd>
+      </div>
+    </dl>
+    <p
+      v-if="!edition && !['publication', 'diffusion', 'formulaire', 'documents'].includes(partie) && vides.length"
+      class="lecture__vides"
+    >
+      <span class="lecture__vides-label">Non renseignés :</span> {{ vides.join(', ') }}
+    </p>
+  </section>
+</template>
+
+<style scoped lang="scss">
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-5);
+  padding: var(--csp-space-6) var(--csp-space-8);
+  border: 1px solid var(--border-default-grey);
+  border-radius: 0.75rem;
+  background: var(--background-default-grey);
+  scroll-margin-top: var(--csp-space-16, 4rem);
+
+  &--edition {
+    border-color: var(--border-active-blue-france);
+    box-shadow: inset 0 0 0 1px var(--border-active-blue-france);
+  }
+}
+
+.bloc__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-3);
+}
+
+.bloc__titre {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-title-grey);
+}
+
+.bloc__reste,
+.bloc__verrou {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--csp-space-1);
+  font-size: var(--csp-font-size-sm);
+}
+
+.bloc__reste {
+  color: var(--text-default-warning);
+}
+
+.bloc__verrou {
+  color: var(--text-mention-grey);
+}
+
+.bloc__espace {
+  flex: 1;
+}
+
+.bloc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--csp-space-3);
+  padding-top: var(--csp-space-4);
+  border-top: 1px solid var(--border-default-grey);
+}
+
+.bloc__en-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-1);
+  margin: 0 auto 0 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-default-info);
+}
+
+.lecture {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--csp-space-5) var(--csp-space-8);
+  margin: 0;
+}
+
+.lecture__ligne {
+  min-width: 0;
+
+  &--long {
+    grid-column: 1 / -1;
+  }
+
+  // Libellé discret, valeur lisible : on lit d'abord le contenu (Alice, 30/11/2026).
+  dt {
+    font-size: var(--csp-font-size-xs);
+    color: var(--text-mention-grey);
+  }
+
+  dd {
+    margin: var(--csp-space-1) 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-title-grey);
+    white-space: pre-line;
+  }
+}
+
+.lecture__vides {
+  margin: 0;
+  padding-top: var(--csp-space-4);
+  border-top: 1px solid var(--border-default-grey);
+  font-size: var(--csp-font-size-xs);
+  color: var(--text-mention-grey);
+}
+
+.lecture__vides-label {
+  font-weight: 700;
+}
+
+.lecture__vide {
+  color: var(--text-mention-grey);
+}
+
+.lecture__manque {
+  font-weight: 600;
+  color: var(--text-default-warning);
+}
+
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--csp-space-2);
+  margin: var(--csp-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 2px var(--csp-space-3);
+    border-radius: 0.5rem;
+    background: var(--background-alt-blue-france);
+    font-size: var(--csp-font-size-sm);
+    color: var(--text-action-high-blue-france);
+  }
+}
+</style>

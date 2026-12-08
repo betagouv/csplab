@@ -1,0 +1,64 @@
+# Proto « Évaluation des candidats »
+
+Demande d'Alice (08/12/2026), remontée par des utilisateurs : certaines équipes évaluent les candidats dans un tableur
+commun, pour avoir tous les retours au même endroit et les trier, puis faire valider le classement. Référence : la
+« Grille de sélection et d'entretien » du ministère de la Culture (2025).
+
+Ce dossier repart d'une **copie** du proto « Offres sans autorisation (MVP) » (`offre-sans-autorisation/`), qui reste
+inchangé. Les données de démo sont séparées (clé de session `csplab-proto-evaluation-v1`).
+
+## Ce que dit la grille du ministère de la Culture
+
+- Deux temps : **grille de synthèse** (présélection sur dossier, une ligne par candidat), puis **fiche d'entretien**
+  individuelle pré-remplie depuis la grille ; le résultat de l'entretien est reporté dans la grille.
+- En-tête : service recruteur, entretien conduit par, autorité d'emploi, intitulé du poste, référence CSP, dates de
+  publication.
+- 5 critères notés 1 à 3 (3 compétences à compléter par poste, expérience, formation) ; total sur 15 coloré
+  (5-8 orange, 9-11 jaune, 12-15 vert). Le classement = le tri sur le total.
+- Autres outils d'aide à la décision (tests, références, CREP) : favorable / non favorable.
+- Priorités légales de mutation : un candidat prioritaire doit être reçu en entretien.
+- Une seule personne évalue (« entretien conduit par ») : pas de notes multiples par candidat.
+
+## Écrans
+
+- **Onglet « Évaluation »** dans le panneau d'une candidature (2e onglet), quel que soit l'affichage : profil
+  statutaire, présélection (5 critères, total, autres outils, priorité de mutation, date d'entretien), entretien
+  (motivation, rémunération attendue, comment le candidat a connu l'offre, observations, conclusion).
+- **A1. Affichage « Grille »** à côté de Kanban et Liste : en-tête remplie depuis l'offre, une ligne par candidat,
+  notes modifiables dans le tableau, total, rang (ex aequo au même rang), tri par total par défaut, suites de la
+  présélection et de l'entretien déduites de l'étape. « Valider le classement » enregistre qui et quand, et fige les
+  notes jusqu'à « Rouvrir le classement ». Encart d'alerte pour les prioritaires sans entretien prévu.
+
+## Hypothèses (à valider)
+
+- Les 3 compétences notées reprennent les 3 premières compétences de l'offre.
+- L'autorité d'emploi = l'organisme ; le service recruteur = le service de l'offre.
+- Le profil statutaire (statut, catégorie, corps, position, années d'expérience) est affiché en lecture : on suppose
+  qu'il vient du dossier du candidat.
+- Une seule évaluation par candidature, modifiable par toute l'équipe (« Dernière modification par … »).
+- La colonne **Genre** de la grille n'est pas reprise : le sexe figure dans les critères de discrimination prohibés
+  rappelés par la grille elle-même. À discuter avec l'équipe (statistiques d'égalité ?).
+- Valider le classement fige les notes (choix du proto, à confirmer).
+
+## Branchement dans les vrais écrans (proto seulement)
+
+`evaluation/installer.ts` copie les routes de l'application avant de créer le routeur du proto : l'onglet Candidatures
+utilise une copie de sa barre (`CandidaturesToolbarProto.vue`, sélecteur à trois affichages `AffichageCandidatures.vue`),
+la grille est une copie de la route Liste, et l'onglet « Évaluation » est ajouté à chaque panneau. Les libellés et noms
+de routes partagés sont complétés le temps du proto puis remis. À l'intégration : un vrai 3e affichage et un vrai
+onglet, plutôt que ces ajouts.
+
+## Design system — manques identifiés
+
+- **CspDataTable** : pas d'en-têtes groupés (la grille regroupe « Critères d'appréciation », « Suites données… ») ;
+  pas de colonne figée à gauche (rang, candidat) pour un tableau large qui défile.
+- **Notation compacte** : `CspSegmentedControl` n'accepte pas l'absence de valeur ; le proto utilise `NoteCritere.vue`
+  (3 boutons radio, recliquer efface). Candidat à un composant partagé si la notation est retenue.
+- **Total coloré** (`TotalNote.vue`) : paliers de couleur propres à la grille, faits avec les couleurs DSFR
+  émeraude / tournesol / terre battue.
+- Saisie de date : toujours au format AAAA-MM-JJ (CspInput n'accepte pas `type="date"`, voir l'autre proto).
+
+## Suite prévue
+
+- A2 : classer dans le kanban (total sur les cartes, tri d'une colonne par total, repère priorité de mutation).
+- B : espace d'échange de l'équipe à l'échelle du recrutement (B1 onglet « Échanges », B2 panneau latéral).
