@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Scalingo only ships the service's directory: keep the copies in each bin/ identical.
+
+set -uo pipefail
+
+JOB="${1:?usage: report-cron-job.sh <job> <command> [args...]}"
+shift
+
+source "$(dirname "${BASH_SOURCE[0]}")/inject_scaleway_env.sh"
+
+started_at=$(date +%s)
+"$@"
+exit_code=$?
+duration=$(($(date +%s) - started_at))
+
+if [ -n "${CRON_REPORT_WEBHOOK_URL:-}" ]; then
+  printf '{"app":"%s","job":"%s","exitCode":%d,"durationSeconds":%d}' \
+    "${APP:-unknown}" "$JOB" "$exit_code" "$duration" |
+    curl -fsS --max-time 10 -X POST \
+      -H "Content-Type: application/json" \
+      -H "X-Webhook-Token: ${CRON_REPORT_WEBHOOK_TOKEN:-}" \
+      --data @- "$CRON_REPORT_WEBHOOK_URL" >/dev/null ||
+    echo "Could not report cron job $JOB to n8n" >&2
+fi
+
+exit "$exit_code"
