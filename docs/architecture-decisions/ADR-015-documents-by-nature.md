@@ -1,5 +1,5 @@
 ---
-status: proposé
+status: accepté
 date: 2026-12-04
 decision-makers:
   - Amaury Leproux
