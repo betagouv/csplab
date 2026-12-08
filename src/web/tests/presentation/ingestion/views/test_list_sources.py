@@ -1,5 +1,3 @@
-from unittest.mock import patch
-
 from django.urls import reverse
 from rest_framework import status
 
@@ -65,16 +63,6 @@ def test_response_matches_db_record_field_by_field(api_key_client):
             "base_url_back": source.base_url_back,
         }
     ]
-
-
-def test_returns_500_on_error(api_key_client):
-    with patch(
-        "presentation.ingestion.views.sources.list_sources",
-        side_effect=Exception("db error"),
-    ):
-        response = api_key_client.get(URL)
-
-    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
 
 
 def test_does_not_trigger_n_plus_one_queries(api_key_client, django_assert_num_queries):

@@ -44,18 +44,5 @@ class SourceModel(BaseDatedModel):
             base_url_back=self.base_url_back,
         )
 
-    @classmethod
-    def from_entity(cls, source: Source) -> "SourceModel":
-        return cls(
-            id=source.id,
-            source_id=source.source_id,
-            slug=source.slug,
-            type=source.type.value,
-            client_id_front=source.client_id_front,
-            client_id_back=source.client_id_back,
-            base_url_front=source.base_url_front,
-            base_url_back=source.base_url_back,
-        )
-
     def __str__(self) -> str:
         return f"{self.type} - {self.slug}"
