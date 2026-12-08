@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/vue'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
 import { ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
@@ -26,12 +26,17 @@ describe('recrutementsView', () => {
     vi.mocked(getMe).mockResolvedValue(makeUser([USER_ORGANISME]))
   })
 
-  it('shows an error when the recrutements fail to load', async () => {
-    server.use(recrutementsActifsFailure())
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('replaces the page when the recrutements are forbidden', async () => {
+    server.use(recrutementsActifsFailure(403))
 
     await renderWithApp(RouterView, { route: RECRUTEMENTS_PATH })
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Une erreur est survenue lors du chargement des recrutements.')
+    expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 
   it.each([
@@ -104,5 +109,25 @@ describe('recrutementsView', () => {
 
     expect(await screen.findByRole('searchbox', { name: 'Rechercher un recrutement' })).toHaveValue(FIRST_RECRUTEMENT.intitule)
     expect(screen.queryByRole('button', { name: SECOND_RECRUTEMENT.intitule })).not.toBeInTheDocument()
+  })
+
+  it('keeps the search of the recrutements en cours after they fail to reload', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const user = setupUser()
+    await renderWithApp(RouterView, { route: RECRUTEMENTS_PATH })
+    await user.type(await screen.findByRole('searchbox', { name: 'Rechercher un recrutement' }), FIRST_RECRUTEMENT.intitule)
+    await user.click(screen.getByRole('tab', { name: /Recrutements terminés/ }))
+    await screen.findByRole('button', { name: FIRST_ARCHIVE.intitule })
+
+    vi.setSystemTime(Date.now() + 10 * 60 * 1000)
+    server.use(recrutementsActifsFailure(500))
+    await user.click(screen.getByRole('tab', { name: /Recrutements en cours/ }))
+    await screen.findByRole('alert')
+    server.use(recrutementsActifs())
+    await user.click(screen.getByRole('tab', { name: /Recrutements terminés/ }))
+    await user.click(screen.getByRole('tab', { name: /Recrutements en cours/ }))
+
+    expect(await screen.findByRole('button', { name: FIRST_RECRUTEMENT.intitule })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un recrutement' })).toHaveValue(FIRST_RECRUTEMENT.intitule)
   })
 })
