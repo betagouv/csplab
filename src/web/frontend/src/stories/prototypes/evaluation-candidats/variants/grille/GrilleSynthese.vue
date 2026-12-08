@@ -81,6 +81,7 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
   { id: 'priorite', header: 'Priorité de mutation', wrapHeader: true, width: '7rem', cellComponent: markRaw(PrioriteCell) },
   { id: 'preselection', header: 'Suite de la présélection', wrapHeader: true, minWidth: '9rem', accessor: preselection },
   { id: 'entretien', header: 'Suite de l\'entretien', wrapHeader: true, minWidth: '8rem', accessor: suiteEntretien },
+  { id: 'conclusion', header: 'Avis', wrapHeader: true, width: '8rem', cellComponent: markRaw(avisCell('conclusion')) },
   { id: 'statut', header: 'Statut', minWidth: '12rem', wrapHeader: true, accessor: statut },
   { id: 'position', header: 'Position actuelle', minWidth: '12rem', wrapHeader: true, accessor: r => r.evaluation.profil.position },
   { id: 'experience_annees', header: 'Années d\'expérience', sortable: true, align: 'center', width: '7rem', wrapHeader: true, accessor: r => r.evaluation.profil.anneesExperience },

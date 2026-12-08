@@ -163,7 +163,9 @@ function generer(c: CandidatureListe): Evaluation {
     remuneration: entretienFait ? `${28 + (i % 6)} 000 € brut annuel` : '',
     vecteur: entretienFait ? VECTEURS[i % 3]! : '',
     observations: entretienFait ? OBSERVATIONS[i % OBSERVATIONS.length]! : '',
-    conclusion: categorie === 'ACCEPTE' ? 'favorable' : entretienFait ? (i % 4 === 2 ? 'non_favorable' : 'favorable') : null,
+    // Refusé : avis non favorable, mais il garde son rang (Alice, 08/12/2026 : l'ordre du manager peut être revu
+    // ensuite au regard des priorités légales, il reste utile de le garder).
+    conclusion: categorie === 'REFUS' ? 'non_favorable' : categorie === 'ACCEPTE' ? 'favorable' : entretienFait ? (i % 4 === 2 ? 'non_favorable' : 'favorable') : null,
     modifieePar: evaluee ? (i % 2 ? 'Julien Lefèvre' : UTILISATEUR) : null,
   }
 }
@@ -180,6 +182,14 @@ export function evaluationDe(c: CandidatureListe): Evaluation {
 /** Pour le panneau d'une candidature, qui n'a que l'identifiant : l'évaluation a déjà été créée par la liste. */
 export function evaluationParUuid(uuid: string): Evaluation | undefined {
   return evaluations.get(uuid)
+}
+
+/** Candidature passée à l'étape Refus (kanban, panneau) : son avis devient non favorable ; son rang ne change pas. */
+export function marquerRefusee(uuid: string): void {
+  const e = evaluations.get(uuid)
+  if (e) {
+    e.conclusion = 'non_favorable'
+  }
 }
 
 // --- Calculs ---

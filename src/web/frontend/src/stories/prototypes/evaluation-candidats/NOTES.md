@@ -52,8 +52,11 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - La colonne **Genre** de la grille n'est pas reprise : le sexe figure dans les critères de discrimination prohibés
   rappelés par la grille elle-même. À discuter avec l'équipe (statistiques d'égalité ?).
 - Valider le classement fige les notes (choix du proto, à confirmer).
-- Les candidatures refusées gardent leur rang (elles comptent dans le classement). À trancher : les retirer du
-  classement une fois refusées ?
+- **Candidatures refusées** (décision d'Alice, 08/12/2026) : elles passent en avis « non favorable » mais **gardent
+  leur rang**. Raison : le manager peut proposer un ordre qui sera revu au regard des priorités légales ; garder l'ordre
+  initial reste utile. Affichage : pastille de rang grise + « Non favorable » sur la carte, colonne « Avis » dans la
+  grille. Passer une candidature à l'étape Refus (kanban ou panneau) met son avis à « non favorable ». À challenger
+  avec l'équipe.
 
 ## Branchement dans les vrais écrans (proto seulement)
 

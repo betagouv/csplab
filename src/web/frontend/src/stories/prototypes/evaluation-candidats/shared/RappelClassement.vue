@@ -6,6 +6,7 @@
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { evaluationDe, nbNotes, nombreEvalues, ordinal, placesDe } from '../data/evaluations'
 import TotalNote from './TotalNote.vue'
@@ -21,13 +22,16 @@ const liste = useQuery(() => candidatureListeQuery({
 const toutes = computed(() => liste.data.value?.results ?? [])
 const ligne = computed(() => toutes.value.find(c => c.uuid === props.candidatureUuid))
 const place = computed(() => placesDe(toutes.value).get(props.candidatureUuid))
+// Refusé : il garde son rang (pastille grise) et affiche son avis non favorable.
+const refusee = computed(() => ligne.value?.etape.categorie === 'REFUS')
 const notes = computed(() => (ligne.value ? nbNotes(evaluationDe(ligne.value)) : 0))
 const description = computed(() => {
   const p = place.value
   if (!p?.rang) {
     return ''
   }
-  return `${ordinal(p.rang)}${p.exAequo ? ' ex aequo' : ''} sur ${nombreEvalues(toutes.value)} candidatures évaluées, ${p.total} sur 15`
+  const rang = `${ordinal(p.rang)}${p.exAequo ? ' ex aequo' : ''} sur ${nombreEvalues(toutes.value)} candidatures évaluées, ${p.total} sur 15`
+  return refusee.value ? `${rang}, avis non favorable` : rang
 })
 </script>
 
@@ -40,6 +44,7 @@ const description = computed(() => {
     <span
       v-if="place?.rang"
       class="rappel-classement__rang"
+      :class="{ 'rappel-classement__rang--refusee': refusee }"
       aria-hidden="true"
     >{{ ordinal(place.rang) }}</span>
     <TotalNote
@@ -47,6 +52,14 @@ const description = computed(() => {
       :notes="notes"
       compact
       :aria-hidden="description ? 'true' : undefined"
+    />
+    <CspBadge
+      v-if="refusee"
+      label="Non favorable"
+      type="error"
+      variant="soft"
+      size="sm"
+      aria-hidden="true"
     />
     <span
       v-if="description"
@@ -75,5 +88,10 @@ const description = computed(() => {
   color: var(--text-inverted-blue-france);
   font-size: 0.75rem;
   font-weight: 700;
+
+  &--refusee {
+    background: var(--background-contrast-grey);
+    color: var(--text-mention-grey);
+  }
 }
 </style>

@@ -5,6 +5,7 @@
 import type { Offre } from '../variants/mvp/store'
 import type { components } from '@/types/api'
 import { CANDIDATURE_LISTE } from '@/test/fixtures/candidatures'
+import { marquerRefusee } from '../data/evaluations'
 import { candidatures as compte } from '../variants/mvp/recrutement'
 
 type CandidatureListe = components['schemas']['CandidatureListe']
@@ -112,6 +113,9 @@ export function changerEtape(etapeUuid: string, candidatureUuids: string[]): str
     const t = trouver(uuid)
     if (t) {
       t.c.etape = { uuid: etape.uuid, nom: etape.nom, categorie: etape.categorie }
+      if (etape.categorie === 'REFUS') {
+        marquerRefusee(uuid)
+      }
     }
     return Boolean(t)
   })
