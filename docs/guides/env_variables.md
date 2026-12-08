@@ -5,11 +5,11 @@ Chaque service lit sa configuration à deux endroits : `env.d/` contient les ré
 ## Dans csplab
 
 - En local, [mise](mise.md) charge `env.d/`, puis les secrets de l'environnement que donne `SCALEWAY_ENV`.
-- Sur [Scalingo](scalingo.md), `.profile` charge les secrets au démarrage de chaque conteneur.
-- Les tests du web et de l'OCR utilisent les valeurs factices d'`env.test`. La CI fonctionne sans accès à Scaleway.
+- Sur [Scalingo](scalingo.md), `.profile` charge les secrets au démarrage de chaque conteneur, avec les variables `SCALEWAY_ENV` et `SCW_*` de l'application.
+- Pour les tests du web et de l'OCR, `env.test` remplace quelques variables par des valeurs factices. En local, les tests reçoivent aussi les secrets de développement. La CI fonctionne sans accès à Scaleway.
 - Les identifiants du notebook sont dans `env.d/notebook`, sur chaque poste.
 
-Une variable déjà définie, dans `env.d/` ou dans l'application Scalingo, a priorité sur le secret du même nom. `SCALEWAY_ENV=prod` est refusé hors de Scalingo.
+Une variable déjà renseignée, dans `env.d/` ou dans l'application Scalingo, a priorité sur le secret du même nom. Hors de Scalingo, les secrets de `prod` ne sont pas chargés.
 
 ## Première connexion
 
@@ -24,5 +24,5 @@ Une variable déjà définie, dans `env.d/` ou dans l'application Scalingo, a pr
 
 ## En cas de blocage
 
-- Variable absente en local, sans message : les erreurs de Scaleway y sont masquées. `mise run secrets:check` les affiche.
+- Variable absente, sans message : les erreurs de Scaleway sont masquées, sauf en production. En local, `mise run secrets:check` les affiche. Une liste vide indique que `SCALEWAY_ENV` manque dans `env.d/`, ou que `scw` vise un autre projet.
 - Secret modifié sans effet : une variable du même nom est définie dans `env.d/` ou dans l'application Scalingo. La supprimer.
