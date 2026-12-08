@@ -32,9 +32,9 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   **En petits blocs** (Alice, 08/12/2026) : Profil · Avis sur la candidature (5 critères, total, autres outils, date
   d'entretien) · Priorité légale (champ de sélection multiple : le premier choix, puis « +1 », « +2 »… ; aide « Un
   candidat prioritaire doit être reçu en entretien ») · Avis d'entretien (bouton « Ajouter un avis d'entretien », puis
-  un champ long). Les autres champs de l'entretien (motivation, rémunération, comment le candidat a connu l'offre,
-  conclusion favorable / non favorable) ne sont plus dans la fiche ; la colonne « Avis » de la grille garde les
-  données de démo et le passage en Refus.
+  un champ long), avec la conclusion favorable / non favorable, toujours visible, qui alimente la colonne « Avis » de
+  la grille (remise à la demande d'Alice). Motivation, rémunération et « comment le candidat a connu l'offre » ne sont
+  plus dans la fiche.
 - **Colonne de droite du panneau** (activités, étiquettes, note rapide), comme la maquette Figma : l'application la
   passe sous le contenu dès que le panneau fait moins de 64rem, donc sur la plupart des portables ; avec l'onglet
   Évaluation, la page défilait sans fin. Le proto utilise une copie du panneau (`evaluation/CandidaturePanelViewProto.vue`)

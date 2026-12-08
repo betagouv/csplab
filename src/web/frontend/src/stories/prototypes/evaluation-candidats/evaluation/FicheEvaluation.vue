@@ -26,13 +26,18 @@ const evaluation = computed<Evaluation | undefined>(() => ligne.value && evaluat
 const libelles = computed(() => criteres(props.candidature.recrutementUuid))
 
 // Autres outils : « concluant », pour ne pas confondre avec l'avis du manager (Alice, 08/12/2026).
-const OUTILS: { value: Avis | 'aucun', label: string }[] = [
+const AVIS: { value: Avis | 'aucun', label: string }[] = [
+  { value: 'aucun', label: 'Non renseigné' },
+  { value: 'favorable', label: 'Favorable' },
+  { value: 'non_favorable', label: 'Non favorable' },
+]
+const OUTILS: typeof AVIS = [
   { value: 'aucun', label: 'Non renseigné' },
   { value: 'favorable', label: 'Concluant' },
   { value: 'non_favorable', label: 'Non concluant' },
 ]
 
-function avis(cle: 'outils') {
+function avis(cle: 'outils' | 'conclusion') {
   return computed({
     get: () => evaluation.value?.[cle] ?? 'aucun',
     set: (v: Avis | 'aucun') => {
@@ -43,6 +48,7 @@ function avis(cle: 'outils') {
   })
 }
 const outils = avis('outils')
+const conclusion = avis('conclusion')
 
 const OPTIONS_PRIORITE = PRIORITES_MUTATION.map(p => ({ value: p, label: p }))
 
@@ -198,6 +204,12 @@ async function ajouterAvis() {
         variant="secondary"
         size="sm"
         @click="ajouterAvis"
+      />
+      <CspSegmentedControl
+        v-model="conclusion"
+        :options="AVIS"
+        legend="Conclusion de l'entretien"
+        size="sm"
       />
     </section>
 
