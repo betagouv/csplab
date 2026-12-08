@@ -1,3 +1,5 @@
+import logging
+
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -5,7 +7,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
-from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
+from application.ingestion.services.list_offer_summaries import list_offer_summaries
+from config.logger_names import LoggerName
+from infrastructure.mappers.offer_mapper import OfferMapper
 from presentation.api.authentication import PublicJwtOnlyMixin
 from presentation.api.errors import validation_message
 from presentation.api.serializers import GenericErrorSerializer
@@ -15,6 +19,10 @@ from presentation.ingestion.serializers import (
     FakeTsOfferSummarySerializer,
     OfferSummariesQuerySerializer,
 )
+
+logger = logging.getLogger(LoggerName.INGESTION.value)
+
+PAGINATION_PARAMS = ("start", "count")
 
 
 @extend_schema(
@@ -32,49 +40,27 @@ class OfferSummariesView(PublicJwtOnlyMixin, APIView):
     pagination_class = TalentsoftPagination
     serializer_class = FakeTsOfferSummarySerializer
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.container = create_ingestion_container()
-        self.logger = self.container.logger_service()
-        self.usecase = self.container.list_offers_usecase()
-        self.mapper = OfferSummaryOutputMapper()
-
     def get(self, request):
         try:
             query = OfferSummariesQuerySerializer(data=request.query_params)
             query.is_valid(raise_exception=True)
-
-            page = self.usecase.execute(
-                GetFilteredOffersInput(
-                    active=True,
-                    category=query.validated_data.get("category"),
-                    verse=query.validated_data.get("verse"),
-                    offer_nature=query.validated_data.get("offer_nature"),
-                    experience_level=query.validated_data.get("experience_level"),
-                    management=query.validated_data.get("management"),
-                    working_place=query.validated_data.get("working_place"),
-                    region=query.validated_data.get("region"),
-                    department=query.validated_data.get("department"),
-                    country=query.validated_data.get("country"),
-                    area=query.validated_data.get("area"),
-                    domain=query.validated_data.get("domain"),
-                    organization=query.validated_data.get("organization"),
-                    published_within_days=query.validated_data.get(
-                        "published_within_days"
-                    ),
-                    latitude=query.validated_data.get("latitude"),
-                    longitude=query.validated_data.get("longitude"),
-                    radius_km=query.validated_data.get("radius_km"),
-                    keywords=query.validated_data.get("keywords"),
-                )
-            )
+            filters = {
+                key: value
+                for key, value in query.validated_data.items()
+                if key not in PAGINATION_PARAMS
+            }
 
             paginator = TalentsoftPagination()
-            offers = paginator.paginate(page, request)
+            offers = paginator.paginate(
+                list_offer_summaries(GetFilteredOffersInput(active=True, **filters)),
+                request,
+            )
 
+            to_domain = OfferMapper().to_domain
+            to_dict = OfferSummaryOutputMapper().to_dict
             return paginator.get_paginated_response(
                 self.serializer_class(
-                    [self.mapper.to_dict(offer) for offer in offers], many=True
+                    [to_dict(to_domain(offer)) for offer in offers], many=True
                 ).data
             )
         except DRFValidationError as e:
@@ -84,7 +70,7 @@ class OfferSummariesView(PublicJwtOnlyMixin, APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as e:
-            self.logger.error("Unexpected error in OfferSummariesView: %s", str(e))
+            logger.error("Unexpected error in OfferSummariesView: %s", str(e))
             serializer = GenericErrorSerializer({"error": "Unexpected error"})
             return Response(
                 serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR

@@ -1,6 +1,6 @@
 from typing import Any
 
-from ddd.page_interface import IPage
+from django.db.models import QuerySet
 from rest_framework.pagination import (
     BasePagination,
     CursorPagination,
@@ -106,7 +106,7 @@ class TalentsoftPagination(BasePagination):
     count_default = 100
     count_max = MAX_PAGE_SIZE
 
-    def paginate(self, page: IPage, request) -> list[Any]:
+    def paginate(self, queryset: QuerySet, request) -> list[Any]:
         self.start = _bounded_int(
             request.query_params.get("start"),
             default=self.start_default,
@@ -119,8 +119,8 @@ class TalentsoftPagination(BasePagination):
             minimum=1,
             maximum=self.count_max,
         )
-        self.total = page.count()
-        self.results = list(page.slice(self.start, self.count))
+        self.total = queryset.count()
+        self.results = list(queryset[self.start : self.start + self.count])
 
         return self.results
 
