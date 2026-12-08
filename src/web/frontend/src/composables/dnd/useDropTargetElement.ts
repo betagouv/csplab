@@ -1,6 +1,6 @@
 import type { Input } from '@atlaskit/pragmatic-drag-and-drop/types'
 import type { Ref } from 'vue'
-import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
 import { ref, watch } from 'vue'
 
 interface UseDropTargetElementOptions {
