@@ -29,7 +29,6 @@ from application.candidate.usecases.match_cv_to_opportunities import (
 )
 from application.candidate.usecases.process_uploaded_cv import ProcessUploadedCVUsecase
 from application.ingestion.usecases.clean_documents import CleanDocumentsUsecase
-from application.ingestion.usecases.list_sources import ListSourcesUsecase
 from application.ingestion.usecases.load_documents import LoadDocumentsUsecase
 from application.ingestion.usecases.vectorize_documents import VectorizeDocumentsUsecase
 from config.app_config import AppConfig
@@ -44,7 +43,6 @@ from domain.ingestion.repositories.document_repository_interface import (
 from domain.ingestion.repositories.ingestion_offers_repository_interface import (
     IIngestionOffersRepository,
 )
-from domain.ingestion.repositories.source_repository_interface import ISourceRepository
 from domain.ingestion.repositories.vector_repository_interface import IVectorRepository
 from infrastructure.di.ingestion.ingestion_container import IngestionContainer
 from infrastructure.di.shared.shared_container import SharedContainer
@@ -350,17 +348,6 @@ def vectorize_documents_usecase():
         embedding_generator=embedding_generator,
         logger=logger_service,
         repository_factory=repository_factory,
-    )
-
-
-@pytest.fixture
-def list_sources_usecase():
-    source_repo = cast(
-        ISourceRepository, create_interface_aware_mock(ISourceRepository)
-    )
-
-    return ListSourcesUsecase(
-        source_repository=source_repo,
     )
 
 
