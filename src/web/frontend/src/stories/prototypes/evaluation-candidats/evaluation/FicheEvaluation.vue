@@ -2,14 +2,13 @@
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
 import type { Avis, CritereId, Evaluation } from '../data/evaluations'
 // Onglet « Évaluation » du panneau d'une candidature, en petits blocs (Alice, 08/12/2026) : profil, avis sur la
-// candidature (5 critères notés de 1 à 3, autres outils, date d'entretien), priorité légale (sélection multiple),
+// candidature (5 critères notés de 1 à 3, autres outils ; la date d'entretien vient du changement d'étape), priorité légale (sélection multiple),
 // avis d'entretien (un bouton, puis un champ long). Tout s'enregistre au fil de la saisie.
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed, nextTick, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
-import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
@@ -163,11 +162,6 @@ async function ajouterAvis() {
         :options="OUTILS"
         legend="Autres outils d'aide à la décision (mise en situation, tests, références, CREP…)"
         size="sm"
-      />
-      <CspInput
-        v-model="evaluation.dateEntretien"
-        label="Sélectionné pour un entretien le"
-        hint="Format : AAAA-MM-JJ. Vide si la candidature n'est pas retenue à la présélection."
       />
     </section>
 

@@ -29,8 +29,8 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - **Onglet « Évaluation »** dans le panneau d'une candidature (2e onglet), quel que soit l'affichage : profil
   statutaire, présélection (5 critères, total, autres outils, priorité de mutation, date d'entretien), entretien
   (motivation, rémunération attendue, comment le candidat a connu l'offre, observations, conclusion).
-  **En petits blocs** (Alice, 08/12/2026) : Profil · Avis sur la candidature (5 critères, total, autres outils, date
-  d'entretien) · Priorité légale (champ de sélection multiple : le premier choix, puis « +1 », « +2 »… ; aide « Un
+  **En petits blocs** (Alice, 08/12/2026) : Profil · Avis sur la candidature (5 critères, total, autres outils ; la date
+  d'entretien n'est plus demandée : elle est remplie au passage à l'étape Entretien, Alice, 08/12/2026) · Priorité légale (champ de sélection multiple : le premier choix, puis « +1 », « +2 »… ; aide « Un
   candidat prioritaire doit être reçu en entretien ») · Avis d'entretien (bouton « Ajouter un avis d'entretien », puis
   un champ long), avec la conclusion favorable / non favorable, toujours visible, qui alimente la colonne « Avis » de
   la grille (remise à la demande d'Alice). Motivation, rémunération et « comment le candidat a connu l'offre » ne sont
@@ -39,6 +39,8 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   passe sous le contenu dès que le panneau fait moins de 64rem, donc sur la plupart des portables ; avec l'onglet
   Évaluation, la page défilait sans fin. Le proto utilise une copie du panneau (`evaluation/CandidaturePanelViewProto.vue`)
   qui la garde à droite jusqu'à 44rem, colonne de 18rem. À discuter à l'intégration.
+  Panneau aussi **plus large** (Alice, 08/12/2026) : toute la largeur moins 12rem à partir d'un écran moyen, pour ne
+  voir qu'un bout de la 1re colonne du kanban (l'application : 100vw − 36rem, entre 42 et 90rem).
 - ~~A1. Affichage « Grille » à côté de Kanban et Liste~~ : écartée par Alice le 08/12/2026 au profit de A1 bis (« la
   version dans le menu fonctionne beaucoup mieux »). Retirée du proto.
 - **A1 bis. Onglet « Grille de sélection »** (retenue, Alice, 08/12/2026) : la grille au niveau des onglets du

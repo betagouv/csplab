@@ -205,6 +205,17 @@ export function marquerRefusee(uuid: string): void {
   }
 }
 
+/**
+ * Candidature passée à l'étape Entretien : la date de sélection pour l'entretien est remplie (aujourd'hui) si elle
+ * était vide. Alice, 08/12/2026 : la date vient du changement d'étape, elle n'est plus demandée dans la fiche.
+ */
+export function marquerEntretien(uuid: string): void {
+  const e = evaluations.get(uuid)
+  if (e && !e.dateEntretien) {
+    e.dateEntretien = new Date().toISOString().slice(0, 10)
+  }
+}
+
 // --- Calculs ---
 
 /** Total sur 15, ou null tant que les 5 critères ne sont pas tous notés. */

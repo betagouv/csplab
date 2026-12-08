@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Copie du panneau d'une candidature de l'application (Alice, 08/12/2026) : seule la largeur à partir de laquelle la
-// colonne de droite (activités, étiquettes, note) passe sous le contenu change. L'application ne la garde à droite que
+// Copie du panneau d'une candidature de l'application (Alice, 08/12/2026) : panneau plus large, et la colonne de droite
+// (activités, étiquettes, note) reste à droite plus longtemps. L'application ne la garde à droite que
 // sur un très grand écran ; sur un portable, avec l'onglet Évaluation, la page défilait sans fin.
 /* eslint-disable no-restricted-imports -- proto : reprend les briques du panneau de l'application */
 import type { CandidaturePanelTabKey } from '@/features/candidatures/constants/candidature'
@@ -160,7 +160,7 @@ function handleUpdateOpen(open: boolean): void {
     :overlay="false"
     aria-label="Candidature"
     close-label="Fermer la candidature"
-    class="candidature-panel"
+    class="candidature-panel candidature-panel--proto"
     @update:open="handleUpdateOpen"
   >
     <template
@@ -361,6 +361,13 @@ function handleUpdateOpen(open: boolean): void {
 
   @include bp.from(bp.$xl) {
     --base-drawer-width: clamp(42rem, 100vw - 36rem, 90rem);
+  }
+
+  // Proto (Alice, 08/12/2026) : panneau plus large, on ne voit plus qu'un bout de la 1re colonne du kanban.
+  &.candidature-panel--proto {
+    @include bp.from(bp.$lg) {
+      --base-drawer-width: calc(100vw - 12rem);
+    }
   }
 
   .csp-drawer__body {

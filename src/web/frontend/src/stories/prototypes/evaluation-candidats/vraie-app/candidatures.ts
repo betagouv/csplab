@@ -6,7 +6,7 @@ import type { Offre } from '../variants/mvp/store'
 import type { components } from '@/types/api'
 import { CANDIDATURE_LISTE } from '@/test/fixtures/candidatures'
 import { TAG_SENIOR, TAG_TO_RECALL } from '@/test/fixtures/tags'
-import { marquerRefusee } from '../data/evaluations'
+import { marquerEntretien, marquerRefusee } from '../data/evaluations'
 import { candidatures as compte } from '../variants/mvp/recrutement'
 
 type CandidatureListe = components['schemas']['CandidatureListe']
@@ -120,6 +120,9 @@ export function changerEtape(etapeUuid: string, candidatureUuids: string[]): str
       t.c.etape = { uuid: etape.uuid, nom: etape.nom, categorie: etape.categorie }
       if (etape.categorie === 'REFUS') {
         marquerRefusee(uuid)
+      }
+      else if (/entretien/i.test(etape.nom)) {
+        marquerEntretien(uuid)
       }
     }
     return Boolean(t)
