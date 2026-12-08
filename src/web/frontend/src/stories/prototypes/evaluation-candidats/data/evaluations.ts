@@ -205,6 +205,33 @@ export function niveau(t: number | null): 'faible' | 'moyen' | 'bon' | null {
   return t >= 12 ? 'bon' : t >= 9 ? 'moyen' : 'faible'
 }
 
+// --- Classement : rang sur le total, ex aequo au même rang, calculé sur tout le recrutement ---
+
+export interface Place {
+  rang: number | null
+  total: number | null
+  exAequo: boolean
+}
+
+export function placesDe(liste: CandidatureListe[]): Map<string, Place> {
+  const totaux = new Map(liste.map(c => [c.uuid, total(evaluationDe(c))]))
+  const tries = [...totaux.values()].filter((t): t is number => t !== null).sort((a, b) => b - a)
+  return new Map([...totaux].map(([uuid, t]) => [uuid, {
+    rang: t === null ? null : tries.indexOf(t) + 1,
+    total: t,
+    exAequo: t !== null && tries.filter(x => x === t).length > 1,
+  }]))
+}
+
+export function nombreEvalues(liste: CandidatureListe[]): number {
+  return liste.filter(c => total(evaluationDe(c)) !== null).length
+}
+
+/** « 1er », « 2e »… */
+export function ordinal(rang: number): string {
+  return rang === 1 ? '1er' : `${rang}e`
+}
+
 // --- Validation du classement, par recrutement ---
 
 export function classementDe(recrutementUuid: string): Classement | undefined {

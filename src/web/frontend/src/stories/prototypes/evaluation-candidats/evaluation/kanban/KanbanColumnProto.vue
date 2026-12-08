@@ -1,0 +1,214 @@
+<script setup lang="ts">
+/* eslint-disable no-restricted-imports -- proto : copie du kanban de l'application, pour afficher le rappel du classement sur les cartes */
+import type { KanbanColumn } from '@/features/candidatures/types'
+import { computed, ref } from 'vue'
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
+import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
+import { useDropTargetKanbanColumn } from '@/composables/dnd/useKanbanDnd'
+import { CATEGORIE_CONFIG } from '@/features/etapes-recrutement/constants/etape-recrutement'
+import CandidatureKanbanCard from './KanbanCardProto.vue'
+
+const props = defineProps<{
+  etape: KanbanColumn
+  boardId: string
+  isSelected?: boolean
+  canChangeEtape: boolean
+}>()
+
+const emit = defineEmits<{
+  toggleSelection: [etape: KanbanColumn]
+}>()
+
+const categorieConfig = computed(() => CATEGORIE_CONFIG[props.etape.categorie])
+
+const columnRef = ref<HTMLElement | null>(null)
+const cardsRef = ref<HTMLElement | null>(null)
+
+const { isDraggedOver } = useDropTargetKanbanColumn({
+  element: columnRef,
+  boardId: props.boardId,
+  columnId: props.etape.uuid,
+})
+
+function scrollToEnd(): void {
+  if (cardsRef.value) {
+    cardsRef.value.scrollTop = cardsRef.value.scrollHeight
+  }
+}
+
+defineExpose({ scrollToEnd })
+
+function handleCheckboxChange(): void {
+  emit('toggleSelection', props.etape)
+}
+</script>
+
+<template>
+  <section
+    ref="columnRef"
+    class="candidature-kanban-column"
+    :class="[
+      `candidature-kanban-column--${categorieConfig.cssModifier}`,
+      { 'candidature-kanban-column--drag-over': isDraggedOver },
+    ]"
+  >
+    <header class="candidature-kanban-column__header">
+      <h2 class="candidature-kanban-column__title">
+        <CspCheckbox
+          v-if="canChangeEtape"
+          :model-value="isSelected"
+          class="candidature-kanban-column__select"
+          variant="checkbox-only"
+          size="sm"
+          :label="`Sélectionner la colonne ${etape.nom}`"
+          @update:model-value="handleCheckboxChange"
+        />
+        <span class="candidature-kanban-column__title-text">{{ etape.nom }}</span>
+        <CspBadge
+          class="candidature-kanban-column__count"
+          size="md"
+          variant="default"
+          :label="String(etape.candidatures.length)"
+        />
+      </h2>
+    </header>
+    <ul
+      ref="cardsRef"
+      class="candidature-kanban-column__cards"
+    >
+      <li
+        v-for="candidature in etape.candidatures"
+        :key="candidature.uuid"
+        class="candidature-kanban-column__card-item"
+      >
+        <CandidatureKanbanCard
+          :candidature="candidature"
+          :board-id="boardId"
+          :column-id="etape.uuid"
+          :can-change-etape="canChangeEtape"
+        />
+      </li>
+    </ul>
+    <footer class="candidature-kanban-column__hint">
+      <p class="candidature-kanban-column__hint-label">
+        Statut visible par le candidat
+      </p>
+      <CspBadge
+        class="candidature-kanban-column__hint-badge"
+        size="sm"
+        :icon="categorieConfig.icon"
+        :type="categorieConfig.type"
+        :label="categorieConfig.label"
+      />
+    </footer>
+  </section>
+</template>
+
+<style scoped lang="scss">
+.candidature-kanban-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--csp-kanban-column-width);
+  min-width: var(--csp-kanban-column-width);
+  gap: var(--csp-kanban-column-gap);
+  min-height: 12rem;
+  max-height: 100%;
+  padding: var(--csp-kanban-column-padding);
+  background-color: var(--csp-region-background);
+  box-shadow: inset 0 0 0 1px var(--csp-region-border-color);
+  border-radius: var(--csp-kanban-column-radius);
+  border-top: var(--csp-kanban-column-accent-width) solid var(--csp-kanban-column-accent-color);
+}
+
+.candidature-kanban-column--en-cours {
+  border-top-color: var(--border-plain-info);
+}
+
+.candidature-kanban-column--refus {
+  border-top-color: var(--border-plain-error);
+}
+
+.candidature-kanban-column--accepte {
+  border-top-color: var(--border-plain-success);
+}
+
+.candidature-kanban-column--drag-over {
+  background-color: var(--background-contrast-grey);
+}
+
+.candidature-kanban-column__header {
+  padding: 0 var(--csp-kanban-column-header-padding-inline);
+}
+
+.candidature-kanban-column__title {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-2);
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-title-grey);
+}
+
+.candidature-kanban-column__title-text {
+  min-width: 0;
+}
+
+.candidature-kanban-column__select {
+  flex-shrink: 0;
+}
+
+.candidature-kanban-column__count {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.candidature-kanban-column__title :deep(.candidature-kanban-column__count) {
+  align-self: center;
+}
+
+.candidature-kanban-column__cards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--csp-kanban-column-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+.candidature-kanban-column__card-item {
+  margin: 0;
+}
+
+.candidature-kanban-column__hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-2);
+  margin-top: auto;
+  padding: var(--csp-space-3) var(--csp-space-1) 0;
+  border-top: 1px solid var(--csp-divider-color);
+}
+
+.candidature-kanban-column__hint-label {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-mention-grey);
+}
+
+.candidature-kanban-column__hint-badge {
+  margin: 0;
+}
+
+.candidature-kanban-column__hint :deep(.candidature-kanban-column__hint-badge) {
+  align-self: flex-start;
+}
+</style>

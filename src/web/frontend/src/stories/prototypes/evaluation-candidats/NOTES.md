@@ -36,6 +36,12 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   de l'étape. « Valider le classement » enregistre qui et quand, et fige les notes jusqu'à « Rouvrir le classement ».
   Encart d'alerte pour les prioritaires sans entretien prévu.
 
+- **Rappel du classement sur les cartes du kanban** (Alice, 08/12/2026) : sous la date, une pastille bleue avec le
+  rang (« 1er », « 2e »…) et le total coloré sur 15 ; « À évaluer » ou « 3 / 5 notés » sinon. Au survol et pour les
+  lecteurs d'écran : « 2e ex aequo sur 9 candidatures évaluées, 13 sur 15 ». Le rang est calculé sur tout le
+  recrutement, le même dans la grille (il ne change plus avec la recherche ou les filtres). Le kanban est une copie de
+  celui de l'application (`evaluation/kanban/`), seule la carte change.
+
 ## Hypothèses (à valider)
 
 - Les 3 compétences notées reprennent les 3 premières compétences de l'offre.
@@ -46,6 +52,8 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - La colonne **Genre** de la grille n'est pas reprise : le sexe figure dans les critères de discrimination prohibés
   rappelés par la grille elle-même. À discuter avec l'équipe (statistiques d'égalité ?).
 - Valider le classement fige les notes (choix du proto, à confirmer).
+- Les candidatures refusées gardent leur rang (elles comptent dans le classement). À trancher : les retirer du
+  classement une fois refusées ?
 
 ## Branchement dans les vrais écrans (proto seulement)
 

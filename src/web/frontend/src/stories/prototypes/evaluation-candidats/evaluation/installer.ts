@@ -78,7 +78,9 @@ export function routesAvecEvaluation(routes: RouteRecordRaw[]): RouteRecordRaw[]
     const copie = { ...route } as RouteRecordRaw & { children?: RouteRecordRaw[] }
 
     if (nom === CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban || nom === CANDIDATURES_LAYOUT_ROUTE_NAMES.liste) {
-      return { ...copie, children: (copie.children ?? []).map(avecOngletEvaluation) } as RouteRecordRaw
+      // Kanban : copie du proto, avec le rappel du classement sur les cartes.
+      const vue = nom === CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban ? { component: () => import('./kanban/KanbanViewProto.vue') } : {}
+      return { ...copie, ...vue, children: (copie.children ?? []).map(avecOngletEvaluation) } as RouteRecordRaw
     }
 
     // La page du recrutement (parent de l'onglet Candidatures) : on ajoute l'onglet « Grille de sélection ».

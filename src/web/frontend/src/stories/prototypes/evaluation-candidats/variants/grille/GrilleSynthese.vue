@@ -20,7 +20,7 @@ import { publishCandidaturesToolbar } from '@/features/candidatures/composables/
 import { formatCandidatName } from '@/features/candidatures/format'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { pluralize } from '@/utils/format'
-import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, evaluationDe, rouvrirClassement, total, validerClassement } from '../../data/evaluations'
+import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, evaluationDe, placesDe, rouvrirClassement, total, validerClassement } from '../../data/evaluations'
 import { dateLongue, db } from '../../variants/mvp/store'
 import { referenceCsp } from '../../variants/mvp/suivi'
 import { offreDe } from '../../vraie-app/donnees'
@@ -41,16 +41,15 @@ const libelles = computed(() => criteres(props.recrutementUuid))
 const classement = computed(() => classementDe(props.recrutementUuid))
 
 // Lignes : candidature + évaluation, rang calculé sur le total (ex aequo au même rang).
+// Lignes : candidature + évaluation. Le rang est calculé sur tout le recrutement (le même que sur les cartes du
+// kanban), pas seulement sur les lignes affichées par la recherche ou les filtres.
 const lignes = computed<LigneGrille[]>(() => {
-  const rows = filters.filterCandidatures(liste.data.value?.results ?? []).map((c) => {
+  const toutes = liste.data.value?.results ?? []
+  const places = placesDe(toutes)
+  return filters.filterCandidatures(toutes).map((c) => {
     const evaluation = evaluationDe(c)
-    return { ...c, evaluation, total: total(evaluation), rang: null as number | null }
+    return { ...c, evaluation, total: total(evaluation), rang: places.get(c.uuid)?.rang ?? null }
   })
-  const totaux = rows.map(r => r.total).filter((t): t is number => t !== null).sort((a, b) => b - a)
-  for (const r of rows) {
-    r.rang = r.total === null ? null : totaux.indexOf(r.total) + 1
-  }
-  return rows
 })
 
 const tri = ref<CspTableSort | null>({ id: 'total', desc: true })

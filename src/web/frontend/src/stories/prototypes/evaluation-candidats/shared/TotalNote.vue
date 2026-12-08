@@ -4,7 +4,7 @@
 import { computed } from 'vue'
 import { niveau } from '../data/evaluations'
 
-const props = defineProps<{ total: number | null, notes?: number }>()
+const props = defineProps<{ total: number | null, notes?: number, compact?: boolean }>()
 
 const n = computed(() => niveau(props.total))
 const libelle = computed(() => ({ bon: 'conforme', moyen: 'moyen', faible: 'insuffisant' })[n.value ?? 'faible'])
@@ -14,7 +14,7 @@ const libelle = computed(() => ({ bon: 'conforme', moyen: 'moyen', faible: 'insu
   <span
     v-if="total !== null"
     class="total-note"
-    :class="`total-note--${n}`"
+    :class="[`total-note--${n}`, { 'total-note--compact': compact }]"
   >
     <strong>{{ total }}</strong>&nbsp;/&nbsp;15
     <span class="sr-only">, niveau {{ libelle }}</span>
@@ -22,6 +22,7 @@ const libelle = computed(() => ({ bon: 'conforme', moyen: 'moyen', faible: 'insu
   <span
     v-else
     class="total-note total-note--vide"
+    :class="{ 'total-note--compact': compact }"
   >
     {{ notes ? `${notes} / 5 notés` : 'À évaluer' }}
   </span>
@@ -54,6 +55,16 @@ const libelle = computed(() => ({ bon: 'conforme', moyen: 'moyen', faible: 'insu
   &--faible {
     background: var(--background-contrast-orange-terre-battue);
     color: var(--text-label-orange-terre-battue);
+  }
+
+  &--compact {
+    padding: 0 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.375rem;
+
+    strong {
+      font-size: 0.8125rem;
+    }
   }
 
   &--vide {
