@@ -59,10 +59,21 @@ export interface Evaluation {
   modifieePar: string | null
 }
 
+/**
+ * Classement validé (Alice, 08/12/2026) : deux rangs. Le rang des notes (calculé sur le total) reste visible ; le rang
+ * final est l'ordre validé, où la personne qui valide peut remonter un candidat (priorité légale de mutation…) avec un
+ * motif.
+ */
 export interface Classement {
   par: string
   le: string
+  /** Candidatures évaluées, dans l'ordre final. */
+  ordre: string[]
+  /** Motif, pour chaque candidature remontée au-dessus de sa place selon les notes. */
+  motifs: Record<string, string>
 }
+
+export const MOTIFS_REMONTEE = ['Priorité légale de mutation', 'Résultat de l\'entretien', 'Autre']
 
 // --- Critères d'un recrutement : les 3 compétences viennent de l'offre, puis expérience et formation ---
 
@@ -149,7 +160,7 @@ function generer(c: CandidatureListe): Evaluation {
   return {
     notes,
     outils: categorie === 'ACCEPTE' || (evaluee && i % 4 === 0) ? 'favorable' : evaluee && i % 7 === 3 ? 'non_favorable' : null,
-    prioriteMutation: i === 5 || i === 2 ? PRIORITES_MUTATION[i === 5 ? 0 : 1]! : null,
+    prioriteMutation: i === 4 || i === 2 ? PRIORITES_MUTATION[i === 4 ? 0 : 1]! : null,
     profil: {
       statut: titulaire ? 'titulaire' : 'contractuel',
       categorie: i % 5 === 0 ? 'A' : i % 5 === 3 ? 'C' : 'B',
@@ -248,8 +259,35 @@ export function classementDe(recrutementUuid: string): Classement | undefined {
   return classements.get(recrutementUuid)
 }
 
-export function validerClassement(recrutementUuid: string): void {
-  classements.set(recrutementUuid, { par: UTILISATEUR, le: new Date().toISOString() })
+/** Ordre selon les notes : candidatures évaluées, total décroissant ; ex aequo dans l'ordre de la liste. */
+export function ordreNotes(liste: CandidatureListe[]): CandidatureListe[] {
+  return liste
+    .map((c, i) => ({ c, i, t: total(evaluationDe(c)) }))
+    .filter(x => x.t !== null)
+    .sort((a, b) => b.t! - a.t! || a.i - b.i)
+    .map(x => x.c)
+}
+
+export function validerClassement(recrutementUuid: string, ordre: string[], motifs: Record<string, string>): void {
+  classements.set(recrutementUuid, { par: UTILISATEUR, le: new Date().toISOString(), ordre, motifs })
+}
+
+/** Rang final d'une candidature dans le classement validé, ou null. */
+export function rangFinal(recrutementUuid: string, uuid: string): number | null {
+  const ordre = classements.get(recrutementUuid)?.ordre ?? []
+  const i = ordre.indexOf(uuid)
+  return i < 0 ? null : i + 1
+}
+
+/** Démo (story « classement validé ») : Léa Nicolas, prioritaire, remontée de la 4e à la 2e place. */
+export function validerClassementDemo(recrutementUuid: string, suffixe: string): void {
+  const uuid = (n: number) => `ca0d0000-0000-4000-8000-${suffixe}${String(n).padStart(4, '0')}`
+  classements.set(recrutementUuid, {
+    par: 'Isabelle Fournier',
+    le: new Date().toISOString(),
+    ordre: [9, 4, 5, 8, 6].map(uuid),
+    motifs: { [uuid(4)]: 'Priorité légale de mutation' },
+  })
 }
 
 export function rouvrirClassement(recrutementUuid: string): void {

@@ -6,7 +6,7 @@ import type { LigneGrille } from './cellules'
 // directement dans le tableau, total coloré, tri par total (= classement proposé), puis validation du classement.
 import type { CspColumnDef, CspTableSort } from '@/components/base/CspDataTable/table'
 import { useQuery } from '@pinia/colada'
-import { computed, markRaw, ref, useTemplateRef } from 'vue'
+import { computed, markRaw, ref, useTemplateRef, watch } from 'vue'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
@@ -20,11 +20,12 @@ import { publishCandidaturesToolbar } from '@/features/candidatures/composables/
 import { formatCandidatName } from '@/features/candidatures/format'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { pluralize } from '@/utils/format'
-import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, evaluationDe, placesDe, rouvrirClassement, total, validerClassement } from '../../data/evaluations'
+import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, evaluationDe, placesDe, rangFinal, rouvrirClassement, total } from '../../data/evaluations'
 import { dateLongue, db } from '../../variants/mvp/store'
 import { referenceCsp } from '../../variants/mvp/suivi'
 import { offreDe } from '../../vraie-app/donnees'
-import { avisCell, CandidatCell, noteCell, preselection, PrioriteCell, statut, suiteEntretien, TotalCell } from './cellules'
+import { avisCell, CandidatCell, noteCell, preselection, PrioriteCell, rangFinalCell, statut, suiteEntretien, TotalCell } from './cellules'
+import ValiderClassement from './ValiderClassement.vue'
 
 const props = defineProps<{
   organismeUuid: string
@@ -53,6 +54,10 @@ const lignes = computed<LigneGrille[]>(() => {
 })
 
 const tri = ref<CspTableSort | null>({ id: 'total', desc: true })
+// Classement validé : tri par rang final ; sinon par total.
+watch(classement, c => (tri.value = c ? { id: 'rang_final', desc: false } : { id: 'total', desc: true }), { immediate: true })
+const validation = ref(false)
+const remontees = computed(() => Object.keys(classement.value?.motifs ?? {}).length)
 const page = ref(1)
 const table = useTemplateRef('table')
 provideCandidatureSequence(() => table.value?.sortedRowIds ?? [])
@@ -66,7 +71,19 @@ publishCandidaturesToolbar(() => ({
 const verrouille = () => Boolean(classement.value)
 
 const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
-  { id: 'rang', header: 'Rang', sortable: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
+  ...(classement.value
+    ? [{
+        id: 'rang_final',
+        header: 'Rang final',
+        sortable: true,
+        align: 'center' as const,
+        width: '5rem',
+        wrapHeader: true,
+        accessor: (r: LigneGrille) => rangFinal(props.recrutementUuid, r.uuid) ?? 999,
+        cellComponent: markRaw(rangFinalCell(uuid => classement.value?.motifs[uuid], uuid => rangFinal(props.recrutementUuid, uuid))),
+      }]
+    : []),
+  { id: 'rang', header: classement.value ? 'Rang notes' : 'Rang', sortable: true, wrapHeader: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
   { id: 'candidat', header: 'Candidat', minWidth: '10rem', accessor: r => formatCandidatName(r.candidat), cellComponent: markRaw(CandidatCell) },
   { id: 'total', header: 'Total', sortable: true, align: 'center', width: '7rem', accessor: r => r.total ?? -1, cellComponent: markRaw(TotalCell) },
   ...CRITERES_IDS.map(id => ({
@@ -134,6 +151,12 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
             />
             Classement validé par {{ classement.par }} le {{ valideLe }}
           </p>
+          <p
+            v-if="remontees"
+            class="grille__aide"
+          >
+            {{ remontees }} candidat{{ remontees > 1 ? 's' : '' }} remonté{{ remontees > 1 ? 's' : '' }} au-dessus du rang des notes
+          </p>
           <CspButton
             label="Rouvrir le classement"
             variant="tertiary"
@@ -150,7 +173,7 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
             icon="ri:check-line"
             is-icon-left
             size="sm"
-            @click="validerClassement(recrutementUuid)"
+            @click="validation = true"
           />
         </template>
       </div>
@@ -205,6 +228,11 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
     </CspAsyncSection>
   </div>
 
+  <ValiderClassement
+    v-model:open="validation"
+    :recrutement-uuid="recrutementUuid"
+    :candidatures="liste.data.value?.results ?? []"
+  />
   <router-view />
 </template>
 
@@ -282,6 +310,13 @@ const valideLe = computed(() => classement.value && new Date(classement.value.le
   &:hover {
     text-decoration: underline;
   }
+}
+
+:deep(.grille-rang-final) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--text-title-grey);
 }
 
 :deep(.grille-vide) {

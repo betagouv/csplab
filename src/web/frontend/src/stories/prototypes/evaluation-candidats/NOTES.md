@@ -42,6 +42,16 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   recrutement, le même dans la grille (il ne change plus avec la recherche ou les filtres). Le kanban est une copie de
   celui de l'application (`evaluation/kanban/`), seule la carte change.
 
+- **Validation à deux rangs** (Alice, 08/12/2026) : « Valider le classement » ouvre un tiroir qui part de l'ordre des
+  notes (candidatures évaluées seulement ; ex aequo dans l'ordre de la liste). On réordonne par glisser-déposer ; un
+  candidat remonté au-dessus de sa place selon les notes demande un motif (priorité légale de mutation, résultat de
+  l'entretien, autre) avant de pouvoir valider. Un encart rappelle les prioritaires pas encore remontés.
+  Après validation : colonnes « Rang final » (flèche et motif au survol si remonté) et « Rang notes » dans la grille,
+  tri par rang final ; sur les cartes du kanban, la pastille montre le rang final (flèche si remonté, coche sinon),
+  le rang des notes reste dans l'infobulle. Raison : ne pas confondre l'ordre des notes (avis du manager) et la
+  décision finale qui tient compte des priorités légales.
+  Démo : Léa Nicolas (rapprochement de conjoint) remontée de la 4e à la 2e place.
+
 ## Hypothèses (à valider)
 
 - Les 3 compétences notées reprennent les 3 premières compétences de l'offre.
@@ -51,7 +61,7 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
 - Une seule évaluation par candidature, modifiable par toute l'équipe (« Dernière modification par … »).
 - La colonne **Genre** de la grille n'est pas reprise : le sexe figure dans les critères de discrimination prohibés
   rappelés par la grille elle-même. À discuter avec l'équipe (statistiques d'égalité ?).
-- Valider le classement fige les notes (choix du proto, à confirmer).
+- Valider le classement fige les notes (choix du proto, à confirmer). Rouvrir le classement efface l'ordre final.
 - **Candidatures refusées** (décision d'Alice, 08/12/2026) : elles passent en avis « non favorable » mais **gardent
   leur rang**. Raison : le manager peut proposer un ordre qui sera revu au regard des priorités légales ; garder l'ordre
   initial reste utile. Affichage : pastille de rang grise + « Non favorable » sur la carte, colonne « Avis » dans la

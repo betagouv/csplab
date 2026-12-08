@@ -6,6 +6,7 @@ import type { CandidatureListe } from '@/features/candidatures/types'
 import { defineComponent, h } from 'vue'
 import { RouterLink } from 'vue-router'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { formatCandidatName } from '@/features/candidatures/format'
 import { CANDIDATURE_PANEL_ROUTE_NAMES } from '@/router/names'
 import { nbNotes } from '../../data/evaluations'
@@ -41,6 +42,25 @@ export function noteCell(critere: CritereId, legende: () => string, verrouille: 
       'compact': true,
       'disabled': verrouille(),
     }),
+  })
+}
+
+/** Rang final du classement validé ; flèche et motif quand le candidat a été remonté au-dessus de son rang des notes. */
+export function rangFinalCell(motifDe: (uuid: string) => string | undefined, rangDe: (uuid: string) => number | null) {
+  return defineComponent({
+    props: { row: { type: Object as () => LigneGrille, required: true } },
+    setup: props => () => {
+      const rang = rangDe(props.row.uuid)
+      if (rang === null) {
+        return h('span', { class: 'grille-vide' }, '—')
+      }
+      const motif = motifDe(props.row.uuid)
+      return h('span', { class: 'grille-rang-final', title: motif ? `Remonté : ${motif}` : undefined }, [
+        h('strong', String(rang)),
+        motif ? h(CspIcon, { 'name': 'ri:arrow-up-line', 'size': 14, 'aria-hidden': 'true' }) : null,
+        motif ? h('span', { class: 'sr-only' }, `, remonté : ${motif}`) : null,
+      ])
+    },
   })
 }
 

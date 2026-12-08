@@ -7,8 +7,9 @@ import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
-import { evaluationDe, nbNotes, nombreEvalues, ordinal, placesDe } from '../data/evaluations'
+import { classementDe, evaluationDe, nbNotes, nombreEvalues, ordinal, placesDe, rangFinal } from '../data/evaluations'
 import TotalNote from './TotalNote.vue'
 
 const props = defineProps<{ candidatureUuid: string }>()
@@ -19,6 +20,11 @@ const liste = useQuery(() => candidatureListeQuery({
   recrutementUuid: String(route.params.recrutementUuid),
 }))
 
+const recrutementUuid = computed(() => String(route.params.recrutementUuid))
+// Classement validé : la pastille montre le rang final ; le rang des notes reste dans l'infobulle.
+const valide = computed(() => classementDe(recrutementUuid.value))
+const final = computed(() => (valide.value ? rangFinal(recrutementUuid.value, props.candidatureUuid) : null))
+const motif = computed(() => valide.value?.motifs[props.candidatureUuid])
 const toutes = computed(() => liste.data.value?.results ?? [])
 const ligne = computed(() => toutes.value.find(c => c.uuid === props.candidatureUuid))
 const place = computed(() => placesDe(toutes.value).get(props.candidatureUuid))
@@ -30,7 +36,10 @@ const description = computed(() => {
   if (!p?.rang) {
     return ''
   }
-  const rang = `${ordinal(p.rang)}${p.exAequo ? ' ex aequo' : ''} sur ${nombreEvalues(toutes.value)} candidatures évaluées, ${p.total} sur 15`
+  const notes = `${ordinal(p.rang)}${p.exAequo ? ' ex aequo' : ''} sur ${nombreEvalues(toutes.value)} candidatures évaluées, ${p.total} sur 15`
+  const rang = final.value
+    ? `Rang final ${ordinal(final.value)}${motif.value ? ` (remonté : ${motif.value})` : ''}. Selon les notes : ${notes}`
+    : notes
   return refusee.value ? `${rang}, avis non favorable` : rang
 })
 </script>
@@ -44,9 +53,16 @@ const description = computed(() => {
     <span
       v-if="place?.rang"
       class="rappel-classement__rang"
-      :class="{ 'rappel-classement__rang--refusee': refusee }"
+      :class="{ 'rappel-classement__rang--refusee': refusee, 'rappel-classement__rang--final': final }"
       aria-hidden="true"
-    >{{ ordinal(place.rang) }}</span>
+    >
+      <CspIcon
+        v-if="final"
+        :name="motif ? 'ri:arrow-up-line' : 'ri:checkbox-circle-fill'"
+        :size="12"
+      />
+      {{ ordinal(final ?? place.rang) }}
+    </span>
     <TotalNote
       :total="place?.total ?? null"
       :notes="notes"
@@ -88,6 +104,10 @@ const description = computed(() => {
   color: var(--text-inverted-blue-france);
   font-size: 0.75rem;
   font-weight: 700;
+
+  &--final {
+    gap: 0.125rem;
+  }
 
   &--refusee {
     background: var(--background-contrast-grey);
