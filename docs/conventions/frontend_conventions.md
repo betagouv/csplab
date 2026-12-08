@@ -14,7 +14,7 @@ src/
 │
 ├── features/               # Business modules (self-contained) — business views & components ONLY
 │   ├── recrutements/
-│   │   ├── views/          # Screens mounted by the router (*View.vue)
+│   │   ├── views/          # Views mounted by the router (*View.vue)
 │   │   ├── components/     # Feature-specific components
 │   │   ├── composables/    # Feature-specific hooks
 │   │   ├── stores/         # Feature Pinia stores (if needed)
@@ -170,24 +170,24 @@ function handleSave() {
 
 ### Component Naming
 
-A **screen** is a component mounted by the router. It lives in the `views/` folder of its feature and its name ends with `View`. Its role depends on its place in the route tree:
+A **view** is a component mounted by the router: a page, a tab or a panel. It lives in the `views/` folder of its feature and its name ends with `View` ([ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md)). One suffix covers every view, whatever its role: a tab that becomes a page keeps its name. The route tree gives the role:
 
 - **Page**: mounted by a route under the shell, renders `CspPageContainer` (`RecrutementView`).
 - **Tab**: mounted by a child route in the `<router-view>` of a page or a panel, chosen by tabs or by a selector such as kanban / list (`ActivitesTachesView`).
 - **Panel**: mounted by a child route that opens a `CspDrawer` over the page, which stays mounted underneath (`CandidaturePanelView`).
 
-A page or a panel sets the document title, a tab does not. A screen does not render another screen, except through `<router-view>` and except the error pages of `views/` (`ForbiddenView`, `NotFoundView`), which a page renders instead of its content.
+A page or a panel sets the document title, a tab does not. A view does not render another view, except through `<router-view>` and except the error pages of `views/` (`ForbiddenView`, `NotFoundView`), which a page renders instead of its content.
 
 Any other feature component lives in `components/` and its name never ends with `View`. Common shapes have their suffix:
 
-- `Section`: a non-routed block of a screen.
-- `Dialog`, `Drawer`, `Popover`: a container a screen opens.
+- `Section`: a non-routed block of a view.
+- `Dialog`, `Drawer`, `Popover`: a container a view opens.
 - `Form`: a form placed in a drawer, a popover or a dialog.
 - `List`, `Card`, `Column`, `Cell`: an item of a list, a table or a kanban.
 
 A component with no listed shape keeps a name that says what it does (`CandidaturesToolbar`, `TagPicker`).
 
-The `Csp` prefix is reserved for UI "ingredients" and design system components. This includes both generic components (base UI) and business-specific UI components (e.g., a card, a specialized input). It does NOT apply to full pages/views or technical utility components (like error boundaries).
+The `Csp` prefix is reserved for the components of the UI kit, in `components/base/` and `components/layout/`.
 
 ### Props & Emits
 
