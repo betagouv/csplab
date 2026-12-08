@@ -14,8 +14,8 @@ def client(monkeypatch, db_engine, test_client):
 
 @pytest.fixture
 def redis_ping():
-    with patch("api.health.redis.Redis.ping") as ping:
-        yield ping
+    with patch("api.health.redis.Redis.from_url") as from_url:
+        yield from_url.return_value.ping
 
 
 @pytest.fixture
