@@ -1,7 +1,7 @@
 from referentiel.value_objects.verse import Verse
 
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
-from application.ingestion.services.liste_offres import list_offers
+from application.ingestion.services.list_offers import list_offers
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
 )
