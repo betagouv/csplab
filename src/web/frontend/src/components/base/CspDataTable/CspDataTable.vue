@@ -1,7 +1,8 @@
-<script setup lang="ts" generic="TRow">
+<script setup lang="ts" generic="TRow extends RowData">
 import type {
   Column,
   Row,
+  RowData,
   SortingState,
   Updater,
 } from '@tanstack/vue-table'
@@ -9,21 +10,19 @@ import type {
   CspColumnDef,
   CspTableAlign,
   CspTableCellValue,
+  CspTableFeatures,
   CspTableSize,
   CspTableSort,
 } from './table'
 import {
   createColumnHelper,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
+  useTable,
 } from '@tanstack/vue-table'
 import { computed, watch } from 'vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
-import { EMPTY_CELL_TEXT, isEmptyCellValue } from './table'
+import { CSP_TABLE_FEATURES, EMPTY_CELL_TEXT, isEmptyCellValue } from './table'
 
 const props = withDefaults(defineProps<{
   rows: TRow[]
@@ -56,16 +55,16 @@ const emit = defineEmits<{
 const sort = defineModel<CspTableSort | null>('sort', { default: null })
 const page = defineModel<number>('page', { default: 1 })
 
-const columnHelper = createColumnHelper<TRow>()
+const columnHelper = createColumnHelper<CspTableFeatures, TRow>()
 
 const tableColumns = computed(() =>
-  props.columns.map(col =>
+  columnHelper.columns(props.columns.map(col =>
     columnHelper.accessor((row: TRow) => col.accessor?.(row) ?? '', {
       id: col.id,
       enableSorting: col.sortable ?? false,
       meta: { align: col.align, width: col.width, minWidth: col.minWidth, wrapHeader: col.wrapHeader, hideHeader: col.hideHeader, label: col.header, cellComponent: col.cellComponent },
     }),
-  ),
+  )),
 )
 
 const sortingState = computed<SortingState>(() => (sort.value ? [sort.value] : []))
@@ -83,7 +82,8 @@ function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
     : updater
 }
 
-const table = useVueTable({
+const table = useTable<CspTableFeatures, TRow>({
+  features: CSP_TABLE_FEATURES,
   get data() {
     return props.rows
   },
@@ -106,9 +106,6 @@ const table = useVueTable({
   get rowCount() {
     return props.manual ? props.rowCount : undefined
   },
-  getCoreRowModel: getCoreRowModel(),
-  getSortedRowModel: getSortedRowModel(),
-  getPaginationRowModel: getPaginationRowModel(),
   onSortingChange: (updater) => {
     const next = resolveUpdater(updater, sortingState.value)
     sort.value = next.length ? { id: next[0].id, desc: next[0].desc } : null
@@ -159,7 +156,7 @@ const hasRowActivation = computed(
 )
 const hasCellActivation = computed(() => props.activationMode === 'cell')
 
-const colspan = computed(() => table.getVisibleLeafColumns().length + (hasSelectionColumn.value ? 1 : 0))
+const colspan = computed(() => table.getAllLeafColumns().length + (hasSelectionColumn.value ? 1 : 0))
 
 const allVisibleSelected = computed(() => {
   if (!props.selectedIds || visibleIds.value.length === 0) {
@@ -203,16 +200,16 @@ function toggleRowSelection(id: string): void {
   emit('toggleRow', id)
 }
 
-function columnAlign(column: Column<TRow, unknown>): CspTableAlign | undefined {
+function columnAlign(column: Column<CspTableFeatures, TRow, unknown>): CspTableAlign | undefined {
   return column.columnDef.meta?.align
 }
 
-function columnStyle(column: Column<TRow, unknown>): { width?: string, minWidth?: string } {
+function columnStyle(column: Column<CspTableFeatures, TRow, unknown>): { width?: string, minWidth?: string } {
   const { width, minWidth } = column.columnDef.meta ?? {}
   return { width, minWidth }
 }
 
-function columnLabel(column: Column<TRow, unknown>): string {
+function columnLabel(column: Column<CspTableFeatures, TRow, unknown>): string {
   return column.columnDef.meta?.label ?? column.id
 }
 
@@ -223,7 +220,7 @@ function alignClass(align: CspTableAlign | undefined, base: 'th' | 'td'): string
   return `csp-table__${base}--${align}`
 }
 
-function ariaSort(column: Column<TRow, unknown>): 'ascending' | 'descending' | 'none' {
+function ariaSort(column: Column<CspTableFeatures, TRow, unknown>): 'ascending' | 'descending' | 'none' {
   const direction = column.getIsSorted()
   if (direction === 'asc') {
     return 'ascending'
@@ -234,7 +231,7 @@ function ariaSort(column: Column<TRow, unknown>): 'ascending' | 'descending' | '
   return 'none'
 }
 
-function sortIconName(column: Column<TRow, unknown>): string {
+function sortIconName(column: Column<CspTableFeatures, TRow, unknown>): string {
   const direction = column.getIsSorted()
   if (direction === 'asc') {
     return 'ri:arrow-up-line'
@@ -245,11 +242,11 @@ function sortIconName(column: Column<TRow, unknown>): string {
   return 'ri:expand-up-down-line'
 }
 
-function isRowSelected(row: Row<TRow>): boolean {
+function isRowSelected(row: Row<CspTableFeatures, TRow>): boolean {
   return props.selectedIds?.has(row.id) ?? false
 }
 
-function rowSelectionLabel(row: Row<TRow>): string {
+function rowSelectionLabel(row: Row<CspTableFeatures, TRow>): string {
   return props.selectionLabel?.(row.original) ?? 'Sélectionner la ligne'
 }
 
@@ -260,7 +257,7 @@ function formatValue(value: CspTableCellValue): string {
   return String(value)
 }
 
-function onRowClick(row: Row<TRow>): void {
+function onRowClick(row: Row<CspTableFeatures, TRow>): void {
   if (hasRowSelection.value) {
     emit('toggleRow', row.id)
     return
@@ -400,7 +397,7 @@ function onActivate(id: string): void {
             </td>
 
             <td
-              v-for="cell in row.getVisibleCells()"
+              v-for="cell in row.getAllCells()"
               :key="cell.id"
               class="csp-table__td"
               :class="alignClass(columnAlign(cell.column), 'td')"
