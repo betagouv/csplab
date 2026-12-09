@@ -3,7 +3,7 @@ from http import HTTPStatus
 
 import pytest
 from django.core.files.base import ContentFile
-from wagtail.blocks.struct_block import StructBlockValidationError
+from wagtail.blocks import StructBlockValidationError
 from wagtail.images.models import Image
 from wagtail.models import Site
 

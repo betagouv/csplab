@@ -9,7 +9,6 @@ from django.db import transaction
 from django.utils.text import slugify
 from PIL import Image as PilImage
 from wagtail import blocks
-from wagtail.blocks.base import get_error_json_data
 from wagtail.images.models import Image
 from wagtail.models import Page, Site
 
@@ -259,8 +258,13 @@ def _clean_blocks(raw_blocks):
     return children, errors
 
 
+def _error_data(error):
+    as_json_data = getattr(error, "as_json_data", None)
+    return as_json_data() if as_json_data else {"messages": error.messages}
+
+
 def _validation_messages(path, error):
-    return _flatten(path, get_error_json_data(error))
+    return _flatten(path, _error_data(error))
 
 
 def _flatten(path, data):
