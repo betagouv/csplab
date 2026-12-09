@@ -63,6 +63,19 @@ class AuditLogQuerySet(models.QuerySet):
             ),
         )
 
+    def with_candidat_names(self) -> "AuditLogQuerySet":
+        candidat = UserModel.objects.filter(
+            profil_candidat__candidatures__id=OuterRef("object_id")
+        )
+        return self.annotate(
+            candidat_prenom=Coalesce(
+                Subquery(candidat.values("first_name")[:1]), Value("")
+            ),
+            candidat_nom=Coalesce(
+                Subquery(candidat.values("last_name")[:1]), Value("")
+            ),
+        )
+
 
 class AuditLogModel(BaseDatedModel):
     event_id = models.UUIDField(db_index=True, null=True)

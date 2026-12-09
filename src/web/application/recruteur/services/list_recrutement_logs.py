@@ -29,6 +29,8 @@ def list_recrutement_logs(
     candidature_ids = CandidatureModel.objects.by_recrutement(recrutement_id).values(
         "pk"
     )
-    return AuditLogModel.objects.by_recrutement(
-        recrutement_id, candidature_ids
-    ).with_actor_names()
+    return (
+        AuditLogModel.objects.by_recrutement(recrutement_id, candidature_ids)
+        .with_actor_names()
+        .with_candidat_names()
+    )
