@@ -1,7 +1,19 @@
-<div class="fr-p-6w fr-background-alt--blue-france">
-    <h{{ level }} class="fr-h2">{{ value.title }}</h{{ level }}>
-    {% if value.text %}<p class="fr-text--lead">{{ value.text }}</p>{% endif %}
-    {% if value.button_url %}
-        <a class="fr-btn" href="{{ value.button_url }}">{{ value.button_label }}</a>
-    {% endif %}
+{% load wagtailimages_tags %}
+<div class="fr-background-alt--blue-france">
+    <div class="fr-container fr-py-8w">
+        <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--middle">
+            <div class="fr-col-12 {% if value.image %}fr-col-md-7{% endif %}">
+                <h{{ level }} class="fr-h1">{{ value.title }}</h{{ level }}>
+                {% if value.text %}<p class="fr-text--lead">{{ value.text }}</p>{% endif %}
+                {% if value.button_url %}
+                    <a class="fr-btn fr-btn--lg" href="{{ value.button_url }}">{{ value.button_label }}</a>
+                {% endif %}
+            </div>
+            {% if value.image %}
+                <div class="fr-col-12 fr-col-md-5">
+                    {% image value.image fill-800x450 class="fr-responsive-img fr-ratio-16x9" alt="" %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
 </div>

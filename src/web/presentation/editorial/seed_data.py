@@ -478,9 +478,9 @@ FREE_PAGE_BODY = [
     (
         "image",
         {
-            "alt": "Une image de démonstration",
+            "alt": "Logo « 1001 métiers au service de tous », l'État en Normandie",
             "decorative": False,
-            "caption": "Légende de l'image",
+            "caption": "Une image au format 16/9, avec sa légende.",
         },
     ),
     ("section_title", {"title": "Aller plus loin"}),
@@ -506,9 +506,24 @@ FREE_PAGE_BODY = [
         "tiles",
         {
             "tiles": [
-                {"title": "Santé", "description": "", "url": _URL},
-                {"title": "Éducation", "description": "", "url": _URL},
-                {"title": "Justice", "description": "", "url": _URL},
+                {
+                    "title": "Santé",
+                    "description": "",
+                    "url": _URL,
+                    "pictogram": "health/health.svg",
+                },
+                {
+                    "title": "Éducation",
+                    "description": "",
+                    "url": _URL,
+                    "pictogram": "buildings/school.svg",
+                },
+                {
+                    "title": "Justice",
+                    "description": "",
+                    "url": _URL,
+                    "pictogram": "institutions/justice.svg",
+                },
             ]
         },
     ),

@@ -169,7 +169,7 @@ def test_heading_levels_follow_the_structure(client):
     assert response.status_code == HTTPStatus.OK
     content = response.content.decode()
     main = content[content.index('<main id="content">') :]
-    assert _headings(main)[:5] == ["h1", "h2", "h2", "h3", "h3"]
+    assert _headings(main)[:4] == ["h1", "h2", "h3", "h3"]
 
 
 @pytest.mark.django_db
@@ -192,3 +192,200 @@ def test_headings_without_section_title_start_at_level_two(client):
     content = response.content.decode()
     main = content[content.index('<main id="content">') :]
     assert _headings(main)[:2] == ["h1", "h2"]
+
+
+def _main(client, page):
+    response = client.get(page.get_url())
+
+    assert response.status_code == HTTPStatus.OK
+    content = response.content.decode()
+    return content[content.index("<article>") : content.index("</article>")]
+
+
+def _banner(title="Accroche"):
+    return (
+        "banner",
+        {"title": title, "text": "", "button_label": "", "button_url": ""},
+    )
+
+
+@pytest.mark.django_db
+def test_leading_banner_carries_the_only_h1_of_the_page(client):
+    page = _free_page([_banner()])
+
+    main = _main(client, page)
+
+    assert _headings(main) == ["h1"]
+    assert main.count(page.title) == 0
+
+
+@pytest.mark.django_db
+def test_page_title_is_the_h1_when_the_page_does_not_open_with_a_banner(client):
+    page = _free_page([("section_title", {"title": "Section"}), _banner()])
+
+    main = _main(client, page)
+
+    assert _headings(main) == ["h1", "h2", "h3"]
+    assert page.title in main
+
+
+@pytest.mark.django_db
+def test_sections_alternate_between_white_and_alternative_background(client):
+    page = _free_page(
+        [
+            ("section_title", {"title": "Un"}),
+            ("section_title", {"title": "Deux"}),
+            ("section_title", {"title": "Trois"}),
+        ]
+    )
+
+    main = _main(client, page)
+    bands = re.findall(r'<div class="(fr-background-alt--grey)?">', main)
+
+    assert bands[:3] == ["", "fr-background-alt--grey", ""]
+
+
+@pytest.mark.django_db
+def test_text_stays_in_a_reading_column_and_grids_use_the_full_width(client):
+    page = _free_page(
+        [
+            ("text", "<p>Corps</p>"),
+            (
+                "tiles",
+                {"tiles": [{"title": "T", "description": "", "url": "https://a.fr/"}]},
+            ),
+        ]
+    )
+
+    main = _main(client, page)
+    text_part, tiles_part = main.split("fr-tile", 1)
+
+    assert "fr-col-md-8" in text_part
+    assert "fr-col-md-8" not in tiles_part
+
+
+@pytest.mark.django_db
+def test_tile_shows_the_chosen_pictogram_or_a_default_one(client):
+    page = _free_page(
+        [
+            (
+                "tiles",
+                {
+                    "tiles": [
+                        {
+                            "title": "Santé",
+                            "description": "",
+                            "url": "https://a.fr/",
+                            "pictogram": "health/health.svg",
+                        },
+                        {"title": "Autre", "description": "", "url": "https://a.fr/"},
+                    ]
+                },
+            )
+        ]
+    )
+
+    main = _main(client, page)
+
+    assert "pictograms/health/health.svg#artwork-major" in main
+    assert "pictograms/document/document.svg#artwork-major" in main
+
+
+@pytest.mark.django_db
+def test_card_image_is_decorative_and_shown_in_a_16_9_ratio(client, image):
+    page = _free_page(
+        [
+            (
+                "cards",
+                {
+                    "cards": [
+                        {
+                            "title": "Avec",
+                            "description": "d",
+                            "url": "https://a.fr/",
+                            "image": image,
+                        },
+                        {"title": "Sans", "description": "d", "url": "https://a.fr/"},
+                    ]
+                },
+            )
+        ]
+    )
+
+    main = _main(client, page)
+
+    assert main.count("fr-ratio-16x9") == 1
+    assert main.count("<img") == 1
+    assert 'alt=""' in main
+
+
+@pytest.mark.django_db
+def test_banner_image_is_decorative_and_optional(client, image):
+    with_image = _free_page(
+        [
+            (
+                "banner",
+                {
+                    "title": "A",
+                    "text": "",
+                    "button_label": "",
+                    "button_url": "",
+                    "image": image,
+                },
+            )
+        ]
+    )
+
+    main = _main(client, with_image)
+
+    assert 'alt=""' in main
+    assert "fr-col-md-7" in main
+
+
+@pytest.mark.django_db
+def test_banner_without_image_uses_the_full_width(client):
+    page = _free_page([_banner()])
+
+    main = _main(client, page)
+
+    assert "fr-col-md-7" not in main
+    assert "<img" not in main
+
+
+@pytest.mark.django_db
+def test_image_is_cropped_to_16_9_with_its_caption(client, image):
+    page = _free_page(
+        [
+            (
+                "image",
+                {
+                    "image": image,
+                    "alt": "Un bâtiment",
+                    "decorative": False,
+                    "caption": "Légende",
+                },
+            )
+        ]
+    )
+
+    main = _main(client, page)
+
+    assert "fr-ratio-16x9" in main
+    assert "Légende" in main
+
+
+@pytest.mark.django_db
+def test_key_figures_form_their_own_tinted_band(client):
+    page = _free_page(
+        [
+            (
+                "key_figures",
+                {"figures": [{"value": "5,7 M", "label": "d'agents publics"}]},
+            )
+        ]
+    )
+
+    main = _main(client, page)
+
+    assert "fr-background-contrast--blue-france" in main
+    assert "5,7 M" in main

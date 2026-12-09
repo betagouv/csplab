@@ -1,2 +1,26 @@
-{% load dsfr_tags %}
-{% dsfr_table caption=value.caption header=table_header content=table_rows %}
+<div class="fr-table fr-table--no-caption">
+    <div class="fr-table__wrapper">
+        <div class="fr-table__container"
+             tabindex="0"
+             role="region"
+             aria-labelledby="{{ table_id }}">
+            <div class="fr-table__content">
+                <table>
+                    <caption id="{{ table_id }}">{{ value.caption }}</caption>
+                    <thead>
+                        <tr>
+                            {% for cell in value.header %}<th scope="col">{{ cell }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in value.rows %}
+                            <tr>
+                                {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

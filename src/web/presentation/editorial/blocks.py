@@ -1,7 +1,6 @@
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
-from django.utils.html import escape
 from wagtail import blocks
 from wagtail.blocks.struct_block import StructBlockValidationError
 from wagtail.images.blocks import ImageChooserBlock
@@ -11,6 +10,20 @@ STRUCTURE = "Structure"
 CONTENT = "Contenu"
 NAVIGATION = "Navigation"
 EMPHASIS = "Mise en valeur"
+PICTOGRAMS = [
+    ("buildings/school.svg", "École"),
+    ("buildings/city-hall.svg", "Mairie"),
+    ("health/health.svg", "Santé"),
+    ("institutions/justice.svg", "Justice"),
+    ("institutions/police.svg", "Police"),
+    ("institutions/firefighter.svg", "Pompiers"),
+    ("digital/innovation.svg", "Numérique"),
+    ("digital/calendar.svg", "Calendrier"),
+    ("document/document.svg", "Document"),
+    ("environment/leaf.svg", "Environnement"),
+    ("map/location-france.svg", "Territoire"),
+    ("leisure/community.svg", "Communauté"),
+]
 ALERT_TYPES = [
     ("info", "Information"),
     ("success", "Succès"),
@@ -35,6 +48,7 @@ class SectionTitleBlock(blocks.StructBlock):
 
     class Meta:
         label = "Titre de section"
+        label_format = "{title}"
         icon = "title"
         group = STRUCTURE
         help_text = (
@@ -51,9 +65,11 @@ class BannerBlock(blocks.StructBlock):
     text = blocks.TextBlock(label="Texte", required=False)
     button_label = blocks.CharBlock(label="Libellé du bouton", required=False)
     button_url = blocks.URLBlock(label="Lien du bouton", required=False)
+    image = ImageChooserBlock(label="Image décorative", required=False)
 
     class Meta:
         label = "Bandeau"
+        label_format = "{title}"
         icon = "pick"
         group = STRUCTURE
         help_text = (
@@ -125,6 +141,7 @@ class TableBlock(blocks.StructBlock):
 
     class Meta:
         label = "Tableau"
+        label_format = "{caption}"
         icon = "table"
         group = STRUCTURE
         help_text = "Tableau de données : titre, en-têtes de colonnes, puis lignes."
@@ -151,10 +168,7 @@ class TableBlock(blocks.StructBlock):
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
-        context["table_header"] = [escape(cell) for cell in value["header"]]
-        context["table_rows"] = [
-            [escape(cell) for cell in row] for row in value["rows"]
-        ]
+        context["table_id"] = f"table-{uuid4().hex[:10]}"
         return context
 
 
@@ -182,6 +196,7 @@ class ImageBlock(blocks.StructBlock):
 
     class Meta:
         label = "Image"
+        label_format = "{alt}"
         icon = "image"
         group = CONTENT
         help_text = (
@@ -222,6 +237,7 @@ class QuoteBlock(blocks.StructBlock):
 
     class Meta:
         label = "Citation"
+        label_format = "{text}"
         icon = "openquote"
         group = CONTENT
         help_text = "Citation d'une personne, avec son nom et sa source."
@@ -241,6 +257,7 @@ class AlertBlock(HeadingTagMixin, blocks.StructBlock):
 
     class Meta:
         label = "Alerte"
+        label_format = "{title}"
         icon = "warning"
         group = CONTENT
         help_text = "Message important : information, succès, avertissement ou erreur."
@@ -257,6 +274,7 @@ class CardItemBlock(blocks.StructBlock):
     title = blocks.CharBlock(label="Titre")
     description = blocks.TextBlock(label="Description", required=False)
     url = blocks.URLBlock(label="Lien")
+    image = ImageChooserBlock(label="Image décorative", required=False)
 
 
 class CardsBlock(HeadingTagMixin, blocks.StructBlock):
@@ -283,6 +301,9 @@ class TileItemBlock(blocks.StructBlock):
     title = blocks.CharBlock(label="Titre")
     description = blocks.CharBlock(label="Description", required=False)
     url = blocks.URLBlock(label="Lien")
+    pictogram = blocks.ChoiceBlock(
+        choices=PICTOGRAMS, label="Pictogramme", required=False
+    )
 
 
 class TilesBlock(HeadingTagMixin, blocks.StructBlock):
@@ -332,6 +353,7 @@ class HighlightBlock(blocks.StructBlock):
 
     class Meta:
         label = "Mise en avant"
+        label_format = "{text}"
         icon = "pick"
         group = EMPHASIS
         help_text = "Phrase importante, mise en relief par un filet de couleur."

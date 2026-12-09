@@ -1,8 +1,13 @@
-{% load dsfr_tags %}
+{% load dsfr_tags wagtailimages_tags %}
 <div class="fr-grid-row fr-grid-row--gutters">
     {% for card in value.cards %}
         <div class="fr-col-12 fr-col-md-4">
-            {% dsfr_card title=card.title description=card.description link=card.url heading_tag=heading_tag %}
+            {% if card.image %}
+                {% image card.image fill-640x360 as rendition %}
+                {% dsfr_card title=card.title description=card.description link=card.url heading_tag=heading_tag image_url=rendition.url image_alt="" ratio_class="fr-ratio-16x9" %}
+            {% else %}
+                {% dsfr_card title=card.title description=card.description link=card.url heading_tag=heading_tag %}
+            {% endif %}
         </div>
     {% endfor %}
 </div>

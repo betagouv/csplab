@@ -4,10 +4,33 @@
     {{ page.title }}
 {% endblock page_title %}
 {% block main %}
-    <article class="fr-container fr-pb-8w">
-        <h1>{{ page.title }}</h1>
+    <article>
+        {% if page.body.0.block_type != "banner" %}
+            <div class="fr-container fr-pt-6w">
+                <h1>{{ page.title }}</h1>
+            </div>
+        {% endif %}
+        {% cycle "" "" as tone silent %}
         {% for section in sections %}
-            <div class="fr-mb-6w">{% include_block section.block with level=section.level %}</div>
+            {% with kind=section.block.block_type %}
+                {% if kind == "banner" or kind == "key_figures" %}
+                    {% if forloop.first %}
+                        {% include_block section.block with level=1 %}
+                    {% else %}
+                        {% include_block section.block with level=section.level %}
+                    {% endif %}
+                {% else %}
+                    {% if kind == "section_title" %}
+                        {% cycle "" "fr-background-alt--grey" as tone silent %}
+                    {% endif %}
+                    <div class="{{ tone }}">
+                        <div class="fr-container {% if kind == 'section_title' %}fr-pt-8w fr-pb-1w{% else %}fr-py-3w{% endif %}">
+                            {% include_block section.block with level=section.level %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endwith %}
         {% endfor %}
+        <div class="{{ tone }} fr-pb-6w"></div>
     </article>
 {% endblock main %}
