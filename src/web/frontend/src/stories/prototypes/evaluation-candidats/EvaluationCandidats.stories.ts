@@ -61,7 +61,7 @@ export const RappelTexte: Story = { name: '0 ter. Kanban — rappel en texte gri
 export const Fiche: Story = { name: '1. Fiche d\'évaluation d\'un candidat (onglet du panneau)', render: story(`candidatures/${CANDIDATURE}/evaluation`) }
 // Sections repliables, d'après l'accordéon du DSFR (Alice, 08/12/2026), à comparer avec la fiche en sections titrées.
 export const FicheAccordeon: Story = {
-  name: '1 bis. Fiche d\'évaluation en accordéon',
+  name: '1 bis. Fiche d\'évaluation en accordéon (non retenu)',
   render: story(`candidatures/${CANDIDATURE}/evaluation`),
   beforeEach: () => {
     styleFiche.value = 'accordeon'

@@ -95,6 +95,8 @@ const id = useId()
 
 .section-fiche__titre {
   margin: 0;
+  // Titres en bleu pour mieux les repérer (Alice, 09/12/2026).
+  color: var(--text-title-blue-france);
   font-size: 1.125rem;
   line-height: 1.75rem;
 }

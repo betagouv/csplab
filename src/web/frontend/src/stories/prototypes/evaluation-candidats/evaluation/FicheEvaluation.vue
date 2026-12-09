@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /* eslint-disable no-restricted-imports -- proto : reprend les briques de l'écran des candidatures de l'application */
 import type { Avis, CritereId, Evaluation } from '../data/evaluations'
-// Onglet « Évaluation » du panneau d'une candidature, en sections titrées (Alice, 08/12/2026) : profil, avis sur la
-// candidature (5 critères notés de 1 à 3, autres outils ; la date d'entretien vient du changement d'étape), priorité légale (sélection multiple).
-// L'avis d'entretien est la dernière section (`AvisEntretien.vue`). Tout s'enregistre au fil de la saisie.
+// Onglet « Évaluation » du panneau d'une candidature, en sections titrées (Alice, 08/12/2026 ; ordre du 09/12/2026) :
+// profil, avis général (pouces, argumentaire, avis d'entretien : `AvisEntretien.vue`), avis détaillé (5 critères
+// notés de 1 à 3, autres outils), priorité légale (sélection multiple). Tout s'enregistre au fil de la saisie.
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
@@ -115,7 +115,14 @@ const statut = computed(() => {
       </dl>
     </SectionFiche>
 
-    <SectionFiche titre="Avis sur la candidature">
+    <SectionFiche
+      titre="Avis général"
+      :resume="resumeAvis"
+    >
+      <AvisEntretien :candidature="candidature" />
+    </SectionFiche>
+
+    <SectionFiche titre="Avis détaillé">
       <template #entete>
         <TotalNote
           :total="total(evaluation)"
@@ -168,13 +175,6 @@ const statut = computed(() => {
         hint="Un candidat prioritaire doit être reçu en entretien."
         placeholder="Aucune"
       />
-    </SectionFiche>
-
-    <SectionFiche
-      titre="Avis d'entretien"
-      :resume="resumeAvis"
-    >
-      <AvisEntretien :candidature="candidature" />
     </SectionFiche>
 
     <p

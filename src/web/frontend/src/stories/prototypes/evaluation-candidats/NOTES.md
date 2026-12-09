@@ -85,7 +85,7 @@ inchangé. Les données de démo sont séparées (clé de session `csplab-proto-
   Démo : un sélecteur « Voir la grille en tant que : Équipe de recrutement / Personne qui valide » (proto seulement),
   et les stories A2 (à vérifier), A2 bis (changement demandé), A2 ter (validé), A2 quater (kanban après validation).
   Hypothèses : la personne qui valide est un nouveau profil, en lecture sur la grille (Isabelle Fournier dans la démo) ;
-  une seule réponse suffit s'il y a plusieurs personnes qui valident (à confirmer).
+  une seule personne valide pour l'instant (Alice, 09/12/2026).
 
 - **Validation à deux rangs** (Alice, 08/12/2026) : « Valider le classement » ouvre un tiroir qui part de l'ordre des
   notes (candidatures évaluées seulement ; ex aequo dans l'ordre de la liste). On réordonne par glisser-déposer ; un
@@ -162,3 +162,10 @@ distinctes, ou un onglet de page lu sur la route parente.
 - **Un avis défavorable doit être argumenté** : le pouce ouvre une fenêtre avec un champ libre obligatoire ; l'avis n'est posé qu'à l'enregistrement. Dans la fiche, l'argumentaire s'affiche sous les pouces (« Modifier l'argumentaire ») ; dans la grille, il apparaît au survol du pouce.
 - Mention, dans la fenêtre et sous les pouces de la fiche : « Les avis ne sont pas visibles des candidats, mais ils peuvent légalement demander à les consulter. » Formulation à faire valider (cadre de communication des documents administratifs).
 - Décidé (Alice, 09/12/2026) : un passage à l'étape Refus pose l'avis défavorable sans demander d'argumentaire ; la fiche propose alors « Argumenter l'avis défavorable », sans obligation.
+
+## Fiche d'évaluation : sections retenues (09/12/2026)
+
+- Présentation **en sections titrées** retenue ; l'accordéon (1 bis) n'est pas retenu.
+- Titres de sections en bleu (`--text-title-blue-france`) pour les repérer plus facilement.
+- Ordre : Profil (inchangé, en tête), **Avis général** (pouces, argumentaire, mention sur la consultation, avis d'entretien en texte libre), **Avis détaillé** (5 critères, total, autres outils), **Priorité légale**.
+- Circuit : une seule personne valide le classement pour l'instant.

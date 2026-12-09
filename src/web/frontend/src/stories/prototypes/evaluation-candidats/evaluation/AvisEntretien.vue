@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Avis d'entretien, dernière section de l'onglet « Évaluation » (Alice, 08/12/2026) ; le titre est celui de la section. Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
+// Section « Avis général », première de l'onglet « Évaluation » (Alice, 09/12/2026 ; avant : « Avis d'entretien », en dernier) ; le titre est celui de la section. Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
 // kanban peuvent leur suffire.
 // Un bouton tant qu'il est vide, puis un champ long ; la conclusion alimente la colonne « Avis » de la grille.
 /* eslint-disable no-restricted-imports -- proto : reprend les briques du panneau d'une candidature */
@@ -56,6 +56,23 @@ async function ajouter() {
     v-if="evaluation"
     class="avis-entretien"
   >
+    <div class="avis-entretien__general">
+      <AvisRapide
+        v-model="conclusion"
+        v-model:argumentaire="argumentaire"
+        legende="Avis général"
+        :candidat="ligne ? formatCandidatName(ligne.candidat) : ''"
+        detaille
+      />
+      <p class="avis-entretien__mention">
+        <CspIcon
+          name="ri:eye-off-line"
+          :size="16"
+          aria-hidden="true"
+        />
+        {{ MENTION_CONSULTATION }}
+      </p>
+    </div>
     <CspTextarea
       v-if="evaluation.observations || ajout"
       ref="champ"
@@ -73,29 +90,6 @@ async function ajouter() {
       size="sm"
       @click="ajouter"
     />
-    <div class="avis-entretien__general">
-      <p
-        class="avis-entretien__libelle"
-        aria-hidden="true"
-      >
-        Avis général
-      </p>
-      <AvisRapide
-        v-model="conclusion"
-        v-model:argumentaire="argumentaire"
-        legende="Avis général"
-        :candidat="ligne ? formatCandidatName(ligne.candidat) : ''"
-        detaille
-      />
-      <p class="avis-entretien__mention">
-        <CspIcon
-          name="ri:eye-off-line"
-          :size="16"
-          aria-hidden="true"
-        />
-        {{ MENTION_CONSULTATION }}
-      </p>
-    </div>
   </div>
 </template>
 
@@ -110,12 +104,6 @@ async function ajouter() {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.avis-entretien__libelle {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 700;
 }
 
 .avis-entretien__mention {
