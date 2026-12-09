@@ -141,7 +141,7 @@ SCALINGO_APP = "{{ env.REVIEW_APP_PARENT }}-pr{{ env.PR_NUMBER }}"
 REVIEW_APP_URL = "https://{{ env.SCALINGO_APP }}.{{ env.SCALINGO_REGION }}.scalingo.io"
 
 [tasks."review-app"]
-description = "Create, deploy and seed the Scalingo review app of the current branch's PR"
+description = "Create, deploy and seed the Scalingo review app of the current branch's PR (PR_NUMBER=<n> for another PR)"
 run = [{ task = "review-app:create" }, { task = "review-app:deploy" }, { task = "review-app:seed" }]
 
 [tasks.setup]

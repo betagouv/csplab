@@ -1,48 +1,51 @@
-# Servir l'ATS sur un hôte HTTPS local nommé
+# ATS en HTTPS sur un nom local
 
-Par défaut, l'ATS tourne sur `http://localhost:8000` et charge Vite depuis `http://localhost:5173`. On peut aussi le servir derrière un nom stable en HTTPS (ex. `https://csplab.localhost`, sans port). Le dépôt ne code aucun hôte en dur dans sa configuration par défaut ; chacun choisit son reverse-proxy (Caddy, Traefik, valet, portless…). Pour portless, le dépôt fournit une configuration optionnelle, décrite plus bas.
+[portless](https://portless.sh/) sert l'ATS sur `https://csplab.localhost` et donne une adresse à chaque worktree : plusieurs branches tournent en même temps, sans conflit de port entre leurs serveurs. Il est facultatif : par défaut, l'ATS est sur http://localhost:8000/ats/.
 
-## Contrat pour servir l'ATS sur un hôte HTTPS local nommé, quel que soit le reverse-proxy
+## Activer portless
 
-1. **Origines** : `WEB_VITE_DEV_ORIGIN` (lue par Vite et Django) pointe vers
-   l'hôte Vite public. Une origine `https://` bascule Vite en reverse-proxy
-   (HMR `wss`) et adapte la CSP dev. Le CORS de Vite accepte d'office les hôtes
-   locaux (`localhost`, `*.localhost`, `127.0.0.1`) ; pour servir la page depuis
-   un hôte hors de cette liste (ex. `csplab.test`), ajouter `WEB_ATS_ORIGIN`
-   avec l'origine de la page :
+1. Créer à la racine du dépôt le fichier `.miserc.local.toml`, ignoré par git, qui active l'[environnement mise](https://mise.jdx.dev/configuration/environments.html) `portless` :
 
-   ```
-   WEB_VITE_DEV_ORIGIN=https://vite.csplab.localhost
+   ```toml
+   env = ["portless"]
    ```
 
-2. **Router les hôtes** via le proxy :
-- `csplab.localhost` : Django `:8000`,
-- `vite.csplab.localhost` : serveur Vite.
+2. Installer portless, puis son proxy :
 
-3. **Autoriser hôte + CSRF** dans `env.d/web` :
-
-   ```
-   WEB_ALLOWED_HOSTS=.localhost,127.0.0.1,0.0.0.0
-   WEB_CSRF_TRUSTED_ORIGINS=https://csplab.localhost
+   ```bash
+   mise install
+   mise x -- portless service install
    ```
 
-## Configuration portless
+La dernière commande demande le mot de passe de la session, pour utiliser le port 443. Le proxy démarre ensuite avec la machine. Au premier démarrage, portless ajoute son certificat au trousseau.
 
-[portless](https://github.com/vercel-labs/portless) donne un nom `.localhost` en HTTPS à chaque serveur de dev, sur un port choisi par lui. `MISE_ENV=portless mise install` l'installe avec les autres outils du dépôt, à la version que `mise.portless.lock` épingle.
+Pour un simple essai, `MISE_ENV=portless` devant chaque commande remplace le fichier, et `portless proxy start` remplace `portless service install` : le proxy tourne jusqu'à l'arrêt de la machine.
 
-Le proxy de portless écoute sur le port 443 et demande le mot de passe de la session à son démarrage. `mise run` lance les serveurs sans terminal où le saisir : on démarre donc le proxy avant la première tâche, dans un terminal, par l'une de ces commandes.
+## Dans csplab
 
-- `MISE_ENV=portless mise exec -- portless service install` démarre le proxy, puis le redémarre avec la machine. On relance cette commande après une mise à jour de Node, car le service appelle Node par son chemin complet.
-- `MISE_ENV=portless mise exec -- portless proxy start` démarre le proxy jusqu'au prochain arrêt de la machine.
+- `mise run dev` sert l'ATS sur `https://csplab.localhost/ats/`, et Vite sur `https://vite.csplab.localhost`.
+- `mise run storybook` sert Storybook sur `https://storybook.csplab.localhost`.
+- Dans un worktree, la fin du nom de la branche précède l'adresse : `https://filtre-offres.csplab.localhost` pour `fix/filtre-offres`. Les [services Docker](local_services.md#dans-un-worktree) demandent une préparation, et `.miserc.local.toml` est à copier dans un worktree situé hors du dépôt.
+- `mise x -- portless list` affiche les adresses actives.
 
-Au premier démarrage, portless crée une autorité de certification locale et l'ajoute au trousseau.
+Relancer une tâche arrête le serveur qui occupe déjà son adresse, par exemple celui d'un agent de code.
 
-L'environnement mise `portless` charge `mise.portless.toml`, `src/web/mise.portless.toml` et `src/web/frontend/mise.portless.toml` par-dessus la configuration par défaut. Les deux derniers donnent la commande `portless run` qui lance chaque serveur de leur dossier (variables `django_launcher`, `vite_launcher` et `storybook_launcher`) ; les tâches restent celles de `mise.toml`, et elles passent par portless depuis n'importe quel dossier du dépôt :
+## En cas de blocage
 
-- `mise run dev` sert Django sur `https://csplab.localhost` et Vite sur `https://vite.csplab.localhost` ;
-- `mise run storybook` sert Storybook sur `https://storybook.csplab.localhost` ;
-- `WEB_VITE_DEV_ORIGIN` et `WEB_CSRF_TRUSTED_ORIGINS` suivent ces noms, par-dessus `env.d/web`.
+- Proxy arrêté après une mise à jour de Node : relancer `mise x -- portless service install`, car le service garde le chemin de l'ancienne version.
+- Serveur lancé sans portless : une tâche `dev` ou `storybook` de `mise.local.toml` remplace celle du dépôt. La supprimer.
+- Adresse introuvable dans Safari : `mise x -- portless hosts sync`.
+- Autre problème : `mise x -- portless doctor` contrôle le proxy, les adresses et le certificat.
 
-Dans un worktree créé par `git worktree add`, portless préfixe chaque nom par le dernier segment de la branche (`https://<branche>.csplab.localhost`), ce qui permet de servir plusieurs branches en même temps. Le clone principal garde les noms sans préfixe, quelle que soit sa branche, comme un worktree sans branche.
+## Avec un autre proxy
 
-On active l'environnement par commande (`MISE_ENV=portless mise run dev`), pour toutes ses commandes en exportant `MISE_ENV=portless` dans son shell, ou pour un clone par un fichier `.miserc.local.toml` qui contient `env = ["portless"]` ([doc de mise](https://mise.jdx.dev/configuration/environments.html)). Un `mise.local.toml` qui définit des tâches de même nom (`dev`, `storybook`…) remplace celles du dépôt et les lance sans portless : on les retire de son `mise.local.toml`.
+Caddy, Traefik ou Valet conviennent aussi. Le proxy dirige `csplab.localhost` vers le port 8000 et `vite.csplab.localhost` vers le port 5173, et `env.d/web` contient ces adresses :
+
+```
+WEB_VITE_DEV_ORIGIN=https://vite.csplab.localhost
+WEB_CSRF_TRUSTED_ORIGINS=https://csplab.localhost
+```
+
+- Le proxy transmet l'en-tête `X-Forwarded-Proto`, par lequel Django [reconnaît une requête HTTPS](https://docs.djangoproject.com/fr/6.0/ref/settings/#secure-proxy-ssl-header).
+- Pour un nom hors de `.localhost`, comme `csplab.test`, `WEB_ATS_ORIGIN` donne à Vite l'adresse de la page.
+- Django et Vite écoutent sur `HOST` et `PORT` quand le proxy fournit ces variables. Un `PORT` écrit dans `env.d/web` remplace celui d'un proxy qui lance `mise run`, et donne le même port aux deux serveurs : le supprimer.
