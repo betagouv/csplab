@@ -117,29 +117,31 @@ export function manquesPublication(o: Offre): { etape: EtapeFormulaire, label: s
 }
 
 /** Champs obligatoires applicables à cette offre (certains dépendent d'autres réponses), remplis ou non. */
-export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: PartieOffre, label: string, ok: boolean }[] {
+export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: PartieOffre, label: string, ok: boolean, invalide: boolean }[] {
   const lieux = o.lieux ?? []
-  const liste: [PartieOffre, boolean, boolean, string][] = [
-    // [étape, applicable, rempli, libellé]
+  // [étape, applicable, rempli, libellé, renseigné mais à corriger]. « À corriger » est distinct de « vide » dans le
+  // suivi des étapes (retours tests, 09/12/2026).
+  const liste: [PartieOffre, boolean, boolean, string, boolean?][] = [
     ['poste', true, Boolean(o.titre.trim()), 'Intitulé de l\'offre'],
-    ['poste', true, Boolean(o.nbPostes), 'Nombre de postes'],
     ['poste', true, Boolean(o.missions.trim()), 'Descriptif du poste'],
     ['metier', true, Boolean(o.metier), 'Métier'],
     ['cadre', true, Boolean(o.ouvertA.length), 'Nature de l\'emploi'],
     ['cadre', true, Boolean(o.statutPoste), 'Statut du poste'],
-    ['cadre', true, Boolean(o.dateVacance), 'Date de vacance'],
+    // Nombre de postes : facultatif, 1 par défaut (retours tests, 09/12/2026). Date de vacance : « date non connue »
+    // possible pour un poste susceptible d'être vacant.
+    ['cadre', true, Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
     ['cadre', true, Boolean(o.categorie), 'Catégorie'],
     ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique'],
-    ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue'],
+    ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],
     ['lieu', true, Boolean(o.tempsTravail), 'Temps de travail'],
     ['lieu', true, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
     ['lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
     // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
-    ['publication', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication'],
+    ['publication', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication', Boolean(o.dateFin)],
     ['diffusion', o.modeCandidature === 'externe', Boolean(o.urlCandidature?.trim()), 'Lien pour postuler'],
     ['diffusion', o.modeCandidature === 'courriel', Boolean(o.courrielCandidature?.trim()), 'Adresse électronique pour postuler'],
   ]
-  return liste.filter(([, a]) => a).map(([partie, , ok, label]) => ({ etape: partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok }))
+  return liste.filter(([, a]) => a).map(([partie, , ok, label, renseigne]) => ({ etape: partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok, invalide: !ok && Boolean(renseigne) }))
 }
 
 /**
@@ -186,7 +188,7 @@ export function mettreEnForme(texte: string): string {
  * Avancement d'une étape, en toutes lettres (retour Alice du 25/11/2026) : « 2 champs obligatoires * à remplir »,
  * « Reste 1 champ obligatoire * sur 2 », « Étape complétée », ou « Facultatif » sans champ obligatoire.
  */
-export function avancementEtape(total: number, reste: number): string {
+export function avancementEtape(total: number, reste: number, invalides = 0): string {
   if (!total) {
     return 'Facultatif'
   }
@@ -194,6 +196,10 @@ export function avancementEtape(total: number, reste: number): string {
     return 'Étape complétée'
   }
   const s = (n: number) => (n > 1 ? 's' : '')
+  // Un champ rempli mais invalide (date trop proche, langue sans niveau…) : « à corriger », pas « à remplir ».
+  if (invalides) {
+    return `${invalides} champ${s(invalides)} à corriger`
+  }
   return reste === total
     ? `${total} champ${s(total)} obligatoire${s(total)} * à remplir`
     : `Reste ${reste} champ${s(reste)} obligatoire${s(reste)} * sur ${total}`

@@ -27,7 +27,8 @@ const hors = computed(() => horsAts(props.row))
     :aria-label="`${n} candidature${n > 1 ? 's' : ''}, voir le recrutement`"
     @click="aller({ nom: 'recrutements' })"
   >
-    {{ n }} candidature{{ n > 1 ? 's' : '' }}
+    <!-- Nombre mis en avant (retours tests, 09/12/2026) -->
+    <strong class="nombre">{{ n }}</strong> candidature{{ n > 1 ? 's' : '' }}
   </button>
   <span
     v-else
@@ -36,6 +37,10 @@ const hors = computed(() => horsAts(props.row))
 </template>
 
 <style scoped lang="scss">
+.nombre {
+  font-size: 1.125rem;
+}
+
 .lien {
   text-align: left;
   padding: 0;

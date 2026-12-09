@@ -671,3 +671,42 @@ Parcours « D » choisi par Alice : clôture guidée (B) et clôture suggérée 
 - Bandeaux de la page d'un recrutement placés dans l'en-tête, sous la ligne d'informations, avec de l'espace avant le
   filet des onglets (Alice, 08/12/2026). Essayés avant : collés aux onglets (trop près), puis dans le contenu de l'onglet
   (moins lisible, et laissait croire que l'information ne concernait que les candidatures).
+
+## Retours des tests utilisateurs, « à faire tout de suite » (09/12/2026)
+
+Faits (numéros du tableau de restitution) :
+1. Compteur de caractères sous les champs texte (`Compteur.vue`) et saisie bornée. Limites provisoires (`LIMITES`,
+   store.ts) : intitulé 150, descriptif du poste 4 000, profil 2 000, employeur 1 000, service 2 000, conditions 1 000,
+   rémunération 150, informations complémentaires 1 000. **À confirmer avec Choisir le Service Public.**
+2. « Fondement juridique du contrat » : texte d'aide, explication de l'article choisi, lien Légifrance (recherche).
+   **Explications et liens provisoires, à faire valider par un juriste.**
+3. RQTH : « Non posée » par défaut, question « Souhaitez-vous déclarer une RQTH ? ».
+4. « (F/H) » ajouté automatiquement (`titreAffiche`), visible sous l'intitulé et dans l'aperçu ; un « H/F » tapé est retiré.
+5. Panneau « Ajouter des compétences » : filtre Toutes / Savoir-faire / Connaissances.
+6. Nombre de postes facultatif, 1 par défaut ; « Ajouter un poste identique » ouvre le champ « Nombre de postes identiques ».
+7. « Voir l'aperçu candidat » à la dernière étape, avant « Publier ».
+8. Aide sous « Nature de l'emploi », selon le choix (fonctionnaires uniquement, les deux, contractuels uniquement).
+   **Textes à valider (DGAFP).**
+9. Catégorie A+.
+10. Suivi des étapes : « N champs à corriger » en rouge pour un champ rempli mais invalide (date de fin trop proche,
+    langue sans niveau), distinct de « à remplir » et de « Facultatif ». Bouton « Enregistrer et passer à la suite », avec
+    une confirmation « « Étape » enregistré. ».
+11. « Quotité du poste » (temps complet, temps non complet : moins de 35 h) ; « Temps incomplet » retiré ; aide : le temps
+    partiel est demandé ensuite par l'agent. **Vocabulaire à valider par un expert RH.**
+12. « Date non connue » pour un poste susceptible d'être vacant. La saisie avec « / » était déjà acceptée.
+13. Raccourcis 1, 2 et 3 mois pour la date de fin ; « le dernier jour est inclus », « en ligne jusqu'au … inclus ».
+14. « Mes offres » : référence sur sa ligne (« Réf. … ») et nombre de candidatures en gras.
+15. Télétravail : Oui, Télétravail possible, Non.
+16. Exemples pour « Conditions particulières » (astreintes…) et frontière avec « Informations complémentaires ».
+17. Diplôme d'État : source indiquée (RNCP). **À confirmer.**
+18. Documents : « Vous pourrez demander d'autres pièces aux candidats plus tard… ».
+19. Aperçu : plus de « Non » (management dans les étiquettes seulement, télétravail « Non » masqué) ; « Pas de diplôme
+    d'État requis » quand aucun n'est choisi.
+20. « Pas de lieu fixe » : pas reproduit dans l'aperçu ; l'adresse du premier lieu n'est plus gardée et l'aperçu s'appuie
+    sur la case cochée.
+23. Aperçu : « Date de prise de poste : à partir du … » (ou « à définir »).
+
+Pas faits, en attente d'une décision :
+21. « Programmer la publication » : le prototype n'a pas de date de début (mise en ligne au clic sur « Publier »).
+22. Délais de publication d'un recrutement urgent : la règle n'est pas connue.
+Petits ajouts cités par un seul groupe (doctorat, vérification de l'URL du JO) : pas faits.

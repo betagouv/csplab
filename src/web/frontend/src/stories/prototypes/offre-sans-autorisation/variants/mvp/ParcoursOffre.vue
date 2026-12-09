@@ -5,6 +5,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { ETAPES_OFFRE, GROUPES } from './etapes'
 import FormEtape from './FormEtape.vue'
+import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
 
 // Formulaire de création, une page par étape (retour Alice du 25/11/2026). À gauche, les étapes regroupées dans les
@@ -12,6 +13,7 @@ import NavEtapes from './NavEtapes.vue'
 // cliquables : on n'est jamais bloqué. Une étape est cochée quand ses champs obligatoires sont remplis.
 defineProps<{ offre: Offre }>()
 const etape = defineModel<number>('etape', { default: 1 })
+const { notifier } = useNav()
 
 const courante = computed(() => ETAPES_OFFRE[etape.value - 1]!)
 const derniere = computed(() => etape.value === ETAPES_OFFRE.length)
@@ -21,6 +23,10 @@ const changeDePartie = computed(() => suivante.value && suivante.value.groupe !=
 function aller(n: number) {
   etape.value = n
   document.querySelectorAll('.ats__main, .csp-page-container').forEach(e => e.scrollTo({ top: 0 }))
+}
+function suivant() {
+  notifier(`« ${courante.value.titre} » enregistré.`)
+  aller(etape.value + 1)
 }
 function choisir(_id: string, n: number) {
   aller(n)
@@ -76,11 +82,13 @@ defineExpose({ aller })
           @click="aller(etape - 1)"
         />
         <span class="nav__espace" />
+        <!-- « Enregistrer et passer à la suite », avec une confirmation (retours tests, 09/12/2026) -->
         <CspButton
           v-if="!derniere"
-          :label="`Suivant : ${suivante!.titre}`"
+          label="Enregistrer et passer à la suite"
           icon="ri:arrow-right-line"
-          @click="aller(etape + 1)"
+          :title="`Étape suivante : ${suivante!.titre}`"
+          @click="suivant"
         />
         <slot
           v-else

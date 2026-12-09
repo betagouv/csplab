@@ -16,7 +16,7 @@ const emit = defineEmits<{ choisir: [id: PartieOffre, n: number] }>()
 const champs = computed(() => champsObligatoires(props.offre))
 function etat(id: string) {
   const c = champs.value.filter(x => x.partie === id)
-  return { total: c.length, reste: c.filter(x => !x.ok).length }
+  return { total: c.length, reste: c.filter(x => !x.ok).length, invalides: c.filter(x => x.invalide).length }
 }
 const groupes = computed(() => GROUPES.map((g, gi) => ({
   ...g,
@@ -60,14 +60,19 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
               <span class="etape__titre">{{ e.titre }}</span>
               <span
                 class="etape__reste"
-                :class="{ 'etape__reste--ok': e.total && !e.reste }"
+                :class="{ 'etape__reste--ok': e.total && !e.reste, 'etape__reste--erreur': e.invalides }"
               >
                 <CspIcon
                   v-if="e.total && !e.reste"
                   name="ri:checkbox-circle-fill"
                   :size="14"
                 />
-                <TexteEtoile :texte="avancementEtape(e.total, e.reste)" />
+                <CspIcon
+                  v-else-if="e.invalides"
+                  name="ri:error-warning-fill"
+                  :size="14"
+                />
+                <TexteEtoile :texte="avancementEtape(e.total, e.reste, e.invalides)" />
               </span>
             </span>
           </button>
@@ -191,6 +196,10 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
 
   &--ok {
     color: var(--text-default-success);
+  }
+
+  &--erreur {
+    color: var(--text-default-error);
   }
 }
 </style>

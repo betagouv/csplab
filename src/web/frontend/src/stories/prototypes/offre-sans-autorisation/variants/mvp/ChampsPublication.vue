@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Offre } from './store'
 import { computed } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import { manquesDates } from './aide'
 import ChampDate from './ChampDate.vue'
 import ChampSimple from './ChampSimple.vue'
-import { aujourdhui, dateLongue, plusUnMois } from './store'
+import { aujourdhui, dateLongue, plusMois, plusUnMois } from './store'
 
 // Publication (doc PO) : l'offre est mise en ligne le jour où on publie (pas de programmation). Date de fin de
 // publication, qui vaut date limite de candidature (au moins un mois, sauf urgence). Saisie dans la
@@ -23,9 +24,21 @@ const erreur = computed(() => manquesDates(o.value)[0])
     <!-- Étoile rouge « obligatoire », comme les autres champs du formulaire (Alice, 03/12/2026) -->
     <ChampSimple
       label="Date de fin de publication"
-      hint="Au moins un mois après aujourd'hui"
+      hint="Au moins un mois après aujourd'hui · le dernier jour est inclus"
       obligatoire
     >
+      <!-- Raccourcis de durée (retours tests, 09/12/2026) -->
+      <div class="durees">
+        <span class="durees__label">Durée :</span>
+        <CspButton
+          v-for="n in [1, 2, 3]"
+          :key="n"
+          :label="`${n} mois`"
+          :variant="o.dateFin === plusMois(aujourdhui(), n) ? 'primary' : 'tertiary'"
+          size="sm"
+          @click="o.dateFin = plusMois(aujourdhui(), n)"
+        />
+      </div>
       <ChampDate
         v-model="o.dateFin"
         label="Date de fin de publication"
@@ -37,7 +50,7 @@ const erreur = computed(() => manquesDates(o.value)[0])
       v-if="o.dateFin"
       class="mention"
     >
-      En ligne jusqu'au {{ dateLongue(o.dateFin) }}.
+      En ligne jusqu'au {{ dateLongue(o.dateFin) }} inclus.
       C'est aussi la date limite de candidature : l'offre sera retirée automatiquement ce jour-là. Vous pourrez la prolonger.
     </p>
     <CspCheckbox
@@ -52,6 +65,19 @@ const erreur = computed(() => manquesDates(o.value)[0])
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-4);
+}
+
+.durees {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-2);
+  margin-bottom: var(--csp-space-2);
+}
+
+.durees__label {
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .mention {

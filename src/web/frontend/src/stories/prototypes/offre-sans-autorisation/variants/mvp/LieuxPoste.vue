@@ -31,7 +31,8 @@ if (!lieux.value.length) {
 }
 function synchro() {
   o.value.lieu = o.value.sansLieuFixe ? 'Pas de lieu fixe' : lieux.value.map(l => l.ville).filter(Boolean).join(', ')
-  o.value.adresse = lieux.value[0]?.adresse ?? ''
+  // Pas de lieu fixe : aucune adresse ne reste attachée à l'offre (retours tests, 09/12/2026).
+  o.value.adresse = o.value.sansLieuFixe ? '' : lieux.value[0]?.adresse ?? ''
 }
 function ajouter() {
   o.value.lieux = [...lieux.value, { adresse: '', ville: '' }]

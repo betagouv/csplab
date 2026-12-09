@@ -113,6 +113,8 @@ export interface Offre {
   referenceInterne: string
   nbPostes: string
   dateVacance: string
+  /** Poste susceptible d'être vacant : date pas encore connue (retours tests, 09/12/2026). */
+  dateVacanceInconnue?: boolean
   motifRecrutement: string
   agentRemplace: string
   motifDepart: string
@@ -255,15 +257,29 @@ export const PIECES: { id: Piece, label: string }[] = [
   { id: 'demo', label: 'Bande démo' },
 ]
 
-export const CATEGORIES = ['A', 'B', 'C']
+// A+ ajoutée (retours tests, 09/12/2026).
+export const CATEGORIES = ['A+', 'A', 'B', 'C']
 export const STATUTS_POSTE = ['Création de poste', 'Poste vacant', 'Poste susceptible d\'être vacant']
 export const MOTIFS_RECRUTEMENT = ['Création de poste', 'Remplacement', 'Renouvellement', 'Vacance de poste']
 export const MOTIFS_DEPART = ['Mutation', 'Départ à la retraite', 'Fin de contrat', 'Disponibilité', 'Démission']
+// Quotité du poste, distincte du temps partiel que l'agent peut demander ensuite (retours tests, 09/12/2026 ;
+// vocabulaire à valider par un expert RH). « Temps incomplet » retiré : il se confondait avec « non complet ».
 export const TEMPS_TRAVAIL = [
   { value: 'complet', label: 'Temps complet' },
-  { value: 'non_complet', label: 'Temps non complet' },
-  { value: 'incomplet', label: 'Temps incomplet' },
+  { value: 'non_complet', label: 'Temps non complet (moins de 35 heures par semaine)' },
 ]
+/** Limites de caractères des champs texte (retours tests, 09/12/2026 ; valeurs à confirmer avec Choisir le Service Public). */
+export const LIMITES = { titre: 150, missions: 4000, profil: 2000, descriptifEmployeur: 1000, presentation: 2000, conditions: 1000, remuneration: 150, infosComplementaires: 1000 } as const
+/** Intitulé tel que publié : « (F/H) » ajouté automatiquement, comme sur Choisir le Service Public (retours tests, 09/12/2026). */
+export function titreAffiche(titre: string): string {
+  const t = titre.replace(/\s*\(?\b[FH]\s*\/\s*[FH]\)?\s*$/i, '').trim()
+  return t ? `${t} (F/H)` : ''
+}
+export function plusMois(date: string, n: number): string {
+  const d = new Date(`${date}T12:00:00`)
+  d.setMonth(d.getMonth() + n)
+  return iso(d)
+}
 
 /** Extrait fictif du référentiel RMFP+ : le métier choisi propose ses compétences, déjà cochées. */
 export const METIERS = [

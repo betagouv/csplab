@@ -9,6 +9,7 @@ import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
+import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import FieldRow from '../../shared/FieldRow.vue'
@@ -17,9 +18,10 @@ import ChampDate from './ChampDate.vue'
 import ChampOffre from './ChampOffre.vue'
 import ChampSimple from './ChampSimple.vue'
 import ChoixMultiple from './ChoixMultiple.vue'
+import Compteur from './Compteur.vue'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
-import { CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, typeCompetence } from './store'
+import { CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
 // `partie` choisit l'étape affichée. Les champs obligatoires portent un astérisque (F5) et ne sont contrôlés qu'au moment
@@ -55,6 +57,10 @@ const CONTRATS = ['Contrat à durée déterminée (CDD)', 'Contrat à durée ind
 const EXPERIENCES = ['Débutant accepté', 'Confirmé (2 à 5 ans)', 'Expert (plus de 5 ans)']
 const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5 et plus']
 const contractuels = computed(() => o.value.ouvertA.includes('contractuel'))
+// Limites de caractères, lues par une fonction dans le gabarit.
+function limite(champ: keyof typeof LIMITES): number {
+  return LIMITES[champ]
+}
 
 // Champs du tableau de la PO (« Création manuelle des offres ») absents jusque-là.
 const DIPLOMES_ETAT = ['Infirmier', 'Assistant de service social', 'Éducateur spécialisé', 'Masseur-kinésithérapeute', 'Sage-femme', 'Psychomotricien', 'Ergothérapeute', 'Manipulateur en électroradiologie médicale']
@@ -68,9 +74,10 @@ function choixLibre(cle: 'diplomeEtat' | 'specialisation') {
     set: (v: string) => (o.value[cle] = v === 'aucun' ? '' : v),
   })
 }
-// Télétravail : liste oui / non.
+// Télétravail : « Télétravail possible » ajouté (retours tests, 09/12/2026). Une ancienne valeur libre vaut « Oui ».
+const TELETRAVAIL = ['Oui', 'Télétravail possible', 'Non']
 const teletravail = computed<string>({
-  get: () => (!o.value.teletravail ? 'aucun' : o.value.teletravail === 'Non' ? 'Non' : 'Oui'),
+  get: () => (!o.value.teletravail ? 'aucun' : TELETRAVAIL.includes(o.value.teletravail) ? o.value.teletravail : 'Oui'),
   set: (v: string) => (o.value.teletravail = v === 'aucun' ? '' : v),
 })
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
@@ -146,11 +153,20 @@ function cocherCompetence(c: string, v: boolean) {
 const panneauCompetences = ref(false)
 const rechercheCompetence = ref('')
 const selection = ref<string[]>([])
+// Filtre par type : la liste mélangeait savoir-faire et connaissances (retours tests, 09/12/2026).
+const typePanneau = ref<'tous' | 'Savoir-faire' | 'Connaissance'>('tous')
+const TYPES_PANNEAU = [
+  { value: 'tous' as const, label: 'Toutes' },
+  { value: 'Savoir-faire' as const, label: 'Savoir-faire' },
+  { value: 'Connaissance' as const, label: 'Connaissances' },
+]
 const competencesPanneau = computed(() => [...new Set([...COMPETENCES_RMFP, ...o.value.competences])]
   .sort((a, b) => a.localeCompare(b, 'fr'))
+  .filter(c => typePanneau.value === 'tous' || typeCompetence(c) === typePanneau.value)
   .filter(c => sansAccent(c).includes(sansAccent(rechercheCompetence.value))))
 function ouvrirPanneauCompetences() {
   rechercheCompetence.value = ''
+  typePanneau.value = 'tous'
   selection.value = [...o.value.competences]
   panneauCompetences.value = true
 }
@@ -208,7 +224,42 @@ const ouvertA = computed({
   get: () => (o.value.ouvertA.length === 2 ? 'les_deux' : o.value.ouvertA[0] ?? ''),
   set: (v: string) => (o.value.ouvertA = v === 'les_deux' ? ['titulaire', 'contractuel'] : v ? [v] : []),
 })
+// Cadre légal du choix (retours tests, 09/12/2026). Textes provisoires, à faire valider par la DGAFP.
+const AIDE_OUVERT: Record<string, string> = {
+  titulaire: 'Les emplois permanents sont en principe occupés par des fonctionnaires. Ce choix ferme le poste aux contractuels : aucun contrat ne pourra être signé.',
+  les_deux: 'Le poste reste ouvert aux fonctionnaires ; un contractuel peut être recruté dans les cas prévus par la loi (fondement juridique ci-dessous).',
+  contractuel: 'Possible seulement dans les cas prévus par la loi, par exemple un besoin temporaire ou un contrat de projet. Le fondement juridique est demandé ci-dessous.',
+}
+// Fondement juridique : chaque article expliqué, avec un lien Légifrance (retours tests, 09/12/2026). Explications et
+// liens provisoires, à faire valider par un juriste (liens vers la recherche Légifrance, à remplacer par l'article).
 const FONDEMENTS = ['Article L332-2 (besoins permanents)', 'Article L332-8 (emplois de catégorie A)', 'Article L332-23 (accroissement temporaire)', 'Article L332-24 (contrat de projet)']
+const EXPLICATIONS_FONDEMENT: Record<string, string> = {
+  'Article L332-2 (besoins permanents)': 'Emploi permanent, quand aucun fonctionnaire ne peut l\'occuper ou que la nature des fonctions le justifie.',
+  'Article L332-8 (emplois de catégorie A)': 'Emploi de catégorie A, quand la nature des fonctions ou les besoins du service le justifient.',
+  'Article L332-23 (accroissement temporaire)': 'Surcroît d\'activité temporaire ou saisonnier, pour une durée limitée.',
+  'Article L332-24 (contrat de projet)': 'Projet ou opération identifiés : le contrat prend fin avec le projet.',
+}
+const legifrance = (f: string) => `https://www.legifrance.gouv.fr/search/code?tab_selection=code&query=${encodeURIComponent(f.split(' (')[0]!.replace('Article ', ''))}%20code%20g%C3%A9n%C3%A9ral%20de%20la%20fonction%20publique`
+// Nombre de postes : facultatif, 1 par défaut ; un bouton pour plusieurs postes identiques (retours tests, 09/12/2026).
+if (!o.value.nbPostes) {
+  o.value.nbPostes = '1'
+}
+const plusieursPostes = ref(Number(o.value.nbPostes) > 1)
+function ajouterPoste() {
+  o.value.nbPostes = String(Math.max(2, Number(o.value.nbPostes) + 1))
+  plusieursPostes.value = true
+}
+// Date de vacance non connue, pour un poste susceptible d'être vacant (retours tests, 09/12/2026).
+const susceptible = computed(() => o.value.statutPoste === 'Poste susceptible d\'être vacant')
+const vacanceInconnue = computed({
+  get: () => susceptible.value && Boolean(o.value.dateVacanceInconnue),
+  set: (v: boolean) => {
+    o.value.dateVacanceInconnue = v
+    if (v) {
+      o.value.dateVacance = ''
+    }
+  },
+})
 
 // « Repris de la fiche » tant que le texte est identique à ce que la fiche propose.
 const source = computed(() => (props.fiche ? contenuDepuisFiche(props.fiche) : undefined))
@@ -241,7 +292,7 @@ function formater() {
         champ="titre"
         label="Intitulé de l'offre"
         obligatoire
-        hint="Compréhensible hors de l'administration, sans sigle · 150 caractères maximum"
+        hint="Compréhensible hors de l'administration, sans sigle · « (F/H) » est ajouté automatiquement"
         for-id="a-titre"
         :repris="repris('titre')"
         :modifie="modifie('titre')"
@@ -250,21 +301,55 @@ function formater() {
         <CspInput
           id="a-titre"
           v-model="o.titre"
-          maxlength="150"
+          :maxlength="limite('titre')"
         />
+        <div class="titre-pied">
+          <p
+            v-if="o.titre.trim()"
+            class="titre-pied__publie"
+          >
+            Publié sous la forme : <strong>{{ titreAffiche(o.titre) }}</strong>
+          </p>
+          <Compteur
+            :texte="o.titre"
+            :max="limite('titre')"
+          />
+        </div>
       </ChampOffre>
-      <FieldRow :cols="3">
+      <!-- Nombre de postes facultatif, 1 par défaut (retours tests, 09/12/2026) -->
+      <div
+        v-if="!plusieursPostes"
+        class="postes"
+      >
+        <p class="postes__texte">
+          1 poste à pourvoir
+        </p>
+        <CspButton
+          label="Ajouter un poste identique"
+          variant="tertiary"
+          size="sm"
+          icon="ri:add-line"
+          is-icon-left
+          @click="ajouterPoste"
+        />
+        <p class="postes__aide">
+          Pour recruter plusieurs personnes sur le même poste : même intitulé, mêmes missions.
+        </p>
+      </div>
+      <FieldRow
+        v-else
+        :cols="3"
+      >
         <ChampSimple
-          label="Nombre de postes"
-          obligatoire
-          hint="10 au maximum"
+          label="Nombre de postes identiques"
+          hint="Même intitulé, mêmes missions · 10 au maximum"
         >
           <CspInput
             v-model="o.nbPostes"
             type="number"
             min="1"
             max="10"
-            label="Nombre de postes"
+            label="Nombre de postes identiques"
           />
         </ChampSimple>
       </FieldRow>
@@ -283,6 +368,11 @@ function formater() {
           id="a-missions"
           v-model="o.missions"
           :rows="6"
+          :maxlength="limite('missions')"
+        />
+        <Compteur
+          :texte="o.missions"
+          :max="limite('missions')"
         />
       </ChampOffre>
       <div
@@ -444,6 +534,13 @@ function formater() {
                 hide-label
                 placeholder="Rechercher une compétence"
               />
+              <CspSegmentedControl
+                v-model="typePanneau"
+                :options="TYPES_PANNEAU"
+                legend="Type de compétence"
+                hide-legend
+                size="sm"
+              />
               <p class="panneau__compte">
                 {{ competencesPanneau.length }} compétence{{ competencesPanneau.length > 1 ? 's' : '' }} · {{ selection.length }} sélectionnée{{ selection.length > 1 ? 's' : '' }}
               </p>
@@ -495,6 +592,7 @@ function formater() {
       <ChampSimple
         label="Nature de l'emploi"
         obligatoire
+        :info="AIDE_OUVERT[ouvertA]"
       >
         <CspRadioGroup
           v-model="ouvertA"
@@ -519,15 +617,26 @@ function formater() {
         :cols="2"
       >
         <ChampSimple
-          label="Fondement juridique"
+          label="Fondement juridique du contrat"
           obligatoire
-          hint="Pour les contractuels"
+          hint="L'article de loi qui permet de recruter un contractuel sur ce poste"
         >
           <CspSelect
             v-model="fondement"
-            label="Fondement juridique"
+            label="Fondement juridique du contrat"
             :options="opts(FONDEMENTS, 'Choisir')"
           />
+          <p
+            v-if="o.fondementJuridique"
+            class="explication"
+          >
+            {{ EXPLICATIONS_FONDEMENT[o.fondementJuridique] }}
+            <a
+              :href="legifrance(o.fondementJuridique)"
+              target="_blank"
+              rel="noopener"
+            >Lire l'article sur Légifrance</a>
+          </p>
         </ChampSimple>
       </FieldRow>
       <FieldRow :cols="2">
@@ -548,6 +657,13 @@ function formater() {
           <ChampDate
             v-model="o.dateVacance"
             label="Date de vacance"
+            :disabled="vacanceInconnue"
+          />
+          <CspCheckbox
+            v-if="susceptible"
+            v-model="vacanceInconnue"
+            class="vacance-inconnue"
+            label="Date non connue"
           />
         </ChampSimple>
       </FieldRow>
@@ -621,6 +737,11 @@ function formater() {
             id="a-profil"
             v-model="o.profil"
             :rows="3"
+            :maxlength="limite('profil')"
+          />
+          <Compteur
+            :texte="o.profil"
+            :max="limite('profil')"
           />
         </ChampOffre>
         <FieldRow :cols="2">
@@ -636,11 +757,17 @@ function formater() {
           />
         </FieldRow>
         <FieldRow :cols="2">
-          <CspSelect
-            v-model="diplome"
+          <!-- Source du référentiel indiquée (retours tests, 09/12/2026 ; à confirmer) -->
+          <ChampSimple
             label="Diplôme d'État requis"
-            :options="opts(DIPLOMES_ETAT, 'Aucun')"
-          />
+            hint="Pour une profession réglementée · liste issue du répertoire national des certifications professionnelles (RNCP)"
+          >
+            <CspSelect
+              v-model="diplome"
+              label="Diplôme d'État requis"
+              :options="opts(DIPLOMES_ETAT, 'Aucun')"
+            />
+          </ChampSimple>
           <CspSelect
             v-model="specialisation"
             label="Spécialisation"
@@ -708,6 +835,11 @@ function formater() {
             v-model="o.descriptifEmployeur"
             label="Descriptif de l'employeur"
             :rows="2"
+            :maxlength="limite('descriptifEmployeur')"
+          />
+          <Compteur
+            :texte="o.descriptifEmployeur"
+            :max="limite('descriptifEmployeur')"
           />
         </ChampSimple>
         <ChampOffre
@@ -723,6 +855,11 @@ function formater() {
             id="a-presentation"
             v-model="o.presentation"
             :rows="3"
+            :maxlength="limite('presentation')"
+          />
+          <Compteur
+            :texte="o.presentation"
+            :max="limite('presentation')"
           />
         </ChampOffre>
       </div>
@@ -737,32 +874,41 @@ function formater() {
           Conditions de travail
         </h3>
         <FieldRow :cols="2">
+          <!-- Quotité du poste, à distinguer du temps partiel de l'agent (retours tests, 09/12/2026 ; à valider) -->
           <ChampSimple
-            label="Temps de travail"
+            label="Quotité du poste"
             obligatoire
+            info="Le temps partiel est demandé ensuite par l'agent : il ne se choisit pas ici."
           >
             <CspSelect
               v-model="temps"
-              label="Temps de travail"
+              label="Quotité du poste"
               :options="OPTIONS_TEMPS"
             />
           </ChampSimple>
           <CspSelect
             v-model="teletravail"
             label="Télétravail"
-            :options="opts(['Oui', 'Non'], 'Non renseigné')"
+            :options="opts(TELETRAVAIL, 'Non renseigné')"
           />
         </FieldRow>
+        <!-- Exemple et frontière avec « Informations complémentaires » (retours tests, 09/12/2026) -->
         <ChampOffre
           :offre="o"
           champ="conditions"
           label="Conditions particulières"
+          hint="Contraintes propres au poste : astreintes, horaires décalés, travail le week-end, déplacements fréquents"
           for-id="a-conditions"
         >
           <CspTextarea
             id="a-conditions"
             v-model="o.conditions"
             :rows="2"
+            :maxlength="limite('conditions')"
+          />
+          <Compteur
+            :texte="o.conditions"
+            :max="limite('conditions')"
           />
         </ChampOffre>
         <FieldRow :cols="2">
@@ -776,6 +922,11 @@ function formater() {
               id="a-remu"
               v-model="o.remuneration"
               placeholder="Ex. : grille indiciaire, selon expérience"
+              :maxlength="limite('remuneration')"
+            />
+            <Compteur
+              :texte="o.remuneration"
+              :max="limite('remuneration')"
             />
           </ChampOffre>
           <CspInput
@@ -785,18 +936,80 @@ function formater() {
             placeholder="Ex. : 2 600 à 3 200 € brut mensuel"
           />
         </FieldRow>
-        <CspTextarea
-          v-model="o.infosComplementaires"
+        <ChampSimple
           label="Informations complémentaires"
-          placeholder="Ex. : accessibilité du poste aux personnes en situation de handicap, avantages sociaux."
-          :rows="2"
-        />
+          hint="Tout autre élément utile au candidat, hors contraintes du poste : avantages sociaux, accessibilité du poste"
+        >
+          <CspTextarea
+            v-model="o.infosComplementaires"
+            label="Informations complémentaires"
+            placeholder="Ex. : accessibilité du poste aux personnes en situation de handicap, avantages sociaux."
+            :rows="2"
+            :maxlength="limite('infosComplementaires')"
+          />
+          <Compteur
+            :texte="o.infosComplementaires"
+            :max="limite('infosComplementaires')"
+          />
+        </ChampSimple>
       </div>
     </template>
   </div>
 </template>
 
 <style scoped lang="scss">
+.titre-pied {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--csp-space-3);
+
+  > :last-child {
+    margin-left: auto;
+  }
+}
+
+.titre-pied__publie {
+  margin: var(--csp-space-1) 0 0;
+  font-size: var(--csp-font-size-xs);
+  color: var(--text-mention-grey);
+}
+
+.postes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-1) var(--csp-space-3);
+}
+
+.postes__texte {
+  margin: 0;
+  font-weight: 600;
+}
+
+.postes__aide {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--csp-font-size-xs);
+  color: var(--text-mention-grey);
+}
+
+.explication {
+  margin: var(--csp-space-2) 0 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
+
+  a {
+    margin-left: var(--csp-space-1);
+    color: var(--text-action-high-blue-france);
+    text-decoration: underline;
+  }
+}
+
+.vacance-inconnue {
+  margin-top: var(--csp-space-2);
+}
+
 .competences {
   display: flex;
   flex-direction: column;

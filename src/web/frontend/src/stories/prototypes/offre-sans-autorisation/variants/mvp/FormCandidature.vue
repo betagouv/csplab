@@ -19,11 +19,13 @@ const o = computed(() => props.offre)
 // Posées au candidat au moment où il postule : pas de profil candidat à remplir (retour PO, 26/11/2026).
 // Posées par défaut. Le switch n'était pas compris (revue UI, 27/11/2026) : deux choix, présentés comme les documents.
 const QUESTIONS_FIXES = [
-  { id: 'rqth' as const, question: 'Êtes-vous bénéficiaire d\'une RQTH ?', reponses: 'Oui / Non' },
+  // RQTH : reformulée et non posée par défaut, la question était jugée intrusive (retours tests, 09/12/2026).
+  { id: 'rqth' as const, question: 'Souhaitez-vous déclarer une RQTH ?', reponses: 'Oui / Non' },
   { id: 'fonctionnaire' as const, question: 'Êtes-vous fonctionnaire ?', reponses: 'Oui / Non' },
 ]
 function affichee(id: 'rqth' | 'fonctionnaire') {
-  return o.value.questionsFixes?.[id] !== false
+  const choix = o.value.questionsFixes?.[id]
+  return id === 'rqth' ? choix === true : choix !== false
 }
 function choisir(id: 'rqth' | 'fonctionnaire', v: string) {
   o.value.questionsFixes = { ...o.value.questionsFixes, [id]: v === 'posee' }
@@ -66,6 +68,10 @@ const EXIGENCES = [
     <p class="groupe__desc">
       Pour chaque pièce : non demandée, facultative ou obligatoire.
     </p>
+    <!-- Retours tests (09/12/2026) : rassurer, d'autres pièces pourront être demandées ensuite -->
+    <p class="groupe__desc">
+      Vous pourrez demander d'autres pièces aux candidats plus tard, au cours du recrutement, par exemple avant un entretien.
+    </p>
     <div class="pieces">
       <div
         v-for="p in PIECES"
@@ -104,7 +110,7 @@ const EXIGENCES = [
       Questions oui / non
     </h3>
     <p class="groupe__desc">
-      Posées par défaut. Pour chaque question : non posée ou posée. Le candidat répond par oui ou par non.
+      Pour chaque question : non posée ou posée. Le candidat répond par oui ou par non.
     </p>
     <div class="pieces">
       <div

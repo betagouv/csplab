@@ -87,6 +87,14 @@ function publier() {
       :offre="o"
     >
       <template #fin>
+        <!-- Aperçu proposé avant de publier : il n'était jamais ouvert pendant le parcours (retours tests, 09/12/2026) -->
+        <CspButton
+          label="Voir l'aperçu candidat"
+          variant="tertiary"
+          icon="ri:eye-line"
+          is-icon-left
+          @click="apercu = true"
+        />
         <CspButton
           label="Enregistrer et quitter"
           variant="secondary"

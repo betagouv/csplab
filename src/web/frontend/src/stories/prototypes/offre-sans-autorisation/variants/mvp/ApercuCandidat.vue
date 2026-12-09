@@ -2,7 +2,7 @@
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { PIECES } from './store'
+import { PIECES, titreAffiche } from './store'
 
 // Aperçu de l'annonce côté candidat. Il n'affiche que le contenu éditorial de l'offre :
 // la fiche de poste et les informations administratives n'y apparaissent pas telles quelles.
@@ -27,7 +27,7 @@ const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString('fr-FR',
 const pieces = computed(() => PIECES.filter(p => props.offre.pieces[p.id] !== 'non').map(p => `${p.label}${props.offre.pieces[p.id] === 'facultatif' ? ' (facultatif)' : ''}`))
 const etiquettes = computed(() => [
   Number(props.offre.nbPostes) > 1 ? `${props.offre.nbPostes} postes à pourvoir` : '',
-  props.offre.teletravail === 'Non' ? 'Sans télétravail' : props.offre.teletravail ? 'Télétravail possible' : '',
+  props.offre.teletravail && props.offre.teletravail !== 'Non' ? 'Télétravail possible' : '',
   props.offre.management === 'Oui' ? 'Poste de management' : '',
   props.offre.remuneration,
 ].filter(Boolean))
@@ -49,13 +49,13 @@ const etiquettes = computed(() => [
       {{ organisme ?? 'DREAL Occitanie' }}
     </p>
     <h2 class="apercu__titre">
-      {{ offre.titre || 'Titre de l\'offre' }}
+      {{ titreAffiche(offre.titre) || 'Titre de l\'offre' }}
     </h2>
     <p class="apercu__meta">
-      <span v-if="offre.lieu"><CspIcon
+      <span v-if="offre.sansLieuFixe || offre.lieu"><CspIcon
         name="ri:map-pin-line"
         :size="14"
-      />{{ offre.lieu }}</span>
+      />{{ offre.sansLieuFixe ? 'Pas de lieu fixe' : offre.lieu }}</span>
       <!-- Date limite de candidature = date de fin de publication (Alice, 30/11/2026) -->
       <span><CspIcon
         name="ri:calendar-line"
@@ -112,8 +112,8 @@ const etiquettes = computed(() => [
       <p v-if="offre.profil">
         {{ offre.profil }}
       </p>
-      <p v-if="offre.niveauExperience || offre.niveauEtudes || offre.diplomeEtat || offre.specialisation || offre.langues">
-        {{ [offre.niveauExperience, offre.niveauEtudes, offre.diplomeEtat && `Diplôme d'État requis : ${offre.diplomeEtat}`, offre.specialisation && `Spécialisation : ${offre.specialisation}`, offre.langues && `Langues : ${offre.langues}`].filter(Boolean).join(' · ') }}
+      <p>
+        {{ [offre.niveauExperience, offre.niveauEtudes, offre.diplomeEtat ? `Diplôme d'État requis : ${offre.diplomeEtat}` : 'Pas de diplôme d\'État requis', offre.specialisation && `Spécialisation : ${offre.specialisation}`, offre.langues && `Langues : ${offre.langues}`].filter(Boolean).join(' · ') }}
       </p>
       <template v-if="offre.competences.length">
         <p class="apercu__sous">
@@ -139,11 +139,16 @@ const etiquettes = computed(() => [
           · {{ { complet: 'temps complet', non_complet: 'temps non complet', incomplet: 'temps incomplet' }[offre.tempsTravail] }}
         </template>
       </p>
+      <!-- Date de vacance, utile au candidat (retours tests, 09/12/2026) -->
+      <p v-if="offre.dateVacance || offre.dateVacanceInconnue">
+        Date de prise de poste : {{ offre.dateVacance ? `à partir du ${dateFr(offre.dateVacance)}` : 'à définir' }}
+      </p>
       <p v-if="offre.conditions">
         {{ offre.conditions }}
       </p>
-      <p v-if="offre.corps || offre.grade || offre.management">
-        {{ [offre.corps && `Corps : ${offre.corps}`, offre.grade && `Grade : ${offre.grade}`, offre.management].filter(Boolean).join(' · ') }}
+      <!-- Valeurs vides ou « Non » : rien n'est affiché ; le management est dans les étiquettes (retours tests, 09/12/2026) -->
+      <p v-if="offre.corps || offre.grade">
+        {{ [offre.corps && `Corps : ${offre.corps}`, offre.grade && `Grade : ${offre.grade}`].filter(Boolean).join(' · ') }}
       </p>
       <p v-if="offre.remuneration">
         Rémunération des fonctionnaires : {{ offre.remuneration }}

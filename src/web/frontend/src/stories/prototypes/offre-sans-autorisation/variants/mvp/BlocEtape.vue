@@ -63,7 +63,7 @@ function enregistrer() {
           name="ri:error-warning-line"
           :size="16"
         />
-        <TexteEtoile :texte="avancementEtape(total, reste)" />
+        <TexteEtoile :texte="avancementEtape(total, reste, champs.filter(c => c.invalide).length)" />
       </span>
       <span class="bloc__espace" />
       <span
