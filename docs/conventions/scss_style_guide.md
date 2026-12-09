@@ -1,6 +1,6 @@
 # Guide de style SCSS
 
-Règles d'écriture du SCSS des pages rendues par Django, dont les styles sont dans `src/web/presentation/assets/styles/`. Les composants Vue de `src/web/frontend` suivent la [section CSS des conventions du front](frontend_conventions.md#css).
+Règles d'écriture du SCSS des pages rendues par Django, dont les styles sont dans `src/web/presentation/assets/styles/`. Les composants Vue de `src/web/frontend` suivent la [section CSS des conventions de code du front](frontend_code.md#css).
 
 ## Structure
 
