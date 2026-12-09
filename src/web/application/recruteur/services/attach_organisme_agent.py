@@ -1,6 +1,7 @@
 from uuid import UUID, uuid4
 
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from application.commons.services.log_action import log_action
 from application.identite.context_services.permission_service import (
@@ -35,7 +36,9 @@ def attach_organisme_agent(
         organisme_id, agent_id
     )
     with transaction.atomic():
-        if not liaisons.revoked().update(role=role.value, date_revocation=None):
+        if not liaisons.revoked().update(
+            role=role.value, date_revocation=None, updated_at=timezone.now()
+        ):
             try:
                 OrganismeAgentModel.objects.create(
                     id=uuid4(),
