@@ -1,91 +1,95 @@
-# Frontend Conventions
+# Conventions du front
 
-Vue.js guidelines. The [mise guide](../guides/mise.md) gives the commands that run and check the frontend.
+Règles d'écriture du front Vue. Le [guide de mise](../guides/mise.md) donne les commandes qui lancent et contrôlent le front.
 
-## Project Structure
+## Organisation du projet
 
-The project **is** the ATS, so there is no top-level `ats/` feature. Business code is split into features; reusable business-agnostic code lives in root folders. [ADR-010](../architecture-decisions/ADR-010-frontend-location.md) sets the place of the frontend, `src/web/frontend`.
+Le projet est l'ATS : ses features sont à la racine de `features/`. Le code métier est réparti en features, et le code réutilisable sans métier est dans les dossiers racine. L'[ADR-010](../architecture-decisions/ADR-010-frontend-location.md) place le front dans `src/web/frontend`.
 
 ```
 src/web/frontend/src/
-├── app/                    # Bootstrap & app config (main.ts, App.vue, navigation.ts, icons)
-├── router/                 # Route tree (routes.ts), shared route names (names.ts), shared breadcrumb items (breadcrumb.ts)
-├── views/                  # App-level pages WITHOUT business logic (NotFound, Forbidden)
+├── app/                    # Démarrage et configuration de l'application (main.ts, App.vue, navigation.ts, icônes)
+├── router/                 # Arbre des routes (routes.ts), noms de routes partagés (names.ts), éléments de fil d'Ariane partagés (breadcrumb.ts)
+├── views/                  # Pages de l'application sans logique métier (NotFound, Forbidden)
 │
-├── features/               # Business modules (self-contained): business views & components ONLY
+├── features/               # Modules métier autonomes : vues et composants métier
 │   ├── recrutements/
-│   │   ├── views/          # Views mounted by the router (*View.vue)
-│   │   ├── components/     # Feature-specific components
-│   │   ├── composables/    # Feature-specific hooks
-│   │   ├── constants/      # Feature-specific constants
-│   │   ├── utils/          # Feature-specific helpers
-│   │   ├── api.ts          # Feature API calls
-│   │   ├── columns.ts      # Table columns
-│   │   ├── format.ts       # Display formatting
-│   │   └── types.ts        # Feature types
+│   │   ├── views/          # Vues montées par le routeur (*View.vue)
+│   │   ├── components/     # Composants propres à la feature
+│   │   ├── composables/    # Composables propres à la feature
+│   │   ├── constants/      # Constantes propres à la feature
+│   │   ├── utils/          # Fonctions utilitaires propres à la feature
+│   │   ├── api.ts          # Appels à l'API de la feature
+│   │   ├── queries.ts      # Requêtes Pinia Colada de la feature
+│   │   ├── columns.ts      # Colonnes des tableaux
+│   │   ├── format.ts       # Mise en forme pour l'affichage
+│   │   └── types.ts        # Types de la feature
 │   └── etapes-recrutement/
 │
-├── components/             # Reusable UI components
-│   ├── base/               # UI primitives (CspButton, CspInput…)
-│   ├── layout/             # Layout blocks (CspAppShell, CspSidebar, CspPageContainer…)
-│   └── ErrorBoundary.vue   # Generic technical components (non-Csp) live at the root
+├── components/             # Composants d'interface réutilisables
+│   ├── base/               # Composants de base (CspButton, CspInput…)
+│   ├── layout/             # Blocs de mise en page (CspAppShell, CspSidebar, CspPageContainer…)
+│   └── ErrorBoundary.vue   # Composants techniques génériques, sans préfixe Csp, à la racine
 │
-├── composables/            # Global TECHNICAL composables
+├── composables/            # Composables techniques globaux, par catégorie
 │   ├── async/              # useDebounce, useMinimumPending
 │   ├── data/               # useTableSelection, useTextSearch
-│   ├── dnd/                # Drag & drop
+│   ├── dnd/                # Glisser-déposer
 │   ├── navigation/         # useRouteTab, useUnsavedChanges
 │   ├── storage/            # useDraft
-│   └── ui/                 # useDisclosure, useSidebar, useToast, useColorMode
+│   └── ui/                 # useDisclosure, useDocumentTitle, useToast…
 │
-├── stores/                 # Global Pinia stores (session, ui)
-├── api/                    # HTTP client, query keys, path parameters
-├── utils/                  # Pure helpers
-├── types/                  # Types generated from the internal OpenAPI schema (api.d.ts)
-├── styles/                 # Global CSS (tokens, variables)
-├── stories/                # Storybook pages (introduction, design decisions)
-└── test/                   # Test setup, MSW handlers, fixtures
+├── stores/                 # Requêtes et composables lus par plusieurs features
+├── api/                    # Client HTTP, clés de requête, paramètres de chemin
+├── utils/                  # Fonctions pures
+├── types/                  # Types générés depuis le schéma OpenAPI interne (api.d.ts)
+├── styles/                 # CSS global (tokens, variables)
+├── stories/                # Pages Storybook (introduction, décisions de design)
+└── test/                   # Configuration des tests, handlers MSW, fixtures
 ```
 
-### Where does the code go?
+### Où placer le code
 
-- Business route-level page: `features/<feature>/views/*View.vue`
-- App-level page (no business logic): `views/*View.vue`
-- Feature-specific component: `features/<feature>/components/`
-- Feature-specific hook: `features/<feature>/composables/`
-- Feature API calls: `features/<feature>/api.ts`
-- Concrete app shell: `app/App.vue`, around `CspAppShell`
-- App config (navigation…): `app/` (e.g. `navigation.ts`)
-- Generic UI ingredient (`Csp*`): `components/base/`
-- Generic layout block (`Csp*`): `components/layout/`
-- Generic technical component: `components/` (e.g. `ErrorBoundary`)
-- Technical reusable hook: `composables/<category>/`
-- Global store: `stores/`
+- Page métier montée par une route : `features/<feature>/views/*View.vue`
+- Page de l'application sans logique métier : `views/*View.vue`
+- Composant propre à une feature : `features/<feature>/components/`
+- Composable propre à une feature : `features/<feature>/composables/`
+- Appels à l'API d'une feature : `features/<feature>/api.ts`
+- Requêtes d'une feature : `features/<feature>/queries.ts`
+- Cadre de l'application : `app/App.vue`, autour de `CspAppShell`
+- Configuration de l'application (navigation…) : `app/`, par exemple `navigation.ts`
+- Composant de base générique (`Csp*`) : `components/base/`
+- Bloc de mise en page générique (`Csp*`) : `components/layout/`
+- Composant technique générique : `components/`, par exemple `ErrorBoundary`
+- Composable technique réutilisable : `composables/<catégorie>/`
+- Requête ou composable lu par plusieurs features : `stores/`
 
-Business code lives in its feature. Root folders hold only reusable, business-agnostic code, except the query keys, path parameters, and the addresses and checks of candidature documents in `api/`. App config (navigation) lives in `app/`. `app/App.vue` composes the app shell: it gives `CspAppShell` the navigation, the user's name and the logout action.
+Le code métier est dans sa feature. Les dossiers racine contiennent seulement du code réutilisable sans métier, sauf les clés de requête, les paramètres de chemin, et les adresses et contrôles des documents d'une candidature dans `api/`, et les requêtes et composables de `stores/`, que décrit la section [Données du serveur](#données-du-serveur). La configuration de l'application (navigation) est dans `app/`. `app/App.vue` compose le cadre de l'application : il donne à `CspAppShell` la navigation, le nom de l'utilisateur et l'action de déconnexion.
 
-### What is (and isn't) a feature
+### Ce qu'est une feature
 
-A feature is a **business domain** (`recrutements`, `etapes-recrutement`, `candidatures`). It contains only business views and business components (with their composables, api, types). A feature provides views and components; `router/routes.ts` mounts them.
+Une feature est un domaine métier (`recrutements`, `etapes-recrutement`, `candidatures`). Elle contient seulement des vues et des composants métier, avec leurs composables, leurs requêtes, leurs appels à l'API et leurs types. Une feature fournit des vues et des composants, que `router/routes.ts` monte.
 
-The following are **not** features:
+Ces éléments sont hors des features :
 
-- A page with no business logic (404, 403): `views/`
-- The concrete app shell (sidebar + nav + user): `app/App.vue`
-- App navigation config: `app/navigation.ts`
-- Generic UI / layout building blocks: `components/`
-- Technical, business-agnostic logic: `composables/`, `utils/`
+- une page sans logique métier (404, 403) : `views/` ;
+- le cadre de l'application (barre latérale, navigation, utilisateur) : `app/App.vue` ;
+- la configuration de la navigation : `app/navigation.ts` ;
+- les briques génériques d'interface et de mise en page : `components/` ;
+- la logique technique sans métier : `composables/`, `utils/`.
 
-- **There is no `features/shared/`.** Cross-feature business code either becomes its own feature, or is promoted to a root folder if it is business-agnostic.
-- When two features need the same *business* type or component, the owning feature exposes it and the other imports it (e.g. `candidatures` imports `EtapeRecrutement` from `etapes-recrutement`).
-- `FEATURE_DEPENDENCIES` in `src/web/eslint.config.mjs` declares the features each feature imports, and `no-restricted-imports` enforces it outside tests. A feature missing from it imports no other feature, and the configuration throws when the graph has a cycle. Root folders import no feature; `app/` and `router/` may import any feature. An import from another feature uses the `@/features/` alias.
-- The UI kit (`components/`) imports no `api/`, `stores/` or `app/`: its callers pass it data and actions through props and events, and `no-restricted-imports` enforces it outside tests. The kit imports `utils/` and the composables that read neither the API nor a store, such as `useSidebar`, `useToast`, `useColorMode`, `useDebounce` and the drag and drop primitives.
+Règles entre features :
 
-Checked by: ESLint (`no-restricted-imports`) for the imports between features and from the UI kit; the reviewer checks the folder of a new file.
+- Le dossier `features/shared/` est exclu. Un code métier commun à plusieurs features devient une feature, ou passe dans un dossier racine s'il est sans métier.
+- Quand deux features ont besoin du même type ou du même composant métier, la feature qui le possède l'expose et l'autre l'importe : `candidatures` importe `EtapeRecrutement` de `etapes-recrutement`.
+- `FEATURE_DEPENDENCIES`, dans `src/web/eslint.config.mjs`, déclare les features que chaque feature importe, et `no-restricted-imports` l'impose hors des tests. Une feature absente de cette liste n'importe aucune autre feature, et la configuration lève une erreur quand le graphe contient un cycle. Les dossiers racine n'importent aucune feature ; `app/` et `router/` peuvent importer toutes les features. Un import depuis une autre feature passe par l'alias `@/features/`.
+- Le kit d'interface (`components/`) n'importe ni `api/`, ni `stores/`, ni `app/` : ses appelants lui passent les données et les actions par les props et les événements, et `no-restricted-imports` l'impose hors des tests. Le kit importe `utils/` et les composables qui n'importent ni `api/` ni `stores/`, comme `useSidebar`, `useToast`, `useColorMode`, `useDebounce` et les primitives du glisser-déposer.
 
-### App shell
+Contrôle : ESLint (`no-restricted-imports`) pour les imports entre features et depuis le kit d'interface, la relecture pour le dossier d'un nouveau fichier.
 
-The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it themselves:
+### Cadre de l'application
+
+Le cadre entoure `<RouterView>` une seule fois, dans `App.vue`, et les vues ne l'importent donc jamais :
 
 ```vue
 <!-- app/App.vue -->
@@ -104,16 +108,16 @@ The shell wraps `<RouterView>` **once** (in `App.vue`), so views never import it
 </template>
 ```
 
-Checked by: the reviewer.
+Contrôle : la relecture.
 
-## Routing
+## Routes
 
-- `router/routes.ts` holds the whole route tree. Nesting follows the URL: a parent without component groups its children under a path prefix.
-- Route names live in `router/names.ts`. Views, components and the navigation import names from there.
-- A set of routes mounted under several parents is built by a function called once per parent, like the candidature panel under the kanban and the list.
-- A routed tab is always a child route that mounts its own view, which can belong to another feature than its parent. The parent renders `<router-view />` and never picks the tab content itself; a page renders it in the `tab` slot of `CspPageContainer`, a single panel shared by all tabs that stays mounted from one tab to the next. The sub-routes of a tab (`notes/nouvelle`, `messages/:conversationUuid`) are child routes of that tab. A tab whose state must survive a visit to another tab is named in the `include` of a `KeepAlive` keyed by the page's entity (`RecrutementView`).
-- A view receives its route params as props: `props: true` when the location carries the params the view declares and no others, or a function that picks the declared params when the location carries others, such as the params of child routes. A props function can also build the props of a tab component; each built prop value uses `satisfies` with its prop type so that vue-tsc checks it.
-- A route-level view sets the document title with `useDocumentTitle`, from the most specific part to the most general (`Notes - Alice Dupont`). It calls `useHead` from [`@unhead/vue`](https://unhead.unjs.io/docs/vue/head/api/composables/use-head); `App.vue` adds the site name through `titleTemplate`.
+- `router/routes.ts` contient tout l'arbre des routes. L'imbrication suit l'URL : un parent sans composant regroupe ses enfants sous un préfixe de chemin.
+- Les noms de routes sont dans `router/names.ts`. Les vues, les composants et la navigation y prennent leurs noms.
+- Un ensemble de routes monté sous plusieurs parents est construit par une fonction, appelée une fois par parent, comme le panneau d'une candidature sous le kanban et sous la liste.
+- Un onglet routé est toujours une route enfant qui monte sa propre vue, qui peut appartenir à une autre feature que son parent. Le parent rend `<router-view />` et ne choisit jamais lui-même le contenu de l'onglet. Une page le rend dans le slot `tab` de `CspPageContainer`, un panneau unique, commun à tous les onglets, qui reste monté d'un onglet à l'autre. Les sous-routes d'un onglet (`notes/nouvelle`, `messages/:conversationUuid`) sont des routes enfants de cet onglet. Un onglet dont l'état doit survivre à la visite d'un autre onglet est nommé dans l'`include` d'un `KeepAlive` dont la clé est l'entité de la page (`RecrutementView`).
+- Une vue reçoit les paramètres de sa route en props : `props: true` quand l'adresse contient les paramètres que la vue déclare et aucun autre, ou une fonction qui choisit les paramètres déclarés quand l'adresse en contient d'autres, comme ceux des routes enfants. Une fonction de props peut aussi construire les props d'un composant d'onglet ; chaque valeur construite emploie `satisfies` avec le type de sa prop, pour que vue-tsc la contrôle.
+- Une vue montée par une route donne le titre du document avec `useDocumentTitle`, de la partie la plus précise à la plus générale (`Notes - Alice Dupont`). Elle appelle `useHead` de [`@unhead/vue`](https://unhead.unjs.io/docs/vue/head/api/composables/use-head), et `App.vue` ajoute le nom du site par `titleTemplate`.
 
 ```ts
 // router/routes.ts
@@ -132,36 +136,34 @@ Checked by: the reviewer.
 }
 ```
 
-Checked by: `router/routes.test.ts` for the component a route mounts, vue-tsc for the props built with `satisfies`; the reviewer checks the rest.
+Contrôle : `router/routes.test.ts` pour le composant qu'une route monte, vue-tsc pour les props construites avec `satisfies`, la relecture pour le reste.
 
-## Components
+## Composants
 
-### SFC Structure
+### Structure d'un composant monofichier
 
 ```vue
 <script setup lang="ts">
 // 1. Imports
-import { ref, computed } from 'vue';
-import type { Candidat } from './types';
+import type { Tag } from '../types'
+import { computed } from 'vue'
 
 // 2. Props & Emits
 const props = defineProps<{
-  candidat: Candidat;
-  editable?: boolean;
-}>();
+  tag: Tag
+  isEditable?: boolean
+}>()
 
 const emit = defineEmits<{
-  save: [candidat: Candidat];
-  cancel: [];
-}>();
+  remove: [tag: Tag]
+}>()
 
 // 3. State & computed
-const isLoading = ref(false);
-const fullName = computed(() => `${props.candidat.firstName} ${props.candidat.lastName}`);
+const label = computed(() => props.tag.name)
 
 // 4. Functions
-function handleSave() {
-  emit('save', props.candidat);
+function handleRemove() {
+  emit('remove', props.tag)
 }
 </script>
 
@@ -174,279 +176,238 @@ function handleSave() {
 </style>
 ```
 
-Checked by: ESLint (`import/first`, `vue/define-macros-order`, `vue/block-order`); the reviewer checks the order of state and functions.
+Contrôle : ESLint (`import/first`, `vue/define-macros-order`, `vue/block-order`), la relecture pour l'ordre de l'état et des fonctions.
 
-### Component Naming
+### Nom d'un composant
 
-A **view** is a component mounted by the router: a page, a tab or a panel. It lives in the `views/` folder of its feature and its name ends with `View` ([ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md)). One suffix covers every view, whatever its role: a tab that becomes a page keeps its name. The route tree gives the role:
+Une vue est un composant monté par le routeur : une page, un onglet ou un panneau. Elle est dans le dossier `views/` de sa feature et son nom finit par `View` ([ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md)). Un seul suffixe vaut pour toutes les vues, quel que soit leur rôle : un onglet qui devient une page garde son nom. L'arbre des routes donne le rôle :
 
-- Page: mounted by a route under the shell, renders `CspPageHeader` and `CspPageContainer` (`RecrutementView`). [DDR-002](../user-interface-decisions/DDR-002-configured-page-frame.md) gives the page frame to these layout components, and a page chooses its `width` among the widths of [DDR-005](../user-interface-decisions/DDR-005-page-content-width.md).
-- Tab: mounted by a child route in the `<router-view>` of a page or a panel, chosen by tabs or by a selector such as kanban / list (`ActivitesTachesView`).
-- Panel: mounted by a child route that opens a `CspDrawer` over the page, which stays mounted underneath (`CandidaturePanelView`).
+- Page : montée par une route dans le cadre de l'application, elle rend `CspPageHeader` et `CspPageContainer` (`RecrutementView`). Selon la décision de design [« Ossature de page pilotée par la configuration »](../user-interface-decisions/DDR-002-configured-page-frame.md), ces deux composants dessinent le cadre de la page, et la page passe à `CspPageContainer` une largeur (`width`) parmi celles de la décision [« Largeur de contenu des pages »](../user-interface-decisions/DDR-005-page-content-width.md).
+- Onglet : monté par une route enfant dans le `<router-view>` d'une page ou d'un panneau, et choisi par des onglets ou par un sélecteur comme kanban / liste (`ActivitesTachesView`).
+- Panneau : monté par une route enfant qui ouvre un `CspDrawer` par-dessus la page, qui reste montée en dessous (`CandidaturePanelView`).
 
-A page or a panel sets the document title, a tab does not. A view does not render another view, except through `<router-view>` and except the error pages of `views/` (`ForbiddenView`, `NotFoundView`), which a page renders instead of its content.
+Une page ou un panneau donne le titre du document, un onglet ne le donne pas. Une vue rend une autre vue seulement par `<router-view>`, ou quand elle affiche une page d'erreur de `views/` (`ForbiddenView`, `NotFoundView`) dans sa zone de contenu.
 
-Any other feature component lives in `components/` and its name never ends with `View`. Common shapes have their suffix:
+Les autres composants d'une feature sont dans `components/`, et leur nom ne finit jamais par `View`. Les formes courantes ont leur suffixe :
 
-- `Section`: a non-routed block of a view.
-- `Dialog`, `Drawer`, `Popover`: a container a view opens.
-- `Form`: a form placed in a drawer, a popover or a dialog.
-- `List`, `Card`, `Column`, `Cell`: an item of a list, a table or a kanban.
+- `Section` : un bloc d'une vue, sans route.
+- `Dialog`, `Drawer`, `Popover` : un conteneur qu'une vue ouvre.
+- `Form` : un formulaire placé dans un tiroir, une popover ou une boîte de dialogue.
+- `List`, `Card`, `Column`, `Cell` : un élément d'une liste, d'un tableau ou d'un kanban.
 
-A component with no listed shape keeps a name that says what it does (`CandidaturesToolbar`, `TagPicker`).
+Un composant sans forme de cette liste garde un nom qui dit ce qu'il fait (`CandidaturesToolbar`, `TagPicker`).
 
-The `Csp` prefix is reserved for the components of the UI kit, in `components/base/` and `components/layout/`.
+Le préfixe `Csp` est réservé aux composants du kit d'interface, dans `components/base/` et `components/layout/`.
 
-Checked by: `router/routes.test.ts` for the folder and the suffix of a screen, ESLint for the name of a component in a template (`vue/component-name-in-template-casing`); the reviewer checks the other suffixes and the `Csp` prefix.
+Contrôle : `router/routes.test.ts` pour le dossier et le suffixe d'un écran, ESLint pour le nom d'un composant dans un template (`vue/component-name-in-template-casing`), la relecture pour les autres suffixes et le préfixe `Csp`.
 
-### Props & Emits
+### Props et événements
 
-- Always type with `defineProps<T>()` and `defineEmits<T>()`
-- Optional props with `?` and default value if needed
-- Emits: name the action, not the DOM event (`save` not `click`)
+- Les props et les événements sont typés par `defineProps<T>()` et `defineEmits<T>()`.
+- Une prop facultative prend un `?`, et une valeur par défaut si besoin.
+- Un événement porte le nom de l'action, pas celui de l'événement du DOM : `save`, pas `click`.
 
-Checked by: ESLint (`vue/prop-name-casing`, `vue/custom-event-name-casing`, and `vue/require-explicit-emits` as a warning) and vue-tsc for the types; the reviewer checks the name of an event.
+Contrôle : ESLint (`vue/prop-name-casing`, `vue/custom-event-name-casing`, et `vue/require-explicit-emits` en avertissement) et vue-tsc pour les types, la relecture pour le nom d'un événement.
 
-### Forms in a drawer or popover
+### Formulaire dans un tiroir ou une popover
 
-- Put the form in its own component, placed in the slot of `CspDrawer` or `CspPopover`. The slot content is unmounted on close, so the form starts from its props at each opening.
-- The parent resets the state it owns, such as a search status or a server error, in the function that opens or closes the drawer.
-- Derive errors with `computed`. The parent passes a server rejection to the form as a prop (`emailError`, `rejectedSiret`).
-- A test reopens the drawer and checks that the form is empty.
+- Le formulaire est un composant à part, placé dans le slot de `CspDrawer` ou de `CspPopover`. Le contenu du slot est démonté à la fermeture : le formulaire repart donc de ses props à chaque ouverture.
+- Le parent remet à zéro l'état qu'il possède, comme un statut de recherche ou une erreur du serveur, dans la fonction qui ouvre ou ferme le tiroir.
+- Le formulaire calcule ses erreurs par `computed`. Le parent passe au formulaire le refus du serveur par une prop (`emailError`, `rejectedSiret`).
+- Un test rouvre le tiroir et vérifie que le formulaire est vide.
 
-Checked by: the test this section asks for; the reviewer checks that it exists.
+Contrôle : le test que demande cette section, et la relecture pour sa présence.
 
-### Confirmation dialogs
+### Boîte de dialogue de confirmation
 
-- The sentence that asks for the confirmation, or explains what the dialog does, goes in the `description` prop or slot of `CspDialog`. The dialog shows it at the top of its body and links it with `aria-describedby`, so a screen reader reads it with the title when the dialog opens.
-- A test checks the sentence with `toHaveAccessibleDescription` on the dialog.
+- La phrase qui demande la confirmation, ou qui explique ce que fait la boîte de dialogue, va dans la prop ou le slot `description` de `CspDialog`. La boîte de dialogue l'affiche en haut de son contenu et la relie par `aria-describedby` : un lecteur d'écran la lit avec le titre à l'ouverture.
+- Un test vérifie la phrase avec `toHaveAccessibleDescription` sur la boîte de dialogue.
 
-Checked by: the test this section asks for; the reviewer checks that it exists.
+Contrôle : le test que demande cette section, et la relecture pour sa présence.
 
 ## Composables
 
-A composable encapsulates reusable logic with reactive state.
+Un composable regroupe une logique réutilisable, avec un état réactif.
 
-### Where to Place a Composable
+### Où placer un composable
 
-- Business logic of a feature: `features/<feature>/composables/`
-- Technical, business-agnostic (reused anywhere): `composables/<category>/`
+- Logique métier d'une feature : `features/<feature>/composables/`
+- Logique technique sans métier, réutilisable partout : `composables/<catégorie>/`
 
-Global technical composables are grouped by category to avoid a flat dumping ground:
+L'[arborescence](#organisation-du-projet) donne les catégories des composables techniques globaux.
 
-- `composables/async/`: `useDebounce`, `useMinimumPending`
-- `composables/data/`: `useTableSelection`, `useTextSearch`
-- `composables/dnd/`: drag & drop primitives
-- `composables/navigation/`: `useRouteTab`, `useUnsavedChanges`
-- `composables/storage/`: `useDraft`
-- `composables/ui/`: `useDisclosure`, `useSidebar`, `useToast`, `useColorMode`
+Un composable est technique s'il ne contient aucune connaissance du métier. Dès qu'il emploie une notion du domaine (recrutement, étape, candidature…), il va dans une feature.
 
-A composable is "technical" only if it contains **no** business/domain knowledge. As soon as it references a domain concept (recrutement, étape, candidature…), it belongs to a feature.
+### Quand créer un composable
 
-### When to Create a Composable
+- Logique employée par plusieurs composants : un composable.
+- Logique complexe dans un seul composant : un composable, pour la lisibilité.
+- Transformation simple de données : une fonction de `utils/`.
 
-- Logic reused in 2+ components: a composable
-- Complex logic in a single component: a composable (for clarity)
-- State shared between non-parent components: a Pinia store
-- Simple data transformation: a `utils/` function
-
-### Convention
+### Forme d'un composable
 
 ```ts
-// features/candidatures/composables/useCandidat.ts
-import { ref, computed } from 'vue';
-import type { Candidat } from '../types';
+// features/tags/composables/useTags.ts
+export function useTags(organismeUuid: string) {
+  const queryCache = useQueryCache()
+  const query = useQuery(() => tagsQuery({ organismeUuid }))
 
-export function useCandidat(id: string) {
-  const candidat = ref<Candidat | null>(null);
-  const isLoading = ref(false);
-  const error = ref<Error | null>(null);
-
-  async function fetch() {
-    isLoading.value = true;
-    // ...
-  }
+  const createMutation = useMutation({
+    mutation: (payload: CreateTagPayload) => createTag({ organismeUuid }, payload),
+    onSettled: () => queryCache.invalidateQueries({ key: organismeKeys.tags({ organismeUuid }) }),
+  })
 
   return {
-    candidat,
-    isLoading,
-    error,
-    fetch,
-  };
-}
-```
-
-- `use` prefix
-- Return an object (no destructuring of the return)
-- Expose state + actions
-
-Checked by: the reviewer.
-
-## Stores (Pinia)
-
-### When to Use a Store
-
-| Situation                                 | Solution                           |
-| ----------------------------------------- | ---------------------------------- |
-| Local component state                     | Local `ref()`                      |
-| State shared parent → children            | Props                              |
-| State shared between unrelated components | **Store**                          |
-| Persistent state (user session)           | **Store**                          |
-| API data cache                            | **Store** or composable with cache |
-
-### Convention
-
-```ts
-// features/candidatures/stores/candidats.ts
-import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-
-export const useCandidatsStore = defineStore('candidats', () => {
-  const items = ref<Candidat[]>([]);
-  const isLoading = ref(false);
-
-  const count = computed(() => items.value.length);
-
-  async function fetchAll() {
-    // ...
+    tags: query.data,
+    pending: query.isPending,
+    error: query.error,
+    createTag: createMutation.mutateAsync,
   }
-
-  return { items, isLoading, count, fetchAll };
-});
+}
 ```
 
-- Use **setup stores** (Composition API)
-- One store per entity/domain, not per component
-- `use*Store` prefix
-- **Location**: a store tied to a feature lives in `features/<feature>/stores/`; a cross-cutting store (session, UI, current user) lives in the root `stores/`.
+- Le nom commence par `use`.
+- Le composable renvoie un objet qui expose l'état et les actions.
 
-## Testing
+Contrôle : la relecture.
 
-[ADR-012](../architecture-decisions/ADR-012-frontend-testing-strategy.md) sets what to test and at which level. When writing a test:
+## Données du serveur
 
-- Find an element by its role and accessible name (`findByRole`, `getByRole`), as a screen reader does.
-- Interact through `setupUser()` from `src/test/render.ts`.
-- Assert what is displayed, the route and the arguments of the API call. A test title names a behavior: `it('shows an error when the recrutements fail to load')`.
-- `src/test/setup.ts` mocks the signed-in account (`getMe`) with one that belongs to no organisme. A test that needs an organisme, a role or a failed load sets its own `vi.mocked(getMe)` value.
-- [Vitest](https://vitest.dev/config/mockreset) resets every mock before each test (`mockReset` in `vite.config.ts`): a mock gets back the implementation given to `vi.fn()`, and a value set by a previous test does not carry over.
-- A test that writes with `console.warn` or `console.error` fails. A test that expects a message spies on it with `vi.spyOn(console, 'error').mockImplementation(() => {})` and asserts the call.
-- A test checks a notification on screen: `withToaster(component, props)` from `src/test/render.ts` mounts the component inside `CspToaster`, and the test finds the title of the toast with `findByRole('heading', { name })`. `src/test/setup.ts` dismisses the toasts after each test.
-- Data used by several test files goes in `src/test/fixtures/`, typed with the API types.
-- Follow `features/recrutements/views/RecrutementView.test.ts` for a page and `components/base/CspSearchBar/CspSearchBar.test.ts` for a component.
-- [ESLint](https://eslint.org/docs/latest/) applies the Vue rules of [`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library) to the tests and refuses a skipped test, a test without assertion, an `expect` inside a condition, an `expect` outside a test and an `expect` without a matcher.
+Les données du serveur passent par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/), et le front ne déclare aucun store Pinia (`defineStore`).
 
-Tests answer API calls with [Mock Service Worker](https://mswjs.io/docs/):
+- Une feature déclare ses requêtes dans `features/<feature>/queries.ts` avec `defineQueryOptions`. Une requête prend sa clé dans `api/queryKeys.ts` et appelle une fonction de l'`api.ts` de la feature.
+- Une vue ou un composable lit une requête avec `useQuery`. Un composable de la feature écrit avec `useMutation`, puis invalide les clés qu'il modifie (`queryCache.invalidateQueries`), comme `useTags`.
+- `app/main.ts` règle les valeurs par défaut : une donnée reste fraîche cinq minutes, et une requête ne se relance pas quand la fenêtre reprend le focus.
+- `stores/` contient les requêtes et les composables que lisent plusieurs features : l'utilisateur connecté (`useCurrentUser`), l'organisme de la route (`useRouteOrganisme`) et la requête du détail d'un organisme.
 
-- `src/test/server.ts` creates the server with the default handlers of each feature that calls the API. `src/test/setup.ts` starts it and resets the handlers after each test.
-- The default handlers of a feature and the factories for other answers are in `src/test/handlers/<feature>.ts`.
-- A test that needs another answer passes a factory to `server.use(...)`.
-- A request without a handler fails the test.
-- A new feature that calls the API gets its file in `src/test/handlers/`, added to `src/test/server.ts`. ESLint then refuses a `vi.mock` of its `api` module.
-- `getMe`, in `src/api/utilisateur.ts`, is the one API call mocked as a function.
+Contrôle : la relecture.
 
-One file or folder runs with `mise run front:test -- src/features/recrutements`.
+## Tests
 
-`mise run front:mutation -- recrutements` runs [Stryker](https://stryker-mutator.io/docs/stryker-js/introduction/) on the TypeScript files of a feature: it changes the code one small step at a time and reruns the tests. A mutation that survives shows a behavior that no test protects. A person reads the report (`src/web/reports/mutation/index.html`) and chooses the mutations that deserve a test.
+L'[ADR-012](../architecture-decisions/ADR-012-frontend-testing-strategy.md) dit quoi tester et à quel niveau. Pour écrire un test :
 
-Two kinds of tests open the built ATS in a browser, on the real back end and the demo dataset, with [Playwright](https://playwright.dev/python/docs/intro). They are Python tests, in `src/web/tests/presentation/ats/`:
+- Un élément se trouve par son rôle et son nom accessible (`findByRole`, `getByRole`), comme le fait un lecteur d'écran.
+- Les interactions passent par `setupUser()`, de `src/test/render.ts`.
+- Le test vérifie ce qui est affiché, la route et les arguments de l'appel à l'API. Le titre d'un test nomme un comportement : `it('shows an error when the recrutements fail to load')`.
+- `src/test/setup.ts` simule le compte connecté (`getMe`) avec un compte qui n'appartient à aucun organisme. Un test qui a besoin d'un organisme, d'un rôle ou d'un échec de chargement donne sa propre valeur à `vi.mocked(getMe)`.
+- [Vitest](https://vitest.dev/config/mockreset) réinitialise chaque mock avant chaque test (`mockReset` dans `vite.config.ts`) : un mock retrouve l'implémentation donnée à `vi.fn()`, et une valeur donnée par un test précédent est perdue.
+- Un test qui écrit par `console.warn` ou `console.error` échoue. Un test qui attend un message l'espionne avec `vi.spyOn(console, 'error').mockImplementation(() => {})` et vérifie l'appel.
+- Un test vérifie une notification à l'écran : `withToaster(component, props)`, de `src/test/render.ts`, monte le composant dans `CspToaster`, et le test trouve le titre de la notification avec `findByRole('heading', { name })`. `src/test/setup.ts` ferme les notifications après chaque test.
+- Les données employées par plusieurs fichiers de test vont dans `src/test/fixtures/`, typées avec les types de l'API.
+- `features/recrutements/views/RecrutementView.test.ts` est le modèle d'une page, et `components/base/CspSearchBar/CspSearchBar.test.ts` celui d'un composant.
+- [ESLint](https://eslint.org/docs/latest/) applique aux tests les règles Vue d'[`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library), et refuse un test sauté, un test sans assertion, un `expect` dans une condition, un `expect` hors d'un test et un `expect` sans matcher.
 
-- `e2e/` follows the critical journeys: opening the ATS with a valid or an invalid session, moving a candidature, refusing in batch, access rights, tags. After a change, a test reloads the page and checks that the change is still there. An element used by several journeys is found through `e2e/locators.py`. `mise run web:test:e2e -- tests/presentation/ats` runs them.
-- `accessibility/` checks pages and dialogs with [axe](https://github.com/dequelabs/axe-core): see the [accessibility guide](../guides/accessibility_testing.md).
+Les tests répondent aux appels à l'API avec [Mock Service Worker](https://mswjs.io/docs/) :
 
-`sign_in(SUPERVISEUR)` opens a page signed in as an account of the dataset, and `seed.py` names the accounts and the data.
+- `src/test/server.ts` crée le serveur avec les handlers par défaut de chaque feature qui appelle l'API. `src/test/setup.ts` le démarre et remet ses handlers à zéro après chaque test.
+- Les handlers par défaut d'une feature, et les fonctions qui construisent les autres réponses, sont dans `src/test/handlers/<feature>.ts`.
+- Un test qui a besoin d'une autre réponse passe une de ces fonctions à `server.use(...)`.
+- Une requête sans handler fait échouer le test.
+- Une nouvelle feature qui appelle l'API a son fichier dans `src/test/handlers/`, ajouté à `src/test/server.ts`. ESLint refuse alors un `vi.mock` de son module `api`.
+- `getMe`, dans `src/api/utilisateur.ts`, est le seul appel à l'API simulé comme une fonction.
 
-Checked by: ESLint (`eslint-plugin-testing-library`, the `test/*` rules and `csplab/no-api-module-mock`) and `src/test/setup.ts`, which fails a test that writes to the console or sends a request without a handler; the reviewer checks the rest.
+`mise run front:test -- src/features/recrutements` lance un seul fichier ou dossier.
 
-## API Calls
+`mise run front:mutation -- recrutements` lance [Stryker](https://stryker-mutator.io/docs/stryker-js/introduction/) sur les fichiers TypeScript d'une feature : il modifie le code par petites étapes et relance les tests à chaque fois. Une mutation qui survit montre un comportement qu'aucun test ne protège. Une personne lit le rapport (`src/web/reports/mutation/index.html`) et choisit les mutations qui méritent un test.
 
-### Where to Place Code
+Deux sortes de tests ouvrent l'ATS construit dans un navigateur, sur le vrai back et le jeu de démonstration, avec [Playwright](https://playwright.dev/python/docs/intro). Ce sont des tests Python, dans `src/web/tests/presentation/ats/` :
 
-- HTTP client + error handling: `api/client.ts`, `api/errors.ts`
-- Cross-cutting API modules (e.g. current user): `api/`
-- Query keys: `api/queryKeys.ts`, one tree that follows the API paths, split into `organismeKeys`, `recrutementKeys` and `candidatureKeys`: `recrutementKeys.kanban(params)` is `['organismes', organismeUuid, 'recrutements', recrutementUuid, 'kanban']`. At each level, `root(params)` is the prefix of the subtree and `detail(params)` the key of the detail query, so invalidating `recrutementKeys.root(params)` invalidates every query of that recrutement ([Pinia Colada](https://pinia-colada.esm.dev/guide/query-keys.html)). The queries of a feature (`features/<feature>/queries.ts`) and its invalidations take their keys from these objects.
-- Path parameters: `api/params.ts`. Keys, queries and the API functions they call take the params object as is.
-- Feature-specific calls: `features/<feature>/api.ts`
+- `e2e/` suit les parcours critiques : ouverture de l'ATS avec une session valide ou invalide, déplacement d'une candidature, refus en lot, droits d'accès, étiquettes. Après une modification, un test recharge la page et vérifie que la modification est toujours là. Un élément employé par plusieurs parcours se trouve par `e2e/locators.py`. `mise run web:test:e2e -- tests/presentation/ats` les lance.
+- `accessibility/` contrôle des pages et des boîtes de dialogue avec [axe](https://github.com/dequelabs/axe-core) : voir le [guide de l'accessibilité](../guides/accessibility_testing.md).
 
-### Convention
+`sign_in(SUPERVISEUR)` ouvre une page connectée avec un compte du jeu de données, et `seed.py` nomme les comptes et les données.
+
+Contrôle : ESLint (`eslint-plugin-testing-library`, les règles `test/*` et `csplab/no-api-module-mock`) et `src/test/setup.ts`, qui fait échouer un test qui écrit dans la console ou envoie une requête sans handler, la relecture pour le reste.
+
+## Appels à l'API
+
+### Où placer le code
+
+- Client HTTP et gestion des erreurs : `api/client.ts`, `api/errors.ts`
+- Modules d'API transverses, comme l'utilisateur connecté : `api/`
+- Clés de requête : `api/queryKeys.ts`, un seul arbre qui suit les chemins de l'API, réparti en `organismeKeys`, `recrutementKeys` et `candidatureKeys`. Par exemple, `recrutementKeys.kanban(params)` vaut `['organismes', organismeUuid, 'recrutements', recrutementUuid, 'kanban']`. À chaque niveau, `root(params)` est le préfixe du sous-arbre et `detail(params)` la clé de la requête de détail : invalider `recrutementKeys.root(params)` invalide donc toutes les requêtes de ce recrutement ([Pinia Colada](https://pinia-colada.esm.dev/guide/query-keys.html)). Les requêtes d'une feature (`features/<feature>/queries.ts`) et leurs invalidations prennent leurs clés dans ces objets.
+- Paramètres de chemin : `api/params.ts`. Les clés, les requêtes et les fonctions d'API qu'elles appellent prennent l'objet des paramètres tel quel.
+- Appels propres à une feature : `features/<feature>/api.ts`
+
+### Forme d'un appel
 
 ```ts
-// features/candidatures/api.ts
-import { api } from '@/api/client';
-import type { Candidat } from './types';
+// features/tags/api.ts
+import type { CreateTagPayload, Tag } from './types'
+import type { OrganismeParams } from '@/api/params'
+import { api } from '@/api/client'
 
-export async function getCandidats(): Promise<Candidat[]> {
-  const { data } = await api.GET('/candidats');
-  return data!;
+export async function getTags({ organismeUuid }: OrganismeParams): Promise<Tag[]> {
+  const { data } = await api.GET('/recruteur/organismes/{organisme_uuid}/parametres/tags', {
+    params: { path: { organisme_uuid: organismeUuid } },
+  })
+  return data!.results
 }
 
-export async function getCandidat(uuid: string): Promise<Candidat> {
-  const { data } = await api.GET('/candidats/{uuid}', {
-    params: { path: { uuid } },
-  });
-  return data!;
+export async function createTag({ organismeUuid }: OrganismeParams, payload: CreateTagPayload): Promise<Tag> {
+  const { data } = await api.POST('/recruteur/organismes/{organisme_uuid}/parametres/tags', {
+    params: { path: { organisme_uuid: organismeUuid } },
+    body: payload,
+  })
+  return data!
 }
 ```
 
-- One exported `async` function per endpoint
-- Types come from the generated OpenAPI schema (`@/types/api`)
-- The client (`api`) handles CSRF, auth redirect and error mapping
+- Une fonction `async` exportée par endpoint.
+- Les types viennent du schéma OpenAPI généré (`@/types/api`).
+- Le client (`api`) gère le CSRF, la redirection vers la connexion et la traduction des erreurs.
 
-Checked by: vue-tsc against the generated types, and the CI task `web:lint:types`, which fails when `types/api.d.ts` differs from the internal schema; the reviewer checks the place of a call.
+Contrôle : vue-tsc avec les types générés, et la tâche `web:lint:types` de la CI, qui échoue quand `types/api.d.ts` diffère du schéma interne, la relecture pour la place d'un appel.
 
 ## TypeScript
 
-### Shared Types
+### Types partagés
 
 ```ts
-// features/candidatures/types.ts
-export interface Candidat {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
+// features/tags/types.ts
+import type { components } from '@/types/api'
 
-export interface CreateCandidatDto {
-  firstName: string;
-  lastName: string;
-  email: string;
-}
+export type Tag = components['schemas']['TagDetail']
+export type CreateTagPayload = components['schemas']['CreateTag']
 ```
 
-- `interface` for objects
-- `type` for unions/aliases
-- `Dto` suffix for API payloads
+- Un type de l'API est un alias d'un schéma de `@/types/api`, généré depuis le schéma OpenAPI interne.
+- Suffixe `Payload` pour le corps d'une requête.
+- `interface` pour un objet que déclare le front.
+- `type` pour une union ou un alias.
+
+Contrôle : ESLint (`ts/consistent-type-definitions`), la relecture pour le suffixe.
 
 ## CSS
 
-- `<style scoped lang="scss">` by default
-- BEM light for elements and modifiers ( `__element`, `--modifier`)
-- Use `csp-` prefix for global or shared component classes (e.g., `.csp-btn`, `.csp-input`)
-- CSS variables for tokens (colors, spacing)
-- No global styles except tokens and variables
+- `<style scoped lang="scss">` par défaut.
+- BEM allégé pour les éléments et les modificateurs (`__element`, `--modifier`).
+- Préfixe `csp-` pour les classes globales ou partagées entre composants, comme `.csp-btn` ou `.csp-input`.
+- Variables CSS pour les tokens (couleurs, espacements).
+- Pas de style global en dehors des tokens et des variables.
 
-Checked by: `styles/csp-variables.test.ts` for the `--csp-*` variables (see below); the reviewer checks the rest.
+Contrôle : `styles/csp-variables.test.ts` pour les variables `--csp-*` (voir plus bas), la relecture pour le reste.
 
-### CSS variables
+### Variables CSS
 
-We name CSS variables on three levels. The design principle is [DDR-007, « Un seul dessin par rôle »](../user-interface-decisions/DDR-007-one-design-per-role.md).
+On nomme les variables CSS sur trois niveaux. Le principe de design est celui de la décision [« Un seul dessin par rôle »](../user-interface-decisions/DDR-007-one-design-per-role.md).
 
-- Primitives are the DSFR tokens, in `styles/dsfr-tokens-options.css` and `styles/dsfr-tokens-decisions.css`, and the scales of the kit: `--csp-space-*`, `--csp-font-size-*`, `--csp-font-weight-*`, `--csp-line-height-*`, `--csp-z-*`, `--csp-motion-easing-*`, `--csp-motion-duration-*`.
-- A role variable is named `--csp-<role>-<property>`, with the state last (`-hover`, `-active`, `-drag`, `-drop`, `-current`, `-disabled`), as in `--csp-raised-shadow-hover`. Its value is a primitive, another role variable, or a written value when no scale gives it, such as a radius, a shadow or a duration.
-- A component variable is named `--csp-<component>-<part>-<property>`, as in `--csp-kanban-column-padding`.
+- Les primitives sont les tokens du DSFR, dans `styles/dsfr-tokens-options.css` et `styles/dsfr-tokens-decisions.css`, et les échelles du kit : `--csp-space-*`, `--csp-font-size-*`, `--csp-font-weight-*`, `--csp-line-height-*`, `--csp-z-*`, `--csp-motion-easing-*`, `--csp-motion-duration-*`.
+- Le nom d'une variable de rôle suit la forme `--csp-<rôle>-<propriété>`, avec l'état en dernier (`-hover`, `-active`, `-drag`, `-drop`, `-current`, `-disabled`), comme `--csp-raised-shadow-hover`. Sa valeur est une primitive, une autre variable de rôle, ou une valeur écrite quand aucune échelle ne la donne, comme un rayon, une ombre ou une durée.
+- Le nom d'une variable de composant suit la forme `--csp-<composant>-<partie>-<propriété>`, comme `--csp-kanban-column-padding`.
 
-We apply these name forms to the variables we add.
+Ces formes de nom valent pour les variables qu'on ajoute.
 
-- A component reads a role variable when the value has the same meaning elsewhere in the interface, and a component variable when the value belongs to the component. A role gets a variable when at least two components write the same value for it.
-- We declare in `styles/csp-variables.css` the role variables and the component variables that more than one component reads, such as `--csp-kanban-*`, read by the kanban column and its skeleton. A component declares a component variable that it alone reads.
-- A role variable takes its values from the stylesheets of `styles/`: `styles/csp-variables.css` declares it, dark theme and media queries included, and a component reads it.
-- The comment above the block of a role in `styles/csp-variables.css` defines that role.
-- A parent sets a component variable of its child on its own selector, as `CandidaturePanelView.vue` sets `--csp-drawer-padding-inline` for `CspDrawer`. The variable is then the setting interface of the child component: the child reads it with a fallback value and does not declare it.
-- `styles/csp-variables.test.ts` fails when a `--csp-*` name written in a `.vue`, `.ts`, `.css` or `.scss` file of `src/` has no declaration, and when a file outside `styles/` declares a variable of `styles/csp-variables.css`. A name ending with a hyphen, such as `--csp-palette-`, counts as declared when a declared variable starts with it.
+- Un composant lit une variable de rôle quand la valeur a le même sens ailleurs dans l'interface, et une variable de composant quand la valeur appartient au composant. Un rôle a sa variable dès que deux composants écrivent la même valeur pour lui.
+- `styles/csp-variables.css` déclare les variables de rôle et les variables de composant que lisent plusieurs composants, comme `--csp-kanban-*`, que lisent la colonne du kanban et son squelette. Un composant déclare une variable de composant qu'il est seul à lire.
+- Une variable de rôle prend ses valeurs dans les feuilles de style de `styles/` : `styles/csp-variables.css` la déclare, thème sombre et media queries compris, et un composant la lit.
+- Le commentaire au-dessus du bloc d'un rôle, dans `styles/csp-variables.css`, définit ce rôle.
+- Un parent donne une valeur à une variable de composant de son enfant sur son propre sélecteur, comme `CandidaturePanelView.vue` donne `--csp-drawer-padding-inline` à `CspDrawer`. La variable est alors un réglage du composant enfant : l'enfant la lit avec une valeur de repli et ne la déclare pas.
+- `styles/csp-variables.test.ts` échoue quand un nom `--csp-*` écrit dans un fichier `.vue`, `.ts`, `.css` ou `.scss` de `src/` n'a pas de déclaration, et quand un fichier hors de `styles/` déclare une variable de `styles/csp-variables.css`. Un nom qui finit par un tiret, comme `--csp-palette-`, compte comme déclaré quand une variable déclarée commence par lui.
 
-### SCSS Nesting
+### Imbrication en SCSS
 
-Limit nesting to **2 levels max**. Use `&` for modifiers and pseudo-classes.
+L'imbrication s'arrête à deux niveaux. `&` sert pour les modificateurs et les pseudo-classes.
 
 ```vue
 <style scoped lang="scss">
@@ -483,7 +444,7 @@ Limit nesting to **2 levels max**. Use `&` for modifiers and pseudo-classes.
 }
 ```
 
-Use BEM or flat classes instead of deep nesting:
+Des classes BEM ou à plat remplacent une imbrication profonde :
 
 ```scss
 // Prefer this
@@ -497,16 +458,16 @@ Use BEM or flat classes instead of deep nesting:
 }
 ```
 
-Checked by: the reviewer.
+Contrôle : la relecture.
 
-## Naming
+## Nommage
 
-We write identifiers in English, except the terms that the [domain glossary](../domain/domain_glossary.md) keeps in French.
+La langue des identifiants suit les [règles de nommage](identifier_naming.md).
 
-- Vue files: PascalCase (`CandidatCard.vue`)
-- TS files: camelCase (`useCandidat.ts`, `api.ts`)
-- Route names: kebab-case (`candidat-detail`)
-- Emitted events: camelCase verb (`save`, `updateStatus`)
-- Boolean props: `is/has/can` prefix (`isEditable`, `hasError`)
+- Fichiers Vue : PascalCase (`CandidatCard.vue`)
+- Fichiers TS : camelCase (`useCandidat.ts`, `api.ts`)
+- Noms de routes : kebab-case (`candidat-detail`)
+- Événements émis : verbe en camelCase (`save`, `updateStatus`)
+- Props booléennes : préfixe `is`, `has` ou `can` (`isEditable`, `hasError`)
 
-Checked by: ESLint for props and events (`vue/prop-name-casing`, `vue/custom-event-name-casing`); the reviewer checks file names, route names, boolean props and the language of identifiers.
+Contrôle : ESLint pour les props et les événements (`vue/prop-name-casing`, `vue/custom-event-name-casing`), la relecture pour les noms de fichiers, les noms de routes, les props booléennes et la langue des identifiants.
