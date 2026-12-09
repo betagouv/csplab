@@ -118,6 +118,7 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
       }]),
   { id: 'rang', header: 'Rang notes', sortable: true, wrapHeader: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
   { id: 'candidat', header: 'Candidat', minWidth: '10rem', accessor: r => formatCandidatName(r.candidat), cellComponent: markRaw(CandidatCell) },
+  { id: 'conclusion', header: 'Avis général', wrapHeader: true, width: '6rem', cellComponent: markRaw(conclusionCell(verrouille)) },
   { id: 'total', header: 'Total', sortable: true, align: 'center', width: '6.25rem', accessor: r => r.total ?? -1, cellComponent: markRaw(TotalCell) },
   ...CRITERES_IDS.map(id => ({
     id,
@@ -131,7 +132,6 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
   // Colonnes calées sur la fiche d'évaluation (Alice, 08/12/2026) ; rien de ce qui existe déjà ailleurs (étape du
   // kanban, profil du dossier).
   { id: 'priorite', header: 'Priorité légale', wrapHeader: true, width: '7rem', cellComponent: markRaw(PrioriteCell) },
-  { id: 'conclusion', header: 'Avis général', wrapHeader: true, width: '6rem', cellComponent: markRaw(conclusionCell(verrouille)) },
 ])
 
 // Candidats prioritaires (priorité légale de mutation) sans entretien prévu : ils doivent être reçus.

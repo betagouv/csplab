@@ -175,3 +175,4 @@ distinctes, ou un onglet de page lu sur la route parente.
 
 - Story 0 quater : en haut à droite de la carte, le pouce de l'avis général (vert plein favorable, rouge plein défavorable), puis le rang. Infobulle : avis, rang, total. Sans avis, la carte reste comme la version retenue (rang seul).
 - Pas d'infobulle sur les cartes du kanban (Alice, 09/12/2026) : le survol n'est pas accessible et la carte s'attrape pour être déplacée. Ce qui est visible sur la carte doit se suffire ; le détail (total, argumentaire) est dans la fiche et la grille. Les lecteurs d'écran gardent la description complète.
+- Grille : colonne « Avis général » juste après le nom du candidat (Alice, 09/12/2026).
