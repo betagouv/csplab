@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-12-08
+date: 2026-12-09
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti

@@ -53,13 +53,15 @@ Selon l'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.
   - une page est montée par une route du cadre de l'application, et rend `CspPageHeader` et `CspPageContainer`, selon la décision [« Ossature de page pilotée par la configuration »](../user-interface-decisions/DDR-002-configured-page-frame.md), avec une largeur de la décision [« Largeur de contenu des pages »](../user-interface-decisions/DDR-005-page-content-width.md) ;
   - un onglet est monté par une route enfant dans le `<router-view>` d'une page ou d'un panneau ;
   - un panneau est monté par une route enfant qui ouvre un `CspDrawer` par-dessus la page.
-- `router/routes.ts` contient tout l'arbre des routes, et l'imbrication suit l'URL. `router/names.ts` contient les noms des routes, que les vues, les composants et la navigation importent.
-- Un onglet est une route enfant qui monte sa propre vue. Le parent rend `<router-view />`, dans le slot `tab` de `CspPageContainer` pour une page. Un onglet dont l'état doit survivre à la visite d'un autre onglet est nommé dans l'`include` d'un `KeepAlive`.
+- `router/routes.ts` contient tout l'arbre des routes, et l'imbrication suit l'URL. `router/names.ts` contient les noms des routes, que les vues, les composants et la navigation importent. Une fonction construit un ensemble de routes monté sous plusieurs parents, comme `candidaturePanelRoutes` sous le kanban et sous la liste.
+- Un onglet est une route enfant qui monte sa propre vue. Le parent rend `<router-view />`, dans le slot `tab` de `CspPageContainer` pour une page. Les sous-routes d'un onglet (`notes/nouvelle`, `messages/:conversationUuid`) sont des routes enfants de cet onglet. Un onglet dont l'état doit survivre à la visite d'un autre onglet est nommé dans l'`include` d'un `KeepAlive`.
+- `app/App.vue` monte le cadre de l'application (`CspAppShell`) une seule fois, autour de `<RouterView>`, et une vue ne l'importe pas.
+- Une vue parente fournit l'état que ses vues enfants partagent, comme des filtres, par un [composable](frontend_code.md#composables) de sa feature (`provideCandidaturesFilters`, dans `CandidaturesTabView`).
 - Une vue reçoit les paramètres de sa route en props : `props: true`, ou une fonction qui choisit les paramètres qu'elle déclare. Une prop construite par une fonction emploie `satisfies` avec son type.
 - Une page ou un panneau donne le titre du document par `useDocumentTitle`, de la partie la plus précise à la plus générale (`Notes - Alice Dupont`).
 - Une vue rend une autre vue par `<router-view>`, ou rend une page d'erreur de `views/` (`ForbiddenView`, `NotFoundView`) dans sa zone de contenu.
 
-`router/routes.test.ts` vérifie que chaque route monte un fichier `views/*View.vue`, et vue-tsc les props construites avec `satisfies`.
+`router/routes.test.ts` vérifie que chaque route monte un fichier `views/*View.vue`, et vue-tsc les props construites avec `satisfies`. La personne qui relit une PR vérifie les autres règles.
 
 ## Données du serveur
 
@@ -100,4 +102,4 @@ export function useTags(organismeUuid: string) {
 }
 ```
 
-vue-tsc vérifie les appels avec les types générés, et la tâche `web:lint:types` de la CI échoue quand `types/api.d.ts` diffère du schéma interne.
+vue-tsc vérifie les appels avec les types générés, et la tâche `web:lint:types` de la CI échoue quand `types/api.d.ts` diffère du schéma interne. La personne qui relit une PR vérifie les autres règles.
