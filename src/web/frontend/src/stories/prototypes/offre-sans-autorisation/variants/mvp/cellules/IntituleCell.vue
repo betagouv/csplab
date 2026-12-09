@@ -9,7 +9,7 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Offre }>()
 const { aller } = useNav()
 const service = computed(() => props.row.service ?? fiche(props.row.ficheId)?.service.split(' — ').at(-1) ?? '')
-// Référence sur sa propre ligne, plus lisible (retours tests, 09/12/2026).
+// La référence a sa propre colonne dans le tableau (retours tests, 09/12/2026).
 const sous = computed(() => [service.value, props.row.lieu].filter(Boolean).join(' · '))
 </script>
 
@@ -22,7 +22,6 @@ const sous = computed(() => [service.value, props.row.lieu].filter(Boolean).join
     >
       {{ row.titre || 'Sans titre' }}
     </button>
-    <span class="intitule__ref">Réf. {{ row.id }}</span>
     <span class="intitule__sous">{{ sous }}</span>
   </div>
 </template>
@@ -52,13 +51,6 @@ const sous = computed(() => [service.value, props.row.lieu].filter(Boolean).join
     outline: 2px solid var(--csp-focus-ring-color);
     outline-offset: 2px;
   }
-}
-
-.intitule__ref {
-  white-space: nowrap;
-  font-size: var(--csp-font-size-sm);
-  font-weight: 600;
-  color: var(--text-default-grey);
 }
 
 .intitule__sous {

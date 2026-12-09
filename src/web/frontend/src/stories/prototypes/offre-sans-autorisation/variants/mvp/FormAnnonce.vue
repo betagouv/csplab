@@ -41,7 +41,10 @@ const categorie = modele('categorie')
 const statutPoste = modele('statutPoste')
 const fondement = modele('fondementJuridique')
 const temps = computed({ get: () => o.value.tempsTravail || 'aucun', set: (v: string) => (o.value.tempsTravail = v === 'aucun' ? '' : v) })
-const OPTIONS_TEMPS = [{ value: 'aucun', label: 'Choisir' }, ...TEMPS_TRAVAIL]
+const OPTIONS_QUOTITE = [
+  ...TEMPS_TRAVAIL,
+  { value: 'partiel', label: 'Temps partiel', hint: 'Demandé ensuite par l\'agent : il ne se choisit pas dans l\'offre.', disabled: true },
+]
 // Champs facultatifs à liste : « aucun » = non renseigné.
 function choix(cle: 'natureContrat' | 'niveauExperience' | 'niveauEtudes' | 'management') {
   return computed({
@@ -55,7 +58,8 @@ const etudes = choix('niveauEtudes')
 const management = choix('management')
 const CONTRATS = ['Contrat à durée déterminée (CDD)', 'Contrat à durée indéterminée (CDI)', 'Contrat de projet']
 const EXPERIENCES = ['Débutant accepté', 'Confirmé (2 à 5 ans)', 'Expert (plus de 5 ans)']
-const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5 et plus']
+// Doctorat ajouté (retours tests, 09/12/2026, cité par un seul groupe).
+const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5', 'Doctorat (Bac + 8)']
 const contractuels = computed(() => o.value.ouvertA.includes('contractuel'))
 // Limites de caractères, lues par une fonction dans le gabarit.
 function limite(champ: keyof typeof LIMITES): number {
@@ -74,10 +78,11 @@ function choixLibre(cle: 'diplomeEtat' | 'specialisation') {
     set: (v: string) => (o.value[cle] = v === 'aucun' ? '' : v),
   })
 }
-// Télétravail : « Télétravail possible » ajouté (retours tests, 09/12/2026). Une ancienne valeur libre vaut « Oui ».
-const TELETRAVAIL = ['Oui', 'Télétravail possible', 'Non']
+// Télétravail : trois choix (retours tests, 09/12/2026). Les anciennes valeurs (« Non », « Oui », « 2 jours… ») sont lues
+// comme « Pas de télétravail » ou « Télétravail possible ».
+const TELETRAVAIL = ['Télétravail possible', '100 % télétravail', 'Pas de télétravail']
 const teletravail = computed<string>({
-  get: () => (!o.value.teletravail ? 'aucun' : TELETRAVAIL.includes(o.value.teletravail) ? o.value.teletravail : 'Oui'),
+  get: () => (!o.value.teletravail ? 'aucun' : TELETRAVAIL.includes(o.value.teletravail) ? o.value.teletravail : o.value.teletravail === 'Non' ? 'Pas de télétravail' : 'Télétravail possible'),
   set: (v: string) => (o.value.teletravail = v === 'aucun' ? '' : v),
 })
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
@@ -230,6 +235,8 @@ const AIDE_OUVERT: Record<string, string> = {
   les_deux: 'Le poste reste ouvert aux fonctionnaires ; un contractuel peut être recruté dans les cas prévus par la loi (fondement juridique ci-dessous).',
   contractuel: 'Possible seulement dans les cas prévus par la loi, par exemple un besoin temporaire ou un contrat de projet. Le fondement juridique est demandé ci-dessous.',
 }
+// L'aide s'affiche sous la réponse choisie (retours tests, 09/12/2026).
+const optionsOuvert = computed(() => OUVERT.map(x => ({ ...x, hint: x.value === ouvertA.value ? AIDE_OUVERT[x.value] : undefined })))
 // Fondement juridique : chaque article expliqué, avec un lien Légifrance (retours tests, 09/12/2026). Explications et
 // liens provisoires, à faire valider par un juriste (liens vers la recherche Légifrance, à remplacer par l'article).
 const FONDEMENTS = ['Article L332-2 (besoins permanents)', 'Article L332-8 (emplois de catégorie A)', 'Article L332-23 (accroissement temporaire)', 'Article L332-24 (contrat de projet)']
@@ -240,15 +247,20 @@ const EXPLICATIONS_FONDEMENT: Record<string, string> = {
   'Article L332-24 (contrat de projet)': 'Projet ou opération identifiés : le contrat prend fin avec le projet.',
 }
 const legifrance = (f: string) => `https://www.legifrance.gouv.fr/search/code?tab_selection=code&query=${encodeURIComponent(f.split(' (')[0]!.replace('Article ', ''))}%20code%20g%C3%A9n%C3%A9ral%20de%20la%20fonction%20publique`
-// Nombre de postes : facultatif, 1 par défaut ; un bouton pour plusieurs postes identiques (retours tests, 09/12/2026).
+// Nombre de postes (retours tests, 09/12/2026) : toujours le même champ, 1 par défaut, chiffres seulement. Au-delà de 1,
+// un texte explique l'usage (plusieurs postes identiques) ; revenir à 1 le retire.
 if (!o.value.nbPostes) {
   o.value.nbPostes = '1'
 }
-const plusieursPostes = ref(Number(o.value.nbPostes) > 1)
-function ajouterPoste() {
-  o.value.nbPostes = String(Math.max(2, Number(o.value.nbPostes) + 1))
-  plusieursPostes.value = true
+const plusieursPostes = computed(() => Number(o.value.nbPostes) > 1)
+function saisirPostes(v: string | number | undefined) {
+  o.value.nbPostes = String(v ?? '').replace(/\D/g, '').slice(0, 2)
 }
+// Lien vers l'avis au Journal officiel : vérifié (retours tests, 09/12/2026, cité par un seul groupe).
+const erreurJO = computed(() => {
+  const l = (o.value.lienJO ?? '').trim()
+  return l && !/^https:\/\/(?:www\.)?legifrance\.gouv\.fr\//.test(l) ? 'Le lien doit mener à l\'avis publié sur Légifrance (https://www.legifrance.gouv.fr/…).' : undefined
+})
 // Date de vacance non connue, pour un poste susceptible d'être vacant (retours tests, 09/12/2026).
 const susceptible = computed(() => o.value.statutPoste === 'Poste susceptible d\'être vacant')
 const vacanceInconnue = computed({
@@ -316,40 +328,18 @@ function formater() {
           />
         </div>
       </ChampOffre>
-      <!-- Nombre de postes facultatif, 1 par défaut (retours tests, 09/12/2026) -->
-      <div
-        v-if="!plusieursPostes"
-        class="postes"
-      >
-        <p class="postes__texte">
-          1 poste à pourvoir
-        </p>
-        <CspButton
-          label="Ajouter un poste identique"
-          variant="tertiary"
-          size="sm"
-          icon="ri:add-line"
-          is-icon-left
-          @click="ajouterPoste"
-        />
-        <p class="postes__aide">
-          Pour recruter plusieurs personnes sur le même poste : même intitulé, mêmes missions.
-        </p>
-      </div>
-      <FieldRow
-        v-else
-        :cols="3"
-      >
+      <!-- Nombre de postes : 1 par défaut ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026) -->
+      <FieldRow :cols="3">
         <ChampSimple
-          label="Nombre de postes identiques"
-          hint="Même intitulé, mêmes missions · 10 au maximum"
+          label="Nombre de postes"
+          :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
         >
           <CspInput
-            v-model="o.nbPostes"
-            type="number"
-            min="1"
-            max="10"
-            label="Nombre de postes identiques"
+            :model-value="o.nbPostes"
+            inputmode="numeric"
+            maxlength="2"
+            label="Nombre de postes"
+            @update:model-value="saisirPostes"
           />
         </ChampSimple>
       </FieldRow>
@@ -592,13 +582,12 @@ function formater() {
       <ChampSimple
         label="Nature de l'emploi"
         obligatoire
-        :info="AIDE_OUVERT[ouvertA]"
       >
         <CspRadioGroup
           v-model="ouvertA"
           label="Nature de l'emploi"
           name="ouvert-a"
-          :options="OUVERT"
+          :options="optionsOuvert"
         />
       </ChampSimple>
       <FieldRow
@@ -614,7 +603,7 @@ function formater() {
       <!-- Un champ avec texte d'aide est seul sur sa ligne (retour Alice du 25/11/2026) -->
       <FieldRow
         v-if="contractuels"
-        :cols="2"
+        :cols="1"
       >
         <ChampSimple
           label="Fondement juridique du contrat"
@@ -715,6 +704,8 @@ function formater() {
         type="url"
         label="Lien vers l'avis de vacance au Journal officiel"
         placeholder="Ex. : https://www.legifrance.gouv.fr/jorf/id/…"
+        :error="Boolean(erreurJO)"
+        :error-message="erreurJO"
       />
     </div>
 
@@ -756,8 +747,8 @@ function formater() {
             :options="opts(ETUDES, 'Non renseigné')"
           />
         </FieldRow>
-        <FieldRow :cols="2">
-          <!-- Source du référentiel indiquée (retours tests, 09/12/2026 ; à confirmer) -->
+        <!-- Diplôme d'État seul sur sa ligne (retours tests, 09/12/2026) ; source du référentiel indiquée (à confirmer) -->
+        <FieldRow :cols="1">
           <ChampSimple
             label="Diplôme d'État requis"
             hint="Pour une profession réglementée · liste issue du répertoire national des certifications professionnelles (RNCP)"
@@ -768,6 +759,8 @@ function formater() {
               :options="opts(DIPLOMES_ETAT, 'Aucun')"
             />
           </ChampSimple>
+        </FieldRow>
+        <FieldRow :cols="2">
           <CspSelect
             v-model="specialisation"
             label="Spécialisation"
@@ -875,15 +868,16 @@ function formater() {
         </h3>
         <FieldRow :cols="2">
           <!-- Quotité du poste, à distinguer du temps partiel de l'agent (retours tests, 09/12/2026 ; à valider) -->
+          <!-- « Temps partiel » visible mais grisé, avec son explication en sous-texte (retours tests, 09/12/2026) -->
           <ChampSimple
             label="Quotité du poste"
             obligatoire
-            info="Le temps partiel est demandé ensuite par l'agent : il ne se choisit pas ici."
           >
-            <CspSelect
+            <CspRadioGroup
               v-model="temps"
               label="Quotité du poste"
-              :options="OPTIONS_TEMPS"
+              name="quotite"
+              :options="OPTIONS_QUOTITE"
             />
           </ChampSimple>
           <CspSelect
@@ -923,10 +917,6 @@ function formater() {
               v-model="o.remuneration"
               placeholder="Ex. : grille indiciaire, selon expérience"
               :maxlength="limite('remuneration')"
-            />
-            <Compteur
-              :texte="o.remuneration"
-              :max="limite('remuneration')"
             />
           </ChampOffre>
           <CspInput

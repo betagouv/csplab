@@ -22,7 +22,7 @@ import NavEtapes from './NavEtapes.vue'
 import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, UTILISATEUR } from './store'
+import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche, UTILISATEUR } from './store'
 import { dateHorsLigne, etatPreparation, publicationTerminee, statutHorsLigne } from './suivi'
 import '../../shared/entete.scss'
 
@@ -228,7 +228,7 @@ function confirmerRetrait() {
     v-model:onglet="onglet"
     actif="offres"
     largeur="full"
-    :titre="o.titre || 'Offre sans titre'"
+    :titre="titreAffiche(o.titre) || 'Offre sans titre'"
     :fil="[{ label: 'Mes offres d\'emploi', to: '/offres' }, { label: o.titre || o.id }]"
     :retour="{ to: '/offres', label: 'Retour à mes offres d\'emploi' }"
     :bandeaux="bandeaux"

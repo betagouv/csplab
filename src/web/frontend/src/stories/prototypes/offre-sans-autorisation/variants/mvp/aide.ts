@@ -4,7 +4,7 @@
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { reactive } from 'vue'
-import { aujourdhui, plusUnMois } from './store'
+import { aujourdhui, plusJours, plusUnMois } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
 
@@ -166,6 +166,10 @@ export function manquesDates(o: Offre): string[] {
   }
   if (!o.urgence && o.dateFin < plusUnMois(debut)) {
     return ['Au moins un mois après aujourd\'hui, sauf recrutement urgent.']
+  }
+  // Recrutement urgent : au moins 15 jours de publication (retours tests, 09/12/2026).
+  if (o.urgence && o.dateFin < plusJours(debut, 15)) {
+    return ['Au moins 15 jours après aujourd\'hui pour un recrutement urgent.']
   }
   return []
 }

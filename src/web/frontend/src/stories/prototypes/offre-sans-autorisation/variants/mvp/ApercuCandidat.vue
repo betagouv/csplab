@@ -27,7 +27,8 @@ const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString('fr-FR',
 const pieces = computed(() => PIECES.filter(p => props.offre.pieces[p.id] !== 'non').map(p => `${p.label}${props.offre.pieces[p.id] === 'facultatif' ? ' (facultatif)' : ''}`))
 const etiquettes = computed(() => [
   Number(props.offre.nbPostes) > 1 ? `${props.offre.nbPostes} postes à pourvoir` : '',
-  props.offre.teletravail && props.offre.teletravail !== 'Non' ? 'Télétravail possible' : '',
+  // Télétravail : « Pas de télétravail » (ou l'ancien « Non ») n'est pas affiché.
+  props.offre.teletravail === '100 % télétravail' ? '100 % télétravail' : props.offre.teletravail && !['Non', 'Pas de télétravail'].includes(props.offre.teletravail) ? 'Télétravail possible' : '',
   props.offre.management === 'Oui' ? 'Poste de management' : '',
   props.offre.remuneration,
 ].filter(Boolean))

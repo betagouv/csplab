@@ -8,7 +8,7 @@ import { ETAPES_OFFRE } from './etapes'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import ParcoursOffre from './ParcoursOffre.vue'
-import { db, heure, sauvegarder, UTILISATEUR } from './store'
+import { db, heure, sauvegarder, titreAffiche, UTILISATEUR } from './store'
 import { etatPreparation } from './suivi'
 import TexteEtoile from './TexteEtoile.vue'
 
@@ -50,7 +50,7 @@ function publier() {
   <PageAts
     actif="offres"
     largeur="full"
-    :titre="o.titre || 'Nouvelle offre'"
+    :titre="titreAffiche(o.titre) || 'Nouvelle offre'"
     :sous-titre="source ? `${statut} · copie de « ${source.titre} »` : statut"
     :fil="[{ label: 'Mes offres d\'emploi', to: '/offres' }, { label: 'Nouvelle offre' }]"
   >

@@ -23,9 +23,9 @@ const QUESTIONS_FIXES = [
   { id: 'rqth' as const, question: 'Souhaitez-vous déclarer une RQTH ?', reponses: 'Oui / Non' },
   { id: 'fonctionnaire' as const, question: 'Êtes-vous fonctionnaire ?', reponses: 'Oui / Non' },
 ]
+// Toutes les questions « Non posée » par défaut (retours tests, 09/12/2026).
 function affichee(id: 'rqth' | 'fonctionnaire') {
-  const choix = o.value.questionsFixes?.[id]
-  return id === 'rqth' ? choix === true : choix !== false
+  return o.value.questionsFixes?.[id] === true
 }
 function choisir(id: 'rqth' | 'fonctionnaire', v: string) {
   o.value.questionsFixes = { ...o.value.questionsFixes, [id]: v === 'posee' }
@@ -65,9 +65,6 @@ const EXIGENCES = [
     <h3 class="groupe__titre">
       Pièces demandées
     </h3>
-    <p class="groupe__desc">
-      Pour chaque pièce : non demandée, facultative ou obligatoire.
-    </p>
     <!-- Retours tests (09/12/2026) : rassurer, d'autres pièces pourront être demandées ensuite -->
     <p class="groupe__desc">
       Vous pourrez demander d'autres pièces aux candidats plus tard, au cours du recrutement, par exemple avant un entretien.

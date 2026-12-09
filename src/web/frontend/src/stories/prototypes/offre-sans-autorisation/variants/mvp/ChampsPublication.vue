@@ -24,7 +24,7 @@ const erreur = computed(() => manquesDates(o.value)[0])
     <!-- Étoile rouge « obligatoire », comme les autres champs du formulaire (Alice, 03/12/2026) -->
     <ChampSimple
       label="Date de fin de publication"
-      hint="Au moins un mois après aujourd'hui · le dernier jour est inclus"
+      :hint="o.urgence ? 'Recrutement urgent : au moins 15 jours · le dernier jour est inclus' : 'Au moins un mois après aujourd\'hui · le dernier jour est inclus'"
       obligatoire
     >
       <!-- Raccourcis de durée (retours tests, 09/12/2026) -->
@@ -57,6 +57,13 @@ const erreur = computed(() => manquesDates(o.value)[0])
       v-model="o.urgence"
       label="Recrutement urgent : publier moins d'un mois (article D311-2)"
     />
+    <!-- Délai annoncé quand la case est cochée (retours tests, 09/12/2026) -->
+    <p
+      v-if="o.urgence"
+      class="mention mention--urgence"
+    >
+      L'offre peut alors rester en ligne 15 jours au minimum, au lieu d'un mois.
+    </p>
   </div>
 </template>
 
@@ -78,6 +85,12 @@ const erreur = computed(() => manquesDates(o.value)[0])
 .durees__label {
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
+}
+
+.mention--urgence {
+  margin-top: calc(-1 * var(--csp-space-2));
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-default-info);
 }
 
 .mention {

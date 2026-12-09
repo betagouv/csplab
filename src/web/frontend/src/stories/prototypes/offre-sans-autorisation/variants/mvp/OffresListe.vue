@@ -191,6 +191,8 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
   const avecCandidatures = onglet.value !== 'brouillon'
   return [
     { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
+    // Référence dans sa propre colonne, sans coupure sur les tirets (retours tests, 09/12/2026).
+    { id: 'reference', header: 'Référence', sortable: true, accessor: o => o.id.replace(/-/g, '\u2011'), width: '8.5rem' },
     // Champs obligatoires remplis, dans « En préparation » (retour PO, 26/11/2026).
     ...(onglet.value === 'brouillon' ? [{ id: 'completion', header: 'Champs obligatoires remplis', wrapHeader: true, sortable: true, accessor: (o: Offre) => champsObligatoires(o).filter(c => c.ok).length / Math.max(1, champsObligatoires(o).length), cellComponent: CompletionCell, width: '8.5rem' }] : []),
     // En ligne : date de publication, à la place du statut « créée manuellement / téléversée » (retour PO, 01/12/2026).

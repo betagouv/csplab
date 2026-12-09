@@ -708,5 +708,23 @@ Faits (numéros du tableau de restitution) :
 
 Pas faits, en attente d'une décision :
 21. « Programmer la publication » : le prototype n'a pas de date de début (mise en ligne au clic sur « Publier »).
-22. Délais de publication d'un recrutement urgent : la règle n'est pas connue.
-Petits ajouts cités par un seul groupe (doctorat, vérification de l'URL du JO) : pas faits.
+
+### Deuxième passe (Alice, 09/12/2026)
+
+- « (F/H) » aussi dans le titre de la page (formulaire et page de l'offre).
+- Toutes les questions oui / non « Non posée » par défaut.
+- Nombre de postes : toujours le champ « Nombre de postes », 1 pré-rempli, chiffres seulement ; au-delà de 1, une
+  explication s'affiche (postes identiques, une seule offre) ; revenir à 1 la retire. Le bouton « Ajouter un poste » est
+  retiré.
+- Télétravail : Télétravail possible, 100 % télétravail, Pas de télétravail (anciennes valeurs relues). Aperçu : « Pas de
+  télétravail » n'est pas affiché.
+- Diplôme d'État seul sur sa ligne ; fondement juridique sur toute la largeur du bloc.
+- Nature de l'emploi : l'aide s'affiche sous la réponse choisie.
+- Quotité du poste en boutons radio ; « Temps partiel » visible mais grisé, avec son explication en sous-texte.
+- Rémunération : plus de compteur.
+- Documents : « Pour chaque pièce… » retiré.
+- « Mes offres » : colonne « Référence » ; la référence n'est plus sous l'intitulé.
+- Recrutement urgent : 15 jours de publication au minimum, annoncés sous la case et contrôlés sur la date de fin.
+  (Interprétation du retour « c'est 15 jours annoncé » : durée minimale de publication. À confirmer.)
+- Ajouts cités par un seul groupe : « Doctorat (Bac + 8) » dans le niveau d'études (« Bac + 5 et plus » devient
+  « Bac + 5 ») ; le lien de l'avis au Journal officiel doit mener à legifrance.gouv.fr, sinon un message d'erreur.
