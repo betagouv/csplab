@@ -2,7 +2,7 @@
 titre: "Offres : la documentation précise l'identification et la mise à jour complète"
 type: corrige
 date: 2026-12-09
-pr: 1
+pr: 2901
 liens:
   - https://github.com/betagouv/csplab/issues/2578
 ---
