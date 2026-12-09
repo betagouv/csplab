@@ -45,7 +45,6 @@ class TestSchemaEndpoint:
         "name, expected_in_schema",
         [
             ("api:health", False),
-            ("api:health_huey", False),
             ("ingestion:concours_upload", True),
             ("ingestion:offers_list", True),
         ],
