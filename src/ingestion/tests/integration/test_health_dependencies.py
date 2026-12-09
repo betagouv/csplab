@@ -13,9 +13,14 @@ def client(monkeypatch, db_engine, test_client):
 
 
 @pytest.fixture
-def redis_ping():
+def redis_client():
     with patch("api.health.redis.Redis.from_url") as from_url:
-        yield from_url.return_value.ping
+        yield from_url.return_value
+
+
+@pytest.fixture
+def redis_ping(redis_client):
+    return redis_client.__enter__.return_value.ping
 
 
 @pytest.fixture
@@ -34,6 +39,12 @@ def test_returns_200_when_every_check_passes(client, redis_ping, worker_ping):
 
     assert response.status_code == 200
     assert response.json() == {"database": "ok", "redis": "ok", "worker": "ok"}
+
+
+def test_closes_the_redis_connection(client, redis_client, worker_ping):
+    get(client)
+
+    redis_client.__exit__.assert_called_once()
 
 
 def test_returns_503_when_no_worker_replies(client, redis_ping, worker_ping):
@@ -63,8 +74,8 @@ def test_returns_503_when_the_database_is_down(client, redis_ping, worker_ping):
     assert response.json()["database"] == "error"
 
 
-@pytest.mark.parametrize("credential", ["", "wrong"])
-def test_rejects_a_missing_or_wrong_token(client, credential):
+@pytest.mark.parametrize("credential", ["", "wrong", "é".encode()])
+def test_rejects_a_missing_wrong_or_non_ascii_token(client, credential):
     assert get(client, credential).status_code == 403
 
 

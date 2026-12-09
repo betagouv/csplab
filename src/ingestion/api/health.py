@@ -23,7 +23,9 @@ class NoWorkerReplyError(Exception):
 
 def verify_healthcheck_token(x_healthcheck_token: str = Header(default="")) -> None:
     expected = get_settings().healthcheck_token
-    if not expected or not secrets.compare_digest(x_healthcheck_token, expected):
+    if not expected or not secrets.compare_digest(
+        x_healthcheck_token.encode(), expected.encode()
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
 
@@ -33,11 +35,12 @@ def _check_database(request: Request) -> None:
 
 
 def _check_redis(request: Request) -> None:
-    redis.Redis.from_url(
+    with redis.Redis.from_url(
         get_settings().redis_url or "",
         socket_timeout=TIMEOUT_SECONDS,
         socket_connect_timeout=TIMEOUT_SECONDS,
-    ).ping()
+    ) as client:
+        client.ping()
 
 
 def _check_worker(request: Request) -> None:
