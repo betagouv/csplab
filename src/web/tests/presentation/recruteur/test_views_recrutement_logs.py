@@ -1,0 +1,303 @@
+from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
+
+from django.urls import reverse
+from rest_framework import status
+
+from domain.recruteur.value_objects.roles import (
+    AgentOrganismeRole,
+    AgentRecrutementRole,
+)
+from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
+from infrastructure.factories.candidate.candidature_django_factory import (
+    CandidatureDjangoFactory,
+    create_recrutement_and_candidature_for_agent,
+    create_recrutement_with_candidature,
+)
+from infrastructure.factories.commons.audit_log_django_factory import (
+    AuditLogDjangoFactory,
+)
+from infrastructure.factories.identite.organisme_django_factory import (
+    create_organisme_with_agent,
+)
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementAgentDjangoFactory,
+)
+
+TAILLE_PAGE_LIMITEE = 2
+NOMBRE_LOGS = 3
+NOMBRE_REQUETES_ATTENDU = (
+    2  # authentification
+    + 1  # organisme
+    + 1  # agent's role in the organisme
+    + 1  # agent's role in the recrutement
+    + 1  # matching recrutement with organisme
+    + 2  # pagination : count + page
+)
+
+
+def _url(organisme_uuid, recrutement_uuid):
+    return reverse(
+        "recruteur:organisme_recrutement_logs",
+        kwargs={
+            "organisme_uuid": organisme_uuid,
+            "recrutement_uuid": recrutement_uuid,
+        },
+    )
+
+
+def _recrutement_log(recrutement, **kwargs):
+    return AuditLogDjangoFactory(
+        object_type=ObjectType.RECRUTEMENT,
+        object_id=recrutement.pk,
+        action=AuditAction.CANDIDATURES_ETAPE_CHANGED,
+        **kwargs,
+    )
+
+
+def _candidature_log(candidature, **kwargs):
+    return AuditLogDjangoFactory(
+        object_type=ObjectType.CANDIDATURE,
+        object_id=candidature.id,
+        action=AuditAction.CANDIDATURE_ETAPE_CHANGED,
+        **kwargs,
+    )
+
+
+def _assert_not_found(response):
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == {"error": "Not found."}
+
+
+class TestRecrutementLogsView:
+    def test_anonymous_access_is_unauthorized(self, api_client):
+        response = api_client.get(_url(uuid4(), uuid4()))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_agent_outside_the_organisme_is_not_found(
+        self, authenticated_client, test_user
+    ):
+        create_organisme_with_agent(utilisateur=test_user)
+        recrutement, _ = create_recrutement_with_candidature()
+
+        _assert_not_found(
+            authenticated_client.get(_url(recrutement.organisme_id, recrutement.pk))
+        )
+
+    def test_agent_without_recrutement_role_is_not_found(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            role=AgentOrganismeRole.AGENT, utilisateur=test_user
+        )
+
+        _assert_not_found(authenticated_client.get(_url(organisme.id, recrutement.pk)))
+
+    def test_unknown_organisme_is_not_found(self, authenticated_client, test_user):
+        _, _, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+
+        _assert_not_found(authenticated_client.get(_url(uuid4(), recrutement.pk)))
+
+    def test_unknown_recrutement_is_not_found(self, authenticated_client, test_user):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+
+        _assert_not_found(authenticated_client.get(_url(organisme.id, uuid4())))
+
+    def test_recrutement_of_another_organisme_is_not_found_for_a_superviseur(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        autre_recrutement, _ = create_recrutement_with_candidature()
+
+        _assert_not_found(
+            authenticated_client.get(_url(organisme.id, autre_recrutement.pk))
+        )
+
+    def test_recrutement_without_log_returns_an_empty_list(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        body = response.json()
+        assert body["count"] == 0
+        assert body["results"] == []
+
+    def test_member_of_the_recrutement_reads_the_logs(
+        self, authenticated_client, test_user
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                role=AgentOrganismeRole.AGENT, utilisateur=test_user
+            )
+        )
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=agent,
+            role=AgentRecrutementRole.CONTRIBUTEUR.value,
+        )
+        _candidature_log(candidature)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["count"] == 1
+
+    def test_returns_the_logs_of_the_recrutement_and_its_candidatures_most_recent_first(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        autre_candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
+        now = datetime.now(tz=timezone.utc)
+        _candidature_log(candidature, occurred_at=now, details={"name": "candidature"})
+        _recrutement_log(
+            recrutement,
+            occurred_at=now - timedelta(days=1),
+            details={"name": "recrutement"},
+        )
+        for rang in (1, 2):
+            _candidature_log(
+                autre_candidature,
+                id=UUID(int=rang),
+                occurred_at=now - timedelta(days=2),
+                details={"name": f"meme-instant-{rang}"},
+            )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["name"] for log in response.json()["results"]] == [
+            "candidature",
+            "recrutement",
+            "meme-instant-2",
+            "meme-instant-1",
+        ]
+
+    def test_excludes_the_logs_of_another_recrutement_and_its_candidatures(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        autre_recrutement, autre_candidature = create_recrutement_with_candidature(
+            organisme
+        )
+        _candidature_log(candidature)
+        _recrutement_log(autre_recrutement)
+        _candidature_log(autre_candidature)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["object_id"] for log in response.json()["results"]] == [
+            str(candidature.id)
+        ]
+
+    def test_excludes_other_object_types_sharing_the_same_identifier(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        AuditLogDjangoFactory(
+            object_type=ObjectType.ORGANISME, object_id=recrutement.pk
+        )
+        AuditLogDjangoFactory(object_type=ObjectType.LEGACY, object_id=candidature.id)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["count"] == 0
+
+    def test_exposes_the_details_the_object_and_the_candidate_of_a_candidature_log(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                utilisateur=test_user,
+                candidature_kwargs={
+                    "candidat__utilisateur__first_name": "Carole",
+                    "candidat__utilisateur__last_name": "Marceo",
+                },
+            )
+        )
+        etape_id = str(uuid4())
+        _candidature_log(
+            candidature, details={"type": "etape", "id": etape_id, "name": "Entretien"}
+        )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert log["object_type"] == ObjectType.CANDIDATURE
+        assert log["object_id"] == str(candidature.id)
+        assert log["details"] == {"type": "etape", "id": etape_id, "name": "Entretien"}
+        assert (log["candidat_prenom"], log["candidat_nom"]) == ("Carole", "Marceo")
+
+    def test_a_recrutement_log_has_an_empty_candidate_name(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert log["object_type"] == ObjectType.RECRUTEMENT
+        assert (log["candidat_prenom"], log["candidat_nom"]) == ("", "")
+
+    def test_limit_param_caps_page_size(self, authenticated_client, test_user):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        for _ in range(NOMBRE_LOGS):
+            _candidature_log(candidature)
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk), {"limit": TAILLE_PAGE_LIMITEE}
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        body = response.json()
+        assert body["count"] == NOMBRE_LOGS
+        assert len(body["results"]) == TAILLE_PAGE_LIMITEE
+        assert body["next"] is not None
+
+    def test_does_not_trigger_n_plus_one_queries(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                role=AgentOrganismeRole.AGENT, utilisateur=test_user
+            )
+        )
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=agent,
+            role=AgentRecrutementRole.RECRUTEUR.value,
+        )
+        autre_candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
+        for _ in range(NOMBRE_LOGS):
+            _candidature_log(candidature)
+            _candidature_log(autre_candidature)
+            _recrutement_log(recrutement)
+
+        with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
+            response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
