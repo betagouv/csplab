@@ -2,6 +2,8 @@ from urllib.parse import urlparse
 from uuid import UUID, uuid4
 
 import pycountry
+from drf_spectacular.extensions import OpenApiSerializerFieldExtension
+from drf_spectacular.plumbing import ResolvedComponent
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
 from pydantic import ValidationError as PydanticValidationError
@@ -1226,7 +1228,31 @@ class LanguageInputSerializer(serializers.Serializer):
         return iso_code
 
 
-DOCUMENT_CHOICES = [(c.name, c.value) for c in RequiredDocument]
+class DocumentField(serializers.ChoiceField):
+    def __init__(self, **kwargs):
+        super().__init__(
+            choices=[(c.name, c.value) for c in RequiredDocument], **kwargs
+        )
+
+
+class DocumentFieldExtension(OpenApiSerializerFieldExtension):
+    target_class = DocumentField
+
+    def map_serializer_field(self, auto_schema, direction):
+        component = ResolvedComponent(
+            name="DocumentEnum",
+            type=ResolvedComponent.SCHEMA,
+            object=RequiredDocument,
+            schema={
+                "type": "string",
+                "enum": [c.name for c in RequiredDocument],
+                "description": "\n".join(
+                    f"* `{c.name}` - {c.value}" for c in RequiredDocument
+                ),
+            },
+        )
+        auto_schema.registry.register_on_missing(component)
+        return component.ref
 
 
 class CriteriaInputSerializer(serializers.Serializer):
@@ -1260,13 +1286,13 @@ class CriteriaInputSerializer(serializers.Serializer):
         + "\n".join(f"- `{d.label}`" for d in TALENTSOFT_STATE_DIPLOMAS),
     )
     documents_requis = serializers.ListField(
-        child=serializers.ChoiceField(choices=DOCUMENT_CHOICES),
+        child=DocumentField(),
         required=False,
         help_text="Documents obligatoires pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`.",
     )
     documents_optionnels = serializers.ListField(
-        child=serializers.ChoiceField(choices=DOCUMENT_CHOICES),
+        child=DocumentField(),
         required=False,
         help_text="Documents facultatifs pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois "

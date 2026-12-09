@@ -5650,11 +5650,11 @@ components:
       required:
       - detail
     DocumentEnum:
+      type: string
       enum:
       - CV
       - LETTRE_MOTIVATION
       - PORTFOLIO
-      type: string
       description: |-
         * `CV` - CV
         * `LETTRE_MOTIVATION` - Lettre de motivation

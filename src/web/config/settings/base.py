@@ -454,7 +454,6 @@ SPECTACULAR_SETTINGS = {
         "presentation.api.openapi_hooks.postprocess_add_too_many_requests_response",
     ],
     "ENUM_NAME_OVERRIDES": {
-        "DocumentEnum": "presentation.ingestion.serializers.DOCUMENT_CHOICES",
         "MotifRefusEnum": (
             "infrastructure.django_apps.recruteur.enums.motif_refus.MotifRefus"
         ),
