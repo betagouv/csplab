@@ -16,7 +16,7 @@ amends:
   - ADR-007
 ---
 
-# ADR-009 : Retour à un Django idiomatique — abandon de la clean architecture stricte
+# ADR-009 : Retour à un Django idiomatique et abandon de la clean architecture stricte
 
 ## Context
 
