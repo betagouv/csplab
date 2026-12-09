@@ -19,10 +19,7 @@ CONNECTED = {
 
 
 def check(page: Page, live_server, name: str) -> None:
-    try:
-        assert_no_axe_violations(page)
-    except AssertionError as violations:
-        pytest.xfail(f"{name}: {violations}")
+    assert_no_axe_violations(page)
 
 
 @pytest.mark.accessibility

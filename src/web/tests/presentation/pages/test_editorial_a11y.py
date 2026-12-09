@@ -1,15 +1,21 @@
 from http import HTTPStatus
+from io import BytesIO
 
 import pytest
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.urls import reverse
+from PIL import Image as PilImage
 from playwright.sync_api import Page
-from wagtail.models import Locale, Site
+from wagtail.images.models import Image
+from wagtail.models import Collection, Locale, Site
 from wagtail.models import Page as WagtailPage
 
+from presentation.editorial import seed_data
 from presentation.editorial.models import (
     AdviceIndexPage,
     AdvicePage,
+    FreePage,
     NewsIndexPage,
     NewsPage,
     TerritoryIndexPage,
@@ -25,7 +31,25 @@ PAGES = {
     "conseil": lambda: "/conseils/conseil-1/",
     "territoire": lambda: "/territoire/normandie/",
     "marque employeur": lambda: "/territoire/normandie/marque-employeur/",
+    "page libre de démonstration": lambda: f"/{seed_data.FREE_PAGE_SLUG}/",
 }
+
+
+def demo_free_page_body() -> list:
+    if Collection.get_first_root_node() is None:
+        Collection.add_root(name="Racine")
+    buffer = BytesIO()
+    PilImage.new("RGB", (800, 450), (0, 0, 145)).save(buffer, "PNG")
+    image = Image.objects.create(
+        title="Image de démonstration",
+        file=ContentFile(buffer.getvalue(), name="demo.png"),
+        width=800,
+        height=450,
+    )
+    return [
+        (kind, {**value, "image": image} if kind == "image" else value)
+        for kind, value in seed_data.FREE_PAGE_BODY
+    ]
 
 
 @pytest.fixture
@@ -37,6 +61,13 @@ def contenu_editorial(live_server) -> None:
     )
     Site.objects.update_or_create(
         is_default_site=True, defaults={"hostname": "localhost", "root_page": home}
+    )
+    home.add_child(
+        instance=FreePage(
+            title=seed_data.FREE_PAGE_TITLE,
+            slug=seed_data.FREE_PAGE_SLUG,
+            body=demo_free_page_body(),
+        )
     )
     actualites = home.add_child(
         instance=NewsIndexPage(title="Actualités", slug="actualites")
@@ -85,7 +116,4 @@ class TestEditorialPagesAccessibility:
     ) -> None:
         response = page.goto(f"{live_server.url}{PAGES[name]()}")
         assert response.status == HTTPStatus.OK
-        try:
-            assert_no_axe_violations(page)
-        except AssertionError as violations:
-            pytest.xfail(str(violations))
+        assert_no_axe_violations(page)
