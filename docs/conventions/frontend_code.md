@@ -1,0 +1,56 @@
+# Conventions de code du front
+
+Règles d'écriture des composants, des composables, des types et des styles du front Vue. L'[architecture du front](frontend_architecture.md) dit où ranger chaque fichier.
+
+ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en tête de fichier, la casse des props, des événements et des composants dans un template, et `interface` pour un objet. `mise run front:check` lance le lint, les types et les tests du front.
+
+## Composants
+
+- Un composant de feature hors de `views/` a un nom qui finit par la forme qu'il prend :
+  - `Section` : un bloc d'une vue, sans route ;
+  - `Dialog`, `Drawer`, `Popover` : un conteneur qu'une vue ouvre ;
+  - `Form` : un formulaire placé dans un tiroir, une popover ou une boîte de dialogue ;
+  - `List`, `Card`, `Column`, `Cell` : un élément d'une liste, d'un tableau ou d'un kanban.
+
+  Un composant d'une autre forme a un nom qui dit ce qu'il fait (`CandidaturesToolbar`, `TagPicker`).
+- Le préfixe `Csp` est réservé aux composants du kit.
+- Les props et les événements sont typés par `defineProps<T>()` et `defineEmits<T>()`. Un événement porte le nom de l'action (`save`, `remove`), pas celui de l'événement du DOM.
+- Un formulaire ouvert dans un `CspDrawer` ou un `CspPopover` est un composant à part, placé dans leur slot : il est démonté à la fermeture et repart de ses props à chaque ouverture. Le parent remet à zéro l'état qu'il possède, comme une erreur du serveur, dans la fonction qui ouvre ou ferme. Le formulaire calcule ses erreurs par `computed`, et reçoit le refus du serveur par une prop (`emailError`).
+- La phrase d'une boîte de dialogue de confirmation va dans la prop ou le slot `description` de `CspDialog`, qui la relie par `aria-describedby`.
+
+## Composables
+
+- Le nom d'un composable commence par `use`.
+- Un composable renvoie un objet qui expose l'état et les actions.
+
+## Nommage
+
+- La langue des identifiants suit les [règles de nommage](identifier_naming.md).
+- Fichiers Vue en PascalCase (`CandidatureKanbanCard.vue`), fichiers TypeScript en camelCase (`useTags.ts`). Les tests et les stories d'un composant prennent son nom (`CspButton.stories.ts`). Un fichier de constantes prend le nom de son entité en kebab-case (`etape-recrutement.ts`).
+- Noms de routes en kebab-case (`recrutement-candidatures-kanban`).
+
+## TypeScript
+
+- Un type de l'API est un alias d'un schéma de `@/types/api` : `export type Tag = components['schemas']['TagDetail']`.
+- Le corps d'une requête a le suffixe `Payload` (`CreateTagPayload`).
+
+## CSS
+
+- Un composant a un bloc `<style scoped lang="scss">`. Le contenu qu'un composant du kit rend dans un portail de Reka (menu, popover, tiroir, infobulle, notification) a un bloc sans `scoped`, dont chaque sélecteur commence par la classe du composant.
+- Les classes suivent un BEM allégé (`__element`, `--modifier`). Les classes du kit ont le préfixe `csp-`.
+- Seul `styles/` contient des styles globaux.
+- L'imbrication SCSS s'arrête à deux niveaux. `&` sert pour les modificateurs et les pseudo-classes, et une classe BEM à plat remplace un niveau de plus.
+
+### Variables CSS
+
+On nomme les variables CSS sur trois niveaux, selon la décision [« Un seul dessin par rôle »](../user-interface-decisions/DDR-007-one-design-per-role.md).
+
+- Les primitives sont les tokens du DSFR (`styles/dsfr-tokens-options.css`, `styles/dsfr-tokens-decisions.css`) et les échelles du kit : `--csp-space-*`, `--csp-font-size-*`, `--csp-font-weight-*`, `--csp-line-height-*`, `--csp-z-*`, `--csp-motion-easing-*`, `--csp-motion-duration-*`.
+- Le nom d'une variable de rôle suit la forme `--csp-<rôle>-<propriété>`, avec l'état en dernier (`--csp-raised-shadow-hover`). Sa valeur est une primitive, une autre variable de rôle, ou une valeur écrite quand aucune échelle ne la donne.
+- Le nom d'une variable de composant suit la forme `--csp-<composant>-<partie>-<propriété>` (`--csp-kanban-column-padding`).
+
+- Un composant lit une variable de rôle quand la valeur a le même sens ailleurs dans l'interface, et une variable de composant quand la valeur lui appartient. Un rôle a sa variable dès que deux composants écrivent la même valeur pour lui.
+- `styles/csp-variables.css` déclare les variables de rôle, avec le thème sombre et les media queries, et les variables de composant que lisent plusieurs composants. Le commentaire au-dessus du bloc d'un rôle définit ce rôle. Un composant déclare une variable de composant qu'il est seul à lire.
+- Un parent règle une variable de composant de son enfant sur son propre sélecteur, comme `CandidaturePanelView.vue` règle `--csp-drawer-padding-inline` pour `CspDrawer`. L'enfant la lit avec une valeur de repli et ne la déclare pas.
+
+`styles/csp-variables.test.ts` échoue quand un nom `--csp-*` écrit dans `src/` n'a pas de déclaration, et quand un fichier hors de `styles/` déclare une variable de `styles/csp-variables.css`.
