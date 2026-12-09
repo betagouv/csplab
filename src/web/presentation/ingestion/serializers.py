@@ -1255,6 +1255,21 @@ class DocumentFieldExtension(OpenApiSerializerFieldExtension):
         return component.ref
 
 
+class DocumentListField(serializers.ListField):
+    child = DocumentField()
+
+    def __init__(self, **kwargs):
+        super().__init__(required=False, **kwargs)
+
+    def to_internal_value(self, data):
+        documents = super().to_internal_value(data)
+        if len(documents) != len(set(documents)):
+            raise serializers.ValidationError(
+                "Chaque document ne peut être cité qu'une fois."
+            )
+        return documents
+
+
 class CriteriaInputSerializer(serializers.Serializer):
     diplome_niveau = serializers.IntegerField(
         min_value=Diploma.MIN_DIPLOMA_LEVEL,
@@ -1285,15 +1300,11 @@ class CriteriaInputSerializer(serializers.Serializer):
         "indicative, toute autre valeur reste acceptée :\n\n"
         + "\n".join(f"- `{d.label}`" for d in TALENTSOFT_STATE_DIPLOMAS),
     )
-    documents_requis = serializers.ListField(
-        child=DocumentField(),
-        required=False,
+    documents_requis = DocumentListField(
         help_text="Documents obligatoires pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`.",
     )
-    documents_optionnels = serializers.ListField(
-        child=DocumentField(),
-        required=False,
+    documents_optionnels = DocumentListField(
         help_text="Documents facultatifs pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois "
         "dans `documents_requis` et dans `documents_optionnels`.",
@@ -1324,12 +1335,6 @@ class CriteriaInputSerializer(serializers.Serializer):
             raise serializers.ValidationError(DUPLICATE_LANGUAGE)
         return value
 
-    def validate_documents_requis(self, value):
-        return _unique_documents(value)
-
-    def validate_documents_optionnels(self, value):
-        return _unique_documents(value)
-
     def validate(self, attrs):
         both = set(attrs.get("documents_requis") or []) & set(
             attrs.get("documents_optionnels") or []
@@ -1342,14 +1347,6 @@ class CriteriaInputSerializer(serializers.Serializer):
                 }
             )
         return attrs
-
-
-def _unique_documents(value):
-    if len(value) != len(set(value)):
-        raise serializers.ValidationError(
-            "Chaque document ne peut être cité qu'une fois."
-        )
-    return value
 
 
 class ConditionsInputSerializer(serializers.Serializer):
