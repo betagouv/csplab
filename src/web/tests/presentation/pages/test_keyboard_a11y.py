@@ -1,9 +1,9 @@
 import pytest
 from django.urls import reverse
-from playwright.sync_api import Page
+from playwright.sync_api import Page, ViewportSize
 
-DESKTOP = {"width": 1280, "height": 900}
-MOBILE = {"width": 400, "height": 800}
+DESKTOP: ViewportSize = {"width": 1280, "height": 900}
+MOBILE: ViewportSize = {"width": 400, "height": 800}
 ACTIVE_LABEL = """() => {
     const el = document.activeElement;
     return (el.textContent || el.getAttribute('aria-label') || el.tagName).trim();
@@ -11,7 +11,7 @@ ACTIVE_LABEL = """() => {
 ACTIVE_INSIDE = "selector => !!document.activeElement.closest(selector)"
 
 
-def open_home(page: Page, live_server, viewport: dict) -> None:
+def open_home(page: Page, live_server, viewport: ViewportSize) -> None:
     page.set_viewport_size(viewport)
     page.goto(f"{live_server.url}{reverse('pages:home')}")
     page.wait_for_load_state("load")
@@ -67,14 +67,14 @@ class TestKeyboardNavigation:
         button = page.locator("#fr-btn-menu-mobile")
         button.click(timeout=2000)
         menu = page.locator("#fr-menu-mobile")
-        assert "fr-modal--opened" in menu.get_attribute("class")
+        assert "fr-modal--opened" in (menu.get_attribute("class") or "")
 
         for _ in range(8):
             page.keyboard.press("Tab")
             assert page.evaluate(ACTIVE_INSIDE, "#fr-menu-mobile")
 
         page.keyboard.press("Escape")
-        assert "fr-modal--opened" not in menu.get_attribute("class")
+        assert "fr-modal--opened" not in (menu.get_attribute("class") or "")
         assert button.evaluate("el => el === document.activeElement")
 
     def test_candidate_drawer_traps_focus_and_closes_with_escape(

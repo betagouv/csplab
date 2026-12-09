@@ -1,5 +1,6 @@
 from http import HTTPStatus
 from io import BytesIO
+from typing import Any, cast
 
 import pytest
 from django.conf import settings
@@ -47,7 +48,12 @@ def demo_free_page_body() -> list:
         height=450,
     )
     return [
-        (kind, {**value, "image": image} if kind == "image" else value)
+        (
+            kind,
+            {**cast("dict[str, Any]", value), "image": image}
+            if kind == "image"
+            else value,
+        )
         for kind, value in seed_data.FREE_PAGE_BODY
     ]
 
@@ -115,5 +121,6 @@ class TestEditorialPagesAccessibility:
         self, page: Page, live_server, contenu_editorial, name: str
     ) -> None:
         response = page.goto(f"{live_server.url}{PAGES[name]()}")
+        assert response is not None
         assert response.status == HTTPStatus.OK
         assert_no_axe_violations(page)

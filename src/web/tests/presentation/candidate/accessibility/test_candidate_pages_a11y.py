@@ -6,7 +6,7 @@ from playwright.sync_api import Page
 
 from tests.utils.axe import assert_no_axe_violations
 
-PUBLIC = {
+PUBLIC: dict[str, tuple[str, list[str]]] = {
     "connexion": ("candidate:login", []),
     "conseils": ("candidate:advice", []),
 }
@@ -30,6 +30,7 @@ class TestCandidatePagesAccessibility:
     ) -> None:
         route, args = PUBLIC[name]
         response = page.goto(f"{live_server.url}{reverse(route, args=args)}")
+        assert response is not None
         assert response.status == HTTPStatus.OK
         assert reverse(route, args=args) in page.url
         check(page, live_server, name)
@@ -41,6 +42,7 @@ class TestCandidatePagesAccessibility:
         page.goto(f"{live_server.url}{reverse('candidate:franceconnect')}")
         route, args = CONNECTED[name]
         response = page.goto(f"{live_server.url}{reverse(route, args=args)}")
+        assert response is not None
         assert response.status == HTTPStatus.OK
         assert reverse(route, args=args) in page.url
         check(page, live_server, name)
