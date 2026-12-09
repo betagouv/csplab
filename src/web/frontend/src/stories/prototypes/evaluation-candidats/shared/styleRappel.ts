@@ -2,10 +2,11 @@
 // à faire cohabiter avec les étiquettes) ; choisie par la story.
 // - pastilles : rang en pastille bleue, total coloré, badge « Non favorable » (1re version) ;
 // - discret : une ligne de texte gris sur la ligne de la date, sans couleur ;
-// - coin : le rang seul, en haut à droite de la carte ; le reste en infobulle.
+// - coin : le rang seul, en haut à droite de la carte ; le reste en infobulle ;
+// - coin-pouce : essai du 09/12/2026, le rang en haut à droite précédé du pouce de l'avis général.
 import { ref } from 'vue'
 
-export type StyleRappel = 'pastilles' | 'discret' | 'coin'
+export type StyleRappel = 'pastilles' | 'discret' | 'coin' | 'coin-pouce'
 
 // Version retenue par Alice (08/12/2026) : le rang seul en haut à droite.
 export const styleRappel = ref<StyleRappel>('coin')

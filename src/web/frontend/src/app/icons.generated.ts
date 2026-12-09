@@ -121,7 +121,9 @@ import riSunLine from '@iconify-icons/ri/sun-line'
 import riTableLine from '@iconify-icons/ri/table-line'
 import riTaskLine from '@iconify-icons/ri/task-line'
 import riTeamLine from '@iconify-icons/ri/team-line'
+import riThumbDownFill from '@iconify-icons/ri/thumb-down-fill'
 import riThumbDownLine from '@iconify-icons/ri/thumb-down-line'
+import riThumbUpFill from '@iconify-icons/ri/thumb-up-fill'
 import riThumbUpLine from '@iconify-icons/ri/thumb-up-line'
 import riTimeLine from '@iconify-icons/ri/time-line'
 import riUpload2Line from '@iconify-icons/ri/upload-2-line'
@@ -252,7 +254,9 @@ addIcon('ri:sun-line', riSunLine)
 addIcon('ri:table-line', riTableLine)
 addIcon('ri:task-line', riTaskLine)
 addIcon('ri:team-line', riTeamLine)
+addIcon('ri:thumb-down-fill', riThumbDownFill)
 addIcon('ri:thumb-down-line', riThumbDownLine)
+addIcon('ri:thumb-up-fill', riThumbUpFill)
 addIcon('ri:thumb-up-line', riThumbUpLine)
 addIcon('ri:time-line', riTimeLine)
 addIcon('ri:upload-2-line', riUpload2Line)

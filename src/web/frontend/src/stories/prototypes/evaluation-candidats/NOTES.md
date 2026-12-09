@@ -170,3 +170,7 @@ distinctes, ou un onglet de page lu sur la route parente.
 - Ordre : Profil (inchangé, en tête), **Avis général** (pouces, argumentaire, mention sur la consultation, avis d'entretien en texte libre), **Avis détaillé** (5 critères, total, autres outils), **Priorité légale**.
 - Circuit : une seule personne valide le classement pour l'instant.
 - Texte libre de l'avis d'entretien retiré de la fiche (Alice, 09/12/2026) : les équipes utiliseront les notes du panneau.
+
+## Kanban : essai du pouce de l'avis général (09/12/2026)
+
+- Story 0 quater : en haut à droite de la carte, le pouce de l'avis général (vert plein favorable, rouge plein défavorable), puis le rang. Infobulle : avis, rang, total. Sans avis, la carte reste comme la version retenue (rang seul).

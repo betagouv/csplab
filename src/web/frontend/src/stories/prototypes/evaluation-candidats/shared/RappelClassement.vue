@@ -46,6 +46,11 @@ const description = computed(() => {
     : notes
   return refusee.value ? `${rang}, avis non favorable` : rang
 })
+
+// Essai « coin-pouce » (Alice, 09/12/2026) : pouce de l'avis général à côté du rang.
+const avis = computed(() => (ligne.value ? evaluationDe(ligne.value).conclusion : null))
+const LIBELLES_AVIS = { favorable: 'Avis général favorable', non_favorable: 'Avis général défavorable' } as const
+const descriptionPouce = computed(() => [avis.value ? LIBELLES_AVIS[avis.value] : '', description.value.replace(', avis non favorable', '')].filter(Boolean).join('. '))
 </script>
 
 <template>
@@ -107,6 +112,34 @@ const description = computed(() => {
     <template v-else>{{ notes ? `${notes}/5 notés` : 'À évaluer' }}</template>
   </span>
 
+  <!-- Coin et pouce : le pouce de l'avis général, puis le rang, en haut à droite -->
+  <span
+    v-else-if="ligne && styleRappel === 'coin-pouce' && (place?.rang || avis)"
+    class="rappel-coin"
+    :class="{ 'rappel-coin--refusee': refusee }"
+    :title="descriptionPouce"
+  >
+    <CspIcon
+      v-if="avis"
+      class="rappel-coin__pouce"
+      :class="`rappel-coin__pouce--${avis}`"
+      :name="avis === 'favorable' ? 'ri:thumb-up-fill' : 'ri:thumb-down-fill'"
+      :size="14"
+      aria-hidden="true"
+    />
+    <CspIcon
+      v-if="motif"
+      name="ri:arrow-up-line"
+      :size="12"
+      aria-hidden="true"
+    />
+    <span
+      v-if="place?.rang"
+      aria-hidden="true"
+    >{{ ordinal(final ?? place.rang) }}</span>
+    <span class="sr-only">{{ descriptionPouce }}</span>
+  </span>
+
   <!-- Coin : le rang seul en haut à droite ; total et avis en infobulle -->
   <span
     v-else-if="ligne && styleRappel === 'coin' && place?.rang"
@@ -162,6 +195,18 @@ const description = computed(() => {
   &--refusee {
     color: var(--text-mention-grey);
     text-decoration: line-through;
+  }
+}
+
+.rappel-coin__pouce {
+  margin-right: 0.25rem;
+
+  &--favorable {
+    color: var(--text-default-success);
+  }
+
+  &--non_favorable {
+    color: var(--text-default-error);
   }
 }
 

@@ -52,6 +52,12 @@ export const RappelPastilles: Story = { name: '0 bis. Kanban — rappel en pasti
     styleRappel.value = 'coin'
   }
 } }
+export const RappelPouce: Story = { name: '0 quater. Kanban — rang en haut à droite avec le pouce de l\'avis général (essai)', render: story(), beforeEach: () => {
+  styleRappel.value = 'coin-pouce'
+  return () => {
+    styleRappel.value = 'coin'
+  }
+} }
 export const RappelTexte: Story = { name: '0 ter. Kanban — rappel en texte gris sur la ligne de la date', render: story(), beforeEach: () => {
   styleRappel.value = 'discret'
   return () => {

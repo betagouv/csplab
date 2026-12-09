@@ -58,7 +58,8 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
     size="sm"
     class="candidature-kanban-card"
     :class="{
-      'candidature-kanban-card--rappel-coin': styleRappel === 'coin',
+      'candidature-kanban-card--rappel-coin': styleRappel === 'coin' || styleRappel === 'coin-pouce',
+      'candidature-kanban-card--rappel-pouce': styleRappel === 'coin-pouce',
       'candidature-kanban-card--dragging': isDragging,
       'candidature-kanban-card--current': isCurrent,
       'candidature-kanban-card--moved': isJustMoved,
@@ -78,7 +79,7 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
       </RouterLink>
       <!-- Proto : rang en haut à droite (variante « coin »). -->
       <RappelClassement
-        v-if="styleRappel === 'coin'"
+        v-if="styleRappel === 'coin' || styleRappel === 'coin-pouce'"
         :candidature-uuid="candidature.uuid"
       />
     </template>
@@ -207,6 +208,14 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
 
   .candidature-kanban-card__link {
     padding-right: 2rem;
+  }
+}
+
+.candidature-kanban-card--rappel-pouce {
+  position: relative;
+
+  .candidature-kanban-card__link {
+    padding-right: 3.25rem;
   }
 }
 
