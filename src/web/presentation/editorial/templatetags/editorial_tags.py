@@ -1,6 +1,8 @@
 from django import template
 from django.templatetags.static import static
 
+from presentation.editorial.rich_text import render_rich_text
+
 register = template.Library()
 
 
@@ -15,3 +17,8 @@ def image_src(value: str) -> str:
         return static(value)
     except ValueError:
         return ""
+
+
+@register.filter
+def richtext_clean(value):
+    return render_rich_text(getattr(value, "source", value) or "")

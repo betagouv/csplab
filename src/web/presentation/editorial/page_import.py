@@ -15,6 +15,7 @@ from wagtail.models import Page, Site
 
 from presentation.editorial.blocks import FREE_PAGE_BLOCKS
 from presentation.editorial.models import FreePage
+from presentation.editorial.rich_text import clean_block_value
 
 BLOCKS = dict(FREE_PAGE_BLOCKS)
 PAGE_KEYS = {"titre", "slug", "parent", "blocs"}
@@ -246,6 +247,9 @@ def _clean_blocks(raw_blocks):
         label = f"Bloc {position} ({item['type']})"
         try:
             value = block.clean(block.to_python(item["value"]))
+            value = block.to_python(
+                clean_block_value(block, block.get_prep_value(value))
+            )
         except ValidationError as exc:
             errors += _validation_messages(label, exc)
         except (TypeError, ValueError, KeyError, AttributeError):
