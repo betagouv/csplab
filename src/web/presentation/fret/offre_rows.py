@@ -211,6 +211,7 @@ _CRITERIA = [
     ("experience", "Niveau d'expérience", _enum(ExperienceLevel)),
     ("specialisations", "Spécialisations", _text_list),
     ("documents_requis", "Documents requis", _enum_list(RequiredDocument)),
+    ("documents_optionnels", "Documents facultatifs", _enum_list(RequiredDocument)),
     ("competences_requises", "Compétences requises", None),
     ("langues", "Langues", _languages),
 ]

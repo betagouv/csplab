@@ -5346,9 +5346,16 @@ components:
         documents_requis:
           type: array
           items:
-            $ref: '#/components/schemas/DocumentsRequisEnum'
-          description: 'Documents à transmettre pour candidater, sans doublon : `CV`,
+            $ref: '#/components/schemas/DocumentEnum'
+          description: 'Documents obligatoires pour candidater, sans doublon : `CV`,
             `LETTRE_MOTIVATION`, `PORTFOLIO`.'
+        documents_optionnels:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentEnum'
+          description: 'Documents facultatifs pour candidater, sans doublon : `CV`,
+            `LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois
+            dans `documents_requis` et dans `documents_optionnels`.'
         competences_requises:
           type: string
           nullable: true
@@ -5642,7 +5649,7 @@ components:
           type: string
       required:
       - detail
-    DocumentsRequisEnum:
+    DocumentEnum:
       enum:
       - CV
       - LETTRE_MOTIVATION
