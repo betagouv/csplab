@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
+import pytest
 from django.urls import reverse
 from rest_framework import status
 
@@ -69,56 +70,64 @@ def _assert_not_found(response):
     assert response.json() == {"error": "Not found."}
 
 
+def _agent_outside_the_organisme(test_user):
+    create_organisme_with_agent(utilisateur=test_user)
+    recrutement, _ = create_recrutement_with_candidature()
+    return recrutement.organisme_id, recrutement.pk
+
+
+def _agent_without_recrutement_role(test_user):
+    _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+        role=AgentOrganismeRole.AGENT, utilisateur=test_user
+    )
+    return organisme.id, recrutement.pk
+
+
+def _unknown_organisme(test_user):
+    _, _, recrutement, _ = create_recrutement_and_candidature_for_agent(
+        utilisateur=test_user
+    )
+    return uuid4(), recrutement.pk
+
+
+def _unknown_recrutement(test_user):
+    _, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+    )
+    return organisme.id, uuid4()
+
+
+def _recrutement_of_another_organisme_for_a_superviseur(test_user):
+    _, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+    )
+    autre_recrutement, _ = create_recrutement_with_candidature()
+    return organisme.id, autre_recrutement.pk
+
+
 class TestRecrutementLogsView:
     def test_anonymous_access_is_unauthorized(self, api_client):
         response = api_client.get(_url(uuid4(), uuid4()))
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-    def test_agent_outside_the_organisme_is_not_found(
-        self, authenticated_client, test_user
-    ):
-        create_organisme_with_agent(utilisateur=test_user)
-        recrutement, _ = create_recrutement_with_candidature()
+    @pytest.mark.parametrize(
+        "prepare",
+        [
+            _agent_outside_the_organisme,
+            _agent_without_recrutement_role,
+            _unknown_organisme,
+            _unknown_recrutement,
+            _recrutement_of_another_organisme_for_a_superviseur,
+        ],
+        ids=lambda prepare: prepare.__name__.removeprefix("_"),
+    )
+    def test_is_not_found(self, authenticated_client, test_user, prepare):
+        organisme_uuid, recrutement_uuid = prepare(test_user)
 
-        _assert_not_found(
-            authenticated_client.get(_url(recrutement.organisme_id, recrutement.pk))
-        )
+        response = authenticated_client.get(_url(organisme_uuid, recrutement_uuid))
 
-    def test_agent_without_recrutement_role_is_not_found(
-        self, authenticated_client, test_user
-    ):
-        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
-            role=AgentOrganismeRole.AGENT, utilisateur=test_user
-        )
-
-        _assert_not_found(authenticated_client.get(_url(organisme.id, recrutement.pk)))
-
-    def test_unknown_organisme_is_not_found(self, authenticated_client, test_user):
-        _, _, recrutement, _ = create_recrutement_and_candidature_for_agent(
-            utilisateur=test_user
-        )
-
-        _assert_not_found(authenticated_client.get(_url(uuid4(), recrutement.pk)))
-
-    def test_unknown_recrutement_is_not_found(self, authenticated_client, test_user):
-        _, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
-        )
-
-        _assert_not_found(authenticated_client.get(_url(organisme.id, uuid4())))
-
-    def test_recrutement_of_another_organisme_is_not_found_for_a_superviseur(
-        self, authenticated_client, test_user
-    ):
-        _, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
-        )
-        autre_recrutement, _ = create_recrutement_with_candidature()
-
-        _assert_not_found(
-            authenticated_client.get(_url(organisme.id, autre_recrutement.pk))
-        )
+        _assert_not_found(response)
 
     def test_recrutement_without_log_returns_an_empty_list(
         self, authenticated_client, test_user
