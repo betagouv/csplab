@@ -1,14 +1,10 @@
 import os
 import secrets
-from io import BytesIO
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
-from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
-from PIL import Image as PilImage
-from wagtail.images.models import Image
 from wagtail.models import (
     Collection,
     GroupCollectionPermission,
@@ -17,6 +13,7 @@ from wagtail.models import (
 )
 
 from presentation.editorial import seed_data
+from presentation.editorial.demo_images import with_demo_images
 from presentation.editorial.models import (
     AdviceIndexPage,
     AdvicePage,
@@ -28,6 +25,7 @@ from presentation.editorial.models import (
     TerritoryPage,
 )
 
+SITE_NAME = "Choisir le service public"
 _PAGE_PERMISSIONS = (
     "add_page",
     "change_page",
@@ -66,7 +64,9 @@ class Command(BaseCommand):
     help = "Crée les pages éditoriales (actualités, conseils, territoires)."
 
     def handle(self, *args, **options):
-        home = Site.objects.get(is_default_site=True).root_page
+        site = Site.objects.get(is_default_site=True)
+        Site.objects.filter(pk=site.pk).update(site_name=SITE_NAME)
+        home = site.root_page
         news_index, _ = _get_or_add(
             home, NewsIndexPage, "actualites", title="Actualités"
         )
@@ -95,24 +95,12 @@ class Command(BaseCommand):
         if existing:
             self.stdout.write(f"Page libre : {existing.specific.url}")
             return
-        buffer = BytesIO()
-        PilImage.new("RGB", (800, 450), (0, 0, 145)).save(buffer, "PNG")
-        image = Image.objects.create(
-            title="Image de démonstration",
-            file=ContentFile(buffer.getvalue(), name="demo-page-libre.png"),
-            width=800,
-            height=450,
-        )
-        body = [
-            (kind, {**value, "image": image} if kind == "image" else value)
-            for kind, value in seed_data.FREE_PAGE_BODY
-        ]
         page, _ = _get_or_add(
             home,
             FreePage,
             seed_data.FREE_PAGE_SLUG,
             title=seed_data.FREE_PAGE_TITLE,
-            body=body,
+            body=with_demo_images(seed_data.FREE_PAGE_BODY),
         )
         self.stdout.write(f"Page libre : {page.url}")
 
