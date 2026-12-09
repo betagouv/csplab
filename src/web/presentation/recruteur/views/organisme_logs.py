@@ -1,0 +1,51 @@
+from django.db.models import QuerySet
+from django.http import Http404
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import exceptions, status
+from rest_framework.generics import ListAPIView
+from rest_framework.response import Response
+
+from application.recruteur.services.list_organisme_logs import list_organisme_logs
+from domain.commons.errors.organisme_errors import OrganismeNexistePas
+from domain.identite.errors.organisme_permission_errors import OrganismePermissionError
+from infrastructure.django_apps.commons.models import AuditLogModel
+from presentation.api.authentication import SessionApiMixin
+from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.commons.conditional_get import ConditionalGetMixin
+from presentation.commons.pagination import PageNumberLimitPagination
+from presentation.recruteur.serializers import AuditLogSerializer
+
+
+@extend_schema_view(
+    get=extend_schema(
+        summary="Journal d'activité d'un organisme et de ses recrutements",
+        tags=["recruteur"],
+        responses={
+            **generic_response_format,
+            200: AuditLogSerializer(many=True),
+            400: GenericErrorSerializer,
+        },
+    ),
+)
+class OrganismeLogsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
+    serializer_class = AuditLogSerializer
+    pagination_class = PageNumberLimitPagination
+
+    def get_queryset(self) -> QuerySet[AuditLogModel]:
+        return list_organisme_logs(
+            organisme_id=self.kwargs["organisme_uuid"],
+            utilisateur=self.request.user,
+        )
+
+    def handle_exception(self, exc: Exception) -> Response:
+        if isinstance(exc, (OrganismePermissionError, OrganismeNexistePas)):
+            return Response(
+                GenericErrorSerializer({"error": "Not found."}).data,
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if isinstance(exc, (exceptions.APIException, Http404)):
+            return super().handle_exception(exc)
+        return Response(
+            GenericErrorSerializer({"error": "Unexpected error"}).data,
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
