@@ -1,6 +1,6 @@
-# Architecture du front
+# Organisation du front
 
-Règles de rangement du front Vue, dans `src/web/frontend/src` ([ADR-010](../architecture-decisions/ADR-010-frontend-location.md)). Les [conventions de code](frontend_code.md) et les [conventions des tests](frontend_tests.md) complètent ce document.
+Règles de rangement du front Vue, dans `src/web/frontend/src`, que Django livre avec l'API ([ADR-017](../architecture-decisions/ADR-017-ats-single-delivery.md)). Les [conventions de code](frontend_code.md) et les [conventions des tests](frontend_tests.md) complètent ce document.
 
 ## Dossiers
 
@@ -23,7 +23,7 @@ src/web/frontend/src/
 
 ## Features
 
-Une feature est un domaine métier (`recrutements`, `candidatures`, `tags`). Elle contient :
+L'[ADR-018](../architecture-decisions/ADR-018-frontend-features.md) découpe le front en features métier. Une feature est un domaine métier (`recrutements`, `candidatures`, `tags`). Elle contient :
 
 - `views/` : les vues que le routeur monte ;
 - `components/` : ses autres composants, et `components/cells/` les cellules de ses tableaux ;
@@ -33,7 +33,7 @@ Une feature est un domaine métier (`recrutements`, `candidatures`, `tags`). Ell
 
 Règles que la personne qui relit vérifie :
 
-- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf `api/` (clés de requête, paramètres de chemin, utilisateur connecté, organisme, documents d'une candidature) et `stores/`.
+- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf l'utilisateur connecté, l'organisme et les documents d'une candidature, dans `api/` et `stores/`, comme le prévoit l'ADR-018.
 - Le dossier `features/shared/` est exclu. Un code commun à plusieurs features reste dans la feature qui le possède, qui l'expose à l'autre : `candidatures` importe `EtapeRecrutement` de `etapes-recrutement`. Un code commun sans métier va dans un dossier racine.
 - Un composable technique, dans `composables/`, ne nomme aucune notion du domaine. Dès qu'il parle de recrutement, d'étape ou de candidature, il va dans une feature.
 - Un nouveau fichier est dans le dossier que ce document lui donne.
@@ -62,7 +62,7 @@ L'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md) fa
 
 ## Données du serveur
 
-Les données du serveur passent par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/). On ne déclare pas de store Pinia (`defineStore`).
+L'[ADR-019](../architecture-decisions/ADR-019-frontend-server-data.md) fait lire les données du serveur par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/), sans store Pinia (`defineStore`).
 
 - `api.ts` déclare une fonction `async` par endpoint, typée par le schéma OpenAPI (`@/types/api`). Le client `api` gère le CSRF, la redirection vers la connexion et la traduction des erreurs.
 - `queries.ts` déclare les requêtes de la feature avec `defineQueryOptions`. Une requête prend sa clé dans `api/queryKeys.ts` et appelle une fonction de `api.ts`.

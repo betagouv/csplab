@@ -1,6 +1,6 @@
 # Conventions de code du front
 
-Règles d'écriture des composants, des composables, des types et des styles du front Vue. L'[architecture du front](frontend_architecture.md) dit où ranger chaque fichier.
+Règles d'écriture des composants, des composables, des types et des styles du front Vue. L'[organisation du front](frontend_organisation.md) dit où ranger chaque fichier.
 
 ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en tête de fichier, la casse des props, des événements et des composants dans un template, et `interface` pour un objet. `mise run front:check` lance le lint, les types et les tests du front.
 
