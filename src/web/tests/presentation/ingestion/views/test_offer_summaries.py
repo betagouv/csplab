@@ -435,6 +435,18 @@ def test_paginates_with_start_and_count(jwt_client):
             {"latitude": 45.7640, "longitude": 4.8357},
             id="geo",
         ),
+        pytest.param(
+            {"category": "B"},
+            {"categories": [Category.B.value]},
+            {"categories": [Category.B.value], "archived_at": NOW},
+            id="category_and_active",
+        ),
+        pytest.param(
+            {"category": "B", "verse": "FPT"},
+            {"categories": [Category.B.value], "verse": Verse.FPT.value},
+            {"categories": [Category.C.value], "verse": Verse.FPT.value},
+            id="category_and_verse",
+        ),
     ],
 )
 def test_filter_returns_only_matching_offers(jwt_client, params, matching, other):
