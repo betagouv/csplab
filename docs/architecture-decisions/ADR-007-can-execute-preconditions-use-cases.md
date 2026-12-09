@@ -7,7 +7,7 @@ decision-makers:
 amended-by: ADR-009
 ---
 
-# ADR-007 : `can_execute` — préconditions de coordination des use cases
+# ADR-007 : `can_execute`, préconditions de coordination des use cases
 
 > ⚠️ **Amendée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 
