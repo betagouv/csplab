@@ -6,7 +6,10 @@ set -uo pipefail
 JOB="${1:?usage: report-cron-job.sh <job> <command> [args...]}"
 shift
 
-source "$(dirname "${BASH_SOURCE[0]}")/inject_scaleway_env.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/inject_scaleway_env.sh" || {
+  echo "Could not load Scaleway secrets: cron job $JOB not run" >&2
+  exit 1
+}
 
 started_at=$(date +%s)
 "$@"

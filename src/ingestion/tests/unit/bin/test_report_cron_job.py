@@ -34,13 +34,17 @@ def webhook():
     server.shutdown()
 
 
-def run(*command: str, webhook_url: str | None = None) -> int:
+def run(
+    *command: str, webhook_url: str | None = None, extra_env: dict | None = None
+) -> int:
     env = {
         key: value
         for key, value in os.environ.items()
-        if key not in {"SCALEWAY_ENV", "CRON_REPORT_WEBHOOK_URL"}
+        if key
+        not in {"SCALEWAY_ENV", "SCALINGO_APPLICATION_ID", "CRON_REPORT_WEBHOOK_URL"}
     }
     env |= {"APP": "csplab-ingestion", "CRON_REPORT_WEBHOOK_TOKEN": PROBE_CREDENTIAL}
+    env |= extra_env or {}
     if webhook_url:
         env["CRON_REPORT_WEBHOOK_URL"] = webhook_url
     return subprocess.run(  # noqa: S603
@@ -68,6 +72,15 @@ def test_runs_the_job_without_a_webhook_configured():
 
 def test_keeps_the_job_exit_code_when_the_webhook_is_down():
     assert run("true", webhook_url="http://127.0.0.1:9/") == 0
+
+
+def test_does_not_run_the_job_when_secrets_cannot_be_loaded(tmp_path):
+    marker = tmp_path / "ran"
+
+    exit_code = run("touch", str(marker), extra_env={"SCALEWAY_ENV": "prod"})
+
+    assert exit_code == 1
+    assert not marker.exists()
 
 
 def test_web_copy_is_identical():
