@@ -58,6 +58,9 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
     PermissionAction.GET_RECRUTEMENT: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
+    PermissionAction.LIST_RECRUTEMENT_LOGS: frozenset(
+        {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
+    ),
     PermissionAction.GET_RECRUTEMENT_ETAPES: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
@@ -185,6 +188,13 @@ _RESPONSABLE_D_UN_RECRUTEMENT_REQUIS: frozenset[PermissionAction] = frozenset(
 # Actions pour lesquelles un MEMBRE doit avoir un rôle sur le recrutement
 _ROLES_RECRUTEMENT_REQUIS: dict[PermissionAction, frozenset[AgentRecrutementRole]] = {
     PermissionAction.GET_RECRUTEMENT: frozenset(
+        {
+            AgentRecrutementRole.RESPONSABLE,
+            AgentRecrutementRole.RECRUTEUR,
+            AgentRecrutementRole.CONTRIBUTEUR,
+        }
+    ),
+    PermissionAction.LIST_RECRUTEMENT_LOGS: frozenset(
         {
             AgentRecrutementRole.RESPONSABLE,
             AgentRecrutementRole.RECRUTEUR,
