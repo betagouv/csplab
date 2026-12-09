@@ -32,9 +32,9 @@ def candidature_url(recrutement_url, candidature) -> str:
 @pytest.fixture
 def candidature_log(candidature) -> AuditLogModel:
     superviseur = UserModel.objects.get(email=AGENT_EMAILS[SUPERVISEUR])
-    return AuditLogDjangoFactory(
+    return AuditLogDjangoFactory.create(
         object_type=ObjectType.CANDIDATURE,
         object_id=candidature.id,
-        action=AuditAction.NOTE_ADDED,
+        action=AuditAction.CANDIDATURE_ETAPE_CHANGED,
         actor_id=superviseur.username,
     )

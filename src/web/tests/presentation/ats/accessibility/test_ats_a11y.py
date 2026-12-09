@@ -25,6 +25,13 @@ def open_page(page: Page, url: str, role: ReadyContent, name: str | re.Pattern) 
     expect(page.locator(".csp-skeleton")).to_have_count(0)
 
 
+def open_candidature_panel(
+    page: Page, url: str, role: ReadyContent, name: str | re.Pattern
+) -> None:
+    open_page(page, url, role, name)
+    expect(page.get_by_role("dialog", name=CANDIDAT_NAME)).to_be_visible()
+
+
 def open_kanban(page: Page, recrutement_url: str) -> None:
     open_page(page, recrutement_url, "link", CANDIDAT_NAME)
 
@@ -88,14 +95,12 @@ class TestAtsAccessibility:
         ("path", "role", "name"),
         [
             ("", "heading", "Curriculum vitae"),
-            ("/historique", "heading", "1 activité récente"),
             ("/documents", "heading", re.compile("^1 document")),
             ("/notes", "text", "Aucune note sur cette candidature"),
             ("/messages", "heading", "Conversation"),
             ("/messages/nouveau", "heading", "Créer une nouvelle conversation"),
         ],
     )
-    @pytest.mark.usefixtures("candidature_log")
     def test_candidature_panel_has_no_axe_violation(
         self,
         superviseur_page: Page,
@@ -104,9 +109,20 @@ class TestAtsAccessibility:
         role: ReadyContent,
         name: str | re.Pattern,
     ) -> None:
-        open_page(superviseur_page, candidature_url + path, role, name)
-        panel = superviseur_page.get_by_role("dialog", name=CANDIDAT_NAME)
-        expect(panel).to_be_visible()
+        open_candidature_panel(superviseur_page, candidature_url + path, role, name)
+
+        assert_no_axe_violations(superviseur_page)
+
+    @pytest.mark.usefixtures("candidature_log")
+    def test_candidature_history_has_no_axe_violation(
+        self, superviseur_page: Page, candidature_url: str
+    ) -> None:
+        open_candidature_panel(
+            superviseur_page,
+            candidature_url + "/historique",
+            "heading",
+            "1 activité récente",
+        )
 
         assert_no_axe_violations(superviseur_page)
 
