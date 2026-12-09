@@ -3894,8 +3894,10 @@ paths:
 
         Cette API permet de créer ou mettre à jour, entre 1 et 100 offres d'emploi à la fois, via un payload JSON.
 
-        - Les offres sont identifiées par leur champs `identification.reference` et `identification.source`.
+        - Les offres sont identifiées par leur `identification.reference` et le `source_id` de l'appel.
         - Une offre existante est mise à jour, une offre inconnue est créée.
+        - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
+        - Une offre archivée renvoyée est réactivée.
 
         # Référence générée automatiquement
 

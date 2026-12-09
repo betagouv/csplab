@@ -358,6 +358,11 @@ En cas de succès, la réponse contient un champ `statut` qui vaut `ok` :
 {"statut": "ok"}
 ```
 
+> **Règle métier :** une offre archivée n'est pas supprimée. La renvoyer avec
+> [`POST /api/v1/offres/creer_modifier`](#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier)
+> (même `reference`, même source) la réactive : elle redevient active, et son
+> `date_archivage` est vidé.
+
 
 
 ## 4. Créer ou modifier des offres — `POST /api/v1/offres/creer_modifier`
@@ -375,6 +380,14 @@ Le corps de la requête contient deux champs :
 > **Règle métier centrale (« upsert ») :** chaque offre est identifiée par le couple
 > **`identification.reference` + `source_id`**. Si une offre portant cette référence
 > existe déjà dans la source, elle est **mise à jour** ; sinon, elle est **créée**.
+
+> **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
+> à chaque mise à jour, pas seulement les champs qui changent :
+> - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
+>   déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut ;
+> - les lieux de `localisation` remplacent tous les lieux enregistrés ;
+> - une offre archivée renvoyée est réactivée : elle redevient active, et son
+>   `date_archivage` est vidé.
 
 **Référence générée par CSPLab.** Sans référence pour une offre, envoyez `"auto"` dans
 `identification.reference` : CSPLab génère une référence au format `CSP-AAAA-NNNNNN`
@@ -1031,7 +1044,7 @@ Cette annexe s'adresse aux employeurs qui publient aujourd'hui leurs offres dans
 
 Notation : `a.b` désigne un objet imbriqué, `a[]` une liste. Les champs `…Id` contiennent le code client d'une liste Talentsoft (colonne « Codeclient » du fichier DGAFP), converti selon la section « [Valeurs des listes Talentsoft](#valeurs-des-listes-talentsoft) ». Un texte HTML (`…HTML`) doit être converti en Markdown : l'API v1 rejette les balises HTML (voir le bloc « Description »). Les dates sont envoyées à l'API v1 au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
-Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url_offre`, doivent figurer dans chaque offre, même sans valeur (`null`). Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
+Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url_offre`, doivent figurer dans chaque offre, même sans valeur (`null`). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
 
 ### Champs de l'offre vacancies
 

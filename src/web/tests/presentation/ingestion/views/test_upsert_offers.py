@@ -1960,6 +1960,59 @@ class TestOffersUpsertViewDbVerified:
             offer_model.localisations.values_list("position", "department", "label")
         ) == [(0, "61", "Alençon")]
 
+    def test_update_with_empty_localisation_deletes_the_localisations(
+        self, authenticated_client_with_source, source
+    ):
+        OfferDjangoFactory(
+            source=source,
+            reference="REF-MAJ",
+            localisations=[
+                {"area": "EU", "country": "FRA", "region": "28", "department": "14"},
+            ],
+        )
+
+        offer_model = self._post_localisations(
+            authenticated_client_with_source, "REF-MAJ", []
+        )
+
+        assert not offer_model.localisations.exists()
+
+    def test_update_clears_omitted_optional_fields(
+        self, authenticated_client_with_source, source
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        OfferDjangoFactory(
+            source=source,
+            reference="REF-MAJ",
+            job_vacancy="OUI",
+            long_title="Titre long envoyé lors de la création",
+            criteria={"diplome_niveau": 3},
+        )
+        offer = PayloadOfferFactory.create(
+            identification={"reference": "REF-MAJ", "versant": "FPT"},
+            criteres=None,
+        )
+        del offer["vacance_poste"], offer["titre_long"]
+
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [offer]},
+            content_type="application/json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["mises_a_jour"] == 1
+        offer_model = OfferModel.objects.get(
+            reference="REF-MAJ", source_id=UUID(SOURCE_UUID)
+        )
+        assert (
+            offer_model.job_vacancy,
+            offer_model.long_title,
+            offer_model.criteria,
+        ) == (None, None, None)
+
     def test_offer_without_localisation_has_none(
         self, authenticated_client_with_source
     ):
