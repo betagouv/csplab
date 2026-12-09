@@ -15,11 +15,11 @@ def _request(query: str) -> Request:
     return Request(APIRequestFactory().get(f"/api/?{query}"))
 
 
-def _page(total: int = 5_000) -> MagicMock:
-    page = MagicMock()
-    page.count.return_value = total
-    page.slice.return_value = []
-    return page
+def _queryset(total: int = 5_000) -> MagicMock:
+    queryset = MagicMock()
+    queryset.count.return_value = total
+    queryset.__getitem__.return_value = []
+    return queryset
 
 
 def test_get_schema_operation_parameters_exposes_page_and_size():
@@ -114,10 +114,12 @@ def test_talentsoft_pagination_bounds_start_and_count(
     query, expected_start, expected_count
 ):
     paginator = TalentsoftPagination()
-    page = _page()
+    queryset = _queryset()
 
-    paginator.paginate(page, _request(query))
+    paginator.paginate_queryset(queryset, _request(query))
 
     assert paginator.start == expected_start
     assert paginator.count == expected_count
-    page.slice.assert_called_once_with(expected_start, expected_count)
+    queryset.__getitem__.assert_called_once_with(
+        slice(expected_start, expected_start + expected_count)
+    )
