@@ -82,7 +82,7 @@ export const PrioriteCell = defineComponent({
   },
 })
 
-const AVIS = { favorable: 'Favorable', non_favorable: 'Non favorable' } as const
+const AVIS = { favorable: 'Favorable', non_favorable: 'Défavorable' } as const
 // Autres outils (tests, références, CREP) : d'autres mots que l'avis du manager, et sans couleur, pour ne pas les
 // confondre avec la colonne « Avis » (Alice, 08/12/2026).
 const OUTILS = { favorable: 'Concluant', non_favorable: 'Non concluant' } as const
@@ -102,7 +102,7 @@ export function avisCell(cle: 'outils' | 'conclusion') {
   })
 }
 
-/** Avis d'entretien en un clic (Alice, 09/12/2026) : favorable ou défavorable, comme les notes. */
+/** Avis général en un clic (Alice, 09/12/2026) : favorable ou défavorable (argumenté), comme les notes. */
 export function conclusionCell(verrouille: () => boolean) {
   return defineComponent({
     props: { row: { type: Object as () => LigneGrille, required: true } },
@@ -111,7 +111,12 @@ export function conclusionCell(verrouille: () => boolean) {
       'onUpdate:modelValue': (v: Evaluation['conclusion']) => {
         props.row.evaluation.conclusion = v
       },
-      'legende': `Avis d'entretien — ${formatCandidatName(props.row.candidat)}`,
+      'argumentaire': props.row.evaluation.argumentaire,
+      'onUpdate:argumentaire': (v: string) => {
+        props.row.evaluation.argumentaire = v
+      },
+      'legende': `Avis général — ${formatCandidatName(props.row.candidat)}`,
+      'candidat': formatCandidatName(props.row.candidat),
       'disabled': verrouille(),
     }),
   })

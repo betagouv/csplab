@@ -12,6 +12,9 @@ type CandidatureListe = components['schemas']['CandidatureListe']
 /** 1 : ne satisfait pas, 2 : adéquation moyenne, 3 : conforme aux exigences du poste. */
 export type Note = '1' | '2' | '3'
 export type Avis = 'favorable' | 'non_favorable'
+
+/** Rappel affiché avec les avis (Alice, 09/12/2026). */
+export const MENTION_CONSULTATION = 'Les avis ne sont pas visibles des candidats, mais ils peuvent légalement demander à les consulter.'
 export type CritereId = 'competence1' | 'competence2' | 'competence3' | 'experience' | 'formation'
 
 export const CRITERES_IDS: CritereId[] = ['competence1', 'competence2', 'competence3', 'experience', 'formation']
@@ -57,6 +60,8 @@ export interface Evaluation {
   vecteur: string
   observations: string
   conclusion: Avis | null
+  /** Obligatoire pour un avis défavorable (Alice, 09/12/2026). */
+  argumentaire: string
   modifieePar: string | null
 }
 
@@ -199,6 +204,7 @@ function generer(c: CandidatureListe): Evaluation {
     // Refusé : avis non favorable, mais il garde son rang (Alice, 08/12/2026 : l'ordre du manager peut être revu
     // ensuite au regard des priorités légales, il reste utile de le garder).
     conclusion: categorie === 'REFUS' ? 'non_favorable' : categorie === 'ACCEPTE' ? 'favorable' : entretienFait ? (i % 4 === 2 ? 'non_favorable' : 'favorable') : null,
+    argumentaire: '',
     modifieePar: evaluee ? (i % 2 ? 'Julien Lefèvre' : UTILISATEUR) : null,
   }
 }
@@ -207,6 +213,9 @@ export function evaluationDe(c: CandidatureListe): Evaluation {
   let e = evaluations.get(c.uuid)
   if (!e) {
     e = generer(c)
+    if (e.conclusion === 'non_favorable') {
+      e.argumentaire = 'Maîtrise insuffisante des éléments variables de paie au regard des exigences du poste.'
+    }
     evaluations.set(c.uuid, e)
   }
   return e

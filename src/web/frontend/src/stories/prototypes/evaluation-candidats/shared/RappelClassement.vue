@@ -76,7 +76,7 @@ const description = computed(() => {
     />
     <CspBadge
       v-if="refusee"
-      label="Non favorable"
+      label="Défavorable"
       type="error"
       variant="soft"
       size="sm"

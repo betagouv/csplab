@@ -8,10 +8,12 @@ import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
 import { computed, nextTick, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
+import { formatCandidatName } from '@/features/candidatures/format'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
-import { evaluationDe } from '../data/evaluations'
+import { evaluationDe, MENTION_CONSULTATION } from '../data/evaluations'
+import AvisRapide from '../shared/AvisRapide.vue'
 
 const props = defineProps<{ candidature: CandidatureParams }>()
 
@@ -19,16 +21,20 @@ const liste = useQuery(() => candidatureListeQuery({ organismeUuid: props.candid
 const ligne = computed(() => liste.data.value?.results.find(c => c.uuid === props.candidature.candidatureUuid))
 const evaluation = computed<Evaluation | undefined>(() => ligne.value && evaluationDe(ligne.value))
 
-const AVIS: { value: Avis | 'aucun', label: string }[] = [
-  { value: 'aucun', label: 'Non renseigné' },
-  { value: 'favorable', label: 'Favorable' },
-  { value: 'non_favorable', label: 'Non favorable' },
-]
+// Avis général en un clic, comme dans la grille (Alice, 09/12/2026).
 const conclusion = computed({
-  get: () => evaluation.value?.conclusion ?? 'aucun',
-  set: (v: Avis | 'aucun') => {
+  get: () => evaluation.value?.conclusion ?? null,
+  set: (v: Avis | null) => {
     if (evaluation.value) {
-      evaluation.value.conclusion = v === 'aucun' ? null : v
+      evaluation.value.conclusion = v
+    }
+  },
+})
+const argumentaire = computed({
+  get: () => evaluation.value?.argumentaire ?? '',
+  set: (v: string) => {
+    if (evaluation.value) {
+      evaluation.value.argumentaire = v
     }
   },
 })
@@ -67,12 +73,29 @@ async function ajouter() {
       size="sm"
       @click="ajouter"
     />
-    <CspSegmentedControl
-      v-model="conclusion"
-      :options="AVIS"
-      legend="Conclusion de l'entretien"
-      size="sm"
-    />
+    <div class="avis-entretien__general">
+      <p
+        class="avis-entretien__libelle"
+        aria-hidden="true"
+      >
+        Avis général
+      </p>
+      <AvisRapide
+        v-model="conclusion"
+        v-model:argumentaire="argumentaire"
+        legende="Avis général"
+        :candidat="ligne ? formatCandidatName(ligne.candidat) : ''"
+        detaille
+      />
+      <p class="avis-entretien__mention">
+        <CspIcon
+          name="ri:eye-off-line"
+          :size="16"
+          aria-hidden="true"
+        />
+        {{ MENTION_CONSULTATION }}
+      </p>
+    </div>
   </div>
 </template>
 
@@ -81,6 +104,27 @@ async function ajouter() {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.avis-entretien__general {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.avis-entretien__libelle {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.avis-entretien__mention {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--text-mention-grey);
+  font-size: 0.75rem;
 }
 
 .avis-entretien__ajout {

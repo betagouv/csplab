@@ -155,3 +155,10 @@ distinctes, ou un onglet de page lu sur la route parente.
 - **Rang ajustable à la main** : nouvelle colonne « Rang proposé » (flèches monter / descendre), à côté du « Rang notes » calculé. Flèche bleue quand un candidat passe au-dessus de son rang des notes : le motif est demandé à l'envoi. Le tiroir d'envoi part de ce rang proposé. Après un changement d'ordre demandé, le rang proposé repart de l'ordre déjà envoyé.
 - Manque design system : pas de cellule « réordonner » dans CspDataTable (flèches ou glisser-déposer de lignes) ; pas de contrôle segmenté à icônes sans valeur obligatoire (AvisRapide, NoteCritere).
 - **Tiroir d'envoi simplifié** (Alice, 09/12/2026) : plus de liste à réordonner (doublon avec les flèches de la grille). Il ne demande que le motif des candidats placés au-dessus de leur rang des notes, puis envoie ; sinon « Le classement suit l'ordre des notes ».
+
+## Avis général argumenté (09/12/2026)
+
+- Colonne de la grille renommée **« Avis général »**. Dans la fiche, la conclusion de l'entretien devient « Avis général » avec les mêmes pouces (libellés Favorable / Défavorable). « Non favorable » devient « Défavorable » partout.
+- **Un avis défavorable doit être argumenté** : le pouce ouvre une fenêtre avec un champ libre obligatoire ; l'avis n'est posé qu'à l'enregistrement. Dans la fiche, l'argumentaire s'affiche sous les pouces (« Modifier l'argumentaire ») ; dans la grille, il apparaît au survol du pouce.
+- Mention, dans la fenêtre et sous les pouces de la fiche : « Les avis ne sont pas visibles des candidats, mais ils peuvent légalement demander à les consulter. » Formulation à faire valider (cadre de communication des documents administratifs).
+- Hypothèse : un passage à l'étape Refus pose l'avis défavorable sans argumentaire ; la fiche propose alors « Argumenter l'avis défavorable ».

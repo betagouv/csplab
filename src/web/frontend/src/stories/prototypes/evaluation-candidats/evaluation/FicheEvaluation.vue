@@ -49,7 +49,7 @@ const resumePriorite = computed(() => {
   const n = evaluation.value?.prioritesMutation.length ?? 0
   return n ? `${n} priorité${n > 1 ? 's' : ''}` : 'Aucune priorité'
 })
-const LIBELLES_AVIS = { favorable: 'Favorable', non_favorable: 'Non favorable' } as const
+const LIBELLES_AVIS = { favorable: 'Favorable', non_favorable: 'Défavorable' } as const
 const resumeAvis = computed(() => {
   const c = evaluation.value?.conclusion
   return c ? LIBELLES_AVIS[c] : 'Non renseigné'

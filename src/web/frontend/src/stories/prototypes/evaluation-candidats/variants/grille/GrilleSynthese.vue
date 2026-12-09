@@ -131,7 +131,7 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
   // Colonnes calées sur la fiche d'évaluation (Alice, 08/12/2026) ; rien de ce qui existe déjà ailleurs (étape du
   // kanban, profil du dossier).
   { id: 'priorite', header: 'Priorité légale', wrapHeader: true, width: '7rem', cellComponent: markRaw(PrioriteCell) },
-  { id: 'conclusion', header: 'Avis d\'entretien', wrapHeader: true, width: '6rem', cellComponent: markRaw(conclusionCell(verrouille)) },
+  { id: 'conclusion', header: 'Avis général', wrapHeader: true, width: '6rem', cellComponent: markRaw(conclusionCell(verrouille)) },
 ])
 
 // Candidats prioritaires (priorité légale de mutation) sans entretien prévu : ils doivent être reçus.
