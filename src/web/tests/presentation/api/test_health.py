@@ -13,8 +13,6 @@ from infrastructure.django_apps.ingestion.models.api_log import ApiLogModel
 URL = reverse("api:health")
 PROBE_CREDENTIAL = "probe-credential"
 
-pytestmark = pytest.mark.django_db
-
 
 @pytest.fixture(autouse=True)
 def no_heartbeat():
@@ -22,7 +20,7 @@ def no_heartbeat():
 
 
 @override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
-def test_returns_200_when_every_check_passes(api_client):
+def test_returns_200_when_every_check_passes(db, api_client):
     record_worker_heartbeat()
 
     response = api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
@@ -37,7 +35,7 @@ def test_returns_200_when_every_check_passes(api_client):
 
 
 @override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
-def test_returns_503_when_a_check_fails(api_client):
+def test_returns_503_when_a_check_fails(db, api_client):
     response = api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
 
     assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
@@ -45,8 +43,11 @@ def test_returns_503_when_a_check_fails(api_client):
 
 
 @override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
-@pytest.mark.parametrize("headers", [{}, {"HTTP_X_HEALTHCHECK_TOKEN": "wrong"}])
-def test_rejects_a_missing_or_wrong_token(api_client, headers):
+@pytest.mark.parametrize(
+    "headers",
+    [{}, {"HTTP_X_HEALTHCHECK_TOKEN": "wrong"}, {"HTTP_X_HEALTHCHECK_TOKEN": "é"}],
+)
+def test_rejects_a_missing_wrong_or_non_ascii_token(api_client, headers):
     response = api_client.get(URL, **headers)
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -61,13 +62,13 @@ def test_rejects_every_request_when_no_token_is_configured(api_client):
 
 @override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)
 @pytest.mark.parametrize("credential", [PROBE_CREDENTIAL, "wrong"])
-def test_does_not_write_api_logs(api_client, credential):
+def test_does_not_write_api_logs(db, api_client, credential):
     api_client.get(URL, HTTP_X_HEALTHCHECK_TOKEN=credential)
 
     assert not ApiLogModel.objects.exists()
 
 
-def test_huey_health_still_writes_api_logs(jwt_client):
-    jwt_client.get(reverse("api:health_huey"))
+def test_other_api_routes_still_write_api_logs(db, jwt_client):
+    jwt_client.get(reverse("ingestion:metiers_list"))
 
-    assert ApiLogModel.objects.filter(path=reverse("api:health_huey")).exists()
+    assert ApiLogModel.objects.filter(path=reverse("ingestion:metiers_list")).exists()

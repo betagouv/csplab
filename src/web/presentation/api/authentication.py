@@ -73,7 +73,9 @@ class HasHealthcheckToken(BasePermission):
     def has_permission(self, request, view):
         expected = settings.HEALTHCHECK_TOKEN
         received = request.headers.get("X-Healthcheck-Token", "")
-        return bool(expected) and secrets.compare_digest(received, expected)
+        return bool(expected) and secrets.compare_digest(
+            received.encode(), expected.encode()
+        )
 
 
 class HealthcheckTokenMixin:
