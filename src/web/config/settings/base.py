@@ -8,6 +8,7 @@ from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
 from config.logger_names import LoggerName
+from config.s3_endpoint import split_bucket_from_endpoint
 from config.settings._keys import require_min_key_length
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -236,6 +237,11 @@ STATIC_ROOT = BASE_DIR / "static_collected"
 
 VITE_DEV_ORIGIN = env.str("VITE_DEV_ORIGIN", default="http://localhost:5173")
 
+CANDIDATURE_DOCUMENTS_BUCKET_NAME = env.str("S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME")
+S3_ENDPOINT_URL, CANDIDATURE_DOCUMENTS_KEY_PREFIX = split_bucket_from_endpoint(
+    env.str("S3_ENDPOINT_URL"), CANDIDATURE_DOCUMENTS_BUCKET_NAME
+)
+
 STORAGES = {
     "staticfiles": {
         "BACKEND": "config.storages.ViteCompressedManifestStaticFilesStorage",
@@ -243,8 +249,9 @@ STORAGES = {
     "candidature_documents": {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
-            "bucket_name": env.str("S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME"),
-            "endpoint_url": env.str("S3_ENDPOINT_URL"),
+            "bucket_name": CANDIDATURE_DOCUMENTS_BUCKET_NAME,
+            "location": CANDIDATURE_DOCUMENTS_KEY_PREFIX,
+            "endpoint_url": S3_ENDPOINT_URL,
             "region_name": env.str("S3_REGION_NAME"),
             "access_key": env.str("S3_ACCESS_KEY_ID"),
             "secret_key": env.str("S3_SECRET_ACCESS_KEY"),
