@@ -1,15 +1,14 @@
 <script setup lang="ts">
 // Section « Avis général », première de l'onglet « Évaluation » (Alice, 09/12/2026 ; avant : « Avis d'entretien », en dernier) ; le titre est celui de la section. Pas dans la colonne de droite du panneau : tous les organismes n'utiliseront pas l'évaluation, les colonnes du
 // kanban peuvent leur suffire.
-// Un bouton tant qu'il est vide, puis un champ long ; la conclusion alimente la colonne « Avis » de la grille.
+// L'avis alimente la colonne « Avis général » de la grille. Plus de texte libre d'entretien (Alice, 09/12/2026) : les
+// notes du panneau suffisent.
 /* eslint-disable no-restricted-imports -- proto : reprend les briques du panneau d'une candidature */
 import type { Avis, Evaluation } from '../data/evaluations'
 import type { CandidatureParams } from '@/api/params'
 import { useQuery } from '@pinia/colada'
-import { computed, nextTick, ref, watch } from 'vue'
-import CspButton from '@/components/base/CspButton/CspButton.vue'
+import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import { formatCandidatName } from '@/features/candidatures/format'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { evaluationDe, MENTION_CONSULTATION } from '../data/evaluations'
@@ -38,17 +37,6 @@ const argumentaire = computed({
     }
   },
 })
-
-const ajout = ref(false)
-watch(() => props.candidature.candidatureUuid, () => {
-  ajout.value = false
-})
-const champ = ref<InstanceType<typeof CspTextarea> | null>(null)
-async function ajouter() {
-  ajout.value = true
-  await nextTick()
-  ;(champ.value?.$el as HTMLElement | undefined)?.querySelector('textarea')?.focus()
-}
 </script>
 
 <template>
@@ -73,23 +61,6 @@ async function ajouter() {
         {{ MENTION_CONSULTATION }}
       </p>
     </div>
-    <CspTextarea
-      v-if="evaluation.observations || ajout"
-      ref="champ"
-      v-model="evaluation.observations"
-      aria-label="Avis d'entretien"
-      :rows="8"
-    />
-    <CspButton
-      v-else
-      class="avis-entretien__ajout"
-      label="Ajouter un avis d'entretien"
-      icon="ri:add-line"
-      is-icon-left
-      variant="secondary"
-      size="sm"
-      @click="ajouter"
-    />
   </div>
 </template>
 
@@ -113,9 +84,5 @@ async function ajouter() {
   margin: 0;
   color: var(--text-mention-grey);
   font-size: 0.75rem;
-}
-
-.avis-entretien__ajout {
-  align-self: flex-start;
 }
 </style>

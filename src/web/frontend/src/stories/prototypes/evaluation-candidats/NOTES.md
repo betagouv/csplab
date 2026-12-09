@@ -169,3 +169,4 @@ distinctes, ou un onglet de page lu sur la route parente.
 - Titres de sections en bleu (`--text-title-blue-france`) pour les repérer plus facilement.
 - Ordre : Profil (inchangé, en tête), **Avis général** (pouces, argumentaire, mention sur la consultation, avis d'entretien en texte libre), **Avis détaillé** (5 critères, total, autres outils), **Priorité légale**.
 - Circuit : une seule personne valide le classement pour l'instant.
+- Texte libre de l'avis d'entretien retiré de la fiche (Alice, 09/12/2026) : les équipes utiliseront les notes du panneau.
