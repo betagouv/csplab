@@ -6,7 +6,7 @@
 
 - Après une fusion dans `main`, la CI teste les services, puis pousse le commit sur la branche de déploiement de ceux qui ont changé, par exemple `main-web`. Scalingo déploie cette branche.
 - [`.buildpacks`](https://doc.scalingo.com/platform/deployment/buildpacks/multi) liste les étapes de construction. Pour le web, le buildpack Node construit le front, puis le buildpack Python installe Django. La version des buildpacks n'est pas fixée, pour recevoir les correctifs de sécurité de Scalingo.
-- Pour l'OCR, [`Aptfile`](https://doc.scalingo.com/platform/deployment/buildpacks/apt) installe poppler et tesseract, et `bin/start_web.sh` télécharge le français au démarrage.
+- Pour l'OCR, [`Aptfile`](https://doc.scalingo.com/platform/deployment/buildpacks/apt) installe poppler et tesseract, et `bin/start_web.sh` télécharge les données de langue française de Tesseract au démarrage.
 - [`Procfile`](https://doc.scalingo.com/platform/app/procfile) déclare les processus à lancer et, pour le web et l'ingestion, les migrations à appliquer après la construction. [`cron.json`](https://doc.scalingo.com/platform/app/task-scheduling/scalingo-scheduler) déclare les tâches planifiées.
 - `.profile` charge les [secrets](env_variables.md) depuis Scaleway, au démarrage de chaque conteneur.
 - Une [review app](review_apps.md) permet d'essayer une PR.
