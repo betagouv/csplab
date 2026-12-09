@@ -75,7 +75,7 @@ if [[ -n "$FROM" ]]; then
   esac
 
   if ! command -v scalingo >/dev/null; then
-    echo "❌ Scalingo CLI not found: run 'mise run ${SERVICE}:db:restore -- --from ${FROM}'."
+    echo "❌ Scalingo CLI not found: https://cli.scalingo.com"
     exit 1
   fi
   if ! scalingo whoami >/dev/null 2>&1; then
