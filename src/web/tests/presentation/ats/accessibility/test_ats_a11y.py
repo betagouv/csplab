@@ -88,13 +88,14 @@ class TestAtsAccessibility:
         ("path", "role", "name"),
         [
             ("", "heading", "Curriculum vitae"),
-            ("/historique", "heading", re.compile("activités récentes$")),
+            ("/historique", "heading", "1 activité récente"),
             ("/documents", "heading", re.compile("^1 document")),
             ("/notes", "text", "Aucune note sur cette candidature"),
             ("/messages", "heading", "Conversation"),
             ("/messages/nouveau", "heading", "Créer une nouvelle conversation"),
         ],
     )
+    @pytest.mark.usefixtures("candidature_log")
     def test_candidature_panel_has_no_axe_violation(
         self,
         superviseur_page: Page,
