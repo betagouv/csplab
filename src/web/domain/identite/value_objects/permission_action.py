@@ -7,6 +7,7 @@ class PermissionAction(Enum):
     UPDATE_ORGANISME_STEPS = "update_organisme_steps"
     LIST_RECRUTEMENTS = "list_recrutements"
     GET_RECRUTEMENT = "get_recrutement"
+    LIST_RECRUTEMENT_LOGS = "list_recrutement_logs"
     GET_CANDIDATURE = "get_candidature"
     LIST_CANDIDATURE_LOGS = "list_candidature_logs"
     CHANGE_ETAPE_CANDIDATURES = "change_etape_candidatures"
