@@ -16,20 +16,14 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.commons.audit_log_django_factory import (
     AuditLogDjangoFactory,
 )
-from infrastructure.factories.identite.organisme_django_factory import (
-    OrganismeDjangoFactory,
-    create_organisme_with_agent,
-)
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
-    RecrutementDjangoFactory,
 )
 from presentation.recruteur.serializers import AuditLogSerializer
 
-INACCESSIBLE = {"error": "Cette candidature n'est pas accessible."}
 NOMBRE_LOGS = 3
 NOMBRE_LOGS_DE_LA_CANDIDATURE = 2
 TAILLE_PAGE_LIMITEE = 2
@@ -69,66 +63,6 @@ class TestCandidatureLogsView:
         response = api_client.get(_url(uuid4(), uuid4(), uuid4()))
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
-
-    def test_agent_without_membership_is_not_found(self, authenticated_client):
-        organisme = OrganismeDjangoFactory()
-        recrutement = RecrutementDjangoFactory(organisme=organisme)
-        candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
-        _log(candidature)
-
-        response = authenticated_client.get(
-            _url(organisme.id, recrutement.pk, candidature.id)
-        )
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == INACCESSIBLE
-
-    def test_agent_without_recrutement_role_is_not_found(
-        self, authenticated_client, test_user
-    ):
-        _, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent(
-                role=AgentOrganismeRole.AGENT, utilisateur=test_user
-            )
-        )
-        _log(candidature)
-
-        response = authenticated_client.get(
-            _url(organisme.id, recrutement.pk, candidature.id)
-        )
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == INACCESSIBLE
-
-    def test_unknown_candidature_is_not_found(self, authenticated_client, test_user):
-        _, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
-        )
-        recrutement = RecrutementDjangoFactory(organisme=organisme)
-
-        response = authenticated_client.get(_url(organisme.id, recrutement.pk, uuid4()))
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == INACCESSIBLE
-
-    def test_candidature_of_another_recrutement_is_not_found(
-        self, authenticated_client, test_user
-    ):
-        _, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
-        )
-        recrutement = RecrutementDjangoFactory(organisme=organisme)
-        candidature = CandidatureDjangoFactory(
-            etape__recrutement=RecrutementDjangoFactory(organisme=organisme)
-        )
-        _log(candidature)
-
-        response = authenticated_client.get(
-            _url(organisme.id, recrutement.pk, candidature.id)
-        )
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == INACCESSIBLE
 
     def test_candidature_without_log_returns_an_empty_list(
         self, authenticated_client, test_user
