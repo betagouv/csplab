@@ -1,23 +1,9 @@
-# The CSPLab OCR
+# OCR
 
-This is the OCR service for CSPLab.
+Service qui extrait le texte des PDF, avec FastAPI et Tesseract. `mise run ocr:dev` le lance sur http://127.0.0.1:8001.
 
-## How-to
+Le [guide d'installation](../../docs/guides/installation.md) donne ses prérequis.
 
-### Build it
+## Licence
 
-```sh
-make build-ocr
-```
-
-### Running it
-
-```sh
-make run-ocr
-```
-
-The service listen on http://127.0.0.1:8001
-
-## License
-
-This work is released under the MIT License (see LICENSE).
+Ce service est publié sous licence MIT (voir [LICENSE](../../LICENSE)).
