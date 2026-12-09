@@ -12,27 +12,22 @@ decision-makers:
 
 Comment le front lit-il et modifie-t-il les données du serveur, pour qu'une vue affiche des données à jour sans recharger ce qu'une autre vue a déjà chargé ?
 
-Plusieurs vues affichent les mêmes données, comme un recrutement dans sa page, dans ses onglets et dans le panneau d'une candidature.
+Plusieurs vues de l'ATS affichent les mêmes données, comme les candidatures d'un recrutement dans le kanban et dans la liste.
 
 ## Décision
 
-On lit les données du serveur par des requêtes [Pinia Colada](https://pinia-colada.esm.dev/), déclarées par chaque feature. Leurs clés sont rangées dans un seul arbre, qui suit les chemins de l'API. Une modification passe par une mutation, qui invalide les clés des données qu'elle change. On ne déclare pas de store Pinia pour les données du serveur.
-
-On revoit cette décision si le front a besoin de données hors ligne, ou de données que le serveur pousse en temps réel.
-
-## Options considérées
-
-1. Des stores Pinia, un par entité : on maîtrise chaque chargement, mais on écrit soi-même le cache, la mise en commun des requêtes identiques et l'invalidation.
-2. Un appel à l'API dans chaque vue, sans cache : le code est simple, mais deux vues qui affichent la même donnée la chargent deux fois, et peuvent afficher deux versions différentes.
-3. Des requêtes Pinia Colada, avec un arbre de clés. C'est l'option retenue.
+On lit et on modifie les données du serveur par les requêtes et les mutations de [Pinia Colada](https://pinia-colada.esm.dev/). Une mutation invalide les données qu'elle change. On ne déclare pas de store Pinia pour les données du serveur.
 
 ## Conséquences
 
-- Une donnée chargée une fois sert toutes les vues qui la lisent, et reste fraîche cinq minutes (`app/main.ts`).
-- Invalider la racine d'un recrutement recharge toutes les requêtes de ce recrutement.
-- Les erreurs des requêtes remontent à Sentry par le plugin de Pinia Colada.
-- Une personne qui arrive doit apprendre les requêtes, les mutations et les clés de Pinia Colada.
+- Une donnée qu'une vue a chargée sert aux autres vues qui la lisent, sans nouvel appel au serveur, tant qu'elle est fraîche.
+- Après une modification, les vues qui lisent la donnée changée l'affichent à jour.
+- L'équipe déclare une requête pour chaque donnée du serveur, et une invalidation pour chaque modification.
 
 ## Confirmation
 
-La personne qui relit une PR vérifie qu'une donnée du serveur passe par une requête de `queries.ts`, avec une clé de `api/queryKeys.ts`, et qu'une mutation invalide les clés qu'elle change, d'après l'[organisation du front](../conventions/frontend_organisation.md).
+Le relecteur d'une PR vérifie à la main qu'une donnée du serveur passe par une requête, et qu'une mutation invalide les données qu'elle change, d'après l'[organisation du front](../conventions/frontend_organisation.md).
+
+## Questions ouvertes
+
+- L'équipe tient-elle Pinia Colada pour un choix ferme ou à l'essai, et qu'est-ce qui l'amènerait à le réviser ?

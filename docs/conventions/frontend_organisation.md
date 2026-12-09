@@ -9,7 +9,7 @@ src/web/frontend/src/
 ├── app/          # Démarrage, cadre de l'application, navigation, icônes
 ├── router/       # Arbre des routes, noms des routes, fil d'Ariane
 ├── views/        # Pages sans logique métier (403, 404)
-├── features/     # Un dossier par domaine métier
+├── features/     # Un dossier par partie de l'ATS
 ├── components/   # Kit d'interface : base/ et layout/, un dossier par composant Csp*, et les composants techniques (ErrorBoundary)
 ├── composables/  # Composables techniques, par catégorie (async, data, dnd, navigation, storage, ui)
 ├── stores/       # Requêtes et composables lus par plusieurs features
@@ -23,7 +23,7 @@ src/web/frontend/src/
 
 ## Features
 
-L'[ADR-018](../architecture-decisions/ADR-018-frontend-features.md) découpe le front en features métier. Une feature est un domaine métier (`recrutements`, `candidatures`, `tags`). Elle contient :
+Selon l'[ADR-018](../architecture-decisions/ADR-018-frontend-features.md), on range le code du front par feature. Une feature est une partie de l'ATS (`recrutements`, `candidatures`, `tags`), et elle contient :
 
 - `views/` : les vues que le routeur monte ;
 - `components/` : ses autres composants, et `components/cells/` les cellules de ses tableaux ;
@@ -33,9 +33,9 @@ L'[ADR-018](../architecture-decisions/ADR-018-frontend-features.md) découpe le 
 
 Règles que la personne qui relit vérifie :
 
-- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf l'utilisateur connecté, l'organisme et les documents d'une candidature, dans `api/` et `stores/`, comme le prévoit l'ADR-018.
+- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf les clés de requête et les paramètres de chemin, dans `api/`, et l'utilisateur connecté, l'organisme et les documents d'une candidature, dans `api/` et `stores/`.
 - Le dossier `features/shared/` est exclu. Un code commun à plusieurs features reste dans la feature qui le possède, qui l'expose à l'autre : `candidatures` importe `EtapeRecrutement` de `etapes-recrutement`. Un code commun sans métier va dans un dossier racine.
-- Un composable technique, dans `composables/`, ne nomme aucune notion du domaine. Dès qu'il parle de recrutement, d'étape ou de candidature, il va dans une feature.
+- Un composable technique, dans `composables/`, ne nomme aucune notion métier. Dès qu'il parle de recrutement, d'étape ou de candidature, il va dans une feature.
 - Un nouveau fichier est dans le dossier que ce document lui donne.
 
 Règles qu'ESLint impose (`no-restricted-imports`, hors des tests) :
@@ -46,7 +46,7 @@ Règles qu'ESLint impose (`no-restricted-imports`, hors des tests) :
 
 ## Vues et routes
 
-L'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md) fait de la vue l'unité de composition, de routage et de test.
+Selon l'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md), on compose l'interface utilisateur avec des vues.
 
 - Une vue est un composant que le routeur monte. Elle est dans le dossier `views/` de sa feature, et son nom finit par `View`. Son rôle dépend de sa place dans l'arbre des routes :
   - une page est montée par une route du cadre de l'application, et rend `CspPageHeader` et `CspPageContainer`, selon la décision [« Ossature de page pilotée par la configuration »](../user-interface-decisions/DDR-002-configured-page-frame.md), avec une largeur de la décision [« Largeur de contenu des pages »](../user-interface-decisions/DDR-005-page-content-width.md) ;
@@ -62,7 +62,7 @@ L'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md) fa
 
 ## Données du serveur
 
-L'[ADR-019](../architecture-decisions/ADR-019-frontend-server-data.md) fait lire les données du serveur par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/), sans store Pinia (`defineStore`).
+Selon l'[ADR-019](../architecture-decisions/ADR-019-frontend-server-data.md), on lit les données du serveur par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/), sans store Pinia (`defineStore`).
 
 - `api.ts` déclare une fonction `async` par endpoint, typée par le schéma OpenAPI (`@/types/api`). Le client `api` gère le CSRF, la redirection vers la connexion et la traduction des erreurs.
 - `queries.ts` déclare les requêtes de la feature avec `defineQueryOptions`. Une requête prend sa clé dans `api/queryKeys.ts` et appelle une fonction de `api.ts`.
