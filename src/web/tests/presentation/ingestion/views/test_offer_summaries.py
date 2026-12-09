@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 from django.urls import reverse
@@ -12,6 +13,7 @@ from referentiel.value_objects.offer_nature import OfferNature
 from referentiel.value_objects.verse import Verse
 from rest_framework import status
 
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
     TalentsoftOrganismeDjangoFactory,
 )
@@ -472,6 +474,16 @@ def test_blank_keywords_is_treated_as_not_provided(jwt_client):
 
     assert response.status_code == status.HTTP_200_OK
     assert _references(response) == {offer.reference for offer in offers}
+
+
+def test_unexpected_error_returns_500(jwt_client):
+    with patch.object(
+        OfferModel.objects, "filtered", side_effect=Exception("db error")
+    ):
+        response = jwt_client.get(URL)
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.json() == {"error": "Unexpected error"}
 
 
 def test_invalid_category_returns_400(jwt_client):
