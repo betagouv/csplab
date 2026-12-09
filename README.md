@@ -37,9 +37,9 @@ Pour repartir de zéro sur une machine existante (fichiers d'env réinitialisés
 
 ### Configuration
 
-Les fichiers `env.d/*`, créés depuis les exemples, portent la configuration locale (ports, bases Docker, `SCALEWAY_ENV=dev`). Les secrets viennent de Scaleway Secret Manager et sont injectés par mise à chaque tâche : `mise run secrets:check` vérifie l'accès et liste ce qui est disponible. Détail dans [docs/guides/mise.md](docs/guides/mise.md), section Secrets.
+Les fichiers `env.d/*`, créés depuis les exemples, portent la configuration locale (ports, bases Docker, `SCALEWAY_ENV=dev`). Les secrets viennent de Scaleway Secret Manager et sont injectés par mise à chaque tâche : `mise run secrets:check` vérifie l'accès et liste ce qui est disponible. Détail dans [docs/guides/env_variables.md](docs/guides/env_variables.md).
 
-Pour personnaliser Docker Compose (ex : changer les ports), voir [docs/guides/docker_compose_override.md](docs/guides/docker_compose_override.md).
+Les bases locales et les ports des services Docker sont décrits dans [docs/guides/local_services.md](docs/guides/local_services.md).
 
 🤓 développement ...
 
