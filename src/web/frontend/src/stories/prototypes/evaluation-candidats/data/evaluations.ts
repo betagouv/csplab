@@ -149,6 +149,8 @@ const OBSERVATIONS = [
 
 const evaluations = reactive(new Map<string, Evaluation>())
 const classements = reactive(new Map<string, Classement>())
+// Ordre ajusté à la main dans la grille, avant envoi (Alice, 09/12/2026).
+const brouillons = reactive(new Map<string, string[]>())
 
 function rang(c: CandidatureListe): number {
   return Number(c.uuid.slice(-4))
@@ -299,11 +301,39 @@ export function ordreNotes(liste: CandidatureListe[]): CandidatureListe[] {
     .map(x => x.c)
 }
 
+/**
+ * Rang proposé par l'équipe avant envoi (Alice, 09/12/2026) : l'ordre ajusté à la main dans la grille, sinon l'ordre
+ * déjà envoyé si un changement a été demandé, sinon l'ordre des notes. Les candidatures nouvellement évaluées vont à
+ * la fin ; celles qui ne sont plus évaluées sortent.
+ */
+export function ordrePropose(recrutementUuid: string, liste: CandidatureListe[]): string[] {
+  const notes = ordreNotes(liste).map(c => c.uuid)
+  const c = classements.get(recrutementUuid)
+  const base = brouillons.get(recrutementUuid) ?? (c?.etat === 'a_revoir' ? c.ordre : null)
+  if (!base) {
+    return notes
+  }
+  return [...base.filter(u => notes.includes(u)), ...notes.filter(u => !base.includes(u))]
+}
+
+/** Monte (delta -1) ou descend (delta +1) une candidature dans le rang proposé. */
+export function deplacerRang(recrutementUuid: string, liste: CandidatureListe[], uuid: string, delta: -1 | 1): void {
+  const ordre = ordrePropose(recrutementUuid, liste)
+  const i = ordre.indexOf(uuid)
+  const j = i + delta
+  if (i < 0 || j < 0 || j >= ordre.length) {
+    return
+  }
+  ;[ordre[i], ordre[j]] = [ordre[j]!, ordre[i]!]
+  brouillons.set(recrutementUuid, ordre)
+}
+
 /** L'équipe valide son classement et l'envoie pour vérification. */
 export function envoyerClassement(recrutementUuid: string, ordre: string[], motifs: Record<string, string>): void {
   const le = new Date().toISOString()
   const historique = [...(classements.get(recrutementUuid)?.historique ?? []), { qui: UTILISATEUR, le, action: 'envoye' as const }]
   classements.set(recrutementUuid, { par: UTILISATEUR, le, etat: 'en_verification', ordre, motifs, historique })
+  brouillons.delete(recrutementUuid)
 }
 
 /** Réponse de la personne qui valide : classement validé, ou changement d'ordre demandé (avec commentaire). */
@@ -348,6 +378,7 @@ export function classementDemo(recrutementUuid: string, suffixe: string, etat: E
       commentaire: 'Chloé Dumas bénéficie d\'une priorité légale (situation de handicap) : merci de la recevoir en entretien et de la reclasser avant validation.',
     })
   }
+  brouillons.delete(recrutementUuid)
   classements.set(recrutementUuid, {
     par: UTILISATEUR,
     le: hier,
@@ -360,4 +391,5 @@ export function classementDemo(recrutementUuid: string, suffixe: string, etat: E
 
 export function rouvrirClassement(recrutementUuid: string): void {
   classements.delete(recrutementUuid)
+  brouillons.delete(recrutementUuid)
 }

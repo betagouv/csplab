@@ -22,12 +22,12 @@ import { publishCandidaturesToolbar } from '@/features/candidatures/composables/
 import { formatCandidatName } from '@/features/candidatures/format'
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import { pluralize } from '@/utils/format'
-import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, derniereReponse, evaluationDe, placesDe, rangFinal, repondreClassement, total, VALIDEURS } from '../../data/evaluations'
+import { BAREME, classementDe, criteres, CRITERES_COURTS, CRITERES_IDS, deplacerRang, derniereReponse, evaluationDe, ordrePropose, placesDe, rangFinal, repondreClassement, total, VALIDEURS } from '../../data/evaluations'
 import { roleGrille } from '../../shared/role'
 import { dateLongue, db } from '../../variants/mvp/store'
 import { referenceCsp } from '../../variants/mvp/suivi'
 import { offreDe } from '../../vraie-app/donnees'
-import { avisCell, CandidatCell, noteCell, PrioriteCell, rangFinalCell, TotalCell } from './cellules'
+import { avisCell, CandidatCell, conclusionCell, noteCell, PrioriteCell, rangFinalCell, rangProposeCell, TotalCell } from './cellules'
 import DemanderChangement from './DemanderChangement.vue'
 import ValiderClassement from './ValiderClassement.vue'
 
@@ -56,18 +56,29 @@ const demandeChangement = ref(false)
 // Lignes : candidature + évaluation, rang calculé sur le total (ex aequo au même rang).
 // Lignes : candidature + évaluation. Le rang est calculé sur tout le recrutement (le même que sur les cartes du
 // kanban), pas seulement sur les lignes affichées par la recherche ou les filtres.
+const propose = computed(() => ordrePropose(props.recrutementUuid, liste.data.value?.results ?? []))
+function rangPropose(uuid: string): number | null {
+  const i = propose.value.indexOf(uuid)
+  return i < 0 ? null : i + 1
+}
+
 const lignes = computed<LigneGrille[]>(() => {
   const toutes = liste.data.value?.results ?? []
   const places = placesDe(toutes)
   return filters.filterCandidatures(toutes).map((c) => {
     const evaluation = evaluationDe(c)
-    return { ...c, evaluation, total: total(evaluation), rang: places.get(c.uuid)?.rang ?? null }
+    return { ...c, evaluation, total: total(evaluation), rang: places.get(c.uuid)?.rang ?? null, rangPropose: rangPropose(c.uuid) }
   })
 })
 
 const tri = ref<CspTableSort | null>({ id: 'total', desc: true })
 // Classement validé : tri par rang final ; sinon par total.
-watch(envoye, e => (tri.value = e ? { id: 'rang_final', desc: false } : { id: 'total', desc: true }), { immediate: true })
+// Tri par rang : final ou proposé une fois envoyé, proposé (ajustable à la main) avant.
+watch(envoye, e => (tri.value = e ? { id: 'rang_final', desc: false } : { id: 'rang_propose', desc: false }), { immediate: true })
+
+function deplacer(uuid: string, delta: -1 | 1) {
+  deplacerRang(props.recrutementUuid, liste.data.value?.results ?? [], uuid, delta)
+}
 const validation = ref(false)
 const remontees = computed(() => Object.keys(classement.value?.motifs ?? {}).length)
 const page = ref(1)
@@ -95,23 +106,32 @@ const COLONNES = computed<CspColumnDef<LigneGrille>[]>(() => [
         accessor: (r: LigneGrille) => rangFinal(props.recrutementUuid, r.uuid) ?? 999,
         cellComponent: markRaw(rangFinalCell(uuid => classement.value?.motifs[uuid], uuid => rangFinal(props.recrutementUuid, uuid))),
       }]
-    : []),
-  { id: 'rang', header: envoye.value ? 'Rang notes' : 'Rang', sortable: true, wrapHeader: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
+    : [{
+        id: 'rang_propose',
+        header: 'Rang proposé',
+        sortable: true,
+        align: 'center' as const,
+        width: '5.5rem',
+        wrapHeader: true,
+        accessor: (r: LigneGrille) => r.rangPropose ?? 999,
+        cellComponent: markRaw(rangProposeCell(rangPropose, () => propose.value.length, deplacer, verrouille)),
+      }]),
+  { id: 'rang', header: 'Rang notes', sortable: true, wrapHeader: true, align: 'center', width: '4rem', accessor: r => r.rang ?? undefined },
   { id: 'candidat', header: 'Candidat', minWidth: '10rem', accessor: r => formatCandidatName(r.candidat), cellComponent: markRaw(CandidatCell) },
-  { id: 'total', header: 'Total', sortable: true, align: 'center', width: '7rem', accessor: r => r.total ?? -1, cellComponent: markRaw(TotalCell) },
+  { id: 'total', header: 'Total', sortable: true, align: 'center', width: '6.25rem', accessor: r => r.total ?? -1, cellComponent: markRaw(TotalCell) },
   ...CRITERES_IDS.map(id => ({
     id,
     header: id.startsWith('competence') ? libelles.value[id] : CRITERES_COURTS[id as keyof typeof CRITERES_COURTS],
     wrapHeader: true,
-    width: '7.5rem',
-    minWidth: '7.5rem',
+    width: '6.75rem',
+    minWidth: '6.75rem',
     cellComponent: markRaw(noteCell(id, () => libelles.value[id], verrouille)),
   })),
-  { id: 'outils', header: 'Autres outils', wrapHeader: true, width: '8rem', cellComponent: markRaw(avisCell('outils')) },
+  { id: 'outils', header: 'Autres outils', wrapHeader: true, width: '6.5rem', cellComponent: markRaw(avisCell('outils')) },
   // Colonnes calées sur la fiche d'évaluation (Alice, 08/12/2026) ; rien de ce qui existe déjà ailleurs (étape du
   // kanban, profil du dossier).
   { id: 'priorite', header: 'Priorité légale', wrapHeader: true, width: '7rem', cellComponent: markRaw(PrioriteCell) },
-  { id: 'conclusion', header: 'Avis d\'entretien', wrapHeader: true, width: '8rem', cellComponent: markRaw(avisCell('conclusion')) },
+  { id: 'conclusion', header: 'Avis d\'entretien', wrapHeader: true, width: '6rem', cellComponent: markRaw(conclusionCell(verrouille)) },
 ])
 
 // Candidats prioritaires (priorité légale de mutation) sans entretien prévu : ils doivent être reçus.
@@ -409,6 +429,45 @@ function dateDe(iso: string): string {
   align-items: center;
   gap: 0.125rem;
   color: var(--text-title-grey);
+}
+
+:deep(.grille-rang) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+:deep(.grille-rang__remonte) {
+  color: var(--text-action-high-blue-france);
+}
+
+:deep(.grille-rang__fleches) {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+:deep(.grille-rang__fleche) {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 0.125rem;
+  background: transparent;
+  color: var(--text-action-high-blue-france);
+  line-height: 0;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--background-default-grey-hover);
+  }
+
+  &:disabled {
+    color: var(--text-disabled-grey);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--csp-focus-ring-color);
+  }
 }
 
 :deep(.grille-vide) {

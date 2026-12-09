@@ -148,3 +148,9 @@ distinctes, ou un onglet de page lu sur la route parente.
 
 - A2 : classer dans le kanban (total sur les cartes, tri d'une colonne par total, repère priorité de mutation).
 - B : espace d'échange de l'équipe à l'échelle du recrutement (B1 onglet « Échanges », B2 panneau latéral).
+
+## Grille : avis en un clic et rang ajustable (09/12/2026)
+
+- **Avis d'entretien en un clic** dans la grille, comme les notes : pouces favorable / défavorable (recliquer efface). Même donnée que la conclusion de la fiche. Figé en lecture seule (personne qui valide, classement envoyé).
+- **Rang ajustable à la main** : nouvelle colonne « Rang proposé » (flèches monter / descendre), à côté du « Rang notes » calculé. Flèche bleue quand un candidat passe au-dessus de son rang des notes : le motif est demandé à l'envoi. Le tiroir d'envoi part de ce rang proposé. Après un changement d'ordre demandé, le rang proposé repart de l'ordre déjà envoyé.
+- Manque design system : pas de cellule « réordonner » dans CspDataTable (flèches ou glisser-déposer de lignes) ; pas de contrôle segmenté à icônes sans valeur obligatoire (AvisRapide, NoteCritere).

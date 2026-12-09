@@ -10,6 +10,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { formatCandidatName } from '@/features/candidatures/format'
 import { CANDIDATURE_PANEL_ROUTE_NAMES } from '@/router/names'
 import { nbNotes } from '../../data/evaluations'
+import AvisRapide from '../../shared/AvisRapide.vue'
 import NoteCritere from '../../shared/NoteCritere.vue'
 import TotalNote from '../../shared/TotalNote.vue'
 
@@ -17,6 +18,8 @@ export interface LigneGrille extends CandidatureListe {
   evaluation: Evaluation
   total: number | null
   rang: number | null
+  /** Rang proposé avant envoi (ajustable à la main), pour le tri. */
+  rangPropose?: number | null
 }
 
 const panneauGrille = () => (CANDIDATURE_PANEL_ROUTE_NAMES as unknown as Record<string, { tabs: Record<string, string> }>).grille!.tabs
@@ -95,6 +98,60 @@ export function avisCell(cle: 'outils' | 'conclusion') {
       return v
         ? h(CspBadge, { label: AVIS[v], type: v === 'favorable' ? 'success' : 'error', variant: 'soft', size: 'sm' })
         : h('span', { class: 'grille-vide' }, '—')
+    },
+  })
+}
+
+/** Avis d'entretien en un clic (Alice, 09/12/2026) : favorable ou défavorable, comme les notes. */
+export function conclusionCell(verrouille: () => boolean) {
+  return defineComponent({
+    props: { row: { type: Object as () => LigneGrille, required: true } },
+    setup: props => () => h(AvisRapide, {
+      'modelValue': props.row.evaluation.conclusion,
+      'onUpdate:modelValue': (v: Evaluation['conclusion']) => {
+        props.row.evaluation.conclusion = v
+      },
+      'legende': `Avis d'entretien — ${formatCandidatName(props.row.candidat)}`,
+      'disabled': verrouille(),
+    }),
+  })
+}
+
+/**
+ * Rang proposé, ajustable à la main avant envoi (Alice, 09/12/2026) : flèches pour monter ou descendre d'une place ;
+ * flèche bleue quand le candidat est au-dessus de son rang des notes (un motif sera demandé à l'envoi).
+ */
+export function rangProposeCell(
+  rangDe: (uuid: string) => number | null,
+  nombre: () => number,
+  deplacer: (uuid: string, delta: -1 | 1) => void,
+  verrouille: () => boolean,
+) {
+  return defineComponent({
+    props: { row: { type: Object as () => LigneGrille, required: true } },
+    setup: props => () => {
+      const rang = rangDe(props.row.uuid)
+      if (rang === null) {
+        return h('span', { class: 'grille-vide' }, '—')
+      }
+      const nom = formatCandidatName(props.row.candidat)
+      const remonte = props.row.rang !== null && rang < props.row.rang
+      const fleche = (delta: -1 | 1) => h('button', {
+        'type': 'button',
+        'class': 'grille-rang__fleche',
+        'disabled': verrouille() || (delta < 0 ? rang === 1 : rang === nombre()),
+        'aria-label': `${delta < 0 ? 'Monter' : 'Descendre'} ${nom} d'une place`,
+        'title': delta < 0 ? 'Monter d\'une place' : 'Descendre d\'une place',
+        'onClick': () => deplacer(props.row.uuid, delta),
+      }, h(CspIcon, { 'name': delta < 0 ? 'ri:arrow-up-s-line' : 'ri:arrow-down-s-line', 'size': 16, 'aria-hidden': 'true' }))
+      return h('span', { class: 'grille-rang' }, [
+        h('span', { class: 'grille-rang-final', title: remonte ? 'Au-dessus du rang des notes : motif demandé à l\'envoi' : undefined }, [
+          h('strong', String(rang)),
+          remonte ? h(CspIcon, { 'name': 'ri:arrow-up-line', 'size': 14, 'aria-hidden': 'true', 'class': 'grille-rang__remonte' }) : null,
+          remonte ? h('span', { class: 'sr-only' }, ', au-dessus du rang des notes') : null,
+        ]),
+        verrouille() ? null : h('span', { class: 'grille-rang__fleches' }, [fleche(-1), fleche(1)]),
+      ])
     },
   })
 }

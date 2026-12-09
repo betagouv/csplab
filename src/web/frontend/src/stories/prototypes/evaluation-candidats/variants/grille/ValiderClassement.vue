@@ -14,7 +14,7 @@ import CspDrawerFooter from '@/components/base/CspDrawer/CspDrawerFooter.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspSortableList from '@/components/base/CspSortableList/CspSortableList.vue'
 import { formatCandidatName } from '@/features/candidatures/format'
-import { classementDe, derniereReponse, envoyerClassement, evaluationDe, MOTIFS_REMONTEE, ordinal, ordreNotes, placesDe, total, VALIDEURS } from '../../data/evaluations'
+import { classementDe, derniereReponse, envoyerClassement, evaluationDe, MOTIFS_REMONTEE, ordinal, ordreNotes, ordrePropose, placesDe, total, VALIDEURS } from '../../data/evaluations'
 import TotalNote from '../../shared/TotalNote.vue'
 
 const props = defineProps<{ recrutementUuid: string, candidatures: CandidatureListe[] }>()
@@ -27,7 +27,7 @@ const nonEvaluees = computed(() => props.candidatures.length - base.value.length
 const ordre = ref<CandidatureListe[]>([])
 const motifs = ref<Record<string, string>>({})
 
-// Changement d'ordre demandé : on repart de l'ordre envoyé (candidatures nouvellement évaluées à la fin).
+// Changement d'ordre demandé : rappel de la demande.
 const precedent = computed(() => {
   const c = classementDe(props.recrutementUuid)
   return c?.etat === 'a_revoir' ? c : undefined
@@ -36,16 +36,11 @@ const demande = computed(() => derniereReponse(precedent.value))
 
 watch(open, (o) => {
   if (o) {
-    const p = precedent.value
-    if (p) {
-      const envoyees = p.ordre.map(u => base.value.find(c => c.uuid === u)).filter((c): c is CandidatureListe => Boolean(c))
-      ordre.value = [...envoyees, ...base.value.filter(c => !p.ordre.includes(c.uuid))]
-      motifs.value = { ...p.motifs }
-    }
-    else {
-      ordre.value = [...base.value]
-      motifs.value = {}
-    }
+    // On part du rang proposé dans la grille (ajusté à la main, ou ordre déjà envoyé si un changement a été demandé).
+    ordre.value = ordrePropose(props.recrutementUuid, props.candidatures)
+      .map(u => base.value.find(c => c.uuid === u))
+      .filter((c): c is CandidatureListe => Boolean(c))
+    motifs.value = { ...precedent.value?.motifs }
   }
 })
 
