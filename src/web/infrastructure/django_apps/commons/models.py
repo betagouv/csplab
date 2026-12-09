@@ -54,6 +54,18 @@ class AuditLogQuerySet(models.QuerySet):
             .order_by("-occurred_at", "-id")
         )
 
+    def by_organisme(
+        self, organisme_id: UUID, recrutement_ids: models.QuerySet
+    ) -> "AuditLogQuerySet":
+        return (
+            self.filter(
+                Q(object_type=ObjectType.ORGANISME, object_id=organisme_id)
+                | Q(object_type=ObjectType.RECRUTEMENT, object_id__in=recrutement_ids)
+            )
+            .exclude(action=AuditAction.ORGANISME_AGENTS_LISTED)
+            .order_by("-occurred_at", "-id")
+        )
+
     def with_actor_names(self) -> "AuditLogQuerySet":
         actor = UserModel.objects.filter(username=OuterRef("actor_id"))
         return self.annotate(
