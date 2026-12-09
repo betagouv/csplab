@@ -116,7 +116,7 @@ def test_talentsoft_pagination_bounds_start_and_count(
     paginator = TalentsoftPagination()
     queryset = _queryset()
 
-    paginator.paginate(queryset, _request(query))
+    paginator.paginate_queryset(queryset, _request(query))
 
     assert paginator.start == expected_start
     assert paginator.count == expected_count

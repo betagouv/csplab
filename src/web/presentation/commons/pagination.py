@@ -106,7 +106,7 @@ class TalentsoftPagination(BasePagination):
     count_default = 100
     count_max = MAX_PAGE_SIZE
 
-    def paginate(self, queryset: QuerySet, request) -> list[Any]:
+    def paginate_queryset(self, queryset: QuerySet, request, view=None) -> list[Any]:
         self.start = _bounded_int(
             request.query_params.get("start"),
             default=self.start_default,
