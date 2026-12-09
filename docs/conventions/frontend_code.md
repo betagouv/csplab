@@ -2,7 +2,7 @@
 
 Règles d'écriture des composants, des composables, des types et des styles du front Vue. L'[organisation du front](frontend_organisation.md) dit où ranger chaque fichier.
 
-ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en tête de fichier, la casse des props, des événements et des composants dans un template, et `interface` pour un objet. `mise run front:check` lance le lint, les types et les tests du front.
+ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en tête de fichier, la casse des props, des événements et des composants dans un template, et `interface` pour un objet. La personne qui relit une PR vérifie les autres règles. `mise run front:check` lance le lint, les types et les tests du front.
 
 ## Composants
 
@@ -10,7 +10,8 @@ ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en 
   - `Section` : un bloc d'une vue, sans route ;
   - `Dialog`, `Drawer`, `Popover` : un conteneur qu'une vue ouvre ;
   - `Form` : un formulaire placé dans un tiroir, une popover ou une boîte de dialogue ;
-  - `List`, `Card`, `Column`, `Cell` : un élément d'une liste, d'un tableau ou d'un kanban.
+  - `List` : une liste ;
+  - `Card`, `Column`, `Cell` : un élément d'un kanban ou d'un tableau.
 
   Un composant d'une autre forme a un nom qui dit ce qu'il fait (`CandidaturesToolbar`, `TagPicker`).
 - Le préfixe `Csp` est réservé aux composants du kit.
@@ -20,7 +21,7 @@ ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en 
 
 ## Composables
 
-- Le nom d'un composable commence par `use`.
+- Le nom d'un composable commence par `use`. Un composable qui partage son état par `provide` et `inject` expose aussi une fonction `provide`, que le composant propriétaire de l'état appelle (`provideCandidaturesFilters` et `useCandidaturesFilters`).
 - Un composable renvoie un objet qui expose l'état et les actions.
 
 ## Nommage
