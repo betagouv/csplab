@@ -2,8 +2,6 @@ from urllib.parse import urlparse
 from uuid import UUID, uuid4
 
 import pycountry
-from drf_spectacular.extensions import OpenApiSerializerFieldExtension
-from drf_spectacular.plumbing import ResolvedComponent
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
 from pydantic import ValidationError as PydanticValidationError
@@ -1228,38 +1226,17 @@ class LanguageInputSerializer(serializers.Serializer):
         return iso_code
 
 
-class DocumentField(serializers.ChoiceField):
-    def __init__(self, **kwargs):
-        super().__init__(
-            choices=[(c.name, c.value) for c in RequiredDocument], **kwargs
-        )
-
-
-class DocumentFieldExtension(OpenApiSerializerFieldExtension):
-    target_class = DocumentField
-
-    def map_serializer_field(self, auto_schema, direction):
-        component = ResolvedComponent(
-            name="DocumentEnum",
-            type=ResolvedComponent.SCHEMA,
-            object=RequiredDocument,
-            schema={
-                "type": "string",
-                "enum": [c.name for c in RequiredDocument],
-                "description": "\n".join(
-                    f"* `{c.name}` - {c.value}" for c in RequiredDocument
-                ),
-            },
-        )
-        auto_schema.registry.register_on_missing(component)
-        return component.ref
-
-
 class DocumentListField(serializers.ListField):
-    child = DocumentField()
-
-    def __init__(self, **kwargs):
-        super().__init__(required=False, **kwargs)
+    def __init__(self, label_prefix, **kwargs):
+        super().__init__(
+            child=serializers.ChoiceField(
+                choices=[
+                    (c.name, f"{label_prefix} : {c.value}") for c in RequiredDocument
+                ]
+            ),
+            required=False,
+            **kwargs,
+        )
 
     def to_internal_value(self, data):
         documents = super().to_internal_value(data)
@@ -1301,10 +1278,12 @@ class CriteriaInputSerializer(serializers.Serializer):
         + "\n".join(f"- `{d.label}`" for d in TALENTSOFT_STATE_DIPLOMAS),
     )
     documents_requis = DocumentListField(
+        "Obligatoire",
         help_text="Documents obligatoires pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`.",
     )
     documents_optionnels = DocumentListField(
+        "Facultatif",
         help_text="Documents facultatifs pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois "
         "dans `documents_requis` et dans `documents_optionnels`.",
