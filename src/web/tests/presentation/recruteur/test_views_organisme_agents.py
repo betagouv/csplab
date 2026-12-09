@@ -1,3 +1,4 @@
+from datetime import timedelta
 from uuid import uuid4
 
 from django.urls import reverse
@@ -50,6 +51,12 @@ def _audit_logs():
             "object_type", "object_id", "action", "actor_id", "details"
         )
     )
+
+
+def _vieillir_liaison(organisme_id, agent_id):
+    OrganismeAgentModel.objects.filter(
+        organisme_id=organisme_id, agent_id=agent_id
+    ).update(updated_at=timezone.now() - timedelta(days=1))
 
 
 def _liaisons():
@@ -231,6 +238,8 @@ class TestOrganismeAgentsView:
             role=AgentOrganismeRole.AGENT.value,
             date_revocation=timezone.now(),
         )
+        _vieillir_liaison(organisme.id, revoked.agent_id)
+        before = timezone.now()
 
         response = authenticated_client.post(
             _url(organisme.id),
@@ -247,6 +256,7 @@ class TestOrganismeAgentsView:
         revoked.refresh_from_db()
         assert revoked.role == AgentOrganismeRole.SUPERVISEUR.value
         assert revoked.date_revocation is None
+        assert revoked.updated_at >= before
         assert _audit_logs() == [
             (
                 "organisme",
@@ -414,6 +424,8 @@ class TestOrganismeAgentsView:
             role=AgentOrganismeRole.AGENT.value,
             agent__intitule_poste="Recruteur",
         ).agent
+        _vieillir_liaison(organisme.id, autre_agent.utilisateur_id)
+        before = timezone.now()
 
         response = authenticated_client.put(
             _url(organisme.id),
@@ -434,6 +446,7 @@ class TestOrganismeAgentsView:
         )
         assert liaison.role == AgentOrganismeRole.SUPERVISEUR.value
         assert liaison.date_revocation is None
+        assert liaison.updated_at >= before
         assert _audit_logs() == [
             (
                 "organisme",
@@ -577,6 +590,7 @@ class TestOrganismeAgentsView:
             organisme=organisme,
             role=AgentOrganismeRole.AGENT.value,
         ).agent
+        _vieillir_liaison(organisme.id, autre_agent.utilisateur_id)
         before = timezone.now()
 
         response = authenticated_client.put(
@@ -595,6 +609,7 @@ class TestOrganismeAgentsView:
             organisme_id=organisme.id, agent_id=autre_agent.utilisateur_id
         )
         assert liaison.date_revocation >= before
+        assert liaison.updated_at >= before
         assert _audit_logs() == [
             (
                 "organisme",

@@ -35,7 +35,7 @@ def revoke_organisme_agent(
     )
     with transaction.atomic():
         now = timezone.now()
-        if liaisons.active().update(date_revocation=now):
+        if liaisons.active().update(date_revocation=now, updated_at=now):
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
