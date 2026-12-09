@@ -38,7 +38,18 @@ def test_returns_200_when_every_check_passes(client, redis_ping, worker_ping):
     response = get(client)
 
     assert response.status_code == 200
-    assert response.json() == {"database": "ok", "redis": "ok", "worker": "ok"}
+    assert response.json() == {
+        "database": "ok",
+        "redis": "ok",
+        "worker": "ok",
+        "commit": None,
+    }
+
+
+def test_returns_the_deployed_commit(monkeypatch, client, redis_ping, worker_ping):
+    monkeypatch.setenv("CONTAINER_VERSION", "9c287bfa3")
+
+    assert get(client).json()["commit"] == "9c287bfa3"
 
 
 def test_closes_the_redis_connection(client, redis_client, worker_ping):
@@ -62,7 +73,12 @@ def test_skips_the_worker_ping_when_redis_is_down(client, redis_ping, worker_pin
     response = get(client)
 
     assert response.status_code == 503
-    assert response.json() == {"database": "ok", "redis": "error", "worker": "error"}
+    assert response.json() == {
+        "database": "ok",
+        "redis": "error",
+        "worker": "error",
+        "commit": None,
+    }
     worker_ping.assert_not_called()
 
 

@@ -67,7 +67,10 @@ def health_dependencies(request: Request) -> JSONResponse:
     }
     results["worker"] = results["redis"] and _passes(_check_worker, request)
     return JSONResponse(
-        {name: "ok" if healthy else "error" for name, healthy in results.items()},
+        {
+            **{name: "ok" if healthy else "error" for name, healthy in results.items()},
+            "commit": get_settings().container_version,
+        },
         status_code=status.HTTP_200_OK
         if all(results.values())
         else status.HTTP_503_SERVICE_UNAVAILABLE,
