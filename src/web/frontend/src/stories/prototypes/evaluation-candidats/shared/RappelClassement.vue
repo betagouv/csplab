@@ -21,7 +21,9 @@ const liste = useQuery(() => candidatureListeQuery({
 }))
 
 const recrutementUuid = computed(() => String(route.params.recrutementUuid))
-// Classement validé : la pastille montre le rang final ; le rang des notes reste dans l'infobulle.
+// Classement validé : la pastille montre le rang final ; le rang des notes est lu par les lecteurs d'écran.
+// Pas d'infobulle (Alice, 09/12/2026) : le survol n'est pas accessible et la carte se déplace en glisser-déposer ; le
+// détail (total, avis) est dans la fiche et la grille.
 // Seulement une fois validé par la personne qui valide (circuit de validation).
 const valide = computed(() => {
   const c = classementDe(recrutementUuid.value)
@@ -58,7 +60,6 @@ const descriptionPouce = computed(() => [avis.value ? LIBELLES_AVIS[avis.value] 
   <p
     v-if="ligne && styleRappel === 'pastilles'"
     class="rappel-classement"
-    :title="description || undefined"
   >
     <span
       v-if="place?.rang"
@@ -98,7 +99,6 @@ const descriptionPouce = computed(() => [avis.value ? LIBELLES_AVIS[avis.value] 
     v-else-if="ligne && styleRappel === 'discret'"
     class="rappel-discret"
     :class="{ 'rappel-discret--refusee': refusee }"
-    :title="description || undefined"
   >
     <template v-if="place?.rang">
       <CspIcon
@@ -117,7 +117,6 @@ const descriptionPouce = computed(() => [avis.value ? LIBELLES_AVIS[avis.value] 
     v-else-if="ligne && styleRappel === 'coin-pouce' && (place?.rang || avis)"
     class="rappel-coin"
     :class="{ 'rappel-coin--refusee': refusee }"
-    :title="descriptionPouce"
   >
     <CspIcon
       v-if="avis"
@@ -140,12 +139,11 @@ const descriptionPouce = computed(() => [avis.value ? LIBELLES_AVIS[avis.value] 
     <span class="sr-only">{{ descriptionPouce }}</span>
   </span>
 
-  <!-- Coin : le rang seul en haut à droite ; total et avis en infobulle -->
+  <!-- Coin : le rang seul en haut à droite ; total et avis dans la fiche et la grille -->
   <span
     v-else-if="ligne && styleRappel === 'coin' && place?.rang"
     class="rappel-coin"
     :class="{ 'rappel-coin--refusee': refusee }"
-    :title="description"
   >
     <CspIcon
       v-if="motif"
