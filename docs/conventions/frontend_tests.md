@@ -40,4 +40,4 @@ Les tests de `src/web/tests/presentation/ats/e2e/` suivent les parcours critique
 
 ## Contrôles
 
-ESLint applique aux tests les règles Vue d'[`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library), et refuse un test sauté, un test sans assertion, un `expect` dans une condition, hors d'un test ou sans matcher, et un `vi.mock` du module `api` d'une feature (`csplab/no-api-module-mock`).
+ESLint applique aux tests les règles Vue d'[`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library), et refuse un test sauté, un test sans assertion, un `expect` dans une condition, hors d'un test ou sans matcher, et un `vi.mock` du module `api` d'une feature (`csplab/no-api-module-mock`). La personne qui relit une PR vérifie les autres règles.

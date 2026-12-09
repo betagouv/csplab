@@ -23,13 +23,14 @@ src/web/frontend/src/
 
 ## Features
 
-Selon l'[ADR-018](../architecture-decisions/ADR-018-frontend-features.md), on range le code du front par feature. Une feature est une partie de l'ATS (`recrutements`, `candidatures`, `tags`), et elle contient :
+On range le code du front par feature. Une feature est une partie de l'ATS (`recrutements`, `candidatures`, `tags`), et elle contient :
 
 - `views/` : les vues que le routeur monte ;
 - `components/` : ses autres composants, et `components/cells/` les cellules de ses tableaux ;
 - `composables/` : ses composables ;
-- `constants/` : ses constantes, dans un fichier nommé d'après son entité (`constants/candidature.ts`) ;
-- à sa racine, `api.ts` pour ses appels à l'API, `queries.ts` pour ses requêtes, `types.ts` pour ses types, et ses fonctions, comme `format.ts`, `columns.ts` ou `siret.ts`. Des fonctions de calcul sont aussi dans `utils/` (`filters.ts`, `kanban.ts`).
+- `constants/` : ses constantes ;
+- `utils/` : des fonctions de calcul (`utils/filters.ts`, `utils/kanban.ts`) ;
+- à sa racine, `api.ts` pour ses appels à l'API, `queries.ts` pour ses requêtes, `types.ts` pour ses types, et ses fonctions, comme `format.ts`, `columns.ts` ou `siret.ts`.
 
 Règles que la personne qui relit vérifie :
 
@@ -62,7 +63,7 @@ Selon l'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.
 
 ## Données du serveur
 
-Selon l'[ADR-019](../architecture-decisions/ADR-019-frontend-server-data.md), on lit les données du serveur par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/), sans store Pinia (`defineStore`).
+On lit les données du serveur par les requêtes de [Pinia Colada](https://pinia-colada.esm.dev/), sans store Pinia (`defineStore`).
 
 - `api.ts` déclare une fonction `async` par endpoint, typée par le schéma OpenAPI (`@/types/api`). Le client `api` gère le CSRF, la redirection vers la connexion et la traduction des erreurs.
 - `queries.ts` déclare les requêtes de la feature avec `defineQueryOptions`. Une requête prend sa clé dans `api/queryKeys.ts` et appelle une fonction de `api.ts`.
