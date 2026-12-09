@@ -19,3 +19,4 @@ On utilise [Conventional Commits](https://www.conventionalcommits.org/fr/), par 
 - La PR est reliée à une issue ou au tableau du projet github de l'équipe.
 - Une nouvelle décision suit le format de l'[ADR-014](docs/architecture-decisions/ADR-014-recording-decisions.md).
 - L'[ADR-015](docs/architecture-decisions/ADR-015-documents-by-nature.md) indique où ranger un document.
+- Un guide renvoie à la documentation officielle pour ce qu'elle décrit, et garde les usages propres au dépôt. On essaie chaque commande qu'il cite. Le guide d'un outil commence par un paragraphe sur ce que l'outil apporte au projet, puis donne ses usages dans « Dans csplab » et, quand il y en a, les blocages connus dans « En cas de blocage », comme le [guide de hk](docs/guides/hk.md).
