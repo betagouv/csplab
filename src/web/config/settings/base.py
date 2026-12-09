@@ -53,6 +53,7 @@ env = environ.Env(
     WEB_S3_ACCESS_KEY_ID=(str, "rustfsadmin"),
     WEB_S3_SECRET_ACCESS_KEY=(str, "rustfsadmin"),
     WEB_S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME=(str, "csplab-candidature-documents-dev"),
+    WEB_HEALTHCHECK_TOKEN=(str, ""),
 )
 env.prefix = "WEB_"
 
@@ -598,6 +599,8 @@ OCR_API_KEY = env.str("OCR_API_KEY")
 OCR_BASE_URL = env.str("OCR_BASE_URL")
 
 OPIK_API_KEY = env.str("OPIK_API_KEY")
+
+HEALTHCHECK_TOKEN = env.str("HEALTHCHECK_TOKEN")
 
 # ProConnect (OIDC login for public-sector agents)
 PROCONNECT_CLIENT_ID = env.str("PROCONNECT_CLIENT_ID")

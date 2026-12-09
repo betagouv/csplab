@@ -44,7 +44,7 @@ class TestSchemaEndpoint:
     @pytest.mark.parametrize(
         "name, expected_in_schema",
         [
-            ("api:health_huey", False),
+            ("api:health", False),
             ("ingestion:concours_upload", True),
             ("ingestion:offers_list", True),
         ],

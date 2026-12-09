@@ -1,4 +1,3 @@
-import logging
 from datetime import datetime, time
 from functools import cache
 from zoneinfo import ZoneInfo
@@ -13,15 +12,13 @@ from django.views import View
 from django.views.generic import TemplateView
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
-from huey.contrib.djhuey import HUEY
 from rest_framework import status
 from rest_framework.negotiation import BaseContentNegotiation
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from config.logger_names import LoggerName
 from infrastructure.authentication.rate_throttle import DocumentationRateThrottle
-from presentation.api.authentication import PublicApiMixin, UnauthenticatedMixin
+from presentation.api.authentication import UnauthenticatedMixin
 from presentation.api.changelog_api import (
     TYPE_LABELS,
     Filters,
@@ -35,8 +32,6 @@ from presentation.api.changelog_api import (
 )
 from presentation.api.navigation import ApiDocumentationMixin
 from presentation.api.serializers import ChangelogErrorSerializer, ChangelogSerializer
-
-logger = logging.getLogger(LoggerName.WEB.value)
 
 
 class RedocView(ApiDocumentationMixin, TemplateView):
@@ -257,17 +252,3 @@ class GuideMarkdownView(_PublicDocumentationView):
 @cache
 def _guide_markdown() -> str:
     return (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
-
-
-@extend_schema(exclude=True)
-class HueyHealthView(PublicApiMixin, APIView):
-    def get(self, request):
-        try:
-            HUEY.storage.conn.ping()  # pings the Redis connection used by Huey
-            return Response({"status": "ok"}, status=status.HTTP_200_OK)
-        except Exception as e:
-            logger.error("Huey health check failed: %s", str(e))
-            return Response(
-                {"status": "Huey health check failed"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
