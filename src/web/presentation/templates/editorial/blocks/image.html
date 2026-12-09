@@ -1,0 +1,9 @@
+{% load wagtailimages_tags %}
+<figure class="fr-content-media">
+    <div class="fr-content-media__img">
+        {% if value.image %}
+            {% image value.image width-1000 class="fr-responsive-img" alt=alt_text %}
+        {% endif %}
+    </div>
+    {% if value.caption %}<figcaption class="fr-content-media__caption">{{ value.caption }}</figcaption>{% endif %}
+</figure>

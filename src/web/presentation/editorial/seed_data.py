@@ -423,3 +423,129 @@ _ADVICE = [
         "themes": ["entretien"],
     },
 ]
+
+
+FREE_PAGE_SLUG = "page-libre-demo"
+FREE_PAGE_TITLE = "Page libre de démonstration"
+FREE_PAGE_BODY = [
+    (
+        "banner",
+        {
+            "title": "Construire sa carrière dans le service public",
+            "text": "Une page composée uniquement avec les blocs de la bibliothèque.",
+            "button_label": "Voir les offres",
+            "button_url": "https://choisirleservicepublic.gouv.fr/",
+        },
+    ),
+    ("section_title", {"title": "Pourquoi rejoindre la fonction publique ?"}),
+    (
+        "text",
+        (
+            "<p>Les agents publics <b>exercent</b> des métiers <i>variés</i> :</p>"
+            "<ul><li>santé et éducation</li><li>sécurité et justice</li>"
+            "<li>numérique et environnement</li></ul>"
+            '<p>Pour en savoir plus, <a href="https://choisirleservicepublic.gouv.fr/">'
+            "consultez le portail</a>.</p>"
+        ),
+    ),
+    (
+        "alert",
+        {"kind": "info", "title": "Inscriptions ouvertes", "text": "Jusqu'au 30 juin."},
+    ),
+    (
+        "key_figures",
+        {
+            "figures": [
+                {"value": "5,7 M", "label": "d'agents publics"},
+                {"value": "1 200", "label": "offres ouvertes"},
+                {"value": "3", "label": "versants de la fonction publique"},
+            ]
+        },
+    ),
+    (
+        "highlight",
+        {"text": "Le concours est ouvert à tous, sans condition de diplôme."},
+    ),
+    ("section_title", {"title": "Ils témoignent"}),
+    (
+        "quote",
+        {
+            "text": "Servir l'État, c'est servir chacun, chaque jour.",
+            "author": "Sandra Renoir",
+            "source": "Lauréate du concours de secrétaire administratif",
+        },
+    ),
+    (
+        "image",
+        {
+            "alt": "Une image de démonstration",
+            "decorative": False,
+            "caption": "Légende de l'image",
+        },
+    ),
+    ("section_title", {"title": "Aller plus loin"}),
+    (
+        "cards",
+        {
+            "cards": [
+                {
+                    "title": "Concours",
+                    "description": "Trouver un concours.",
+                    "url": _URL,
+                },
+                {"title": "Offres", "description": "Voir les offres.", "url": _URL},
+                {
+                    "title": "Conseils",
+                    "description": "Préparer sa candidature.",
+                    "url": _URL,
+                },
+            ]
+        },
+    ),
+    (
+        "tiles",
+        {
+            "tiles": [
+                {"title": "Santé", "description": "", "url": _URL},
+                {"title": "Éducation", "description": "", "url": _URL},
+                {"title": "Justice", "description": "", "url": _URL},
+            ]
+        },
+    ),
+    (
+        "accordion",
+        {
+            "entries": [
+                {
+                    "title": "Qui peut candidater ?",
+                    "content": "<p>Toute personne remplissant des conditions.</p>",
+                },
+                {
+                    "title": "Comment postuler ?",
+                    "content": "<p>En ligne, depuis la page de l'offre.</p>",
+                },
+            ]
+        },
+    ),
+    (
+        "table",
+        {
+            "caption": "Les catégories de la fonction publique",
+            "header": ["Catégorie", "Niveau", "Exemple"],
+            "rows": [
+                ["A", "Cadres", "Attaché"],
+                ["B", "Techniciens", "Secrétaire administratif"],
+                ["C", "Exécution", "Adjoint administratif"],
+            ],
+        },
+    ),
+    (
+        "buttons",
+        {
+            "buttons": [
+                {"label": "Postuler", "url": _URL, "secondary": False},
+                {"label": "En savoir plus", "url": _URL, "secondary": True},
+            ]
+        },
+    ),
+]

@@ -1,0 +1,8 @@
+{% load dsfr_tags %}
+<div class="fr-grid-row fr-grid-row--gutters">
+    {% for card in value.cards %}
+        <div class="fr-col-12 fr-col-md-4">
+            {% dsfr_card title=card.title description=card.description link=card.url heading_tag=heading_tag %}
+        </div>
+    {% endfor %}
+</div>

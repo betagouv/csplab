@@ -1,0 +1,4 @@
+{% load dsfr_tags %}
+{% with message=value.text|force_escape %}
+    {% dsfr_highlight content=message %}
+{% endwith %}

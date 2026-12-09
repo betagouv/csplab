@@ -1,0 +1,4 @@
+{% load dsfr_tags %}
+{% with message=value.text|force_escape %}
+    {% dsfr_alert type=value.kind title=value.title content=message heading_tag=heading_tag %}
+{% endwith %}

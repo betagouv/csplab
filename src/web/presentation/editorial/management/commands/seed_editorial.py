@@ -1,10 +1,14 @@
 import os
 import secrets
+from io import BytesIO
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
+from PIL import Image as PilImage
+from wagtail.images.models import Image
 from wagtail.models import (
     Collection,
     GroupCollectionPermission,
@@ -17,6 +21,7 @@ from presentation.editorial.models import (
     AdviceIndexPage,
     AdvicePage,
     AdviceTheme,
+    FreePage,
     NewsIndexPage,
     NewsPage,
     TerritoryIndexPage,
@@ -74,7 +79,8 @@ class Command(BaseCommand):
         self._news(news_index)
         self._advice(advice_index)
         self._territories(territory_index)
-        self._editors_group([news_index, advice_index, territory_index])
+        self._free_page(home)
+        self._editors_group([home])
         self._territory_editor(
             "normandie",
             "Rédacteur Normandie",
@@ -83,6 +89,32 @@ class Command(BaseCommand):
             "Normandie",
         )
         self.stdout.write(self.style.SUCCESS("Contenu éditorial créé."))
+
+    def _free_page(self, home):
+        existing = home.get_children().filter(slug=seed_data.FREE_PAGE_SLUG).first()
+        if existing:
+            self.stdout.write(f"Page libre : {existing.specific.url}")
+            return
+        buffer = BytesIO()
+        PilImage.new("RGB", (800, 450), (0, 0, 145)).save(buffer, "PNG")
+        image = Image.objects.create(
+            title="Image de démonstration",
+            file=ContentFile(buffer.getvalue(), name="demo-page-libre.png"),
+            width=800,
+            height=450,
+        )
+        body = [
+            (kind, {**value, "image": image} if kind == "image" else value)
+            for kind, value in seed_data.FREE_PAGE_BODY
+        ]
+        page, _ = _get_or_add(
+            home,
+            FreePage,
+            seed_data.FREE_PAGE_SLUG,
+            title=seed_data.FREE_PAGE_TITLE,
+            body=body,
+        )
+        self.stdout.write(f"Page libre : {page.url}")
 
     def _news(self, index):
         items = [(n, True) for n in seed_data._FEATURED_NEWS] + [

@@ -10,6 +10,7 @@ from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Page
 from wagtail.snippets.models import register_snippet
 
+from presentation.editorial.blocks import FREE_PAGE_BLOCKS
 from presentation.pages.stub_offers import OFFERS
 
 
@@ -290,4 +291,27 @@ class TerritoryPage(PictureMixin, Page):
         }
         context["offers_count"] = sum(o["region"] == self.name for o in OFFERS)
         context["breadcrumb_data"] = {"links": [], "current": self.name}
+        return context
+
+
+class FreePage(Page):
+    body = StreamField(FREE_PAGE_BLOCKS, blank=True)
+
+    parent_page_types = ["wagtailcore.Page"]
+    subpage_types: list[str] = []
+    template = "editorial/free_page.html"
+    content_panels = [*Page.content_panels, FieldPanel("body")]
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        in_section = False
+        sections = []
+        for child in self.body:
+            if child.block_type == "section_title":
+                in_section = True
+                level = 2
+            else:
+                level = 3 if in_section else 2
+            sections.append({"block": child, "level": level})
+        context["sections"] = sections
         return context

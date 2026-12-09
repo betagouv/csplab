@@ -1,0 +1,8 @@
+{% load dsfr_tags %}
+<div class="fr-grid-row fr-grid-row--gutters">
+    {% for tile in value.tiles %}
+        <div class="fr-col-12 fr-col-md-3">
+            {% dsfr_tile title=tile.title description=tile.description url=tile.url heading_tag=heading_tag %}
+        </div>
+    {% endfor %}
+</div>

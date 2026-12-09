@@ -1,0 +1,8 @@
+{% load dsfr_tags wagtailcore_tags %}
+<div class="fr-accordions-group">
+    {% for entry in accordion_items %}
+        {% with body=entry.content|richtext %}
+            {% dsfr_accordion id=entry.id title=entry.title content=body heading_tag=entry.heading_tag %}
+        {% endwith %}
+    {% endfor %}
+</div>

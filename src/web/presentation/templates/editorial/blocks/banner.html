@@ -1,0 +1,7 @@
+<div class="fr-p-6w fr-background-alt--blue-france">
+    <h{{ level }} class="fr-h2">{{ value.title }}</h{{ level }}>
+    {% if value.text %}<p class="fr-text--lead">{{ value.text }}</p>{% endif %}
+    {% if value.button_url %}
+        <a class="fr-btn" href="{{ value.button_url }}">{{ value.button_label }}</a>
+    {% endif %}
+</div>
