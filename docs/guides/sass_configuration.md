@@ -1,50 +1,9 @@
-# Sass/SCSS Configuration
+# Styles des pages Django
 
-This project uses the npm `sass` package from the `src/web` workspace for compiling Sass/SCSS files.
+Les pages rendues par Django ont leurs styles en [Sass](https://sass-lang.com/documentation/), à côté de ceux du DSFR que charge [django-dsfr](https://numerique-gouv.github.io/django-dsfr/). Le [guide de style](../conventions/scss_style_guide.md) donne les règles d'écriture.
 
-## Usage
+## Dans csplab
 
-Compile once:
-```bash
-mise run web:build:styles
-```
-
-The task skips the compilation when no SCSS source changed since the last run. `bootstrap` and the tasks that serve the Django pages run it first.
-
-Watch mode (auto-compile on save), started by `mise run web:dev:cv`:
-```bash
-cd src/web && pnpm run watch:styles
-```
-
-## File Structure
-
-```
-assets/styles/
-├── main.scss           # Entry point
-├── abstracts/          # Variables, mixins, tokens
-├── utilities/          # Helper classes
-├── layouts/            # Grid and layout patches
-├── components/         # Reusable UI components
-└── pages/              # Page-specific styles
-```
-
-The sources are in `src/web/presentation/assets/styles/`. Sass compiles them into `src/web/presentation/static/css/main.css`, which git ignores.
-
-On Scalingo, the `build` script of `src/web/package.json` compiles the styles with the frontend.
-
-## DSFR Integration
-
-DSFR CSS is loaded via django-dsfr (`{% dsfr_css %}`). Our SCSS uses DSFR CSS custom properties (design tokens) directly:
-
-```scss
-.my-component {
-  background-color: var(--background-default-grey);
-  color: var(--text-title-grey);
-}
-```
-
-## Naming Conventions
-
-- **BEM**: `.csplab-{block}__{element}--{modifier}`
-- **Utilities**: `.csplab-{property}-{value}`
-- **Partials**: Prefixed with `_` (SCSS convention)
+- Les sources sont dans `src/web/presentation/assets/styles/`, avec `main.scss` pour point d'entrée. Sass les compile dans `presentation/static/css/main.css`, que git ignore.
+- La [tâche mise](mise.md) `mise run web:dev:cv` lance Django, recompile les styles à chaque changement et recharge le navigateur, avec [django-browser-reload](https://github.com/adamchainz/django-browser-reload).
+- `mise run web:build:styles` compile une seule fois. Les tâches qui servent les pages Django la lancent d'abord.

@@ -1,42 +1,23 @@
-# Frontend Icons
+# Icônes du front de l'ATS
 
-## Why a registry
+On utilise les icônes de [Remix Icon](https://remixicon.com/), avec le préfixe `ri:`. Le nom de l'icône est passé en prop à `CspIcon`, ou à un composant du kit qui a une prop `icon` :
 
-Icons are referenced by name (`<CspIcon name="ri:user-add-line" />`), so Iconify needs
-every name registered at startup. An unregistered name used to render nothing — no error,
-just a blank space — and Iconify would silently fetch it from its public API.
-
-`src/app/icons.generated.ts` holds that registry. It is generated from the names actually
-used in `src/`, so it never drifts from what the app renders.
-
-## When to regenerate it
-
-Whenever you add or remove a `ri:` name in a component. CI fails when the registry is out
-of sync with the codebase.
-
-```bash
-pnpm icons          # from src/web
+```vue
+<CspIcon name="ri:user-add-line" />
+<CspButton icon="ri:add-line" aria-label="Ajouter" />
 ```
 
-`pnpm lint` runs the same script with `--check`: it regenerates nothing and exits 1 when
-the file is stale.
+Le registre `src/web/frontend/src/app/icons.generated.ts` importe au build toutes les icônes utilisées, ce qui évite les appels à l'API d'[Iconify](https://iconify.design/docs/).
 
-## What the generator does
+## Dans csplab
 
-It scans `src/**/*.{vue,ts}` for `ri:*` names, then writes one import and one `addIcon`
-call per name. A name that does not exist in `@iconify-icons/ri` fails the run with the
-files that use it, so a typo is caught before it reaches the browser.
+- `pnpm icons`, depuis `src/web`, met le registre à jour après l'ajout ou le retrait d'une icône. Le registre est commité avec le composant.
+- Le script cherche les noms dans les fichiers `.vue` et `.ts`. Il lui faut des noms entiers : un nom construit à la volée, comme `ri:${kind}-line`, n'est pas détecté.
+- `icons.custom.ts`, dans le même dossier, contient le SVG des icônes absentes de `@iconify-icons/ri`.
+- `CspIcon` a `aria-hidden="true"` : un bouton sans texte a besoin d'un `aria-label`.
 
-Names must be **string literals**: the scan is static, and a name built at runtime
-(`` `ri:${kind}-line` ``) would be missed and render blank.
+## En cas de blocage
 
-## Icons missing from the package
-
-A few icons are not published in `@iconify-icons/ri`. Declare them by hand in
-`src/app/icons.custom.ts`, with their SVG body; the generator leaves that file alone and
-counts its icons as already registered.
-
-## Runtime safety net
-
-`src/app/icons.ts` loads both files and registers a custom loader for the `ri` prefix, so
-an unregistered name logs an explicit error instead of reaching the Iconify API.
+- « icons.generated.ts is out of date », au lint ou dans la CI : `pnpm icons` met le registre à jour.
+- « icon(s) not found » : le nom contient une faute, ou l'icône manque dans `icons.custom.ts`. Le message liste les fichiers concernés.
+- Icône vide à l'écran : la console affiche « Missing icon » et son nom. `pnpm icons` l'ajoute au registre, si ce nom est écrit en entier dans le code.

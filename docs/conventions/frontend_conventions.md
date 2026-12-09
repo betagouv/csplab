@@ -1,13 +1,13 @@
 # Frontend Conventions
 
-Vue.js guidelines. For technical setup, see [frontend_vue.md](../guides/frontend_vue.md).
+Vue.js guidelines. The [mise guide](../guides/mise.md) gives the commands that run and check the frontend.
 
 ## Project Structure
 
 The project **is** the ATS, so there is no top-level `ats/` feature. Business code is split into features; reusable business-agnostic code lives in root folders.
 
 ```
-src/
+src/web/frontend/src/
 ├── app/                    # Bootstrap & app config (main.ts, App.vue, navigation.ts, icons)
 ├── router/                 # Route tree (routes.ts), shared route names (names.ts), shared breadcrumb items (breadcrumb.ts)
 ├── views/                  # App-level pages WITHOUT business logic (NotFound, Forbidden)
