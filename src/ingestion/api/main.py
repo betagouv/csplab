@@ -7,6 +7,7 @@ from sentry_sdk.integrations.fastapi import FastApiIntegration
 from sentry_sdk.integrations.starlette import StarletteIntegration
 
 from api.config import get_settings
+from api.health import health_router
 from api.routes import public_router
 from infrastructure.di.container import create_container
 from infrastructure.observability.log_config import configure_logging
@@ -42,6 +43,7 @@ def create_app():
     app = FastAPI(title="Ingestion Microservice", version="0.1.0", lifespan=lifespan)
     app.state.container = container
     app.include_router(public_router)
+    app.include_router(health_router)
 
     return app
 

@@ -77,6 +77,7 @@ SUPERVISEUR_OU_AGENT_SANS_RECRUTEMENT_ACTIONS = [
 SUPERVISEUR_OU_AGENT_AVEC_RECRUTEMENT_ACTIONS = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.READ_DOCUMENT,
     PermissionAction.LIST_DOCUMENTS,
     PermissionAction.LIST_NOTES,
@@ -974,6 +975,7 @@ class TestAuthorizedActions:
 RECRUTEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.READ_DOCUMENT,
@@ -991,6 +993,7 @@ RECRUTEUR_ACTIONS_RECRUTEMENT = [
 CONTRIBUTEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.READ_DOCUMENT,
     PermissionAction.LIST_DOCUMENTS,
     PermissionAction.LIST_NOTES,
@@ -1005,6 +1008,7 @@ CONTRIBUTEUR_ACTIONS_RECRUTEMENT = [
 RESPONSABLE_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.GET_RECRUTEMENT_ETAPES,
@@ -1031,6 +1035,7 @@ RESPONSABLE_ACTIONS_RECRUTEMENT = [
 SUPERVISEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.GET_RECRUTEMENT_ETAPES,

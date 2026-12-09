@@ -6500,6 +6500,7 @@ components:
       - list_recrutements
       - get_recrutement
       - get_candidature
+      - list_candidature_logs
       - change_etape_candidatures
       - update_motif_refus
       - get_recrutement_etapes
@@ -6545,6 +6546,7 @@ components:
         * `list_recrutements` - list_recrutements
         * `get_recrutement` - get_recrutement
         * `get_candidature` - get_candidature
+        * `list_candidature_logs` - list_candidature_logs
         * `change_etape_candidatures` - change_etape_candidatures
         * `update_motif_refus` - update_motif_refus
         * `get_recrutement_etapes` - get_recrutement_etapes

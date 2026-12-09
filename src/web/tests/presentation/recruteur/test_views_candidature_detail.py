@@ -137,6 +137,26 @@ class TestCandidatureDetailView:
             )
         ]
 
+    @pytest.mark.parametrize("recrutement_role", list(AgentRecrutementRole))
+    def test_exposes_list_candidature_logs_to_every_recrutement_role(
+        self, authenticated_client, test_user, recrutement_role
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                role=AgentOrganismeRole.AGENT, utilisateur=test_user
+            )
+        )
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement, agent=agent, role=recrutement_role.value
+        )
+
+        response = authenticated_client.get(
+            _detail_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert "list_candidature_logs" in response.json()["authorized_actions"]
+
     def test_returns_motif_refus_of_refused_candidature(
         self, authenticated_client, test_user
     ):

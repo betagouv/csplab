@@ -11,7 +11,6 @@ from application.ingestion.usecases.clean_documents import CleanDocumentsUsecase
 from application.ingestion.usecases.get_offer_by_reference import (
     GetOfferByReferenceUsecase,
 )
-from application.ingestion.usecases.list_offers import ListOffersUsecase
 from application.ingestion.usecases.load_documents import LoadDocumentsUsecase
 from application.ingestion.usecases.upsert_organismes import UpsertOrganismesUsecase
 from application.ingestion.usecases.vectorize_documents import VectorizeDocumentsUsecase
@@ -135,12 +134,6 @@ class IngestionContainer(containers.DeclarativeContainer):
         embedding_generator=embedding_generator,
         logger=logger_service,
         repository_factory=repository_factory,
-    )
-
-    list_offers_usecase = providers.Factory(
-        ListOffersUsecase,
-        offers_repository=offers_repository,
-        logger=logger_service,
     )
 
     get_offer_by_reference_usecase = providers.Factory(
