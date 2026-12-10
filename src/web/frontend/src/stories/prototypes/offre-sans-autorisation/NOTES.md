@@ -884,3 +884,10 @@ Pour Lucas : candidats au design system parmi les champs maison — ChampDate (c
   (la 2 bis garde la « Présentation du service » dans le cadre).
 - Niveau d'expérience et niveau d'études chacun sur sa ligne.
 - La 2 bis n'est pas modifiée.
+
+## Passe du 10/12/2026 — parcours 2 : environnement après le cadre
+
+- Nouvel ordre de la partie 1 : Le poste, Le cadre du recrutement, L'environnement de travail, Le métier, Le profil
+  recherché. Logique : ce que l'employeur propose (poste, cadre, conditions et rémunération, liée au cadre), puis ce
+  qu'il attend du candidat (compétences, profil). Vigilance : le métier s'éloigne du descriptif du poste.
+- Stories « 3 bis » et « 3 ter » (le métier) pointent maintenant sur l'étape 4. La 2 bis n'est pas modifiée.
