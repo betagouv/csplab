@@ -891,3 +891,10 @@ Pour Lucas : candidats au design system parmi les champs maison — ChampDate (c
   recherché. Logique : ce que l'employeur propose (poste, cadre, conditions et rémunération, liée au cadre), puis ce
   qu'il attend du candidat (compétences, profil). Vigilance : le métier s'éloigne du descriptif du poste.
 - Stories « 3 bis » et « 3 ter » (le métier) pointent maintenant sur l'étape 4. La 2 bis n'est pas modifiée.
+
+## Passe du 10/12/2026 — parcours principal retenu
+
+- Alice garde la story 2 (ordre actuel) et l'affichage 3 bis des compétences (deux colonnes) comme parcours principal.
+  Les stories « 2 bis » (étapes en entonnoir) et « 3 ter » (compétences en étiquettes) sont retirées de Storybook.
+- Le code de ces deux variantes (`ordre: 'entonnoir'`, `competences: 'tags'`) reste en place, inutilisé : à supprimer au
+  moment de l'intégration, ou plus tôt si Alice le confirme.

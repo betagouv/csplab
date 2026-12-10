@@ -34,13 +34,10 @@ function story(depart: Record<string, unknown>, publier = true, options: { compe
 
 export const MesOffres: Story = { name: '1. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
 export const Creer: Story = { name: '2. Créer une offre — formulaire vide en étapes', render: story({ nom: 'creation' }) }
-// Ordre des étapes de l'annonce « en entonnoir », du cadre au candidat recherché, à comparer avec la story 2
-// (retours tests, Alice 10/12/2026). Parties 2 et 3 inchangées.
-export const CreerEntonnoir: Story = { name: '2 bis. Créer une offre — étapes en entonnoir, du cadre au candidat', render: story({ nom: 'creation' }, true, { ordre: 'entonnoir' }) }
+// Parcours principal retenu (Alice, 10/12/2026) : la story 2 et l'affichage 3 bis des compétences. Les variantes
+// « 2 bis » (étapes en entonnoir) et « 3 ter » (compétences en étiquettes) sont retirées de la liste.
 export const Rediger: Story = { name: '3. Formulaire en étapes — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
-// Le métier : deux affichages des compétences à comparer (retour PO, 01/12/2026).
 export const MetierColonnes: Story = { name: '3 bis. Le métier — compétences en deux colonnes', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 4 }) }
-export const MetierTags: Story = { name: '3 ter. Le métier — compétences avec une étiquette de couleur', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 4 }, true, { competences: 'tags' }) }
 export const Brouillon: Story = { name: '4. Offre en préparation complète — page de l\'offre en blocs', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
 export const Publier: Story = { name: '5. Publier — date de fin, puis onglet Recrutement', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }) }
 export const Publiee: Story = { name: '6. Offre publiée — modifiable, prolonger ou retirer', render: story({ nom: 'offre', id: 'OFF-2026-0131' }) }
