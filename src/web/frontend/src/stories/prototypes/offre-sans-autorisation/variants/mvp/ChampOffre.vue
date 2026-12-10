@@ -4,6 +4,7 @@ import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useManquants } from './aide'
+import Compteur from './Compteur.vue'
 
 // Un champ de l'annonce avec son aide légère : un conseil 💡 qui réagit à la saisie (un seul format d'aide,
 // retour Alice du 25/11/2026 : plus de « ? » à côté du libellé), une alerte au besoin, et l'indication « repris de la fiche » tant que le texte n'a pas été adapté.
@@ -25,6 +26,8 @@ const props = defineProps<{
   valide?: boolean
   /** Message affiché après une tentative d'envoi ou de création. */
   erreur?: string
+  /** Compteur de caractères, sur la même ligne que l'aide (Alice, 10/12/2026). */
+  compteur?: { texte?: string, max: number }
 }>()
 const emit = defineEmits<{ restaurer: [] }>()
 
@@ -88,28 +91,40 @@ const a = computed(() => {
       {{ hint }}
     </p>
     <slot />
-    <p
-      v-if="message"
-      class="champ__erreur"
-      role="alert"
+    <!-- Aide ou erreur à gauche, compteur à droite, sur la même ligne (Alice, 10/12/2026) -->
+    <div
+      v-if="message || a || compteur"
+      class="champ__pied"
     >
-      <CspIcon
-        name="ri:error-warning-fill"
-        :size="16"
+      <p
+        v-if="message"
+        class="champ__erreur"
+        role="alert"
+      >
+        <CspIcon
+          name="ri:error-warning-fill"
+          :size="16"
+        />
+        {{ message }}
+      </p>
+      <p
+        v-else-if="a"
+        class="champ__alerte"
+        :class="`champ__alerte--${a.niveau}`"
+      >
+        <CspIcon
+          :name="a.niveau === 'attention' ? 'ri:error-warning-line' : 'ri:lightbulb-line'"
+          :size="14"
+        />
+        {{ a.texte }}
+      </p>
+      <Compteur
+        v-if="compteur"
+        class="champ__compteur"
+        :texte="compteur.texte"
+        :max="compteur.max"
       />
-      {{ message }}
-    </p>
-    <p
-      v-else-if="a"
-      class="champ__alerte"
-      :class="`champ__alerte--${a.niveau}`"
-    >
-      <CspIcon
-        :name="a.niveau === 'attention' ? 'ri:error-warning-line' : 'ri:lightbulb-line'"
-        :size="14"
-      />
-      {{ a.texte }}
-    </p>
+    </div>
   </div>
 </template>
 
@@ -154,6 +169,22 @@ const a = computed(() => {
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
   white-space: nowrap;
+}
+
+.champ__pied {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--csp-space-4);
+
+  > p {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.champ__compteur {
+  flex-shrink: 0;
+  margin: 0 0 0 auto;
 }
 
 .champ__erreur {

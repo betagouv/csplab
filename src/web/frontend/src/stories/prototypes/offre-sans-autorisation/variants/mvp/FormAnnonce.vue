@@ -18,7 +18,6 @@ import ChampDate from './ChampDate.vue'
 import ChampOffre from './ChampOffre.vue'
 import ChampSimple from './ChampSimple.vue'
 import ChoixMultiple from './ChoixMultiple.vue'
-import Compteur from './Compteur.vue'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
 import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
@@ -309,6 +308,7 @@ function formater() {
         for-id="a-titre"
         :repris="repris('titre')"
         :modifie="modifie('titre')"
+        :compteur="{ texte: o.titre, max: limite('titre') }"
         @restaurer="restaurer('titre')"
       >
         <CspInput
@@ -316,18 +316,12 @@ function formater() {
           v-model="o.titre"
           :maxlength="limite('titre')"
         />
-        <div class="titre-pied">
-          <p
-            v-if="o.titre.trim()"
-            class="titre-pied__publie"
-          >
-            Publié sous la forme : <strong>{{ titreAffiche(o.titre) }}</strong>
-          </p>
-          <Compteur
-            :texte="o.titre"
-            :max="limite('titre')"
-          />
-        </div>
+        <p
+          v-if="o.titre.trim()"
+          class="titre-pied__publie"
+        >
+          Publié sous la forme : <strong>{{ titreAffiche(o.titre) }}</strong>
+        </p>
       </ChampOffre>
       <!-- Nombre de postes : 1 par défaut ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026) -->
       <FieldRow :cols="3">
@@ -353,6 +347,7 @@ function formater() {
         for-id="a-missions"
         :repris="repris('missions')"
         :modifie="modifie('missions')"
+        :compteur="{ texte: o.missions, max: limite('missions') }"
         @restaurer="restaurer('missions')"
       >
         <CspTextarea
@@ -360,10 +355,6 @@ function formater() {
           v-model="o.missions"
           :rows="6"
           :maxlength="limite('missions')"
-        />
-        <Compteur
-          :texte="o.missions"
-          :max="limite('missions')"
         />
       </ChampOffre>
       <div
@@ -725,6 +716,7 @@ function formater() {
           for-id="a-profil"
           :repris="repris('profil')"
           :modifie="modifie('profil')"
+          :compteur="{ texte: o.profil, max: limite('profil') }"
           @restaurer="restaurer('profil')"
         >
           <CspTextarea
@@ -732,10 +724,6 @@ function formater() {
             v-model="o.profil"
             :rows="3"
             :maxlength="limite('profil')"
-          />
-          <Compteur
-            :texte="o.profil"
-            :max="limite('profil')"
           />
         </ChampOffre>
         <FieldRow :cols="2">
@@ -827,16 +815,13 @@ function formater() {
         <ChampSimple
           label="Descriptif de l'employeur"
           obligatoire
+          :compteur="{ texte: o.descriptifEmployeur, max: limite('descriptifEmployeur') }"
         >
           <CspTextarea
             v-model="o.descriptifEmployeur"
             label="Descriptif de l'employeur"
             :rows="2"
             :maxlength="limite('descriptifEmployeur')"
-          />
-          <Compteur
-            :texte="o.descriptifEmployeur"
-            :max="limite('descriptifEmployeur')"
           />
         </ChampSimple>
         <ChampOffre
@@ -846,6 +831,7 @@ function formater() {
           for-id="a-presentation"
           :repris="repris('presentation')"
           :modifie="modifie('presentation')"
+          :compteur="{ texte: o.presentation, max: limite('presentation') }"
           @restaurer="restaurer('presentation')"
         >
           <CspTextarea
@@ -853,10 +839,6 @@ function formater() {
             v-model="o.presentation"
             :rows="3"
             :maxlength="limite('presentation')"
-          />
-          <Compteur
-            :texte="o.presentation"
-            :max="limite('presentation')"
           />
         </ChampOffre>
       </div>
@@ -897,16 +879,13 @@ function formater() {
           label="Conditions particulières"
           hint="Contraintes propres au poste : astreintes, horaires décalés, travail le week-end, déplacements fréquents"
           for-id="a-conditions"
+          :compteur="{ texte: o.conditions, max: limite('conditions') }"
         >
           <CspTextarea
             id="a-conditions"
             v-model="o.conditions"
             :rows="2"
             :maxlength="limite('conditions')"
-          />
-          <Compteur
-            :texte="o.conditions"
-            :max="limite('conditions')"
           />
         </ChampOffre>
         <FieldRow :cols="2">
@@ -933,6 +912,7 @@ function formater() {
         <ChampSimple
           label="Informations complémentaires"
           hint="Tout autre élément utile au candidat, hors contraintes du poste : avantages sociaux, accessibilité du poste"
+          :compteur="{ texte: o.infosComplementaires, max: limite('infosComplementaires') }"
         >
           <CspTextarea
             v-model="o.infosComplementaires"
@@ -941,10 +921,6 @@ function formater() {
             :rows="2"
             :maxlength="limite('infosComplementaires')"
           />
-          <Compteur
-            :texte="o.infosComplementaires"
-            :max="limite('infosComplementaires')"
-          />
         </ChampSimple>
       </div>
     </template>
@@ -952,17 +928,6 @@ function formater() {
 </template>
 
 <style scoped lang="scss">
-.titre-pied {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--csp-space-3);
-
-  > :last-child {
-    margin-left: auto;
-  }
-}
-
 .titre-pied__publie {
   margin: var(--csp-space-1) 0 0;
   font-size: var(--csp-font-size-xs);
