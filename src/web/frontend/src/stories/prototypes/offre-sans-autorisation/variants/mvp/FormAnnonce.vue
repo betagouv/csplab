@@ -46,7 +46,6 @@ const fondement = modele('fondementJuridique')
 const temps = computed({ get: () => o.value.tempsTravail || 'aucun', set: (v: string) => (o.value.tempsTravail = v === 'aucun' ? '' : v) })
 const OPTIONS_QUOTITE = [
   ...TEMPS_TRAVAIL,
-  { value: 'partiel', label: 'Temps partiel', hint: 'Demandé ensuite par l\'agent : il ne se choisit pas dans l\'offre.', disabled: true },
 ]
 // Champs facultatifs à liste : « aucun » = non renseigné.
 function choix(cle: 'natureContrat' | 'niveauExperience' | 'niveauEtudes' | 'management') {
@@ -1056,7 +1055,7 @@ function formater() {
         </h3>
         <FieldRow :cols="2">
           <!-- Quotité du poste, à distinguer du temps partiel de l'agent (retours tests, 09/12/2026 ; à valider) -->
-          <!-- « Temps partiel » visible mais grisé, avec son explication en sous-texte (retours tests, 09/12/2026) -->
+          <!-- « Temps partiel » retiré (Alice, 10/12/2026) -->
           <ChampSimple
             label="Quotité du poste"
             obligatoire

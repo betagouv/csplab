@@ -825,3 +825,10 @@ l'étape « L'organisme » et les blocs de la page de l'offre (`TexteRiche.vue`)
   navigateur (`execCommand`, obsolète mais suffisant pour une démo). À l'intégration : un `CspRichTextEditor` (Tiptap,
   par exemple), et décider du format stocké (Markdown, HTML nettoyé) et de ce que reçoivent les sites de diffusion.
 - Le compteur de caractères compte le balisage ; la limite n'est plus bloquante à la saisie (pas de `maxlength`).
+
+## Passe du 10/12/2026 — 2 bis sans l'étape « L'organisme », quotité sans « Temps partiel »
+
+- Retours équipe sur la 2 bis : l'étape « L'organisme » est retirée. La présentation de l'organisme et le lien vers
+  la page employeur restent saisis dans « Marque employeur » et affichés dans l'annonce, sans étape dans le parcours.
+  La partie 1 de la 2 bis compte 4 étapes : cadre, métier, poste, profil.
+- Quotité du poste : l'option grisée « Temps partiel » est retirée. Restent « Temps complet » et « Temps non complet ».

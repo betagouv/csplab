@@ -30,10 +30,11 @@ const ETAPES_CLASSIQUES: Etape[] = [
   { id: 'diffusion', groupe: 'diffusion', titre: 'Multidiffusion', aide: 'Cochez les autres sites où diffuser aussi l\'offre.' },
 ]
 
-// Partie 1 « en entonnoir » (retours tests, Alice 10/12/2026) : du plus général, l'organisme, au plus particulier, le
-// candidat recherché, en 5 étapes. Parties 2 et 3 inchangées.
+// Partie 1 « en entonnoir » (retours tests, Alice 10/12/2026) : du plus général, le cadre du recrutement, au plus
+// particulier, le candidat recherché, en 4 étapes. Parties 2 et 3 inchangées.
 const ETAPES_ENTONNOIR: Etape[] = [
-  { id: 'organisme', groupe: 'annonce', titre: 'L\'organisme', aide: 'Présente aux candidats l\'organisme qui recrute.' },
+  // Étape « L'organisme » retirée (retours équipe, Alice 10/12/2026) : la présentation vient des Paramètres de
+  // l'organisme et reste dans l'annonce, sans étape dans le parcours.
   // Service recruteur, cadre du recrutement et lieu du service dans une même étape (Alice, 10/12/2026).
   { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'L\'intitulé de l\'offre, le service qui recrute, les conditions d\'accès au poste.' },
   // Le poste et ses conditions de travail (Alice, 10/12/2026).

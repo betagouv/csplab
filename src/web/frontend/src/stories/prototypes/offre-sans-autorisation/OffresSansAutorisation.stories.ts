@@ -34,9 +34,9 @@ function story(depart: Record<string, unknown>, publier = true, options: { compe
 
 export const MesOffres: Story = { name: '1. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
 export const Creer: Story = { name: '2. Créer une offre — formulaire vide en étapes', render: story({ nom: 'creation' }) }
-// Ordre des étapes de l'annonce « en entonnoir », de l'organisme au candidat recherché, à comparer avec la story 2
+// Ordre des étapes de l'annonce « en entonnoir », du cadre au candidat recherché, à comparer avec la story 2
 // (retours tests, Alice 10/12/2026). Parties 2 et 3 inchangées.
-export const CreerEntonnoir: Story = { name: '2 bis. Créer une offre — étapes en entonnoir, de l\'organisme au candidat', render: story({ nom: 'creation' }, true, { ordre: 'entonnoir' }) }
+export const CreerEntonnoir: Story = { name: '2 bis. Créer une offre — étapes en entonnoir, du cadre au candidat', render: story({ nom: 'creation' }, true, { ordre: 'entonnoir' }) }
 export const Rediger: Story = { name: '3. Formulaire en étapes — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
 // Le métier : deux affichages des compétences à comparer (retour PO, 01/12/2026).
 export const MetierColonnes: Story = { name: '3 bis. Le métier — compétences en deux colonnes', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 3 }) }
