@@ -787,3 +787,4 @@ organisme, cadre du recrutement, métier, poste, profil. L'intitulé de l'offre 
 recrutement (suggestion « D'après le métier » si le métier est déjà choisi). L'adresse du service recruteur vient juste
 sous sa présentation, dans le bloc « Service recruteur ». « Le poste » garde le descriptif (aide : ne pas répéter les
 compétences), le management, le lieu d'exercice et les conditions de travail ; le nombre de postes reste dans le cadre.
+Puis : le management passe dans « Conditions de travail », sous le télétravail (entonnoir seulement).

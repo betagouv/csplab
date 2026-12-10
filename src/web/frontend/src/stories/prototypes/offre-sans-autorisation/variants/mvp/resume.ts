@@ -53,6 +53,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   const lignesConditions = () => [
     l('Quotité du poste', TEMPS_TRAVAIL.find(t => t.value === o.tempsTravail)?.label),
     l('Télétravail', o.teletravail),
+    ...(entonnoir ? [l('Management', o.management)] : []),
     l('Conditions particulières', o.conditions, { long: true }),
     l('Rémunération des fonctionnaires', o.remuneration),
     ...(contractuels ? [l('Rémunération des contractuels', o.remunerationContractuels)] : []),
@@ -63,7 +64,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
       return [
         // Entonnoir : intitulé et nombre de postes dans le cadre du recrutement (Alice, 10/12/2026).
         ...(entonnoir ? [] : [l('Intitulé de l\'offre', o.titre), l('Nombre de postes', o.nbPostes)]),
-        l('Management', o.management),
+        // Entonnoir : le management passe dans les conditions de travail (Alice, 10/12/2026).
+        ...(entonnoir ? [] : [l('Management', o.management)]),
         l('Descriptif du poste', o.missions, { long: true }),
         // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
         ...(entonnoir ? [lignesService()[2]!, ...lignesConditions()] : []),
