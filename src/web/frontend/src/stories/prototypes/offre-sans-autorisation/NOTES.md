@@ -738,3 +738,6 @@ Pas faits, en attente d'une décision :
   Libellés du suivi alignés sur le formulaire : « Fondement juridique du contrat », « Quotité du poste ».
   **Besoin design system** : un état d'erreur commun aux champs (barre rouge à gauche, libellé et message rouges) pour
   les groupes de boutons radio et les listes, qui ne l'ont pas aujourd'hui.
+- « Date de vacance » affichée et obligatoire seulement pour « Poste vacant » ou « Poste susceptible d'être vacant » :
+  masquée tant qu'aucun statut n'est choisi et pour une création de poste (Alice, 10/12/2026). L'aperçu suit la même
+  règle (`avecDateVacance`, store.ts).

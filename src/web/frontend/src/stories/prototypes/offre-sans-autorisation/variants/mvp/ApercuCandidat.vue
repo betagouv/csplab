@@ -2,7 +2,7 @@
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { PIECES, titreAffiche } from './store'
+import { avecDateVacance, PIECES, titreAffiche } from './store'
 
 // Aperçu de l'annonce côté candidat. Il n'affiche que le contenu éditorial de l'offre :
 // la fiche de poste et les informations administratives n'y apparaissent pas telles quelles.
@@ -141,7 +141,7 @@ const etiquettes = computed(() => [
         </template>
       </p>
       <!-- Date de vacance, utile au candidat (retours tests, 09/12/2026) -->
-      <p v-if="offre.dateVacance || offre.dateVacanceInconnue">
+      <p v-if="avecDateVacance(offre) && (offre.dateVacance || offre.dateVacanceInconnue)">
         Date de prise de poste : {{ offre.dateVacance ? `à partir du ${dateFr(offre.dateVacance)}` : 'à définir' }}
       </p>
       <p v-if="offre.conditions">

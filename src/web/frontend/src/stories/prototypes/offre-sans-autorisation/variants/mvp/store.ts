@@ -260,6 +260,10 @@ export const PIECES: { id: Piece, label: string }[] = [
 // A+ ajoutée (retours tests, 09/12/2026).
 export const CATEGORIES = ['A+', 'A', 'B', 'C']
 export const STATUTS_POSTE = ['Création de poste', 'Poste vacant', 'Poste susceptible d\'être vacant']
+/** La date de vacance ne concerne qu'un poste vacant ou susceptible de l'être, pas une création (Alice, 10/12/2026). */
+export function avecDateVacance(o: Pick<Offre, 'statutPoste'>): boolean {
+  return o.statutPoste === 'Poste vacant' || o.statutPoste === 'Poste susceptible d\'être vacant'
+}
 export const MOTIFS_RECRUTEMENT = ['Création de poste', 'Remplacement', 'Renouvellement', 'Vacance de poste']
 export const MOTIFS_DEPART = ['Mutation', 'Départ à la retraite', 'Fin de contrat', 'Disponibilité', 'Démission']
 // Quotité du poste, distincte du temps partiel que l'agent peut demander ensuite (retours tests, 09/12/2026 ;

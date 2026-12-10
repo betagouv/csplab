@@ -5,7 +5,7 @@ import type { InjectionKey, Ref } from 'vue'
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { inject, reactive, ref } from 'vue'
-import { aujourdhui, plusJours, plusUnMois } from './store'
+import { aujourdhui, avecDateVacance, plusJours, plusUnMois } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
 
@@ -130,7 +130,7 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['cadre', true, Boolean(o.statutPoste), 'Statut du poste'],
     // Nombre de postes : facultatif, 1 par défaut (retours tests, 09/12/2026). Date de vacance : « date non connue »
     // possible pour un poste susceptible d'être vacant.
-    ['cadre', true, Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
+    ['cadre', avecDateVacance(o), Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
     ['cadre', true, Boolean(o.categorie), 'Catégorie'],
     ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique du contrat'],
     ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],

@@ -21,7 +21,7 @@ import ChoixMultiple from './ChoixMultiple.vue'
 import Compteur from './Compteur.vue'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
-import { CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
+import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
 // `partie` choisit l'étape affichée. Les champs obligatoires portent un astérisque (F5) et ne sont contrôlés qu'au moment
@@ -640,7 +640,9 @@ function formater() {
             :options="opts(STATUTS_POSTE, 'Choisir')"
           />
         </ChampSimple>
+        <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
         <ChampSimple
+          v-if="avecDateVacance(o)"
           label="Date de vacance"
           obligatoire
         >
