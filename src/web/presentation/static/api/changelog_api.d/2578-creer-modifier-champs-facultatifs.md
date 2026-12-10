@@ -16,6 +16,3 @@ sont désormais acceptées partout. Deviennent facultatifs `url_offre`,
 `contacts`. Les champs déjà facultatifs (`criteres.diplome_niveau`,
 `conditions.management`…) acceptent désormais `null`. `organisation.siret` reste
 obligatoire.
-
-Le texte vide (`""`) et la liste vide (`[]`) seront refusés dans une prochaine
-version : remplacez-les dès maintenant par une clé omise ou par `null`.
