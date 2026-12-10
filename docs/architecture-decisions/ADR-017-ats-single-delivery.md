@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-12-08
+date: 2026-12-10
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti
@@ -24,17 +24,16 @@ On revoit cette décision si l'équipe a besoin de livrer ou de dimensionner l'u
 
 ## Options considérées
 
-1. Django sert le front, sous forme de fichiers statiques. C'est l'option retenue.
+1. Django sert l'interface utilisateur, sous forme de fichiers statiques. C'est l'option retenue.
 2. Django sert la page, et un CDN les scripts et les styles : Django est moins sollicité, mais l'équipe ajoute un service à faire homologuer.
-3. On déploie une application à part pour le front, placée devant Django : le front peut être déployé indépendamment, avec une exigence supplémentaire de vérification de compatibilité d'API.
+3. On déploie l'interface utilisateur dans une application à part, placée devant Django : on peut la déployer indépendamment, avec une exigence supplémentaire de vérification de compatibilité d'API.
 
 ## Conséquences
 
 - Le recruteur a toujours une interface et une API de la même version, et une seule connexion.
 - L'équipe a un seul déploiement à suivre.
 - Chaque correction, même petite, passe par la livraison de toute l'application.
-- Une panne de Django arrête tout l'ATS.
 
 ## Confirmation
 
-Dans la CI, les tests de bout en bout ouvrent l'ATS comme il est livré : l'interface construite, servie par Django.
+Dans la CI, les tests de bout en bout ouvrent l'ATS comme il est livré : l'interface construite, servie par Django. Ils font partie d'un contrôle requis, en erreur.
