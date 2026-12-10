@@ -203,6 +203,20 @@ class TestOrganismeLogsView:
 
         _assert_not_found(authenticated_client.get(_url(uuid4())))
 
+    def test_candidat_names_are_empty(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _organisme_log(organisme)
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [
+            (log["candidat_prenom"], log["candidat_nom"])
+            for log in response.json()["results"]
+        ] == [("", ""), ("", "")]
+
     def test_organisme_without_log_returns_an_empty_list(
         self, authenticated_client, test_user
     ):

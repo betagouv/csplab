@@ -22,5 +22,5 @@ def list_organisme_logs(
     return (
         AuditLogModel.objects.by_organisme(organisme_id, recrutement_ids)
         .with_actor_names()
-        .with_candidat_names()
+        .without_candidat_names()
     )
