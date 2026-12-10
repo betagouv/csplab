@@ -728,3 +728,5 @@ Pas faits, en attente d'une décision :
   (Interprétation du retour « c'est 15 jours annoncé » : durée minimale de publication. À confirmer.)
 - Ajouts cités par un seul groupe : « Doctorat (Bac + 8) » dans le niveau d'études (« Bac + 5 et plus » devient
   « Bac + 5 ») ; le lien de l'avis au Journal officiel doit mener à legifrance.gouv.fr, sinon un message d'erreur.
+- Raccourcis 1, 2 et 3 mois déplacés dans le calendrier de la date de fin (Alice, 10/12/2026) : on choisit un raccourci
+  ou une date. `ChampDate` accepte une liste `raccourcis` ; sans raccourcis, il garde le lien « Aujourd'hui ».

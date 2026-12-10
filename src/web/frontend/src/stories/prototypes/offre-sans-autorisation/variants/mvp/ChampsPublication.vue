@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Offre } from './store'
 import { computed } from 'vue'
-import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import { manquesDates } from './aide'
 import ChampDate from './ChampDate.vue'
@@ -12,6 +11,9 @@ import { aujourdhui, dateLongue, plusMois, plusUnMois } from './store'
 // publication, qui vaut date limite de candidature (au moins un mois, sauf urgence). Saisie dans la
 // partie 3 du formulaire (Alice, 03/12/2026 ; avant : sur la page récapitulative, retirée). La multidiffusion n'est pas annoncée (retour PO, F11).
 const props = defineProps<{ offre: Offre }>()
+
+const DUREES = [1, 2, 3].map(n => ({ label: `${n} mois`, date: plusMois(aujourdhui(), n) }))
+
 const o = computed(() => props.offre)
 if (!o.value.dateFin) {
   o.value.dateFin = plusUnMois(aujourdhui())
@@ -27,21 +29,11 @@ const erreur = computed(() => manquesDates(o.value)[0])
       :hint="o.urgence ? 'Recrutement urgent : au moins 15 jours · le dernier jour est inclus' : 'Au moins un mois après aujourd\'hui · le dernier jour est inclus'"
       obligatoire
     >
-      <!-- Raccourcis de durée (retours tests, 09/12/2026) -->
-      <div class="durees">
-        <span class="durees__label">Durée :</span>
-        <CspButton
-          v-for="n in [1, 2, 3]"
-          :key="n"
-          :label="`${n} mois`"
-          :variant="o.dateFin === plusMois(aujourdhui(), n) ? 'primary' : 'tertiary'"
-          size="sm"
-          @click="o.dateFin = plusMois(aujourdhui(), n)"
-        />
-      </div>
+      <!-- Raccourcis de durée dans le calendrier (retours tests 09/12/2026, Alice 10/12/2026) -->
       <ChampDate
         v-model="o.dateFin"
         label="Date de fin de publication"
+        :raccourcis="DUREES"
         :error="Boolean(erreur)"
         :error-message="erreur"
       />
@@ -72,19 +64,6 @@ const erreur = computed(() => manquesDates(o.value)[0])
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-4);
-}
-
-.durees {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--csp-space-2);
-  margin-bottom: var(--csp-space-2);
-}
-
-.durees__label {
-  font-size: var(--csp-font-size-sm);
-  color: var(--text-mention-grey);
 }
 
 .mention--urgence {

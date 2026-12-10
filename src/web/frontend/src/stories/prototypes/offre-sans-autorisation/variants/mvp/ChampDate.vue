@@ -10,6 +10,8 @@ import { aujourdhui } from './store'
 // au proto (le kit n'en a pas encore) ; on peut toujours taper la date.
 // Les autres attributs (label, hint, error…) passent au champ.
 defineOptions({ inheritAttrs: false })
+// Raccourcis proposés en haut du calendrier, ex. « 1 mois » (Alice, 10/12/2026) : on choisit un raccourci ou une date.
+const props = defineProps<{ raccourcis?: { label: string, date: string }[] }>()
 const model = defineModel<string>({ default: '' })
 const attrs = useAttrs()
 const libelle = computed(() => String(attrs.label ?? 'la date').toLowerCase())
@@ -96,6 +98,20 @@ const longue = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString
         role="dialog"
         :aria-label="`Calendrier : ${libelle}`"
       >
+        <div
+          v-if="props.raccourcis?.length"
+          class="calendrier__raccourcis"
+        >
+          <CspButton
+            v-for="r in props.raccourcis"
+            :key="r.label"
+            :label="r.label"
+            :variant="r.date === model ? 'primary' : 'tertiary'"
+            size="sm"
+            :aria-pressed="r.date === model"
+            @click="choisir(r.date)"
+          />
+        </div>
         <div class="calendrier__tete">
           <CspButton
             icon="ri:arrow-left-s-line"
@@ -142,6 +158,7 @@ const longue = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString
           </template>
         </div>
         <button
+          v-if="!props.raccourcis?.length"
           type="button"
           class="calendrier__auj"
           @click="choisir(aujourdhui())"
@@ -179,6 +196,18 @@ const longue = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString
   flex-direction: column;
   gap: var(--csp-space-2);
   width: 16rem;
+}
+
+.calendrier__raccourcis {
+  display: flex;
+  gap: var(--csp-space-2);
+  padding-bottom: var(--csp-space-2);
+  border-bottom: 1px solid var(--border-default-grey);
+
+  > * {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 .calendrier__tete {
