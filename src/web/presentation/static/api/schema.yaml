@@ -3898,7 +3898,7 @@ paths:
         - Une offre existante est mise à jour, une offre inconnue est créée.
         - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
         - Une offre archivée renvoyée est réactivée.
-        - Un champ facultatif sans valeur s'omet ou vaut `null`.
+        - Un champ facultatif sans valeur s'omet ou vaut `null` : un texte vide (`""`) ou une liste vide (`[]`) est rejeté.
 
         # Référence générée automatiquement
 
@@ -5032,9 +5032,6 @@ components:
           type: string
       required:
       - detail
-    BlankEnum:
-      enum:
-      - ''
     CategoriesEnum:
       enum:
       - APLUS
@@ -7288,7 +7285,6 @@ components:
             * `VACATION` - Payés à l'acte
           oneOf:
           - $ref: '#/components/schemas/TypeContratEnum'
-          - $ref: '#/components/schemas/BlankEnum'
           - $ref: '#/components/schemas/NullEnum'
         vacance_poste:
           nullable: true

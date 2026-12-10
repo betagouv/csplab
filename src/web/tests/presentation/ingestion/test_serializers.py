@@ -13,6 +13,7 @@ from infrastructure.factories.referentiel.metier_django_factory import (
     MetierDjangoFactory,
 )
 from presentation.ingestion.serializers import (
+    BLANK_ERRORS,
     ConditionsInputSerializer,
     DescriptionInputSerializer,
     LocalisationInputSerializer,
@@ -35,26 +36,20 @@ def test_offers_input_serializer_never_exposes_archived_at(db):
     assert "archived_at" not in serializer.validated_data
 
 
-def test_description_input_serializer_allows_blanks():
-    payload = {
-        "mission": "",
-        "profil": "",
-        "employeur": "",
-        "complements": "",
-        "conditions_exercice": "",
-        "descriptif_service": "",
-    }
+def test_description_input_serializer_rejects_blanks():
+    fields = [
+        "mission",
+        "profil",
+        "employeur",
+        "complements",
+        "conditions_exercice",
+        "descriptif_service",
+    ]
 
-    serializer = DescriptionInputSerializer(data=payload)
+    serializer = DescriptionInputSerializer(data=dict.fromkeys(fields, ""))
 
-    assert serializer.is_valid(), serializer.errors
-
-    assert serializer.validated_data["mission"] == ""
-    assert serializer.validated_data["profil"] == ""
-    assert serializer.validated_data["employeur"] == ""
-    assert serializer.validated_data["complements"] == ""
-    assert serializer.validated_data["conditions_exercice"] == ""
-    assert serializer.validated_data["descriptif_service"] == ""
+    assert not serializer.is_valid()
+    assert serializer.errors == {field: [BLANK_ERRORS["blank"]] for field in fields}
 
 
 def test_description_input_serializer_new_fields_are_optional():
@@ -62,7 +57,6 @@ def test_description_input_serializer_new_fields_are_optional():
         "mission": "Mission",
         "profil": "Profil",
         "employeur": "Employeur",
-        "complements": "",
     }
 
     serializer = DescriptionInputSerializer(data=payload)
@@ -84,7 +78,7 @@ def test_description_input_serializer_new_fields_are_optional():
     ],
 )
 def test_description_input_serializer_counts_markdown_syntax_in_the_limit(field, limit):
-    base = {"mission": "", "profil": "", "employeur": "", "complements": ""}
+    base: dict[str, str] = {}
     at_limit = "**gras**" + "a" * (limit - len("**gras**"))
 
     assert DescriptionInputSerializer(data={**base, field: at_limit}).is_valid()
@@ -106,7 +100,7 @@ def test_description_input_serializer_counts_markdown_syntax_in_the_limit(field,
     ],
 )
 def test_description_input_serializer_rejects_html(field):
-    base = {"mission": "", "profil": "", "employeur": "", "complements": ""}
+    base: dict[str, str] = {}
 
     serializer = DescriptionInputSerializer(data={**base, field: "<b>gras</b>"})
 
@@ -248,7 +242,6 @@ def test_localisation_input_serializer_requires_region_and_departement_in_france
             "pays": "FRA",
             "region": None,
             "departement": None,
-            "localisation_label": "",
             "latitude": None,
             "longitude": None,
         }
@@ -278,7 +271,6 @@ def test_localisation_input_serializers_reject_blank_region_and_departement(
             "pays": "DEU",
             "region": "",
             "departement": "",
-            "localisation_label": "",
         }
     )
 

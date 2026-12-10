@@ -660,6 +660,12 @@ MAX_LOCALISATIONS_PER_OFFER = 50
 INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
 
 _OPTIONAL_HELP_TEXT = "Facultatif : omis ou `null` s'il n'y a pas de valeur."
+BLANK_ERRORS = {
+    "blank": "Ce champ ne peut pas être vide : omettez-le ou envoyez `null`."
+}
+EMPTY_ERRORS = {
+    "empty": "Cette liste ne peut pas être vide : omettez-la ou envoyez `null`."
+}
 
 
 class LocalisationInputSerializer(LocalisationSerializer):
@@ -703,7 +709,7 @@ class LocalisationInputSerializer(LocalisationSerializer):
         max_length=500,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text="Libellé du lieu, affiché aux candidats (ex. ville et adresse). "
         f"{_OPTIONAL_HELP_TEXT}",
     )
@@ -1010,7 +1016,7 @@ class OrganismeInputSerializer(OrganismeSerializer):
     siret = serializers.CharField(
         max_length=14,
         allow_null=True,
-        allow_blank=True,
+        error_messages={"blank": MISSING_SIRET},
         help_text="SIRET de l'organisme, à retrouver avec `GET /api/v1/organismes` "
         "(filtres `nom` et `siret`). L'offre est rattachée à cet organisme : un "
         "SIRET vide, `null`, invalide ou qui ne correspond à aucun organisme est "
@@ -1020,7 +1026,7 @@ class OrganismeInputSerializer(OrganismeSerializer):
         max_length=50,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text="Ne doit être renseigné que par le service ingestion de CSPLab : "
         f"refusé pour une authentification par JWT. {_OPTIONAL_HELP_TEXT}",
     )
@@ -1078,6 +1084,7 @@ class ProfessionInputSerializer(serializers.Serializer):
         f"omis ou `null`, il vaut `{JobFamilyReferential.RMFPV2.value}`.",
     )
     domaine = serializers.CharField(
+        error_messages=BLANK_ERRORS,
         max_length=3,
         required=False,
         allow_null=True,
@@ -1097,6 +1104,7 @@ class ProfessionInputSerializer(serializers.Serializer):
         "(exemple : `ERAMT001`).",
     )
     code_emploi_local = serializers.CharField(
+        error_messages=BLANK_ERRORS,
         max_length=50,
         required=False,
         allow_null=True,
@@ -1174,7 +1182,7 @@ class DescriptionInputSerializer(serializers.Serializer):
         max_length=10000,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text=_markdown_help_text(f"Missions du poste. {_OPTIONAL_HELP_TEXT}"),
         validators=[_validate_markdown],
     )
@@ -1182,7 +1190,7 @@ class DescriptionInputSerializer(serializers.Serializer):
         max_length=10000,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text=_markdown_help_text(f"Profil recherché. {_OPTIONAL_HELP_TEXT}"),
         validators=[_validate_markdown],
     )
@@ -1190,7 +1198,7 @@ class DescriptionInputSerializer(serializers.Serializer):
         max_length=3000,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text=_markdown_help_text(
             f"Présentation de l'employeur. {_OPTIONAL_HELP_TEXT}"
         ),
@@ -1200,7 +1208,7 @@ class DescriptionInputSerializer(serializers.Serializer):
         max_length=5000,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text=_markdown_help_text(
             f"Informations complémentaires. {_OPTIONAL_HELP_TEXT}"
         ),
@@ -1210,7 +1218,7 @@ class DescriptionInputSerializer(serializers.Serializer):
         max_length=10000,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text=_markdown_help_text(
             f"Conditions particulières d'exercice. {_OPTIONAL_HELP_TEXT}"
         ),
@@ -1220,7 +1228,7 @@ class DescriptionInputSerializer(serializers.Serializer):
         max_length=10000,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text=_markdown_help_text(
             f"Description du service qui recrute. {_OPTIONAL_HELP_TEXT}"
         ),
@@ -1268,6 +1276,8 @@ class CriteriaInputSerializer(serializers.Serializer):
         max_length=MAX_SPECIALISATIONS_PER_OFFER,
         required=False,
         allow_null=True,
+        allow_empty=False,
+        error_messages=EMPTY_ERRORS,
         help_text="Spécialisations attendues, en libellés texte (ex. `Droit public`) "
         f"de {MAX_SPECIALISATION_LENGTH} caractères au plus. "
         f"Au plus {MAX_SPECIALISATIONS_PER_OFFER} "
@@ -1275,6 +1285,7 @@ class CriteriaInputSerializer(serializers.Serializer):
         f"{_OPTIONAL_HELP_TEXT}",
     )
     diplome = serializers.CharField(
+        error_messages=BLANK_ERRORS,
         max_length=MAX_DIPLOMA_LENGTH,
         required=False,
         allow_null=True,
@@ -1291,13 +1302,15 @@ class CriteriaInputSerializer(serializers.Serializer):
         ),
         required=False,
         allow_null=True,
+        allow_empty=False,
+        error_messages=EMPTY_ERRORS,
         help_text="Documents à transmettre pour candidater, sans doublon : `CV`, "
         f"`LETTRE_MOTIVATION`, `PORTFOLIO`. {_OPTIONAL_HELP_TEXT}",
     )
     competences_requises = serializers.CharField(
         max_length=2000,
         required=False,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         allow_null=True,
         help_text=_markdown_help_text(
             f"Compétences attendues du candidat. {_OPTIONAL_HELP_TEXT}"
@@ -1309,6 +1322,8 @@ class CriteriaInputSerializer(serializers.Serializer):
         child=LanguageInputSerializer(),
         required=False,
         allow_null=True,
+        allow_empty=False,
+        error_messages=EMPTY_ERRORS,
         help_text="Langues attendues, chacune avec son niveau. Chaque langue ne "
         f"peut être citée qu'une fois. {_OPTIONAL_HELP_TEXT}",
     )
@@ -1341,7 +1356,7 @@ class ConditionsInputSerializer(serializers.Serializer):
         max_length=100,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text="Rémunération proposée à un fonctionnaire, en texte libre "
         "(ex. `Selon grille indiciaire`). "
         f"{_OPTIONAL_HELP_TEXT}",
@@ -1350,7 +1365,7 @@ class ConditionsInputSerializer(serializers.Serializer):
         max_length=100,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text="Rémunération proposée à un contractuel, en texte libre "
         "(ex. `2 500 € brut mensuel`). "
         f"{_OPTIONAL_HELP_TEXT}",
@@ -1369,7 +1384,7 @@ class ConditionsInputSerializer(serializers.Serializer):
         max_length=100,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text="Durée du contrat, en texte libre (ex. `3 ans`). "
         f"{_OPTIONAL_HELP_TEXT}",
     )
@@ -1398,6 +1413,7 @@ class ConditionsInputSerializer(serializers.Serializer):
         f"{_OPTIONAL_HELP_TEXT}",
     )
     bases_legales = serializers.CharField(
+        error_messages=BLANK_ERRORS,
         max_length=1500,
         required=False,
         allow_null=True,
@@ -1410,6 +1426,7 @@ class ConditionsInputSerializer(serializers.Serializer):
     note_ouverture_poste_url = serializers.URLField(
         required=False,
         allow_null=True,
+        error_messages=BLANK_ERRORS,
         help_text="Lien vers l'avis de vacance publié au Journal officiel, "
         "en `https` sur `legifrance.gouv.fr` ou `www.legifrance.gouv.fr` (ex. "
         f"`https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`). {_OPTIONAL_HELP_TEXT}",
@@ -1441,7 +1458,8 @@ class ContactsInputSerializer(serializers.Serializer):
         child=serializers.EmailField(),
         default=list,
         allow_null=True,
-        allow_empty=True,
+        allow_empty=False,
+        error_messages=EMPTY_ERRORS,
         help_text="E-mails présents dans `texte`, dans l'ordre d'apparition. "
         f"{_OPTIONAL_HELP_TEXT}",
     )
@@ -1495,7 +1513,7 @@ class OffersInputSerializer(serializers.Serializer):
         max_length=1500,
         required=False,
         allow_null=True,
-        allow_blank=True,
+        error_messages=BLANK_ERRORS,
         help_text="Intitulé long, à ne renseigner que s'il diffère de `titre` : une "
         "offre dont le `titre_long` est identique à `titre` est rejetée. "
         f"{_OPTIONAL_HELP_TEXT}",
@@ -1504,12 +1522,14 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Organisme qui recrute.",
     )
     url_offre = serializers.URLField(
+        error_messages=BLANK_ERRORS,
         max_length=200,
         required=False,
         allow_null=True,
         help_text=f"Lien vers l'offre sur le site de la source. {_OPTIONAL_HELP_TEXT}",
     )
     url_candidature = serializers.URLField(
+        error_messages=BLANK_ERRORS,
         max_length=200,
         allow_null=True,
         required=False,
@@ -1519,6 +1539,7 @@ class OffersInputSerializer(serializers.Serializer):
         f"[guide]({_GUIDE_API_URL}#informations-generales)).",
     )
     email_candidature = serializers.EmailField(
+        error_messages=BLANK_ERRORS,
         max_length=254,
         allow_null=True,
         required=False,
@@ -1548,7 +1569,6 @@ class OffersInputSerializer(serializers.Serializer):
     )
     type_contrat = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in ContractKind],
-        allow_blank=True,
         allow_null=True,
         required=False,
         help_text="Type de contrat proposé : "
@@ -1570,9 +1590,11 @@ class OffersInputSerializer(serializers.Serializer):
         child=LocalisationInputSerializer(),
         required=False,
         allow_null=True,
+        allow_empty=False,
         max_length=MAX_LOCALISATIONS_PER_OFFER,
         error_messages={
-            "max_length": (f"Au plus {MAX_LOCALISATIONS_PER_OFFER} lieux par offre.")
+            **EMPTY_ERRORS,
+            "max_length": (f"Au plus {MAX_LOCALISATIONS_PER_OFFER} lieux par offre."),
         },
         help_text=f"Lieux de l'offre, {MAX_LOCALISATIONS_PER_OFFER} au plus, "
         "conservés dans l'ordre d'envoi : le premier est le lieu principal. Un même "
@@ -1595,6 +1617,8 @@ class OffersInputSerializer(serializers.Serializer):
         child=ContactsInputSerializer(),
         required=False,
         allow_null=True,
+        allow_empty=False,
+        error_messages=EMPTY_ERRORS,
         help_text="Personnes à contacter, au plus une par rôle, renvoyées dans "
         f"l'ordre `principal` puis `autre`. {_OPTIONAL_HELP_TEXT}",
     )
