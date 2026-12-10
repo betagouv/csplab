@@ -358,6 +358,11 @@ En cas de succès, la réponse contient un champ `statut` qui vaut `ok` :
 {"statut": "ok"}
 ```
 
+> **Règle métier :** une offre archivée n'est pas supprimée. La renvoyer avec
+> [`POST /api/v1/offres/creer_modifier`](#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier)
+> (même `reference`, même source) la réactive : elle redevient active, et son
+> `date_archivage` est vidé.
+
 
 
 ## 4. Créer ou modifier des offres — `POST /api/v1/offres/creer_modifier`
@@ -375,6 +380,14 @@ Le corps de la requête contient deux champs :
 > **Règle métier centrale (« upsert ») :** chaque offre est identifiée par le couple
 > **`identification.reference` + `source_id`**. Si une offre portant cette référence
 > existe déjà dans la source, elle est **mise à jour** ; sinon, elle est **créée**.
+
+> **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
+> à chaque mise à jour, pas seulement les champs qui changent :
+> - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
+>   déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut ;
+> - les lieux de `localisation` remplacent tous les lieux enregistrés ;
+> - une offre archivée renvoyée est réactivée : elle redevient active, et son
+>   `date_archivage` est vidé.
 
 **Référence générée par CSPLab.** Sans référence pour une offre, envoyez `"auto"` dans
 `identification.reference` : CSPLab génère une référence au format `CSP-AAAA-NNNNNN`
@@ -433,10 +446,16 @@ Exemple de réponse :
 Une offre est composée de plusieurs blocs. Voici le détail, avec les **contraintes de
 longueur et de valeurs autorisées**.
 
-> **Règle métier :** les blocs `localisation`, `criteres`, `conditions` et `contacts`,
-> ainsi que `url_offre`, doivent figurer dans chaque offre, même sans valeur : envoyez
-> alors `null`. Les dates sont au format ISO 8601 avec l'heure
-> (`2026-11-05T00:00:00Z`).
+> **Règle métier : champs facultatifs.** Dans les tableaux ci-dessous :
+> - un champ marqué **Facultatif** s'omet, ou vaut `null`, quand il n'a pas de
+>   valeur : les deux formes signifient « pas de valeur ». Il en va de même pour les
+>   blocs `localisation`, `criteres`, `conditions` et `contacts` ;
+> - un champ qui n'est pas marqué Facultatif doit figurer dans l'offre avec une
+>   valeur, sinon l'offre est rejetée, sauf exception indiquée dans sa ligne
+>   (`region` et `departement` valent `null` hors de France ;
+>   `talentsoft_organisme_entity_code` ne s'envoie pas).
+>
+> Les dates sont au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
 #### Bloc « Identification » (`identification`) — obligatoire
 | Champ | Règle |
@@ -448,41 +467,40 @@ longueur et de valeurs autorisées**.
 | Champ | Règle |
 |---|---|
 | `titre` | Obligatoire. **150 caractères maximum.** |
-| `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. Peut être vide. **1 500 caractères maximum.** |
-| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
-| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
-| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
+| `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. **1 500 caractères maximum.** |
+| `url_offre` | Facultatif. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
+| `url_candidature` | Facultatif. Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
+| `email_candidature` | Facultatif. Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**
 > `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
-> des deux, est rejetée.
+> des deux, est rejetée. L'autre champ s'omet ou vaut `null`.
 
 #### Bloc « Organisation » (`organisation`) — obligatoire
 | Champ | Règle |
 |---|---|
 | `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). **500 caractères maximum.** |
-| `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre dont le SIRET est vide, invalide, ou ne correspond à aucun organisme, est rejetée. |
+| `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre sans SIRET, ou dont le SIRET est invalide ou ne correspond à aucun organisme, est rejetée. |
 | `talentsoft_organisme_entity_code` | Réservé au service d'ingestion de CSPLab : ne pas envoyer ce champ. Une offre envoyée avec un jeton JWT qui le renseigne est rejetée. |
 
 #### Bloc « Profession » (`profession`) — obligatoire
 | Champ | Règle |
 |---|---|
-| `referentiel` | Référentiel utilisé. Valeur par défaut : **RMFPv2**. |
-| `domaine` | Facultatif. Code du domaine fonctionnel. Absent, il est déduit du métier ; renseigné, il doit correspondre au `domaine_fonctionnel_code` du métier, sinon l'offre est rejetée. Obligatoire lorsque le code métier relève de plusieurs domaines (ex. `ERJUS008`, `ERTRA007`) : il doit alors être l'un d'eux. Vérifié uniquement si `referentiel=RMFPv2`. **3 caractères maximum.** |
+| `referentiel` | Facultatif. Référentiel utilisé. Omis ou `null`, il vaut **RMFPv2**. |
+| `domaine` | Facultatif. Code du domaine fonctionnel. Omis ou `null`, il est déduit du métier ; renseigné, il doit correspondre au `domaine_fonctionnel_code` du métier, sinon l'offre est rejetée. Obligatoire lorsque le code métier relève de plusieurs domaines (ex. `ERJUS008`, `ERTRA007`) : il doit alors être l'un d'eux. Vérifié uniquement si `referentiel=RMFPv2`. **3 caractères maximum.** |
 | `metier` | Obligatoire. Code métier : valeur du champ `code_emploi_csp` d'un métier renvoyé par [`GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers), par exemple `ERAMT001` (vérifié uniquement si `referentiel=RMFPv2`). **8 caractères maximum.** |
-| `code_emploi_local` | Code emploi local propre au partenaire. Peut être vide. **50 caractères maximum.** |
+| `code_emploi_local` | Facultatif. Code emploi local propre au partenaire. **50 caractères maximum.** |
 
 #### Catégorie et contrat
 | Champ | Règle |
 |---|---|
 | `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Toutes les catégories sont enregistrées, dans l'ordre d'envoi (doublons retirés). |
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
-| `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (ou vide / `null` si l'offre n'est pas soumise à contractualisation). |
-| `vacance_poste` | Facultatif. **OUI** = poste vacant ; **NON** = poste susceptible d'être vacant ; omis ou `null` si l'information n'est pas connue (`""` est rejeté). |
+| `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
+| `vacance_poste` | Facultatif. **OUI** = poste vacant ; **NON** = poste susceptible d'être vacant ; omis ou `null` si l'information n'est pas connue. |
 
 #### Bloc « Description » (`description`) — obligatoire
-Les champs `mission`, `profil`, `employeur` et `complements` sont obligatoires, mais
-peuvent être des textes vides.
+Le bloc est obligatoire, mais tous ses champs sont facultatifs.
 
 Les six champs du bloc acceptent du **Markdown** ([CommonMark](https://commonmark.org/help/)),
 pour conserver la mise en forme de l'offre : gras (`**texte**`), italique
@@ -500,14 +518,14 @@ caractères s'applique au texte Markdown, syntaxe comprise.
 
 | Champ | Règle |
 |---|---|
-| `mission` | **10 000 caractères maximum.** |
-| `profil` | **10 000 caractères maximum.** |
-| `employeur` | Présentation de l'employeur. **3 000 caractères maximum.** |
-| `complements` | **5 000 caractères maximum.** |
+| `mission` | Facultatif. **10 000 caractères maximum.** |
+| `profil` | Facultatif. **10 000 caractères maximum.** |
+| `employeur` | Facultatif. Présentation de l'employeur. **3 000 caractères maximum.** |
+| `complements` | Facultatif. **5 000 caractères maximum.** |
 | `conditions_exercice` | Facultatif. Conditions particulières d'exercice. **10 000 caractères maximum.** |
 | `descriptif_service` | Facultatif. Description du service qui recrute. **10 000 caractères maximum.** |
 
-#### Bloc « Localisation » (`localisation`) — liste, peut être vide
+#### Bloc « Localisation » (`localisation`) — liste, facultatif
 Une offre peut se dérouler en plusieurs lieux : **50 lieux au plus**, tous conservés dans l'ordre d'envoi. Le premier est le lieu principal. Un même lieu ne peut figurer qu'une fois : deux lieux avec les mêmes `pays`, `region`, `departement` et `localisation_label` (quelles que soient leurs coordonnées) rejettent l'offre dans `errors`.
 
 | Champ | Règle |
@@ -516,19 +534,21 @@ Une offre peut se dérouler en plusieurs lieux : **50 lieux au plus**, tous cons
 | `pays` | Obligatoire. Code pays ISO 3166-1 alpha-3, **en majuscules** (ex. `FRA`). Un code en minuscules (`fra`) est rejeté. Pour `FRA`, `region` et `departement` sont obligatoires. Pour une offre à l'étranger (tout autre pays), ils valent `null` : la `zone_geographique` et le `localisation_label` situent l'offre. L'outre-mer est en `FRA`, avec son département : région `DOM` pour les départements d'outre-mer (Guadeloupe `971`, Martinique `972`, Guyane `973`, La Réunion `974`, Mayotte `976`), région `TOM` pour les collectivités d'outre-mer (Saint-Pierre-et-Miquelon `975`, Saint-Barthélemy `977`, Saint-Martin `978`, Wallis-et-Futuna `986`, Polynésie française `987`, Nouvelle-Calédonie `988`). Une offre dont le `pays` est le code ISO de l'un de ces territoires (`GLP`, `MTQ`, `GUF`, `REU`, `MYT`, `SPM`, `BLM`, `MAF`, `WLF`, `PYF`, `NCL`) est rejetée, avec un message qui donne la `region` et le `departement` attendus. `DOM` est le code de la République dominicaine, et `ATF` (Terres australes et antarctiques françaises), sans département, reste accepté comme pays. |
 | `region` | Obligatoire. Code région INSEE officiel, `DOM`, `TOM`, ou `null` hors de France. Si `departement` est renseigné, doit être la région de ce département : code INSEE de la région ou `DOM` pour `971` à `974` et `976`, `TOM` pour `975`, `977`, `978`, `986`, `987`, `988`, `SPM` et `WLF`. |
 | `departement` | Obligatoire. Code département officiel (`01` à `95`, `2A`, `2B`, DOM-TOM dont `977` Saint-Barthélemy et `978` Saint-Martin, `SPM`, `WLF`…), ou `null` hors de France. Doit appartenir à `region`. |
-| `localisation_label` | Obligatoire, peut être un texte vide. Libellé du lieu, affiché aux candidats (ex. ville et adresse). **500 caractères maximum.** |
-| `latitude` / `longitude` | Coordonnées géographiques. Facultatives : peuvent être absentes ou `null`. |
+| `localisation_label` | Facultatif. Libellé du lieu, affiché aux candidats (ex. ville et adresse). **500 caractères maximum.** |
+| `latitude` / `longitude` | Facultatives. Coordonnées géographiques. |
 
-#### Bloc « Critères » (`criteres`) — peut être vide
+#### Bloc « Critères » (`criteres`) — facultatif
+Tous les champs du bloc sont facultatifs.
+
 | Champ | Règle |
 |---|---|
-| `diplome_niveau` | Nombre entier **entre 1 et 8** (niveaux de diplôme). |
-| `experience` | Valeurs : **DEBUTANT, CONFIRME, EXPERT**. |
-| `specialisations` | Liste de textes, **20 éléments maximum**, chacun de **255 caractères maximum**. Les doublons sont retirés, dans l'ordre reçu. |
-| `diplome` | Texte libre, **255 caractères maximum**. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État (liste ci-dessous), à l'identique. |
-| `documents_requis` | Liste de documents à transmettre pour candidater. Valeurs : **CV, LETTRE_MOTIVATION, PORTFOLIO**. Chaque document ne peut être cité qu'une fois. |
-| `competences_requises` | Texte libre en Markdown, **2 000 caractères maximum**. Peut être vide ou `null`. |
-| `langues` | Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Le code est enregistré en majuscules (`en` devient `EN`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
+| `diplome_niveau` | Facultatif. Nombre entier **entre 1 et 8** (niveaux de diplôme). |
+| `experience` | Facultatif. Valeurs : **DEBUTANT, CONFIRME, EXPERT**. |
+| `specialisations` | Facultatif. Liste de textes, **20 éléments maximum**, chacun de **255 caractères maximum**. Les doublons sont retirés, dans l'ordre reçu. |
+| `diplome` | Facultatif. Texte libre, **255 caractères maximum**. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État (liste ci-dessous), à l'identique. |
+| `documents_requis` | Facultatif. Liste de documents à transmettre pour candidater. Valeurs : **CV, LETTRE_MOTIVATION, PORTFOLIO**. Chaque document ne peut être cité qu'une fois. |
+| `competences_requises` | Facultatif. Texte libre en Markdown, **2 000 caractères maximum**. |
+| `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Le code est enregistré en majuscules (`en` devient `EN`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
 
 Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'État (toute autre valeur reste acceptée) :
 
@@ -559,28 +579,31 @@ Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'Ét
 - `Diplôme d'Etat français de diététicien`
 - `Diplôme d'Etat d'audio-protésiste`
 
-#### Bloc « Conditions » (`conditions`) — peut être vide
+#### Bloc « Conditions » (`conditions`) — facultatif
+Si le bloc est présent, `temps_travail` et `lieu_de_travail` y sont obligatoires ; les
+autres champs sont facultatifs.
+
 | Champ | Règle |
 |---|---|
-| `salaire_titulaire` | **100 caractères maximum.** |
-| `salaire_contractuel` | **100 caractères maximum.** |
-| `debut_contrat` / `fin_contrat` | Dates. Peuvent valoir `null`. |
-| `duree_contrat` | Texte, **100 caractères maximum**. |
+| `salaire_titulaire` | Facultatif. **100 caractères maximum.** |
+| `salaire_contractuel` | Facultatif. **100 caractères maximum.** |
+| `debut_contrat` / `fin_contrat` | Facultatifs. Dates. |
+| `duree_contrat` | Facultatif. Texte, **100 caractères maximum**. |
 | `temps_travail` | Obligatoire. Valeurs : **NON_DEFINI, TEMPS_PLEIN, TEMPS_PARTIEL**. |
-| `ouvert_aux_militaires` | **OUI** ou **NON**. |
+| `ouvert_aux_militaires` | Facultatif. **OUI** ou **NON**. |
 | `lieu_de_travail` | Obligatoire. Valeurs : **NON_DEFINI, SUR_SITE, TELETRAVAIL**. |
 | `management` | Facultatif. **AVEC** ou **SANS** management. |
-| `bases_legales` | Texte libre en Markdown, **1 500 caractères maximum**. |
-| `note_ouverture_poste_url` | Lien **`https`** vers l'avis de vacance publié au Journal officiel, sur **`legifrance.gouv.fr`** ou **`www.legifrance.gouv.fr`** (ex. `https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`). Une offre avec un lien `http` ou vers un autre site est rejetée. |
+| `bases_legales` | Facultatif. Texte libre en Markdown, **1 500 caractères maximum**. |
+| `note_ouverture_poste_url` | Facultatif. Lien **`https`** vers l'avis de vacance publié au Journal officiel, sur **`legifrance.gouv.fr`** ou **`www.legifrance.gouv.fr`** (ex. `https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`). Une offre avec un lien `http` ou vers un autre site est rejetée. |
 
-#### Bloc « Contacts » (`contacts`) — liste, peut être vide
+#### Bloc « Contacts » (`contacts`) — liste, facultatif
 Au plus un contact par rôle. Les contacts sont renvoyés dans l'ordre `principal` puis `autre`.
 
 | Champ | Règle |
 |---|---|
 | `role` | Obligatoire. Valeurs : **principal** (personne à contacter), **autre** (autre personne à contacter). |
 | `texte` | Obligatoire. Contact en texte libre (nom, fonction, e-mail, téléphone…). **100 caractères maximum**, au moins une lettre ou un chiffre. Les espaces en début et fin sont retirés. |
-| `emails` | Obligatoire, peut être vide. Liste d'**adresses email valides** présentes dans `texte`, dans l'ordre d'apparition. Les doublons sont retirés. |
+| `emails` | Facultatif. Liste d'**adresses email valides** présentes dans `texte`, dans l'ordre d'apparition. Les doublons sont retirés. Omise ou `null`, elle est renvoyée vide (`[]`). |
 
 Exemple :
 
@@ -604,8 +627,8 @@ Exemple :
 |---|---|
 | `debut_publication` | Obligatoire. Date. |
 | `fin_publication` | Obligatoire. Date. |
-| `fin_candidature` | Date limite de candidature. Peut valoir `null`. |
-| `debut_vacance_poste` | Date à partir de laquelle le poste est vacant. Peut valoir `null`. |
+| `fin_candidature` | Facultatif. Date limite de candidature. |
+| `debut_vacance_poste` | Facultatif. Date à partir de laquelle le poste est vacant. |
 
 ### En cas de problème
 | Code | Signification |
@@ -1031,7 +1054,7 @@ Cette annexe s'adresse aux employeurs qui publient aujourd'hui leurs offres dans
 
 Notation : `a.b` désigne un objet imbriqué, `a[]` une liste. Les champs `…Id` contiennent le code client d'une liste Talentsoft (colonne « Codeclient » du fichier DGAFP), converti selon la section « [Valeurs des listes Talentsoft](#valeurs-des-listes-talentsoft) ». Un texte HTML (`…HTML`) doit être converti en Markdown : l'API v1 rejette les balises HTML (voir le bloc « Description »). Les dates sont envoyées à l'API v1 au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
-Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url_offre`, doivent figurer dans chaque offre, même sans valeur (`null`). Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
+Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champs facultatifs](#structure-dune-offre-et-contraintes-sur-les-champs)). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
 
 ### Champs de l'offre vacancies
 
@@ -1053,11 +1076,11 @@ Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url
 | `generalInformationCustomFields.customCodeTable2Id` | `type_contrat` | « Nature de contrat » : `CDD_6M`, `CDD_1A`, `CDD_2A`, `CDD_3A` → `CDD` ; `CDI` → `CDI`. Vide : `null`. La durée du CDD peut être reprise dans `conditions.duree_contrat` (« 6 mois », « 1 an »…). |
 | `generalInformationCustomFields.date1` | `publication.fin_candidature` | « Date limite de candidature ». |
 | `jobDescription.description1HTML` | `description.mission` | « Description du poste ». HTML converti en Markdown. |
-| `jobDescription.description2HTML` | `description.profil` | « Descriptif du profil recherché ». HTML converti en Markdown ; texte vide s'il est absent. |
-| `jobDescription.jobDescriptionCustomFields.longText1HTML` | `description.employeur` | « Descriptif de l'employeur ». HTML converti en Markdown ; texte vide s'il est absent. |
+| `jobDescription.description2HTML` | `description.profil` | « Descriptif du profil recherché ». HTML converti en Markdown ; omis ou `null` s'il est absent. |
+| `jobDescription.jobDescriptionCustomFields.longText1HTML` | `description.employeur` | « Descriptif de l'employeur ». HTML converti en Markdown ; omis ou `null` s'il est absent. |
 | `jobDescription.jobDescriptionCustomFields.longText2HTML` | `description.conditions_exercice` | « Conditions particulières d'exercice ». HTML converti en Markdown. |
 | `jobDescription.jobDescriptionCustomFields.longText3HTML` | `description.descriptif_service` | « Descriptif du service ». HTML converti en Markdown. |
-| `customBlock1CustomFields.longText1HTML` | `description.complements` | « Informations complémentaires ». HTML converti en Markdown ; texte vide s'il est absent. |
+| `customBlock1CustomFields.longText1HTML` | `description.complements` | « Informations complémentaires ». HTML converti en Markdown ; omis ou `null` s'il est absent. |
 | `customBlock1CustomFields.longText2` | `conditions.bases_legales` | « Fondement juridique du recrutement ». Texte brut, accepté tel quel s'il ne contient pas de caractère interprété comme du Markdown. |
 | `jobDescription.jobDescriptionCustomFields.shortText3` | `conditions.salaire_contractuel` | « Rémunération "contractuels" (en € brut/an) ». |
 | `jobDescription.jobDescriptionCustomFields.customCodeTable3Id` | `conditions.temps_travail` | « Temps plein » : `reponse_oui` → `TEMPS_PLEIN`, `reponse_non` → `TEMPS_PARTIEL`, vide → `NON_DEFINI`. |
@@ -1113,7 +1136,7 @@ Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url
 | `conditions.duree_contrat` | « Durée du contrat ». |
 | `conditions.ouvert_aux_militaires` | `OUI` ou `NON`. |
 | `conditions.fin_contrat` | Date de fin du contrat. |
-| `url_offre` | Lien vers l'offre sur le site de l'employeur. Champ à envoyer dans chaque offre : `null` à défaut de lien. |
+| `url_offre` | Lien vers l'offre sur le site de l'employeur. Facultatif : omis ou `null` à défaut de lien. |
 | `localisation[].latitude` / `longitude` | Coordonnées du lieu, facultatives. |
 | `profession.code_emploi_local` | Code emploi propre à l'employeur, facultatif. |
 
