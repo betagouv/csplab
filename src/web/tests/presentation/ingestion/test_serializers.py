@@ -158,22 +158,16 @@ def test_conditions_input_serializer_rejects_vacancy_notice_outside_legifrance(u
     }
 
 
-def test_profession_input_serializer_defaults_referentiel_to_rmfpv2(db):
-    payload = {"domaine": "NUM", "metier": "ERNUM001"}
+@pytest.mark.parametrize(
+    "referentiel", [{}, {"referentiel": None}], ids=["missing", "null"]
+)
+def test_profession_input_serializer_defaults_referentiel_to_rmfpv2(db, referentiel):
+    payload = {"domaine": "NUM", "metier": "ERNUM001"} | referentiel
 
     serializer = ProfessionInputSerializer(data=payload)
 
     assert serializer.is_valid(), serializer.errors
     assert serializer.validated_data["referentiel"] == "RMFPv2"
-
-
-def test_profession_input_serializer_rejects_null_referentiel():
-    payload = {"domaine": "NUM", "metier": "ERNUM001", "referentiel": None}
-
-    serializer = ProfessionInputSerializer(data=payload)
-
-    assert not serializer.is_valid()
-    assert "referentiel" in serializer.errors
 
 
 def test_profession_input_serializer_rejects_invalid_referentiel():

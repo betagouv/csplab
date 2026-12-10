@@ -545,6 +545,7 @@ effacé (sauf `profession.domaine`, déduit du métier, et `profession.referenti
 qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux \
 enregistrés. Envoyez l'offre complète à chaque mise à jour.
 - Une offre archivée renvoyée est réactivée.
+- Un champ facultatif sans valeur s'omet ou vaut `null`.
 
 # Référence générée automatiquement
 

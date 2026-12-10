@@ -3898,6 +3898,7 @@ paths:
         - Une offre existante est mise à jour, une offre inconnue est créée.
         - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
         - Une offre archivée renvoyée est réactivée.
+        - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
         # Référence générée automatiquement
 
@@ -5173,29 +5174,37 @@ components:
       properties:
         salaire_titulaire:
           type: string
-          description: Rémunération proposée à un fonctionnaire, en texte libre (ex.
-            `Selon grille indiciaire`).
+          nullable: true
+          description: 'Rémunération proposée à un fonctionnaire, en texte libre (ex.
+            `Selon grille indiciaire`). Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 100
         salaire_contractuel:
           type: string
-          description: Rémunération proposée à un contractuel, en texte libre (ex.
-            `2 500 € brut mensuel`).
+          nullable: true
+          description: 'Rémunération proposée à un contractuel, en texte libre (ex.
+            `2 500 € brut mensuel`). Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 100
         debut_contrat:
           type: string
           format: date-time
           nullable: true
-          description: Date de début du contrat. Format ISO 8601 avec l'heure (ex.
-            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l'heure est lue en UTC.
+          description: 'Date de début du contrat. Format ISO 8601 avec l''heure (ex.
+            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l''heure est lue en UTC.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         fin_contrat:
           type: string
           format: date-time
           nullable: true
-          description: Date de fin du contrat. Format ISO 8601 avec l'heure (ex. `2026-11-05T00:00:00Z`)
-            ; sans fuseau horaire, l'heure est lue en UTC.
+          description: 'Date de fin du contrat. Format ISO 8601 avec l''heure (ex.
+            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l''heure est lue en UTC.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         duree_contrat:
           type: string
-          description: Durée du contrat, en texte libre (ex. `3 ans`).
+          nullable: true
+          description: 'Durée du contrat, en texte libre (ex. `3 ans`). Facultatif
+            : omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 100
         temps_travail:
           allOf:
@@ -5207,13 +5216,15 @@ components:
             * `TEMPS_PLEIN` - Temps plein
             * `TEMPS_PARTIEL` - Temps incomplet
         ouvert_aux_militaires:
-          allOf:
-          - $ref: '#/components/schemas/OuvertAuxMilitairesEnum'
+          nullable: true
           description: |-
-            `OUI` si le poste est ouvert aux militaires, `NON` sinon.
+            `OUI` si le poste est ouvert aux militaires, `NON` sinon. Facultatif : omis ou `null` s'il n'y a pas de valeur.
 
             * `NON` - Non
             * `OUI` - Oui
+          oneOf:
+          - $ref: '#/components/schemas/OuvertAuxMilitairesEnum'
+          - $ref: '#/components/schemas/NullEnum'
         lieu_de_travail:
           allOf:
           - $ref: '#/components/schemas/LieuDeTravailEnum'
@@ -5224,25 +5235,31 @@ components:
             * `SUR_SITE` - Sur site
             * `TELETRAVAIL` - Télétravail
         management:
-          allOf:
-          - $ref: '#/components/schemas/ManagementEnum'
+          nullable: true
           description: |-
-            `AVEC` si le poste comporte de l'encadrement, `SANS` sinon.
+            `AVEC` si le poste comporte de l'encadrement, `SANS` sinon. Facultatif : omis ou `null` s'il n'y a pas de valeur.
 
             * `SANS` - Sans management
             * `AVEC` - Avec management
+          oneOf:
+          - $ref: '#/components/schemas/ManagementEnum'
+          - $ref: '#/components/schemas/NullEnum'
         bases_legales:
           type: string
-          description: Fondement juridique du recrutement (articles de loi, décrets…).
-            Markdown (CommonMark), syntaxe comprise dans la limite. Les balises HTML
-            et les liens autres que http, https et mailto sont refusés. Voir le [bloc
-            « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Fondement juridique du recrutement (articles de loi, décrets…).
+            Facultatif : omis ou `null` s''il n''y a pas de valeur. Markdown (CommonMark),
+            syntaxe comprise dans la limite. Les balises HTML et les liens autres
+            que http, https et mailto sont refusés. Voir le [bloc « Description »
+            du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 1500
         note_ouverture_poste_url:
           type: string
           format: uri
-          description: Lien vers l'avis de vacance publié au Journal officiel, en
+          nullable: true
+          description: 'Lien vers l''avis de vacance publié au Journal officiel, en
             `https` sur `legifrance.gouv.fr` ou `www.legifrance.gouv.fr` (ex. `https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`).
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
       required:
       - lieu_de_travail
       - temps_travail
@@ -5282,10 +5299,10 @@ components:
           items:
             type: string
             format: email
-          description: E-mails présents dans `texte`, dans l'ordre d'apparition. Liste
-            vide si aucun.
+          nullable: true
+          description: 'E-mails présents dans `texte`, dans l''ordre d''apparition.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
       required:
-      - emails
       - role
       - texte
     CriteriaInput:
@@ -5295,28 +5312,36 @@ components:
           type: integer
           maximum: 8
           minimum: 1
+          nullable: true
+          description: 'Niveau de diplôme attendu, entier de 1 à 8. Facultatif : omis
+            ou `null` s''il n''y a pas de valeur.'
         experience:
-          allOf:
-          - $ref: '#/components/schemas/ExperienceEnum'
+          nullable: true
           description: |-
-            Niveau d'expérience attendu.
+            Niveau d'expérience attendu. Facultatif : omis ou `null` s'il n'y a pas de valeur.
 
             * `DEBUTANT` - Débutant
             * `CONFIRME` - Confirmé
             * `EXPERT` - Expert
+          oneOf:
+          - $ref: '#/components/schemas/ExperienceEnum'
+          - $ref: '#/components/schemas/NullEnum'
         specialisations:
           type: array
           items:
             type: string
             maxLength: 255
-          description: Spécialisations attendues, en libellés texte (ex. `Droit public`)
+          nullable: true
+          description: 'Spécialisations attendues, en libellés texte (ex. `Droit public`)
             de 255 caractères au plus. Au plus 20 spécialisations ; les doublons sont
-            retirés, dans l'ordre reçu.
+            retirés, dans l''ordre reçu. Facultatif : omis ou `null` s''il n''y a
+            pas de valeur.'
           maxItems: 20
         diplome:
           type: string
+          nullable: true
           description: |-
-            Diplôme exigé, en texte libre, de 255 caractères au plus. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État, à l'identique. Liste indicative, toute autre valeur reste acceptée :
+            Diplôme exigé, en texte libre, de 255 caractères au plus. Facultatif : omis ou `null` s'il n'y a pas de valeur. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État, à l'identique. Liste indicative, toute autre valeur reste acceptée :
 
             - `Diplôme d'Etat d'infirmier`
             - `Diplôme d'Etat d'aide-soignant`
@@ -5349,22 +5374,26 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentsRequisEnum'
+          nullable: true
           description: 'Documents à transmettre pour candidater, sans doublon : `CV`,
-            `LETTRE_MOTIVATION`, `PORTFOLIO`.'
+            `LETTRE_MOTIVATION`, `PORTFOLIO`. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur.'
         competences_requises:
           type: string
           nullable: true
-          description: Compétences attendues du candidat. Peut être vide ou `null`.
-            Markdown (CommonMark), syntaxe comprise dans la limite. Les balises HTML
-            et les liens autres que http, https et mailto sont refusés. Voir le [bloc
-            « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          description: 'Compétences attendues du candidat. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 2000
         langues:
           type: array
           items:
             $ref: '#/components/schemas/LanguageInput'
-          description: Langues attendues, chacune avec son niveau. Chaque langue ne
-            peut être citée qu'une fois.
+          nullable: true
+          description: 'Langues attendues, chacune avec son niveau. Chaque langue
+            ne peut être citée qu''une fois. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur.'
     DepartementEnum:
       enum:
       - '01'
@@ -5592,51 +5621,52 @@ components:
       properties:
         mission:
           type: string
-          description: Missions du poste. Obligatoire, peut être vide. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Missions du poste. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur. Markdown (CommonMark), syntaxe comprise dans la limite.
+            Les balises HTML et les liens autres que http, https et mailto sont refusés.
+            Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
         profil:
           type: string
-          description: Profil recherché. Obligatoire, peut être vide. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Profil recherché. Facultatif : omis ou `null` s''il n''y a
+            pas de valeur. Markdown (CommonMark), syntaxe comprise dans la limite.
+            Les balises HTML et les liens autres que http, https et mailto sont refusés.
+            Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
         employeur:
           type: string
-          description: Présentation de l'employeur. Obligatoire, peut être vide. Markdown
-            (CommonMark), syntaxe comprise dans la limite. Les balises HTML et les
-            liens autres que http, https et mailto sont refusés. Voir le [bloc « Description
-            » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Présentation de l''employeur. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 3000
         complements:
           type: string
-          description: Informations complémentaires. Obligatoire, peut être vide.
-            Markdown (CommonMark), syntaxe comprise dans la limite. Les balises HTML
-            et les liens autres que http, https et mailto sont refusés. Voir le [bloc
-            « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Informations complémentaires. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 5000
         conditions_exercice:
           type: string
-          description: Conditions particulières d'exercice. Facultatif. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Conditions particulières d''exercice. Facultatif : omis ou
+            `null` s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise
+            dans la limite. Les balises HTML et les liens autres que http, https et
+            mailto sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
         descriptif_service:
           type: string
-          description: Description du service qui recrute. Facultatif. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Description du service qui recrute. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
-      required:
-      - complements
-      - employeur
-      - mission
-      - profil
     DetailError:
       type: object
       properties:
@@ -6949,7 +6979,9 @@ components:
           - $ref: '#/components/schemas/NullEnum'
         localisation_label:
           type: string
-          description: Libellé du lieu, affiché aux candidats (ex. ville et adresse).
+          nullable: true
+          description: 'Libellé du lieu, affiché aux candidats (ex. ville et adresse).
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 500
         latitude:
           type: number
@@ -6967,7 +6999,6 @@ components:
           description: Longitude du lieu, en degrés décimaux (WGS 84). Facultative.
       required:
       - departement
-      - localisation_label
       - pays
       - region
       - zone_geographique
@@ -7195,7 +7226,8 @@ components:
           type: string
           nullable: true
           description: 'Intitulé long, à ne renseigner que s''il diffère de `titre`
-            : une offre dont le `titre_long` est identique à `titre` est rejetée.'
+            : une offre dont le `titre_long` est identique à `titre` est rejetée.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 1500
         organisation:
           allOf:
@@ -7205,23 +7237,23 @@ components:
           type: string
           format: uri
           nullable: true
-          description: Lien vers l'offre sur le site de la source. Obligatoire, peut
-            être `null`.
+          description: 'Lien vers l''offre sur le site de la source. Facultatif :
+            omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 200
         url_candidature:
           type: string
           format: uri
           nullable: true
-          description: Lien pour candidater. Renseigner soit `url_candidature`, soit
-            `email_candidature`, mais pas les deux. 200 caractères maximum, une fois
-            normalisé (voir le [guide](/pages/guide_api#informations-generales)).
+          description: 'Lien pour candidater. Renseigner soit `url_candidature`, soit
+            `email_candidature`, mais pas les deux : l''autre est omis ou `null`.
+            200 caractères maximum, une fois normalisé (voir le [guide](/pages/guide_api#informations-generales)).'
           maxLength: 200
         email_candidature:
           type: string
           format: email
           nullable: true
-          description: Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
-            soit `email_candidature`, mais pas les deux.
+          description: 'Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
+            soit `email_candidature`, mais pas les deux : l''autre est omis ou `null`.'
           maxLength: 254
         profession:
           allOf:
@@ -7247,7 +7279,7 @@ components:
         type_contrat:
           nullable: true
           description: |-
-            Type de contrat proposé : `CDD` (CDD), `CDI` (CDI), `CDD_CDI` (CDD ou CDI), `CONTRAT_PROJET` (Contrat de projet), `VACATION` (Payés à l'acte). Vide ou `null` si l'offre n'est pas soumise à contractualisation.
+            Type de contrat proposé : `CDD` (CDD), `CDI` (CDI), `CDD_CDI` (CDD ou CDI), `CONTRAT_PROJET` (Contrat de projet), `VACATION` (Payés à l'acte). Omis ou `null` si l'offre n'est pas soumise à contractualisation.
 
             * `CDD` - CDD
             * `CDI` - CDI
@@ -7279,43 +7311,42 @@ components:
           nullable: true
           description: 'Lieux de l''offre, 50 au plus, conservés dans l''ordre d''envoi
             : le premier est le lieu principal. Un même lieu (`pays`, `region`, `departement`
-            et `localisation_label`) ne peut figurer qu''une fois. Peut être vide
-            ou `null`. Voir le [bloc « Localisation » du guide](/pages/guide_api#bloc-localisation-localisation-liste-peut-etre-vide).'
+            et `localisation_label`) ne peut figurer qu''une fois. Facultatif : omis
+            ou `null` s''il n''y a pas de valeur. Voir le [bloc « Localisation » du
+            guide](/pages/guide_api#bloc-localisation-localisation-liste-facultatif).'
         criteres:
           allOf:
           - $ref: '#/components/schemas/CriteriaInput'
           nullable: true
-          description: Critères attendus des candidats. Peut être `null`.
+          description: 'Critères attendus des candidats. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
         conditions:
           allOf:
           - $ref: '#/components/schemas/ConditionsInput'
           nullable: true
-          description: Conditions d'emploi du poste. Peut être `null`.
+          description: 'Conditions d''emploi du poste. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
         contacts:
           type: array
           items:
             $ref: '#/components/schemas/ContactsInput'
           nullable: true
-          description: Personnes à contacter, au plus une par rôle, renvoyées dans
-            l'ordre `principal` puis `autre`. Peut être vide ou `null`.
+          description: 'Personnes à contacter, au plus une par rôle, renvoyées dans
+            l''ordre `principal` puis `autre`. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur.'
         publication:
           allOf:
           - $ref: '#/components/schemas/PublicationInput'
           description: Dates de publication et de candidature de l'offre.
       required:
       - categories
-      - conditions
-      - contacts
-      - criteres
       - description
       - identification
-      - localisation
       - nature_offre
       - organisation
       - profession
       - publication
       - titre
-      - url_offre
     OrganismeDeleteInput:
       type: object
       properties:
@@ -7338,15 +7369,18 @@ components:
           maxLength: 500
         siret:
           type: string
+          nullable: true
           description: 'SIRET de l''organisme, à retrouver avec `GET /api/v1/organismes`
             (filtres `nom` et `siret`). L''offre est rattachée à cet organisme : un
-            SIRET vide, invalide ou qui ne correspond à aucun organisme est refusé.'
+            SIRET vide, `null`, invalide ou qui ne correspond à aucun organisme est
+            refusé.'
           maxLength: 14
         talentsoft_organisme_entity_code:
           type: string
           nullable: true
           description: 'Ne doit être renseigné que par le service ingestion de CSPLab
-            : refusé pour une authentification par JWT.'
+            : refusé pour une authentification par JWT. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
           maxLength: 50
       required:
       - nom
@@ -7652,28 +7686,31 @@ components:
       type: object
       properties:
         referentiel:
-          allOf:
-          - $ref: '#/components/schemas/ProfessionInputReferentielEnum'
+          nullable: true
           default: RMFPv2
           description: |-
-            Référentiel des métiers utilisé pour `domaine` et `metier` : le Répertoire des métiers de la fonction publique (RMFP).
+            Référentiel des métiers utilisé pour `domaine` et `metier` : le Répertoire des métiers de la fonction publique (RMFP). Facultatif : omis ou `null`, il vaut `RMFPv2`.
 
             * `RMFPv2` - RMFPv2
+          oneOf:
+          - $ref: '#/components/schemas/ProfessionInputReferentielEnum'
+          - $ref: '#/components/schemas/NullEnum'
         domaine:
           type: string
+          nullable: true
           description: 'Code domaine fonctionnel RMFP, vérifié uniquement si referentiel=RMFPv2.
-            Absent, il est déduit du métier ; renseigné, il doit correspondre au domaine
-            du métier. Obligatoire si le code métier relève de plusieurs domaines
-            (ex. `ERJUS008`, `ERTRA007`). Valeurs possibles : ACH (Achat), AGR (Agriculture),
-            AMT (Aménagement et développement durable du territoire), ASP (Animation,
-            jeunesse et sports), BAT (Bâtiment), COM (Communication), CTL (Organisation,
-            contrôle et évaluation), CUL (Culture et Patrimoine), DEF (Défense), DIR
-            (Direction et pilotage des politiques publiques), DOC (Lecture publique
-            et Documentation), ENS (Enseignement et Formation), ENV (Environnement),
-            FIP (Finances publiques), GBF (Gestion budgétaire et financière), GRH
-            (Ressources humaines), INT (International), JUR (Affaires juridiques),
-            JUS (Justice), LOG (Interventions techniques et logistiques), MED (Médical
-            et paramédical), NUM (Numérique), RCH (Recherche), REN (Renseignement),
+            Omis ou `null`, il est déduit du métier ; renseigné, il doit correspondre
+            au domaine du métier. Obligatoire si le code métier relève de plusieurs
+            domaines (ex. `ERJUS008`, `ERTRA007`). Valeurs possibles : ACH (Achat),
+            AGR (Agriculture), AMT (Aménagement et développement durable du territoire),
+            ASP (Animation, jeunesse et sports), BAT (Bâtiment), COM (Communication),
+            CTL (Organisation, contrôle et évaluation), CUL (Culture et Patrimoine),
+            DEF (Défense), DIR (Direction et pilotage des politiques publiques), DOC
+            (Lecture publique et Documentation), ENS (Enseignement et Formation),
+            ENV (Environnement), FIP (Finances publiques), GBF (Gestion budgétaire
+            et financière), GRH (Ressources humaines), INT (International), JUR (Affaires
+            juridiques), JUS (Justice), LOG (Interventions techniques et logistiques),
+            MED (Médical et paramédical), NUM (Numérique), RCH (Recherche), REN (Renseignement),
             SAN (Prévention, conseil et pilotage en santé), SEC (Sécurité), SOC (Social,
             enfance et famille), TRA (Transports), USA (Relation à l''usager).'
           maxLength: 3
@@ -7686,8 +7723,9 @@ components:
         code_emploi_local:
           type: string
           nullable: true
-          description: Code emploi propre à l'employeur ou au partenaire (nomenclature
-            locale), conservé tel quel. Facultatif.
+          description: 'Code emploi propre à l''employeur ou au partenaire (nomenclature
+            locale), conservé tel quel. Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 50
       required:
       - metier
@@ -7735,15 +7773,17 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: Date limite de candidature. Format ISO 8601 avec l'heure (ex.
-            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l'heure est lue en UTC.
+          description: 'Date limite de candidature. Format ISO 8601 avec l''heure
+            (ex. `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l''heure est lue en
+            UTC. Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         debut_vacance_poste:
           type: string
           format: date-time
           nullable: true
-          description: Date à partir de laquelle le poste est vacant. Format ISO 8601
-            avec l'heure (ex. `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l'heure
-            est lue en UTC.
+          description: 'Date à partir de laquelle le poste est vacant. Format ISO
+            8601 avec l''heure (ex. `2026-11-05T00:00:00Z`) ; sans fuseau horaire,
+            l''heure est lue en UTC. Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
       required:
       - debut_publication
       - fin_publication
