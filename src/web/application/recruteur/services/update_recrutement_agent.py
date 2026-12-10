@@ -51,15 +51,19 @@ def update_recrutement_agent(
             demandeur_id=utilisateur.username,
             member=recrutement_agent,
         )
+        ancien_role = recrutement_agent.role
         recrutement_agent.role = role
         recrutement_agent.save(update_fields=["role", "updated_at"])
+        details = {"type": "agent", "id": agent_id, "role": role}
+        if ancien_role != role:
+            details["old_role"] = ancien_role
         log_action(
             actor_id=utilisateur.username,
             actor_type=ActorType.AGENT,
             object_type=ObjectType.RECRUTEMENT,
             object_id=recrutement_id,
             action=AuditAction.RECRUTEMENT_AGENT_ROLE_UPDATED,
-            details={"type": "agent", "id": agent_id, "role": role},
+            details=details,
         )
 
     return recrutement_agent

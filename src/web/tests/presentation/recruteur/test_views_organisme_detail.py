@@ -866,6 +866,7 @@ class TestPutEtapesRecrutementOrganismeView:
             "actor_id",
             "details__id",
             "details__name",
+            "details__old_name",
         )
         organisme_id = UUID(ORGANISME_UUID)
         expected = [
@@ -876,12 +877,23 @@ class TestPutEtapesRecrutementOrganismeView:
                 test_user.username,
                 etape_id,
                 nom,
+                old_name,
             )
-            for action, etape_id, nom in [
-                ("EtapeRenommee", reception["entity_id"], "Candidatures reçues"),
-                ("EtapeAjoutee", sourcing, "Sourcing"),
-                ("EtapeReordonnee", preselection["entity_id"], "Présélection"),
-                ("EtapeSupprimee", proposition["entity_id"], proposition["nom"]),
+            for action, etape_id, nom, old_name in [
+                (
+                    "EtapeRenommee",
+                    reception["entity_id"],
+                    "Candidatures reçues",
+                    "Réception des candidatures",
+                ),
+                ("EtapeAjoutee", sourcing, "Sourcing", None),
+                ("EtapeReordonnee", preselection["entity_id"], "Présélection", None),
+                (
+                    "EtapeSupprimee",
+                    proposition["entity_id"],
+                    proposition["nom"],
+                    None,
+                ),
             ]
         ]
         expected.append(
@@ -890,6 +902,7 @@ class TestPutEtapesRecrutementOrganismeView:
                 organisme_id,
                 "OrganismeEtapesMisesAJour",
                 test_user.username,
+                None,
                 None,
                 None,
             )

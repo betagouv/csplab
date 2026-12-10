@@ -433,6 +433,42 @@ class TestUpdateTag:
         assert (tag.name, tag.category, tag.color) == ("Profil expert", "note", "rose")
         (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagModifie"
+        assert log.details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": "Profil expert",
+            "old_name": "Expert",
+        }
+
+    @pytest.mark.parametrize(
+        ("data", "details_attendus"),
+        [
+            ({"name": "Expert", "color": "bleu"}, {"name": "Expert"}),
+            ({"name": "Expert", "color": "rose"}, {"name": "Expert"}),
+            (
+                {"name": "Profil expert", "color": "bleu"},
+                {"name": "Profil expert", "old_name": "Expert"},
+            ),
+        ],
+        ids=["inchangee", "couleur_seule", "nom_seul"],
+    )
+    def test_logs_only_changed_values(
+        self, authenticated_client, superviseur_organisme, data, details_attendus
+    ):
+        tag = TagDjangoFactory(
+            organisme=superviseur_organisme,
+            name="Expert",
+            category=TagCategory.NOTE,
+            color="bleu",
+        )
+
+        response = authenticated_client.put(
+            _tag_url(superviseur_organisme.id, tag.id), data=data, format="json"
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        (log,) = _logs(tag.organisme_id, tag.id)
+        assert log.details == {"type": "tag", "id": str(tag.id), **details_attendus}
 
     def test_name_taken_in_category_ignoring_case_is_a_conflict(
         self, authenticated_client, superviseur_organisme
