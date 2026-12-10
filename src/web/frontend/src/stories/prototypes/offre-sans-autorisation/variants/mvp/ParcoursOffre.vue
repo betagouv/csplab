@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { Offre } from './store'
-import { computed } from 'vue'
+import { computed, nextTick, provide, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { champsObligatoires, CLE_MANQUANTS, etapesControlees } from './aide'
 import { ETAPES_OFFRE, GROUPES } from './etapes'
 import FormEtape from './FormEtape.vue'
 import { useNav } from './nav'
@@ -11,7 +13,7 @@ import NavEtapes from './NavEtapes.vue'
 // Formulaire de création, une page par étape (retour Alice du 25/11/2026). À gauche, les étapes regroupées dans les
 // deux grandes parties : « Annonce visible du candidat » et « Formulaire de candidature » (et « Diffusion »). Les étapes restent
 // cliquables : on n'est jamais bloqué. Une étape est cochée quand ses champs obligatoires sont remplis.
-defineProps<{ offre: Offre }>()
+const props = defineProps<{ offre: Offre }>()
 const etape = defineModel<number>('etape', { default: 1 })
 const { notifier } = useNav()
 
@@ -24,9 +26,36 @@ function aller(n: number) {
   etape.value = n
   document.querySelectorAll('.ats__main, .csp-page-container').forEach(e => e.scrollTo({ top: 0 }))
 }
-function suivant() {
+// « Enregistrer et continuer » (Alice, 10/12/2026). Si des champs obligatoires de l'étape sont vides, une fenêtre
+// propose de les afficher (en erreur, la page défile jusqu'au premier) ou de continuer quand même : on n'est jamais
+// bloqué. Les étapes ainsi contrôlées gardent leurs champs vides en erreur, jusqu'à ce qu'ils soient remplis.
+const cle = (partie: string) => `${props.offre.id}:${partie}`
+provide(CLE_MANQUANTS, computed(() => new Set(champsObligatoires(props.offre).filter(c => !c.ok && etapesControlees.has(cle(c.partie))).map(c => c.label))))
+const manquantsEtape = computed(() => champsObligatoires(props.offre).filter(c => c.partie === courante.value.id && !c.ok))
+const alerte = ref(false)
+function continuer() {
   notifier(`« ${courante.value.titre} » enregistré.`)
   aller(etape.value + 1)
+}
+function suivant() {
+  if (manquantsEtape.value.length) {
+    alerte.value = true
+    return
+  }
+  continuer()
+}
+function continuerQuandMeme() {
+  etapesControlees.add(cle(courante.value.id))
+  alerte.value = false
+  continuer()
+}
+async function afficherChamps() {
+  etapesControlees.add(cle(courante.value.id))
+  alerte.value = false
+  await nextTick()
+  const champ = document.querySelector<HTMLElement>('.corps .champ--manquant')
+  champ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  champ?.querySelector<HTMLElement>('input, textarea, button')?.focus({ preventScroll: true })
 }
 function choisir(_id: string, n: number) {
   aller(n)
@@ -82,10 +111,10 @@ defineExpose({ aller })
           @click="aller(etape - 1)"
         />
         <span class="nav__espace" />
-        <!-- « Enregistrer et passer à la suite », avec une confirmation (retours tests, 09/12/2026) -->
+        <!-- « Enregistrer et continuer », avec une confirmation (retours tests 09/12/2026, Alice 10/12/2026) -->
         <CspButton
           v-if="!derniere"
-          label="Enregistrer et passer à la suite"
+          label="Enregistrer et continuer"
           icon="ri:arrow-right-line"
           :title="`Étape suivante : ${suivante!.titre}`"
           @click="suivant"
@@ -100,6 +129,28 @@ defineExpose({ aller })
         name="sous-fin"
       />
     </div>
+
+    <CspDialog
+      v-model:open="alerte"
+      title="Vous n'avez pas rempli tous les champs obligatoires"
+      size="sm"
+    >
+      <p class="alerte__texte">
+        {{ manquantsEtape.length > 1 ? `${manquantsEtape.length} champs obligatoires sont vides` : '1 champ obligatoire est vide' }} sur cette étape.
+        Vous pourrez les remplir plus tard : ils seront nécessaires pour publier l'offre.
+      </p>
+      <template #footer>
+        <CspButton
+          label="Continuer quand même"
+          variant="secondary"
+          @click="continuerQuandMeme"
+        />
+        <CspButton
+          label="Afficher les champs"
+          @click="afficherChamps"
+        />
+      </template>
+    </CspDialog>
   </div>
 </template>
 
@@ -159,5 +210,9 @@ defineExpose({ aller })
 
 .nav__espace {
   flex: 1;
+}
+
+.alerte__texte {
+  margin: 0;
 }
 </style>

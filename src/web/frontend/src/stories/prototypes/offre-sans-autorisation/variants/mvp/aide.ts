@@ -1,9 +1,10 @@
 // Aide à la rédaction, simulée par des règles simples (pas d'IA) : un conseil par champ,
 // et au plus une alerte discrète quand une information essentielle manque ou qu'un texte est difficile.
 
+import type { InjectionKey, Ref } from 'vue'
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
-import { reactive } from 'vue'
+import { inject, reactive, ref } from 'vue'
 import { aujourdhui, plusJours, plusUnMois } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
@@ -131,9 +132,9 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     // possible pour un poste susceptible d'être vacant.
     ['cadre', true, Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
     ['cadre', true, Boolean(o.categorie), 'Catégorie'],
-    ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique'],
+    ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique du contrat'],
     ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],
-    ['lieu', true, Boolean(o.tempsTravail), 'Temps de travail'],
+    ['lieu', true, Boolean(o.tempsTravail), 'Quotité du poste'],
     ['lieu', true, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
     ['lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
     // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
@@ -149,6 +150,19 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
  * Avant, rien n'est contrôlé et on peut enregistrer un brouillon incomplet.
  */
 export const tentatives = reactive(new Set<string>())
+
+/**
+ * « Enregistrer et continuer » avec des champs obligatoires vides (Alice, 10/12/2026) : une fois « Afficher les champs »
+ * choisi, ou l'étape quittée quand même, ses champs manquants s'affichent en erreur. Le parcours fournit leurs libellés ;
+ * ChampSimple et ChampOffre s'affichent en erreur quand leur libellé (ou `cle`) en fait partie.
+ */
+export const CLE_MANQUANTS: InjectionKey<Ref<Set<string>>> = Symbol('champsManquants')
+export function useManquants(): Ref<Set<string>> {
+  return inject(CLE_MANQUANTS, ref(new Set<string>()))
+}
+/** Étapes déjà contrôlées, par offre : `${id}:${partie}`. */
+export const etapesControlees = reactive(new Set<string>())
+export const MESSAGE_OBLIGATOIRE = 'Ce champ est obligatoire.'
 
 /** Ce qui manque à l'offre pour être publiée, date de fin comprise (choisie en partie 3 : Alice, 03/12/2026). */
 export function manquesAnnonce(o: Offre): { etape: EtapeFormulaire, label: string }[] {

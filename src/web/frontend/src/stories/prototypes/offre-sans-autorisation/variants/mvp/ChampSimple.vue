@@ -1,16 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspTooltip from '@/components/base/CspTooltip/CspTooltip.vue'
+import { MESSAGE_OBLIGATOIRE, useManquants } from './aide'
 
 // Structure de champ DSFR pour les composants partagés qui ne l'offrent pas entièrement :
 // libellé, texte d'aide gris sous le libellé (ex. « Champ obligatoire »), le champ, puis un message
 // d'information sous le champ (icône bleue). Le composant glissé dedans garde son libellé, masqué à l'écran
 // quand ce cadre affiche le sien.
-defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obligatoire?: boolean, bulle?: string }>()
+// Erreur « Ce champ est obligatoire. » (Alice, 10/12/2026) : d'après les champs manquants du parcours, repérés par le
+// libellé ou par `cle` ; `manquant` force l'état (ex. le niveau d'une langue précise).
+const props = withDefaults(defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obligatoire?: boolean, bulle?: string, cle?: string, manquant?: boolean }>(), { manquant: undefined })
+const manquants = useManquants()
+const enErreur = computed(() => props.manquant ?? (props.obligatoire && manquants.value.has(props.cle ?? props.label ?? '')))
 </script>
 
 <template>
-  <div class="champ">
+  <div
+    class="champ"
+    :class="{ 'champ--manquant': enErreur }"
+  >
     <component
       :is="forId ? 'label' : 'p'"
       v-if="label"
@@ -42,6 +51,16 @@ defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obli
       <slot />
     </div>
     <p
+      v-if="enErreur"
+      class="champ__erreur"
+    >
+      <CspIcon
+        name="ri:error-warning-fill"
+        :size="16"
+      />
+      {{ MESSAGE_OBLIGATOIRE }}
+    </p>
+    <p
       v-if="info"
       class="champ__info"
     >
@@ -69,6 +88,41 @@ defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obli
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--text-mention-grey);
+}
+
+.champ--manquant {
+  scroll-margin-top: var(--csp-space-8);
+  padding-left: var(--csp-space-3);
+  box-shadow: inset 2px 0 0 var(--border-plain-error);
+
+  > .champ__label {
+    color: var(--text-default-error);
+  }
+
+  :deep(.csp-input) {
+    --csp-input-border: var(--border-plain-error);
+  }
+
+  :deep(.csp-textarea) {
+    --csp-textarea-border: var(--border-plain-error);
+  }
+
+  :deep(.csp-select) {
+    box-shadow: inset 0 0 0 1px var(--border-plain-error);
+  }
+}
+
+.champ__erreur {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--csp-space-1);
+  margin: var(--csp-space-2) 0 0;
+  font-size: 0.75rem;
+  color: var(--text-default-error);
+
+  :deep(svg) {
+    flex-shrink: 0;
+  }
 }
 
 .champ__info {

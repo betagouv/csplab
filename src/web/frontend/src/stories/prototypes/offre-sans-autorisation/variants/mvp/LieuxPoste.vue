@@ -6,12 +6,14 @@ import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspCombobox from '@/components/base/CspCombobox/CspCombobox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
+import { useManquants } from './aide'
 import ChampSimple from './ChampSimple.vue'
 
 // Lieux du poste (retour PO, F9) : « Ajouter un lieu » ; chaque lieu a son adresse, saisie avec des suggestions
 // (simulées ici, la Base adresse nationale en vrai) et géolocalisée dès qu'on choisit une suggestion.
 // « Pas de lieu fixe » est gardé en attendant la réponse de la DGAFP. Le champ « lieu » (villes) suit pour la liste.
 const props = defineProps<{ offre: Offre }>()
+const manquants = useManquants()
 const o = computed(() => props.offre)
 
 const ADRESSES: Required<Omit<LieuPoste, 'affectation'>>[] = [
@@ -88,6 +90,8 @@ const sansLieuFixe = computed({
         <ChampSimple
           label="Adresse"
           obligatoire
+          cle="Lieu (adresse géolocalisée)"
+          :manquant="manquants.has('Lieu (adresse géolocalisée)') && !l.geo ? true : undefined"
           hint="Commencez à taper, puis choisissez une adresse dans la liste"
         >
           <CspCombobox

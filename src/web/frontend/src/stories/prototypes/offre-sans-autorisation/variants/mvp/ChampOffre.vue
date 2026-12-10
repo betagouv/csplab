@@ -3,7 +3,7 @@ import type { Champ } from './aide'
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { alerte, tentatives } from './aide'
+import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useManquants } from './aide'
 
 // Un champ de l'annonce avec son aide légère : un conseil 💡 qui réagit à la saisie (un seul format d'aide,
 // retour Alice du 25/11/2026 : plus de « ? » à côté du libellé), une alerte au besoin, et l'indication « repris de la fiche » tant que le texte n'a pas été adapté.
@@ -28,6 +28,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ restaurer: [] }>()
 
+// Champ obligatoire laissé vide à « Enregistrer et continuer » (Alice, 10/12/2026).
+const manquants = useManquants()
+const message = computed(() => props.erreur ?? (props.obligatoire && manquants.value.has(props.label ?? '') ? MESSAGE_OBLIGATOIRE : undefined))
 // Les alertes « à corriger » n'apparaissent qu'après une tentative de publication (retour PO, F6).
 const a = computed(() => {
   const x = alerte(props.offre, props.champ)
@@ -36,7 +39,10 @@ const a = computed(() => {
 </script>
 
 <template>
-  <div class="champ">
+  <div
+    class="champ"
+    :class="{ 'champ--manquant': message }"
+  >
     <div
       v-if="label"
       class="champ__tete"
@@ -83,11 +89,15 @@ const a = computed(() => {
     </p>
     <slot />
     <p
-      v-if="erreur"
+      v-if="message"
       class="champ__erreur"
       role="alert"
     >
-      {{ erreur }}
+      <CspIcon
+        name="ri:error-warning-fill"
+        :size="16"
+      />
+      {{ message }}
     </p>
     <p
       v-else-if="a"
@@ -147,9 +157,38 @@ const a = computed(() => {
 }
 
 .champ__erreur {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--csp-space-1);
   margin: 0;
   font-size: var(--csp-font-size-xs);
   color: var(--text-default-error);
+
+  :deep(svg) {
+    flex-shrink: 0;
+  }
+}
+
+.champ--manquant {
+  scroll-margin-top: var(--csp-space-8);
+  padding-left: var(--csp-space-3);
+  box-shadow: inset 2px 0 0 var(--border-plain-error);
+
+  .champ__label {
+    color: var(--text-default-error);
+  }
+
+  :deep(.csp-input) {
+    --csp-input-border: var(--border-plain-error);
+  }
+
+  :deep(.csp-textarea) {
+    --csp-textarea-border: var(--border-plain-error);
+  }
+
+  :deep(.csp-select) {
+    box-shadow: inset 0 0 0 1px var(--border-plain-error);
+  }
 }
 
 .champ__tag {

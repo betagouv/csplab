@@ -730,3 +730,11 @@ Pas faits, en attente d'une décision :
   « Bac + 5 ») ; le lien de l'avis au Journal officiel doit mener à legifrance.gouv.fr, sinon un message d'erreur.
 - Raccourcis 1, 2 et 3 mois déplacés dans le calendrier de la date de fin (Alice, 10/12/2026) : on choisit un raccourci
   ou une date. `ChampDate` accepte une liste `raccourcis` ; sans raccourcis, il garde le lien « Aujourd'hui ».
+- « Enregistrer et continuer » remplace « Enregistrer et passer à la suite » (Alice, 10/12/2026). Si des champs
+  obligatoires de l'étape sont vides, une fenêtre « Vous n'avez pas rempli tous les champs obligatoires » propose
+  « Afficher les champs » (principal : champs en erreur « Ce champ est obligatoire. », défilement et curseur sur le
+  premier) ou « Continuer quand même » (secondaire). Une étape contrôlée garde ses champs vides en erreur jusqu'à ce
+  qu'ils soient remplis. `ChampSimple` et `ChampOffre` s'affichent en erreur d'après leur libellé (ou `cle` / `manquant`).
+  Libellés du suivi alignés sur le formulaire : « Fondement juridique du contrat », « Quotité du poste ».
+  **Besoin design system** : un état d'erreur commun aux champs (barre rouge à gauche, libellé et message rouges) pour
+  les groupes de boutons radio et les listes, qui ne l'ont pas aujourd'hui.

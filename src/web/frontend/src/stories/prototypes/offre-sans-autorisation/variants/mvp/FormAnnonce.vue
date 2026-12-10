@@ -13,7 +13,7 @@ import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmen
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import FieldRow from '../../shared/FieldRow.vue'
-import { aMettreEnForme, mettreEnForme } from './aide'
+import { aMettreEnForme, mettreEnForme, useManquants } from './aide'
 import ChampDate from './ChampDate.vue'
 import ChampOffre from './ChampOffre.vue'
 import ChampSimple from './ChampSimple.vue'
@@ -85,6 +85,7 @@ const teletravail = computed<string>({
   get: () => (!o.value.teletravail ? 'aucun' : TELETRAVAIL.includes(o.value.teletravail) ? o.value.teletravail : o.value.teletravail === 'Non' ? 'Pas de télétravail' : 'Télétravail possible'),
   set: (v: string) => (o.value.teletravail = v === 'aucun' ? '' : v),
 })
+const manquants = useManquants()
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
 const langues = computed(() => o.value.languesListe ?? [])
 function synchroLangues() {
@@ -785,6 +786,7 @@ function formater() {
             <ChampSimple
               label="Niveau"
               obligatoire
+              :manquant="manquants.has('Niveau de langue') && Boolean(l.langue.trim()) && !l.niveau ? true : undefined"
             >
               <CspSelect
                 :model-value="l.niveau || 'aucun'"
