@@ -4,7 +4,7 @@ CSPLab accompagne le travail des employeurs de la fonction publique. La [page de
 
 ## Services
 
-- [`src/web`](src/web) : l'ATS, l'espace candidat et l'API, avec Django et Vue
+- [`src/web`](src/web) : l'ATS, l'espace candidat, la recherche d'offres, l'espace éditorial et l'API d'ingestion de contenus
 - [`src/ingestion`](src/ingestion) : la récupération des offres et des référentiels
 - [`src/ocr`](src/ocr) : l'extraction du texte des PDF
 - [`src/notebook`](src/notebook) : l'analyse et le prototypage, avec Jupyter
