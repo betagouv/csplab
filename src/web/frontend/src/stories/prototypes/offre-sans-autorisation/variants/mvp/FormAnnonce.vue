@@ -89,6 +89,11 @@ const teletravail = computed<string>({
 const manquants = useManquants()
 const nomOrganisme = db.organisme.nom
 const entonnoir = computed(() => ordreEtapes.valeur === 'entonnoir')
+const fondu = computed(() => entonnoir.value && props.partie === 'poste')
+const suggestionTitre = computed(() => {
+  const m = fondu.value ? metier(o.value.metier) : undefined
+  return m && m.libelle !== o.value.titre.trim() ? m.libelle : ''
+})
 const presentationOrganisme = computed(() => db.organisme.presentation ?? '')
 const superviseurOrganisme = computed(() => db.organisme.superviseur)
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
@@ -299,13 +304,20 @@ function formater() {
 </script>
 
 <template>
-  <div class="annonce">
+  <!-- Entonnoir, « Le poste » (Alice, 10/12/2026) : intitulé, métier et compétences, puis descriptif et management, lieu,
+       conditions. Le bloc du poste est « fondu » (display: contents) pour intercaler le métier par `order`. -->
+  <div
+    class="annonce"
+    :class="{ 'annonce--fondu': fondu }"
+  >
     <!-- Étape « Le poste » -->
     <div
       v-if="partie === 'poste'"
       class="groupe"
+      :class="{ 'groupe--fondu': fondu }"
     >
       <ChampOffre
+        :class="{ 'fondu-1': fondu }"
         :offre="o"
         champ="titre"
         label="Intitulé de l'offre"
@@ -328,9 +340,27 @@ function formater() {
         >
           Publié sous la forme : <strong>{{ titreAffiche(o.titre) }}</strong>
         </p>
+        <!-- Intitulé suggéré d'après le métier choisi, modifiable (Alice, 10/12/2026) -->
+        <p
+          v-if="suggestionTitre"
+          class="suggestion"
+        >
+          D'après le métier :
+          <button
+            type="button"
+            class="suggestion__lien"
+            @click="o.titre = suggestionTitre"
+          >
+            utiliser « {{ suggestionTitre }} »
+          </button>
+        </p>
       </ChampOffre>
-      <!-- Nombre de postes : 1 par défaut ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026) -->
-      <FieldRow :cols="3">
+      <!-- Nombre de postes : 1 par défaut ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026). En
+           entonnoir, il est dans « Le cadre du recrutement ». -->
+      <FieldRow
+        v-if="!entonnoir"
+        :cols="3"
+      >
         <ChampSimple
           label="Nombre de postes"
           :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
@@ -345,11 +375,12 @@ function formater() {
         </ChampSimple>
       </FieldRow>
       <ChampOffre
+        :class="{ 'fondu-3 fondu-separe': fondu }"
         :offre="o"
         champ="missions"
         label="Descriptif du poste"
         obligatoire
-        hint="Une mission par ligne, en commençant par un verbe"
+        :hint="fondu ? 'Ce qui est propre à ce poste, une mission par ligne, en commençant par un verbe. Les compétences choisies ci-dessus s\'affichent déjà dans l\'annonce : inutile de les répéter.' : 'Une mission par ligne, en commençant par un verbe'"
         for-id="a-missions"
         :repris="repris('missions')"
         :modifie="modifie('missions')"
@@ -366,6 +397,7 @@ function formater() {
       <div
         v-if="aMettreEnForme(o.missions)"
         class="outil"
+        :class="{ 'fondu-3': fondu }"
       >
         <CspButton
           label="Mettre en forme (une mission par ligne)"
@@ -376,7 +408,10 @@ function formater() {
           @click="formater"
         />
       </div>
-      <FieldRow :cols="3">
+      <FieldRow
+        :cols="3"
+        :class="{ 'fondu-3': fondu }"
+      >
         <CspSelect
           v-model="management"
           label="Management"
@@ -387,8 +422,9 @@ function formater() {
 
     <!-- Étape « Le métier » : page dédiée au métier et aux compétences -->
     <div
-      v-else-if="partie === 'metier'"
+      v-if="partie === 'metier' || fondu"
       class="groupe"
+      :class="{ 'fondu-2 fondu-separe': fondu }"
     >
       <div class="metier">
         <FieldRow :cols="1">
@@ -660,6 +696,24 @@ function formater() {
             v-model="vacanceInconnue"
             class="vacance-inconnue"
             label="Date non connue"
+          />
+        </ChampSimple>
+      </FieldRow>
+      <!-- Entonnoir : le nombre de postes, à côté du statut (Alice, 10/12/2026) -->
+      <FieldRow
+        v-if="entonnoir"
+        :cols="3"
+      >
+        <ChampSimple
+          label="Nombre de postes"
+          :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
+        >
+          <CspInput
+            :model-value="o.nbPostes"
+            inputmode="numeric"
+            maxlength="2"
+            label="Nombre de postes"
+            @update:model-value="saisirPostes"
           />
         </ChampSimple>
       </FieldRow>
@@ -941,7 +995,7 @@ function formater() {
            en entonnoir (Alice, 10/12/2026) -->
       <div
         v-if="partie === 'poste'"
-        class="groupe"
+        class="groupe fondu-4"
       >
         <h3 class="groupe__titre">
           Lieu d'exercice
@@ -951,6 +1005,7 @@ function formater() {
       <div
         v-if="partie === 'lieu' || partie === 'poste'"
         class="groupe"
+        :class="{ 'fondu-4': fondu }"
       >
         <h3 class="groupe__titre">
           Conditions de travail
@@ -1206,6 +1261,54 @@ function formater() {
     padding-top: var(--csp-space-6);
     border-top: 1px solid var(--border-default-grey);
   }
+}
+
+.annonce--fondu {
+  gap: var(--csp-space-5);
+}
+
+.groupe--fondu {
+  display: contents;
+}
+
+.fondu-1 {
+  order: 1;
+}
+
+.fondu-2 {
+  order: 2;
+}
+
+.fondu-3 {
+  order: 3;
+}
+
+.fondu-4 {
+  order: 4;
+}
+
+// Séparation entre l'intitulé, le métier et le descriptif quand ils se suivent dans « Le poste ».
+.fondu-separe,
+.annonce--fondu > .groupe.fondu-separe {
+  margin-top: var(--csp-space-3);
+  padding-top: var(--csp-space-6);
+  border-top: 1px solid var(--border-default-grey);
+}
+
+.suggestion {
+  margin: var(--csp-space-1) 0 0;
+  font-size: var(--csp-font-size-xs);
+  color: var(--text-mention-grey);
+}
+
+.suggestion__lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-action-high-blue-france);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .groupe--avant {

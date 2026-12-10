@@ -127,7 +127,7 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
   const liste: [PartieOffre, boolean, boolean, string, boolean?][] = [
     ['poste', true, Boolean(o.titre.trim()), 'Intitulé de l\'offre'],
     ['poste', true, Boolean(o.missions.trim()), 'Descriptif du poste'],
-    ['metier', true, Boolean(o.metier), 'Métier'],
+    [entonnoir ? 'poste' : 'metier', true, Boolean(o.metier), 'Métier'],
     ['cadre', true, Boolean(o.ouvertA.length), 'Nature de l\'emploi'],
     ['cadre', true, Boolean(o.statutPoste), 'Statut du poste'],
     // Nombre de postes : facultatif, 1 par défaut (retours tests, 09/12/2026). Date de vacance : « date non connue »

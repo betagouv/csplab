@@ -31,14 +31,15 @@ const ETAPES_CLASSIQUES: Etape[] = [
 ]
 
 // Partie 1 « en entonnoir » (retours tests, Alice 10/12/2026) : du plus général, l'organisme, au plus particulier, le
-// candidat recherché, en 5 étapes. Parties 2 et 3 inchangées.
+// candidat recherché, en 4 étapes. Parties 2 et 3 inchangées.
 const ETAPES_ENTONNOIR: Etape[] = [
   { id: 'organisme', groupe: 'annonce', titre: 'L\'organisme', aide: 'Présente aux candidats l\'organisme qui recrute.' },
   // Service recruteur, cadre du recrutement et lieu du service dans une même étape (Alice, 10/12/2026).
   { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'Le service qui recrute, les conditions d\'accès au poste et le lieu.' },
   // Le poste et ses conditions de travail (Alice, 10/12/2026).
-  { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Ce que les candidats liront en premier, et les conditions de travail.' },
-  { id: 'metier', groupe: 'annonce', titre: 'Le métier', aide: 'Les compétences proposées décrivent aux candidats ce qui est attendu.' },
+  // Le poste réunit le métier, les compétences et les missions, puis le lieu et les conditions de travail ; l'étape
+  // « Le métier » est retirée (Alice, 10/12/2026).
+  { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Le métier, les missions, le lieu et les conditions de travail.' },
   { id: 'profil', groupe: 'annonce', titre: 'Le profil recherché', aide: 'Permet aux candidats de se projeter dans le poste.' },
   // Documents d'abord : le plus utilisé (CV, lettre de motivation) ; les questions ensuite (retour PO, 27/11/2026).
   { id: 'documents', groupe: 'candidature', titre: 'Documents', aide: 'Pièces que les candidats joignent à leur candidature.' },

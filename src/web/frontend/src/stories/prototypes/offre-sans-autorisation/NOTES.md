@@ -774,3 +774,10 @@ Les étapes « Le service recruteur » et « Les conditions de travail » de la 
 Puis (Alice, 10/12/2026) : le lieu du cadre du recrutement est l'adresse du service recruteur, facultative, gardée à
 part (`Offre.adresseService`) ; le « Lieu d'exercice » du poste revient dans « Le poste », comme avant (plusieurs
 lieux, lieu d'affectation, pas de lieu fixe), obligatoire.
+
+**Articulation poste / métier** (Alice, 10/12/2026), en entonnoir : la partie 1 passe à 4 étapes (organisme, cadre,
+poste, profil). « Le poste » enchaîne l'intitulé (avec « D'après le métier : utiliser « … » » une fois le métier
+choisi), le métier et les compétences, puis le descriptif (aide : décrire ce qui est propre au poste, les compétences
+s'affichent déjà dans l'annonce) et le management, le lieu d'exercice et les conditions de travail. Le nombre de postes
+passe dans « Le cadre du recrutement », sous le statut. Technique : bloc du poste en `display: contents` et `order`.
+Piste non faite : montrer les activités du métier comme source d'inspiration (le référentiel fictif n'en a pas).

@@ -30,6 +30,13 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     ({ label, valeur: valeur?.trim() || undefined, manque: manquants.has(cle), ...extra })
   const contractuels = o.ouvertA.includes('contractuel')
   const entonnoir = ordreEtapes.valeur === 'entonnoir'
+  const lignesMetier = (): LigneResume[] => {
+    const m = metier(o.metier)
+    return [
+      l('Métier', m ? `${m.libelle} — ${m.domaine}` : ''),
+      { label: 'Compétences', liste: o.competences.map(c => `${c} · ${typeCompetence(c).toLowerCase()}`) },
+    ]
+  }
   const lignesOrganisme = () => [
     entonnoir
       ? l('Présentation de l\'organisme', db.organisme.presentation, { long: true })
@@ -55,19 +62,15 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     case 'poste':
       return [
         l('Intitulé de l\'offre', o.titre),
-        l('Nombre de postes', o.nbPostes),
+        // Entonnoir : nombre de postes dans le cadre, métier et compétences dans le poste (Alice, 10/12/2026).
+        ...(entonnoir ? lignesMetier() : [l('Nombre de postes', o.nbPostes)]),
         l('Management', o.management),
         l('Descriptif du poste', o.missions, { long: true }),
         // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
         ...(entonnoir ? [lignesService()[2]!, ...lignesConditions()] : []),
       ]
-    case 'metier': {
-      const m = metier(o.metier)
-      return [
-        l('Métier', m ? `${m.libelle} — ${m.domaine}` : ''),
-        { label: 'Compétences', liste: o.competences.map(c => `${c} · ${typeCompetence(c).toLowerCase()}`) },
-      ]
-    }
+    case 'metier':
+      return lignesMetier()
     case 'cadre':
       return [
         // Entonnoir : service recruteur avant le cadre, son lieu après (Alice, 10/12/2026).
@@ -75,6 +78,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Nature de l\'emploi', nature(o)),
         ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique du contrat', o.fondementJuridique)] : []),
         l('Statut du poste', o.statutPoste),
+        ...(entonnoir ? [l('Nombre de postes', o.nbPostes)] : []),
         l('Date de vacance', /^\d{4}-\d{2}-\d{2}$/.test(o.dateVacance) ? o.dateVacance.split('-').reverse().join('-') : o.dateVacance),
         l('Catégorie', o.categorie),
         l('Corps', o.corps),
