@@ -12,7 +12,8 @@ import ChampSimple from './ChampSimple.vue'
 // Lieux du poste (retour PO, F9) : « Ajouter un lieu » ; chaque lieu a son adresse, saisie avec des suggestions
 // (simulées ici, la Base adresse nationale en vrai) et géolocalisée dès qu'on choisit une suggestion.
 // « Pas de lieu fixe » est gardé en attendant la réponse de la DGAFP. Le champ « lieu » (villes) suit pour la liste.
-// `simple` : une seule adresse, sans lieu d'affectation ni autre lieu (« Lieu du service recruteur », Alice, 10/12/2026).
+// `simple` : l'adresse du service recruteur, facultative, une seule, gardée à part des lieux d'exercice du poste
+// (« Lieu du service recruteur », Alice, 10/12/2026).
 const props = defineProps<{ offre: Offre, simple?: boolean }>()
 const manquants = useManquants()
 const o = computed(() => props.offre)
@@ -32,7 +33,13 @@ const lieux = computed(() => o.value.lieux ?? [])
 if (!lieux.value.length) {
   o.value.lieux = [{ adresse: '', ville: '' }]
 }
+if (props.simple && !o.value.adresseService) {
+  o.value.adresseService = { adresse: '', ville: '' }
+}
 function synchro() {
+  if (props.simple) {
+    return
+  }
   o.value.lieu = o.value.sansLieuFixe ? 'Pas de lieu fixe' : lieux.value.map(l => l.ville).filter(Boolean).join(', ')
   // Pas de lieu fixe : aucune adresse ne reste attachée à l'offre (retours tests, 09/12/2026).
   o.value.adresse = o.value.sansLieuFixe ? '' : lieux.value[0]?.adresse ?? ''
@@ -68,36 +75,33 @@ const sansLieuFixe = computed({
 
 <template>
   <div
-    v-if="simple && lieux[0]"
+    v-if="simple && offre.adresseService"
     class="lieux"
   >
     <ChampSimple
-      label="Adresse"
-      obligatoire
-      cle="Lieu (adresse géolocalisée)"
-      :manquant="manquants.has('Lieu (adresse géolocalisée)') && !lieux[0].geo ? true : undefined"
+      label="Adresse du service"
       hint="Commencez à taper, puis choisissez une adresse dans la liste"
     >
       <CspCombobox
-        :model-value="lieux[0].adresse || null"
+        :model-value="offre.adresseService.adresse || null"
         :search-term="recherches[0] ?? ''"
-        label="Adresse"
+        label="Adresse du service"
         placeholder="Numéro, rue, ville"
         empty-label="Aucune adresse trouvée"
         :options="options(0)"
         @update:search-term="(t: string) => (recherches[0] = t)"
-        @update:model-value="(v: string | null) => choisir(lieux[0]!, v)"
+        @update:model-value="(v: string | null) => choisir(offre.adresseService!, v)"
       />
     </ChampSimple>
     <p
-      v-if="lieux[0].geo"
+      v-if="offre.adresseService.geo"
       class="lieu__geo"
     >
       <CspIcon
         name="ri:map-pin-2-line"
         :size="16"
       />
-      Géolocalisé : {{ lieux[0].ville }} · {{ lieux[0].geo }}
+      Géolocalisé : {{ offre.adresseService.ville }} · {{ offre.adresseService.geo }}
     </p>
   </div>
   <div

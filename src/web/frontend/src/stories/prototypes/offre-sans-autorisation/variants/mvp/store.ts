@@ -174,6 +174,8 @@ export interface Offre {
   sansLieuFixe?: boolean
   /** Lieux du poste (retour PO, F9) : chacun avec son adresse, choisie dans une liste (saisie assistée) et géolocalisée. */
   lieux?: LieuPoste[]
+  /** Adresse du service recruteur, distincte des lieux d'exercice du poste (ordre « en entonnoir », Alice, 10/12/2026). */
+  adresseService?: LieuPoste
   /** Géolocalisation : adresse du poste (ancien champ unique, gardé pour la compatibilité). */
   adresse?: string
   /** Lieu d'affectation (sans géolocalisation). */

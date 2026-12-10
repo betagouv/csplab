@@ -59,7 +59,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Management', o.management),
         l('Descriptif du poste', o.missions, { long: true }),
         // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
-        ...(entonnoir ? lignesConditions() : []),
+        ...(entonnoir ? [lignesService()[2]!, ...lignesConditions()] : []),
       ]
     case 'metier': {
       const m = metier(o.metier)
@@ -80,7 +80,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Corps', o.corps),
         l('Grade', o.grade),
         l('Avis de vacance au Journal officiel', o.lienJO),
-        ...(entonnoir ? lignesService().slice(2) : []),
+        ...(entonnoir ? [l('Adresse du service', o.adresseService?.adresse)] : []),
       ]
     case 'profil':
       return [

@@ -927,11 +927,26 @@ function formater() {
       >
         <h3 class="groupe__titre">
           {{ partie === 'cadre' ? 'Lieu du service recruteur' : 'Lieux' }}
+          <span
+            v-if="partie === 'cadre'"
+            class="groupe__facultatif"
+          >Facultatif</span>
         </h3>
         <LieuxPoste
           :offre="o"
           :simple="partie === 'cadre'"
         />
+      </div>
+      <!-- Lieux d'exercice du poste, comme avant (plusieurs lieux, lieu d'affectation, pas de lieu fixe), dans « Le poste »
+           en entonnoir (Alice, 10/12/2026) -->
+      <div
+        v-if="partie === 'poste'"
+        class="groupe"
+      >
+        <h3 class="groupe__titre">
+          Lieu d'exercice
+        </h3>
+        <LieuxPoste :offre="o" />
       </div>
       <div
         v-if="partie === 'lieu' || partie === 'poste'"

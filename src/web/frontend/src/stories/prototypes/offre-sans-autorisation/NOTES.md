@@ -771,3 +771,6 @@ obligatoire pour l'agent. Nouvelle donnée `Organisme.presentation` ; version de
 3. Le poste : les champs du poste, puis le bloc « Conditions de travail ».
 4. Le métier. 5. Le profil recherché.
 Les étapes « Le service recruteur » et « Les conditions de travail » de la première version sont retirées.
+Puis (Alice, 10/12/2026) : le lieu du cadre du recrutement est l'adresse du service recruteur, facultative, gardée à
+part (`Offre.adresseService`) ; le « Lieu d'exercice » du poste revient dans « Le poste », comme avant (plusieurs
+lieux, lieu d'affectation, pas de lieu fixe), obligatoire.
