@@ -5,6 +5,7 @@ export interface Offer {
   region: string
   place: string
   versant: string
+  badge: string
   employer: string
   since_label: string
   since: string

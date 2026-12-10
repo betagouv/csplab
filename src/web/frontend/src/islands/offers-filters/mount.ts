@@ -61,7 +61,7 @@ function writeForm(form: HTMLFormElement, criteria: Criteria): void {
 export async function mountOffersIsland(root: HTMLElement, fetchImpl: Fetch = fetch): Promise<void> {
   const form = root.querySelector<HTMLFormElement>('[data-offers-form]')
   const results = root.querySelector<HTMLElement>('[data-offers-results]')
-  const { jsonUrl, detailUrlTemplate, favoriteUrlTemplate, loginUrl, csrfToken } = root.dataset
+  const { jsonUrl, detailUrlTemplate, favoriteUrlTemplate, loginUrl, csrfToken, alertUrl } = root.dataset
   if (!form || !results || !jsonUrl || !detailUrlTemplate || !favoriteUrlTemplate) {
     return
   }
@@ -90,6 +90,14 @@ export async function mountOffersIsland(root: HTMLElement, fetchImpl: Fetch = fe
   const filtered = computed(() => filterOffers(all.value, criteria.value))
   const slice = computed(() => paginate(filtered.value, requestedPage.value, perPage))
   const query = computed(() => criteriaToParams(criteria.value).toString())
+  const bellHref = computed(() => {
+    const params = new URLSearchParams({
+      creation: '1',
+      q: criteria.value.q.trim(),
+      lieu: criteria.value.lieu,
+    })
+    return `${alertUrl ?? ''}?${params.toString()}`
+  })
 
   function url(page: number): string {
     const params = criteriaToParams(criteria.value)
@@ -159,7 +167,17 @@ export async function mountOffersIsland(root: HTMLElement, fetchImpl: Fetch = fe
         pageCount: slice.value.pageCount,
         favorites: favorites.value,
         query: query.value,
+        bellHref: bellHref.value,
+        csrfToken: csrfToken ?? '',
+        nextUrl: url(requestedPage.value),
         detailUrl: (id: number) => fillUrl(detailUrlTemplate, id),
+        favoriteUrl: (id: number) => fillUrl(favoriteUrlTemplate, id),
+        onRendered: () => {
+          results.dispatchEvent(new CustomEvent('htmx:afterSwap', {
+            bubbles: true,
+            detail: { target: results },
+          }))
+        },
         onPage: (page: number) => {
           requestedPage.value = page
           window.history.pushState(null, '', url(page))

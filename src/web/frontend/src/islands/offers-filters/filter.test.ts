@@ -28,6 +28,7 @@ function buildOffers(): Offer[] {
     region: fixture.regions[region],
     place: '',
     versant: fixture.versants[versant],
+    badge: '',
     employer: '',
     since_label: '',
     since: '',

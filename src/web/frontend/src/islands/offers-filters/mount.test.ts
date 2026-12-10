@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- les tests de structure lisent le DOM rendu */
 import type { Offer } from './filter'
 import userEvent from '@testing-library/user-event'
 import { screen } from '@testing-library/vue'
@@ -16,6 +17,7 @@ const PAGE_HTML = `
      data-detail-url-template="/offres/mixte/0"
      data-favorite-url-template="/offres/mixte/0/favori"
      data-login-url="/candidate/connexion"
+     data-alert-url="/candidate/mon-alerte-emploi/modifier"
      data-csrf-token="jeton"
      data-per-page="10">
   <form method="get" role="search" data-offers-form>
@@ -51,6 +53,7 @@ function makeOffers(): Offer[] {
       region: index % 2 === 0 ? 'Bretagne' : 'Normandie',
       place: 'Ille-et-Vilaine (35)',
       versant: 'Fonction publique de l\'État',
+      badge: 'fr-badge--blue-ecume',
       employer: 'Ville de Rennes',
       since_label: '17 novembre 2026',
       since: '2026-11-17',
@@ -172,9 +175,9 @@ describe('îlot des filtres des offres', () => {
     await mountIsland()
     const user = userEvent.setup()
 
-    await user.click((await screen.findAllByRole('button', { name: 'Ajouter aux favoris' }))[0])
+    await user.click((await screen.findAllByRole('button', { name: /^Ajouter aux favoris/ }))[0])
 
-    expect(await screen.findAllByRole('button', { name: 'Retirer des favoris' })).toHaveLength(1)
+    expect(await screen.findAllByRole('button', { name: /^Retirer des favoris/ })).toHaveLength(1)
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1)
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/offres/mixte/0/favori',
@@ -190,7 +193,7 @@ describe('îlot des filtres des offres', () => {
     await mountIsland()
     const user = userEvent.setup()
 
-    await user.click((await screen.findAllByRole('button', { name: 'Ajouter aux favoris' }))[0])
+    await user.click((await screen.findAllByRole('button', { name: /^Ajouter aux favoris/ }))[0])
 
     expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(10)
   })
@@ -201,5 +204,69 @@ describe('îlot des filtres des offres', () => {
     await mountIsland()
 
     expect(screen.getByText('Rendu serveur')).toBeInTheDocument()
+  })
+
+  it('rend la cloche d\'alerte avec la recherche en cours et la remplace quand elle change', async () => {
+    await mountIsland()
+    const user = userEvent.setup()
+    const first = await screen.findByRole('link', { name: 'Créer une alerte' })
+    expect(first).toHaveAttribute('href', '/candidate/mon-alerte-emploi/modifier?creation=1&q=&lieu=')
+
+    await user.type(screen.getByLabelText('Taper un métier'), 'projet')
+
+    const next = await screen.findByRole('link', { name: 'Créer une alerte' })
+    expect(next).toHaveAttribute('href', '/candidate/mon-alerte-emploi/modifier?creation=1&q=projet&lieu=')
+    expect(next).not.toBe(first)
+    expect(next).toHaveAttribute('data-drawer-open')
+  })
+
+  it('rend le bouton Flux RSS dans l\'en-tête de liste', async () => {
+    await mountIsland()
+
+    expect(await screen.findByRole('button', { name: 'Flux RSS' })).toBeInTheDocument()
+  })
+
+  it('signale chaque rendu au balayage de drawer.js par l\'événement htmx', async () => {
+    const seen: Element[] = []
+    document.body.addEventListener('htmx:afterSwap', (event) => {
+      seen.push((event as CustomEvent<{ target: Element }>).detail.target)
+    })
+    await mountIsland()
+    await screen.findByRole('link', { name: 'Créer une alerte' })
+    const results = document.querySelector('[data-offers-results]')
+
+    await userEvent.setup().type(screen.getByLabelText('Taper un métier'), 'projet')
+    await screen.findByRole('heading', { name: '12 offres d\'emploi trouvées' })
+
+    expect(seen.length).toBeGreaterThanOrEqual(2)
+    expect(seen.every(target => target === results)).toBe(true)
+  })
+
+  it('rend la carte DSFR avec son favori en formulaire dans le coin', async () => {
+    await mountIsland()
+    await screen.findByRole('link', { name: 'Créer une alerte' })
+
+    const card = document.querySelector('.csplab-offer-card') as HTMLElement
+    expect(card.className).toBe('fr-card fr-card--no-icon fr-enlarge-link csplab-offer-card')
+    expect(card.querySelector('.fr-card__title > a')).toHaveAttribute('href', '/offres/mixte/0')
+    expect(card.querySelector('.fr-badge')?.className).toContain('fr-badge--blue-ecume')
+    expect(card.querySelector('.fr-tag')).toHaveTextContent('Numérique et systèmes d\'information')
+    expect(card.querySelector('.fr-card__end')).toHaveTextContent('En ligne depuis le 17 novembre 2026')
+    const form = card.querySelector('.csplab-offer-card__favorite > form') as HTMLFormElement
+    expect(form).toHaveAttribute('action', '/offres/mixte/0/favori')
+    expect(form.querySelector('input[name=csrfmiddlewaretoken]')).toHaveValue('jeton')
+    expect(form.querySelector('input[name=next]')).toHaveValue('/offres/mixte')
+  })
+
+  it('garde la liste dans le conteneur : seul le contenu du nœud est remplacé', async () => {
+    document.body.innerHTML = PAGE_HTML.replace(
+      '<div data-offers-results>',
+      '<div class="fr-container"><div data-offers-results>',
+    ).replace('</div>\n</div>\n<script', '</div></div>\n</div>\n<script')
+    await mountOffersIsland(screen.getByTestId('island'), fetchMock as unknown as typeof fetch)
+
+    await screen.findByRole('link', { name: 'Créer une alerte' })
+
+    expect(document.querySelector('.fr-container > [data-offers-results] .csplab-offers-grid')).not.toBeNull()
   })
 })
