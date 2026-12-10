@@ -43,7 +43,9 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 )
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 from presentation.ingestion.serializers import (
+    BLANK_ERRORS,
     DUPLICATE_LANGUAGE,
+    EMPTY_ERRORS,
     INVALID_APPLICATION_URL,
     INVALID_LANGUAGE_CODE,
     INVALID_SIRET,
@@ -70,7 +72,7 @@ MINIMAL_VALID_OFFER = PayloadOfferFactory.create(
 
 PARTIAL_VALID_OFFER = PayloadOfferFactory.create(
     identification={"reference": "REF-002", "versant": "FPE"},
-    localisation=[],
+    localisation=None,
     criteres={"diplome_niveau": 3},
     conditions={
         "temps_travail": "TEMPS_PLEIN",
@@ -79,7 +81,7 @@ PARTIAL_VALID_OFFER = PayloadOfferFactory.create(
         "management": "SANS",
         "complements": "Retiré de l'API : ignoré",
     },
-    contacts=[],
+    contacts=None,
 )
 
 COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
@@ -91,9 +93,9 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     type_contrat="CDD_CDI",
     vacance_poste="OUI",
     description={
-        "profil": "",
-        "mission": "",
-        "employeur": "",
+        "profil": "Profil recherché",
+        "mission": "Missions du poste",
+        "employeur": "Présentation de l'employeur",
         "conditions_exercice": fake.text(max_nb_chars=1500),
         "descriptif_service": fake.text(max_nb_chars=1500),
     },
@@ -116,7 +118,6 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
             "pays": "MEX",
             "region": None,
             "departement": None,
-            "localisation_label": "",
             "latitude": None,
             "longitude": None,
         },
@@ -134,7 +135,7 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
             "texte": "Camille Martin, bureau RH : camille.martin@exemple.gouv.fr",
             "emails": ["camille.martin@exemple.gouv.fr"],
         },
-        {"role": "autre", "texte": "Bureau RH", "emails": []},
+        {"role": "autre", "texte": "Bureau RH"},
     ],
 )
 
@@ -240,7 +241,10 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
         "job_vacancy": payload.get("vacance_poste"),
         "criteria": criteria,
         "conditions": conditions,
-        "contacts": list(payload["contacts"]) if payload.get("contacts") else None,
+        # an omitted `emails` is stored as an empty list
+        "contacts": [{"emails": [], **contact} for contact in payload["contacts"]]
+        if payload.get("contacts")
+        else None,
     }
 
 
@@ -414,7 +418,7 @@ def _offer_with_talentsoft_organisme(entity_code):
         identification={"reference": "REF-001", "versant": "FPT"},
         organisation={
             "nom": fake.company(),
-            "siret": "",
+            "siret": None,
             "talentsoft_organisme_entity_code": entity_code,
         },
     )
@@ -527,12 +531,12 @@ def test_siret_with_talentsoft_organisme_is_rejected_with_api_key(
     assert not OfferModel.objects.exists()
 
 
-def test_blank_siret_without_talentsoft_organisme_is_rejected_with_api_key(
+def test_null_siret_without_talentsoft_organisme_is_rejected_with_api_key(
     api_key_client, source
 ):
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-001", "versant": "FPT"},
-        organisation={"nom": "Mairie", "siret": ""},
+        organisation={"nom": "Mairie", "siret": None},
     )
 
     response = api_key_client.post(
@@ -558,7 +562,7 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
                 "texte": "  rh@exemple.gouv.fr ; rh@exemple.gouv.fr  ",
                 "emails": ["rh@exemple.gouv.fr", "rh@exemple.gouv.fr"],
             },
-            {"role": "principal", "texte": "Camille Martin", "emails": []},
+            {"role": "principal", "texte": "Camille Martin"},
         ],
     )
 
@@ -585,17 +589,17 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
     [
         (
             [
-                {"role": "principal", "texte": "A", "emails": []},
-                {"role": "principal", "texte": "B", "emails": []},
+                {"role": "principal", "texte": "A"},
+                {"role": "principal", "texte": "B"},
             ],
             {"contacts": ["Au plus un contact par rôle."]},
         ),
         (
-            [{"role": "rh", "texte": "A", "emails": []}],
+            [{"role": "rh", "texte": "A"}],
             {"contacts": {"0": {"role": ["«\xa0rh\xa0» n'est pas un choix valide."]}}},
         ),
         (
-            [{"role": "principal", "texte": " . ", "emails": []}],
+            [{"role": "principal", "texte": " . "}],
             {
                 "contacts": {
                     "0": {
@@ -607,7 +611,7 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
             },
         ),
         (
-            [{"role": "principal", "texte": "a" * 101, "emails": []}],
+            [{"role": "principal", "texte": "a" * 101}],
             {
                 "contacts": {
                     "0": {
@@ -1258,7 +1262,6 @@ def test_inconsistent_region_and_department_are_rejected(
                 "pays": "FRA",
                 "region": region,
                 "departement": departement,
-                "localisation_label": "",
                 "latitude": None,
                 "longitude": None,
             }
@@ -1297,7 +1300,6 @@ def test_region_or_department_abroad_is_rejected(
                 "pays": "DEU",
                 "region": region,
                 "departement": departement,
-                "localisation_label": "",
                 "latitude": None,
                 "longitude": None,
             }
@@ -1343,7 +1345,6 @@ def test_consistent_region_and_department_are_accepted(
                 "pays": "FRA",
                 "region": region,
                 "departement": departement,
-                "localisation_label": "",
                 "latitude": None,
                 "longitude": None,
             }
@@ -1417,7 +1418,6 @@ def test_country_code_not_in_uppercase_is_rejected(authenticated_client_with_sou
                 "pays": "fra",
                 "region": None,
                 "departement": None,
-                "localisation_label": "",
                 "latitude": None,
                 "longitude": None,
             }
@@ -1464,7 +1464,6 @@ def test_overseas_country_code_is_rejected(
                 "pays": pays,
                 "region": None,
                 "departement": None,
-                "localisation_label": "",
                 "latitude": None,
                 "longitude": None,
             },
@@ -1502,7 +1501,6 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
                 "pays": pays,
                 "region": None,
                 "departement": None,
-                "localisation_label": "",
                 "latitude": None,
                 "longitude": None,
             }
@@ -1570,7 +1568,7 @@ DUPLICATE_LOCALISATION_MESSAGE = (
 )
 
 
-def _localisation_payload(departement: str, label: str = "") -> dict:
+def _localisation_payload(departement: str, label: str | None = None) -> dict:
     return {
         "zone_geographique": "EU",
         "pays": "FRA",
@@ -1748,8 +1746,8 @@ class TestOffersUpsertViewDbVerified:
 
     @pytest.mark.parametrize(
         "titre_long",
-        [{}, {"titre_long": None}, {"titre_long": ""}],
-        ids=["missing", "null", "empty"],
+        [{}, {"titre_long": None}],
+        ids=["missing", "null"],
     )
     def test_offer_without_titre_long_is_persisted_without_long_title(
         self, authenticated_client_with_source, titre_long
@@ -1802,26 +1800,6 @@ class TestOffersUpsertViewDbVerified:
             reference="REF-001", source_id=UUID(SOURCE_UUID)
         )
         assert offer_model.job_vacancy == expected
-
-    def test_empty_vacance_poste_is_rejected(self, authenticated_client_with_source):
-        MetierDjangoFactory(
-            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
-        )
-        offer = MINIMAL_VALID_OFFER | {"vacance_poste": ""}
-
-        response = authenticated_client_with_source.post(
-            URL,
-            data={"source_id": SOURCE_UUID, "offres": [offer]},
-            content_type="application/json",
-        )
-
-        assert response.status_code == status.HTTP_201_CREATED
-        assert response.json()["errors"][0]["error"] == {
-            "vacance_poste": ["«\xa0\xa0» n'est pas un choix valide."]
-        }
-        assert not OfferModel.objects.filter(
-            reference="REF-001", source_id=UUID(SOURCE_UUID)
-        ).exists()
 
     def test_offer_with_titre_long_equal_to_titre_is_rejected(
         self, authenticated_client_with_source
@@ -1901,7 +1879,7 @@ class TestOffersUpsertViewDbVerified:
         assert localisation.latitude is None
         assert localisation.longitude is None
 
-    def _post_localisations(self, client, reference: str, localisations: list):
+    def _post_localisations(self, client, reference: str, localisations: list | None):
         MetierDjangoFactory(
             offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
         )
@@ -1961,7 +1939,7 @@ class TestOffersUpsertViewDbVerified:
             offer_model.localisations.values_list("position", "department", "label")
         ) == [(0, "61", "Alençon")]
 
-    def test_update_with_empty_localisation_deletes_the_localisations(
+    def test_update_with_null_localisation_deletes_the_localisations(
         self, authenticated_client_with_source, source
     ):
         OfferDjangoFactory(
@@ -1973,7 +1951,7 @@ class TestOffersUpsertViewDbVerified:
         )
 
         offer_model = self._post_localisations(
-            authenticated_client_with_source, "REF-MAJ", []
+            authenticated_client_with_source, "REF-MAJ", None
         )
 
         assert not offer_model.localisations.exists()
@@ -2018,7 +1996,7 @@ class TestOffersUpsertViewDbVerified:
         self, authenticated_client_with_source
     ):
         offer_model = self._post_localisations(
-            authenticated_client_with_source, "REF-SANS-LIEU", []
+            authenticated_client_with_source, "REF-SANS-LIEU", None
         )
 
         assert not offer_model.localisations.exists()
@@ -2394,6 +2372,50 @@ def _with_value(payload: dict, path: tuple, value: Any) -> dict:
     return offer
 
 
+def _error_at(error: dict, path: tuple) -> Any:
+    for key in path:
+        error = error[str(key)]
+    return error
+
+
+BLANK_REJECTED = [
+    ("titre_long",),
+    ("url_offre",),
+    ("url_candidature",),
+    ("email_candidature",),
+    ("profession", "domaine"),
+    ("profession", "code_emploi_local"),
+    ("criteres", "diplome"),
+    ("conditions", "bases_legales"),
+    ("organisation", "talentsoft_organisme_entity_code"),
+    ("description", "mission"),
+    ("description", "profil"),
+    ("description", "employeur"),
+    ("description", "complements"),
+    ("description", "conditions_exercice"),
+    ("description", "descriptif_service"),
+    ("localisation", 0, "localisation_label"),
+    ("criteres", "competences_requises"),
+    ("conditions", "salaire_titulaire"),
+    ("conditions", "salaire_contractuel"),
+    ("conditions", "duree_contrat"),
+    ("conditions", "note_ouverture_poste_url"),
+]
+
+EMPTY_REJECTED = [
+    ("criteres", "specialisations"),
+    ("criteres", "documents_requis"),
+    ("contacts", 0, "emails"),
+]
+
+# ListSerializer reports a list-level error under `non_field_errors`.
+EMPTY_REJECTED_AS_NON_FIELD = [
+    ("localisation",),
+    ("contacts",),
+    ("criteres", "langues"),
+]
+
+
 def _criterion(name):
     return lambda offer: offer.criteria[name]
 
@@ -2536,6 +2558,51 @@ class TestOptionalFieldsWithoutValue:
         (stored,) = _upserted_offers()
         assert (stored.application_url, stored.application_email) != (None, None)
 
+    @pytest.mark.parametrize("blank", ["", " \n "], ids=["empty", "whitespace"])
+    @pytest.mark.parametrize(
+        "path", BLANK_REJECTED, ids=[".".join(map(str, p)) for p in BLANK_REJECTED]
+    )
+    def test_blank_text_is_rejected(
+        self, authenticated_client_with_source, path, blank
+    ):
+        response = self._post(
+            authenticated_client_with_source, _with_value(FULL_OFFER, path, blank)
+        )
+
+        error = response.json()["errors"][0]["error"]
+        assert _error_at(error, path) == [BLANK_ERRORS["blank"]]
+        assert _upserted_offers() == []
+
+    @pytest.mark.parametrize(
+        "path,error_path",
+        [
+            pytest.param(path, error_path, id=".".join(map(str, path)))
+            for path, error_path in [(p, p) for p in EMPTY_REJECTED]
+            + [(p, (*p, "non_field_errors")) for p in EMPTY_REJECTED_AS_NON_FIELD]
+        ],
+    )
+    def test_empty_list_is_rejected(
+        self, authenticated_client_with_source, path, error_path
+    ):
+        response = self._post(
+            authenticated_client_with_source, _with_value(FULL_OFFER, path, [])
+        )
+
+        error = response.json()["errors"][0]["error"]
+        assert _error_at(error, error_path) == [EMPTY_ERRORS["empty"]]
+        assert _upserted_offers() == []
+
+    @pytest.mark.parametrize("field", ["type_contrat", "vacance_poste"])
+    def test_blank_choice_is_rejected(self, authenticated_client_with_source, field):
+        response = self._post(
+            authenticated_client_with_source, _with_value(FULL_OFFER, (field,), "")
+        )
+
+        assert response.json()["errors"][0]["error"] == {
+            field: ["«\xa0\xa0» n'est pas un choix valide."]
+        }
+        assert _upserted_offers() == []
+
     @pytest.mark.parametrize(
         "path", [("localisation",), ("contacts",), ("criteres", "langues")]
     )
@@ -2579,6 +2646,20 @@ class TestOptionalFieldsWithoutValue:
         (stored,) = _upserted_offers()
         assert stored.conditions == stored_conditions
 
+    def test_blank_text_is_rejected_with_api_key(self, api_key_client, source):
+        entity_code = TalentsoftOrganismeDjangoFactory().entity_code
+        offer = _with_value(
+            _offer_with_talentsoft_organisme(entity_code),
+            ("description", "employeur"),
+            "",
+        )
+
+        response = self._post(api_key_client, offer)
+
+        error = response.json()["errors"][0]["error"]
+        assert error == {"description": {"employeur": [BLANK_ERRORS["blank"]]}}
+        assert _upserted_offers() == []
+
     def test_null_siret_is_accepted_with_talentsoft_organisme(
         self, api_key_client, source
     ):
@@ -2597,12 +2678,20 @@ class TestOptionalFieldsWithoutValue:
 
     @pytest.mark.parametrize(
         "form,error",
-        [("absent", "Ce champ est obligatoire."), ("null", MISSING_SIRET)],
+        [
+            ("absent", "Ce champ est obligatoire."),
+            ("null", MISSING_SIRET),
+            ("blank", MISSING_SIRET),
+        ],
     )
     def test_siret_without_value_is_rejected_without_talentsoft_organisme(
         self, authenticated_client_with_source, form, error
     ):
-        offer = _without_value(FULL_OFFER, ("organisation", "siret"), form)
+        offer = (
+            _with_value(FULL_OFFER, ("organisation", "siret"), "")
+            if form == "blank"
+            else _without_value(FULL_OFFER, ("organisation", "siret"), form)
+        )
 
         response = self._post(authenticated_client_with_source, offer)
 

@@ -141,7 +141,7 @@ async def test_publish_serializes_minimal_offer(gateway, httpx_mock: HTTPXMock):
     assert offer["titre"] == "Software Engineer"
     assert "titre_long" not in offer
     assert offer["organisation"]["nom"] == "City Hall"
-    assert offer["organisation"]["siret"] == ""
+    assert offer["organisation"]["siret"] is None
     assert offer["organisation"]["talentsoft_organisme_entity_code"] == "12345"
     assert offer["url_offre"] is None
     assert offer["url_candidature"] is None
@@ -154,8 +154,8 @@ async def test_publish_serializes_minimal_offer(gateway, httpx_mock: HTTPXMock):
     assert offer["vacance_poste"] is None
     assert offer["description"]["mission"] == "Mission text"
     assert offer["description"]["profil"] == "Profile text"
-    assert offer["description"]["employeur"] == ""
-    assert offer["description"]["complements"] == ""
+    assert offer["description"]["employeur"] is None
+    assert offer["description"]["complements"] is None
     assert offer["localisation"] is None
     assert offer["criteres"] is None
     assert offer["conditions"] == {
@@ -331,7 +331,7 @@ async def test_publish_serializes_localisation(gateway, httpx_mock: HTTPXMock):
             "pays": "FRA",
             "region": "11",
             "departement": "75",
-            "localisation_label": "",
+            "localisation_label": None,
             "latitude": None,
             "longitude": None,
         }
@@ -525,8 +525,54 @@ async def test_publish_serializes_contacts(gateway, httpx_mock: HTTPXMock):
             "texte": "Camille Martin : camille.martin@exemple.gouv.fr",
             "emails": ["camille.martin@exemple.gouv.fr"],
         },
-        {"role": "autre", "texte": "Service RH", "emails": []},
+        {"role": "autre", "texte": "Service RH", "emails": None},
     ]
+
+
+def _blank_values(value, path=""):
+    if value == [] or (isinstance(value, str) and not value.strip()):
+        yield path
+    elif isinstance(value, dict):
+        for key, child in value.items():
+            yield from _blank_values(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from _blank_values(child, f"{path}[{index}]")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("blank", ["", " \n "], ids=["empty", "whitespace"])
+async def test_publish_sends_null_instead_of_blank_text_or_empty_list(
+    gateway, httpx_mock: HTTPXMock, blank
+):
+    # The web API rejects "" and []: a value-less field is sent as null or omitted.
+    httpx_mock.add_response(method="POST", url=PUBLISH_URL, status_code=201)
+    offer = Offer(
+        **{
+            **FULL_OFFER.__dict__,
+            "mission": blank,
+            "profile": blank,
+            "employer_description": blank,
+            "exercise_conditions": blank,
+            "service_description": blank,
+            "complements": blank,
+            "contract_duration": blank,
+            "legal_basis": blank,
+            "diploma": blank,
+            "required_skills": blank,
+            "application_email": blank,
+            "talentsoft_organisme_entity_code": blank,
+            "localisation": replace(
+                cast(Localisation, FULL_OFFER.localisation), label=blank
+            ),
+            "contacts": [Contact(role=ContactRole.AUTRE, text="Service RH")],
+        }
+    )
+
+    await gateway.publish(PublishOfferInput(source_id=SOURCE_ID, offer=offer))
+
+    body = json.loads(httpx_mock.get_requests()[0].content)
+    assert list(_blank_values(body["offres"][0])) == []
 
 
 @pytest.mark.asyncio
@@ -565,6 +611,20 @@ async def test_publish_serializes_criteres_with_diploma(gateway, httpx_mock: HTT
 
     body = json.loads(httpx_mock.get_requests()[0].content)
     assert body["offres"][0]["criteres"] == {"diplome": "LICENCE"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("field", ["diploma", "required_skills"])
+async def test_publish_sends_no_criteres_when_only_blank_texts(
+    gateway, httpx_mock: HTTPXMock, field
+):
+    httpx_mock.add_response(method="POST", url=PUBLISH_URL, status_code=201)
+    offer = Offer(**{**MINIMAL_OFFER.__dict__, field: " \n "})
+
+    await gateway.publish(PublishOfferInput(source_id=SOURCE_ID, offer=offer))
+
+    body = json.loads(httpx_mock.get_requests()[0].content)
+    assert body["offres"][0]["criteres"] is None
 
 
 @pytest.mark.asyncio

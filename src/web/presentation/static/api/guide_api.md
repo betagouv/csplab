@@ -385,7 +385,8 @@ Le corps de la requête contient deux champs :
 > à chaque mise à jour, pas seulement les champs qui changent :
 > - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
 >   déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut ;
-> - les lieux de `localisation` remplacent tous les lieux enregistrés ;
+> - les lieux de `localisation` remplacent tous les lieux enregistrés : `localisation`
+>   omis ou `null` efface tous les lieux ;
 > - une offre archivée renvoyée est réactivée : elle redevient active, et son
 >   `date_archivage` est vidé.
 
@@ -453,7 +454,12 @@ longueur et de valeurs autorisées**.
 > - un champ qui n'est pas marqué Facultatif doit figurer dans l'offre avec une
 >   valeur, sinon l'offre est rejetée, sauf exception indiquée dans sa ligne
 >   (`region` et `departement` valent `null` hors de France ;
->   `talentsoft_organisme_entity_code` ne s'envoie pas).
+>   `talentsoft_organisme_entity_code` ne s'envoie pas) ;
+> - dans un champ Facultatif, un texte vide (`""`) ou composé seulement d'espaces, ou
+>   une liste vide (`[]`), est rejeté avec le message « omettez-le ou envoyez `null` »
+>   (pour un champ à valeurs imposées, le message indique que la valeur n'est pas un
+>   choix valide). Dans un champ obligatoire, il est rejeté avec « Ce champ ne peut être
+>   vide. » (pour `organisation.siret`, le message indique que le SIRET est obligatoire).
 >
 > Les dates sont au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
@@ -930,7 +936,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `salaryRange.clientCode` | `identification.versant` | Les valeurs contenant `FPT`/`FPH`/`FPE` donnent un `Verse` ; sans `salaryRange`, le versant est déduit de `reference` (`APHP`/`MENJ`/`OFII`). API fake-ts : objet codé, `clientCode` = `identification.versant` (`FPE`, `FPT`, `FPH`), `label` = son libellé (« Fonction publique de l'État »…). |
 | `title` | `titre` | |
 | `organisationName` | `organisation.nom` | |
-| `organisation.entityCode` | `organisation.talentsoft_organisme_entity_code` | Réservé au service ingestion de CSPLab : laissez ce champ vide, une offre qui le renseigne est rejetée. API fake-ts : reprend l'organisme Talentsoft lié à l'offre. Toute offre est liée à un organisme Talentsoft. |
+| `organisation.entityCode` | `organisation.talentsoft_organisme_entity_code` | Réservé au service ingestion de CSPLab : ne l'envoyez pas, une offre qui le renseigne est rejetée. API fake-ts : reprend l'organisme Talentsoft lié à l'offre. Toute offre est liée à un organisme Talentsoft. |
 | `contractType.clientCode` | `nature_offre` | Traduit par le transcodeur de la source. |
 | `professionalCategory.clientCode` | `vacance_poste` | `STATUT01` → `OUI` (poste vacant), `STATUT02` → `NON` (poste susceptible d'être vacant), sinon `null`. Malgré son nom, c'est le « Statut du poste » affiché par l'ancien site WordPress. API fake-ts : `OUI` → `STATUT01`, `NON` → `STATUT02`, sinon `null`. |
 | `offerFamilyCategory.clientCode` | `profession.metier` | `profession.domaine` n'est envoyé que pour les métiers relevant de plusieurs domaines d'après `GET /metiers` (aujourd'hui `ERJUS008`, `ERTRA007`) : il reprend alors les caractères 3 à 5 du code (`JUS`, `TRA`). Sinon, il est déduit du métier. API fake-ts : renvoie la catégorie principale de l'offre, pas le métier. |
@@ -944,7 +950,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `customFields.offerCustomBlock1.longText2Formatted` | `conditions.bases_legales` | « Fondement juridique ». Converti du HTML en Markdown, repli sur le texte brut `customFields.offerCustomBlock1.longText2` s'il est vide ; sans les espaces en début et fin, non envoyé s'il est vide. API fake-ts : `customFields.offerCustomBlock1.longText2` contient le Markdown, la variante `Formatted` le HTML (titres rendus en paragraphes en gras), `null` si le champ est vide. |
 | `offerUrl` | `url_offre` | |
 | `urlRedirectionApplicant` | `url_candidature` | Prioritaire sur `customFields.origin.shortText1` et `applicationUrl`. |
-| `customFields.origin.shortText1` | `email_candidature` | Texte libre (« adresse de candidature »). Lu seulement si `urlRedirectionApplicant` est vide : le premier e-mail valide trouvé devient `email_candidature`, et `url_candidature` reste vide. API fake-ts : reprend `email_candidature`, `null` si l'offre se candidate par lien. |
+| `customFields.origin.shortText1` | `email_candidature` | Texte libre (« adresse de candidature »). Lu seulement si `urlRedirectionApplicant` est vide : le premier e-mail valide trouvé devient `email_candidature`, et `url_candidature` vaut `null`. API fake-ts : reprend `email_candidature`, `null` si l'offre se candidate par lien. |
 | `applicationUrl` | `url_candidature` | Dernier recours, si `urlRedirectionApplicant` est vide et que `customFields.origin.shortText1` ne contient aucun e-mail valide. Toujours rempli dans Talentsoft (page de candidature générique). API fake-ts : reprend `url_candidature`, `null` si l'offre se candidate par e-mail. |
 | `geographicalLocation[0].clientCode` | `localisation[0].zone_geographique` | En France, ignoré : la zone est déduite du département, car Talentsoft range presque tout l'outre-mer en `Europe`. `EUROPE` en métropole, `AMERIQUE` (971, 972, 973) ou `AFRIQUE` (974, 976) pour les DOM, `AMERIQUE` (975, 977, 978, `SPM`) ou `OCEANIE` (986, `WLF`, 987, 988) pour les collectivités d'outre-mer. À l'étranger, lu : `_TS_CO_GeographicalArea_Europe` → `EU`, `_TS_CO_GeographicalArea_MoyenOrientAfriqueduNord` → `MO`, `_TS_CO_GeographicalArea_AmriquesCaraibe` → `AM`, `_TS_CO_GeographicalArea_Ocanie` → `OC`, `_TS_CO_GeographicalArea_Asie` → `AS`, `_TS_CO_GeographicalArea_Afrique` → `AF`. Toute la `localisation` est abandonnée si le pays manque, si, en France, la région manque, si elle est inconnue et que le département n'est pas en outre-mer (sinon, la région est déduite du département), si le département manque et que la région est `DOM` ou `TOM`, ou si le département est inconnu, ou si, à l'étranger, la zone est absente ou inconnue (« Monde »). Talentsoft n'envoie qu'un lieu en pratique (aucune offre à plusieurs lieux au 02/11/2026) : les éléments suivants de la liste sont ignorés, mais signalés dans Sentry. API fake-ts : un élément par zone distincte parmi les lieux de l'offre, `clientCode` étant le nom de la zone, comme dans le filtre `area` et `referentials/area` (`EUROPE` pour `EU`, `AFRIQUE` pour `AF`…), et `code` restant `null`. |
 | `country[0].clientCode` | `localisation[0].pays` | Un territoire d'outre-mer saisi comme un pays, sans région ni département, est ramené à `FRA` et à son département : `GLP` → `971`, `MTQ` → `972`, `GUF` → `973`, `REU` → `974`, `SPM` → `975`, `MYT` → `976`, `BLM` → `977`, `MAF` → `978`, `WLF` → `WLF`, `PYF` → `987`, `NCL` → `988`. Tout autre pays que `FRA` est une offre à l'étranger. Talentsoft n'envoie qu'un lieu en pratique (aucune offre à plusieurs lieux au 02/11/2026) : les éléments suivants de la liste sont ignorés, mais signalés dans Sentry. |
@@ -1032,7 +1038,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `categories` | Lu par l'ingestion dans `customFields.description.customCodeTable1` (`CAT-A`/`B`/`C` ; `CAT-AEF`/`ESD`/`ES` → `APLUS`). API fake-ts : `customFields.description.customCodeTable1` contient la première catégorie (`clientCode` = `APLUS`, `A`, `B`, `C` ou `HORS_CATEGORIE`, `label` = son libellé, ex. « Catégorie A (cadre) »), `null` sans catégorie ; le filtre `category` de `offer_summaries` retourne une offre si l'une de ses catégories en fait partie. |
 | `type_contrat` | Lu dans `customFields.offer.customCodeTable2` : `CDD*`, `CDI`. API fake-ts : `clientCode` = `type_contrat` (`CDD`, `CDI`, `CDD_CDI`, `CONTRAT_PROJET`, `VACATION`), `label` = son libellé, `null` sans type de contrat. |
 | `titre_long` | Jamais renseigné par l'ingestion : Talentsoft n'a pas de titre long. |
-| `organisation.siret` | Jamais renseigné par l'ingestion (vide) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
+| `organisation.siret` | Jamais renseigné par l'ingestion (`null`) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
 | `profession.referentiel` | Constante `RMFPv2`. |
 | `profession.code_emploi_local` | Jamais renseigné, `local_job_code` reste à `null`. |
 | `criteres.documents_requis` | Lu dans `customFields.applicantCriteria.customCodeTable1` (« Documents à transmettre ») : `Doc_CV` → `[CV]`, `Doc_CV_LM` → `[CV, LETTRE_MOTIVATION]`, `Doc_CV_PF` → `[CV, PORTFOLIO]`, `Doc_CV_LM_PF` → `[CV, LETTRE_MOTIVATION, PORTFOLIO]`. Absent, `null` ou code inconnu → non envoyé. API fake-ts : renvoyé dans `customFields.applicantCriteria.customCodeTable1`, valeur du référentiel Talentsoft « Documents à transmettre » : `[CV]` → `Doc_CV`, `[CV, LETTRE_MOTIVATION]` → `Doc_CV_LM`, `[CV, PORTFOLIO]` → `Doc_CV_PF`, `[CV, LETTRE_MOTIVATION, PORTFOLIO]` → `Doc_CV_LM_PF`, quel que soit l'ordre. `null` pour une liste vide ou une autre combinaison. Le `label` reprend le libellé Talentsoft, que le WordPress BIEP affiche après « Pour postuler à cette offre, ». |
@@ -1064,7 +1070,7 @@ Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champ
 | `jobDescription.salaryRangeId` | `identification.versant` | « Versant » : `Versant_FPE` → `FPE`, `Versant_FPH` → `FPH`, `Versant_FPT` → `FPT`. |
 | `jobDescription.title` | `titre` | « Intitulé du poste ». 104 caractères dans Talentsoft, 150 dans l'API v1. |
 | `organisationId` | `organisation.nom` et `organisation.siret` | « Organisme de rattachement ». L'API v1 n'utilise pas le code d'entité Talentsoft : retrouvez l'organisme avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes) (filtres `nom`, `siret`) et reprenez son `nom` et son `siret`. |
-| `candidateRedirectionUrl` | `url_candidature` | « URL pour postuler candidat ». Renseigné, `email_candidature` reste vide. |
+| `candidateRedirectionUrl` | `url_candidature` | « URL pour postuler candidat ». Renseigné, `email_candidature` est omis ou `null`. |
 | `requestingParty.requestingPartyCustomFields.shortText1` | `email_candidature` | « Personne à qui adresser les candidatures ». Ne reprendre que l'adresse email, et seulement si `candidateRedirectionUrl` est vide : l'API v1 attend l'un ou l'autre, jamais les deux. |
 | `requestingParty.requestingPartyCustomFields.shortText2` | `contacts[]` avec `role` = `principal` | « Contact 1 ». La valeur va dans `texte`, les adresses email qu'elle contient dans `emails`. Valeur vide : pas de contact. |
 | `requestingParty.requestingPartyCustomFields.shortText3` | `contacts[]` avec `role` = `autre` | « Contact 2 ». Même règle que `shortText2`. |

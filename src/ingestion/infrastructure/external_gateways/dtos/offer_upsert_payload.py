@@ -10,6 +10,17 @@ from domain.entities.offer import Offer
 from domain.value_objects.contact import Contact
 
 
+def _text(value: Optional[str]) -> Optional[str]:
+    # The web API rejects a blank text: send null instead.
+    return value if value and value.strip() else None
+
+
+def _has_value(value: object) -> bool:
+    if isinstance(value, str):
+        return bool(value.strip())
+    return value is not None and value != []
+
+
 class IdentificationPayload(BaseModel):
     reference: str
     versant: Optional[str]
@@ -17,8 +28,8 @@ class IdentificationPayload(BaseModel):
 
 class OrganisationPayload(BaseModel):
     nom: str
-    siret: str = ""
-    talentsoft_organisme_entity_code: str = ""
+    siret: Optional[str] = None
+    talentsoft_organisme_entity_code: Optional[str] = None
 
 
 class ProfessionPayload(BaseModel):
@@ -32,12 +43,12 @@ class ProfessionPayload(BaseModel):
 
 
 class DescriptionPayload(BaseModel):
-    mission: str
-    profil: str
-    employeur: str
-    conditions_exercice: str = ""
-    descriptif_service: str = ""
-    complements: str = ""
+    mission: Optional[str] = None
+    profil: Optional[str] = None
+    employeur: Optional[str] = None
+    conditions_exercice: Optional[str] = None
+    descriptif_service: Optional[str] = None
+    complements: Optional[str] = None
 
 
 class LocalisationItemPayload(BaseModel):
@@ -45,7 +56,7 @@ class LocalisationItemPayload(BaseModel):
     pays: str
     region: Optional[str]
     departement: Optional[str]
-    localisation_label: str = ""
+    localisation_label: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
 
@@ -77,7 +88,7 @@ class CriteresPayload(BaseModel):
 
     @model_serializer
     def serialize(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if v is not None and v != []}
+        return {k: v for k, v in self.__dict__.items() if _has_value(v)}
 
 
 class ConditionsPayload(BaseModel):
@@ -91,17 +102,19 @@ class ConditionsPayload(BaseModel):
 
     @model_serializer
     def serialize(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if v is not None}
+        return {k: v for k, v in self.__dict__.items() if _has_value(v)}
 
 
 class ContactPayload(BaseModel):
     role: str
     texte: str
-    emails: list[str] = []
+    emails: Optional[list[str]] = None
 
     @classmethod
     def from_contact(cls, contact: Contact) -> ContactPayload:
-        return cls(role=contact.role.value, texte=contact.text, emails=contact.emails)
+        return cls(
+            role=contact.role.value, texte=contact.text, emails=contact.emails or None
+        )
 
 
 class OfferUpsertPayload(BaseModel):
@@ -145,7 +158,7 @@ class OfferUpsertPayload(BaseModel):
                     departement=offer.localisation.department.code
                     if offer.localisation.department
                     else None,
-                    localisation_label=offer.localisation.label or "",
+                    localisation_label=_text(offer.localisation.label),
                     latitude=offer.localisation.latitude,
                     longitude=offer.localisation.longitude,
                 )
@@ -162,11 +175,13 @@ class OfferUpsertPayload(BaseModel):
             titre=offer.title,
             organisation=OrganisationPayload(
                 nom=offer.organization,
-                talentsoft_organisme_entity_code=offer.talentsoft_organisme_entity_code,
+                talentsoft_organisme_entity_code=_text(
+                    offer.talentsoft_organisme_entity_code
+                ),
             ),
             url_offre=offer.offer_url,
             url_candidature=offer.application_url,
-            email_candidature=offer.application_email,
+            email_candidature=_text(offer.application_email),
             profession=ProfessionPayload(
                 domaine=family_code[2:5]
                 if family_code in metiers_multi_domaines
@@ -178,12 +193,12 @@ class OfferUpsertPayload(BaseModel):
             type_contrat=offer.contract_kind.name if offer.contract_kind else None,
             vacance_poste=offer.job_vacancy.name if offer.job_vacancy else None,
             description=DescriptionPayload(
-                mission=offer.mission,
-                profil=offer.profile,
-                employeur=offer.employer_description,
-                conditions_exercice=offer.exercise_conditions,
-                descriptif_service=offer.service_description,
-                complements=offer.complements,
+                mission=_text(offer.mission),
+                profil=_text(offer.profile),
+                employeur=_text(offer.employer_description),
+                conditions_exercice=_text(offer.exercise_conditions),
+                descriptif_service=_text(offer.service_description),
+                complements=_text(offer.complements),
             ),
             localisation=localisation,
             criteres=CriteresPayload(
@@ -201,10 +216,10 @@ class OfferUpsertPayload(BaseModel):
             )
             if offer.education_level
             or offer.experience
-            or offer.diploma
+            or _text(offer.diploma)
             or offer.specialisations
             or offer.languages
-            or offer.required_skills
+            or _text(offer.required_skills)
             or offer.required_documents
             else None,
             conditions=ConditionsPayload(
