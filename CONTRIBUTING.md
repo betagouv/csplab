@@ -11,7 +11,7 @@ La documentation, les PR et les commits sont en français.
 
 ## Commits
 
-On utilise [Conventional Commits](https://www.conventionalcommits.org/fr/), par exemple `fix(recruteur): corrige le filtre des offres`. Les types et scopes acceptés sont lisibles dans [`cz.toml`](cz.toml) et proposés par `mise x -- cz commit`. Un changement technique prend le scope du domaine fonctionnel qu'il touche, et un composant d'interface commun à plusieurs domaines prend `design-system`.
+On utilise [Conventional Commits](https://www.conventionalcommits.org/fr/), par exemple `fix(recruteur): corrige le filtre des offres`. Les types et scopes acceptés sont lisibles dans [`cz.toml`](cz.toml) et proposés par `mise x -- cz commit`. Le [guide de commitizen](docs/guides/commitizen.md) décrit le contrôle du message au commit et du titre de la PR. Un changement technique prend le scope du domaine fonctionnel qu'il touche, et un composant d'interface commun à plusieurs domaines prend `design-system`.
 
 ## PR
 
