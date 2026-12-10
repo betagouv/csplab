@@ -904,7 +904,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | Offre Talentsoft | Offer API v1 | Note |
 |---|---|---|
 | `reference` | `identification.reference` | |
-| `salaryRange.clientCode` | `identification.versant` | Les valeurs contenant `FPT`/`FPH`/`FPE` donnent un `Verse` ; sans `salaryRange`, le versant est déduit de `reference` (`APHP`/`MENJ`/`OFII`). API fake-ts : objet codé, `clientCode` = `identification.versant` (`FPE`, `FPT`, `FPH`), `label` = son libellé (« Fonction publique de l'État »…). |
+| `salaryRange.clientCode` | `identification.versant` | Les valeurs contenant `FPT`/`FPH`/`FPE` donnent un `Verse` ; sans `salaryRange`, le transcodeur de la source traduit le code `UNK` (versant par défaut de la source, FPH pour l'AP-HP), à défaut le versant est déduit de `reference` (`APHP`/`MENJ`/`OFII`). API fake-ts : objet codé, `clientCode` = `identification.versant` (`FPE`, `FPT`, `FPH`), `label` = son libellé (« Fonction publique de l'État »…). |
 | `title` | `titre` | |
 | `organisationName` | `organisation.nom` | |
 | `organisation.entityCode` | `organisation.talentsoft_organisme_entity_code` | Traduit par le transcodeur de la source : code exact, sinon le plus long préfixe déclaré (une ligne `066*` couvre `0666066241`). Réservé au service ingestion de CSPLab : laissez ce champ vide, une offre qui le renseigne est rejetée. API fake-ts : reprend l'organisme Talentsoft lié à l'offre. Toute offre est liée à un organisme Talentsoft. |
