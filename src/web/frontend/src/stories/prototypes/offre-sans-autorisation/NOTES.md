@@ -762,3 +762,12 @@ ajoutés au routeur du proto par `vraie-app/marque-employeur.ts`). L'étape « L
 lecture seule (nom de l'organisme, texte, « Rédigée par … superviseur de l'organisme »). Elle n'est donc plus un champ
 obligatoire pour l'agent. Nouvelle donnée `Organisme.presentation` ; version des données de démo passée à v15.
 **Besoin produit** : la présentation existe-t-elle déjà côté Choisir le Service Public (page employeur) ?
+
+**Ordre « en entonnoir », deuxième version** (Alice, 10/12/2026) : partie 1 en 5 étapes.
+1. L'organisme (marque employeur, lecture seule).
+2. Le cadre du recrutement : bloc « Service recruteur » (facultatif : nom et présentation, « inutile de le remplir si
+   le service qui recrute est l'organisme lui-même »), bloc « Cadre du recrutement », bloc « Lieu du service recruteur »
+   (une adresse seule : `LieuxPoste` en mode `simple`).
+3. Le poste : les champs du poste, puis le bloc « Conditions de travail ».
+4. Le métier. 5. Le profil recherché.
+Les étapes « Le service recruteur » et « Les conditions de travail » de la première version sont retirées.

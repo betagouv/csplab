@@ -12,7 +12,8 @@ import ChampSimple from './ChampSimple.vue'
 // Lieux du poste (retour PO, F9) : « Ajouter un lieu » ; chaque lieu a son adresse, saisie avec des suggestions
 // (simulées ici, la Base adresse nationale en vrai) et géolocalisée dès qu'on choisit une suggestion.
 // « Pas de lieu fixe » est gardé en attendant la réponse de la DGAFP. Le champ « lieu » (villes) suit pour la liste.
-const props = defineProps<{ offre: Offre }>()
+// `simple` : une seule adresse, sans lieu d'affectation ni autre lieu (« Lieu du service recruteur », Alice, 10/12/2026).
+const props = defineProps<{ offre: Offre, simple?: boolean }>()
 const manquants = useManquants()
 const o = computed(() => props.offre)
 
@@ -66,7 +67,43 @@ const sansLieuFixe = computed({
 </script>
 
 <template>
-  <div class="lieux">
+  <div
+    v-if="simple && lieux[0]"
+    class="lieux"
+  >
+    <ChampSimple
+      label="Adresse"
+      obligatoire
+      cle="Lieu (adresse géolocalisée)"
+      :manquant="manquants.has('Lieu (adresse géolocalisée)') && !lieux[0].geo ? true : undefined"
+      hint="Commencez à taper, puis choisissez une adresse dans la liste"
+    >
+      <CspCombobox
+        :model-value="lieux[0].adresse || null"
+        :search-term="recherches[0] ?? ''"
+        label="Adresse"
+        placeholder="Numéro, rue, ville"
+        empty-label="Aucune adresse trouvée"
+        :options="options(0)"
+        @update:search-term="(t: string) => (recherches[0] = t)"
+        @update:model-value="(v: string | null) => choisir(lieux[0]!, v)"
+      />
+    </ChampSimple>
+    <p
+      v-if="lieux[0].geo"
+      class="lieu__geo"
+    >
+      <CspIcon
+        name="ri:map-pin-2-line"
+        :size="16"
+      />
+      Géolocalisé : {{ lieux[0].ville }} · {{ lieux[0].geo }}
+    </p>
+  </div>
+  <div
+    v-else
+    class="lieux"
+  >
     <template v-if="!sansLieuFixe">
       <div
         v-for="(l, i) in lieux"

@@ -4,7 +4,7 @@
 // Retirées : « Informations internes » (France Travail, référence interne), « Étapes de recrutement » et
 // « Équipe de recrutement ».
 
-export type PartieOffre = 'organisme' | 'service' | 'poste' | 'metier' | 'cadre' | 'conditions' | 'profil' | 'lieu' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
+export type PartieOffre = 'organisme' | 'poste' | 'metier' | 'cadre' | 'profil' | 'lieu' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
 export type GroupeOffre = 'annonce' | 'candidature' | 'diffusion'
 
 export const GROUPES: { id: GroupeOffre, titre: string, aide: string, icone: string }[] = [
@@ -31,14 +31,14 @@ const ETAPES_CLASSIQUES: Etape[] = [
 ]
 
 // Partie 1 « en entonnoir » (retours tests, Alice 10/12/2026) : du plus général, l'organisme, au plus particulier, le
-// candidat recherché. L'organisme et le service recruteur deviennent deux étapes distinctes. Parties 2 et 3 inchangées.
+// candidat recherché, en 5 étapes. Parties 2 et 3 inchangées.
 const ETAPES_ENTONNOIR: Etape[] = [
   { id: 'organisme', groupe: 'annonce', titre: 'L\'organisme', aide: 'Présente aux candidats l\'organisme qui recrute.' },
-  { id: 'service', groupe: 'annonce', titre: 'Le service recruteur', aide: 'Le service où travaillera la personne recrutée, et où il se trouve.' },
-  { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Ce que les candidats liront en premier.' },
+  // Service recruteur, cadre du recrutement et lieu du service dans une même étape (Alice, 10/12/2026).
+  { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'Le service qui recrute, les conditions d\'accès au poste et le lieu.' },
+  // Le poste et ses conditions de travail (Alice, 10/12/2026).
+  { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Ce que les candidats liront en premier, et les conditions de travail.' },
   { id: 'metier', groupe: 'annonce', titre: 'Le métier', aide: 'Les compétences proposées décrivent aux candidats ce qui est attendu.' },
-  { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'Indique aux candidats les conditions d\'accès au poste.' },
-  { id: 'conditions', groupe: 'annonce', titre: 'Les conditions de travail', aide: 'Temps de travail, télétravail, contraintes et rémunération.' },
   { id: 'profil', groupe: 'annonce', titre: 'Le profil recherché', aide: 'Permet aux candidats de se projeter dans le poste.' },
   // Documents d'abord : le plus utilisé (CV, lettre de motivation) ; les questions ensuite (retour PO, 27/11/2026).
   { id: 'documents', groupe: 'candidature', titre: 'Documents', aide: 'Pièces que les candidats joignent à leur candidature.' },

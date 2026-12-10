@@ -19,6 +19,7 @@ import ChampDate from './ChampDate.vue'
 import ChampOffre from './ChampOffre.vue'
 import ChampSimple from './ChampSimple.vue'
 import ChoixMultiple from './ChoixMultiple.vue'
+import { ordreEtapes } from './etapes'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
 import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
@@ -87,6 +88,7 @@ const teletravail = computed<string>({
 })
 const manquants = useManquants()
 const nomOrganisme = db.organisme.nom
+const entonnoir = computed(() => ordreEtapes.valeur === 'entonnoir')
 const presentationOrganisme = computed(() => db.organisme.presentation ?? '')
 const superviseurOrganisme = computed(() => db.organisme.superviseur)
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
@@ -574,7 +576,14 @@ function formater() {
     <div
       v-else-if="partie === 'cadre'"
       class="groupe"
+      :class="{ 'groupe--suite': entonnoir }"
     >
+      <h3
+        v-if="entonnoir"
+        class="groupe__titre"
+      >
+        Cadre du recrutement
+      </h3>
       <ChampSimple
         label="Nature de l'emploi"
         obligatoire
@@ -812,7 +821,9 @@ function formater() {
 
     <!-- Étape 5 « L'environnement de travail » : employeur, lieux, conditions de travail. Ordre « en entonnoir »
          (Alice, 10/12/2026) : les mêmes groupes répartis en trois étapes, organisme, service recruteur, conditions. -->
-    <template v-else-if="partie === 'lieu' || partie === 'organisme' || partie === 'service' || partie === 'conditions'">
+    <!-- Ordre « en entonnoir » (Alice, 10/12/2026) : « Le cadre du recrutement » commence par le service recruteur
+         (placé avant par `order`) et finit par son lieu ; « Le poste » finit par les conditions de travail. -->
+    <template v-if="partie === 'lieu' || partie === 'organisme' || (entonnoir && (partie === 'cadre' || partie === 'poste'))">
       <div
         v-if="partie === 'lieu'"
         class="groupe"
@@ -869,11 +880,24 @@ function formater() {
         </p>
       </div>
       <div
-        v-if="partie === 'lieu' || partie === 'service'"
+        v-if="partie === 'lieu' || partie === 'cadre'"
         class="groupe"
+        :class="{ 'groupe--avant': partie === 'cadre' }"
       >
+        <div
+          v-if="partie === 'cadre'"
+          class="groupe__tete"
+        >
+          <h3 class="groupe__titre">
+            Service recruteur
+            <span class="groupe__facultatif">Facultatif</span>
+          </h3>
+          <p class="groupe__aide">
+            Inutile de le remplir si le service qui recrute est l'organisme lui-même.
+          </p>
+        </div>
         <CspInput
-          v-if="partie === 'service'"
+          v-if="partie === 'cadre'"
           v-model="o.service"
           label="Nom du service"
           placeholder="Ex. : Service Aménagement"
@@ -881,8 +905,8 @@ function formater() {
         <ChampOffre
           :offre="o"
           champ="presentation"
-          :label="partie === 'service' ? 'Présentation du service' : 'Descriptif du service'"
-          :hint="partie === 'service' ? 'L\'équipe, ses missions, la façon de travailler' : undefined"
+          :label="partie === 'cadre' ? 'Présentation du service' : 'Descriptif du service'"
+          :hint="partie === 'cadre' ? 'L\'équipe, ses missions, la façon de travailler' : undefined"
           for-id="a-presentation"
           :repris="repris('presentation')"
           :modifie="modifie('presentation')"
@@ -898,22 +922,22 @@ function formater() {
         </ChampOffre>
       </div>
       <div
-        v-if="partie === 'lieu' || partie === 'service'"
+        v-if="partie === 'lieu' || partie === 'cadre'"
         class="groupe"
       >
         <h3 class="groupe__titre">
-          Lieux
+          {{ partie === 'cadre' ? 'Lieu du service recruteur' : 'Lieux' }}
         </h3>
-        <LieuxPoste :offre="o" />
+        <LieuxPoste
+          :offre="o"
+          :simple="partie === 'cadre'"
+        />
       </div>
       <div
-        v-if="partie === 'lieu' || partie === 'conditions'"
+        v-if="partie === 'lieu' || partie === 'poste'"
         class="groupe"
       >
-        <h3
-          v-if="partie === 'lieu'"
-          class="groupe__titre"
-        >
+        <h3 class="groupe__titre">
           Conditions de travail
         </h3>
         <FieldRow :cols="2">
@@ -1167,6 +1191,42 @@ function formater() {
     padding-top: var(--csp-space-6);
     border-top: 1px solid var(--border-default-grey);
   }
+}
+
+.groupe--avant {
+  order: -1;
+}
+
+// Le cadre suit visuellement le service recruteur placé avant lui : même séparation que deux groupes qui se suivent.
+.groupe--suite {
+  margin-top: var(--csp-space-8, 2.5rem);
+  padding-top: var(--csp-space-6);
+  border-top: 1px solid var(--border-default-grey);
+}
+
+.groupe--suite + .groupe--avant {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.groupe__tete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-1);
+}
+
+.groupe__facultatif {
+  margin-left: var(--csp-space-2);
+  font-size: var(--csp-font-size-sm);
+  font-weight: 400;
+  color: var(--text-mention-grey);
+}
+
+.groupe__aide {
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .groupe__titre {

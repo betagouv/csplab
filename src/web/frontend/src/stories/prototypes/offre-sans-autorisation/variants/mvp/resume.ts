@@ -4,6 +4,7 @@
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { champsObligatoires } from './aide'
+import { ordreEtapes } from './etapes'
 import { dateLongue, db, metier, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
 
 export interface LigneResume {
@@ -28,7 +29,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   const l = (label: string, valeur?: string, extra: Partial<LigneResume> = {}, cle = label): LigneResume =>
     ({ label, valeur: valeur?.trim() || undefined, manque: manquants.has(cle), ...extra })
   const contractuels = o.ouvertA.includes('contractuel')
-  const entonnoir = partie !== 'lieu'
+  const entonnoir = ordreEtapes.valeur === 'entonnoir'
   const lignesOrganisme = () => [
     entonnoir
       ? l('Présentation de l\'organisme', db.organisme.presentation, { long: true })
@@ -57,6 +58,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Nombre de postes', o.nbPostes),
         l('Management', o.management),
         l('Descriptif du poste', o.missions, { long: true }),
+        // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
+        ...(entonnoir ? lignesConditions() : []),
       ]
     case 'metier': {
       const m = metier(o.metier)
@@ -67,6 +70,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     }
     case 'cadre':
       return [
+        // Entonnoir : service recruteur avant le cadre, son lieu après (Alice, 10/12/2026).
+        ...(entonnoir ? lignesService().slice(0, 2) : []),
         l('Nature de l\'emploi', nature(o)),
         ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique du contrat', o.fondementJuridique)] : []),
         l('Statut du poste', o.statutPoste),
@@ -75,6 +80,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Corps', o.corps),
         l('Grade', o.grade),
         l('Avis de vacance au Journal officiel', o.lienJO),
+        ...(entonnoir ? lignesService().slice(2) : []),
       ]
     case 'profil':
       return [
@@ -90,10 +96,6 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
       return [...lignesOrganisme(), ...lignesService(), ...lignesConditions()]
     case 'organisme':
       return lignesOrganisme()
-    case 'service':
-      return lignesService()
-    case 'conditions':
-      return lignesConditions()
     case 'formulaire':
       return [
         ...(o.modeCandidature === 'ats' ? [] : [l('Candidatures', 'Gérées hors de l\'ATS (voir « Diffusion »)')]),
