@@ -1,9 +1,6 @@
-import json
 import os
 import shutil
 import subprocess
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -12,26 +9,6 @@ SCRIPT = Path(__file__).parents[3] / "bin" / "report-cron-job.sh"
 WEB_COPY = Path(__file__).parents[4] / "web" / "bin" / "report-cron-job.sh"
 PROBE_CREDENTIAL = "probe-credential"
 BASH = shutil.which("bash") or "/bin/bash"
-
-
-@pytest.fixture
-def webhook():
-    received: list[tuple[dict, str | None]] = []
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self):
-            body = self.rfile.read(int(self.headers["Content-Length"]))
-            received.append((json.loads(body), self.headers["X-Webhook-Token"]))
-            self.send_response(200)
-            self.end_headers()
-
-        def log_message(self, *args):
-            pass
-
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}/", received
-    server.shutdown()
 
 
 def run(

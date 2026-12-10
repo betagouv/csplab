@@ -27,6 +27,8 @@ jobs:
           filters: |
             relevant:
               - "src/ingestion/**"
+              - "src/web/cron.json"
+              - "src/web/bin/**"
               - "mise.toml"
               - "mise.ci.toml"
               - "mise.lock"
