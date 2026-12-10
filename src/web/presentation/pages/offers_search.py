@@ -129,6 +129,7 @@ def offers_json() -> bytes:
             "region": offer["region"],
             "place": offer["place"],
             "versant": offer["versant"],
+            "badge": offer["badge"],
             "employer": offer["employer"],
             "since": offer["since"].isoformat(),
             "since_label": format_date(offer["since"], "j F Y"),

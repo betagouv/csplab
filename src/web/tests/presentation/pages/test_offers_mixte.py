@@ -17,6 +17,7 @@ DATA_KEYS = {
     "region",
     "place",
     "versant",
+    "badge",
     "employer",
     "since",
     "since_label",

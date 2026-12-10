@@ -158,6 +158,11 @@ _EMPLOYERS = {
     ],
 }
 
+_VERSANT_BADGES = {
+    _FPH: "fr-badge--green-emeraude",
+    _FPT: "fr-badge--purple-glycine",
+    _FPE: "fr-badge--blue-ecume",
+}
 _TELEWORK_DOMAINS = {_ADMIN, _DIGITAL}
 _NEWEST = date(2026, 11, 17)
 _DAYS_SPREAD = 120
@@ -183,7 +188,7 @@ def _generated(index: int) -> dict:
 
 
 OFFERS = [
-    {**offer, "id": index}
+    {**offer, "id": index, "badge": _VERSANT_BADGES[offer["versant"]]}
     for index, offer in enumerate(
         _HAND_WRITTEN + [_generated(i) for i in range(TOTAL - len(_HAND_WRITTEN))]
     )
