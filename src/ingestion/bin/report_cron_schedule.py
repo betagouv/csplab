@@ -17,17 +17,14 @@ REPORTER = "bin/report-cron-job.sh"
 
 
 def reported_jobs(cron_file: Path) -> list[dict[str, str]]:
-    if not cron_file.exists():
-        return []
     jobs = []
     for entry in json.loads(cron_file.read_text())["jobs"]:
         fields = entry["command"].split(maxsplit=5)
-        schedule, args = " ".join(fields[:5]), shlex.split(fields[5])
-        if REPORTER not in args:
-            sys.stderr.write(f"Cron job not reported to n8n: {entry['command']}\n")
-            continue
+        args = shlex.split(fields[5])
         job = args[args.index(REPORTER) + 1]
-        jobs.append({"job": job, "schedule": schedule, "size": entry.get("size", "")})
+        jobs.append(
+            {"job": job, "schedule": " ".join(fields[:5]), "size": entry["size"]}
+        )
     return jobs
 
 
@@ -35,18 +32,15 @@ def main() -> None:
     url = os.environ.get("CRON_REPORT_WEBHOOK_URL")
     if not url:
         return
-    cron_file = Path(sys.argv[1]) if len(sys.argv) > 1 else CRON_FILE
     try:
-        if not url.startswith(("https://", "http://")):
-            raise ValueError(f"unsupported webhook URL scheme: {url}")
-        jobs = reported_jobs(cron_file)
-        payload = {"app": os.environ.get("APP", "unknown"), "jobs": jobs}
+        cron_file = Path(sys.argv[1]) if len(sys.argv) > 1 else CRON_FILE
+        payload = {"app": os.environ["APP"], "jobs": reported_jobs(cron_file)}
         request = urllib.request.Request(  # noqa: S310
             url,
             data=json.dumps(payload).encode(),
             headers={
                 "Content-Type": "application/json",
-                "X-Webhook-Token": os.environ.get("CRON_REPORT_WEBHOOK_TOKEN", ""),
+                "X-Webhook-Token": os.environ["CRON_REPORT_WEBHOOK_TOKEN"],
             },
         )
         urllib.request.urlopen(request, timeout=10).close()  # noqa: S310

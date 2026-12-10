@@ -52,33 +52,10 @@ def test_every_cron_job_is_reported_to_n8n(webhook, service):
     url, received = webhook
     cron_file = SERVICES / service / "cron.json"
 
-    result = run(str(cron_file), webhook_url=url)
+    assert run(str(cron_file), webhook_url=url).stderr == ""
 
     [(payload, _)] = received
     assert len(payload["jobs"]) == len(json.loads(cron_file.read_text())["jobs"])
-    assert result.stderr == ""
-
-
-def test_skips_jobs_that_do_not_report_to_n8n(webhook, tmp_path):
-    url, received = webhook
-    cron_file = tmp_path / "cron.json"
-    cron_file.write_text(json.dumps({"jobs": [{"command": "0 1 * * * bin/x.py"}]}))
-
-    result = run(str(cron_file), webhook_url=url)
-
-    assert result.returncode == 0
-    assert "bin/x.py" in result.stderr
-    [(payload, _)] = received
-    assert payload["jobs"] == []
-
-
-def test_reports_no_jobs_without_a_cron_file(webhook, tmp_path):
-    url, received = webhook
-
-    assert run(str(tmp_path / "cron.json"), webhook_url=url).returncode == 0
-
-    [(payload, _)] = received
-    assert payload["jobs"] == []
 
 
 def test_does_nothing_without_a_webhook_configured():
