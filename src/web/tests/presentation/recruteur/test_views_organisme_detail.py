@@ -180,6 +180,21 @@ class TestOrganismeDetailView:
             if organisme["uuid"] == ORGANISME_UUID
         ] == [detail["authorized_actions"]]
 
+    @pytest.mark.parametrize(
+        "client_fixture",
+        ["authenticated_client", "staff_client"],
+        ids=["superviseur", "staff"],
+    )
+    def test_exposes_list_organisme_logs_to_superviseur_and_staff(
+        self, request, test_user, client_fixture
+    ):
+        _superviseur(test_user)
+
+        response = request.getfixturevalue(client_fixture).get(ORGANISME_URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert "list_organisme_logs" in response.json()["authorized_actions"]
+
     def test_membre_is_forbidden(self, authenticated_client, test_user):
         _membre_agent(test_user)
 

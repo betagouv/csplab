@@ -54,6 +54,7 @@ SUPERVISEUR_ET_STAFF_ACTIONS = [
     PermissionAction.INITIALIZE_ORGANISME_STEPS,
     PermissionAction.UPDATE_ORGANISME_STEPS,
     PermissionAction.LIST_ORGANISME_AGENTS,
+    PermissionAction.LIST_ORGANISME_LOGS,
     PermissionAction.ATTACH_ORGANISME_AGENT,
     PermissionAction.UPDATE_ORGANISME_AGENT,
     PermissionAction.REVOKE_ORGANISME_AGENT,

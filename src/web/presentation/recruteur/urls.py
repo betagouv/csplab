@@ -39,6 +39,7 @@ from presentation.recruteur.views.organisme_detail import (
     MotifsRefusOrganismeView,
     OrganismeDetailView,
 )
+from presentation.recruteur.views.organisme_logs import OrganismeLogsView
 from presentation.recruteur.views.organismes import (
     OrganismesView,
 )
@@ -94,6 +95,11 @@ urlpatterns = [
         "organismes/<uuid:organisme_uuid>",
         OrganismeDetailView.as_view(),
         name="organisme_detail",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/logs",
+        OrganismeLogsView.as_view(),
+        name="organisme_logs",
     ),
     path(
         "organismes/<uuid:organisme_uuid>/parametres/etapes",
