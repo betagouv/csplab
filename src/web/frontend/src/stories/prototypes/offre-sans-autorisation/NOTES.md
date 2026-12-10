@@ -790,3 +790,4 @@ compétences), le management, le lieu d'exercice et les conditions de travail ; 
 Puis : le management passe dans « Conditions de travail », sous le télétravail (entonnoir seulement).
 Puis : l'aide de l'intitulé ne mentionne plus « (F/H) ajouté automatiquement » (les deux pages).
 Puis : le management seul sur sa ligne, sous la quotité et le télétravail, avant les conditions particulières.
+Puis : lien vers la page employeur (`Organisme.pageEmployeur`), saisi par le superviseur dans l'onglet « Marque employeur » et affiché « Voir la page employeur » dans l'étape « L'organisme ». Adresse de démo fictive. Données de démo : CLE v16.

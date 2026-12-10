@@ -41,6 +41,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     entonnoir
       ? l('Présentation de l\'organisme', db.organisme.presentation, { long: true })
       : l('Descriptif de l\'employeur', o.descriptifEmployeur, { long: true }),
+    ...(entonnoir ? [l('Page employeur', db.organisme.pageEmployeur)] : []),
   ]
   const lignesService = () => [
     ...(entonnoir ? [l('Nom du service', o.service)] : []),

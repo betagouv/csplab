@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import Compteur from '../variants/mvp/Compteur.vue'
 import { db, LIMITES, sauvegarder } from '../variants/mvp/store'
@@ -10,11 +11,14 @@ import { db, LIMITES, sauvegarder } from '../variants/mvp/store'
 // offre (ordre « en entonnoir », story 2 bis).
 const max = LIMITES.descriptifEmployeur
 const texte = ref(db.organisme.presentation ?? '')
-const modifie = computed(() => texte.value !== (db.organisme.presentation ?? ''))
+const lien = ref(db.organisme.pageEmployeur ?? '')
+const modifie = computed(() => texte.value !== (db.organisme.presentation ?? '') || lien.value !== (db.organisme.pageEmployeur ?? ''))
 const enregistre = ref(false)
 function enregistrer() {
   db.organisme.presentation = texte.value.trim()
   texte.value = db.organisme.presentation
+  db.organisme.pageEmployeur = lien.value.trim()
+  lien.value = db.organisme.pageEmployeur
   sauvegarder()
   enregistre.value = true
 }
@@ -45,6 +49,14 @@ function enregistrer() {
         :max="max"
       />
     </div>
+    <CspInput
+      v-model="lien"
+      class="marque__lien"
+      label="Lien vers la page employeur"
+      hint="Adresse complète, par exemple https://www.choisirleservicepublic.gouv.fr/employeur/…"
+      type="url"
+      @update:model-value="enregistre = false"
+    />
     <div class="marque__actions">
       <CspButton
         label="Enregistrer"
@@ -77,6 +89,10 @@ function enregistrer() {
   margin: var(--csp-space-1) 0 0;
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
+}
+
+.marque__lien {
+  max-width: 32rem;
 }
 
 .marque__actions {

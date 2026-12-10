@@ -96,6 +96,7 @@ const suggestionTitre = computed(() => {
 })
 const presentationOrganisme = computed(() => db.organisme.presentation ?? '')
 const superviseurOrganisme = computed(() => db.organisme.superviseur)
+const pageEmployeur = computed(() => db.organisme.pageEmployeur ?? '')
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
 const langues = computed(() => o.value.languesListe ?? [])
 function synchroLangues() {
@@ -918,6 +919,22 @@ function formater() {
           La présentation de l'organisme n'est pas encore rédigée. Elle s'ajoutera à l'offre dès que le superviseur
           l'aura rédigée.
         </p>
+        <!-- Lien vers la page employeur, renseigné par le superviseur avec la présentation (Alice, 10/12/2026) -->
+        <p
+          v-if="pageEmployeur"
+          class="marque__lien"
+        >
+          <a
+            :href="pageEmployeur"
+            target="_blank"
+            rel="noopener"
+          >Voir la page employeur
+            <CspIcon
+              name="ri:external-link-line"
+              :size="14"
+            />
+          </a>
+        </p>
         <p class="marque__source">
           <CspIcon
             name="ri:lock-line"
@@ -1114,6 +1131,18 @@ function formater() {
   margin: 0;
   font-style: italic;
   color: var(--text-mention-grey);
+}
+
+.marque__lien {
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--csp-space-1);
+    color: var(--text-action-high-blue-france);
+  }
 }
 
 .marque__source {
