@@ -393,6 +393,41 @@ function formater() {
           />
         </ChampSimple>
       </FieldRow>
+      <!-- Parcours 2 : statut du poste et date de vacance, après le nombre de postes (Alice, 10/12/2026) -->
+      <FieldRow
+        v-if="!entonnoir && partie === 'poste'"
+        :cols="2"
+      >
+        <ChampSimple
+          label="Statut du poste"
+          obligatoire
+        >
+          <CspRadioGroup
+            v-model="statutPoste"
+            label="Statut du poste"
+            name="statut-poste"
+            :options="radio(STATUTS_POSTE)"
+          />
+        </ChampSimple>
+        <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
+        <ChampSimple
+          v-if="avecDateVacance(o)"
+          label="Date de vacance"
+          obligatoire
+        >
+          <ChampDate
+            v-model="o.dateVacance"
+            label="Date de vacance"
+            :disabled="vacanceInconnue"
+          />
+          <CspCheckbox
+            v-if="susceptible"
+            v-model="vacanceInconnue"
+            class="vacance-inconnue"
+            label="Date non connue"
+          />
+        </ChampSimple>
+      </FieldRow>
       <ChampOffre
         v-if="partie === 'poste'"
         :offre="o"
@@ -426,18 +461,6 @@ function formater() {
           @click="formater"
         />
       </div>
-      <FieldRow
-        v-if="partie === 'poste' && !entonnoir"
-        :cols="3"
-      >
-        <ChampSimple label="Management">
-          <CspSelect
-            v-model="management"
-            label="Management"
-            :options="opts(['Oui', 'Non'], 'Non renseigné')"
-          />
-        </ChampSimple>
-      </FieldRow>
     </div>
 
     <!-- Étape « Le métier » : page dédiée au métier et aux compétences -->
@@ -711,7 +734,11 @@ function formater() {
           </p>
         </ChampSimple>
       </FieldRow>
-      <FieldRow :cols="2">
+      <!-- Parcours 2 : le statut du poste est dans « Le poste » (Alice, 10/12/2026) -->
+      <FieldRow
+        v-if="entonnoir"
+        :cols="2"
+      >
         <ChampSimple
           label="Statut du poste"
           obligatoire
@@ -846,6 +873,7 @@ function formater() {
             :rows="3"
           />
         </ChampOffre>
+        <!-- Expérience et études chacun sur sa ligne (Alice, 10/12/2026) -->
         <FieldRow :cols="2">
           <ChampSimple label="Niveau d'expérience">
             <CspSelect
@@ -854,6 +882,8 @@ function formater() {
               :options="opts(EXPERIENCES, 'Non renseigné')"
             />
           </ChampSimple>
+        </FieldRow>
+        <FieldRow :cols="2">
           <ChampSimple label="Niveau d'études">
             <CspSelect
               v-model="etudes"
@@ -1007,10 +1037,10 @@ function formater() {
           Reprise dans toutes les offres de l'organisme.
         </p>
       </div>
+      <!-- Parcours 2 : « Descriptif du service » retiré de l'environnement de travail (Alice, 10/12/2026) -->
       <div
-        v-if="partie === 'lieu' || partie === 'cadre'"
-        class="groupe"
-        :class="{ 'groupe--avant': partie === 'cadre' }"
+        v-if="partie === 'cadre'"
+        class="groupe groupe--avant"
       >
         <div
           v-if="partie === 'cadre'"
@@ -1039,8 +1069,8 @@ function formater() {
         <ChampOffre
           :offre="o"
           champ="presentation"
-          :label="partie === 'cadre' ? 'Présentation du service' : 'Descriptif du service'"
-          :hint="partie === 'cadre' ? 'L\'équipe, ses missions, la façon de travailler' : undefined"
+          label="Présentation du service"
+          hint="L'équipe, ses missions, la façon de travailler"
           for-id="a-presentation"
           :repris="repris('presentation')"
           :modifie="modifie('presentation')"
@@ -1111,11 +1141,9 @@ function formater() {
             />
           </ChampSimple>
         </FieldRow>
-        <!-- Entonnoir : le management, seul sur sa ligne avant les conditions particulières (Alice, 10/12/2026) -->
-        <FieldRow
-          v-if="entonnoir && partie === 'poste'"
-          :cols="3"
-        >
+        <!-- Le management, seul sur sa ligne avant les conditions particulières : en entonnoir (Alice, 10/12/2026), puis
+             aussi dans le parcours 2, sorti de « Le poste » (Alice, 10/12/2026) -->
+        <FieldRow :cols="3">
           <ChampSimple label="Management">
             <CspSelect
               v-model="management"

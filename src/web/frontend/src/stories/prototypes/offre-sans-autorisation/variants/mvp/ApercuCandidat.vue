@@ -2,6 +2,7 @@
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { ordreEtapes } from './etapes'
 import { avecDateVacance, niveauCompetence, PIECES, teletravailOuiNon, titreAffiche } from './store'
 import TexteRiche from './TexteRiche.vue'
 
@@ -61,8 +62,9 @@ const etiquettes = computed(() => [
       </li>
     </ul>
 
+    <!-- Parcours 2 : descriptif du service retiré, il n'est plus affiché (Alice, 10/12/2026) -->
     <div
-      v-if="offre.presentation"
+      v-if="offre.presentation && ordreEtapes.valeur === 'entonnoir'"
       class="apercu__intro"
     >
       <TexteRiche :texte="offre.presentation" />

@@ -130,11 +130,12 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['poste', true, Boolean(o.missions.trim()), 'Descriptif du poste'],
     ['metier', true, Boolean(o.metier), 'Métier'],
     ['cadre', true, Boolean(o.ouvertA.length), 'Nature de l\'emploi'],
-    ['cadre', true, Boolean(o.statutPoste), 'Statut du poste'],
+    // Parcours 2 : statut du poste et date de vacance dans « Le poste » (Alice, 10/12/2026).
+    [entonnoir ? 'cadre' : 'poste', true, Boolean(o.statutPoste), 'Statut du poste'],
     // Nombre de postes : obligatoire, 1 par défaut (Alice, 10/12/2026). Date de vacance : « date non connue »
     // possible pour un poste susceptible d'être vacant.
     [entonnoir ? 'cadre' : 'poste', true, Number(o.nbPostes) >= 1, 'Nombre de postes'],
-    ['cadre', avecDateVacance(o), Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
+    [entonnoir ? 'cadre' : 'poste', avecDateVacance(o), Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
     ['cadre', true, Boolean(o.categorie), 'Catégorie'],
     ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique du contrat'],
     ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],

@@ -45,7 +45,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   ]
   const lignesService = () => [
     ...(entonnoir ? [l('Nom du service', o.service)] : []),
-    l(entonnoir ? 'Présentation du service' : 'Descriptif du service', o.presentation, { long: true }),
+    // Parcours 2 : descriptif du service retiré (Alice, 10/12/2026) ; l'entonnoir garde la présentation du service.
+    ...(entonnoir ? [l('Présentation du service', o.presentation, { long: true })] : []),
     o.sansLieuFixe
       ? l('Lieux', 'Pas de lieu fixe')
       : { label: 'Lieux', liste: (o.lieux ?? []).map(x => [x.adresse, x.affectation].filter(Boolean).join(' · ')), manque: manquants.has('Lieu (adresse géolocalisée)') },
@@ -54,19 +55,21 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   const lignesConditions = () => [
     l('Quotité du poste', TEMPS_TRAVAIL.find(t => t.value === o.tempsTravail)?.label),
     l('Télétravail', teletravailOuiNon(o.teletravail)),
-    ...(entonnoir ? [l('Management', o.management)] : []),
+    // Management dans les conditions de travail, dans les deux parcours (Alice, 10/12/2026).
+    l('Management', o.management),
     l('Conditions particulières', o.conditions, { long: true }),
     l('Rémunération des fonctionnaires', o.remuneration),
     ...(contractuels ? [l('Rémunération des contractuels', o.remunerationContractuels)] : []),
     l('Informations complémentaires', o.infosComplementaires, { long: true }),
   ]
+  const vacance = l('Date de vacance', /^\d{4}-\d{2}-\d{2}$/.test(o.dateVacance) ? o.dateVacance.split('-').reverse().join('-') : o.dateVacance)
   switch (partie) {
     case 'poste':
       return [
         // Entonnoir : intitulé et nombre de postes dans le cadre du recrutement (Alice, 10/12/2026).
         ...(entonnoir ? [] : [l('Intitulé de l\'offre', o.titre), l('Nombre de postes', o.nbPostes)]),
-        // Entonnoir : le management passe dans les conditions de travail (Alice, 10/12/2026).
-        ...(entonnoir ? [] : [l('Management', o.management)]),
+        // Parcours 2 : statut du poste et date de vacance dans « Le poste » (Alice, 10/12/2026).
+        ...(entonnoir ? [] : [l('Statut du poste', o.statutPoste), vacance]),
         l('Descriptif du poste', o.missions, { long: true }),
         // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
         ...(entonnoir ? [lignesService()[2]!, ...lignesConditions()] : []),
@@ -79,9 +82,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         ...(entonnoir ? [l('Intitulé de l\'offre', o.titre), ...lignesService().slice(0, 2)] : []),
         l('Nature de l\'emploi', nature(o)),
         ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique du contrat', o.fondementJuridique)] : []),
-        l('Statut du poste', o.statutPoste),
-        ...(entonnoir ? [l('Nombre de postes', o.nbPostes)] : []),
-        l('Date de vacance', /^\d{4}-\d{2}-\d{2}$/.test(o.dateVacance) ? o.dateVacance.split('-').reverse().join('-') : o.dateVacance),
+        ...(entonnoir ? [l('Statut du poste', o.statutPoste), l('Nombre de postes', o.nbPostes), vacance] : []),
         l('Catégorie', o.categorie),
         l('Corps', o.corps),
         l('Grade', o.grade),

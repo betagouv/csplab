@@ -874,3 +874,13 @@ Pour Lucas : candidats au design system parmi les champs maison — ChampDate (c
   repassent en liste.
 - Télétravail : Oui / Non seulement. « Oui » s'affiche « Télétravail possible » côté candidat ; « Non » n'est pas affiché.
   Les anciennes valeurs (« Pas de télétravail », « 100 % télétravail », « 2 jours… ») sont lues comme Non ou Oui.
+
+## Passe du 10/12/2026 — parcours 2 : statut, management, descriptif du service
+
+- Statut du poste (et date de vacance) déplacés du cadre du recrutement vers « Le poste », après le nombre de postes.
+- Management sorti de « Le poste » : dans « L'environnement de travail », conditions de travail, seul sur sa ligne
+  avant les conditions particulières (même place que dans la 2 bis).
+- « Descriptif du service » retiré de l'environnement de travail ; il n'est plus affiché dans l'aperçu candidat
+  (la 2 bis garde la « Présentation du service » dans le cadre).
+- Niveau d'expérience et niveau d'études chacun sur sa ligne.
+- La 2 bis n'est pas modifiée.
