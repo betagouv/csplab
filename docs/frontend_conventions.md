@@ -199,7 +199,7 @@ The `Csp` prefix is reserved for UI "ingredients" and design system components. 
 
 - Put the form in its own component, placed in the slot of `CspDrawer` or `CspPopover`. The slot content is unmounted on close, so the form starts from its props at each opening.
 - The parent resets the state it owns, such as a search status or a server error, in the function that opens or closes the drawer.
-- Derive errors with `computed`. The parent passes a server rejection to the form as a prop (`emailError`, `rejectedSiret`).
+- Derive errors with `computed`. The parent passes a server rejection to the form as a prop (`emailError`, `siretRejection`).
 - A test reopens the drawer and checks that the form is empty.
 
 ### Confirmation dialogs
@@ -382,6 +382,7 @@ if (hasErrorCode(submitError, 'siret_already_exists')) {
 ```
 
 - `errorText(error)` gives the catalogue text, or a text for a network error or an unexpected error
+- A failure toast says what failed in its title and why with `errorText(error)` in its description, once the views it calls answer in this format
 - A screen writes its own text only when the context requires it, for instance under a field
 - Test the code with `hasErrorCode`, not the status
 - `isHttpStatus` only for the 401, the 403/404 pages, and the choice to keep a window open (close it on a 4xx, keep it open on a 5xx or a network error)

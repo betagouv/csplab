@@ -17,6 +17,11 @@ export type CreateOrganismePayload = components['schemas']['CreateOrganisme']
 
 export type UpdateOrganismePayload = components['schemas']['UpdateOrganisme']
 
+export interface SiretRejection {
+  siret: string
+  message: string
+}
+
 export type Versant = components['schemas']['VersantEnum']
 
 export type AgentOrganisme = components['schemas']['AgentOrganisme']
