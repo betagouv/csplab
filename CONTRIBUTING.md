@@ -11,11 +11,11 @@ La documentation, les PR et les commits sont en français.
 
 ## Commits
 
-On utilise [Conventional Commits](https://www.conventionalcommits.org/fr/), par exemple `fix(recruteur): corrige le filtre des offres`. Les types et scopes acceptés sont lisibles dans [`cz.toml`](cz.toml) et proposés par `mise x -- cz commit`.
+On utilise [Conventional Commits](https://www.conventionalcommits.org/fr/), par exemple `fix(recruteur): corrige le filtre des offres`. Les types et scopes acceptés sont lisibles dans [`cz.toml`](cz.toml) et proposés par `mise x -- cz commit`. Un changement technique prend le scope du domaine fonctionnel qu'il touche, et un composant d'interface commun à plusieurs domaines prend `design-system`.
 
 ## PR
 
 - Le titre a le même format qu'un commit, et le [modèle](.github/pull_request_template.md) guide la description souhaitée.
-- La PR est reliée à une issue ou au tableau du projet github de l'équipe.
+- La PR est reliée à une issue ou au tableau du projet GitHub de l'équipe.
 - Une nouvelle décision suit le format de l'[ADR-014](docs/architecture-decisions/ADR-014-recording-decisions.md).
 - L'[ADR-015](docs/architecture-decisions/ADR-015-documents-by-nature.md) indique où ranger un document.
