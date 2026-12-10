@@ -12,18 +12,19 @@ import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
-import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import FieldRow from '../../shared/FieldRow.vue'
 import { aMettreEnForme, mettreEnForme, useManquants } from './aide'
 import ChampDate from './ChampDate.vue'
 import ChampOffre from './ChampOffre.vue'
 import ChampSimple from './ChampSimple.vue'
 import ChoixMultiple from './ChoixMultiple.vue'
+import EditeurTexte from './EditeurTexte.vue'
 import { ordreEtapes } from './etapes'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
 import NiveauCompetence from './NiveauCompetence.vue'
 import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
+import TexteRiche from './TexteRiche.vue'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
 // `partie` choisit l'étape affichée. Les champs obligatoires portent un astérisque (F5) et ne sont contrôlés qu'au moment
@@ -400,11 +401,11 @@ function formater() {
         :compteur="{ texte: o.missions, max: limite('missions') }"
         @restaurer="restaurer('missions')"
       >
-        <CspTextarea
+        <EditeurTexte
           id="a-missions"
           v-model="o.missions"
+          label="Descriptif du poste"
           :rows="6"
-          :maxlength="limite('missions')"
         />
       </ChampOffre>
       <div
@@ -815,11 +816,11 @@ function formater() {
           :compteur="{ texte: o.profil, max: limite('profil') }"
           @restaurer="restaurer('profil')"
         >
-          <CspTextarea
+          <EditeurTexte
             id="a-profil"
             v-model="o.profil"
+            label="Profil recherché"
             :rows="3"
-            :maxlength="limite('profil')"
           />
         </ChampOffre>
         <FieldRow :cols="2">
@@ -919,11 +920,10 @@ function formater() {
           obligatoire
           :compteur="{ texte: o.descriptifEmployeur, max: limite('descriptifEmployeur') }"
         >
-          <CspTextarea
+          <EditeurTexte
             v-model="o.descriptifEmployeur"
             label="Descriptif de l'employeur"
             :rows="2"
-            :maxlength="limite('descriptifEmployeur')"
           />
         </ChampSimple>
       </div>
@@ -940,12 +940,12 @@ function formater() {
           />
           {{ nomOrganisme }}
         </p>
-        <p
+        <div
           v-if="presentationOrganisme"
           class="marque__texte"
         >
-          {{ presentationOrganisme }}
-        </p>
+          <TexteRiche :texte="presentationOrganisme" />
+        </div>
         <p
           v-else
           class="marque__vide"
@@ -1012,11 +1012,11 @@ function formater() {
           :compteur="{ texte: o.presentation, max: limite('presentation') }"
           @restaurer="restaurer('presentation')"
         >
-          <CspTextarea
+          <EditeurTexte
             id="a-presentation"
             v-model="o.presentation"
+            label="Présentation du service"
             :rows="3"
-            :maxlength="limite('presentation')"
           />
         </ChampOffre>
       </div>
@@ -1094,11 +1094,11 @@ function formater() {
           for-id="a-conditions"
           :compteur="{ texte: o.conditions, max: limite('conditions') }"
         >
-          <CspTextarea
+          <EditeurTexte
             id="a-conditions"
             v-model="o.conditions"
+            label="Conditions particulières"
             :rows="2"
-            :maxlength="limite('conditions')"
           />
         </ChampOffre>
         <FieldRow :cols="2">
@@ -1127,12 +1127,11 @@ function formater() {
           hint="Tout autre élément utile au candidat, hors contraintes du poste : avantages sociaux, accessibilité du poste"
           :compteur="{ texte: o.infosComplementaires, max: limite('infosComplementaires') }"
         >
-          <CspTextarea
+          <EditeurTexte
             v-model="o.infosComplementaires"
             label="Informations complémentaires"
             placeholder="Ex. : accessibilité du poste aux personnes en situation de handicap, avantages sociaux."
             :rows="2"
-            :maxlength="limite('infosComplementaires')"
           />
         </ChampSimple>
       </div>
@@ -1157,8 +1156,20 @@ function formater() {
 }
 
 .marque__texte {
-  margin: 0;
-  white-space: pre-line;
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-3);
+
+  :deep(p),
+  :deep(ul),
+  :deep(ol) {
+    margin: 0;
+  }
+
+  :deep(ul),
+  :deep(ol) {
+    padding-left: 1.5em;
+  }
 }
 
 .marque__vide {

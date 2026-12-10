@@ -85,6 +85,11 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
       class="partie partie--fin"
       :class="{ 'partie--active': apercu.actif }"
     >
+      <!-- Même présentation que les autres parties (Alice, 10/12/2026) -->
+      <p class="partie__titre">
+        <span class="partie__num">Partie {{ GROUPES.length + 1 }}</span>
+        Vérification avant publication
+      </p>
       <ol>
         <li>
           <button

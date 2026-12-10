@@ -3,25 +3,11 @@ import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { avecDateVacance, niveauCompetence, PIECES, titreAffiche } from './store'
+import TexteRiche from './TexteRiche.vue'
 
 // Aperçu de l'annonce côté candidat. Il n'affiche que le contenu éditorial de l'offre :
 // la fiche de poste et les informations administratives n'y apparaissent pas telles quelles.
 const props = defineProps<{ offre: Offre, organisme?: string }>()
-
-function blocs(texte: string) {
-  const out: { type: 'p' | 'ul', lignes: string[] }[] = []
-  for (const ligne of texte.split('\n').map(l => l.trim()).filter(Boolean)) {
-    const puce = ligne.startsWith('- ')
-    const dernier = out.at(-1)
-    if (puce && dernier?.type === 'ul') {
-      dernier.lignes.push(ligne.slice(2))
-    }
-    else {
-      out.push({ type: puce ? 'ul' : 'p', lignes: [puce ? ligne.slice(2) : ligne] })
-    }
-  }
-  return out
-}
 
 const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 const pieces = computed(() => PIECES.filter(p => props.offre.pieces[p.id] !== 'non').map(p => `${p.label}${props.offre.pieces[p.id] === 'facultatif' ? ' (facultatif)' : ''}`))
@@ -75,31 +61,16 @@ const etiquettes = computed(() => [
       </li>
     </ul>
 
-    <p
+    <div
       v-if="offre.presentation"
       class="apercu__intro"
     >
-      {{ offre.presentation }}
-    </p>
+      <TexteRiche :texte="offre.presentation" />
+    </div>
 
     <section v-if="offre.missions">
       <h3>Vos missions</h3>
-      <template
-        v-for="(b, i) in blocs(offre.missions)"
-        :key="i"
-      >
-        <ul v-if="b.type === 'ul'">
-          <li
-            v-for="l in b.lignes"
-            :key="l"
-          >
-            {{ l }}
-          </li>
-        </ul>
-        <p v-else>
-          {{ b.lignes[0] }}
-        </p>
-      </template>
+      <TexteRiche :texte="offre.missions" />
     </section>
     <p
       v-else
@@ -110,9 +81,10 @@ const etiquettes = computed(() => [
 
     <section v-if="offre.profil || offre.competences.length">
       <h3>Votre profil</h3>
-      <p v-if="offre.profil">
-        {{ offre.profil }}
-      </p>
+      <TexteRiche
+        v-if="offre.profil"
+        :texte="offre.profil"
+      />
       <p>
         {{ [offre.niveauExperience, offre.niveauEtudes, offre.diplomeEtat ? `Diplôme d'État requis : ${offre.diplomeEtat}` : 'Pas de diplôme d\'État requis', offre.specialisation && `Spécialisation : ${offre.specialisation}`, offre.langues && `Langues : ${offre.langues}`].filter(Boolean).join(' · ') }}
       </p>
@@ -146,9 +118,10 @@ const etiquettes = computed(() => [
       <p v-if="avecDateVacance(offre) && (offre.dateVacance || offre.dateVacanceInconnue)">
         Date de prise de poste : {{ offre.dateVacance ? `à partir du ${dateFr(offre.dateVacance)}` : 'à définir' }}
       </p>
-      <p v-if="offre.conditions">
-        {{ offre.conditions }}
-      </p>
+      <TexteRiche
+        v-if="offre.conditions"
+        :texte="offre.conditions"
+      />
       <!-- Valeurs vides ou « Non » : rien n'est affiché ; le management est dans les étiquettes (retours tests, 09/12/2026) -->
       <p v-if="offre.corps || offre.grade">
         {{ [offre.corps && `Corps : ${offre.corps}`, offre.grade && `Grade : ${offre.grade}`].filter(Boolean).join(' · ') }}
@@ -161,9 +134,10 @@ const etiquettes = computed(() => [
           ({{ offre.natureContrat }})
         </template>
       </p>
-      <p v-if="offre.infosComplementaires">
-        {{ offre.infosComplementaires }}
-      </p>
+      <TexteRiche
+        v-if="offre.infosComplementaires"
+        :texte="offre.infosComplementaires"
+      />
     </section>
 
     <section>
@@ -197,13 +171,23 @@ const etiquettes = computed(() => [
   }
 
   p,
-  ul {
+  ul,
+  :deep(p),
+  :deep(ul),
+  :deep(ol) {
     margin: 0 0 var(--csp-space-2);
   }
 
-  ul {
+  ul,
+  :deep(ul) {
     padding-left: var(--csp-space-6);
     list-style: disc;
+  }
+
+  // Listes numérotées des champs longs (éditeur de texte, Alice, 10/12/2026).
+  :deep(ol) {
+    padding-left: var(--csp-space-6);
+    list-style: decimal;
   }
 }
 

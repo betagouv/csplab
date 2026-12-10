@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
-import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import Compteur from '../variants/mvp/Compteur.vue'
+import EditeurTexte from '../variants/mvp/EditeurTexte.vue'
 import { db, LIMITES, sauvegarder } from '../variants/mvp/store'
 
 // Onglet « Marque employeur » des Paramètres de l'organisme (Alice, 10/12/2026) : le superviseur rédige une fois la
@@ -36,12 +36,17 @@ function enregistrer() {
       </p>
     </div>
     <div>
-      <CspTextarea
+      <p class="marque__label">
+        Texte de présentation
+      </p>
+      <p class="marque__aide">
+        Ses missions, sa taille, ce qui le distingue, ce qu'il offre à ses agents
+      </p>
+      <EditeurTexte
         v-model="texte"
+        class="marque__editeur"
         label="Texte de présentation"
-        hint="Ses missions, sa taille, ce qui le distingue, ce qu'il offre à ses agents"
         :rows="8"
-        :maxlength="max"
         @update:model-value="enregistre = false"
       />
       <Compteur
@@ -93,6 +98,16 @@ function enregistrer() {
 
 .marque__lien {
   max-width: 32rem;
+}
+
+.marque__label {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--csp-font-size-sm);
+}
+
+.marque__editeur {
+  margin-top: var(--csp-space-2);
 }
 
 .marque__actions {

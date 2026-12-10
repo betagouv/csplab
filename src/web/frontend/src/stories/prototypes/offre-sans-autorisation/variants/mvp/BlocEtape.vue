@@ -12,6 +12,7 @@ import FormEtape from './FormEtape.vue'
 import FormPublication from './FormPublication.vue'
 import { resume } from './resume'
 import TexteEtoile from './TexteEtoile.vue'
+import TexteRiche from './TexteRiche.vue'
 
 // Un bloc de la page de l'offre (façon Malt, retour Alice du 25/11/2026) : l'étape en lecture, et un crayon pour
 // la modifier sur place. On modifie une copie : « Annuler » ne change rien, « Enregistrer » applique.
@@ -157,6 +158,13 @@ function enregistrer() {
               {{ x }}
             </li>
           </ul>
+        </dd>
+        <!-- Champs longs : avec leur mise en forme (éditeur de texte, Alice, 10/12/2026) -->
+        <dd
+          v-else-if="l.valeur && l.long"
+          class="lecture__valeur lecture__valeur--riche"
+        >
+          <TexteRiche :texte="l.valeur" />
         </dd>
         <dd
           v-else-if="l.valeur"
@@ -322,6 +330,29 @@ function enregistrer() {
     background: var(--background-alt-blue-france);
     font-size: var(--csp-font-size-sm);
     color: var(--text-action-high-blue-france);
+  }
+}
+
+.lecture__valeur--riche {
+  white-space: normal;
+
+  :deep(p),
+  :deep(ul),
+  :deep(ol) {
+    margin: 0 0 var(--csp-space-1);
+  }
+
+  :deep(ul),
+  :deep(ol) {
+    padding-left: 1.5em;
+  }
+
+  :deep(ul) {
+    list-style: disc;
+  }
+
+  :deep(ol) {
+    list-style: decimal;
   }
 }
 </style>

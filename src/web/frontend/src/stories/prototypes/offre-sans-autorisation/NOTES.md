@@ -812,3 +812,16 @@ s'il est vidé.
 **Niveau des compétences** (Alice, 10/12/2026) : pour chaque compétence cochée, un niveau attendu facultatif de 1 à 3
 (`NiveauCompetence.vue`, `Offre.niveauxCompetences`) ; un clic sur le niveau choisi le retire. Libellés à valider :
 1 notions, 2 maîtrise, 3 expertise (dans l'aide du champ et au survol). Repris dans le récapitulatif et l'aperçu.
+Puis : l'étape « Aperçu et publication » a la présentation d'une partie dans la navigation : « Partie 4 · Vérification
+avant publication ».
+
+**Éditeur de texte des champs longs** (Alice, 10/12/2026) : gras, italique, liste à puces, liste numérotée (barre
+d'outils au-dessus du champ, raccourcis ⌘B / ⌘I, collage en texte seul). Champs : descriptif du poste, profil
+recherché, présentation du service, conditions particulières, informations complémentaires, descriptif de
+l'employeur, présentation de l'organisme (marque employeur). `EditeurTexte.vue` + `texteRiche.ts` : le texte reste
+enregistré avec un balisage léger (« - » puce, « 1. » numéro, **gras**, *italique*), rendu dans l'aperçu candidat,
+l'étape « L'organisme » et les blocs de la page de l'offre (`TexteRiche.vue`).
+- **Pour Lucas / design system** : pas d'éditeur dans les `Csp*`. Le proto s'appuie sur les commandes d'édition du
+  navigateur (`execCommand`, obsolète mais suffisant pour une démo). À l'intégration : un `CspRichTextEditor` (Tiptap,
+  par exemple), et décider du format stocké (Markdown, HTML nettoyé) et de ce que reçoivent les sites de diffusion.
+- Le compteur de caractères compte le balisage ; la limite n'est plus bloquante à la saisie (pas de `maxlength`).

@@ -19,6 +19,7 @@ import riArrowUpLine from '@iconify-icons/ri/arrow-up-line'
 import riArrowUpSLine from '@iconify-icons/ri/arrow-up-s-line'
 import riAttachment2 from '@iconify-icons/ri/attachment-2'
 import riBarChart2Line from '@iconify-icons/ri/bar-chart-2-line'
+import riBold from '@iconify-icons/ri/bold'
 import riBookmarkLine from '@iconify-icons/ri/bookmark-line'
 import riBriefcaseLine from '@iconify-icons/ri/briefcase-line'
 import riBuildingLine from '@iconify-icons/ri/building-line'
@@ -70,12 +71,14 @@ import riInbox2Line from '@iconify-icons/ri/inbox-2-line'
 import riIndeterminateCircleLine from '@iconify-icons/ri/indeterminate-circle-line'
 import riInformationFill from '@iconify-icons/ri/information-fill'
 import riInformationLine from '@iconify-icons/ri/information-line'
+import riItalic from '@iconify-icons/ri/italic'
 import riLayoutColumnLine from '@iconify-icons/ri/layout-column-line'
 import riLayoutGridLine from '@iconify-icons/ri/layout-grid-line'
 import riLightbulbLine from '@iconify-icons/ri/lightbulb-line'
 import riLink from '@iconify-icons/ri/link'
 import riListCheck from '@iconify-icons/ri/list-check'
 import riListCheck3 from '@iconify-icons/ri/list-check-3'
+import riListOrdered from '@iconify-icons/ri/list-ordered'
 import riListSettingsLine from '@iconify-icons/ri/list-settings-line'
 import riListUnordered from '@iconify-icons/ri/list-unordered'
 import riLoader4Line from '@iconify-icons/ri/loader-4-line'
@@ -153,6 +156,7 @@ addIcon('ri:arrow-up-line', riArrowUpLine)
 addIcon('ri:arrow-up-s-line', riArrowUpSLine)
 addIcon('ri:attachment-2', riAttachment2)
 addIcon('ri:bar-chart-2-line', riBarChart2Line)
+addIcon('ri:bold', riBold)
 addIcon('ri:bookmark-line', riBookmarkLine)
 addIcon('ri:briefcase-line', riBriefcaseLine)
 addIcon('ri:building-line', riBuildingLine)
@@ -204,12 +208,14 @@ addIcon('ri:inbox-2-line', riInbox2Line)
 addIcon('ri:indeterminate-circle-line', riIndeterminateCircleLine)
 addIcon('ri:information-fill', riInformationFill)
 addIcon('ri:information-line', riInformationLine)
+addIcon('ri:italic', riItalic)
 addIcon('ri:layout-column-line', riLayoutColumnLine)
 addIcon('ri:layout-grid-line', riLayoutGridLine)
 addIcon('ri:lightbulb-line', riLightbulbLine)
 addIcon('ri:link', riLink)
 addIcon('ri:list-check', riListCheck)
 addIcon('ri:list-check-3', riListCheck3)
+addIcon('ri:list-ordered', riListOrdered)
 addIcon('ri:list-settings-line', riListSettingsLine)
 addIcon('ri:list-unordered', riListUnordered)
 addIcon('ri:loader-4-line', riLoader4Line)
