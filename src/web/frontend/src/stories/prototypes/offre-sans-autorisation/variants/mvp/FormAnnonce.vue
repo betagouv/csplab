@@ -1017,20 +1017,22 @@ function formater() {
               :options="OPTIONS_QUOTITE"
             />
           </ChampSimple>
-          <!-- Entonnoir : le management sous le télétravail, dans les conditions de travail (Alice, 10/12/2026) -->
-          <div class="colonne">
-            <CspSelect
-              v-model="teletravail"
-              label="Télétravail"
-              :options="opts(TELETRAVAIL, 'Non renseigné')"
-            />
-            <CspSelect
-              v-if="entonnoir && partie === 'poste'"
-              v-model="management"
-              label="Management"
-              :options="opts(['Oui', 'Non'], 'Non renseigné')"
-            />
-          </div>
+          <CspSelect
+            v-model="teletravail"
+            label="Télétravail"
+            :options="opts(TELETRAVAIL, 'Non renseigné')"
+          />
+        </FieldRow>
+        <!-- Entonnoir : le management, seul sur sa ligne avant les conditions particulières (Alice, 10/12/2026) -->
+        <FieldRow
+          v-if="entonnoir && partie === 'poste'"
+          :cols="3"
+        >
+          <CspSelect
+            v-model="management"
+            label="Management"
+            :options="opts(['Oui', 'Non'], 'Non renseigné')"
+          />
         </FieldRow>
         <!-- Exemple et frontière avec « Informations complémentaires » (retours tests, 09/12/2026) -->
         <ChampOffre
@@ -1279,12 +1281,6 @@ function formater() {
   color: var(--text-action-high-blue-france);
   text-decoration: underline;
   cursor: pointer;
-}
-
-.colonne {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-5);
 }
 
 .groupe--titre {

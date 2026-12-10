@@ -789,3 +789,4 @@ sous sa présentation, dans le bloc « Service recruteur ». « Le poste » gard
 compétences), le management, le lieu d'exercice et les conditions de travail ; le nombre de postes reste dans le cadre.
 Puis : le management passe dans « Conditions de travail », sous le télétravail (entonnoir seulement).
 Puis : l'aide de l'intitulé ne mentionne plus « (F/H) ajouté automatiquement » (les deux pages).
+Puis : le management seul sur sa ligne, sous la quotité et le télétravail, avant les conditions particulières.
