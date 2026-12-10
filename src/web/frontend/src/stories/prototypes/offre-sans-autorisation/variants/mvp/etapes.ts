@@ -4,7 +4,7 @@
 // Retirées : « Informations internes » (France Travail, référence interne), « Étapes de recrutement » et
 // « Équipe de recrutement ».
 
-export type PartieOffre = 'poste' | 'metier' | 'cadre' | 'profil' | 'lieu' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
+export type PartieOffre = 'organisme' | 'service' | 'poste' | 'metier' | 'cadre' | 'conditions' | 'profil' | 'lieu' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
 export type GroupeOffre = 'annonce' | 'candidature' | 'diffusion'
 
 export const GROUPES: { id: GroupeOffre, titre: string, aide: string, icone: string }[] = [
@@ -14,7 +14,9 @@ export const GROUPES: { id: GroupeOffre, titre: string, aide: string, icone: str
   { id: 'diffusion', titre: 'Diffusion de l\'offre', aide: 'Où l\'offre est publiée, et jusqu\'à quand.', icone: 'ri:megaphone-line' },
 ]
 
-export const ETAPES_OFFRE: { id: PartieOffre, groupe: GroupeOffre, titre: string, aide: string }[] = [
+interface Etape { id: PartieOffre, groupe: GroupeOffre, titre: string, aide: string }
+
+const ETAPES_CLASSIQUES: Etape[] = [
   { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Ce que les candidats liront en premier.' },
   { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'Indique aux candidats les conditions d\'accès au poste.' },
   { id: 'metier', groupe: 'annonce', titre: 'Le métier', aide: 'Les compétences proposées décrivent aux candidats ce qui est attendu.' },
@@ -27,6 +29,33 @@ export const ETAPES_OFFRE: { id: PartieOffre, groupe: GroupeOffre, titre: string
   { id: 'publication', groupe: 'diffusion', titre: 'Publication sur Choisir le Service Public', aide: 'Choisissez la date de fin de publication.' },
   { id: 'diffusion', groupe: 'diffusion', titre: 'Multidiffusion', aide: 'Cochez les autres sites où diffuser aussi l\'offre.' },
 ]
+
+// Partie 1 « en entonnoir » (retours tests, Alice 10/12/2026) : du plus général, l'organisme, au plus particulier, le
+// candidat recherché. L'organisme et le service recruteur deviennent deux étapes distinctes. Parties 2 et 3 inchangées.
+const ETAPES_ENTONNOIR: Etape[] = [
+  { id: 'organisme', groupe: 'annonce', titre: 'L\'organisme', aide: 'Présente aux candidats l\'organisme qui recrute.' },
+  { id: 'service', groupe: 'annonce', titre: 'Le service recruteur', aide: 'Le service où travaillera la personne recrutée, et où il se trouve.' },
+  { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Ce que les candidats liront en premier.' },
+  { id: 'metier', groupe: 'annonce', titre: 'Le métier', aide: 'Les compétences proposées décrivent aux candidats ce qui est attendu.' },
+  { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'Indique aux candidats les conditions d\'accès au poste.' },
+  { id: 'conditions', groupe: 'annonce', titre: 'Les conditions de travail', aide: 'Temps de travail, télétravail, contraintes et rémunération.' },
+  { id: 'profil', groupe: 'annonce', titre: 'Le profil recherché', aide: 'Permet aux candidats de se projeter dans le poste.' },
+  // Documents d'abord : le plus utilisé (CV, lettre de motivation) ; les questions ensuite (retour PO, 27/11/2026).
+  { id: 'documents', groupe: 'candidature', titre: 'Documents', aide: 'Pièces que les candidats joignent à leur candidature.' },
+  { id: 'formulaire', groupe: 'candidature', titre: 'Questions', aide: 'Questions posées au candidat au moment où il postule.' },
+  // Deux étapes (Alice, 03/12/2026) : la publication sur Choisir le Service Public, obligatoire, puis la multidiffusion.
+  { id: 'publication', groupe: 'diffusion', titre: 'Publication sur Choisir le Service Public', aide: 'Choisissez la date de fin de publication.' },
+  { id: 'diffusion', groupe: 'diffusion', titre: 'Multidiffusion', aide: 'Cochez les autres sites où diffuser aussi l\'offre.' },
+]
+
+export type OrdreEtapes = 'classique' | 'entonnoir'
+/** Ordre des étapes de la story affichée ; ETAPES_OFFRE est remplie en place pour garder une seule liste partout. */
+export const ordreEtapes: { valeur: OrdreEtapes } = { valeur: 'classique' }
+export const ETAPES_OFFRE: Etape[] = [...ETAPES_CLASSIQUES]
+export function choisirOrdre(ordre: OrdreEtapes) {
+  ordreEtapes.valeur = ordre
+  ETAPES_OFFRE.splice(0, ETAPES_OFFRE.length, ...(ordre === 'entonnoir' ? ETAPES_ENTONNOIR : ETAPES_CLASSIQUES))
+}
 
 export function groupeDe(partie: PartieOffre) {
   return GROUPES.find(g => g.id === ETAPES_OFFRE.find(e => e.id === partie)!.groupe)!

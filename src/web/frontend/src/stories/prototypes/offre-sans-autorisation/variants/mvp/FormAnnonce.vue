@@ -20,7 +20,7 @@ import ChampSimple from './ChampSimple.vue'
 import ChoixMultiple from './ChoixMultiple.vue'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
-import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
+import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
 // `partie` choisit l'étape affichée. Les champs obligatoires portent un astérisque (F5) et ne sont contrôlés qu'au moment
@@ -85,6 +85,7 @@ const teletravail = computed<string>({
   set: (v: string) => (o.value.teletravail = v === 'aucun' ? '' : v),
 })
 const manquants = useManquants()
+const nomOrganisme = db.organisme.nom
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
 const langues = computed(() => o.value.languesListe ?? [])
 function synchroLangues() {
@@ -806,28 +807,54 @@ function formater() {
       </div>
     </template>
 
-    <!-- Étape 5 « L'environnement de travail » : employeur, lieux, conditions de travail -->
-    <template v-else-if="partie === 'lieu'">
-      <div class="groupe">
-        <h3 class="groupe__titre">
+    <!-- Étape 5 « L'environnement de travail » : employeur, lieux, conditions de travail. Ordre « en entonnoir »
+         (Alice, 10/12/2026) : les mêmes groupes répartis en trois étapes, organisme, service recruteur, conditions. -->
+    <template v-else-if="partie === 'lieu' || partie === 'organisme' || partie === 'service' || partie === 'conditions'">
+      <div
+        v-if="partie === 'lieu' || partie === 'organisme'"
+        class="groupe"
+      >
+        <h3
+          v-if="partie === 'lieu'"
+          class="groupe__titre"
+        >
           Employeur
         </h3>
+        <p
+          v-else
+          class="organisme"
+        >
+          Organisme : <strong>{{ nomOrganisme }}</strong>
+        </p>
         <ChampSimple
-          label="Descriptif de l'employeur"
+          :label="partie === 'organisme' ? 'Présentation de l\'organisme' : 'Descriptif de l\'employeur'"
+          :hint="partie === 'organisme' ? 'Ses missions, sa taille, ce qui le distingue' : undefined"
           obligatoire
           :compteur="{ texte: o.descriptifEmployeur, max: limite('descriptifEmployeur') }"
         >
           <CspTextarea
             v-model="o.descriptifEmployeur"
-            label="Descriptif de l'employeur"
-            :rows="2"
+            :label="partie === 'organisme' ? 'Présentation de l\'organisme' : 'Descriptif de l\'employeur'"
+            :rows="partie === 'organisme' ? 4 : 2"
             :maxlength="limite('descriptifEmployeur')"
           />
         </ChampSimple>
+      </div>
+      <div
+        v-if="partie === 'lieu' || partie === 'service'"
+        class="groupe"
+      >
+        <CspInput
+          v-if="partie === 'service'"
+          v-model="o.service"
+          label="Nom du service"
+          placeholder="Ex. : Service Aménagement"
+        />
         <ChampOffre
           :offre="o"
           champ="presentation"
-          label="Descriptif du service"
+          :label="partie === 'service' ? 'Présentation du service' : 'Descriptif du service'"
+          :hint="partie === 'service' ? 'L\'équipe, ses missions, la façon de travailler' : undefined"
           for-id="a-presentation"
           :repris="repris('presentation')"
           :modifie="modifie('presentation')"
@@ -842,14 +869,23 @@ function formater() {
           />
         </ChampOffre>
       </div>
-      <div class="groupe">
+      <div
+        v-if="partie === 'lieu' || partie === 'service'"
+        class="groupe"
+      >
         <h3 class="groupe__titre">
           Lieux
         </h3>
         <LieuxPoste :offre="o" />
       </div>
-      <div class="groupe">
-        <h3 class="groupe__titre">
+      <div
+        v-if="partie === 'lieu' || partie === 'conditions'"
+        class="groupe"
+      >
+        <h3
+          v-if="partie === 'lieu'"
+          class="groupe__titre"
+        >
           Conditions de travail
         </h3>
         <FieldRow :cols="2">
@@ -928,6 +964,16 @@ function formater() {
 </template>
 
 <style scoped lang="scss">
+.organisme {
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
+
+  strong {
+    color: var(--text-default-grey);
+  }
+}
+
 .titre-pied__publie {
   margin: var(--csp-space-1) 0 0;
   font-size: var(--csp-font-size-xs);

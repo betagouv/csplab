@@ -5,6 +5,7 @@ import type { InjectionKey, Ref } from 'vue'
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { inject, reactive, ref } from 'vue'
+import { ordreEtapes } from './etapes'
 import { aujourdhui, avecDateVacance, plusJours, plusUnMois } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
@@ -120,6 +121,7 @@ export function manquesPublication(o: Offre): { etape: EtapeFormulaire, label: s
 /** Champs obligatoires applicables à cette offre (certains dépendent d'autres réponses), remplis ou non. */
 export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: PartieOffre, label: string, ok: boolean, invalide: boolean }[] {
   const lieux = o.lieux ?? []
+  const entonnoir = ordreEtapes.valeur === 'entonnoir'
   // [étape, applicable, rempli, libellé, renseigné mais à corriger]. « À corriger » est distinct de « vide » dans le
   // suivi des étapes (retours tests, 09/12/2026).
   const liste: [PartieOffre, boolean, boolean, string, boolean?][] = [
@@ -134,9 +136,10 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['cadre', true, Boolean(o.categorie), 'Catégorie'],
     ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique du contrat'],
     ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],
-    ['lieu', true, Boolean(o.tempsTravail), 'Quotité du poste'],
-    ['lieu', true, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
-    ['lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
+    // Ordre « en entonnoir » : ces champs passent dans les étapes organisme, service et conditions (Alice, 10/12/2026).
+    [entonnoir ? 'conditions' : 'lieu', true, Boolean(o.tempsTravail), 'Quotité du poste'],
+    [entonnoir ? 'organisme' : 'lieu', true, Boolean(o.descriptifEmployeur.trim()), entonnoir ? 'Présentation de l\'organisme' : 'Descriptif de l\'employeur'],
+    [entonnoir ? 'service' : 'lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
     // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
     ['publication', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication', Boolean(o.dateFin)],
     ['diffusion', o.modeCandidature === 'externe', Boolean(o.urlCandidature?.trim()), 'Lien pour postuler'],

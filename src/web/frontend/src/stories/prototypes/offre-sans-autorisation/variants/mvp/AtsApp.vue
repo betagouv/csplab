@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { OrdreEtapes } from './etapes'
 import type { Ecran } from './nav'
 import { provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import VraiesPages from '../../vraie-app/VraiesPages.vue'
+import { choisirOrdre } from './etapes'
 import { AFFICHAGE_COMPETENCES, NAV } from './nav'
 import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
@@ -13,7 +15,9 @@ import { db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR }
 // Racine du proto « Offres sans autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
 // `competences` : affichage des compétences à comparer ; `sansLinkedin` : LinkedIn désactivé par l'organisme (retour PO, 01/12/2026).
-const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false })
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: OrdreEtapes }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false, ordre: 'classique' })
+// `ordre` : ordre des étapes de l'annonce, classique ou « en entonnoir » (Alice, 10/12/2026).
+choisirOrdre(props.ordre)
 provide(AFFICHAGE_COMPETENCES, props.competences)
 sitesDesactives.ids = props.sansLinkedin ? ['linkedin'] : []
 

@@ -28,6 +28,28 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   const l = (label: string, valeur?: string, extra: Partial<LigneResume> = {}, cle = label): LigneResume =>
     ({ label, valeur: valeur?.trim() || undefined, manque: manquants.has(cle), ...extra })
   const contractuels = o.ouvertA.includes('contractuel')
+  const entonnoir = partie !== 'lieu'
+  const lignesOrganisme = () => [
+    entonnoir
+      ? l('Présentation de l\'organisme', o.descriptifEmployeur, { long: true })
+      : l('Descriptif de l\'employeur', o.descriptifEmployeur, { long: true }),
+  ]
+  const lignesService = () => [
+    ...(entonnoir ? [l('Nom du service', o.service)] : []),
+    l(entonnoir ? 'Présentation du service' : 'Descriptif du service', o.presentation, { long: true }),
+    o.sansLieuFixe
+      ? l('Lieux', 'Pas de lieu fixe')
+      : { label: 'Lieux', liste: (o.lieux ?? []).map(x => [x.adresse, x.affectation].filter(Boolean).join(' · ')), manque: manquants.has('Lieu (adresse géolocalisée)') },
+  ]
+  // Conditions de travail : à l'étape 5 depuis la revue UI du 27/11/2026.
+  const lignesConditions = () => [
+    l('Quotité du poste', TEMPS_TRAVAIL.find(t => t.value === o.tempsTravail)?.label),
+    l('Télétravail', o.teletravail),
+    l('Conditions particulières', o.conditions, { long: true }),
+    l('Rémunération des fonctionnaires', o.remuneration),
+    ...(contractuels ? [l('Rémunération des contractuels', o.remunerationContractuels)] : []),
+    l('Informations complémentaires', o.infosComplementaires, { long: true }),
+  ]
   switch (partie) {
     case 'poste':
       return [
@@ -46,7 +68,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     case 'cadre':
       return [
         l('Nature de l\'emploi', nature(o)),
-        ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique', o.fondementJuridique)] : []),
+        ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique du contrat', o.fondementJuridique)] : []),
         l('Statut du poste', o.statutPoste),
         l('Date de vacance', /^\d{4}-\d{2}-\d{2}$/.test(o.dateVacance) ? o.dateVacance.split('-').reverse().join('-') : o.dateVacance),
         l('Catégorie', o.categorie),
@@ -63,26 +85,20 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Spécialisation', o.specialisation),
         l('Langues', o.langues, {}, 'Niveau de langue'),
       ]
+    // Ordre « en entonnoir » (Alice, 10/12/2026) : l'étape « lieu » est répartie entre organisme, service et conditions.
     case 'lieu':
-      return [
-        l('Descriptif de l\'employeur', o.descriptifEmployeur, { long: true }),
-        l('Descriptif du service', o.presentation, { long: true }),
-        o.sansLieuFixe
-          ? l('Lieux', 'Pas de lieu fixe')
-          : { label: 'Lieux', liste: (o.lieux ?? []).map(x => [x.adresse, x.affectation].filter(Boolean).join(' · ')), manque: manquants.has('Lieu (adresse géolocalisée)') },
-        // Conditions de travail : à l'étape 5 depuis la revue UI du 27/11/2026.
-        l('Temps de travail', TEMPS_TRAVAIL.find(t => t.value === o.tempsTravail)?.label),
-        l('Télétravail', o.teletravail),
-        l('Conditions particulières', o.conditions, { long: true }),
-        l('Rémunération des fonctionnaires', o.remuneration),
-        ...(contractuels ? [l('Rémunération des contractuels', o.remunerationContractuels)] : []),
-        l('Informations complémentaires', o.infosComplementaires, { long: true }),
-      ]
+      return [...lignesOrganisme(), ...lignesService(), ...lignesConditions()]
+    case 'organisme':
+      return lignesOrganisme()
+    case 'service':
+      return lignesService()
+    case 'conditions':
+      return lignesConditions()
     case 'formulaire':
       return [
         ...(o.modeCandidature === 'ats' ? [] : [l('Candidatures', 'Gérées hors de l\'ATS (voir « Diffusion »)')]),
-        l('Question RQTH (oui / non)', o.questionsFixes?.rqth === false ? 'Non posée' : 'Posée'),
-        l('Question fonctionnaire (oui / non)', o.questionsFixes?.fonctionnaire === false ? 'Non posée' : 'Posée'),
+        l('Question RQTH (oui / non)', o.questionsFixes?.rqth === true ? 'Posée' : 'Non posée'),
+        l('Question fonctionnaire (oui / non)', o.questionsFixes?.fonctionnaire === true ? 'Posée' : 'Non posée'),
         { label: 'Questions aux candidats', liste: o.questions.filter(q => q.trim()) },
       ]
     case 'documents':

@@ -741,3 +741,18 @@ Pas faits, en attente d'une décision :
 - « Date de vacance » affichée et obligatoire seulement pour « Poste vacant » ou « Poste susceptible d'être vacant » :
   masquée tant qu'aucun statut n'est choisi et pour une création de poste (Alice, 10/12/2026). L'aperçu suit la même
   règle (`avecDateVacance`, store.ts).
+- Aide et compteur de caractères sur la même ligne sous le champ : aide ou erreur à gauche, compteur à droite
+  (`compteur` de `ChampOffre` et `ChampSimple`, Alice, 10/12/2026).
+
+### Ordre des étapes « en entonnoir » (story 2 bis, Alice, 10/12/2026)
+
+Retour des tests : classer l'annonce du plus général (l'organisme) au plus particulier (le candidat), et distinguer
+l'organisme du service recruteur. Proposition, à comparer avec la story 2 (parties 2 et 3 inchangées) :
+1. L'organisme : nom de l'organisme (repris des paramètres), « Présentation de l'organisme » (obligatoire).
+2. Le service recruteur : « Nom du service » (nouveau champ), « Présentation du service », lieux.
+3. Le poste. 4. Le métier. 5. Le cadre du recrutement.
+6. Les conditions de travail : quotité, télétravail, conditions particulières, rémunération, informations complémentaires.
+7. Le profil recherché.
+L'ancienne étape « L'environnement de travail » est répartie entre 1, 2 et 6. Option `ordre` d'`AtsApp`, liste
+`ETAPES_OFFRE` remplie selon l'ordre (`choisirOrdre`, etapes.ts). Pistes ouvertes : présentation de l'organisme
+pré-remplie depuis les paramètres de l'organisme ; place du cadre du recrutement avant le poste.
