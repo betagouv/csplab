@@ -318,7 +318,7 @@ function formater() {
         champ="titre"
         label="Intitulé de l'offre"
         obligatoire
-        hint="Compréhensible hors de l'administration, sans sigle · « (F/H) » est ajouté automatiquement"
+        hint="Compréhensible hors de l'administration, sans sigle"
         for-id="a-titre"
         :repris="repris('titre')"
         :modifie="modifie('titre')"

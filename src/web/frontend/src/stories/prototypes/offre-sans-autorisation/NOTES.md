@@ -788,3 +788,4 @@ recrutement (suggestion « D'après le métier » si le métier est déjà chois
 sous sa présentation, dans le bloc « Service recruteur ». « Le poste » garde le descriptif (aide : ne pas répéter les
 compétences), le management, le lieu d'exercice et les conditions de travail ; le nombre de postes reste dans le cadre.
 Puis : le management passe dans « Conditions de travail », sous le télétravail (entonnoir seulement).
+Puis : l'aide de l'intitulé ne mentionne plus « (F/H) ajouté automatiquement » (les deux pages).
