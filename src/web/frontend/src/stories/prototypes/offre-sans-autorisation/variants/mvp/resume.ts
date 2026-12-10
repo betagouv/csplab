@@ -61,9 +61,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   switch (partie) {
     case 'poste':
       return [
-        l('Intitulé de l\'offre', o.titre),
-        // Entonnoir : nombre de postes dans le cadre, métier et compétences dans le poste (Alice, 10/12/2026).
-        ...(entonnoir ? lignesMetier() : [l('Nombre de postes', o.nbPostes)]),
+        // Entonnoir : intitulé et nombre de postes dans le cadre du recrutement (Alice, 10/12/2026).
+        ...(entonnoir ? [] : [l('Intitulé de l\'offre', o.titre), l('Nombre de postes', o.nbPostes)]),
         l('Management', o.management),
         l('Descriptif du poste', o.missions, { long: true }),
         // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
@@ -73,8 +72,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
       return lignesMetier()
     case 'cadre':
       return [
-        // Entonnoir : service recruteur avant le cadre, son lieu après (Alice, 10/12/2026).
-        ...(entonnoir ? lignesService().slice(0, 2) : []),
+        // Entonnoir : intitulé, puis service recruteur avant le cadre, son lieu après (Alice, 10/12/2026).
+        ...(entonnoir ? [l('Intitulé de l\'offre', o.titre), ...lignesService().slice(0, 2)] : []),
         l('Nature de l\'emploi', nature(o)),
         ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique du contrat', o.fondementJuridique)] : []),
         l('Statut du poste', o.statutPoste),

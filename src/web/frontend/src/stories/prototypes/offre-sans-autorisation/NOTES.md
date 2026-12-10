@@ -781,3 +781,9 @@ choisi), le métier et les compétences, puis le descriptif (aide : décrire ce 
 s'affichent déjà dans l'annonce) et le management, le lieu d'exercice et les conditions de travail. Le nombre de postes
 passe dans « Le cadre du recrutement », sous le statut. Technique : bloc du poste en `display: contents` et `order`.
 Piste non faite : montrer les activités du métier comme source d'inspiration (le référentiel fictif n'en a pas).
+
+**Retour sur l'articulation** (Alice, 10/12/2026) : on revient à 5 étapes, le métier avant le poste. Ordre de la partie 1 :
+organisme, cadre du recrutement, métier, poste, profil. L'intitulé de l'offre devient la première question du cadre du
+recrutement (suggestion « D'après le métier » si le métier est déjà choisi). L'adresse du service recruteur vient juste
+sous sa présentation, dans le bloc « Service recruteur ». « Le poste » garde le descriptif (aide : ne pas répéter les
+compétences), le management, le lieu d'exercice et les conditions de travail ; le nombre de postes reste dans le cadre.

@@ -125,9 +125,10 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
   // [étape, applicable, rempli, libellé, renseigné mais à corriger]. « À corriger » est distinct de « vide » dans le
   // suivi des étapes (retours tests, 09/12/2026).
   const liste: [PartieOffre, boolean, boolean, string, boolean?][] = [
-    ['poste', true, Boolean(o.titre.trim()), 'Intitulé de l\'offre'],
+    // Entonnoir : l'intitulé est la première question du cadre du recrutement (Alice, 10/12/2026).
+    [entonnoir ? 'cadre' : 'poste', true, Boolean(o.titre.trim()), 'Intitulé de l\'offre'],
     ['poste', true, Boolean(o.missions.trim()), 'Descriptif du poste'],
-    [entonnoir ? 'poste' : 'metier', true, Boolean(o.metier), 'Métier'],
+    ['metier', true, Boolean(o.metier), 'Métier'],
     ['cadre', true, Boolean(o.ouvertA.length), 'Nature de l\'emploi'],
     ['cadre', true, Boolean(o.statutPoste), 'Statut du poste'],
     // Nombre de postes : facultatif, 1 par défaut (retours tests, 09/12/2026). Date de vacance : « date non connue »
