@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+{% load dsfr_tags %}
+{% block page_title %}
+    Offres d'emploi ({{ list_label }})
+{% endblock page_title %}
+{% block meta_description %}
+    Recherchez parmi les offres d'emploi de la fonction publique.
+{% endblock meta_description %}
+{% block main %}
+    <div class="fr-container">{% dsfr_breadcrumb breadcrumb_data %}</div>
+    <section class="fr-container fr-pb-4w">
+        <h1 class="fr-mb-4w">Nos offres</h1>
+        {% include "pages/components/_offers_filters_form.html" %}
+        {% include "pages/components/_offers_status.html" %}
+    </section>
+    <section id="offers-results" class="fr-background-alt--blue-france fr-py-6w">
+        {% include "pages/components/_offers_results.html" %}
+    </section>
+{% endblock main %}

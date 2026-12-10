@@ -1,0 +1,6 @@
+<p id="offers-status"
+   class="fr-sr-only"
+   role="status"
+   {% if oob %}hx-swap-oob="innerHTML"{% endif %}>
+    {{ total }} offre{{ total|pluralize }} d'emploi trouvée{{ total|pluralize }}
+</p>
