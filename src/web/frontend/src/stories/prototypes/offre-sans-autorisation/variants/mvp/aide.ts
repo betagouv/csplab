@@ -138,7 +138,9 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],
     // Ordre « en entonnoir » : ces champs passent dans les étapes organisme, service et conditions (Alice, 10/12/2026).
     [entonnoir ? 'conditions' : 'lieu', true, Boolean(o.tempsTravail), 'Quotité du poste'],
-    [entonnoir ? 'organisme' : 'lieu', true, Boolean(o.descriptifEmployeur.trim()), entonnoir ? 'Présentation de l\'organisme' : 'Descriptif de l\'employeur'],
+    // En entonnoir, la présentation de l'organisme vient des Paramètres de l'organisme (marque employeur) : elle n'est
+    // pas à remplir par l'agent.
+    ['lieu', !entonnoir, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
     [entonnoir ? 'service' : 'lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
     // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
     ['publication', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication', Boolean(o.dateFin)],

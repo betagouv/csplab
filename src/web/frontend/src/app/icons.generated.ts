@@ -21,6 +21,7 @@ import riAttachment2 from '@iconify-icons/ri/attachment-2'
 import riBarChart2Line from '@iconify-icons/ri/bar-chart-2-line'
 import riBookmarkLine from '@iconify-icons/ri/bookmark-line'
 import riBriefcaseLine from '@iconify-icons/ri/briefcase-line'
+import riBuildingLine from '@iconify-icons/ri/building-line'
 import riCalendarLine from '@iconify-icons/ri/calendar-line'
 import riChat1Line from '@iconify-icons/ri/chat-1-line'
 import riChat3Line from '@iconify-icons/ri/chat-3-line'
@@ -154,6 +155,7 @@ addIcon('ri:attachment-2', riAttachment2)
 addIcon('ri:bar-chart-2-line', riBarChart2Line)
 addIcon('ri:bookmark-line', riBookmarkLine)
 addIcon('ri:briefcase-line', riBriefcaseLine)
+addIcon('ri:building-line', riBuildingLine)
 addIcon('ri:calendar-line', riCalendarLine)
 addIcon('ri:chat-1-line', riChat1Line)
 addIcon('ri:chat-3-line', riChat3Line)

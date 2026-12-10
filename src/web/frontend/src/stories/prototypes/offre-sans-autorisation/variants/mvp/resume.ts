@@ -4,7 +4,7 @@
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { champsObligatoires } from './aide'
-import { dateLongue, metier, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
+import { dateLongue, db, metier, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
 
 export interface LigneResume {
   label: string
@@ -31,7 +31,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   const entonnoir = partie !== 'lieu'
   const lignesOrganisme = () => [
     entonnoir
-      ? l('Présentation de l\'organisme', o.descriptifEmployeur, { long: true })
+      ? l('Présentation de l\'organisme', db.organisme.presentation, { long: true })
       : l('Descriptif de l\'employeur', o.descriptifEmployeur, { long: true }),
   ]
   const lignesService = () => [

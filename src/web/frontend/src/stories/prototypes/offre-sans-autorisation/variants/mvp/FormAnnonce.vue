@@ -6,6 +6,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspCombobox from '@/components/base/CspCombobox/CspCombobox.vue'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
@@ -86,6 +87,8 @@ const teletravail = computed<string>({
 })
 const manquants = useManquants()
 const nomOrganisme = db.organisme.nom
+const presentationOrganisme = computed(() => db.organisme.presentation ?? '')
+const superviseurOrganisme = computed(() => db.organisme.superviseur)
 // Langues : chacune avec son niveau (obligatoire si la langue est ajoutée).
 const langues = computed(() => o.value.languesListe ?? [])
 function synchroLangues() {
@@ -811,34 +814,59 @@ function formater() {
          (Alice, 10/12/2026) : les mêmes groupes répartis en trois étapes, organisme, service recruteur, conditions. -->
     <template v-else-if="partie === 'lieu' || partie === 'organisme' || partie === 'service' || partie === 'conditions'">
       <div
-        v-if="partie === 'lieu' || partie === 'organisme'"
+        v-if="partie === 'lieu'"
         class="groupe"
       >
-        <h3
-          v-if="partie === 'lieu'"
-          class="groupe__titre"
-        >
+        <h3 class="groupe__titre">
           Employeur
         </h3>
-        <p
-          v-else
-          class="organisme"
-        >
-          Organisme : <strong>{{ nomOrganisme }}</strong>
-        </p>
         <ChampSimple
-          :label="partie === 'organisme' ? 'Présentation de l\'organisme' : 'Descriptif de l\'employeur'"
-          :hint="partie === 'organisme' ? 'Ses missions, sa taille, ce qui le distingue' : undefined"
+          label="Descriptif de l'employeur"
           obligatoire
           :compteur="{ texte: o.descriptifEmployeur, max: limite('descriptifEmployeur') }"
         >
           <CspTextarea
             v-model="o.descriptifEmployeur"
-            :label="partie === 'organisme' ? 'Présentation de l\'organisme' : 'Descriptif de l\'employeur'"
-            :rows="partie === 'organisme' ? 4 : 2"
+            label="Descriptif de l'employeur"
+            :rows="2"
             :maxlength="limite('descriptifEmployeur')"
           />
         </ChampSimple>
+      </div>
+      <!-- Marque employeur (Alice, 10/12/2026) : présentation rédigée par le superviseur dans les Paramètres de
+           l'organisme, reprise telle quelle dans chaque offre ; l'agent ne la modifie pas. -->
+      <div
+        v-if="partie === 'organisme'"
+        class="marque"
+      >
+        <p class="marque__nom">
+          <CspIcon
+            name="ri:building-line"
+            :size="20"
+          />
+          {{ nomOrganisme }}
+        </p>
+        <p
+          v-if="presentationOrganisme"
+          class="marque__texte"
+        >
+          {{ presentationOrganisme }}
+        </p>
+        <p
+          v-else
+          class="marque__vide"
+        >
+          La présentation de l'organisme n'est pas encore rédigée. Elle s'ajoutera à l'offre dès que le superviseur
+          l'aura rédigée.
+        </p>
+        <p class="marque__source">
+          <CspIcon
+            name="ri:lock-line"
+            :size="14"
+          />
+          Rédigée par {{ superviseurOrganisme }}, superviseur de l'organisme, dans les Paramètres de l'organisme.
+          Reprise dans toutes les offres de l'organisme.
+        </p>
       </div>
       <div
         v-if="partie === 'lieu' || partie === 'service'"
@@ -964,13 +992,45 @@ function formater() {
 </template>
 
 <style scoped lang="scss">
-.organisme {
+.marque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-3);
+}
+
+.marque__nom {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-2);
   margin: 0;
-  font-size: var(--csp-font-size-sm);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.marque__texte {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.marque__vide {
+  margin: 0;
+  font-style: italic;
+  color: var(--text-mention-grey);
+}
+
+.marque__source {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--csp-space-1);
+  margin: 0;
+  padding-top: var(--csp-space-3);
+  border-top: 1px solid var(--border-default-grey);
+  font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
 
-  strong {
-    color: var(--text-default-grey);
+  :deep(svg) {
+    flex-shrink: 0;
+    margin-top: 1px;
   }
 }
 

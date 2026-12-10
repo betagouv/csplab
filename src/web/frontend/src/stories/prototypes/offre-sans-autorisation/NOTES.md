@@ -754,5 +754,11 @@ l'organisme du service recruteur. Proposition, à comparer avec la story 2 (part
 6. Les conditions de travail : quotité, télétravail, conditions particulières, rémunération, informations complémentaires.
 7. Le profil recherché.
 L'ancienne étape « L'environnement de travail » est répartie entre 1, 2 et 6. Option `ordre` d'`AtsApp`, liste
-`ETAPES_OFFRE` remplie selon l'ordre (`choisirOrdre`, etapes.ts). Pistes ouvertes : présentation de l'organisme
-pré-remplie depuis les paramètres de l'organisme ; place du cadre du recrutement avant le poste.
+`ETAPES_OFFRE` remplie selon l'ordre (`choisirOrdre`, etapes.ts). Piste ouverte : place du cadre du recrutement avant le poste.
+
+**Marque employeur** (Alice, 10/12/2026) : la présentation de l'organisme est rédigée par le superviseur dans un nouvel
+onglet « Marque employeur » des Paramètres de l'organisme (story 11 ; `vraie-app/MarqueEmployeur.vue`, onglet et route
+ajoutés au routeur du proto par `vraie-app/marque-employeur.ts`). L'étape « L'organisme » de l'offre la reprend en
+lecture seule (nom de l'organisme, texte, « Rédigée par … superviseur de l'organisme »). Elle n'est donc plus un champ
+obligatoire pour l'agent. Nouvelle donnée `Organisme.presentation` ; version des données de démo passée à v15.
+**Besoin produit** : la présentation existe-t-elle déjà côté Choisir le Service Public (page employeur) ?

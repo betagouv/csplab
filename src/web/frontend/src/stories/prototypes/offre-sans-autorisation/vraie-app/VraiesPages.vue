@@ -18,6 +18,7 @@ import ComparatifTypes from './ComparatifTypes.vue'
 import { ORGANISME_UUID, uuidDe } from './donnees'
 import { installerFauxServeur } from './faux-serveur'
 import LienOffre from './LienOffre.vue'
+import { ajouterOngletMarque, installerMarqueEmployeur } from './marque-employeur'
 import { adapterOnglets, installerParametresRecrutement } from './parametres-recrutement'
 import { appliquerRoles } from './roles'
 import { appliquerVocabulaire } from './vocabulaire'
@@ -40,6 +41,7 @@ let remettreColonnes: (() => void) | undefined
 let remettreRoles: (() => void) | undefined
 let arreterVocabulaire: (() => void) | undefined
 let remettreOnglets: (() => void) | undefined
+let retirerMarque: (() => void) | undefined
 
 onMounted(() => {
   installerFauxServeur()
@@ -47,12 +49,14 @@ onMounted(() => {
   remettreRoles = appliquerRoles()
   arreterVocabulaire = appliquerVocabulaire()
   remettreOnglets = adapterOnglets()
+  retirerMarque = ajouterOngletMarque()
   // L'application démarre directement sur le parcours Recrutements (sans passer par son accueil).
   const history = createMemoryHistory()
   const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/parametres/equipe' }
   history.replace(props.zone === 'parametres' ? ORGANISME : props.offreId ? `${BASE}/${uuidDe(props.offreId)}${props.vue ? SOUS_PAGES[props.vue] : ''}` : BASE)
   const router = createRouter({ history, routes })
   installerParametresRecrutement(router)
+  installerMarqueEmployeur(router)
   // Recrutements et paramètres de l'organisme restent dans l'application ; le reste (accueil…) ramène au proto.
   router.beforeEach((to) => {
     if (to.path.startsWith(ORGANISME) && !to.path.startsWith(`${ORGANISME}/accueil`)) {
@@ -79,6 +83,7 @@ onBeforeUnmount(() => {
   remettreRoles?.()
   arreterVocabulaire?.()
   remettreOnglets?.()
+  retirerMarque?.()
 })
 </script>
 
