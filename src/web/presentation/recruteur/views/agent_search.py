@@ -1,19 +1,12 @@
 from uuid import UUID
 
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from application.recruteur.services.search_agent_by_email import search_agent_by_email
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    OperationOrganismeRefusee,
-)
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import (
     AgentRechercheSerializer,
@@ -26,49 +19,17 @@ from presentation.recruteur.serializers import (
         summary="Rechercher un agent par email exact",
         tags=["recruteur"],
         parameters=[RechercheAgentQuerySerializer],
-        responses={
-            **generic_response_format,
-            200: AgentRechercheSerializer,
-            400: GenericErrorSerializer,
-        },
+        responses={200: AgentRechercheSerializer(many=True)},
     ),
 )
-class AgentRechercheView(ConditionalGetMixin, SessionApiMixin, APIView):
+class AgentRechercheView(ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, APIView):
     def get(self, request: Request, organisme_uuid: UUID) -> Response:
         query = RechercheAgentQuerySerializer(data=request.query_params)
-        if not query.is_valid():
-            message = next(iter(query.errors.values()))[0]
-            return Response(
-                GenericErrorSerializer({"error": str(message)}).data,
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        query.is_valid(raise_exception=True)
 
-        try:
-            agent = search_agent_by_email(
-                organisme_id=organisme_uuid,
-                utilisateur=request.user,
-                email=query.validated_data["email"],
-            )
-        except (AccesOrganismeRefuse, OperationOrganismeRefusee) as e:
-            return Response(
-                GenericErrorSerializer({"error": str(e)}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        except OrganismeNexistePas as e:
-            return Response(
-                GenericErrorSerializer({"error": str(e)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        except Exception:
-            return Response(
-                GenericErrorSerializer({"error": "Unexpected error"}).data,
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-
-        if agent is None:
-            return Response(
-                GenericErrorSerializer({"error": "Agent introuvable."}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        return Response(AgentRechercheSerializer(agent).data)
+        agents = search_agent_by_email(
+            organisme_id=organisme_uuid,
+            utilisateur=request.user,
+            email=query.validated_data["email"],
+        )
+        return Response(AgentRechercheSerializer(agents, many=True).data)
