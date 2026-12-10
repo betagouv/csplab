@@ -274,15 +274,13 @@ const EXPLICATIONS_FONDEMENT: Record<string, string> = {
   'Article L332-24 (contrat de projet)': 'Projet ou opération identifiés : le contrat prend fin avec le projet.',
 }
 const legifrance = (f: string) => `https://www.legifrance.gouv.fr/search/code?tab_selection=code&query=${encodeURIComponent(f.split(' (')[0]!.replace('Article ', ''))}%20code%20g%C3%A9n%C3%A9ral%20de%20la%20fonction%20publique`
-// Nombre de postes (retours tests, 09/12/2026) : toujours le même champ, 1 par défaut, chiffres seulement. Au-delà de 1,
-// un texte explique l'usage (plusieurs postes identiques) ; revenir à 1 le retire.
+// Nombre de postes : liste déroulante de 1 à 10, 1 par défaut (Alice, 10/12/2026). Au-delà de 1, un texte explique
+// l'usage (plusieurs postes identiques) ; revenir à 1 le retire.
 if (!o.value.nbPostes) {
   o.value.nbPostes = '1'
 }
 const plusieursPostes = computed(() => Number(o.value.nbPostes) > 1)
-function saisirPostes(v: string | number | undefined) {
-  o.value.nbPostes = String(v ?? '').replace(/\D/g, '').slice(0, 2)
-}
+const OPTIONS_POSTES = Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))
 // Lien vers l'avis au Journal officiel : vérifié (retours tests, 09/12/2026, cité par un seul groupe).
 const erreurJO = computed(() => {
   const l = (o.value.lienJO ?? '').trim()
@@ -367,7 +365,7 @@ function formater() {
           </button>
         </p>
       </ChampOffre>
-      <!-- Nombre de postes : 1 par défaut ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026). En
+      <!-- Nombre de postes : liste de 1 à 10, 1 par défaut (Alice, 10/12/2026) ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026). En
            entonnoir, il est dans « Le cadre du recrutement ». -->
       <FieldRow
         v-if="!entonnoir"
@@ -378,12 +376,10 @@ function formater() {
           obligatoire
           :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
         >
-          <CspInput
-            :model-value="o.nbPostes"
-            inputmode="numeric"
-            maxlength="2"
+          <CspSelect
+            v-model="o.nbPostes"
             label="Nombre de postes"
-            @update:model-value="saisirPostes"
+            :options="OPTIONS_POSTES"
           />
         </ChampSimple>
       </FieldRow>
@@ -737,12 +733,10 @@ function formater() {
           obligatoire
           :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
         >
-          <CspInput
-            :model-value="o.nbPostes"
-            inputmode="numeric"
-            maxlength="2"
+          <CspSelect
+            v-model="o.nbPostes"
             label="Nombre de postes"
-            @update:model-value="saisirPostes"
+            :options="OPTIONS_POSTES"
           />
         </ChampSimple>
       </FieldRow>

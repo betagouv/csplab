@@ -832,3 +832,12 @@ l'étape « L'organisme » et les blocs de la page de l'offre (`TexteRiche.vue`)
   la page employeur restent saisis dans « Marque employeur » et affichés dans l'annonce, sans étape dans le parcours.
   La partie 1 de la 2 bis compte 4 étapes : cadre, métier, poste, profil.
 - Quotité du poste : l'option grisée « Temps partiel » est retirée. Restent « Temps complet » et « Temps non complet ».
+
+## Passe du 10/12/2026 — nombre de postes en liste déroulante
+
+- On reste sur le parcours 2 (Alice). Nombre de postes : liste déroulante de 1 à 10 (CspSelect), 1 par défaut,
+  toujours obligatoire. Au-delà de 1, le même texte s'affiche sous le champ (postes identiques, une seule offre).
+- Retour dev « champs pas assez uniformes, trop custom » : relu avec Alice. Trois cadres de champ coexistent
+  (ChampSimple, ChampOffre, CspSelect seul), plusieurs formats d'aide, et des champs maison qui comblent des manques du
+  kit (date avec calendrier, éditeur de texte, choix multiple en étiquettes, niveau 1-2-3, adresse avec suggestions,
+  compteur). À trancher avec Lucas : un seul cadre de champ dans le kit, et lesquels de ces champs deviennent des Csp*.
