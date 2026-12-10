@@ -10,8 +10,9 @@ import TexteEtoile from './TexteEtoile.vue'
 // Les étapes de l'offre, regroupées par partie, avec ce qui reste à remplir dans chacune. Sert au formulaire de création
 // et à la page d'une offre en préparation (retour PO, 27/11/2026 : le même avancement que dans le formulaire).
 // `seule` : n'afficher qu'une partie, sans « Partie N » (page de l'offre, Alice, 27/11/2026).
-const props = defineProps<{ offre: Offre, active?: PartieOffre, groupe?: GroupeOffre, seule?: GroupeOffre }>()
-const emit = defineEmits<{ choisir: [id: PartieOffre, n: number] }>()
+// `apercu` : dernière étape « Aperçu et publication », hors des parties (formulaire de création, Alice, 10/12/2026).
+const props = defineProps<{ offre: Offre, active?: PartieOffre, groupe?: GroupeOffre, seule?: GroupeOffre, apercu?: { n: number, actif: boolean } }>()
+const emit = defineEmits<{ choisir: [id: PartieOffre, n: number], apercu: [] }>()
 
 const champs = computed(() => champsObligatoires(props.offre))
 function etat(id: string) {
@@ -74,6 +75,29 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
                 />
                 <TexteEtoile :texte="avancementEtape(e.total, e.reste, e.invalides)" />
               </span>
+            </span>
+          </button>
+        </li>
+      </ol>
+    </div>
+    <div
+      v-if="apercu"
+      class="partie partie--fin"
+      :class="{ 'partie--active': apercu.actif }"
+    >
+      <ol>
+        <li>
+          <button
+            type="button"
+            class="etape"
+            :class="{ 'etape--active': apercu.actif }"
+            :aria-current="apercu.actif ? 'step' : undefined"
+            @click="emit('apercu')"
+          >
+            <span class="etape__num">{{ apercu.n }}</span>
+            <span class="etape__corps">
+              <span class="etape__titre">Aperçu et publication</span>
+              <span class="etape__reste">Relire l'offre avant de la publier</span>
             </span>
           </button>
         </li>

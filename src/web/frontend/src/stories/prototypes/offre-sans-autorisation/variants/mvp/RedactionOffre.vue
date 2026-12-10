@@ -24,7 +24,9 @@ const statut = computed(() => `En préparation · ${etatPreparation(o.value)}`)
 
 // L'étape peut aussi venir de l'adresse (?etape=3) : utile pour montrer ou capturer une étape précise.
 const etapeUrl = Number(new URLSearchParams(window.location.search).get('etape')) || undefined
-const etape = ref(Math.min(Math.max(props.etape ?? etapeUrl ?? 1, 1), ETAPES_OFFRE.length))
+const etape = ref(Math.min(Math.max(props.etape ?? etapeUrl ?? 1, 1), ETAPES_OFFRE.length + 1))
+const parcours = ref<InstanceType<typeof ParcoursOffre>>()
+const etapeApercu = computed(() => ETAPES_OFFRE.length + 1)
 
 const enregistre = ref(heure())
 const apercu = ref(false)
@@ -40,6 +42,11 @@ const source = computed(() => (o.value.origineContenu === 'duplication' ? db.off
 function quitter() {
   notifier('Offre enregistrée. Vous pouvez la reprendre à tout moment.')
   aller({ nom: 'offres' })
+}
+// « Vérifier et publier » (Alice, 10/12/2026) : le bouton de l'en-tête mène à l'étape « Aperçu et publication » ; c'est
+// là que l'offre est publiée. Toujours actif : l'étape dit ce qui reste à remplir.
+function verifier() {
+  parcours.value?.aller(etapeApercu.value)
 }
 function publier() {
   aller({ nom: 'publier', id: o.value.id })
@@ -71,30 +78,26 @@ function publier() {
         @click="quitter"
       />
       <CspButton
-        v-if="peutPublier"
-        label="Publier"
+        :label="peutPublier ? 'Vérifier et publier' : 'Vérifier l\'offre'"
         size="sm"
-        icon="ri:send-plane-line"
-        is-icon-left
-        :disabled="Boolean(reste)"
-        :title="reste ? `Encore ${reste} champ${reste > 1 ? 's' : ''} obligatoire${reste > 1 ? 's' : ''} à remplir` : undefined"
-        @click="publier"
+        icon="ri:arrow-right-line"
+        :disabled="etape === etapeApercu"
+        @click="verifier"
       />
     </template>
 
     <ParcoursOffre
+      ref="parcours"
       v-model:etape="etape"
       :offre="o"
     >
-      <template #fin>
-        <!-- Aperçu proposé avant de publier : il n'était jamais ouvert pendant le parcours (retours tests, 09/12/2026) -->
-        <CspButton
-          label="Voir l'aperçu candidat"
-          variant="tertiary"
-          icon="ri:eye-line"
-          is-icon-left
-          @click="apercu = true"
+      <template #apercu>
+        <ApercuCandidat
+          :offre="o"
+          :organisme="db.organisme.nom"
         />
+      </template>
+      <template #fin>
         <CspButton
           label="Enregistrer et quitter"
           variant="secondary"
@@ -102,7 +105,7 @@ function publier() {
         />
         <CspButton
           v-if="peutPublier"
-          label="Publier"
+          label="Publier l'offre"
           icon="ri:send-plane-line"
           is-icon-left
           :disabled="Boolean(reste)"

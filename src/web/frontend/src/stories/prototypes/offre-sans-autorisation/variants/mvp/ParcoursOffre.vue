@@ -17,10 +17,17 @@ const props = defineProps<{ offre: Offre }>()
 const etape = defineModel<number>('etape', { default: 1 })
 const { notifier } = useNav()
 
-const courante = computed(() => ETAPES_OFFRE[etape.value - 1]!)
-const derniere = computed(() => etape.value === ETAPES_OFFRE.length)
+// Dernière étape « Aperçu et publication » (Alice, 10/12/2026) : après la dernière étape du formulaire, dans la même
+// page, avec les boutons au même endroit (« Précédent » à gauche, l'action principale à droite). Elle ne fait pas
+// partie des étapes de l'offre (page de l'offre, récapitulatif, champs obligatoires) : seulement du parcours.
+const apercu = computed(() => ETAPES_OFFRE.length + 1)
+const total = computed(() => ETAPES_OFFRE.length + 1)
+const surApercu = computed(() => etape.value === apercu.value)
+const courante = computed(() => ETAPES_OFFRE[Math.min(etape.value, ETAPES_OFFRE.length) - 1]!)
+const derniere = surApercu
+const titreSuivante = computed(() => ETAPES_OFFRE[etape.value]?.titre ?? 'Aperçu et publication')
 const suivante = computed(() => ETAPES_OFFRE[etape.value])
-const changeDePartie = computed(() => suivante.value && suivante.value.groupe !== courante.value.groupe)
+const changeDePartie = computed(() => !surApercu.value && suivante.value && suivante.value.groupe !== courante.value.groupe)
 
 function aller(n: number) {
   etape.value = n
@@ -31,7 +38,7 @@ function aller(n: number) {
 // bloqué. Les étapes ainsi contrôlées gardent leurs champs vides en erreur, jusqu'à ce qu'ils soient remplis.
 const cle = (partie: string) => `${props.offre.id}:${partie}`
 provide(CLE_MANQUANTS, computed(() => new Set(champsObligatoires(props.offre).filter(c => !c.ok && etapesControlees.has(cle(c.partie))).map(c => c.label))))
-const manquantsEtape = computed(() => champsObligatoires(props.offre).filter(c => c.partie === courante.value.id && !c.ok))
+const manquantsEtape = computed(() => (surApercu.value ? [] : champsObligatoires(props.offre).filter(c => c.partie === courante.value.id && !c.ok)))
 const alerte = ref(false)
 function continuer() {
   notifier(`« ${courante.value.titre} » enregistré.`)
@@ -60,7 +67,7 @@ async function afficherChamps() {
 function choisir(_id: string, n: number) {
   aller(n)
 }
-defineExpose({ aller })
+defineExpose({ aller, apercu })
 </script>
 
 <template>
@@ -68,22 +75,33 @@ defineExpose({ aller })
     <NavEtapes
       class="parcours__nav"
       :offre="offre"
-      :active="courante.id"
-      :groupe="courante.groupe"
+      :active="surApercu ? undefined : courante.id"
+      :groupe="surApercu ? undefined : courante.groupe"
+      :apercu="{ n: apercu, actif: surApercu }"
       @choisir="choisir"
+      @apercu="aller(apercu)"
     />
 
     <div class="principal">
       <div class="tete">
         <h2 class="tete__titre">
-          {{ courante.titre }}
+          {{ surApercu ? 'Aperçu et publication' : courante.titre }}
         </h2>
         <p class="tete__aide">
-          Étape {{ etape }} sur {{ ETAPES_OFFRE.length }} · {{ courante.aide }}
+          Étape {{ etape }} sur {{ total }} · {{ surApercu ? 'Relisez l\'offre telle que les candidats la verront, puis publiez-la.' : courante.aide }}
         </p>
       </div>
 
-      <div class="corps">
+      <div
+        v-if="surApercu"
+        class="corps corps--apercu"
+      >
+        <slot name="apercu" />
+      </div>
+      <div
+        v-else
+        class="corps"
+      >
         <FormEtape
           :offre="offre"
           :partie="courante.id"
@@ -116,7 +134,7 @@ defineExpose({ aller })
           v-if="!derniere"
           label="Enregistrer et continuer"
           icon="ri:arrow-right-line"
-          :title="`Étape suivante : ${suivante!.titre}`"
+          :title="`Étape suivante : ${titreSuivante}`"
           @click="suivant"
         />
         <slot
@@ -190,6 +208,13 @@ defineExpose({ aller })
   padding: var(--csp-space-6) var(--csp-space-8);
   border: 1px solid var(--border-default-grey);
   background: var(--background-default-grey);
+}
+
+// L'aperçu a déjà son cadre : pas de second cadre autour.
+.corps--apercu {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .transition {

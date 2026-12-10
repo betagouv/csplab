@@ -791,3 +791,13 @@ Puis : le management passe dans « Conditions de travail », sous le télétrava
 Puis : l'aide de l'intitulé ne mentionne plus « (F/H) ajouté automatiquement » (les deux pages).
 Puis : le management seul sur sa ligne, sous la quotité et le télétravail, avant les conditions particulières.
 Puis : lien vers la page employeur (`Organisme.pageEmployeur`), saisi par le superviseur dans l'onglet « Marque employeur » et affiché « Voir la page employeur » dans l'étape « L'organisme ». Adresse de démo fictive. Données de démo : CLE v16.
+
+**Aperçu avant publication** (Alice, 10/12/2026, pages 2 et 2 bis) : les utilisateurs veulent l'aperçu avant de publier.
+Dernière étape « Aperçu et publication » (étape 10 sur 10), dans la même page que les autres : la navigation à gauche
+la montre après la partie 3, « Enregistrer et continuer » de la dernière étape y mène, et les boutons restent au même
+endroit (« Précédent » à gauche ; « Enregistrer et quitter » et « Publier l'offre » à droite, là où était « Enregistrer
+et continuer »). C'est ce qui manquait à l'ancienne page « Vérifier et publier » retirée le 03/12 (boutons ailleurs).
+Le bouton de l'en-tête devient « Vérifier et publier » (« Vérifier l'offre » sans le droit Publier) : il mène à cette
+étape, toujours actif ; « Publier l'offre » reste grisé tant qu'il manque des champs obligatoires. L'étape ne fait pas
+partie des étapes de l'offre (page de l'offre, récapitulatif inchangés). « Publier » de la page de l'offre, de la liste
+et de la carte « À faire » publie toujours directement.
