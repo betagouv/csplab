@@ -71,8 +71,10 @@ def test_every_region_of_the_offers_is_a_filter_choice(db, client: Client):
         ({}, 500),
         ({"q": "infirmier"}, 46),
         ({"q": "infirmier", "lieu": "Nouvelle-Aquitaine"}, 9),
-        ({"q": "projet", "teletravail": "1"}, 21),
-        ({"q": "projet", "teletravail": "1", "lieu": "Île-de-France"}, 5),
+        ({"q": "projet"}, 21),
+        ({"teletravail": "1"}, 117),
+        ({"q": "projet", "teletravail": "1"}, 11),
+        ({"q": "projet", "teletravail": "1", "lieu": "Île-de-France"}, 1),
         ({"q": "zzzzzz"}, 0),
     ],
 )

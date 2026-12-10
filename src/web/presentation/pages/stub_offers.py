@@ -178,7 +178,7 @@ def _generated(index: int) -> dict:
         "versant": versant,
         "employer": employer,
         "since": _NEWEST - timedelta(days=(index * 7) % _DAYS_SPREAD),
-        "telework": domain in _TELEWORK_DOMAINS and index % 2 == 0,
+        "telework": domain in _TELEWORK_DOMAINS and (index // len(_JOBS)) % 2 == 0,
     }
 
 
