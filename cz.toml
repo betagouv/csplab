@@ -11,26 +11,26 @@ schema_pattern = "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert
 [[tool.commitizen.customize.questions]]
 type = "list"
 name = "change_type"
-message = "Select the type of change:"
+message = "Choisir le type de changement :"
 choices = [
-    {value = "feat", name = "feat: introduce new features"},
-    {value = "fix", name = "fix: fix a bug"},
-    {value = "docs", name = "docs: add/update documentation"},
-    {value = "style", name = "style: improve structure / format of the code"},
-    {value = "refactor", name = "refactor: refactor code"},
-    {value = "perf", name = "perf: improve performance"},
-    {value = "test", name = "test: add/update/pass tests"},
-    {value = "build", name = "build: add/update build system or dependencies"},
-    {value = "ci", name = "ci: add/update CI build system"},
-    {value = "chore", name = "chore: miscellaneous changes (config, assets, WIP...)"},
-    {value = "revert", name = "revert: revert a previous commit"}
+    {value = "feat", name = "feat: ajoute une fonctionnalité"},
+    {value = "fix", name = "fix: corrige un bug"},
+    {value = "docs", name = "docs: ajoute ou met à jour la documentation"},
+    {value = "style", name = "style: met en forme le code, sans changer son comportement"},
+    {value = "refactor", name = "refactor: restructure le code"},
+    {value = "perf", name = "perf: améliore les performances"},
+    {value = "test", name = "test: ajoute ou met à jour des tests"},
+    {value = "build", name = "build: modifie le build ou les dépendances"},
+    {value = "ci", name = "ci: modifie la CI"},
+    {value = "chore", name = "chore: autres changements (configuration, fichiers…)"},
+    {value = "revert", name = "revert: annule un commit précédent"}
 ]
 
 # Same list as schema_pattern above.
 [[tool.commitizen.customize.questions]]
 type = "list"
 name = "scope"
-message = "Select the scope:"
+message = "Choisir le scope :"
 choices = [
     {value = "recruteur", name = "recruteur: espace recruteur"},
     {value = "candidatures", name = "candidatures: candidatures et parcours candidat"},
@@ -48,14 +48,14 @@ choices = [
 [[tool.commitizen.customize.questions]]
 type = "input"
 name = "subject"
-message = "Subject (imperative, lowercase, no dot):"
+message = "Sujet (au présent, en minuscules, sans point final) :"
 
 [[tool.commitizen.customize.questions]]
 type = "input"
 name = "body"
-message = "Body (optional, explain WHY):"
+message = "Corps (facultatif, explique pourquoi) :"
 
 [[tool.commitizen.customize.questions]]
 type = "input"
 name = "footer"
-message = "Footer (optional, breaking changes, issues):"
+message = "Pied (facultatif, changement cassant, issues) :"
