@@ -898,3 +898,15 @@ Pour Lucas : candidats au design system parmi les champs maison — ChampDate (c
   Les stories « 2 bis » (étapes en entonnoir) et « 3 ter » (compétences en étiquettes) sont retirées de Storybook.
 - Le code de ces deux variantes (`ordre: 'entonnoir'`, `competences: 'tags'`) reste en place, inutilisé : à supprimer au
   moment de l'intégration, ou plus tôt si Alice le confirme.
+
+## Passe du 10/12/2026 — test : suivi des étapes allégé (story « 2 ter »)
+
+Proposition à tester, la story 2 n'est pas modifiée (option `navAllegee`, clé `NAV_ALLEGEE`) :
+- plus de « Partie N » au-dessus des titres de partie ; la partie 4 devient une simple étape sous un trait ;
+- une seule ligne par étape : numéro discret (sans pastille), titre, et l'état à droite — coche verte si l'étape est
+  complète, pastille avec le nombre de champs obligatoires restants, alerte rouge s'il faut corriger ; « Facultatif »
+  et « Relire l'offre avant de la publier » ne sont plus écrits. Le texte complet de l'état reste lu par les lecteurs
+  d'écran.
+
+Correctif : l'icône des messages sous le champ (« Publié sous la forme », suggestion d'intitulé, fondement juridique)
+passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la ligne du texte.

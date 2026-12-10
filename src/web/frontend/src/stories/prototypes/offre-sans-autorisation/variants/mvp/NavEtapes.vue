@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { GroupeOffre, PartieOffre } from './etapes'
 import type { Offre } from './store'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { avancementEtape, champsObligatoires } from './aide'
 import { ETAPES_OFFRE, GROUPES } from './etapes'
+import { NAV_ALLEGEE } from './nav'
 import TexteEtoile from './TexteEtoile.vue'
 
 // Les étapes de l'offre, regroupées par partie, avec ce qui reste à remplir dans chacune. Sert au formulaire de création
@@ -14,6 +15,9 @@ import TexteEtoile from './TexteEtoile.vue'
 const props = defineProps<{ offre: Offre, active?: PartieOffre, groupe?: GroupeOffre, seule?: GroupeOffre, apercu?: { n: number, actif: boolean } }>()
 const emit = defineEmits<{ choisir: [id: PartieOffre, n: number], apercu: [] }>()
 
+// Version allégée, à tester (Alice, 10/12/2026) : sans « Partie N », une ligne par étape ; l'état passe à droite
+// (coche verte, nombre de champs obligatoires restants, alerte), « Facultatif » n'est plus écrit.
+const allegee = inject(NAV_ALLEGEE, false)
 const champs = computed(() => champsObligatoires(props.offre))
 function etat(id: string) {
   const c = champs.value.filter(x => x.partie === id)
@@ -29,6 +33,7 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
 <template>
   <nav
     class="etapes"
+    :class="{ 'etapes--allegee': allegee }"
     aria-label="Étapes du formulaire"
   >
     <div
@@ -39,7 +44,7 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
     >
       <p class="partie__titre">
         <span
-          v-if="!seule"
+          v-if="!seule && !allegee"
           class="partie__num"
         >Partie {{ g.n }}</span>
         {{ g.titre }}
@@ -56,26 +61,51 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
             :aria-current="active === e.id ? 'step' : undefined"
             @click="emit('choisir', e.id, e.n)"
           >
-            <span class="etape__num">{{ e.n }}</span>
-            <span class="etape__corps">
+            <template v-if="allegee">
+              <span class="etape__num">{{ e.n }}</span>
               <span class="etape__titre">{{ e.titre }}</span>
+              <span class="sr-only">, {{ avancementEtape(e.total, e.reste, e.invalides).replace('*', '') }}</span>
+              <CspIcon
+                v-if="e.invalides"
+                class="etape__etat etape__etat--erreur"
+                name="ri:error-warning-fill"
+                :size="16"
+              />
+              <CspIcon
+                v-else-if="e.total && !e.reste"
+                class="etape__etat etape__etat--ok"
+                name="ri:checkbox-circle-fill"
+                :size="16"
+              />
               <span
-                class="etape__reste"
-                :class="{ 'etape__reste--ok': e.total && !e.reste, 'etape__reste--erreur': e.invalides }"
-              >
-                <CspIcon
-                  v-if="e.total && !e.reste"
-                  name="ri:checkbox-circle-fill"
-                  :size="14"
-                />
-                <CspIcon
-                  v-else-if="e.invalides"
-                  name="ri:error-warning-fill"
-                  :size="14"
-                />
-                <TexteEtoile :texte="avancementEtape(e.total, e.reste, e.invalides)" />
+                v-else-if="e.reste"
+                class="etape__compte"
+                aria-hidden="true"
+                :title="`${e.reste} champ${e.reste > 1 ? 's' : ''} obligatoire${e.reste > 1 ? 's' : ''} à remplir`"
+              >{{ e.reste }}</span>
+            </template>
+            <template v-else>
+              <span class="etape__num">{{ e.n }}</span>
+              <span class="etape__corps">
+                <span class="etape__titre">{{ e.titre }}</span>
+                <span
+                  class="etape__reste"
+                  :class="{ 'etape__reste--ok': e.total && !e.reste, 'etape__reste--erreur': e.invalides }"
+                >
+                  <CspIcon
+                    v-if="e.total && !e.reste"
+                    name="ri:checkbox-circle-fill"
+                    :size="14"
+                  />
+                  <CspIcon
+                    v-else-if="e.invalides"
+                    name="ri:error-warning-fill"
+                    :size="14"
+                  />
+                  <TexteEtoile :texte="avancementEtape(e.total, e.reste, e.invalides)" />
+                </span>
               </span>
-            </span>
+            </template>
           </button>
         </li>
       </ol>
@@ -86,7 +116,10 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
       :class="{ 'partie--active': apercu.actif }"
     >
       <!-- Même présentation que les autres parties (Alice, 10/12/2026) -->
-      <p class="partie__titre">
+      <p
+        v-if="!allegee"
+        class="partie__titre"
+      >
         <span class="partie__num">Partie {{ GROUPES.length + 1 }}</span>
         Vérification avant publication
       </p>
@@ -100,7 +133,14 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
             @click="emit('apercu')"
           >
             <span class="etape__num">{{ apercu.n }}</span>
-            <span class="etape__corps">
+            <span
+              v-if="allegee"
+              class="etape__titre"
+            >Aperçu et publication</span>
+            <span
+              v-else
+              class="etape__corps"
+            >
               <span class="etape__titre">Aperçu et publication</span>
               <span class="etape__reste">Relire l'offre avant de la publier</span>
             </span>
@@ -230,5 +270,76 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
   &--erreur {
     color: var(--text-default-error);
   }
+}
+.etapes--allegee {
+  gap: var(--csp-space-4);
+
+  .partie ol {
+    gap: 0;
+    margin-top: var(--csp-space-1);
+  }
+
+  // La dernière étape, seule : un trait au-dessus au lieu d'un titre de partie.
+  .partie--fin {
+    padding-top: var(--csp-space-3);
+    border-top: 1px solid var(--border-default-grey);
+  }
+
+  .etape {
+    padding: 6px var(--csp-space-2);
+  }
+
+  .etape__num {
+    width: auto;
+    height: auto;
+    min-width: 1rem;
+    background: none;
+    font-weight: 400;
+    color: var(--text-mention-grey);
+  }
+
+  .etape--active .etape__num {
+    background: none;
+    font-weight: 700;
+    color: var(--text-action-high-blue-france);
+  }
+
+  .etape__titre {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.etape__etat {
+  flex-shrink: 0;
+
+  &--ok {
+    color: var(--text-default-success);
+  }
+
+  &--erreur {
+    color: var(--text-default-error);
+  }
+}
+
+.etape__compte {
+  flex-shrink: 0;
+  min-width: 1.25rem;
+  padding: 0 var(--csp-space-1);
+  border-radius: 1rem;
+  background: var(--background-contrast-grey);
+  font-size: var(--csp-font-size-xs);
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  color: var(--text-default-grey);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 </style>

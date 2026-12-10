@@ -1282,7 +1282,9 @@ function formater() {
   font-size: 0.75rem;
   color: var(--text-default-info);
 
-  > :deep(svg) {
+  // L'icône reste sur la ligne du texte (les icônes du kit sont en bloc par défaut).
+  > svg {
+    display: inline-block;
     margin-right: var(--csp-space-1);
     vertical-align: -3px;
   }

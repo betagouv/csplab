@@ -24,7 +24,7 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-function story(depart: Record<string, unknown>, publier = true, options: { competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: 'classique' | 'entonnoir' } = {}): Story['render'] {
+function story(depart: Record<string, unknown>, publier = true, options: { competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: 'classique' | 'entonnoir', navAllegee?: boolean } = {}): Story['render'] {
   return () => ({
     components: { AtsApp },
     setup: () => ({ depart, publier, options }),
@@ -34,6 +34,8 @@ function story(depart: Record<string, unknown>, publier = true, options: { compe
 
 export const MesOffres: Story = { name: '1. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
 export const Creer: Story = { name: '2. Créer une offre — formulaire vide en étapes', render: story({ nom: 'creation' }) }
+// Test (Alice, 10/12/2026) : bloc de suivi des étapes allégé, une ligne par étape, sur une offre en cours pour voir les états.
+export const NavAllegee: Story = { name: '2 ter. Test — suivi des étapes allégé', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }, true, { navAllegee: true }) }
 // Parcours principal retenu (Alice, 10/12/2026) : la story 2 et l'affichage 3 bis des compétences. Les variantes
 // « 2 bis » (étapes en entonnoir) et « 3 ter » (compétences en étiquettes) sont retirées de la liste.
 export const Rediger: Story = { name: '3. Formulaire en étapes — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
