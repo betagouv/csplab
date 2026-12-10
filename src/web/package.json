@@ -29,9 +29,9 @@
     "icons:check": "node frontend/scripts/build-icons.mjs --check"
   },
   "dependencies": {
-    "@atlaskit/pragmatic-drag-and-drop": "^3.1.0",
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "^3.2.1",
-    "@atlaskit/pragmatic-drag-and-drop-hitbox": "^2.2.2",
+    "@atlaskit/pragmatic-drag-and-drop-hitbox": "^3.0.0",
     "@atlaskit/pragmatic-drag-and-drop-live-region": "^2.1.0",
     "@iconify/vue": "^5.0.5",
     "@pinia/colada": "^2.0.0",

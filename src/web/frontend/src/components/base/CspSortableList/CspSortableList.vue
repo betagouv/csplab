@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T">
 import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index'
 import { announce } from '@atlaskit/pragmatic-drag-and-drop-live-region'
-import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
-import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder'
+import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
+import { reorder } from '@atlaskit/pragmatic-drag-and-drop/utils/reorder'
 import { onMounted, useId } from 'vue'
 import { SORTABLE_ITEM_TYPE } from '@/composables/dnd/useDraggableElement'
 import CspSortableListItem from './CspSortableListItem.vue'

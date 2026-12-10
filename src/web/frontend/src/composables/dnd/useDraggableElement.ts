@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { draggable } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
 import { ref, watch } from 'vue'
 
 export const SORTABLE_ITEM_TYPE = 'csp-sortable-item' as const
