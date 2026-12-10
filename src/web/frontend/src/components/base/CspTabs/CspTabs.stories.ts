@@ -197,6 +197,28 @@ export const WithIcons: Story = {
   },
 }
 
+export const Overflowing: Story = {
+  name: 'Rangée qui déborde',
+  args: {
+    tabs: [
+      { value: 'tab-1', label: 'Informations générales' },
+      { value: 'tab-2', label: 'Pièces jointes et documents' },
+      { value: 'tab-3', label: 'Historique des échanges' },
+    ],
+    defaultValue: 'tab-3',
+  },
+  parameters: {
+    viewport: {
+      defaultViewport: 'mobile1',
+    },
+    docs: {
+      description: {
+        story: 'Quand les onglets ne tiennent pas sur la largeur, la rangée défile horizontalement, et l\'onglet actif est visible dès l\'affichage.',
+      },
+    },
+  },
+}
+
 export const WithIndicator: Story = {
   name: 'Avec pastille',
   args: {
