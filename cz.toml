@@ -32,8 +32,8 @@ type = "list"
 name = "scope"
 message = "Choisir le scope :"
 choices = [
-    {value = "recruteur", name = "recruteur: espace recruteur"},
-    {value = "candidatures", name = "candidatures: candidatures et parcours candidat"},
+    {value = "recruteur", name = "recruteur: ATS, gestion des candidatures comprise"},
+    {value = "candidatures", name = "candidatures: site grand public et espace candidat"},
     {value = "messages", name = "messages: messagerie"},
     {value = "identite", name = "identite: authentification et comptes"},
     {value = "ingestion", name = "ingestion: service d'ingestion"},
