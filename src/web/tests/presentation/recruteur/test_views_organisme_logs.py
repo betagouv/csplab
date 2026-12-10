@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
+import pytest
 from django.urls import reverse
 from rest_framework import status
 
@@ -60,6 +61,45 @@ def _superviseur(test_user):
         role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
     )
     return organisme
+
+
+@pytest.fixture
+def staff_client(api_client):
+    api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
+    return api_client
+
+
+def _agent_responsable_of_the_organisme(test_user):
+    agent, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.AGENT, utilisateur=test_user
+    )
+    RecrutementAgentDjangoFactory(
+        recrutement=RecrutementDjangoFactory(organisme=organisme),
+        agent=agent,
+        role=AgentRecrutementRole.RESPONSABLE.value,
+    )
+    return organisme.pk
+
+
+def _another_organisme_for_a_superviseur(test_user):
+    _superviseur(test_user)
+    return OrganismeDjangoFactory().pk
+
+
+def _unknown_organisme_for_a_superviseur(test_user):
+    _superviseur(test_user)
+    return uuid4()
+
+
+def _unknown_organisme(test_user):
+    return uuid4()
+
+
+def _deleted_organisme(test_user):
+    organisme = _superviseur(test_user)
+    organisme.supprime_le = datetime.now(tz=timezone.utc)
+    organisme.save(update_fields=["supprime_le"])
+    return organisme.pk
 
 
 def _object_ids(response):
@@ -176,32 +216,47 @@ class TestOrganismeLogsView:
 
         assert _object_ids(response) == [str(organisme.pk)]
 
-    def test_agent_of_the_organisme_is_not_found_even_as_responsable(
-        self, authenticated_client, test_user
-    ):
-        agent, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.AGENT, utilisateur=test_user
-        )
-        RecrutementAgentDjangoFactory(
-            recrutement=RecrutementDjangoFactory(organisme=organisme),
-            agent=agent,
-            role=AgentRecrutementRole.RESPONSABLE.value,
-        )
+    @pytest.mark.parametrize(
+        ("client_fixture", "prepare"),
+        [
+            pytest.param(
+                "authenticated_client",
+                _agent_responsable_of_the_organisme,
+                id="agent_even_as_responsable",
+            ),
+            pytest.param(
+                "authenticated_client",
+                _another_organisme_for_a_superviseur,
+                id="superviseur_of_another_organisme",
+            ),
+            pytest.param(
+                "authenticated_client",
+                _unknown_organisme_for_a_superviseur,
+                id="unknown_organisme_for_a_superviseur",
+            ),
+            pytest.param(
+                "staff_client",
+                _unknown_organisme,
+                id="unknown_organisme_for_staff",
+            ),
+            pytest.param(
+                "authenticated_client",
+                _deleted_organisme,
+                id="deleted_organisme_for_a_superviseur",
+            ),
+            pytest.param(
+                "staff_client",
+                _deleted_organisme,
+                id="deleted_organisme_for_staff",
+            ),
+        ],
+    )
+    def test_is_not_found(self, request, test_user, client_fixture, prepare):
+        organisme_uuid = prepare(test_user)
 
-        _assert_not_found(authenticated_client.get(_url(organisme.pk)))
+        response = request.getfixturevalue(client_fixture).get(_url(organisme_uuid))
 
-    def test_superviseur_of_another_organisme_is_not_found(
-        self, authenticated_client, test_user
-    ):
-        _superviseur(test_user)
-        autre_organisme = OrganismeDjangoFactory()
-
-        _assert_not_found(authenticated_client.get(_url(autre_organisme.pk)))
-
-    def test_unknown_organisme_is_not_found(self, authenticated_client, test_user):
-        _superviseur(test_user)
-
-        _assert_not_found(authenticated_client.get(_url(uuid4())))
+        _assert_not_found(response)
 
     def test_candidat_names_are_empty(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
