@@ -86,6 +86,7 @@ export default antfu(
     stylistic: {
       overrides: {
         'antfu/curly': 'off',
+        'antfu/reasonable-newline': 'off',
         'curly': ['error', 'all'],
         'style/brace-style': ['error', 'stroustrup', { allowSingleLine: false }],
       },
