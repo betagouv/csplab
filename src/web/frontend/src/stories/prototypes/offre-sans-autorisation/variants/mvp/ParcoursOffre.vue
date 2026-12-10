@@ -133,7 +133,7 @@ defineExpose({ aller })
     <CspDialog
       v-model:open="alerte"
       title="Vous n'avez pas rempli tous les champs obligatoires"
-      size="sm"
+      size="md"
     >
       <p class="alerte__texte">
         {{ manquantsEtape.length > 1 ? `${manquantsEtape.length} champs obligatoires sont vides` : '1 champ obligatoire est vide' }} sur cette étape.
