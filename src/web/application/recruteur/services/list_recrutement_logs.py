@@ -1,0 +1,36 @@
+from uuid import UUID
+
+from application.identite.context_services.permission_service import (
+    PermissionService,
+)
+from application.recruteur.context_services.recrutement_agent_service import (
+    RecrutementAgentService,
+)
+from domain.identite.value_objects.permission_action import PermissionAction
+from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from infrastructure.django_apps.commons.models import AuditLogModel, AuditLogQuerySet
+from infrastructure.django_apps.users.models import UserModel
+
+
+def list_recrutement_logs(
+    *, organisme_id: UUID, recrutement_id: UUID, utilisateur: UserModel
+) -> AuditLogQuerySet:
+    PermissionService().authorize(
+        action=PermissionAction.LIST_RECRUTEMENT_LOGS,
+        utilisateur=utilisateur,
+        organisme_id=organisme_id,
+        recrutement_id=recrutement_id,
+    )
+
+    RecrutementAgentService(
+        organisme_id=organisme_id, recrutement_id=recrutement_id
+    ).check_recrutement_belongs_to_organisme()
+
+    candidature_ids = CandidatureModel.objects.by_recrutement(recrutement_id).values(
+        "pk"
+    )
+    return (
+        AuditLogModel.objects.by_recrutement(recrutement_id, candidature_ids)
+        .with_actor_names()
+        .with_candidat_names()
+    )

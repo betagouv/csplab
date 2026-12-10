@@ -62,6 +62,7 @@ from presentation.recruteur.views.recrutement_listes import (
     RecrutementsActifsView,
     RecrutementsArchivesView,
 )
+from presentation.recruteur.views.recrutement_logs import RecrutementLogsView
 from presentation.recruteur.views.recrutement_params import (
     InitRecrutementEtapeView,
     RecrutementEtapeView,
@@ -153,6 +154,11 @@ urlpatterns = [
         "organismes/<uuid:organisme_uuid>/recrutements/<uuid:recrutement_uuid>/liste",
         RecrutementListeView.as_view(),
         name="organisme_recrutement_liste",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/recrutements/<uuid:recrutement_uuid>/logs",
+        RecrutementLogsView.as_view(),
+        name="organisme_recrutement_logs",
     ),
     path(
         "organismes/<uuid:organisme_uuid>/recrutements/<uuid:recrutement_uuid>/candidatures/etape",

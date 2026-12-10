@@ -861,6 +861,9 @@ class AuditLogSerializer(serializers.ModelSerializer):
     event_name = serializers.CharField(source="action", max_length=255)
     utilisateur_prenom = serializers.CharField()
     utilisateur_nom = serializers.CharField()
+    candidat_prenom = serializers.CharField()
+    candidat_nom = serializers.CharField()
+    details = serializers.DictField()
     type = serializers.CharField(source="details.type", allow_null=True)
     related_type = serializers.CharField(source="details.related_type", allow_null=True)
     name = serializers.CharField(source="details.name", allow_null=True)
@@ -876,6 +879,11 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "type",
             "related_type",
             "name",
+            "object_type",
+            "object_id",
+            "details",
+            "candidat_prenom",
+            "candidat_nom",
         ]
 
 

@@ -44,6 +44,14 @@ class AuditLogQuerySet(models.QuerySet):
             object_type=ObjectType.CANDIDATURE, object_id=candidature_id
         ).order_by("-occurred_at", "-id")
 
+    def by_recrutement(
+        self, recrutement_id: UUID, candidature_ids: models.QuerySet
+    ) -> "AuditLogQuerySet":
+        return self.filter(
+            Q(object_type=ObjectType.RECRUTEMENT, object_id=recrutement_id)
+            | Q(object_type=ObjectType.CANDIDATURE, object_id__in=candidature_ids)
+        ).order_by("-occurred_at", "-id")
+
     def with_actor_names(self) -> "AuditLogQuerySet":
         actor = UserModel.objects.filter(username=OuterRef("actor_id"))
         return self.annotate(
@@ -52,6 +60,19 @@ class AuditLogQuerySet(models.QuerySet):
             ),
             utilisateur_nom=Coalesce(
                 Subquery(actor.values("last_name")[:1]), Value("")
+            ),
+        )
+
+    def with_candidat_names(self) -> "AuditLogQuerySet":
+        candidat = UserModel.objects.filter(
+            profil_candidat__candidatures__id=OuterRef("object_id")
+        )
+        return self.annotate(
+            candidat_prenom=Coalesce(
+                Subquery(candidat.values("first_name")[:1]), Value("")
+            ),
+            candidat_nom=Coalesce(
+                Subquery(candidat.values("last_name")[:1]), Value("")
             ),
         )
 
