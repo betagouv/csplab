@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { Offre } from './store'
-import { computed, nextTick, provide, ref } from 'vue'
+import { computed, inject, nextTick, provide, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { champsObligatoires, CLE_MANQUANTS, etapesControlees } from './aide'
+import { avancementEtape, champsObligatoires, CLE_MANQUANTS, etapesControlees } from './aide'
 import { ETAPES_OFFRE, GROUPES } from './etapes'
 import FormEtape from './FormEtape.vue'
-import { useNav } from './nav'
+import { NAV_ALLEGEE, useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
+import TexteEtoile from './TexteEtoile.vue'
 
 // Formulaire de création, une page par étape (retour Alice du 25/11/2026). À gauche, les étapes regroupées dans les
 // deux grandes parties : « Annonce visible du candidat » et « Formulaire de candidature » (et « Diffusion »). Les étapes restent
@@ -38,6 +39,14 @@ function aller(n: number) {
 // bloqué. Les étapes ainsi contrôlées gardent leurs champs vides en erreur, jusqu'à ce qu'ils soient remplis.
 const cle = (partie: string) => `${props.offre.id}:${partie}`
 provide(CLE_MANQUANTS, computed(() => new Set(champsObligatoires(props.offre).filter(c => !c.ok && etapesControlees.has(cle(c.partie))).map(c => c.label))))
+// Suivi allégé (test, Alice 10/12/2026) : l'avancement de l'étape, retiré de la navigation, s'affiche près du bouton.
+const allegee = inject(NAV_ALLEGEE, false)
+const etatEtape = computed(() => {
+  const c = surApercu.value ? [] : champsObligatoires(props.offre).filter(x => x.partie === courante.value.id)
+  const reste = c.filter(x => !x.ok).length
+  const invalides = c.filter(x => x.invalide).length
+  return { total: c.length, reste, invalides, texte: avancementEtape(c.length, reste, invalides) }
+})
 const manquantsEtape = computed(() => (surApercu.value ? [] : champsObligatoires(props.offre).filter(c => c.partie === courante.value.id && !c.ok)))
 const alerte = ref(false)
 function continuer() {
@@ -129,6 +138,23 @@ defineExpose({ aller, apercu })
           @click="aller(etape - 1)"
         />
         <span class="nav__espace" />
+        <p
+          v-if="allegee && !derniere && etatEtape.total"
+          class="nav__etat"
+          :class="{ 'nav__etat--ok': !etatEtape.reste, 'nav__etat--erreur': etatEtape.invalides }"
+        >
+          <CspIcon
+            v-if="etatEtape.invalides"
+            name="ri:error-warning-fill"
+            :size="16"
+          />
+          <CspIcon
+            v-else-if="!etatEtape.reste"
+            name="ri:checkbox-circle-fill"
+            :size="16"
+          />
+          <TexteEtoile :texte="etatEtape.texte" />
+        </p>
         <!-- « Enregistrer et continuer », avec une confirmation (retours tests 09/12/2026, Alice 10/12/2026) -->
         <CspButton
           v-if="!derniere"
@@ -235,6 +261,23 @@ defineExpose({ aller, apercu })
 
 .nav__espace {
   flex: 1;
+}
+
+.nav__etat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--csp-space-1);
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
+
+  &--ok {
+    color: var(--text-default-success);
+  }
+
+  &--erreur {
+    color: var(--text-default-error);
+  }
 }
 
 .alerte__texte {

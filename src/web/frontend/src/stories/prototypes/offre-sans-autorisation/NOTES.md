@@ -910,3 +910,6 @@ Proposition à tester, la story 2 n'est pas modifiée (option `navAllegee`, clé
 
 Correctif : l'icône des messages sous le champ (« Publié sous la forme », suggestion d'intitulé, fondement juridique)
 passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la ligne du texte.
+- Suite (Alice, 10/12/2026) : l'avancement de l'étape en toutes lettres (« Reste 2 champs obligatoires * sur 4 »,
+  « Étape complétée », « 1 champ à corriger ») s'affiche à gauche du bouton « Enregistrer et continuer », seulement
+  dans la story de test ; rien pour une étape facultative.
