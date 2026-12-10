@@ -88,6 +88,9 @@ class AuditLogQuerySet(models.QuerySet):
             ),
         )
 
+    def without_candidat_names(self) -> "AuditLogQuerySet":
+        return self.annotate(candidat_prenom=Value(""), candidat_nom=Value(""))
+
 
 class AuditLogModel(BaseDatedModel):
     event_id = models.UUIDField(db_index=True, null=True)
