@@ -137,6 +137,8 @@ export interface Offre {
   fondementJuridique: string
   metier: string
   competences: string[]
+  /** Niveau attendu par compétence, de 1 à 3, facultatif (Alice, 10/12/2026). */
+  niveauxCompetences?: Record<string, number>
   descriptifEmployeur: string
   presentation: string
   missions: string
@@ -275,6 +277,14 @@ export const TEMPS_TRAVAIL = [
   { value: 'non_complet', label: 'Temps non complet (moins de 35 heures par semaine)' },
 ]
 /** Limites de caractères des champs texte (retours tests, 09/12/2026 ; valeurs à confirmer avec Choisir le Service Public). */
+/** Niveaux attendus d'une compétence (Alice, 10/12/2026 ; libellés à valider). */
+export const NIVEAUX_COMPETENCE = [
+  { value: 1, label: 'Notions' },
+  { value: 2, label: 'Maîtrise' },
+  { value: 3, label: 'Expertise' },
+]
+export const niveauCompetence = (n?: number) => NIVEAUX_COMPETENCE.find(x => x.value === n)?.label
+
 export const LIMITES = { titre: 150, missions: 4000, profil: 2000, descriptifEmployeur: 1000, presentation: 2000, conditions: 1000, remuneration: 150, infosComplementaires: 1000 } as const
 /** Intitulé tel que publié : « (F/H) » ajouté automatiquement, comme sur Choisir le Service Public (retours tests, 09/12/2026). */
 export function titreAffiche(titre: string): string {

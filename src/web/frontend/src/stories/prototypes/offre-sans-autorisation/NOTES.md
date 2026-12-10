@@ -801,3 +801,14 @@ Le bouton de l'en-tête devient « Vérifier et publier » (« Vérifier l'offre
 étape, toujours actif ; « Publier l'offre » reste grisé tant qu'il manque des champs obligatoires. L'étape ne fait pas
 partie des étapes de l'offre (page de l'offre, récapitulatif inchangés). « Publier » de la page de l'offre, de la liste
 et de la carte « À faire » publie toujours directement.
+Puis : « Publier » passe partout par cette étape (Alice, 10/12/2026) : page d'une offre en préparation, action de la ligne
+dans « Mes offres » et colonne « Prochaine étape » affichent « Vérifier et publier » et ouvrent l'étape « Aperçu et
+publication » (`ecranApercu` dans `suivi.ts`). La fenêtre de confirmation « Publier l'offre ? » de la liste (03/12) est
+retirée : l'aperçu la remplace.
+
+**Nombre de postes obligatoire** (Alice, 10/12/2026), dans les deux ordres ; 1 par défaut, donc en erreur seulement
+s'il est vidé.
+
+**Niveau des compétences** (Alice, 10/12/2026) : pour chaque compétence cochée, un niveau attendu facultatif de 1 à 3
+(`NiveauCompetence.vue`, `Offre.niveauxCompetences`) ; un clic sur le niveau choisi le retire. Libellés à valider :
+1 notions, 2 maîtrise, 3 expertise (dans l'aide du champ et au survol). Repris dans le récapitulatif et l'aperçu.

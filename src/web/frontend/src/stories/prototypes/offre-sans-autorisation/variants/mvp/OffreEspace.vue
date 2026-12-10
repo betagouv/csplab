@@ -23,7 +23,7 @@ import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche, UTILISATEUR } from './store'
-import { dateHorsLigne, etatPreparation, publicationTerminee, statutHorsLigne } from './suivi'
+import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, statutHorsLigne } from './suivi'
 import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
@@ -89,7 +89,6 @@ const meta = computed(() => [
 
 // --- Champs obligatoires qui restent à remplir : avancement par étape à gauche, pour une offre en préparation ---
 const champs = computed(() => champsObligatoires(o.value))
-const reste = computed(() => champs.value.filter(c => !c.ok).length)
 function choisirEtape(partie: PartieOffre) {
   const manque = champs.value.some(c => c.partie === partie && !c.ok)
   void allerBloc(partie, modifiable.value && manque)
@@ -287,13 +286,10 @@ function confirmerRetrait() {
       <template v-if="peutPublier">
         <CspButton
           v-if="o.etat === 'brouillon'"
-          label="Publier"
+          label="Vérifier et publier"
           size="sm"
-          icon="ri:send-plane-line"
-          is-icon-left
-          :disabled="Boolean(reste)"
-          :title="reste ? `Encore ${reste} champ${reste > 1 ? 's' : ''} obligatoire${reste > 1 ? 's' : ''} à remplir` : undefined"
-          @click="aller({ nom: 'publier', id: o.id })"
+          icon="ri:arrow-right-line"
+          @click="aller(ecranApercu(o))"
         />
         <CspButton
           v-else-if="enLigne && !horsAts"

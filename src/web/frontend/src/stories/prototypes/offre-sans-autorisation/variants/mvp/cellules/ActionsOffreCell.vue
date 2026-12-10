@@ -6,7 +6,7 @@ import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import { dupliquer } from '../dupliquer'
 import { useNav } from '../nav'
-import { CANAUX_DIFFUSION, dateLongue, db, retirer, sauvegarder, UTILISATEUR } from '../store'
+import { db, retirer, sauvegarder, UTILISATEUR } from '../store'
 import { actionOffre, horsAts } from '../suivi'
 
 // Menu « … » d'une offre. Une seule action pour arrêter la diffusion (retour PO, point 6), appelée « Mettre en pause »
@@ -22,14 +22,10 @@ const hors = computed(() => horsAts(props.row))
 const action = computed(() => props.row.etat === 'retiree' && peutPublier.value && !hors.value
   ? { type: 'remettre', label: 'Remettre en ligne', ecran: { nom: 'offre' as const, id: props.row.id, section: 'remettre' } }
   : actionOffre(props.row, Boolean(peutPublier.value)))
-// Publier depuis la liste demande une confirmation (Alice, 03/12/2026) : ici, on n'a pas relu l'offre avant.
-const publication = ref(false)
-const sites = computed(() => CANAUX_DIFFUSION.filter(c => props.row.canaux.includes(c.id)).map(c => c.nom).join(', '))
+// « Vérifier et publier » ouvre l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026) ; elle remplace la
+// fenêtre de confirmation du 03/12 : on relit l'offre avant de la publier.
 function agir() {
-  if (action.value?.type === 'publier') {
-    publication.value = true
-  }
-  else if (action.value) {
+  if (action.value) {
     aller(action.value.ecran)
   }
 }
@@ -85,43 +81,6 @@ const sections = computed(() => [{
     </CspDropdownMenu>
 
     <CspDialog
-      v-model:open="publication"
-      title="Publier l'offre ?"
-      size="md"
-    >
-      <!-- L'offre dans un bloc, avec son lien (Alice, 03/12/2026) ; en bas, seulement les réponses à la question. -->
-      <div class="publication">
-        <p class="publication__titre">
-          {{ row.titre }}
-        </p>
-        <dl class="publication__infos">
-          <dt>Publiée sur</dt>
-          <dd>{{ sites }}</dd>
-          <dt>Jusqu'au</dt>
-          <dd>{{ dateLongue(row.dateFin) }}</dd>
-        </dl>
-        <CspButton
-          class="publication__voir"
-          label="Voir l'offre"
-          variant="tertiary-no-outline"
-          size="sm"
-          icon="ri:arrow-right-line"
-          @click="aller({ nom: 'offre', id: row.id })"
-        />
-      </div>
-      <template #footer>
-        <CspButton
-          label="Annuler"
-          variant="secondary"
-          @click="publication = false"
-        />
-        <CspButton
-          label="Publier"
-          @click="aller({ nom: 'publier', id: row.id })"
-        />
-      </template>
-    </CspDialog>
-    <CspDialog
       v-model:open="retrait"
       title="Mettre l'offre en pause ?"
       size="sm"
@@ -159,40 +118,5 @@ const sections = computed(() => [{
   margin: 0;
 }
 
-.publication {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--csp-space-3);
-  padding: var(--csp-space-4);
-  background: var(--background-alt-grey);
-}
-
-.publication__titre {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-title-grey);
-}
-
-.publication__infos {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--csp-space-2) var(--csp-space-4);
-  margin: 0;
-
-  dt {
-    color: var(--text-mention-grey);
-  }
-
-  dd {
-    margin: 0;
-    color: var(--text-title-grey);
-  }
-}
-
 // Texte du lien aligné sur les informations.
-.publication__voir {
-  margin-left: -1.0625rem;
-}
 </style>

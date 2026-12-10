@@ -131,8 +131,9 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['metier', true, Boolean(o.metier), 'Métier'],
     ['cadre', true, Boolean(o.ouvertA.length), 'Nature de l\'emploi'],
     ['cadre', true, Boolean(o.statutPoste), 'Statut du poste'],
-    // Nombre de postes : facultatif, 1 par défaut (retours tests, 09/12/2026). Date de vacance : « date non connue »
+    // Nombre de postes : obligatoire, 1 par défaut (Alice, 10/12/2026). Date de vacance : « date non connue »
     // possible pour un poste susceptible d'être vacant.
+    [entonnoir ? 'cadre' : 'poste', true, Number(o.nbPostes) >= 1, 'Nombre de postes'],
     ['cadre', avecDateVacance(o), Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
     ['cadre', true, Boolean(o.categorie), 'Catégorie'],
     ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique du contrat'],

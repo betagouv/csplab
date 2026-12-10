@@ -22,6 +22,7 @@ import ChoixMultiple from './ChoixMultiple.vue'
 import { ordreEtapes } from './etapes'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
+import NiveauCompetence from './NiveauCompetence.vue'
 import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
@@ -163,6 +164,20 @@ const OPTIONS_METIER = computed(() => {
 const optionsCompetences = computed(() => [...new Set([...(metier(o.value.metier)?.competences ?? []), ...o.value.competences])].map(c => ({ value: c, label: c })))
 function cocherCompetence(c: string, v: boolean) {
   o.value.competences = v ? [...o.value.competences, c] : o.value.competences.filter(x => x !== c)
+  if (!v) {
+    choisirNiveau(c, undefined)
+  }
+}
+// Niveau attendu, de 1 à 3, facultatif (Alice, 10/12/2026).
+function choisirNiveau(c: string, n?: number) {
+  const niveaux = { ...o.value.niveauxCompetences }
+  if (n) {
+    niveaux[c] = n
+  }
+  else {
+    delete niveaux[c]
+  }
+  o.value.niveauxCompetences = niveaux
 }
 // Ajout à la main (Alice, 01/12/2026) : bouton « Ajouter des compétences » qui ouvre un panneau latéral, avec une
 // recherche et des cases à cocher. Les compétences déjà choisies y sont précochées (Alice) : on peut aussi les décocher ;
@@ -360,6 +375,7 @@ function formater() {
       >
         <ChampSimple
           label="Nombre de postes"
+          obligatoire
           :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
         >
           <CspInput
@@ -466,7 +482,7 @@ function formater() {
           :offre="o"
           champ="competences"
           label="Compétences"
-          hint="Pré-remplies avec les compétences du métier, modifiables"
+          hint="Pré-remplies avec les compétences du métier, modifiables · Niveau attendu facultatif : 1 notions, 2 maîtrise, 3 expertise"
         >
           <!-- Deux affichages à comparer (retour PO, 01/12/2026) : deux colonnes, ou une étiquette de couleur par type -->
           <div
@@ -482,13 +498,23 @@ function formater() {
                 {{ col.titre }}
                 <span class="competences__nombre">({{ col.liste.filter(c => o.competences.includes(c.value)).length }})</span>
               </legend>
-              <CspCheckbox
+              <div
                 v-for="c in col.liste"
                 :key="c.value"
-                :model-value="o.competences.includes(c.value)"
-                :label="c.label"
-                @update:model-value="(v?: boolean) => cocherCompetence(c.value, Boolean(v))"
-              />
+                class="competence competence--niveau"
+              >
+                <CspCheckbox
+                  :model-value="o.competences.includes(c.value)"
+                  :label="c.label"
+                  @update:model-value="(v?: boolean) => cocherCompetence(c.value, Boolean(v))"
+                />
+                <NiveauCompetence
+                  v-if="o.competences.includes(c.value)"
+                  :competence="c.label"
+                  :model-value="o.niveauxCompetences?.[c.value]"
+                  @update:model-value="(n?: number) => choisirNiveau(c.value, n)"
+                />
+              </div>
               <p
                 v-if="!col.liste.length"
                 class="competences__aucune"
@@ -522,6 +548,13 @@ function formater() {
                 class="type"
                 :class="typeCompetence(c.value) === 'Savoir-faire' ? 'type--savoir-faire' : 'type--connaissance'"
               >{{ typeCompetence(c.value) }}</span>
+              <NiveauCompetence
+                v-if="o.competences.includes(c.value)"
+                class="competence__niveau"
+                :competence="c.label"
+                :model-value="o.niveauxCompetences?.[c.value]"
+                @update:model-value="(n?: number) => choisirNiveau(c.value, n)"
+              />
             </div>
           </fieldset>
           <p
@@ -701,6 +734,7 @@ function formater() {
       >
         <ChampSimple
           label="Nombre de postes"
+          obligatoire
           :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
         >
           <CspInput
@@ -1216,6 +1250,15 @@ function formater() {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--csp-space-1) var(--csp-space-3);
+}
+
+.competence--niveau {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.competence__niveau {
+  margin-left: auto;
 }
 
 .competences-colonnes {

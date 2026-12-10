@@ -4,7 +4,13 @@
 import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { champsObligatoires, manquesAnnonce } from './aide'
+import { ETAPES_OFFRE } from './etapes'
 import { aujourdhui, aValiderParMoi, dateLongue, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
+
+/** Publier passe toujours par l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026). */
+export function ecranApercu(o: Offre): Ecran {
+  return { nom: 'rediger', id: o.id, etape: ETAPES_OFFRE.length + 1 }
+}
 
 export type StatutListe = 'brouillon' | 'validation_attente' | 'validation_refusee' | 'validee' | 'prete' | 'publiee' | 'retiree' | 'archivee'
 
@@ -60,9 +66,9 @@ export function actionAFaire(o: Offre): ActionAFaire | null {
     case 'validation_refusee':
       return { label: 'Corriger l\'offre', ecran: offre }
     case 'validee':
-      return manquesAnnonce(o).length ? { label: 'Compléter l\'offre', ecran: offre } : { label: 'Publier', ecran: { nom: 'publier', id: o.id } }
+      return manquesAnnonce(o).length ? { label: 'Compléter l\'offre', ecran: offre } : { label: 'Vérifier et publier', ecran: ecranApercu(o) }
     case 'prete':
-      return { label: 'Publier', ecran: { nom: 'publier', id: o.id } }
+      return { label: 'Vérifier et publier', ecran: ecranApercu(o) }
     case 'publiee': {
       if (termineBientot(o)) {
         const j = joursRestants(o.dateFin)
@@ -223,7 +229,7 @@ export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, l
     if (champsObligatoires(o).some(c => !c.ok)) {
       return { type: 'continuer', label: 'Compléter', ecran: { nom: 'rediger', id: o.id } }
     }
-    return peutPublier ? { type: 'publier', label: 'Publier', ecran: { nom: 'publier', id: o.id } } : null
+    return peutPublier ? { type: 'publier', label: 'Vérifier et publier', ecran: ecranApercu(o) } : null
   }
   // Offre gérée hors ATS (téléversée) : sa publication se gère ailleurs, pas d'action ici (retour PO, 27/11/2026).
   if (termineBientot(o) && peutPublier && !horsAts(o)) {

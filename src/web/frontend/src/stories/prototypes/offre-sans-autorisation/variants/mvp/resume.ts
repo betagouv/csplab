@@ -5,7 +5,7 @@ import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { champsObligatoires } from './aide'
 import { ordreEtapes } from './etapes'
-import { dateLongue, db, metier, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
+import { dateLongue, db, metier, niveauCompetence, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
 
 export interface LigneResume {
   label: string
@@ -34,7 +34,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     const m = metier(o.metier)
     return [
       l('Métier', m ? `${m.libelle} — ${m.domaine}` : ''),
-      { label: 'Compétences', liste: o.competences.map(c => `${c} · ${typeCompetence(c).toLowerCase()}`) },
+      { label: 'Compétences', liste: o.competences.map(c => [c, typeCompetence(c).toLowerCase(), o.niveauxCompetences?.[c] && `niveau ${o.niveauxCompetences[c]} (${niveauCompetence(o.niveauxCompetences[c])?.toLowerCase()})`].filter(Boolean).join(' · ')) },
     ]
   }
   const lignesOrganisme = () => [

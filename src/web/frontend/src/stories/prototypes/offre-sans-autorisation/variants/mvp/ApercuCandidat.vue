@@ -2,7 +2,7 @@
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avecDateVacance, PIECES, titreAffiche } from './store'
+import { avecDateVacance, niveauCompetence, PIECES, titreAffiche } from './store'
 
 // Aperçu de l'annonce côté candidat. Il n'affiche que le contenu éditorial de l'offre :
 // la fiche de poste et les informations administratives n'y apparaissent pas telles quelles.
@@ -125,7 +125,9 @@ const etiquettes = computed(() => [
             v-for="c in offre.competences"
             :key="c"
           >
-            {{ c }}
+            {{ c }}<template v-if="offre.niveauxCompetences?.[c]">
+              — {{ niveauCompetence(offre.niveauxCompetences[c])?.toLowerCase() }}
+            </template>
           </li>
         </ul>
       </template>
