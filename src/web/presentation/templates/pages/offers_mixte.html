@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% load dsfr_tags vite_tags %}
+{% load static dsfr_tags vite_tags %}
 {% block page_title %}
     Offres d'emploi ({{ list_label }})
 {% endblock page_title %}
@@ -13,6 +13,7 @@
          data-detail-url-template="{% url detail_url_name 0 %}"
          data-favorite-url-template="{% url favorite_url_name 0 %}"
          data-login-url="{{ login_url }}"
+         data-alert-url="{% url 'candidate:alert_edit' %}"
          data-csrf-token="{{ csrf_token }}"
          data-per-page="10">
         <section class="fr-container fr-pb-4w">
@@ -20,12 +21,15 @@
             {% include "pages/components/_offers_filters_form.html" %}
         </section>
         <section class="fr-background-alt--blue-france fr-py-6w">
-            <div data-offers-results>{% include "pages/components/_offers_results.html" %}</div>
+            <div class="fr-container">
+                <div data-offers-results>{% include "pages/components/_offers_results.html" %}</div>
+            </div>
         </section>
     </div>
     {{ favorites|json_script:favorites_script_id }}
 {% endblock main %}
 {% block page_js %}
+    <script src="{% static 'js/drawer.js' %}" defer nonce="{{ csp_nonce }}"></script>
     {% if vite_dev %}
         <script type="module" src="{% vite_dev_asset '@vite/client' %}"></script>
         <script type="module"

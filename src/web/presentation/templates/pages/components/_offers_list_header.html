@@ -1,0 +1,18 @@
+<div class="fr-grid-row fr-grid-row--middle fr-grid-row--gutters fr-mb-3w">
+    <div class="fr-col-12 fr-col-md">
+        <h2 class="fr-h5 fr-mb-0"
+            data-offers-count
+            {% if mode == "mixte" %}aria-live="polite"{% endif %}>
+            {{ total }} offre{{ total|pluralize }} d'emploi trouvée{{ total|pluralize }}
+        </h2>
+    </div>
+    <div class="fr-col-12 fr-col-md-auto">
+        <div class="csplab-offers-actions">
+            <a class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-notification-3-line fr-btn--icon-left"
+               href="{% url 'candidate:alert_edit' %}?creation=1&amp;q={{ query|urlencode }}&amp;lieu={{ location|urlencode }}"
+               data-drawer-open>Créer une alerte</a>
+            <button type="button"
+                    class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-rss-line fr-btn--icon-right">Flux RSS</button>
+        </div>
+    </div>
+</div>

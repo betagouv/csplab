@@ -1,0 +1,39 @@
+@use '../abstracts' as *;
+
+.csplab-offers-grid {
+  list-style: none;
+  padding-left: 0;
+}
+
+.csplab-offers-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $sp-1w;
+}
+
+.csplab-offer-card {
+  .fr-card__title {
+    padding-right: $sp-2w;
+  }
+}
+
+.csplab-offer-card__favorite {
+  position: absolute;
+  top: $sp-1w;
+  right: $sp-1w;
+  z-index: 2;
+
+  .fr-btn {
+    align-items: center;
+    font-size: 0;
+    height: 2.75rem;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0;
+    width: 2.75rem;
+
+    &::after {
+      margin: 0;
+    }
+  }
+}
