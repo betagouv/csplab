@@ -105,11 +105,7 @@ class CandidatureNotesView(ConditionalGetMixin, NoteBaseView, ListAPIView):
         return (
             None
             if page is None
-            else with_authorized_actions(
-                page,
-                recrutement_id=self.kwargs["recrutement_uuid"],
-                utilisateur=self.request.user,
-            )
+            else with_authorized_actions(page, utilisateur=self.request.user)
         )
 
     def post(

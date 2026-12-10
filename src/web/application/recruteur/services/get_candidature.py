@@ -18,7 +18,7 @@ from infrastructure.django_apps.recruteur.models.etape import (
     etapes_ordonnees,
 )
 from infrastructure.django_apps.recruteur.models.recrutement import (
-    RecrutementAgentModel,
+    recrutement_role_of,
 )
 from infrastructure.django_apps.users.models import UserModel
 
@@ -54,20 +54,17 @@ def get_candidature(
             )
             .with_detail()
             .with_tags()
+            .annotate(
+                recrutement_role=recrutement_role_of(
+                    recrutement_id, utilisateur.username
+                )
+            )
             .get()
         )
     except CandidatureModel.DoesNotExist as error:
         raise candidature_service.inaccessible(
             RecrutementCandidatureInexistante(candidature_id)
         ) from error
-
-    recrutement_role = (
-        RecrutementAgentModel.objects.by_recrutement_and_agent(
-            recrutement_id, utilisateur.username
-        )
-        .values_list("role", flat=True)
-        .first()
-    )
 
     return CandidatureDetail(
         candidature=candidature,
@@ -81,6 +78,7 @@ def get_candidature(
             )
         ),
         authorized_actions=authorized_actions_of_recrutement(
-            organisme_role, recrutement_role
+            organisme_role,
+            candidature.recrutement_role,  # type: ignore[attr-defined]
         ),
     )

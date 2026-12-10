@@ -34,12 +34,14 @@ NOMBRE_REQUETES_ATTENDU = (
     + 1  # organisme
     + 1  # agent's role
     + 1  # recrutement belongs to organisme (exists check)
-    + 1  # agent's role on the recrutement
     + 1  # candidature + candidat, utilisateur, etape, recrutement, offre
     + 1  # prefetch recrutement etapes
     + 1  # prefetch tags_liaisons (tag via select_related)
     + 1  # latest CV
     + 1  # navigation within the etape
+)
+NOMBRE_REQUETES_AGENT_ATTENDU = (
+    NOMBRE_REQUETES_ATTENDU + 1  # authorize reads the agent's role on the recrutement
 )
 
 
@@ -236,3 +238,24 @@ class TestCandidatureDetailView:
         assert len(response.json()["navigation_candidature_uuids"]) == (
             NOMBRE_CANDIDATURES_ETAPE
         )
+
+    def test_agent_does_not_reread_its_role_on_the_recrutement(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        agent, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(
+                role=AgentOrganismeRole.AGENT, utilisateur=test_user
+            )
+        )
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=agent,
+            role=AgentRecrutementRole.RECRUTEUR.value,
+        )
+
+        with django_assert_num_queries(NOMBRE_REQUETES_AGENT_ATTENDU):
+            response = authenticated_client.get(
+                _detail_url(organisme.id, recrutement.pk, candidature.id)
+            )
+
+        assert response.status_code == status.HTTP_200_OK
