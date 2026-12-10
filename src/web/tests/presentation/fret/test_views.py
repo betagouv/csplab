@@ -362,6 +362,17 @@ class TestOffreDetailView:
         assert "CV, Lettre de motivation" in content
         assert "LETTRE_MOTIVATION" not in content
 
+    def test_shows_optional_documents_labels(self, client, source):
+        offer = OfferDjangoFactory(
+            source=source,
+            criteria={"documents_optionnels": ["PORTFOLIO"]},
+        )
+
+        content = client.get(self.url(source, offer)).content.decode()
+
+        assert "Documents facultatifs" in content
+        assert "Portfolio" in content
+
     def test_shows_conditions_in_readable_rows(self, client, source):
         offer = OfferDjangoFactory(
             source=source,
