@@ -2,7 +2,7 @@
 titre: "Offres : un texte vide ou une liste vide est rejeté"
 type: non_retrocompatible
 date: 2026-12-10
-pr: 1
+pr: 2916
 liens:
   - https://github.com/betagouv/csplab/issues/2578
 ---
