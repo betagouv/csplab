@@ -6,6 +6,8 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useManquants } from './aide'
 import Compteur from './Compteur.vue'
 
+// Harmonisation (Alice, 10/12/2026) : même cadre que ChampSimple et que les champs du kit (libellé 14 px gras, aide
+// grise sous le libellé, message sous le champ). Le conseil 💡 prend le format « information » bleu, comme les autres.
 // Un champ de l'annonce avec son aide légère : un conseil 💡 qui réagit à la saisie (un seul format d'aide,
 // retour Alice du 25/11/2026 : plus de « ? » à côté du libellé), une alerte au besoin, et l'indication « repris de la fiche » tant que le texte n'a pas été adapté.
 // « Requis pour la validation » signale les champs déterminants pour la DAR.
@@ -90,6 +92,10 @@ const a = computed(() => {
     >
       {{ hint }}
     </p>
+    <div
+      v-if="label"
+      class="champ__espace"
+    />
     <slot />
     <!-- Aide ou erreur à gauche, compteur à droite, sur la même ligne (Alice, 10/12/2026) -->
     <div
@@ -113,8 +119,8 @@ const a = computed(() => {
         :class="`champ__alerte--${a.niveau}`"
       >
         <CspIcon
-          :name="a.niveau === 'attention' ? 'ri:error-warning-line' : 'ri:lightbulb-line'"
-          :size="14"
+          :name="a.niveau === 'attention' ? 'ri:error-warning-fill' : 'ri:information-fill'"
+          :size="16"
         />
         {{ a.texte }}
       </p>
@@ -132,7 +138,10 @@ const a = computed(() => {
 .champ {
   display: flex;
   flex-direction: column;
-  gap: var(--csp-space-1);
+}
+
+.champ__espace {
+  height: var(--csp-field-label-gap, 0.5rem);
 }
 
 .champ__tete {
@@ -143,13 +152,15 @@ const a = computed(() => {
 }
 
 .champ__hint {
-  margin: var(--csp-space-1) 0 0;
+  margin: var(--csp-field-hint-gap, 0.25rem) 0 0;
   font-size: 0.75rem;
   color: var(--text-mention-grey);
 }
 
 .champ__label {
-  font-weight: var(--csp-font-weight-bold);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-default-grey);
 }
 
 .champ__requis {
@@ -175,6 +186,7 @@ const a = computed(() => {
   display: flex;
   align-items: flex-start;
   gap: var(--csp-space-4);
+  margin-top: var(--csp-space-2);
 
   > p {
     flex: 1;
@@ -228,15 +240,16 @@ const a = computed(() => {
 }
 
 .champ__alerte {
-  margin: 0;
-  font-size: var(--csp-font-size-xs);
-  color: var(--text-mention-grey);
-}
-
-.champ__alerte {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--csp-space-1);
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-default-info);
+
+  :deep(svg) {
+    flex-shrink: 0;
+  }
 
   &--attention {
     color: var(--text-default-warning);

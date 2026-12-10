@@ -63,6 +63,8 @@ const EXPERIENCES = ['Débutant accepté', 'Confirmé (2 à 5 ans)', 'Expert (pl
 // Doctorat ajouté (retours tests, 09/12/2026, cité par un seul groupe).
 const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5', 'Doctorat (Bac + 8)']
 const contractuels = computed(() => o.value.ouvertA.includes('contractuel'))
+// Harmonisation (Alice, 10/12/2026) : boutons radio jusqu'à 3 choix, liste déroulante au-delà.
+const radio = (l: string[]) => l.map(v => ({ value: v, label: v }))
 // Limites de caractères, lues par une fonction dans le gabarit.
 function limite(champ: keyof typeof LIMITES): number {
   return LIMITES[champ]
@@ -346,15 +348,23 @@ function formater() {
         />
         <p
           v-if="o.titre.trim()"
-          class="titre-pied__publie"
+          class="message"
         >
+          <CspIcon
+            name="ri:information-fill"
+            :size="16"
+          />
           Publié sous la forme : <strong>{{ titreAffiche(o.titre) }}</strong>
         </p>
         <!-- Intitulé suggéré d'après le métier choisi, modifiable (Alice, 10/12/2026) -->
         <p
           v-if="suggestionTitre"
-          class="suggestion"
+          class="message"
         >
+          <CspIcon
+            name="ri:information-fill"
+            :size="16"
+          />
           D'après le métier :
           <button
             type="button"
@@ -420,11 +430,15 @@ function formater() {
         v-if="partie === 'poste' && !entonnoir"
         :cols="3"
       >
-        <CspSelect
-          v-model="management"
-          label="Management"
-          :options="opts(['Oui', 'Non'], 'Non renseigné')"
-        />
+        <ChampSimple label="Management">
+          <CspRadioGroup
+            v-model="management"
+            label="Management"
+            name="management"
+            :columns="2"
+            :options="radio(['Oui', 'Non'])"
+          />
+        </ChampSimple>
       </FieldRow>
     </div>
 
@@ -659,11 +673,14 @@ function formater() {
         v-if="contractuels"
         :cols="2"
       >
-        <CspSelect
-          v-model="natureContrat"
-          label="Nature du contrat"
-          :options="opts(CONTRATS, 'Non renseigné')"
-        />
+        <ChampSimple label="Nature du contrat">
+          <CspRadioGroup
+            v-model="natureContrat"
+            label="Nature du contrat"
+            name="nature-contrat"
+            :options="radio(CONTRATS)"
+          />
+        </ChampSimple>
       </FieldRow>
       <!-- Un champ avec texte d'aide est seul sur sa ligne (retour Alice du 25/11/2026) -->
       <FieldRow
@@ -682,8 +699,12 @@ function formater() {
           />
           <p
             v-if="o.fondementJuridique"
-            class="explication"
+            class="message"
           >
+            <CspIcon
+              name="ri:information-fill"
+              :size="16"
+            />
             {{ EXPLICATIONS_FONDEMENT[o.fondementJuridique] }}
             <a
               :href="legifrance(o.fondementJuridique)"
@@ -698,10 +719,11 @@ function formater() {
           label="Statut du poste"
           obligatoire
         >
-          <CspSelect
+          <CspRadioGroup
             v-model="statutPoste"
             label="Statut du poste"
-            :options="opts(STATUTS_POSTE, 'Choisir')"
+            name="statut-poste"
+            :options="radio(STATUTS_POSTE)"
           />
         </ChampSimple>
         <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
@@ -740,7 +762,7 @@ function formater() {
           />
         </ChampSimple>
       </FieldRow>
-      <FieldRow :cols="2">
+      <FieldRow :cols="3">
         <ChampSimple
           label="Catégorie"
           obligatoire
@@ -753,23 +775,31 @@ function formater() {
         </ChampSimple>
       </FieldRow>
       <FieldRow :cols="2">
-        <ChoixMultiple
-          v-model="corpsChoisis"
+        <ChampSimple
           label="Corps"
           :hint="o.categorie ? `Corps de catégorie ${o.categorie} · plusieurs choix possibles` : 'Plusieurs choix possibles'"
-          :options="optionsCorps"
-          placeholder="Rechercher un corps"
-        />
+        >
+          <ChoixMultiple
+            v-model="corpsChoisis"
+            label="Corps"
+            :options="optionsCorps"
+            placeholder="Rechercher un corps"
+          />
+        </ChampSimple>
       </FieldRow>
       <FieldRow :cols="2">
-        <ChoixMultiple
+        <ChampSimple
           v-if="corpsChoisis.length"
-          v-model="gradesChoisis"
           label="Grade"
           hint="Grades des corps choisis · plusieurs choix possibles"
-          :options="optionsGrades"
-          placeholder="Rechercher un grade"
-        />
+        >
+          <ChoixMultiple
+            v-model="gradesChoisis"
+            label="Grade"
+            :options="optionsGrades"
+            placeholder="Rechercher un grade"
+          />
+        </ChampSimple>
         <ChampSimple
           v-else
           label="Grade"
@@ -783,14 +813,17 @@ function formater() {
           />
         </ChampSimple>
       </FieldRow>
-      <CspInput
-        v-model="o.lienJO"
-        type="url"
+      <ChampSimple
         label="Lien vers l'avis de vacance au Journal officiel"
-        placeholder="Ex. : https://www.legifrance.gouv.fr/jorf/id/…"
-        :error="Boolean(erreurJO)"
-        :error-message="erreurJO"
-      />
+        :erreur="erreurJO"
+      >
+        <CspInput
+          v-model="o.lienJO"
+          type="url"
+          label="Lien vers l'avis de vacance au Journal officiel"
+          placeholder="Ex. : https://www.legifrance.gouv.fr/jorf/id/…"
+        />
+      </ChampSimple>
     </div>
 
     <!-- Étape « Le profil recherché » (les conditions de travail sont passées à l'étape 5, revue UI du 27/11/2026) -->
@@ -817,16 +850,21 @@ function formater() {
           />
         </ChampOffre>
         <FieldRow :cols="2">
-          <CspSelect
-            v-model="experience"
-            label="Niveau d'expérience"
-            :options="opts(EXPERIENCES, 'Non renseigné')"
-          />
-          <CspSelect
-            v-model="etudes"
-            label="Niveau d'études"
-            :options="opts(ETUDES, 'Non renseigné')"
-          />
+          <ChampSimple label="Niveau d'expérience">
+            <CspRadioGroup
+              v-model="experience"
+              label="Niveau d'expérience"
+              name="experience"
+              :options="radio(EXPERIENCES)"
+            />
+          </ChampSimple>
+          <ChampSimple label="Niveau d'études">
+            <CspSelect
+              v-model="etudes"
+              label="Niveau d'études"
+              :options="opts(ETUDES, 'Non renseigné')"
+            />
+          </ChampSimple>
         </FieldRow>
         <!-- Diplôme d'État seul sur sa ligne (retours tests, 09/12/2026) ; source du référentiel indiquée (à confirmer) -->
         <FieldRow :cols="1">
@@ -842,11 +880,13 @@ function formater() {
           </ChampSimple>
         </FieldRow>
         <FieldRow :cols="2">
-          <CspSelect
-            v-model="specialisation"
-            label="Spécialisation"
-            :options="opts(SPECIALISATIONS, 'Non renseigné')"
-          />
+          <ChampSimple label="Spécialisation">
+            <CspSelect
+              v-model="specialisation"
+              label="Spécialisation"
+              :options="opts(SPECIALISATIONS, 'Non renseigné')"
+            />
+          </ChampSimple>
         </FieldRow>
         <ChampSimple
           label="Langues"
@@ -988,12 +1028,18 @@ function formater() {
             Inutile de le remplir si le service qui recrute est l'organisme lui-même.
           </p>
         </div>
-        <CspInput
+        <FieldRow
           v-if="partie === 'cadre'"
-          v-model="o.service"
-          label="Nom du service"
-          placeholder="Ex. : Service Aménagement"
-        />
+          :cols="2"
+        >
+          <ChampSimple label="Nom du service">
+            <CspInput
+              v-model="o.service"
+              label="Nom du service"
+              placeholder="Ex. : Service Aménagement"
+            />
+          </ChampSimple>
+        </FieldRow>
         <ChampOffre
           :offre="o"
           champ="presentation"
@@ -1061,22 +1107,29 @@ function formater() {
               :options="OPTIONS_QUOTITE"
             />
           </ChampSimple>
-          <CspSelect
-            v-model="teletravail"
-            label="Télétravail"
-            :options="opts(TELETRAVAIL, 'Non renseigné')"
-          />
+          <ChampSimple label="Télétravail">
+            <CspRadioGroup
+              v-model="teletravail"
+              label="Télétravail"
+              name="teletravail"
+              :options="radio(TELETRAVAIL)"
+            />
+          </ChampSimple>
         </FieldRow>
         <!-- Entonnoir : le management, seul sur sa ligne avant les conditions particulières (Alice, 10/12/2026) -->
         <FieldRow
           v-if="entonnoir && partie === 'poste'"
           :cols="3"
         >
-          <CspSelect
-            v-model="management"
-            label="Management"
-            :options="opts(['Oui', 'Non'], 'Non renseigné')"
-          />
+          <ChampSimple label="Management">
+            <CspRadioGroup
+              v-model="management"
+              label="Management"
+              name="management"
+              :columns="2"
+              :options="radio(['Oui', 'Non'])"
+            />
+          </ChampSimple>
         </FieldRow>
         <!-- Exemple et frontière avec « Informations complémentaires » (retours tests, 09/12/2026) -->
         <ChampOffre
@@ -1108,12 +1161,16 @@ function formater() {
               :maxlength="limite('remuneration')"
             />
           </ChampOffre>
-          <CspInput
+          <ChampSimple
             v-if="contractuels"
-            v-model="o.remunerationContractuels"
             label="Rémunération des contractuels"
-            placeholder="Ex. : 2 600 à 3 200 € brut mensuel"
-          />
+          >
+            <CspInput
+              v-model="o.remunerationContractuels"
+              label="Rémunération des contractuels"
+              placeholder="Ex. : 2 600 à 3 200 € brut mensuel"
+            />
+          </ChampSimple>
         </FieldRow>
         <ChampSimple
           label="Informations complémentaires"
@@ -1199,10 +1256,21 @@ function formater() {
   }
 }
 
-.titre-pied__publie {
-  margin: var(--csp-space-1) 0 0;
-  font-size: var(--csp-font-size-xs);
-  color: var(--text-mention-grey);
+.message {
+  margin: var(--csp-space-2) 0 0;
+  font-size: 0.75rem;
+  color: var(--text-default-info);
+
+  > :deep(svg) {
+    margin-right: var(--csp-space-1);
+    vertical-align: -3px;
+  }
+
+  a {
+    margin-left: var(--csp-space-1);
+    color: var(--text-action-high-blue-france);
+    text-decoration: underline;
+  }
 }
 
 .postes {
@@ -1222,18 +1290,6 @@ function formater() {
   margin: 0;
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
-}
-
-.explication {
-  margin: var(--csp-space-2) 0 0;
-  font-size: var(--csp-font-size-sm);
-  color: var(--text-mention-grey);
-
-  a {
-    margin-left: var(--csp-space-1);
-    color: var(--text-action-high-blue-france);
-    text-decoration: underline;
-  }
 }
 
 .vacance-inconnue {
@@ -1341,12 +1397,6 @@ function formater() {
     padding-top: var(--csp-space-6);
     border-top: 1px solid var(--border-default-grey);
   }
-}
-
-.suggestion {
-  margin: var(--csp-space-1) 0 0;
-  font-size: var(--csp-font-size-xs);
-  color: var(--text-mention-grey);
 }
 
 .suggestion__lien {

@@ -11,9 +11,10 @@ import Compteur from './Compteur.vue'
 // quand ce cadre affiche le sien.
 // Erreur « Ce champ est obligatoire. » (Alice, 10/12/2026) : d'après les champs manquants du parcours, repérés par le
 // libellé ou par `cle` ; `manquant` force l'état (ex. le niveau d'une langue précise).
-const props = withDefaults(defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obligatoire?: boolean, bulle?: string, cle?: string, manquant?: boolean, compteur?: { texte?: string, max: number } }>(), { manquant: undefined })
+const props = withDefaults(defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obligatoire?: boolean, bulle?: string, cle?: string, manquant?: boolean, compteur?: { texte?: string, max: number }, erreur?: string }>(), { manquant: undefined, erreur: undefined })
 const manquants = useManquants()
-const enErreur = computed(() => props.manquant ?? (props.obligatoire && manquants.value.has(props.cle ?? props.label ?? '')))
+// `erreur` : message propre au champ (ex. lien mal formé), affiché comme l'erreur « obligatoire » (harmonisation, 10/12/2026).
+const enErreur = computed(() => Boolean(props.erreur) || (props.manquant ?? (props.obligatoire && manquants.value.has(props.cle ?? props.label ?? ''))))
 </script>
 
 <template>
@@ -65,7 +66,7 @@ const enErreur = computed(() => props.manquant ?? (props.obligatoire && manquant
             name="ri:error-warning-fill"
             :size="16"
           />
-          {{ MESSAGE_OBLIGATOIRE }}
+          {{ erreur ?? MESSAGE_OBLIGATOIRE }}
         </p>
         <p
           v-if="info"

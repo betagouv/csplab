@@ -841,3 +841,27 @@ l'étape « L'organisme » et les blocs de la page de l'offre (`TexteRiche.vue`)
   (ChampSimple, ChampOffre, CspSelect seul), plusieurs formats d'aide, et des champs maison qui comblent des manques du
   kit (date avec calendrier, éditeur de texte, choix multiple en étiquettes, niveau 1-2-3, adresse avec suggestions,
   compteur). À trancher avec Lucas : un seul cadre de champ dans le kit, et lesquels de ces champs deviennent des Csp*.
+
+## Passe du 10/12/2026 — harmonisation des champs (retour dev)
+
+Règles appliquées au formulaire de l'annonce (parcours 2, et 2 bis par les mêmes champs) :
+
+1. **Un seul cadre de champ.** ChampOffre reprend exactement le cadre de ChampSimple et des champs du kit : libellé
+   14 px gras, aide grise sous le libellé, 8 px avant le champ, message sous le champ. Les champs qui n'avaient pas de
+   cadre (Management, Nature du contrat, Niveaux, Spécialisation, Télétravail, Nom du service, Rémunération des
+   contractuels, Lien JO, Corps, Grade) sont passés dans ChampSimple. L'ajustement de 4 px de FieldRow est retiré.
+   ChampSimple reçoit `erreur` (message propre au champ, ex. lien JO mal formé).
+2. **Deux formats d'aide.** Avant de remplir : texte gris sous le libellé. Pendant ou après : message sous le champ,
+   même format partout (icône information bleue, 12 px) ; avertissement en orange, erreur en rouge. Le conseil 💡,
+   « Publié sous la forme », la suggestion d'intitulé et l'explication du fondement juridique prennent ce format.
+3. **Boutons radio jusqu'à 3 choix, liste au-delà.** Passent en radio : Management (Oui / Non, deux colonnes), Nature du
+   contrat, Statut du poste, Niveau d'expérience, Télétravail. Restent en liste : Catégorie (4), Niveau d'études,
+   Spécialisation, Diplôme, Fondement, Nombre de postes (10). Limite : un bouton radio facultatif ne peut pas être
+   décoché une fois choisi (à trancher : option « Non renseigné » ou bouton « Effacer »).
+4. **Largeur selon la réponse attendue.** Courte (nombre, catégorie, oui/non) : un tiers ; moyenne (nom du service,
+   listes) : moitié ; longue (intitulé, lien, textes, fondement, diplôme) : toute la ligne. Catégorie passe au tiers,
+   Nom du service à la moitié.
+
+Pour Lucas : candidats au design system parmi les champs maison — ChampDate (calendrier), EditeurTexte, ChoixMultiple
+(étiquettes), NiveauCompetence (1-2-3), LieuxPoste (adresse avec suggestions), Compteur ; et un cadre de champ unique
+(libellé, aide, message, compteur) que les Csp* n'offrent pas entièrement.
