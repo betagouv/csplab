@@ -865,3 +865,12 @@ Règles appliquées au formulaire de l'annonce (parcours 2, et 2 bis par les mê
 Pour Lucas : candidats au design system parmi les champs maison — ChampDate (calendrier), EditeurTexte, ChoixMultiple
 (étiquettes), NiveauCompetence (1-2-3), LieuxPoste (adresse avec suggestions), Compteur ; et un cadre de champ unique
 (libellé, aide, message, compteur) que les Csp* n'offrent pas entièrement.
+
+### Ajustement (Alice, 10/12/2026)
+
+- Règle révisée : un choix **facultatif** est toujours une liste déroulante, pour garder « Non renseigné » ; les boutons
+  radio, **l'un sous l'autre** (règle du design system), sont réservés aux choix obligatoires de 3 options au plus
+  (Nature de l'emploi, Statut du poste, Quotité). Management, Nature du contrat, Niveau d'expérience et Télétravail
+  repassent en liste.
+- Télétravail : Oui / Non seulement. « Oui » s'affiche « Télétravail possible » côté candidat ; « Non » n'est pas affiché.
+  Les anciennes valeurs (« Pas de télétravail », « 100 % télétravail », « 2 jours… ») sont lues comme Non ou Oui.

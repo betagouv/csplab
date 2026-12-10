@@ -272,6 +272,10 @@ export const MOTIFS_RECRUTEMENT = ['Création de poste', 'Remplacement', 'Renouv
 export const MOTIFS_DEPART = ['Mutation', 'Départ à la retraite', 'Fin de contrat', 'Disponibilité', 'Démission']
 // Quotité du poste, distincte du temps partiel que l'agent peut demander ensuite (retours tests, 09/12/2026 ;
 // vocabulaire à valider par un expert RH). « Temps incomplet » retiré : il se confondait avec « non complet ».
+/** Télétravail en Oui / Non (Alice, 10/12/2026) ; les anciennes valeurs détaillées sont lues comme Oui ou Non. */
+export function teletravailOuiNon(v?: string): '' | 'Oui' | 'Non' {
+  return !v ? '' : ['Non', 'Pas de télétravail'].includes(v) ? 'Non' : 'Oui'
+}
 export const TEMPS_TRAVAIL = [
   { value: 'complet', label: 'Temps complet' },
   { value: 'non_complet', label: 'Temps non complet (moins de 35 heures par semaine)' },

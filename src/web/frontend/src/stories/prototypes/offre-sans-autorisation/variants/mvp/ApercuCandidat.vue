@@ -2,7 +2,7 @@
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avecDateVacance, niveauCompetence, PIECES, titreAffiche } from './store'
+import { avecDateVacance, niveauCompetence, PIECES, teletravailOuiNon, titreAffiche } from './store'
 import TexteRiche from './TexteRiche.vue'
 
 // Aperçu de l'annonce côté candidat. Il n'affiche que le contenu éditorial de l'offre :
@@ -13,8 +13,8 @@ const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString('fr-FR',
 const pieces = computed(() => PIECES.filter(p => props.offre.pieces[p.id] !== 'non').map(p => `${p.label}${props.offre.pieces[p.id] === 'facultatif' ? ' (facultatif)' : ''}`))
 const etiquettes = computed(() => [
   Number(props.offre.nbPostes) > 1 ? `${props.offre.nbPostes} postes à pourvoir` : '',
-  // Télétravail : « Pas de télétravail » (ou l'ancien « Non ») n'est pas affiché.
-  props.offre.teletravail === '100 % télétravail' ? '100 % télétravail' : props.offre.teletravail && !['Non', 'Pas de télétravail'].includes(props.offre.teletravail) ? 'Télétravail possible' : '',
+  // Télétravail : « Oui » s'affiche « Télétravail possible » ; « Non » n'est pas affiché (Alice, 10/12/2026).
+  teletravailOuiNon(props.offre.teletravail) === 'Oui' ? 'Télétravail possible' : '',
   props.offre.management === 'Oui' ? 'Poste de management' : '',
   props.offre.remuneration,
 ].filter(Boolean))

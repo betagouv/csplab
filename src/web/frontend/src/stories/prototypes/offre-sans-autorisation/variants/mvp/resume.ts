@@ -5,7 +5,7 @@ import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { champsObligatoires } from './aide'
 import { ordreEtapes } from './etapes'
-import { dateLongue, db, metier, niveauCompetence, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, TEMPS_TRAVAIL, typeCompetence } from './store'
+import { dateLongue, db, metier, niveauCompetence, PIECES, SITES_PARTENAIRES, SUPPORT_MAITRE, teletravailOuiNon, TEMPS_TRAVAIL, typeCompetence } from './store'
 
 export interface LigneResume {
   label: string
@@ -53,7 +53,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
   // Conditions de travail : à l'étape 5 depuis la revue UI du 27/11/2026.
   const lignesConditions = () => [
     l('Quotité du poste', TEMPS_TRAVAIL.find(t => t.value === o.tempsTravail)?.label),
-    l('Télétravail', o.teletravail),
+    l('Télétravail', teletravailOuiNon(o.teletravail)),
     ...(entonnoir ? [l('Management', o.management)] : []),
     l('Conditions particulières', o.conditions, { long: true }),
     l('Rémunération des fonctionnaires', o.remuneration),

@@ -23,7 +23,7 @@ import { ordreEtapes } from './etapes'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
 import NiveauCompetence from './NiveauCompetence.vue'
-import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
+import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, teletravailOuiNon, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
 import TexteRiche from './TexteRiche.vue'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
@@ -63,7 +63,8 @@ const EXPERIENCES = ['Débutant accepté', 'Confirmé (2 à 5 ans)', 'Expert (pl
 // Doctorat ajouté (retours tests, 09/12/2026, cité par un seul groupe).
 const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5', 'Doctorat (Bac + 8)']
 const contractuels = computed(() => o.value.ouvertA.includes('contractuel'))
-// Harmonisation (Alice, 10/12/2026) : boutons radio jusqu'à 3 choix, liste déroulante au-delà.
+// Harmonisation (Alice, 10/12/2026) : boutons radio, l'un sous l'autre, pour un choix obligatoire de 3 options au plus ;
+// liste déroulante sinon, et toujours pour un choix facultatif, qui garde « Non renseigné ».
 const radio = (l: string[]) => l.map(v => ({ value: v, label: v }))
 // Limites de caractères, lues par une fonction dans le gabarit.
 function limite(champ: keyof typeof LIMITES): number {
@@ -82,11 +83,10 @@ function choixLibre(cle: 'diplomeEtat' | 'specialisation') {
     set: (v: string) => (o.value[cle] = v === 'aucun' ? '' : v),
   })
 }
-// Télétravail : trois choix (retours tests, 09/12/2026). Les anciennes valeurs (« Non », « Oui », « 2 jours… ») sont lues
-// comme « Pas de télétravail » ou « Télétravail possible ».
-const TELETRAVAIL = ['Télétravail possible', '100 % télétravail', 'Pas de télétravail']
+// Télétravail : Oui / Non (Alice, 10/12/2026) ; « Oui » s'affiche « Télétravail possible » côté candidat. Les anciennes
+// valeurs (« Pas de télétravail », « 2 jours… ») sont lues comme Non ou Oui.
 const teletravail = computed<string>({
-  get: () => (!o.value.teletravail ? 'aucun' : TELETRAVAIL.includes(o.value.teletravail) ? o.value.teletravail : o.value.teletravail === 'Non' ? 'Pas de télétravail' : 'Télétravail possible'),
+  get: () => teletravailOuiNon(o.value.teletravail) || 'aucun',
   set: (v: string) => (o.value.teletravail = v === 'aucun' ? '' : v),
 })
 const manquants = useManquants()
@@ -431,12 +431,10 @@ function formater() {
         :cols="3"
       >
         <ChampSimple label="Management">
-          <CspRadioGroup
+          <CspSelect
             v-model="management"
             label="Management"
-            name="management"
-            :columns="2"
-            :options="radio(['Oui', 'Non'])"
+            :options="opts(['Oui', 'Non'], 'Non renseigné')"
           />
         </ChampSimple>
       </FieldRow>
@@ -674,11 +672,10 @@ function formater() {
         :cols="2"
       >
         <ChampSimple label="Nature du contrat">
-          <CspRadioGroup
+          <CspSelect
             v-model="natureContrat"
             label="Nature du contrat"
-            name="nature-contrat"
-            :options="radio(CONTRATS)"
+            :options="opts(CONTRATS, 'Non renseigné')"
           />
         </ChampSimple>
       </FieldRow>
@@ -851,11 +848,10 @@ function formater() {
         </ChampOffre>
         <FieldRow :cols="2">
           <ChampSimple label="Niveau d'expérience">
-            <CspRadioGroup
+            <CspSelect
               v-model="experience"
               label="Niveau d'expérience"
-              name="experience"
-              :options="radio(EXPERIENCES)"
+              :options="opts(EXPERIENCES, 'Non renseigné')"
             />
           </ChampSimple>
           <ChampSimple label="Niveau d'études">
@@ -1108,11 +1104,10 @@ function formater() {
             />
           </ChampSimple>
           <ChampSimple label="Télétravail">
-            <CspRadioGroup
+            <CspSelect
               v-model="teletravail"
               label="Télétravail"
-              name="teletravail"
-              :options="radio(TELETRAVAIL)"
+              :options="opts(['Oui', 'Non'], 'Non renseigné')"
             />
           </ChampSimple>
         </FieldRow>
@@ -1122,12 +1117,10 @@ function formater() {
           :cols="3"
         >
           <ChampSimple label="Management">
-            <CspRadioGroup
+            <CspSelect
               v-model="management"
               label="Management"
-              name="management"
-              :columns="2"
-              :options="radio(['Oui', 'Non'])"
+              :options="opts(['Oui', 'Non'], 'Non renseigné')"
             />
           </ChampSimple>
         </FieldRow>
