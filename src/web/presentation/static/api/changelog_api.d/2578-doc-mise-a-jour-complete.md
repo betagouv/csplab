@@ -13,4 +13,4 @@ La documentation de `POST /api/v1/offres/creer_modifier` citait un champ
 
 Elle précise aussi qu'une mise à jour remplace toute l'offre : un champ facultatif omis
 ou envoyé à `null` est effacé, et les lieux envoyés remplacent les lieux enregistrés.
-Une offre archivée renvoyée est réactivée. Le comportement de l'API ne change pas.
+Une offre archivée renvoyée est réactivée. Ces règles décrivent le comportement existant.
