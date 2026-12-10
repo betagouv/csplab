@@ -8,7 +8,6 @@ decision-makers:
   - Sofian Thibaut
   - Thomas Grammatico
   - Vincent Porte
-supersedes: ADR-010
 ---
 
 # ADR-017 : Livrer l'interface utilisateur et l'API de l'ATS ensemble
