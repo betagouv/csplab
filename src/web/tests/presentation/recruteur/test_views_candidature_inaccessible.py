@@ -31,6 +31,7 @@ ENDPOINTS = [
     pytest.param(
         "organisme_recrutement_candidature_detail", "get", {}, None, id="detail"
     ),
+    pytest.param("organisme_recrutement_candidature_logs", "get", {}, None, id="logs"),
     pytest.param("candidature_notes", "get", {}, None, id="notes-list"),
     pytest.param(
         "candidature_notes", "post", {}, {"message": "Note"}, id="notes-create"

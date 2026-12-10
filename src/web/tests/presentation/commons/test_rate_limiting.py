@@ -19,8 +19,8 @@ def fill_throttle_history(scope, ident, count):
 
 
 class TestRateLimitingIntegration:
-    def test_returns_429_once_rate_limit_is_exceeded(self, jwt_client, test_user):
-        URL = reverse("api:health_huey")
+    def test_returns_429_once_rate_limit_is_exceeded(self, db, jwt_client, test_user):
+        URL = reverse("ingestion:metiers_list")
         fill_throttle_history("user", test_user.pk, USER_LIMIT - 1)
 
         response = jwt_client.get(URL)

@@ -9,6 +9,7 @@ from django.urls import URLPattern, URLResolver, get_resolver
 from rest_framework.views import APIView
 
 from presentation.api.authentication import (
+    HealthcheckTokenMixin,
     PublicApiKeyOnlyMixin,
     PublicApiMixin,
     PublicJwtOnlyMixin,
@@ -18,6 +19,7 @@ from presentation.api.authentication import (
 )
 
 AUTH_MIXINS = (
+    HealthcheckTokenMixin,
     PublicApiMixin,
     PublicJwtOnlyMixin,
     PublicApiKeyOnlyMixin,

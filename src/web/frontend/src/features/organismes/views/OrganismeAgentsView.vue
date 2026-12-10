@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Role } from '../types'
 import { computed, ref } from 'vue'
-import { isHttpStatus } from '@/api/errors'
+import { errorText, hasErrorCode } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
@@ -53,8 +53,8 @@ async function handleAdd(role: Role) {
     attachDrawerOpen.value = false
   }
   catch (submitError) {
-    if (isHttpStatus(submitError, 409)) {
-      attachEmailError.value = 'Cet utilisateur est déjà rattaché à l\'organisme.'
+    if (hasErrorCode(submitError, 'agent_already_attached')) {
+      attachEmailError.value = errorText(submitError)
       return
     }
     addToast({ variant: 'error', title: 'L\'ajout de l\'utilisateur a échoué' })
@@ -94,8 +94,8 @@ async function handleRoleChange(role: Role): Promise<void> {
     })
     roleDrawerOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La modification du rôle a échoué' })
+  catch (roleChangeError) {
+    addToast({ variant: 'error', title: 'La modification du rôle a échoué', description: errorText(roleChangeError) })
   }
 }
 
@@ -113,8 +113,8 @@ async function handleRevocation(): Promise<void> {
     })
     revocationDialogOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La révocation a échoué' })
+  catch (revocationError) {
+    addToast({ variant: 'error', title: 'La révocation a échoué', description: errorText(revocationError) })
   }
 }
 </script>

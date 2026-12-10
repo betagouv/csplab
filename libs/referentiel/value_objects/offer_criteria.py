@@ -27,6 +27,7 @@ class OfferCriteria:
     experience_level: Optional[ExperienceLevel] = None
     specialisations: list[str] = field(default_factory=list)
     documents_requis: list[RequiredDocument] = field(default_factory=list)
+    documents_optionnels: list[RequiredDocument] = field(default_factory=list)
     competences_requises: Optional[str] = None
     languages: list[OfferLanguage] = field(default_factory=list)
 
@@ -37,6 +38,9 @@ class OfferCriteria:
             "experience": self.experience_level.name if self.experience_level else None,
             "specialisations": self.specialisations,
             "documents_requis": [document.name for document in self.documents_requis],
+            "documents_optionnels": [
+                document.name for document in self.documents_optionnels
+            ],
             "competences_requises": self.competences_requises,
             "langues": [langue.to_dict() for langue in self.languages],
         }
@@ -59,6 +63,10 @@ class OfferCriteria:
             documents_requis=[
                 RequiredDocument[document]
                 for document in data.get("documents_requis") or []
+            ],
+            documents_optionnels=[
+                RequiredDocument[document]
+                for document in data.get("documents_optionnels") or []
             ],
             competences_requises=_competences_requises(
                 data.get("competences_requises")

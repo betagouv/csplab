@@ -46,6 +46,7 @@ from application.ingestion.services.metier_functional_areas import (
     get_metier_functional_areas,
 )
 from application.ingestion.services.upsert_offers import PendingOffer
+from infrastructure.django_apps.ingestion.models.source import SourceModel
 from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
     TalentsoftOrganismeModel,
 )
@@ -881,14 +882,18 @@ class ApiKeyErrorSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
-class SourceSerializer(serializers.Serializer):
-    source_id = serializers.UUIDField()
-    slug = serializers.CharField()
-    type = serializers.CharField(source="type.value")
-    client_id_front = serializers.CharField(allow_null=True, required=False)
-    client_id_back = serializers.CharField(allow_null=True, required=False)
-    base_url_front = serializers.URLField(allow_null=True, required=False)
-    base_url_back = serializers.URLField(allow_null=True, required=False)
+class SourceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SourceModel
+        fields = [
+            "source_id",
+            "slug",
+            "type",
+            "client_id_front",
+            "client_id_back",
+            "base_url_front",
+            "base_url_back",
+        ]
 
 
 class ArchiveOfferRequestSerializer(serializers.Serializer):
@@ -1221,6 +1226,27 @@ class LanguageInputSerializer(serializers.Serializer):
         return iso_code
 
 
+class DocumentListField(serializers.ListField):
+    def __init__(self, label_prefix, **kwargs):
+        super().__init__(
+            child=serializers.ChoiceField(
+                choices=[
+                    (c.name, f"{label_prefix} : {c.value}") for c in RequiredDocument
+                ]
+            ),
+            required=False,
+            **kwargs,
+        )
+
+    def to_internal_value(self, data):
+        documents = super().to_internal_value(data)
+        if len(documents) != len(set(documents)):
+            raise serializers.ValidationError(
+                "Chaque document ne peut être cité qu'une fois."
+            )
+        return documents
+
+
 class CriteriaInputSerializer(serializers.Serializer):
     diplome_niveau = serializers.IntegerField(
         min_value=Diploma.MIN_DIPLOMA_LEVEL,
@@ -1251,13 +1277,16 @@ class CriteriaInputSerializer(serializers.Serializer):
         "indicative, toute autre valeur reste acceptée :\n\n"
         + "\n".join(f"- `{d.label}`" for d in TALENTSOFT_STATE_DIPLOMAS),
     )
-    documents_requis = serializers.ListField(
-        child=serializers.ChoiceField(
-            choices=[(c.name, c.value) for c in RequiredDocument]
-        ),
-        required=False,
-        help_text="Documents à transmettre pour candidater, sans doublon : `CV`, "
+    documents_requis = DocumentListField(
+        "Obligatoire",
+        help_text="Documents obligatoires pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`.",
+    )
+    documents_optionnels = DocumentListField(
+        "Facultatif",
+        help_text="Documents facultatifs pour candidater, sans doublon : `CV`, "
+        "`LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois "
+        "dans `documents_requis` et dans `documents_optionnels`.",
     )
     competences_requises = serializers.CharField(
         max_length=2000,
@@ -1285,12 +1314,18 @@ class CriteriaInputSerializer(serializers.Serializer):
             raise serializers.ValidationError(DUPLICATE_LANGUAGE)
         return value
 
-    def validate_documents_requis(self, value):
-        if len(value) != len(set(value)):
+    def validate(self, attrs):
+        both = set(attrs.get("documents_requis") or []) & set(
+            attrs.get("documents_optionnels") or []
+        )
+        if both:
             raise serializers.ValidationError(
-                "Chaque document ne peut être cité qu'une fois."
+                {
+                    "documents_optionnels": "Un document ne peut pas être à la fois "
+                    "requis et facultatif : " + ", ".join(sorted(both)) + "."
+                }
             )
-        return value
+        return attrs
 
 
 class ConditionsInputSerializer(serializers.Serializer):

@@ -14,10 +14,12 @@ import { organismeAgents, organismeDetail } from '@/test/handlers/organismes'
 import {
   recrutementDetail,
   recrutementsActifs,
+  recrutementsActifsFailure,
   responsableAssignment,
 } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
+import RecrutementsActifsView from './RecrutementsActifsView.vue'
 
 const RECRUTEMENTS_PATH = `/organismes/${ORGANISME_UUID}/recrutements`
 const ORGANISME_PATH = `/organismes/${ORGANISME_UUID}`
@@ -54,6 +56,13 @@ async function openAssignmentFor(user: ReturnType<typeof setupUser>) {
 describe('recrutementsActifsView', () => {
   beforeEach(() => {
     vi.mocked(getMe).mockResolvedValue(RESPONSABLE_ASSIGNABLE)
+  })
+
+  it('shows an error when the recrutements en cours fail to load', async () => {
+    server.use(recrutementsActifsFailure(500))
+    await renderWithApp(RecrutementsActifsView, { props: { organismeUuid: ORGANISME_UUID } })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Une erreur est survenue lors du chargement des recrutements.')
   })
 
   it('starts a new search each time the assignment drawer opens', async () => {

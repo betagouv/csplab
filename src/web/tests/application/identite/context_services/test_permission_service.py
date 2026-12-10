@@ -18,6 +18,7 @@ from domain.identite.errors.organisme_permission_errors import (
     AccesRecrutementInconnu,
     AccesRecrutementRefuse,
     OperationOrganismeRefusee,
+    OrganismeInaccessible,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_agent_errors import RoleRecrutementNonAutorise
@@ -77,6 +78,7 @@ SUPERVISEUR_OU_AGENT_SANS_RECRUTEMENT_ACTIONS = [
 SUPERVISEUR_OU_AGENT_AVEC_RECRUTEMENT_ACTIONS = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.READ_DOCUMENT,
     PermissionAction.LIST_DOCUMENTS,
     PermissionAction.LIST_NOTES,
@@ -776,16 +778,30 @@ class TestStaffSeulementAvecOrganismeActions:
 
         assert result is None
 
-    def test_non_staff_is_denied(
+    def test_non_member_is_denied_as_inaccessible(
         self, utilisateur_de: ConstruireUtilisateur, action: PermissionAction
     ) -> None:
         organisme = OrganismeDjangoFactory()
+
+        with pytest.raises(OrganismeInaccessible):
+            PermissionService().authorize(
+                action=action,
+                organisme_id=organisme.id,  # type: ignore[arg-type]
+                utilisateur=utilisateur_de(uuid4()),
+            )
+
+    def test_superviseur_non_staff_is_denied(
+        self, utilisateur_de: ConstruireUtilisateur, action: PermissionAction
+    ) -> None:
+        agent, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR
+        )
 
         with pytest.raises(OperationOrganismeRefusee):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,  # type: ignore[arg-type]
-                utilisateur=utilisateur_de(uuid4()),
+                utilisateur=utilisateur_de(agent.utilisateur_id),  # type: ignore[attr-defined]
             )
 
     def test_organisme_check_runs_before_staff_check(
@@ -974,6 +990,7 @@ class TestAuthorizedActions:
 RECRUTEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.READ_DOCUMENT,
@@ -991,6 +1008,7 @@ RECRUTEUR_ACTIONS_RECRUTEMENT = [
 CONTRIBUTEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.READ_DOCUMENT,
     PermissionAction.LIST_DOCUMENTS,
     PermissionAction.LIST_NOTES,
@@ -1005,6 +1023,7 @@ CONTRIBUTEUR_ACTIONS_RECRUTEMENT = [
 RESPONSABLE_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.GET_RECRUTEMENT_ETAPES,
@@ -1031,6 +1050,7 @@ RESPONSABLE_ACTIONS_RECRUTEMENT = [
 SUPERVISEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.GET_RECRUTEMENT_ETAPES,
@@ -1156,3 +1176,38 @@ class TestAuthorizedActionsRecrutement:
                         organisme_id=organisme.id,
                         recrutement_id=recrutement.pk,
                     )
+
+
+def test_search_agent_by_non_member_is_inaccessible() -> None:
+    organisme = OrganismeDjangoFactory()
+
+    with pytest.raises(OrganismeInaccessible):
+        PermissionService().authorize(
+            action=PermissionAction.SEARCH_AGENT,
+            organisme_id=organisme.id,  # type: ignore[arg-type]
+            utilisateur=UserModel(username=uuid4()),
+        )
+
+
+def test_search_agent_by_agent_not_responsable_is_inaccessible() -> None:
+    agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
+
+    with pytest.raises(OrganismeInaccessible):
+        PermissionService().authorize(
+            action=PermissionAction.SEARCH_AGENT,
+            organisme_id=organisme.id,  # type: ignore[arg-type]
+            utilisateur=agent.utilisateur,  # type: ignore[attr-defined]
+        )
+
+
+def test_create_agent_by_agent_not_responsable_stays_forbidden() -> None:
+    agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
+
+    with pytest.raises(AccesOrganismeRefuse) as exc_info:
+        PermissionService().authorize(
+            action=PermissionAction.CREATE_AGENT,
+            organisme_id=organisme.id,  # type: ignore[arg-type]
+            utilisateur=agent.utilisateur,  # type: ignore[attr-defined]
+        )
+
+    assert not isinstance(exc_info.value, OrganismeInaccessible)

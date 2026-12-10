@@ -1,8 +1,15 @@
+import secrets
 from collections.abc import Callable
 from typing import Any
 
+from django.conf import settings
 from rest_framework.authentication import BaseAuthentication
-from rest_framework.permissions import SAFE_METHODS, AllowAny, IsAuthenticated
+from rest_framework.permissions import (
+    SAFE_METHODS,
+    AllowAny,
+    BasePermission,
+    IsAuthenticated,
+)
 from rest_framework.response import Response
 
 from config.exception_handler import ats_exception_handler
@@ -60,3 +67,17 @@ class AtsErrorsMixin:
 class UnauthenticatedMixin:
     authentication_classes: list[type[BaseAuthentication]] = []
     permission_classes = [AllowAny]
+
+
+class HasHealthcheckToken(BasePermission):
+    def has_permission(self, request, view):
+        expected = settings.HEALTHCHECK_TOKEN
+        received = request.headers.get("X-Healthcheck-Token", "")
+        return bool(expected) and secrets.compare_digest(
+            received.encode(), expected.encode()
+        )
+
+
+class HealthcheckTokenMixin:
+    authentication_classes: list[type[BaseAuthentication]] = []
+    permission_classes = [HasHealthcheckToken]

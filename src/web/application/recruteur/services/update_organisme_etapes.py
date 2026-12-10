@@ -37,20 +37,26 @@ def update_organisme_etapes(
             )
         except OrganismeModel.DoesNotExist as error:
             raise OrganismeNexistePas(str(organisme_id)) from error
-        noms = {
+        anciens_noms = {
             UUID(etape["entity_id"]): etape["nom"] for etape in organisme.etapes or []
         }
         changements = organisme.mettre_a_jour_etapes(etapes)
         organisme.save(update_fields=["etapes", "updated_at"])
-        noms |= {UUID(etape["entity_id"]): etape["nom"] for etape in organisme.etapes}
+        noms = anciens_noms | {
+            UUID(etape["entity_id"]): etape["nom"] for etape in organisme.etapes
+        }
         for etape_id, event_name in changements:
+            action = AuditAction(event_name)
+            details = {"type": "etape", "id": etape_id, "name": noms[etape_id]}
+            if action == AuditAction.ETAPE_RENAMED:
+                details["old_name"] = anciens_noms[etape_id]
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
                 object_type=ObjectType.ORGANISME,
                 object_id=organisme.id,
-                action=AuditAction(event_name),
-                details={"type": "etape", "id": etape_id, "name": noms[etape_id]},
+                action=action,
+                details=details,
             )
         log_action(
             actor_id=utilisateur.username,

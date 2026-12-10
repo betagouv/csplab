@@ -50,5 +50,15 @@ export function formatCandidatureMeta(detail: CandidatureDetail): CspMetaItem[] 
       srLabel: 'Courriel',
       label: detail.candidat.email,
     },
+    {
+      icon: 'ri:phone-line',
+      srLabel: 'Téléphone',
+      label: detail.candidat.telephone ?? '',
+    },
+    {
+      icon: 'ri:map-pin-2-line',
+      srLabel: 'Ville',
+      label: detail.candidat.ville ?? '',
+    },
   ]
 }

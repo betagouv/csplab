@@ -21,7 +21,7 @@ from application.ingestion.interfaces.archive_offer_by_reference_input import (
     ArchiveOfferByReferenceInput,
 )
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
-from application.ingestion.services.liste_offres import list_offers
+from application.ingestion.services.list_offers import list_offers
 from application.ingestion.services.offer_references import (
     unknown_generated_references,
 )

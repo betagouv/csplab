@@ -1,5 +1,14 @@
-import type { RowData } from '@tanstack/vue-table'
 import type { Component } from 'vue'
+import {
+  createPaginatedRowModel,
+  createSortedRowModel,
+  metaHelper,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures,
+} from '@tanstack/vue-table'
 
 export const TABLE_PAGE_SIZE = 25
 
@@ -33,16 +42,23 @@ export interface CspColumnDef<TRow> {
   cellComponent?: Component
 }
 
-declare module '@tanstack/vue-table' {
-  interface ColumnMeta<TData extends RowData, TValue> {
-    _row?: TData
-    _value?: TValue
-    align?: CspTableAlign
-    width?: string
-    minWidth?: string
-    wrapHeader?: boolean
-    hideHeader?: boolean
-    label?: string
-    cellComponent?: Component
-  }
+export interface CspColumnMeta {
+  align?: CspTableAlign
+  width?: string
+  minWidth?: string
+  wrapHeader?: boolean
+  hideHeader?: boolean
+  label?: string
+  cellComponent?: Component
 }
+
+export const CSP_TABLE_FEATURES = tableFeatures({
+  rowSortingFeature,
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
+  columnMeta: metaHelper<CspColumnMeta>(),
+})
+
+export type CspTableFeatures = typeof CSP_TABLE_FEATURES

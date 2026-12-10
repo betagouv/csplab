@@ -1,11 +1,18 @@
-from drf_spectacular.utils import extend_schema
-from rest_framework import status
-from rest_framework.exceptions import ValidationError as DRFValidationError
+import logging
+
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import exceptions, status
+from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
-from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
+from application.ingestion.services.list_offer_summaries import list_offer_summaries
+from config.logger_names import LoggerName
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferQuerySet,
+)
+from infrastructure.mappers.offer_mapper import OfferMapper
 from presentation.api.authentication import PublicJwtOnlyMixin
 from presentation.api.errors import validation_message
 from presentation.api.serializers import GenericErrorSerializer
@@ -16,76 +23,56 @@ from presentation.ingestion.serializers import (
     OfferSummariesQuerySerializer,
 )
 
+logger = logging.getLogger(LoggerName.INGESTION.value)
 
-@extend_schema(
-    summary="Liste des offres (format Talentsoft)",
-    description="Simule l'API Talentsoft `offersummaries`.",
-    tags=["fake-ts"],
-    parameters=[OfferSummariesQuerySerializer],
-    responses={
-        200: FakeTsOfferSummarySerializer(many=True),
-        400: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
+PAGINATION_PARAMS = ("start", "count")
+
+
+@extend_schema_view(
+    get=extend_schema(
+        summary="Liste des offres (format Talentsoft)",
+        description="Simule l'API Talentsoft `offersummaries`.",
+        tags=["fake-ts"],
+        parameters=[OfferSummariesQuerySerializer],
+        responses={
+            200: FakeTsOfferSummarySerializer(many=True),
+            400: GenericErrorSerializer,
+            500: GenericErrorSerializer,
+        },
+    ),
 )
-class OfferSummariesView(PublicJwtOnlyMixin, APIView):
+class OfferSummariesView(PublicJwtOnlyMixin, ListAPIView):
     pagination_class = TalentsoftPagination
     serializer_class = FakeTsOfferSummarySerializer
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.container = create_ingestion_container()
-        self.logger = self.container.logger_service()
-        self.usecase = self.container.list_offers_usecase()
-        self.mapper = OfferSummaryOutputMapper()
+    def get_queryset(self) -> OfferQuerySet:
+        query = OfferSummariesQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        filters = {
+            key: value
+            for key, value in query.validated_data.items()
+            if key not in PAGINATION_PARAMS
+        }
+        return list_offer_summaries(GetFilteredOffersInput(active=True, **filters))
 
-    def get(self, request):
-        try:
-            query = OfferSummariesQuerySerializer(data=request.query_params)
-            query.is_valid(raise_exception=True)
+    def paginate_queryset(self, queryset: OfferQuerySet) -> list[dict] | None:
+        page: list[OfferModel] | None = super().paginate_queryset(queryset)
+        if page is None:
+            return None
+        to_domain = OfferMapper().to_domain
+        to_dict = OfferSummaryOutputMapper().to_dict
+        return [to_dict(to_domain(offer)) for offer in page]
 
-            page = self.usecase.execute(
-                GetFilteredOffersInput(
-                    active=True,
-                    category=query.validated_data.get("category"),
-                    verse=query.validated_data.get("verse"),
-                    offer_nature=query.validated_data.get("offer_nature"),
-                    experience_level=query.validated_data.get("experience_level"),
-                    management=query.validated_data.get("management"),
-                    working_place=query.validated_data.get("working_place"),
-                    region=query.validated_data.get("region"),
-                    department=query.validated_data.get("department"),
-                    country=query.validated_data.get("country"),
-                    area=query.validated_data.get("area"),
-                    domain=query.validated_data.get("domain"),
-                    organization=query.validated_data.get("organization"),
-                    published_within_days=query.validated_data.get(
-                        "published_within_days"
-                    ),
-                    latitude=query.validated_data.get("latitude"),
-                    longitude=query.validated_data.get("longitude"),
-                    radius_km=query.validated_data.get("radius_km"),
-                    keywords=query.validated_data.get("keywords"),
-                )
-            )
-
-            paginator = TalentsoftPagination()
-            offers = paginator.paginate(page, request)
-
-            return paginator.get_paginated_response(
-                self.serializer_class(
-                    [self.mapper.to_dict(offer) for offer in offers], many=True
-                ).data
-            )
-        except DRFValidationError as e:
-            serializer = GenericErrorSerializer({"error": validation_message(e)})
+    def handle_exception(self, exc: Exception) -> Response:
+        if isinstance(exc, exceptions.ValidationError):
             return Response(
-                serializer.data,
+                GenericErrorSerializer({"error": validation_message(exc)}).data,
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        except Exception as e:
-            self.logger.error("Unexpected error in OfferSummariesView: %s", str(e))
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        if isinstance(exc, exceptions.APIException):
+            return super().handle_exception(exc)
+        logger.error("Unexpected error in OfferSummariesView: %s", str(exc))
+        return Response(
+            GenericErrorSerializer({"error": "Unexpected error"}).data,
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )

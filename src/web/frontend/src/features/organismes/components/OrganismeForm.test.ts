@@ -103,12 +103,12 @@ describe('organismeForm', () => {
 
   it('surfaces the siret refused by the server until it changes', async () => {
     const user = setupUser()
-    renderForm({ rejectedSiret: '11004601800021' })
+    renderForm({ siretRejection: { siret: '11004601800021', message: 'Ce SIRET est déjà utilisé.' } })
 
     await fillForm(user, { siret: '11004601800021' })
-    expect(screen.getByText('Ce SIRET est déjà utilisé ou n\'est pas valide.')).toBeInTheDocument()
+    expect(screen.getByText('Ce SIRET est déjà utilisé.')).toBeInTheDocument()
 
     await user.type(screen.getByRole('textbox', { name: 'SIRET de l\'organisme' }), '{Backspace}')
-    expect(screen.queryByText('Ce SIRET est déjà utilisé ou n\'est pas valide.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Ce SIRET est déjà utilisé.')).not.toBeInTheDocument()
   })
 })

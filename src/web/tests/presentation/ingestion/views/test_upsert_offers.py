@@ -189,6 +189,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
             "experience": criteres.get("experience") or None,
             "specialisations": list(criteres.get("specialisations") or []),
             "documents_requis": list(criteres.get("documents_requis") or []),
+            "documents_optionnels": list(criteres.get("documents_optionnels") or []),
             "competences_requises": criteres.get("competences_requises") or None,
             "langues": [
                 {"iso_code": langue["iso_code"], "niveau": langue["niveau"]}
@@ -699,6 +700,88 @@ def test_invalid_required_documents_are_rejected(
             "index": 0,
             "offre": {"reference": "REF-010", "versant": "FPT"},
             "error": {"criteres": {"documents_requis": expected_error}},
+        }
+    ]
+
+
+def test_optional_documents_are_stored(authenticated_client_with_source):
+    offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-012", "versant": "FPT"},
+        criteres={
+            "documents_requis": ["CV"],
+            "documents_optionnels": ["LETTRE_MOTIVATION", "PORTFOLIO"],
+        },
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == []
+    criteria = _upserted_offers()[0].criteria
+    assert criteria["documents_requis"] == ["CV"]
+    assert criteria["documents_optionnels"] == ["LETTRE_MOTIVATION", "PORTFOLIO"]
+
+
+@pytest.mark.parametrize(
+    "criteres,expected_error",
+    [
+        (
+            {"documents_optionnels": ["PORTFOLIO", "PORTFOLIO"]},
+            {
+                "documents_optionnels": [
+                    "Chaque document ne peut être cité qu'une fois."
+                ]
+            },
+        ),
+        (
+            {"documents_optionnels": ["Copie des diplômes"]},
+            {
+                "documents_optionnels": {
+                    "0": ["«\xa0Copie des diplômes\xa0» n'est pas un choix valide."]
+                }
+            },
+        ),
+        (
+            {
+                "documents_requis": ["CV", "PORTFOLIO"],
+                "documents_optionnels": ["PORTFOLIO", "CV"],
+            },
+            {
+                "documents_optionnels": [
+                    (
+                        "Un document ne peut pas être à la fois requis et "
+                        "facultatif : CV, PORTFOLIO."
+                    )
+                ]
+            },
+        ),
+    ],
+    ids=["duplicate-document", "unknown-document", "required-and-optional"],
+)
+def test_invalid_optional_documents_are_rejected(
+    authenticated_client_with_source, criteres, expected_error
+):
+    offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-013", "versant": "FPT"},
+        criteres=criteres,
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == [
+        {
+            "index": 0,
+            "offre": {"reference": "REF-013", "versant": "FPT"},
+            "error": {"criteres": expected_error},
         }
     ]
 

@@ -3,7 +3,6 @@ from uuid import uuid4
 
 import pytest
 from django.db import transaction
-from django.utils import timezone
 
 from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
@@ -24,7 +23,6 @@ from domain.recruteur.errors.recrutement_errors import (
     RecrutementInexistant,
 )
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
     create_recrutement_and_candidature_for_agent,
@@ -155,32 +153,6 @@ class TestCheckAccessible:
         service = _service(organisme.id, recrutement.pk, uuid4(), agent.utilisateur)
 
         service.check_accessible(ACTION, check_candidature=False)
-
-
-class TestCheckExists:
-    def test_passes_for_a_candidature_of_the_recrutement(self, db):
-        agent, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-
-        _service(
-            organisme.id, recrutement.pk, candidature.pk, agent.utilisateur
-        ).check_exists()
-
-    def test_raises_for_a_deleted_organisme(self, db):
-        agent, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent()
-        )
-        OrganismeModel.objects.filter(pk=organisme.pk).update(
-            supprime_le=timezone.now()
-        )
-
-        with pytest.raises(CandidatureInaccessible) as raised:
-            _service(
-                organisme.id, recrutement.pk, candidature.pk, agent.utilisateur
-            ).check_exists()
-
-        assert type(raised.value.__cause__) is OrganismeNexistePas
 
 
 class TestLockCandidature:

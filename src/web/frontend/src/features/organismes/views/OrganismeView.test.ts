@@ -37,11 +37,4 @@ describe('organismeView', () => {
 
     expect(await screen.findByText('Cette page n’existe pas.')).toBeInTheDocument()
   })
-
-  it('shows the forbidden page when access to the organisme is forbidden', async () => {
-    server.use(organismeDetailFailure(403))
-    await renderWithApp(RouterView, { route: ORGANISME_ROUTE })
-
-    expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
-  })
 })
