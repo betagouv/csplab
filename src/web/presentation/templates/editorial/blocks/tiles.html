@@ -1,0 +1,13 @@
+{% load dsfr_tags static %}
+<div class="fr-grid-row fr-grid-row--gutters">
+    {% for tile in value.tiles %}
+        <div class="fr-col-12 fr-col-sm-6 fr-col-md-3">
+            {% with picto=tile.pictogram|default:"document/document.svg" %}
+                {% with path="dsfr/dist/artwork/pictograms/"|add:picto %}
+                    {% static path as svg %}
+                    {% dsfr_tile title=tile.title description=tile.description url=tile.url heading_tag=heading_tag svg_path=svg %}
+                {% endwith %}
+            {% endwith %}
+        </div>
+    {% endfor %}
+</div>

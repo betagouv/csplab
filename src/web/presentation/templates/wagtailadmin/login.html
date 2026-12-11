@@ -1,0 +1,11 @@
+{% extends "wagtailadmin/login.html" %}
+{% load static %}
+{% block branding_login %}Espace rédacteur{% endblock %}
+{% block branding_logo %}
+    <div class="login-logo">
+        <div class="editorial-brand">
+            <img src="{% static 'candidate/images/RVB_BM_Choisir_SP 1.svg' %}"
+                 alt="Choisir le service public" />
+        </div>
+    </div>
+{% endblock %}

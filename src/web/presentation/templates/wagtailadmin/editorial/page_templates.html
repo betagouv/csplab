@@ -1,0 +1,22 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Créer à partir d'un modèle{% endblock %}
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title="Créer à partir d'un modèle" icon="copy" %}
+    <div class="nice-padding">
+        <p>Choisissez un modèle : un brouillon prérempli est créé, puis s'ouvre avec l'aperçu en direct.</p>
+        <ul class="w-list-none w-p-0 w-grid w-gap-5"
+            style="grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr))">
+            {% for template in page_templates %}
+                <li class="w-p-5 w-border w-border-border-furniture">
+                    <h2 class="w-label-1 w-mt-0">{{ template.label }}</h2>
+                    <p>{{ template.description }}</p>
+                    <form method="post"
+                          action="{% url 'editorial_templates_create' template.slug %}">
+                        {% csrf_token %}
+                        <button type="submit" class="button">Créer ce brouillon</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
