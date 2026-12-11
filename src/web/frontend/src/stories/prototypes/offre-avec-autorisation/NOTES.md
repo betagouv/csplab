@@ -78,13 +78,22 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
 - Question d'Alice : faut-il garder à la fois le statut du poste et le motif de recrutement ? Ils se recoupent
   (« Création de poste » dans les deux ; « Poste vacant » ≈ « Vacance de poste »). À trancher.
 
+## Correction : champs en erreur (Alice, 11/12/2026)
+
+- Le champ visé par une correction est en erreur dans le formulaire (cadre rouge, « À corriger, à la demande de Paul
+  Martin (Bureau budget). »), jusqu'à ce que sa valeur change. Dans le panneau, il porte « À corriger » et le lien
+  « Corriger ». Démo : 0153, nombre de postes.
+- Pour savoir quels champs viser, la fenêtre « Demander une correction » du valideur propose, en plus du commentaire, la
+  liste des champs du socle à cocher (facultatif). Ajout du proto, à valider.
+- Pas fait : bloquer l'envoi tant qu'un champ à corriger n'a pas changé ; signaler « à corriger » dans la liste des étapes.
+
 ## Données de démo
 
 Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Paul Martin), en parallèle. Camille Moreau,
 le compte connecté, est valideuse du Bureau recrutement. Offres : 0151 socle incomplet, 0145 socle rempli, 0148 en
 attente (demandée par Camille), 0160 en attente (demandée par Julien, Camille valide), 0153 correction demandée par le
 budget, 0158 autorisée et complète, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
-Clé de session `csplab-proto-offre-autorisation-v3` : à monter à chaque changement des données de démo.
+Clé de session `csplab-proto-offre-autorisation-v4` : à monter à chaque changement des données de démo.
 
 ## Hypothèses du proto (à confirmer)
 

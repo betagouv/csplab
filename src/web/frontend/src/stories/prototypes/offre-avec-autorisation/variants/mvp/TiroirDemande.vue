@@ -9,7 +9,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { champsSocle, manquesAnnonce } from './aide'
 import { ETAPES_OFFRE } from './etapes'
 import { useNav } from './nav'
-import { db, demanderValidation, le, metier, sauvegarder } from './store'
+import { champsACorriger, db, demanderValidation, le, metier, sauvegarder } from './store'
 
 // Panneau « Demande d'autorisation » (Alice, 11/12/2026) : il résume la demande et mène aux champs à remplir, sans
 // changer la navigation principale. Non modal ; il se ferme quand on va remplir un champ. Ouvert depuis le bouton
@@ -35,7 +35,8 @@ function valeur(label: string): string {
     default: return ''
   }
 }
-const champs = computed(() => champsSocle(o.value).map(c => ({ ...c, valeur: valeur(c.label), etape: ETAPES_OFFRE.find(e => e.id === c.partie)?.titre ?? '' })))
+const aCorriger = computed(() => champsACorriger(o.value))
+const champs = computed(() => champsSocle(o.value).map(c => ({ ...c, valeur: valeur(c.label), corriger: aCorriger.value.includes(c.label), etape: ETAPES_OFFRE.find(e => e.id === c.partie)?.titre ?? '' })))
 const remplis = computed(() => champs.value.filter(c => c.ok).length)
 const complet = computed(() => remplis.value === champs.value.length)
 const avecAgent = computed(() => ['Remplacement', 'Renouvellement'].includes(o.value.motifRecrutement))
@@ -111,8 +112,8 @@ function envoyer() {
           >
             <CspIcon
               class="champ__icone"
-              :class="c.ok ? 'champ__icone--ok' : 'champ__icone--manque'"
-              :name="c.ok ? 'ri:checkbox-circle-fill' : 'ri:checkbox-blank-circle-line'"
+              :class="c.corriger ? 'champ__icone--corriger' : c.ok ? 'champ__icone--ok' : 'champ__icone--manque'"
+              :name="c.corriger ? 'ri:error-warning-fill' : c.ok ? 'ri:checkbox-circle-fill' : 'ri:checkbox-blank-circle-line'"
               :size="16"
             />
             <span class="champ__texte">
@@ -121,15 +122,19 @@ function envoyer() {
                 class="champ__valeur"
                 :class="{ 'champ__valeur--vide': !c.ok }"
               >{{ c.ok ? c.valeur : `À remplir · étape « ${c.etape} »` }}</span>
+              <span
+                v-if="c.corriger"
+                class="champ__corriger"
+              >À corriger</span>
             </span>
             <button
               v-if="aDemander"
               type="button"
               class="lien"
-              :aria-label="`${c.ok ? 'Modifier' : 'Remplir'} : ${c.label}`"
+              :aria-label="`${c.corriger ? 'Corriger' : c.ok ? 'Modifier' : 'Remplir'} : ${c.label}`"
               @click="aller(c.partie, c.label)"
             >
-              {{ c.ok ? 'Modifier' : 'Remplir' }}
+              {{ c.corriger ? 'Corriger' : c.ok ? 'Modifier' : 'Remplir' }}
             </button>
           </li>
           <li
@@ -279,6 +284,10 @@ function envoyer() {
   &--manque {
     color: var(--text-mention-grey);
   }
+
+  &--corriger {
+    color: var(--text-default-error);
+  }
 }
 
 .champ__texte {
@@ -299,6 +308,11 @@ function envoyer() {
     font-style: italic;
     color: var(--text-mention-grey);
   }
+}
+
+.champ__corriger {
+  font-weight: 700;
+  color: var(--text-default-error);
 }
 
 .lien {

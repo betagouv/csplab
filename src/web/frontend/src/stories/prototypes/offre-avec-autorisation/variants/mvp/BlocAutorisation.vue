@@ -4,13 +4,14 @@ import { computed, ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
+import CspCheckboxGroup from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 import { champsSocle } from './aide'
 import { dupliquer } from './dupliquer'
 import { useNav } from './nav'
-import { estValideur, le, repondre, retirerDemande, sauvegarder, UTILISATEUR } from './store'
+import { estValideur, le, repondre, retirerDemande, sauvegarder, SOCLE, UTILISATEUR } from './store'
 import { etatPreparation, socleComplet } from './suivi'
 
 // Bloc « Autorisation » (doc PO, section 4, « Suivi ») : une ligne par autorisation du circuit, avec les valideurs,
@@ -57,11 +58,15 @@ function ligne(v: NonNullable<Offre['validations']>[number]): { texte: string, t
 const reponse = ref<'accord' | 'correction' | 'refus' | null>(null)
 const commentaire = ref('')
 const erreur = ref('')
+// Correction : le valideur peut désigner les champs à corriger ; ils seront en erreur chez le demandeur (Alice, 11/12/2026).
+const champsCorrection = ref<string[]>([])
+const OPTIONS_SOCLE = SOCLE.map(c => ({ value: c.cle, label: c.label }))
 const TITRES = { accord: 'Autoriser le recrutement', correction: 'Demander une correction', refus: 'Refuser le recrutement' }
 function ouvrir(r: 'accord' | 'correction' | 'refus') {
   reponse.value = r
   commentaire.value = ''
   erreur.value = ''
+  champsCorrection.value = []
 }
 function fermer(v: boolean) {
   if (!v) {
@@ -75,7 +80,7 @@ function confirmer() {
     return
   }
   const nom = o.value.validations![aMoi.value]!.nom
-  repondre(o.value, aMoi.value, r, UTILISATEUR, commentaire.value.trim() || undefined)
+  repondre(o.value, aMoi.value, r, UTILISATEUR, commentaire.value.trim() || undefined, champsCorrection.value)
   sauvegarder()
   reponse.value = null
   notifier({
@@ -296,6 +301,14 @@ function retirer() {
       >
         L'offre revient au demandeur, avec votre commentaire en tête. Les accords déjà donnés restent acquis.
       </p>
+      <CspCheckboxGroup
+        v-if="reponse === 'correction'"
+        v-model="champsCorrection"
+        class="champs-correction"
+        label="Champs à corriger (facultatif)"
+        name="champs-correction"
+        :options="OPTIONS_SOCLE"
+      />
       <p
         v-else
         class="texte"
@@ -325,6 +338,10 @@ function retirer() {
 </template>
 
 <style scoped lang="scss">
+.champs-correction {
+  margin-bottom: var(--csp-space-5);
+}
+
 .bloc {
   display: flex;
   flex-direction: column;

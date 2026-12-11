@@ -3,7 +3,7 @@ import type { Champ } from './aide'
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useManquants } from './aide'
+import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useCorrection, useManquants } from './aide'
 import Compteur from './Compteur.vue'
 import MarqueSocle from './MarqueSocle.vue'
 
@@ -36,7 +36,9 @@ const emit = defineEmits<{ restaurer: [] }>()
 
 // Champ obligatoire laissé vide à « Enregistrer et continuer » (Alice, 10/12/2026).
 const manquants = useManquants()
-const message = computed(() => props.erreur ?? (props.obligatoire && manquants.value.has(props.label ?? '') ? MESSAGE_OBLIGATOIRE : undefined))
+const correction = useCorrection()
+// Champ visé par une correction du valideur (Alice, 11/12/2026).
+const message = computed(() => props.erreur ?? correction.value.get(props.label ?? '') ?? (props.obligatoire && manquants.value.has(props.label ?? '') ? MESSAGE_OBLIGATOIRE : undefined))
 // Les alertes « à corriger » n'apparaissent qu'après une tentative de publication (retour PO, F6).
 const a = computed(() => {
   const x = alerte(props.offre, props.champ)

@@ -214,7 +214,11 @@ export interface Offre {
   modifieeDepuisValidation?: boolean
   propositions?: Proposition[]
   /** « Correction demandée » par un valideur : l'offre est revenue en brouillon avec ce commentaire (doc PO, section 4). */
-  correction?: { nom: string, par: string, le: string, commentaire: string }
+  /**
+   * Correction demandée par un valideur. `champs` : champs du socle visés (clés de SOCLE), avec leur valeur au moment de
+   * la demande ; un champ reste « à corriger » (en erreur) tant que sa valeur n'a pas changé (Alice, 11/12/2026).
+   */
+  correction?: { nom: string, par: string, le: string, commentaire: string, champs?: Record<string, string> }
   /** Valeurs du socle au moment de l'autorisation : en modifier une annule l'autorisation (doc PO, section 4). */
   socleAutorise?: Record<string, string>
 
@@ -678,7 +682,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // Changer la version à chaque modification des données de démo : les onglets déjà ouverts repartent alors des nouvelles
 // données au lieu de garder l'ancienne copie (Alice part toujours de « Mes offres », dans le même onglet).
-const CLE = 'csplab-proto-offre-autorisation-v3'
+const CLE = 'csplab-proto-offre-autorisation-v4'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -783,7 +787,7 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       validationEtat: 'non_demandee',
       validationDemandeeLe: dateLongue(J(-5)),
       validations: [ok(GR(), 'Anne Dubois', -4), { ...GB() }],
-      correction: { nom: 'Bureau budget', par: 'Paul Martin', le: dateLongue(J(-2)), commentaire: 'Le schéma d\'emploi prévoit 2 postes d\'accueil à Sète, pas 3. Merci de corriger le nombre de postes.' },
+      correction: { nom: 'Bureau budget', par: 'Paul Martin', le: dateLongue(J(-2)), commentaire: 'Le schéma d\'emploi prévoit 2 postes d\'accueil à Sète, pas 3. Merci de corriger le nombre de postes.', champs: { nbPostes: '3' } },
       historique: [
         { date: dateLongue(J(-7)), texte: 'Offre créée (formulaire vide)', par: UTILISATEUR },
         { date: dateLongue(J(-5)), texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
@@ -1317,6 +1321,16 @@ export function decider(o: Offre, ip: number, ic: number, statut: 'acceptee' | '
 // --- Circuit d'autorisation (doc PO « Création manuelle des offres », section 4) ---
 // L'état de l'autorisation se suit dans `validationEtat` : non demandée (brouillon), en attente, autorisée, refusée.
 
+/** Libellés des champs du socle visés par la correction et pas encore modifiés depuis. */
+export function champsACorriger(o: Offre): string[] {
+  const c = o.validationEtat === 'non_demandee' ? o.correction?.champs : undefined
+  if (!c) {
+    return []
+  }
+  const v = valeursSocle(o)
+  return SOCLE.filter(s => s.cle in c && v[s.cle] === c[s.cle]).map(s => s.label)
+}
+
 export function valeursSocle(o: Offre): Record<string, string> {
   return Object.fromEntries(SOCLE.map(c => [c.cle, String(o[c.cle] ?? '') + (c.cle === 'dateVacance' && o.dateVacanceInconnue ? ' (non connue)' : '')]))
 }
@@ -1390,11 +1404,12 @@ export function retirerDemande(o: Offre) {
 }
 
 /** Réponse d'un valideur : autoriser, demander une correction ou refuser (commentaire obligatoire pour les deux derniers). */
-export function repondre(o: Offre, i: number, decision: 'accord' | 'correction' | 'refus', par: string, commentaire?: string) {
+export function repondre(o: Offre, i: number, decision: 'accord' | 'correction' | 'refus', par: string, commentaire?: string, champs?: string[]) {
   const v = o.validations![i]!
   if (decision === 'correction') {
     o.validationEtat = 'non_demandee'
-    o.correction = { nom: v.nom, par, le: maintenant(), commentaire: commentaire ?? '' }
+    const valeurs = valeursSocle(o)
+    o.correction = { nom: v.nom, par, le: maintenant(), commentaire: commentaire ?? '', champs: Object.fromEntries((champs ?? []).map(c => [c, valeurs[c] ?? ''])) }
     journal(o, `Correction demandée par ${par} (${v.nom}) : « ${commentaire} »`, par)
     return
   }

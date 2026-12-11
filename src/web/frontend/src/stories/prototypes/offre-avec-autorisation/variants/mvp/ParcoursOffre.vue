@@ -4,11 +4,12 @@ import { computed, inject, nextTick, provide, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avancementEtape, champsObligatoires, CLE_MANQUANTS, etapesControlees } from './aide'
+import { avancementEtape, champsObligatoires, CLE_CORRECTION, CLE_MANQUANTS, etapesControlees } from './aide'
 import { ETAPES_OFFRE, GROUPES, placementSocle } from './etapes'
 import FormEtape from './FormEtape.vue'
 import { NAV_ALLEGEE, useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
+import { champsACorriger } from './store'
 import { socleComplet } from './suivi'
 import TexteEtoile from './TexteEtoile.vue'
 
@@ -46,6 +47,8 @@ function aller(n: number) {
 // bloqué. Les étapes ainsi contrôlées gardent leurs champs vides en erreur, jusqu'à ce qu'ils soient remplis.
 const cle = (partie: string) => `${props.offre.id}:${partie}`
 provide(CLE_MANQUANTS, computed(() => new Set(champsObligatoires(props.offre).filter(c => !c.ok && etapesControlees.has(cle(c.partie))).map(c => c.label))))
+// Correction demandée : le champ visé est en erreur jusqu'à ce qu'il soit modifié (Alice, 11/12/2026).
+provide(CLE_CORRECTION, computed(() => new Map(champsACorriger(props.offre).map(l => [l, `À corriger, à la demande de ${props.offre.correction!.par} (${props.offre.correction!.nom}).`]))))
 // Suivi allégé (test, Alice 10/12/2026) : l'avancement de l'étape, retiré de la navigation, s'affiche près du bouton.
 const allegee = inject(NAV_ALLEGEE, false)
 const etatEtape = computed(() => {

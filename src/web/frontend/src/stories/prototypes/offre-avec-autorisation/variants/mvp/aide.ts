@@ -177,6 +177,11 @@ export const tentatives = reactive(new Set<string>())
  * ChampSimple et ChampOffre s'affichent en erreur quand leur libellé (ou `cle`) en fait partie.
  */
 export const CLE_MANQUANTS: InjectionKey<Ref<Set<string>>> = Symbol('champsManquants')
+/** Champs à corriger à la demande d'un valideur : libellé → message d'erreur (Alice, 11/12/2026). */
+export const CLE_CORRECTION: InjectionKey<Ref<Map<string, string>>> = Symbol('champsACorriger')
+export function useCorrection(): Ref<Map<string, string>> {
+  return inject(CLE_CORRECTION, ref(new Map<string, string>()))
+}
 export function useManquants(): Ref<Set<string>> {
   return inject(CLE_MANQUANTS, ref(new Set<string>()))
 }
