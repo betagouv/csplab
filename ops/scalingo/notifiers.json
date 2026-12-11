@@ -1,0 +1,202 @@
+{
+  "csplab-web": [
+    {
+      "name": "n8n",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-deploy",
+      "selected_events": [
+        "app_deployed"
+      ]
+    },
+    {
+      "name": "n8n alertes",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-alerts-<token>",
+      "selected_events": [
+        "app_restarted",
+        "app_crashed",
+        "app_crashed_repeated",
+        "app_stopped",
+        "addon_suspended",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    },
+    {
+      "name": "Default 'csplab-staging' notifier",
+      "platform": "email",
+      "enabled": true,
+      "recipients": "app collaborators",
+      "selected_events": [
+        "app_crashed_repeated",
+        "database_maintenance_planned",
+        "database_maintenance_started",
+        "database_maintenance_completed",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    }
+  ],
+  "csplab-web-demo": [
+    {
+      "name": "n8n",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-deploy",
+      "selected_events": [
+        "app_deployed"
+      ]
+    },
+    {
+      "name": "n8n alertes",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-alerts-<token>",
+      "selected_events": [
+        "app_restarted",
+        "app_crashed",
+        "app_crashed_repeated",
+        "app_stopped",
+        "addon_suspended",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    },
+    {
+      "name": "Default 'csplab-web-demo' notifier",
+      "platform": "email",
+      "enabled": true,
+      "recipients": "app collaborators",
+      "selected_events": [
+        "app_crashed_repeated",
+        "database_maintenance_planned",
+        "database_maintenance_started",
+        "database_maintenance_completed",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    }
+  ],
+  "csplab-ingestion": [
+    {
+      "name": "n8n",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-deploy",
+      "selected_events": [
+        "app_deployed"
+      ]
+    },
+    {
+      "name": "n8n alertes",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-alerts-<token>",
+      "selected_events": [
+        "app_restarted",
+        "app_crashed",
+        "app_crashed_repeated",
+        "app_stopped",
+        "addon_suspended",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    },
+    {
+      "name": "Default 'csplab-worker' notifier",
+      "platform": "email",
+      "enabled": true,
+      "recipients": "app collaborators",
+      "selected_events": [
+        "app_crashed_repeated",
+        "database_maintenance_planned",
+        "database_maintenance_started",
+        "database_maintenance_completed",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    }
+  ],
+  "csplab-ingestion-demo": [
+    {
+      "name": "n8n",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-deploy",
+      "selected_events": [
+        "app_deployed"
+      ]
+    },
+    {
+      "name": "n8n alertes",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-alerts-<token>",
+      "selected_events": [
+        "app_restarted",
+        "app_crashed",
+        "app_crashed_repeated",
+        "app_stopped",
+        "addon_suspended",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    },
+    {
+      "name": "Default 'csplab-ingestion-demo' notifier",
+      "platform": "email",
+      "enabled": true,
+      "recipients": "app collaborators",
+      "selected_events": [
+        "app_crashed_repeated",
+        "database_maintenance_planned",
+        "database_maintenance_started",
+        "database_maintenance_completed",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    }
+  ],
+  "csplab-ocr": [
+    {
+      "name": "n8n",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-deploy",
+      "selected_events": [
+        "app_deployed"
+      ]
+    },
+    {
+      "name": "n8n alertes",
+      "platform": "webhook",
+      "enabled": true,
+      "webhook_url": "https://n8n-redirs.beta.gouv.fr/n8n-csplab/webhook/scalingo-alerts-<token>",
+      "selected_events": [
+        "app_restarted",
+        "app_crashed",
+        "app_crashed_repeated",
+        "app_stopped",
+        "addon_suspended",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    },
+    {
+      "name": "Default 'csplab-ocr' notifier",
+      "platform": "email",
+      "enabled": true,
+      "recipients": "app collaborators",
+      "selected_events": [
+        "app_crashed_repeated",
+        "database_maintenance_planned",
+        "database_maintenance_started",
+        "database_maintenance_completed",
+        "database_backup_failed",
+        "database_maintenance_missed"
+      ]
+    }
+  ]
+}
