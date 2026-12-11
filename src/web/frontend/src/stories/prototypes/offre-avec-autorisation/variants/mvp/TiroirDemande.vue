@@ -120,8 +120,8 @@ function envoyer() {
               <span class="champ__label">{{ c.label }}</span>
               <span
                 class="champ__valeur"
-                :class="{ 'champ__valeur--vide': !c.ok }"
-              >{{ c.ok ? c.valeur : `À remplir · étape « ${c.etape} »` }}</span>
+                :class="{ 'champ__valeur--vide': !c.ok && !c.corriger }"
+              >{{ c.ok || c.corriger ? c.valeur : `À remplir · étape « ${c.etape} »` }}</span>
               <span
                 v-if="c.corriger"
                 class="champ__corriger"
@@ -192,12 +192,14 @@ function envoyer() {
       <div class="pied">
         <p
           class="pied__texte"
-          :class="{ 'pied__texte--ok': complet }"
+          :class="{ 'pied__texte--ok': complet, 'pied__texte--erreur': aCorriger.length }"
         >
-          {{ !complet
-            ? `Encore ${champs.length - remplis} information${champs.length - remplis > 1 ? 's' : ''} à remplir pour envoyer la demande.`
-            : restants ? `Vous pouvez envoyer la demande maintenant, ou finir l'annonce d'abord (${restants} champ${restants > 1 ? 's' : ''} obligatoire${restants > 1 ? 's' : ''} pour publier).`
-              : 'Tout est prêt : vous pouvez envoyer la demande.' }}
+          {{ aCorriger.length
+            ? `À corriger avant d'envoyer la demande : ${aCorriger.join(', ').toLowerCase()}.`
+            : !complet
+              ? `Encore ${champs.length - remplis} information${champs.length - remplis > 1 ? 's' : ''} à remplir pour envoyer la demande.`
+              : restants ? `Vous pouvez envoyer la demande maintenant, ou finir l'annonce d'abord (${restants} champ${restants > 1 ? 's' : ''} obligatoire${restants > 1 ? 's' : ''} pour publier).`
+                : 'Tout est prêt : vous pouvez envoyer la demande.' }}
         </p>
         <CspButton
           label="Envoyer la demande"
@@ -359,6 +361,10 @@ function envoyer() {
   margin: 0;
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
+
+  &--erreur {
+    color: var(--text-default-error);
+  }
 
   &--ok {
     color: var(--text-default-success);

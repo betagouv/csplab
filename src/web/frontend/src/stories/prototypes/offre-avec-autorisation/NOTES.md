@@ -85,7 +85,9 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
   « Corriger ». Démo : 0153, nombre de postes.
 - Pour savoir quels champs viser, la fenêtre « Demander une correction » du valideur propose, en plus du commentaire, la
   liste des champs du socle à cocher (facultatif). Ajout du proto, à valider.
-- Pas fait : bloquer l'envoi tant qu'un champ à corriger n'a pas changé ; signaler « à corriger » dans la liste des étapes.
+- Tant qu'un champ à corriger n'a pas changé, il compte comme non rempli : « Envoyer la demande » est grisé (« À corriger
+  avant d'envoyer la demande : nombre de postes. ») et l'étape affiche « 1 champ à corriger » en rouge dans la liste des
+  étapes (Alice, 11/12/2026).
 
 ## Données de démo
 
@@ -93,7 +95,7 @@ Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Pau
 le compte connecté, est valideuse du Bureau recrutement. Offres : 0151 socle incomplet, 0145 socle rempli, 0148 en
 attente (demandée par Camille), 0160 en attente (demandée par Julien, Camille valide), 0153 correction demandée par le
 budget, 0158 autorisée et complète, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
-Clé de session `csplab-proto-offre-autorisation-v4` : à monter à chaque changement des données de démo.
+Clé de session `csplab-proto-offre-autorisation-v6` : à monter à chaque changement des données de démo.
 
 ## Hypothèses du proto (à confirmer)
 

@@ -6,7 +6,7 @@ import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { inject, reactive, ref } from 'vue'
 import { ordreEtapes, placementSocle } from './etapes'
-import { aujourdhui, avecDateVacance, plusJours, plusUnMois, SOCLE } from './store'
+import { aujourdhui, avecDateVacance, champsACorriger, plusJours, plusUnMois, SOCLE } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
 
@@ -156,7 +156,14 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     ['diffusion', o.modeCandidature === 'externe', Boolean(o.urlCandidature?.trim()), 'Lien pour postuler'],
     ['diffusion', o.modeCandidature === 'courriel', Boolean(o.courrielCandidature?.trim()), 'Adresse électronique pour postuler'],
   ]
-  return liste.filter(([, a]) => a).map(([partie, , ok, label, renseigne]) => ({ etape: partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok, invalide: !ok && Boolean(renseigne) }))
+  // Champ visé par une correction du valideur, pas encore modifié : « à corriger », il bloque la demande et l'étape
+  // n'est plus complète (Alice, 11/12/2026).
+  const aCorriger = new Set(champsACorriger(o))
+  return liste.filter(([, a]) => a).map(([partie, , rempli, label, renseigne]) => {
+    const corriger = aCorriger.has(label)
+    const ok = rempli && !corriger
+    return { etape: partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok, invalide: corriger || (!ok && Boolean(renseigne)) }
+  })
 }
 
 /** Les champs du socle, remplis ou non, avec l'étape où ils se trouvent (dans l'ordre du formulaire). */
