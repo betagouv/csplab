@@ -33,16 +33,13 @@ function story(depart: Record<string, unknown>, placement: PlacementSocle = 'sur
   })
 }
 
-// --- Variante 1 : sur place ---
-export const V1Creer: Story = { name: '1. Sur place — créer une offre', render: story({ nom: 'creation' }) }
-export const V1Brouillon: Story = { name: '1 bis. Sur place — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
-export const V1Cadre: Story = { name: '1 ter. Sur place — cadre du recrutement, avec le motif', render: story({ nom: 'rediger', id: 'OFF-2026-0151', etape: 3 }) }
-export const V1Correction: Story = { name: '1 quater. Sur place — correction demandée', render: story({ nom: 'rediger', id: 'OFF-2026-0153' }) }
-
-// --- Page de l'offre et liste ---
-export const MesOffres: Story = { name: '3. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
-export const DemandePossible: Story = { name: '4. Page de l\'offre — demande possible', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
-export const EnAttente: Story = { name: '5. En attente d\'autorisation — vue du demandeur', render: story({ nom: 'offre', id: 'OFF-2026-0148' }) }
-export const Valideur: Story = { name: '6. En attente d\'autorisation — vue du valideur', render: story({ nom: 'offre', id: 'OFF-2026-0160' }) }
-export const Autorisee: Story = { name: '7. Autorisée — prête à publier', render: story({ nom: 'offre', id: 'OFF-2026-0158' }) }
-export const Refusee: Story = { name: '8. Refusée', render: story({ nom: 'offre', id: 'OFF-2026-0140' }) }
+// Rangées dans l'ordre du parcours, sans les doublons (Alice, 11/12/2026). Variante unique : champs du socle sur place.
+export const MesOffres: Story = { name: '1. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
+export const Creer: Story = { name: '2. Créer une offre', render: story({ nom: 'creation' }) }
+export const Brouillon: Story = { name: '3. Brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
+export const DemandePossible: Story = { name: '4. Prête pour la demande d\'autorisation', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
+export const EnAttente: Story = { name: '5. En attente — vue du demandeur', render: story({ nom: 'offre', id: 'OFF-2026-0148' }) }
+export const Valideur: Story = { name: '6. En attente — vue du valideur', render: story({ nom: 'offre', id: 'OFF-2026-0160' }) }
+export const Correction: Story = { name: '7. Correction demandée', render: story({ nom: 'rediger', id: 'OFF-2026-0153' }) }
+export const Autorisee: Story = { name: '8. Autorisée — prête à publier', render: story({ nom: 'offre', id: 'OFF-2026-0158' }) }
+export const Refusee: Story = { name: '9. Refusée', render: story({ nom: 'offre', id: 'OFF-2026-0140' }) }

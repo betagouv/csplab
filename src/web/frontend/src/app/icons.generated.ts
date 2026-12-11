@@ -30,6 +30,7 @@ import riCheckLine from '@iconify-icons/ri/check-line'
 import riCheckboxBlankCircleLine from '@iconify-icons/ri/checkbox-blank-circle-line'
 import riCheckboxCircleFill from '@iconify-icons/ri/checkbox-circle-fill'
 import riCheckboxCircleLine from '@iconify-icons/ri/checkbox-circle-line'
+import riCloseCircleFill from '@iconify-icons/ri/close-circle-fill'
 import riCloseCircleLine from '@iconify-icons/ri/close-circle-line'
 import riCloseLine from '@iconify-icons/ri/close-line'
 import riCompass3Line from '@iconify-icons/ri/compass-3-line'
@@ -168,6 +169,7 @@ addIcon('ri:check-line', riCheckLine)
 addIcon('ri:checkbox-blank-circle-line', riCheckboxBlankCircleLine)
 addIcon('ri:checkbox-circle-fill', riCheckboxCircleFill)
 addIcon('ri:checkbox-circle-line', riCheckboxCircleLine)
+addIcon('ri:close-circle-fill', riCloseCircleFill)
 addIcon('ri:close-circle-line', riCloseCircleLine)
 addIcon('ri:close-line', riCloseLine)
 addIcon('ri:compass-3-line', riCompass3Line)
