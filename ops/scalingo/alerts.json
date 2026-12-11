@@ -1,0 +1,192 @@
+{
+  "csplab-web": [
+    {
+      "container_type": "web",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "5XX",
+      "limit": 10,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "p95_response_time",
+      "limit": 3000,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "worker",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    }
+  ],
+  "csplab-web-demo": [
+    {
+      "container_type": "web",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "5XX",
+      "limit": 10,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "p95_response_time",
+      "limit": 3000,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "worker",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    }
+  ],
+  "csplab-ingestion": [
+    {
+      "container_type": "web",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "5XX",
+      "limit": 10,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "p95_response_time",
+      "limit": 3000,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "worker",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    }
+  ],
+  "csplab-ingestion-demo": [
+    {
+      "container_type": "web",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "5XX",
+      "limit": 10,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "p95_response_time",
+      "limit": 3000,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "worker",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    }
+  ],
+  "csplab-ocr": [
+    {
+      "container_type": "web",
+      "metric": "memory",
+      "limit": 0.9,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    },
+    {
+      "container_type": "web",
+      "metric": "5XX",
+      "limit": 10,
+      "duration_before_trigger": "5m",
+      "remind_every": "1h",
+      "notifiers": [
+        "n8n alertes"
+      ]
+    }
+  ]
+}
