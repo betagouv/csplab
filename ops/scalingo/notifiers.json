@@ -21,7 +21,16 @@
         "app_stopped",
         "addon_suspended",
         "database_backup_failed",
-        "database_maintenance_missed"
+        "database_maintenance_missed",
+        "variable_added",
+        "variable_edited",
+        "variable_bulk_edited",
+        "variable_removed",
+        "collaborator_invited",
+        "collaborator_accepted",
+        "collaborator_removed",
+        "collaborator_role_changed",
+        "app_command_ran"
       ]
     },
     {
@@ -61,7 +70,16 @@
         "app_stopped",
         "addon_suspended",
         "database_backup_failed",
-        "database_maintenance_missed"
+        "database_maintenance_missed",
+        "variable_added",
+        "variable_edited",
+        "variable_bulk_edited",
+        "variable_removed",
+        "collaborator_invited",
+        "collaborator_accepted",
+        "collaborator_removed",
+        "collaborator_role_changed",
+        "app_command_ran"
       ]
     },
     {
@@ -101,7 +119,16 @@
         "app_stopped",
         "addon_suspended",
         "database_backup_failed",
-        "database_maintenance_missed"
+        "database_maintenance_missed",
+        "variable_added",
+        "variable_edited",
+        "variable_bulk_edited",
+        "variable_removed",
+        "collaborator_invited",
+        "collaborator_accepted",
+        "collaborator_removed",
+        "collaborator_role_changed",
+        "app_command_ran"
       ]
     },
     {
@@ -141,7 +168,16 @@
         "app_stopped",
         "addon_suspended",
         "database_backup_failed",
-        "database_maintenance_missed"
+        "database_maintenance_missed",
+        "variable_added",
+        "variable_edited",
+        "variable_bulk_edited",
+        "variable_removed",
+        "collaborator_invited",
+        "collaborator_accepted",
+        "collaborator_removed",
+        "collaborator_role_changed",
+        "app_command_ran"
       ]
     },
     {
@@ -181,7 +217,16 @@
         "app_stopped",
         "addon_suspended",
         "database_backup_failed",
-        "database_maintenance_missed"
+        "database_maintenance_missed",
+        "variable_added",
+        "variable_edited",
+        "variable_bulk_edited",
+        "variable_removed",
+        "collaborator_invited",
+        "collaborator_accepted",
+        "collaborator_removed",
+        "collaborator_role_changed",
+        "app_command_ran"
       ]
     },
     {
