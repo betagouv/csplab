@@ -59,7 +59,7 @@ if (hasErrorCode(submitError, 'siret_already_exists')) {
 
 ## CSS
 
-- Un composant a un bloc `<style scoped lang="scss">`. Le contenu qu'un composant du kit rend dans un portail de Reka (menu, popover, tiroir, infobulle, notification) a un bloc sans `scoped`, dont chaque sélecteur commence par la classe du composant.
+- Un composant a un bloc `<style scoped lang="scss">`. Le contenu qu'un composant du kit rend dans un portail de Reka peut avoir un bloc sans `scoped`, dont chaque sélecteur commence par la classe du composant.
 - Les classes suivent un BEM allégé (`__element`, `--modifier`). Les classes du kit ont le préfixe `csp-`.
 - Seul `styles/` contient des styles globaux.
 - L'imbrication SCSS s'arrête à deux niveaux. `&` sert pour les modificateurs et les pseudo-classes, et une classe BEM à plat remplace un niveau de plus.
