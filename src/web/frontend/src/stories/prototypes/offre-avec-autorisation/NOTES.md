@@ -1,0 +1,70 @@
+# Proto « Offres avec autorisation »
+
+Copie du proto « Offres sans autorisation (MVP) » le 11/12/2026, qui reste tel quel à côté. Sources : doc PO « Création
+manuelle des offres » (section 4, offre avec autorisation), synthèse des entretiens SPM et MSO (octobre 2026), champs du
+formulaire DAR actuel (SPM), échange Denis / Nicolas A. du 24/08/2026 (« une DAR est presque un brouillon d'offre »).
+
+## Principe retenu (Alice, 11/12/2026)
+
+Une liste de champs, le **socle**, est nécessaire pour demander l'autorisation. Tant qu'il n'est pas rempli, la demande est
+impossible ; une fois rempli, le demandeur choisit : demander tout de suite, ou finir toute l'annonce d'abord.
+Socle (doc PO) : intitulé, catégorie, métier, statut du poste, date de vacance (si le poste est vacant ou susceptible de
+l'être), nombre de postes, motif de recrutement.
+
+## Les deux variantes : où le demandeur trouve le socle
+
+Option `placement` d'`AtsApp` (`etapes.ts`, `choisirPlacement`).
+
+1. **Sur place** (`sur_place`) : les champs du socle restent dans leur étape habituelle, avec la mention « Pour
+   l'autorisation » à côté du libellé (`MarqueSocle.vue`). Une étape « Informations internes » (partie 2) porte le motif
+   et les références du poste. Un encart « Demande d'autorisation » au-dessus des étapes (`SuiviSocle.vue`) compte les
+   champs remplis, liste ceux qui manquent (un clic mène à leur étape) et porte le bouton « Demander l'autorisation ».
+   D'abord placé sous les étapes, il tombait hors de l'écran : remonté au-dessus.
+2. **Étape en tête** (`en_tete`) : une première partie « Demande d'autorisation », une étape « Le recrutement à
+   autoriser », réunit les champs du socle de l'annonce, puis le motif et les références du poste. Ces champs ne sont
+   plus dans leurs étapes habituelles (intitulé et métier quittent « Le poste », nombre de postes, statut, date de vacance
+   et catégorie quittent « Le cadre du recrutement »). Au bas de cette étape, « Demander l'autorisation » à côté de
+   « Enregistrer et continuer » dès que le socle est rempli.
+
+Commun aux deux : « Demander l'autorisation » en haut à droite du formulaire (grisé tant que le socle n'est pas
+rempli), et à la dernière étape à la place de « Publier l'offre » tant que l'offre n'est pas autorisée.
+
+## Cycle de vie (doc PO, section 4)
+
+- **Brouillon** → **En attente d'autorisation** (fenêtre de confirmation : le circuit, ce qui change pendant l'attente,
+  ce qui manque encore à l'annonce) → **Autorisée** (« Prête à publier » quand l'annonce est complète) → **Publiée**.
+- En attente : formulaire et page de l'offre en lecture seule pour le demandeur, qui peut « Retirer ma demande ».
+- Valideur : bloc « Autorisation » en tête de la page de l'offre, « Autoriser », « Demander une correction », « Refuser »
+  (commentaire obligatoire pour les deux derniers). Il peut modifier l'offre et remplit le code poste, le groupe RIFSEEP et
+  le cycle de travail (lien « Les remplir »).
+- **Correction demandée** : retour en brouillon, commentaire en tête du formulaire et de la page ; accords acquis gardés.
+- **Refusée** : état final, lecture seule, « Dupliquer l'offre » pour relancer.
+- Autorisée : modifier un champ du socle ouvre un avertissement (`GardeSocle.vue`) : « Garder l'autorisation » remet la
+  valeur, « Modifier quand même » annule l'autorisation (retour en brouillon). Une fois publiée, la valeur est remise
+  d'office (socle verrouillé).
+- Liste « Mes offres » : statuts Brouillon, Correction demandée, En attente d'autorisation, Autorisée, Prête à publier,
+  Refusée dans « En préparation » et dans le filtre Statut ; actions « Demander l'autorisation », « Autoriser ou non »,
+  « Corriger ».
+
+## Données de démo
+
+Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Paul Martin), en parallèle. Camille Moreau,
+le compte connecté, est valideuse du Bureau recrutement. Offres : 0151 socle incomplet, 0145 socle rempli, 0148 en
+attente (demandée par Camille), 0160 en attente (demandée par Julien, Camille valide), 0153 correction demandée par le
+budget, 0158 autorisée et complète, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
+Clé de session `csplab-proto-offre-autorisation-v2` : à monter à chaque changement des données de démo.
+
+## Hypothèses du proto (à confirmer)
+
+- On ne répond pas à sa propre demande, même en étant valideur (`estValideur`).
+- Le valideur répond depuis la page de l'offre ; le formulaire en étapes lui rappelle seulement qu'il est valideur.
+- Agent remplacé et motif de départ ne s'affichent que pour un remplacement ou un renouvellement.
+- Groupes RIFSEEP proposés : Groupe 1 à 4 (liste fictive).
+- Les cartes « À faire » de la liste restent « prolonger » et « publier ».
+
+## Pas encore fait
+
+- Forcer l'autorisation (superviseur), paramétrage du circuit dans les Paramètres, notifications.
+- Questions « à trancher » du doc PO : commentaire du demandeur au moment de la demande, plusieurs valideurs qui modifient
+  en même temps, accords acquis quand le socle change pendant une correction.
+- Positionnement dans la hiérarchie (demandé par les SPM) : non ajouté, à discuter.
