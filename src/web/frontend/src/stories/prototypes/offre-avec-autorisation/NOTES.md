@@ -68,6 +68,15 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
 - Plus de partie « Informations internes » : le motif de recrutement et les références du poste sont à la fin de l'étape
   « Le cadre du recrutement », sous un intertitre « Informations internes · jamais publiées ». Même chose dans le résumé
   du cadre sur la page de l'offre ; l'onglet « Informations internes » disparaît.
+- Suite (Alice, 11/12/2026), selon les règles d'harmonisation des champs du 10/12 (cadre commun, aide grise sous le
+  libellé, largeur selon la réponse) : le motif de recrutement est à côté du statut du poste ; dessous, la date de vacance,
+  puis agent remplacé et motif de départ sur une même ligne. Chacun porte « Non visible des candidats » en gris. Plus
+  d'intertitres « Informations internes » ni « Motif du recrutement ». « Références du poste » garde son intertitre, avec
+  « Remplies par les valideurs pendant l'autorisation. Non visibles des candidats. » ; ce sont de vrais champs (code poste
+  au tiers, groupe RIFSEEP et cycle à la moitié), grisés avec « Rempli par les valideurs » tant que ce n'est pas au
+  valideur de les remplir.
+- Question d'Alice : faut-il garder à la fois le statut du poste et le motif de recrutement ? Ils se recoupent
+  (« Création de poste » dans les deux ; « Poste vacant » ≈ « Vacance de poste »). À trancher.
 
 ## Données de démo
 

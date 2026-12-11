@@ -23,7 +23,7 @@ import { ordreEtapes, placementSocle } from './etapes'
 import LieuxPoste from './LieuxPoste.vue'
 import { AFFICHAGE_COMPETENCES, useNav } from './nav'
 import NiveauCompetence from './NiveauCompetence.vue'
-import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, STATUTS_POSTE, teletravailOuiNon, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
+import { avecDateVacance, CATEGORIES, COMPETENCES_RMFP, contenuDepuisFiche, CORPS, db, FAMILLES, LANGUES, LIMITES, metier, METIERS, MOTIFS_DEPART, MOTIFS_RECRUTEMENT, STATUTS_POSTE, teletravailOuiNon, TEMPS_TRAVAIL, titreAffiche, typeCompetence } from './store'
 import TexteRiche from './TexteRiche.vue'
 
 // Champs de l'annonce (ce que lit le candidat sur Choisir le Service Public, D311-8), découpés en étapes (retour PO, F1) :
@@ -42,6 +42,17 @@ function modele(cle: 'categorie' | 'statutPoste' | 'metier' | 'fondementJuridiqu
 }
 const categorie = modele('categorie')
 const statutPoste = modele('statutPoste')
+// Variante 1 : motif de recrutement, agent remplacé et motif de départ dans le cadre du recrutement (Alice, 11/12/2026).
+const surPlace = placementSocle.valeur === 'sur_place'
+const avecAgent = computed(() => ['Remplacement', 'Renouvellement'].includes(o.value.motifRecrutement))
+function modeleVide(cle: 'motifRecrutement' | 'motifDepart') {
+  return computed({
+    get: () => o.value[cle] || 'aucun',
+    set: (v: string) => (o.value[cle] = v === 'aucun' ? '' : v),
+  })
+}
+const motif = modeleVide('motifRecrutement')
+const depart = modeleVide('motifDepart')
 const fondement = modele('fondementJuridique')
 const temps = computed({ get: () => o.value.tempsTravail || 'aucun', set: (v: string) => (o.value.tempsTravail = v === 'aucun' ? '' : v) })
 const OPTIONS_QUOTITE = [
@@ -676,6 +687,24 @@ function formater() {
             :options="radio(STATUTS_POSTE)"
           />
         </ChampSimple>
+        <!-- Variante 1 : le motif de recrutement à côté du statut, plus d'étape à part (Alice, 11/12/2026) -->
+        <ChampSimple
+          v-if="surPlace"
+          label="Motif de recrutement"
+          obligatoire
+          hint="Non visible des candidats"
+        >
+          <CspSelect
+            v-model="motif"
+            label="Motif de recrutement"
+            :options="[{ value: 'aucun', label: 'Choisir' }, ...MOTIFS_RECRUTEMENT.map(v => ({ value: v, label: v }))]"
+          />
+        </ChampSimple>
+      </FieldRow>
+      <FieldRow
+        v-if="partie === ici('cadre') && avecDateVacance(o)"
+        :cols="2"
+      >
         <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
         <ChampSimple
           v-if="avecDateVacance(o)"
@@ -692,6 +721,31 @@ function formater() {
             v-model="vacanceInconnue"
             class="vacance-inconnue"
             label="Date non connue"
+          />
+        </ChampSimple>
+      </FieldRow>
+      <FieldRow
+        v-if="partie === ici('cadre') && surPlace && avecAgent"
+        :cols="2"
+      >
+        <ChampSimple
+          label="Agent remplacé ou renouvelé"
+          hint="Donnée personnelle, non visible des candidats"
+        >
+          <CspInput
+            v-model="o.agentRemplace"
+            label="Agent remplacé ou renouvelé"
+            placeholder="Prénom et nom"
+          />
+        </ChampSimple>
+        <ChampSimple
+          label="Motif de départ"
+          hint="Non visible des candidats"
+        >
+          <CspSelect
+            v-model="depart"
+            label="Motif de départ"
+            :options="[{ value: 'aucun', label: 'Non renseigné' }, ...MOTIFS_DEPART.map(v => ({ value: v, label: v }))]"
           />
         </ChampSimple>
       </FieldRow>
