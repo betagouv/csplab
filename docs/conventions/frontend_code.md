@@ -1,6 +1,6 @@
 # Conventions de code du front
 
-Règles d'écriture des composants, des composables, des types et des styles du front Vue. L'[organisation du front](frontend_organisation.md) dit où ranger chaque fichier.
+Règles d'écriture des composants, des composables, des types, des erreurs de l'API et des styles du front Vue. L'[organisation du front](frontend_organisation.md) dit où ranger chaque fichier.
 
 ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en tête de fichier, la casse des props, des événements et des composants dans un template, et `interface` pour un objet. La personne qui relit une PR vérifie les autres règles. `mise run front:check` lance le lint, les types et les tests du front.
 
@@ -34,6 +34,28 @@ ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en 
 
 - Un type de l'API est un alias d'un schéma de `@/types/api` : `export type Tag = components['schemas']['TagDetail']`.
 - Le corps d'une requête a le suffixe `Payload` (`CreateTagPayload`).
+
+## Erreurs de l'API
+
+Les vues de l'ATS répondent à une erreur par `{ code, message, fields? }` (ADR dans l'issue #2598). Le front écrit ses propres textes à partir de `code` et n'affiche jamais `message`.
+
+Les textes sont dans un seul catalogue, `ERROR_TEXTS` dans `constants/errors.ts`, avec un texte par code. Son type, `Record<ApiErrorCode, string>`, fait échouer la vérification des types tant qu'un code ajouté par le back n'a pas de texte : une PR du back qui ajoute un code ajoute aussi sa ligne.
+
+```ts
+import { errorText, hasErrorCode } from '@/api/errors';
+
+addToast({ variant: 'error', title: 'L\'ajout de l\'utilisateur a échoué', description: errorText(submitError) });
+
+if (hasErrorCode(submitError, 'siret_already_exists')) {
+  siretError.value = 'Ce SIRET est déjà utilisé.';
+}
+```
+
+- `errorText(error)` donne le texte du catalogue, ou un texte pour une erreur réseau ou une erreur inattendue.
+- Une notification d'échec dit ce qui a échoué dans son titre, et pourquoi par `errorText(error)` dans sa description, dès que les vues appelées répondent dans ce format.
+- Un écran écrit son propre texte seulement quand le contexte l'exige, par exemple sous un champ.
+- On teste le code par `hasErrorCode`, pas le statut. `isHttpStatus` sert pour le 401, les pages 403 et 404, et le choix de garder une fenêtre ouverte : on la ferme sur une 4xx, on la garde ouverte sur une 5xx ou une erreur réseau.
+- Les erreurs des champs sont dans `error.fields`, par nom de champ, avec les textes du back.
 
 ## CSS
 
