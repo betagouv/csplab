@@ -46,6 +46,13 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
   Refusée dans « En préparation » et dans le filtre Statut ; actions « Demander l'autorisation », « Autoriser ou non »,
   « Corriger ».
 
+## Retour d'Alice (11/12/2026)
+
+- **Variante 2 écartée** : les champs restent à leur place d'origine, avec la mention « Pour l'autorisation » de la
+  variante 1. Stories retirées ; le code (`placement: 'en_tete'`) reste en place, inutilisé, à supprimer plus tard.
+- **Encart « Demande d'autorisation » peu parlant**, ni par son contenu ni par sa place. À garder : être mené vers les
+  champs manquants, depuis un endroit plus explicite et qui explique la demande. Pistes en cours de cadrage.
+
 ## Données de démo
 
 Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Paul Martin), en parallèle. Camille Moreau,

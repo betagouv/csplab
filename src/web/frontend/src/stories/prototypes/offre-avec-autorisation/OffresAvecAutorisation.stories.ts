@@ -5,7 +5,8 @@ import AtsApp from './variants/mvp/AtsApp.vue'
 // Création manuelle des offres, parcours AVEC autorisation (doc PO « Création manuelle des offres », section 4) :
 // brouillon → en attente d'autorisation → autorisée → publiée. La demande est possible dès que le socle est rempli,
 // que l'annonce soit complète ou non. Copie du proto « Offres sans autorisation (MVP) » du 11/12/2026, qui reste à côté.
-// Deux variantes pour repérer le socle : 1, sur place, dans les étapes habituelles ; 2, réuni dans une étape en tête.
+// Les champs du socle restent dans leurs étapes, marqués « Pour l'autorisation ». La variante « étape en tête » est
+// écartée (Alice, 11/12/2026) : voir NOTES.md.
 const meta = {
   title: 'Prototypes/Offres avec autorisation',
   id: 'prototypes-offre-autorisation',
@@ -14,9 +15,8 @@ const meta = {
     docs: {
       description: {
         component: 'Organisme avec un circuit d\'autorisation : Bureau recrutement et Bureau budget, en parallèle. Le compte connecté, '
-          + 'Camille Moreau, est aussi valideuse du Bureau recrutement. Variante 1 : les champs nécessaires à la demande restent dans '
-          + 'leurs étapes, marqués « Pour l\'autorisation », avec un suivi sous la liste des étapes. Variante 2 : une première étape '
-          + '« Le recrutement à autoriser » les réunit. Hypothèses : NOTES.md.',
+          + 'Camille Moreau, est aussi valideuse du Bureau recrutement. Les champs nécessaires à la demande restent dans '
+          + 'leurs étapes, marqués « Pour l\'autorisation ». Hypothèses : NOTES.md.',
       },
     },
   },
@@ -39,12 +39,7 @@ export const V1Brouillon: Story = { name: '1 bis. Sur place — brouillon à com
 export const V1Interne: Story = { name: '1 ter. Sur place — étape « Informations internes »', render: story({ nom: 'rediger', id: 'OFF-2026-0151', etape: 5 }) }
 export const V1Correction: Story = { name: '1 quater. Sur place — correction demandée', render: story({ nom: 'rediger', id: 'OFF-2026-0153' }) }
 
-// --- Variante 2 : une étape en tête ---
-export const V2Creer: Story = { name: '2. Étape en tête — créer une offre', render: story({ nom: 'creation' }, 'en_tete') }
-export const V2Brouillon: Story = { name: '2 bis. Étape en tête — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }, 'en_tete') }
-export const V2Correction: Story = { name: '2 ter. Étape en tête — correction demandée', render: story({ nom: 'rediger', id: 'OFF-2026-0153' }, 'en_tete') }
-
-// --- Commun aux deux variantes (affiché ici avec la variante 1) ---
+// --- Page de l'offre et liste ---
 export const MesOffres: Story = { name: '3. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
 export const DemandePossible: Story = { name: '4. Page de l\'offre — demande possible', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
 export const EnAttente: Story = { name: '5. En attente d\'autorisation — vue du demandeur', render: story({ nom: 'offre', id: 'OFF-2026-0148' }) }
