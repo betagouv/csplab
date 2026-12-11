@@ -29,7 +29,7 @@ const enErreur = computed(() => Boolean(props.erreur) || (props.manquant ?? (pro
       :for="forId"
       class="champ__label"
     >
-      <span>{{ label }}<abbr
+      <span class="champ__ligne">{{ label }}<abbr
         v-if="obligatoire"
         class="champ__etoile"
         title="obligatoire"
@@ -193,5 +193,20 @@ const enErreur = computed(() => Boolean(props.erreur) || (props.manquant ?? (pro
 .champ__etoile {
   color: var(--text-default-error);
   text-decoration: none;
+}
+
+// La mention « Pour l'autorisation » reste à droite du libellé, sur la même ligne (Alice, 11/12/2026).
+.champ__ligne {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+
+  :deep(.socle) {
+    flex-shrink: 0;
+  }
+
+  .champ__etoile {
+    margin-left: 0.25em;
+  }
 }
 </style>

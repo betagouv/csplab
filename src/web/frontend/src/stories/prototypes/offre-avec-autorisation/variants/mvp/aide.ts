@@ -142,7 +142,7 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     [s('cadre'), avecDateVacance(o), Boolean(o.dateVacance) || Boolean(o.dateVacanceInconnue), 'Date de vacance'],
     [s('cadre'), true, Boolean(o.categorie), 'Catégorie'],
     // Motif de recrutement : le seul champ interne du socle (doc PO, section 4).
-    [enTete ? 'demande' : 'interne', true, Boolean(o.motifRecrutement), 'Motif de recrutement'],
+    [enTete ? 'demande' : 'cadre', true, Boolean(o.motifRecrutement), 'Motif de recrutement'],
     ['cadre', o.ouvertA.includes('contractuel'), Boolean(o.fondementJuridique), 'Fondement juridique du contrat'],
     ['profil', Boolean(o.languesListe?.some(l => l.langue.trim())), !o.languesListe?.some(l => l.langue.trim() && !l.niveau), 'Niveau de langue', true],
     // Ordre « en entonnoir » : la quotité et les lieux d'exercice passent dans « Le poste » (Alice, 10/12/2026).

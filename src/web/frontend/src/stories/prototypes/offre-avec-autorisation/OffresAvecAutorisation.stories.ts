@@ -36,7 +36,7 @@ function story(depart: Record<string, unknown>, placement: PlacementSocle = 'sur
 // --- Variante 1 : sur place ---
 export const V1Creer: Story = { name: '1. Sur place — créer une offre', render: story({ nom: 'creation' }) }
 export const V1Brouillon: Story = { name: '1 bis. Sur place — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
-export const V1Interne: Story = { name: '1 ter. Sur place — étape « Informations internes »', render: story({ nom: 'rediger', id: 'OFF-2026-0151', etape: 5 }) }
+export const V1Cadre: Story = { name: '1 ter. Sur place — cadre du recrutement, avec le motif', render: story({ nom: 'rediger', id: 'OFF-2026-0151', etape: 3 }) }
 export const V1Correction: Story = { name: '1 quater. Sur place — correction demandée', render: story({ nom: 'rediger', id: 'OFF-2026-0153' }) }
 
 // --- Page de l'offre et liste ---

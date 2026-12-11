@@ -198,7 +198,7 @@ defineExpose({ aller, apercu })
     >
       <p class="alerte__texte">
         {{ manquantsEtape.length > 1 ? `${manquantsEtape.length} champs obligatoires sont vides` : '1 champ obligatoire est vide' }} sur cette étape.
-        Vous pourrez les remplir plus tard : ils seront nécessaires pour {{ courante.id === 'demande' || courante.id === 'interne' ? 'demander l\'autorisation' : 'publier l\'offre' }}.
+        Vous pourrez les remplir plus tard : ils seront nécessaires pour {{ courante.id === 'demande' ? 'demander l\'autorisation' : 'publier l\'offre' }}.
       </p>
       <template #footer>
         <CspButton

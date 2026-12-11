@@ -9,7 +9,6 @@ export type GroupeOffre = 'demande' | 'annonce' | 'interne' | 'candidature' | 'd
 
 interface Groupe { id: GroupeOffre, titre: string, aide: string, icone: string }
 
-const GROUPE_INTERNE: Groupe = { id: 'interne', titre: 'Informations internes', aide: 'Jamais publiées. Elles servent aux valideurs pour autoriser le recrutement.', icone: 'ri:lock-line' }
 const GROUPE_DEMANDE: Groupe = { id: 'demande', titre: 'Demande d\'autorisation', aide: 'Ce sur quoi les valideurs se prononcent. Jamais publié tel quel.', icone: 'ri:shield-check-line' }
 
 const GROUPES_BASE: Groupe[] = [
@@ -73,21 +72,20 @@ export function groupeDe(partie: PartieOffre) {
 }
 
 // --- Où le demandeur trouve le socle de la demande d'autorisation (Alice, 11/12/2026) ---
-// « sur_place » (variante 1) : les champs du socle restent dans leurs étapes, marqués ; les informations internes ont
-// leur étape après l'annonce ; un suivi « Demande d'autorisation » sous les étapes dit ce qui manque.
+// « sur_place » (variante 1) : les champs du socle restent dans leurs étapes, marqués ; le motif et les références du
+// poste sont à la fin du « Cadre du recrutement » (Alice, 11/12/2026 : plus de partie « Informations internes »).
+// Le panneau « Demande d'autorisation » dit ce qui manque.
 // « en_tete » (variante 2) : une première étape « Demande d'autorisation » réunit le socle et les informations internes.
 export type PlacementSocle = 'sur_place' | 'en_tete'
 export const placementSocle: { valeur: PlacementSocle } = { valeur: 'sur_place' }
 
-const ETAPE_INTERNE: Etape = { id: 'interne', groupe: 'interne', titre: 'Informations internes', aide: 'Le motif du recrutement et les références du poste. Jamais publiées.' }
 const ETAPE_DEMANDE: Etape = { id: 'demande', groupe: 'demande', titre: 'Le recrutement à autoriser', aide: 'Les informations sur lesquelles les valideurs se prononcent. Une fois remplies, vous pouvez demander l\'autorisation.' }
 
 export function choisirPlacement(p: PlacementSocle) {
   placementSocle.valeur = p
   const etapes = [...ETAPES_CLASSIQUES]
   if (p === 'sur_place') {
-    etapes.splice(etapes.findIndex(e => e.groupe === 'candidature'), 0, ETAPE_INTERNE)
-    GROUPES.splice(0, GROUPES.length, GROUPES_BASE[0]!, GROUPE_INTERNE, ...GROUPES_BASE.slice(1))
+    GROUPES.splice(0, GROUPES.length, ...GROUPES_BASE)
   }
   else {
     etapes.unshift(ETAPE_DEMANDE)

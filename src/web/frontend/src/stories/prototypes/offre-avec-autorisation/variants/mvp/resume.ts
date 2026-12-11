@@ -110,6 +110,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
         l('Grade', o.grade),
         l('Avis de vacance au Journal officiel', o.lienJO),
         ...(entonnoir ? [l('Adresse du service', o.adresseService?.adresse)] : []),
+        // Variante 1 : motif et références du poste à la fin du cadre, jamais publiés (Alice, 11/12/2026).
+        ...(enTete ? [] : lignesInternes()),
       ]
     case 'profil':
       return [

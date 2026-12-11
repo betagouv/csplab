@@ -53,7 +53,7 @@ const a = computed(() => {
       v-if="label"
       class="champ__tete"
     >
-      <span>
+      <span class="champ__ligne">
         <label
           :for="forId"
           class="champ__label"
@@ -272,5 +272,16 @@ const a = computed(() => {
 .champ__etoile {
   color: var(--text-default-error);
   text-decoration: none;
+}
+
+// La mention « Pour l'autorisation » reste à droite du libellé, sur la même ligne (Alice, 11/12/2026).
+.champ__ligne {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+
+  :deep(.socle) {
+    flex-shrink: 0;
+  }
 }
 </style>

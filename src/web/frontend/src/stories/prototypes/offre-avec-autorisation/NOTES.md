@@ -61,13 +61,21 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
   gardant ouvert. « Remplir » ouvre l'étape, centre le champ, le surligne un instant et y place le curseur. Depuis la
   page de l'offre, « Remplir » ouvre le formulaire à la bonne étape.
 
+## Retours d'Alice sur le panneau (11/12/2026)
+
+- « Remplir » / « Modifier » ferme le panneau, pour remplir le champ en pleine largeur ; le curseur va dans le champ.
+- La mention « Pour l'autorisation » reste à droite du libellé, sur la même ligne.
+- Plus de partie « Informations internes » : le motif de recrutement et les références du poste sont à la fin de l'étape
+  « Le cadre du recrutement », sous un intertitre « Informations internes · jamais publiées ». Même chose dans le résumé
+  du cadre sur la page de l'offre ; l'onglet « Informations internes » disparaît.
+
 ## Données de démo
 
 Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Paul Martin), en parallèle. Camille Moreau,
 le compte connecté, est valideuse du Bureau recrutement. Offres : 0151 socle incomplet, 0145 socle rempli, 0148 en
 attente (demandée par Camille), 0160 en attente (demandée par Julien, Camille valide), 0153 correction demandée par le
 budget, 0158 autorisée et complète, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
-Clé de session `csplab-proto-offre-autorisation-v2` : à monter à chaque changement des données de démo.
+Clé de session `csplab-proto-offre-autorisation-v3` : à monter à chaque changement des données de démo.
 
 ## Hypothèses du proto (à confirmer)
 

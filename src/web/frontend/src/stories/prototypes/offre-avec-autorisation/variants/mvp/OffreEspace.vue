@@ -50,9 +50,9 @@ const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom =
 const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !estValideur(o.value)))
 const modifiable = computed(() => o.value.etat !== 'archivee' && !lectureSeule.value)
 const demandeOuverte = ref(props.section === 'demander')
-// Le valideur remplit les références du poste : étape « Informations internes » (variante 1) ou première étape (variante 2).
+// Le valideur remplit les références du poste : fin du cadre du recrutement (variante 1) ou première étape (variante 2).
 function allerReferences() {
-  const partie = ETAPES_OFFRE.some(e => e.id === 'interne') ? 'interne' : 'demande'
+  const partie = ETAPES_OFFRE.some(e => e.id === 'demande') ? 'demande' : 'cadre'
   void allerBloc(partie, true)
 }
 // Offre gérée hors ATS (téléversée) : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).

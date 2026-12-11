@@ -12,7 +12,7 @@ import { useNav } from './nav'
 import { db, demanderValidation, le, metier, sauvegarder } from './store'
 
 // Panneau « Demande d'autorisation » (Alice, 11/12/2026) : il résume la demande et mène aux champs à remplir, sans
-// changer la navigation principale. Non modal : on le garde ouvert en remplissant le formulaire. Ouvert depuis le bouton
+// changer la navigation principale. Non modal ; il se ferme quand on va remplir un champ. Ouvert depuis le bouton
 // « Demander l'autorisation » (en haut à droite, toujours actif) et depuis le bandeau en tête du formulaire.
 // Il remplace l'encart sur les étapes (variante 1) et la fenêtre de confirmation.
 const props = defineProps<{ offre: Offre }>()
@@ -46,11 +46,16 @@ const circuit = computed(() => db.organisme.groupes.map((g) => {
 }))
 const restants = computed(() => manquesAnnonce(o.value).filter(m => m.label !== 'date de fin de publication').length)
 
-// Le panneau reste ouvert quand on clique ou tape dans le formulaire : on le ferme avec sa croix (Alice, 11/12/2026).
+// Le panneau reste ouvert quand on clique ou tape dans le formulaire : il se ferme avec sa croix ou en allant à un champ.
 function garderOuvert(e: Event) {
   e.preventDefault()
 }
+// « Remplir » / « Modifier » ferme le panneau pour laisser toute la place au champ (Alice, 11/12/2026). Le curseur va
+// dans le champ, pas sur le bouton qui avait ouvert le panneau.
+let versChamp = false
 function aller(partie: PartieOffre, label: string) {
+  versChamp = true
+  open.value = false
   emit('aller', partie, label)
 }
 function envoyer() {
@@ -71,6 +76,7 @@ function envoyer() {
     :overlay="false"
     @update:open="(v: boolean) => (open = v)"
     @interact-outside="garderOuvert"
+    @close-auto-focus="(e: Event) => { if (versChamp) { e.preventDefault(); versChamp = false } }"
   >
     <div class="tiroir">
       <CspCallout
@@ -138,7 +144,7 @@ function envoyer() {
               v-if="aDemander"
               type="button"
               class="lien"
-              @click="aller('interne', 'Agent remplacé ou renouvelé')"
+              @click="aller('cadre', 'Agent remplacé ou renouvelé')"
             >
               {{ o.agentRemplace ? 'Modifier' : 'Remplir' }}
             </button>
