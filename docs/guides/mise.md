@@ -109,7 +109,7 @@ raccourcis sans les imposer au repo :
 alias = "mt"
 ```
 
-Pour servir l'ATS derrière un reverse-proxy, `docs/local_https_named_host.md` décrit le contrat et l'environnement optionnel `MISE_ENV=portless`.
+Pour servir l'ATS derrière un reverse-proxy, `docs/guides/local_https_named_host.md` décrit le contrat et l'environnement optionnel `MISE_ENV=portless`.
 
 ## CI
 

@@ -32,7 +32,7 @@ Prerequisites: `scalingo login` done, an SSH key registered on Scalingo, and acc
 
 ## Talentsoft
 
-- Registering and removing webhooks (`mise run ingestion:talentsoft:webhooks`): [docs/talentsoft_webhooks.md](../../docs/talentsoft_webhooks.md)
+- Registering and removing webhooks (`mise run ingestion:talentsoft:webhooks`): [docs/guides/talentsoft_webhooks.md](../../docs/guides/talentsoft_webhooks.md)
 - How Talentsoft offers map to API v1 fields: annex « Correspondance entre le format Talentsoft et l'API v1 » of [guide_api.md](../web/presentation/static/api/guide_api.md)
 
 ## License

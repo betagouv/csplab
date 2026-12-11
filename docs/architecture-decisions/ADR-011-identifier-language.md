@@ -21,7 +21,7 @@ Certains mots n'ont pas d'équivalent anglais fidèle : `corps`, `grade`, `versa
 
 ## Décision
 
-On écrit les identifiants en anglais, sauf les termes gardés en français que liste [`docs/domain_glossary.md`](../domain_glossary.md). L'auteur d'une PR qui introduit un nouveau terme français l'ajoute au glossaire.
+On écrit les identifiants en anglais, sauf les termes gardés en français que liste [`docs/domain/domain_glossary.md`](../domain/domain_glossary.md). L'auteur d'une PR qui introduit un nouveau terme français l'ajoute au glossaire.
 
 Les textes affichés, les ADR, les titres de PR et les messages de commit sont en français. On ne renomme pas l'API publique `/api/v1`, que des systèmes externes appellent. Ses champs, ses filtres et ses valeurs sont en français, et le glossaire fixe les règles des noms qu'on y ajoute.
 

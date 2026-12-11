@@ -1,6 +1,6 @@
 # Environment variables
 
-How configuration (environment variables and secrets) is loaded in dev and in production, via Scaleway Secret Manager. For the mise tooling side (tasks, `_.file`, `_.source`), see also [`docs/mise.md`](./mise.md#environnement).
+How configuration (environment variables and secrets) is loaded in dev and in production, via Scaleway Secret Manager. For the mise tooling side (tasks, `_.file`, `_.source`), see also [`docs/guides/mise.md`](./mise.md#environnement).
 
 ## Overview
 

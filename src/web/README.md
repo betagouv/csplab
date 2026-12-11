@@ -66,7 +66,7 @@ mise run front:dev     # Lancer Vite dev server (HMR)
 mise run front:build   # Build production
 ```
 
-Documentation : [docs/frontend_vue.md](../../docs/frontend_vue.md)
+Documentation : [docs/guides/frontend_vue.md](../../docs/guides/frontend_vue.md)
 
 ## License
 

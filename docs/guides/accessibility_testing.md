@@ -26,7 +26,7 @@ mise run web:test:a11y -- --slowmo 500    # Run with slow-motion
 
 ## ATS pages
 
-`src/web/tests/presentation/ats/accessibility/` runs axe (WCAG 2.1 A and AA rules) on the pages of the ATS: organisme pages, recrutement pages, the tabs of the candidature panel, the étape change and refus dialogs. They run on every PR in the `test-web-a11y` job, whose failure does not block the merge ([ADR-001](./ADR/ADR-001-testing-strategy.md)).
+`src/web/tests/presentation/ats/accessibility/` runs axe (WCAG 2.1 A and AA rules) on the pages of the ATS: organisme pages, recrutement pages, the tabs of the candidature panel, the étape change and refus dialogs. They run on every PR in the `test-web-a11y` job, whose failure does not block the merge ([ADR-001](../architecture-decisions/ADR-001-testing-strategy.md)).
 
 ```bash
 mise run web:test:a11y -- tests/presentation/ats

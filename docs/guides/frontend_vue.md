@@ -165,4 +165,4 @@ src/features/
 - The design system lives in `src/components/` (`base/` for `Csp*` primitives, `layout/` for app chrome).
 - Only business-agnostic, reusable code belongs in root folders (`components/`, `composables/`, `utils/`…).
 
-For coding conventions and the full structure, see [frontend_conventions.md](./frontend_conventions.md).
+For coding conventions and the full structure, see [frontend_conventions.md](../conventions/frontend_conventions.md).

@@ -15,6 +15,20 @@ local linters = new Mapping<String, Step> {
   ["python-debug-statements"] = (Builtins.python_debug_statements) {
     glob = "src/**/*.py"
   }
+  ["docs-folders"] {
+    glob = "docs/**"
+    exclude = List(
+      "docs/architecture-decisions/**",
+      "docs/user-interface-decisions/**",
+      "docs/conventions/**",
+      "docs/guides/**",
+      "docs/domain/**",
+      "docs/dat",
+      "docs/dat/**",
+      "docs/notebook/**"
+    )
+    check = "echo 'Move to one of the five folders of docs/ (ADR-015):' {{files}}; exit 1"
+  }
 }
 
 hooks {
