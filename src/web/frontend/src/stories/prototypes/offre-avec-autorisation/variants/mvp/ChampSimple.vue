@@ -195,11 +195,14 @@ const enErreur = computed(() => Boolean(props.erreur) || (props.manquant ?? (pro
   text-decoration: none;
 }
 
-// La mention « Pour l'autorisation » reste à droite du libellé, sur la même ligne (Alice, 11/12/2026).
+// La mention « Pour l'autorisation » reste à droite du libellé, sur la même ligne (Alice, 11/12/2026). Le libellé ne
+// passe pas à la ligne même dans un champ étroit (nombre de postes au tiers) : il déborde sur la largeur libre du bloc.
 .champ__ligne {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
+  width: max-content;
+  white-space: nowrap;
 
   :deep(.socle) {
     flex-shrink: 0;
