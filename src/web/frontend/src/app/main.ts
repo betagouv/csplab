@@ -9,6 +9,8 @@ import App from './App.vue'
 import '@/app/icons'
 import '@/styles/index.css'
 
+const SENSITIVE_KEYS = ['forwarded', '-ip', 'remote-', 'via', '-user']
+
 const router = createRouter({
   history: createWebHistory('/ats/'),
   routes,
@@ -40,7 +42,21 @@ if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? 'production',
     release: import.meta.env.VITE_SENTRY_RELEASE,
     tracesSampleRate: 0,
-    sendDefaultPii: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: {
+        request: { deny: SENSITIVE_KEYS },
+        response: { deny: SENSITIVE_KEYS },
+      },
+      httpBodies: [],
+      urlQueryParams: { deny: SENSITIVE_KEYS },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      graphQL: { document: false, variables: false },
+    },
   })
 }
 

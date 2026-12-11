@@ -11,7 +11,6 @@ import { useRouteTab } from '@/composables/navigation/useRouteTab'
 import { useDocumentTitle } from '@/composables/ui/useDocumentTitle'
 import { homeBreadcrumbItem } from '@/router/breadcrumb'
 import { ORGANISME_TAB_ROUTE_NAMES } from '@/router/names'
-import ForbiddenView from '@/views/ForbiddenView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { useOrganismeDetail } from '../composables/useOrganismeDetail'
 import { ORGANISME_TAB_ICONS, ORGANISME_TAB_LABELS } from '../constants/organisme'
@@ -20,7 +19,7 @@ const props = defineProps<{
   organismeUuid: string
 }>()
 
-const { organisme, notFound, forbidden } = useOrganismeDetail(() => props.organismeUuid)
+const { organisme, notFound } = useOrganismeDetail(() => props.organismeUuid)
 
 const TITLE = 'Paramètres de l\'organisme'
 
@@ -44,7 +43,6 @@ const metaItems = computed<CspMetaItem[]>(() =>
 
 <template>
   <NotFoundView v-if="notFound" />
-  <ForbiddenView v-else-if="forbidden" />
   <template v-else>
     <CspPageHeader
       :title="TITLE"

@@ -5347,8 +5347,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentsRequisEnum'
-          description: 'Documents à transmettre pour candidater, sans doublon : `CV`,
+          description: 'Documents obligatoires pour candidater, sans doublon : `CV`,
             `LETTRE_MOTIVATION`, `PORTFOLIO`.'
+        documents_optionnels:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentsOptionnelsEnum'
+          description: 'Documents facultatifs pour candidater, sans doublon : `CV`,
+            `LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois
+            dans `documents_requis` et dans `documents_optionnels`.'
         competences_requises:
           type: string
           nullable: true
@@ -5642,6 +5649,16 @@ components:
           type: string
       required:
       - detail
+    DocumentsOptionnelsEnum:
+      enum:
+      - CV
+      - LETTRE_MOTIVATION
+      - PORTFOLIO
+      type: string
+      description: |-
+        * `CV` - Facultatif : CV
+        * `LETTRE_MOTIVATION` - Facultatif : Lettre de motivation
+        * `PORTFOLIO` - Facultatif : Portfolio
     DocumentsRequisEnum:
       enum:
       - CV
@@ -5649,9 +5666,9 @@ components:
       - PORTFOLIO
       type: string
       description: |-
-        * `CV` - CV
-        * `LETTRE_MOTIVATION` - Lettre de motivation
-        * `PORTFOLIO` - Portfolio
+        * `CV` - Obligatoire : CV
+        * `LETTRE_MOTIVATION` - Obligatoire : Lettre de motivation
+        * `PORTFOLIO` - Obligatoire : Portfolio
     ExperienceEnum:
       enum:
       - DEBUTANT

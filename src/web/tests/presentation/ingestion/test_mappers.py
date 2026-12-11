@@ -561,6 +561,20 @@ class TestOfferDetailOutputMapper:
 
         assert custom_fields["applicantCriteria"]["customCodeTable1"] is None
 
+    def test_optional_documents_are_not_mapped_to_talentsoft_value(self):
+        offer = OfferFactory.create_entity(
+            criteria=OfferCriteria(
+                documents_requis=[RequiredDocument.CV],
+                documents_optionnels=[RequiredDocument.LETTRE_MOTIVATION],
+            )
+        )
+
+        custom_fields = OfferDetailOutputMapper().to_dict(offer)["customFields"]
+
+        assert custom_fields["applicantCriteria"]["customCodeTable1"]["clientCode"] == (
+            "Doc_CV"
+        )
+
 
 def _coded(client_code, label, type_name):
     return {

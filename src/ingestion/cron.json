@@ -1,15 +1,15 @@
 {
   "jobs": [
     {
-      "command": "5 4 * * 1 bash -c 'source bin/inject_scaleway_env.sh && bin/archive_offers.py --source-id $DEFAULT_SOURCE_ID'",
+      "command": "5 4 * * 1 bash bin/report-cron-job.sh archive-offers bash -c 'bin/archive_offers.py --source-id $DEFAULT_SOURCE_ID'",
       "size": "S"
     },
     {
-      "command": "0 6 * * 1 bash -c 'source bin/inject_scaleway_env.sh && bin/organismes_pipeline.py'",
+      "command": "0 6 * * 1 bash bin/report-cron-job.sh organismes-pipeline bin/organismes_pipeline.py",
       "size": "XL"
     },
     {
-      "command": "30 5 * * * bash bin/backup-db-to-scaleway.sh ingestion",
+      "command": "30 5 * * * bash bin/report-cron-job.sh backup-db bash bin/backup-db-to-scaleway.sh ingestion",
       "size": "S"
     }
   ]

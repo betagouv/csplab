@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
-import { draggable, dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { draggable, dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 export const KANBAN_CARD_TYPE = 'kanban-card' as const

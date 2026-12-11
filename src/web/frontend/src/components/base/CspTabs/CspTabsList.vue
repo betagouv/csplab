@@ -1,15 +1,31 @@
 <script setup lang="ts">
 import type { CspTabItem } from './CspTabs.vue'
 import { TabsList, TabsTrigger } from 'reka-ui'
+import { onMounted, useTemplateRef } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 defineProps<{
   tabs: CspTabItem[]
 }>()
+
+const list = useTemplateRef<InstanceType<typeof TabsList>>('list')
+
+onMounted(async () => {
+  await document.fonts.ready
+  const row: HTMLElement | undefined = list.value?.$el
+  const activeTab = row?.querySelector('[data-state="active"]')
+  if (!row || !activeTab) {
+    return
+  }
+  row.scrollLeft += Math.max(0, activeTab.getBoundingClientRect().right - row.getBoundingClientRect().right)
+})
 </script>
 
 <template>
-  <TabsList class="csp-tabs__list">
+  <TabsList
+    ref="list"
+    class="csp-tabs__list"
+  >
     <TabsTrigger
       v-for="tab in tabs"
       :key="tab.value"

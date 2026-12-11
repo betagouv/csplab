@@ -20,8 +20,8 @@ export function recrutementsActifs(results: RecrutementsActifs[] = RECRUTEMENTS_
   return http.get(ACTIFS, ({ response }) => response(200).json({ count: results.length, results }))
 }
 
-export function recrutementsActifsFailure() {
-  return http.get(ACTIFS, ({ response }) => response.untyped(failure(500)))
+export function recrutementsActifsFailure(status: number) {
+  return http.get(ACTIFS, ({ response }) => response.untyped(failure(status)))
 }
 
 export function recrutementsActifsPending() {
@@ -36,6 +36,10 @@ export function recrutementsArchives(
     onRequest?.(params.organisme_uuid)
     return response(200).json({ count: results.length, results })
   })
+}
+
+export function recrutementsArchivesFailure(status: number) {
+  return http.get(ARCHIVES, ({ response }) => response.untyped(failure(status)))
 }
 
 export function recrutementDetail(recrutement: RecrutementDetail = RECRUTEMENT_DETAIL) {

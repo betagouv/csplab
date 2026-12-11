@@ -44,7 +44,7 @@ export function useFittingCount(
 
   onMounted(() => {
     measure()
-    void document.fonts?.ready.then(measure)
+    void document.fonts.ready.then(measure)
     observer = new ResizeObserver(measure)
     if (container.value) {
       observer.observe(container.value)

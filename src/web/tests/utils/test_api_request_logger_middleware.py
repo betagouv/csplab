@@ -1,12 +1,18 @@
 import hashlib
-from unittest.mock import MagicMock
+import logging
+from unittest.mock import MagicMock, patch
 
 import pytest
+from django.db import DatabaseError
+from django.http import HttpResponse
 from django.test import RequestFactory
 from django.urls import reverse
+from psycopg.errors import StringDataRightTruncation
 from rest_framework_simplejwt.tokens import AccessToken
 
+from config.logger_names import LoggerName
 from domain.ingestion.entities.api_log import ApiLog
+from infrastructure.django_apps.ingestion.models.api_log import ApiLogModel
 from presentation.middleware.api_request_logger import ApiRequestLoggerMiddleware
 
 
@@ -232,3 +238,57 @@ class TestApiRequestLoggerMiddleware:
 
         assert result is mock_response
         get_response.assert_called_once_with(request)
+
+
+def _middleware_with_real_repository(
+    response: HttpResponse,
+) -> ApiRequestLoggerMiddleware:
+    return ApiRequestLoggerMiddleware(get_response=lambda request: response)
+
+
+class TestApiRequestLoggerMiddlewareWithDatabase:
+    def test_truncates_path_to_column_size(self, rf: RequestFactory, db: None) -> None:
+        response = HttpResponse(status=404)
+        path = "/api/" + "a" * 3000
+
+        result = _middleware_with_real_repository(response)(rf.get(path))
+
+        assert result is response
+        assert ApiLogModel.objects.get().path == path[:2048]
+
+    def test_truncates_method_to_column_size(
+        self, rf: RequestFactory, db: None
+    ) -> None:
+        response = HttpResponse(status=405)
+
+        result = _middleware_with_real_repository(response)(
+            rf.generic("ABCDEFGHIJKLMNOP", "/api/v1/offres/")
+        )
+
+        assert result is response
+        assert ApiLogModel.objects.get().method == "ABCDEFGHIJ"
+
+    @patch.object(ApiLogModel, "save")
+    def test_logs_error_without_traceback_when_save_fails(
+        self,
+        save: MagicMock,
+        rf: RequestFactory,
+        caplog: pytest.LogCaptureFixture,
+        transactional_db: None,
+    ) -> None:
+        response = HttpResponse(status=200)
+        error = DatabaseError("simulated")
+        error.__cause__ = StringDataRightTruncation()
+        save.side_effect = error
+
+        result = _middleware_with_real_repository(response)(rf.get("/api/v1/offres/"))
+
+        assert result is response
+        [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+        assert record.levelno == logging.ERROR
+        assert record.getMessage() == (
+            "ApiRequestLoggerMiddleware: api log not saved "
+            "(DatabaseError, sqlstate=22001)"
+        )
+        assert record.exc_info is None
+        assert not ApiLogModel.objects.exists()

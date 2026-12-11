@@ -102,6 +102,7 @@ import riMore2Line from '@iconify-icons/ri/more-2-line'
 import riMoreFill from '@iconify-icons/ri/more-fill'
 import riNotification3Line from '@iconify-icons/ri/notification-3-line'
 import riPencilLine from '@iconify-icons/ri/pencil-line'
+import riPhoneLine from '@iconify-icons/ri/phone-line'
 import riPlayCircleLine from '@iconify-icons/ri/play-circle-line'
 import riPriceTag3Line from '@iconify-icons/ri/price-tag-3-line'
 import riQuestionAnswerLine from '@iconify-icons/ri/question-answer-line'
@@ -239,6 +240,7 @@ addIcon('ri:more-2-line', riMore2Line)
 addIcon('ri:more-fill', riMoreFill)
 addIcon('ri:notification-3-line', riNotification3Line)
 addIcon('ri:pencil-line', riPencilLine)
+addIcon('ri:phone-line', riPhoneLine)
 addIcon('ri:play-circle-line', riPlayCircleLine)
 addIcon('ri:price-tag-3-line', riPriceTag3Line)
 addIcon('ri:question-answer-line', riQuestionAnswerLine)

@@ -4,6 +4,7 @@ from django.conf import settings
 from drf_spectacular.utils import extend_schema_field
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.offer_nature import OfferNature
+from referentiel.value_objects.siret import SIRET
 from referentiel.value_objects.verse import Verse
 from rest_framework import serializers
 
@@ -114,6 +115,12 @@ class CreateOrganismeSerializer(serializers.ModelSerializer):
             "siret": {"min_length": 14, "validators": []},
             "gestion_ats": {"required": True, "allow_null": False},
         }
+
+    def validate_siret(self, value: str) -> str:
+        try:
+            return SIRET(code=value).code
+        except ValueError as exc:
+            raise serializers.ValidationError("SIRET invalide.") from exc
 
 
 class OrganismeDetailSerializer(serializers.ModelSerializer):

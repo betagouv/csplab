@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     database_url: str | None = None
     redis_url: str | None = None
 
+    healthcheck_token: str | None = None
+    container_version: str | None = None
+
     log_level: str = "INFO"
 
 

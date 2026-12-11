@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { AGENT_RECHERCHE, CREATED_AGENT, NOUVEL_AGENT } from '@/test/fixtures/agents'
 import { AGENT_ORGANISME } from '@/test/fixtures/organismes'
 import { MTE_UUID } from '@/test/fixtures/utilisateur'
-import { agentCreation, agentSearch, agentSearchFailure } from '@/test/handlers/agents'
+import { agentCreation, agentSearch, agentSearchEmpty, agentSearchFailure } from '@/test/handlers/agents'
+import { apiError } from '@/test/handlers/http'
 import {
   organismeAgentAddition,
   organismeAgentAdditionFailure,
@@ -83,7 +84,7 @@ describe('organismeAgentsView', () => {
   it('surfaces a conflict on the email field when the agent is already attached, until the email changes', async () => {
     const user = setupUser()
     const loads = watchAgentLoads()
-    server.use(organismeAgentAdditionFailure(409))
+    server.use(organismeAgentAdditionFailure(409, apiError('agent_already_attached')))
     await renderView()
 
     await searchFromAttachDrawer(user, AGENT_RECHERCHE.email)
@@ -128,7 +129,7 @@ describe('organismeAgentsView', () => {
     const created = vi.fn()
     const sent = additionSpy()
     server.use(
-      agentSearchFailure(404),
+      agentSearchEmpty(),
       agentCreation(CREATED_AGENT, created),
       organismeAgentAddition(CREATED_AGENT_ORGANISME, (...args) => {
         sent(...args)
@@ -153,7 +154,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, AGENT_RECHERCHE.email)
     await screen.findByText(AGENT_RECHERCHE.intitule_poste)
-    server.use(agentSearchFailure(404))
+    server.use(agentSearchEmpty())
     const email = screen.getByRole('searchbox', { name: /^Courriel/ })
     await user.clear(email)
     await user.type(email, CREATED_AGENT.email)
@@ -175,11 +176,23 @@ describe('organismeAgentsView', () => {
     expect(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' })).toBeDisabled()
   })
 
+  it('does not offer the creation when the search answers not found for the organisme', async () => {
+    const user = setupUser()
+    server.use(agentSearchFailure(404))
+    await renderView()
+
+    await searchFromAttachDrawer(user, CREATED_AGENT.email)
+
+    expect(await screen.findByRole('heading', { name: 'La recherche a échoué', hidden: true })).toBeInTheDocument()
+    expect(screen.queryByText(/Aucun compte ne correspond à ce courriel/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Créer et ajouter' })).not.toBeInTheDocument()
+  })
+
   it('keeps the created account when attaching it fails, and attaches it on retry without a second creation', async () => {
     const user = setupUser()
     const created = vi.fn()
     const sent = additionSpy()
-    server.use(agentSearchFailure(404), agentCreation(CREATED_AGENT, created), organismeAgentAdditionFailure(500))
+    server.use(agentSearchEmpty(), agentCreation(CREATED_AGENT, created), organismeAgentAdditionFailure(500))
     await renderView()
 
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
@@ -200,7 +213,7 @@ describe('organismeAgentsView', () => {
     let finishCreation!: () => void
     let finishAttachment!: () => void
     server.use(
-      agentSearchFailure(404),
+      agentSearchEmpty(),
       agentCreation(CREATED_AGENT, () => new Promise((resolve) => {
         finishCreation = resolve
       })),

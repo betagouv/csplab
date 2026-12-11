@@ -22,6 +22,20 @@ def test_required_documents_are_read_from_their_name():
     ]
 
 
+def test_optional_documents_are_stored_and_read_by_name():
+    criteria = OfferCriteria(documents_optionnels=[RequiredDocument.PORTFOLIO])
+
+    assert criteria.to_dict()["documents_optionnels"] == ["PORTFOLIO"]
+    assert OfferCriteria.from_dict(criteria.to_dict()) == criteria
+
+
+def test_optional_documents_default_to_empty_for_stored_criteria():
+    criteria = OfferCriteria.from_dict({"documents_requis": ["CV"]})
+
+    assert criteria is not None
+    assert criteria.documents_optionnels == []
+
+
 def test_unknown_required_document_raises():
     with pytest.raises(KeyError):
         OfferCriteria.from_dict({"documents_requis": ["Copie des diplômes"]})

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { CreateOrganismePayload, UpdateOrganismePayload } from '../types'
+import type { CreateOrganismePayload, SiretRejection, UpdateOrganismePayload } from '../types'
 import { computed, ref } from 'vue'
-import { ValidationError } from '@/api/errors'
+import { errorText, hasErrorCode, HttpError } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
@@ -24,14 +24,14 @@ const edition = provideOrganismeEdition()
 const showSkeleton = useMinimumPending(pending)
 
 const creationOpen = ref(false)
-const rejectedSiret = ref<string | null>(null)
+const siretRejection = ref<SiretRejection | null>(null)
 
 const drawerOpen = computed({
   get: () => creationOpen.value || edition.requested !== null,
   set: (value) => {
     if (!value) {
       creationOpen.value = false
-      rejectedSiret.value = null
+      siretRejection.value = null
       edition.clear()
     }
   },
@@ -50,12 +50,20 @@ async function handleCreate(payload: CreateOrganismePayload): Promise<void> {
     drawerOpen.value = false
   }
   catch (submitError) {
-    if (submitError instanceof ValidationError) {
-      rejectedSiret.value = payload.siret
+    const message = siretRejectionMessage(submitError)
+    if (message) {
+      siretRejection.value = { siret: payload.siret, message }
       return
     }
-    addToast({ variant: 'error', title: 'La création de l\'organisme a échoué' })
+    addToast({ variant: 'error', title: 'La création de l\'organisme a échoué', description: errorText(submitError) })
   }
+}
+
+function siretRejectionMessage(submitError: unknown): string | undefined {
+  if (hasErrorCode(submitError, 'siret_already_exists')) {
+    return errorText(submitError)
+  }
+  return submitError instanceof HttpError ? submitError.fields.siret?.[0] : undefined
 }
 
 async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
@@ -67,8 +75,8 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
     addToast({ variant: 'success', title: 'Organisme modifié' })
     drawerOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La modification de l\'organisme a échoué' })
+  catch (updateError) {
+    addToast({ variant: 'error', title: 'La modification de l\'organisme a échoué', description: errorText(updateError) })
   }
 }
 </script>
@@ -127,7 +135,7 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
       <OrganismeForm
         :organisme="edition.requested"
         :saving="saving"
-        :rejected-siret="rejectedSiret"
+        :siret-rejection="siretRejection"
         @create="handleCreate"
         @update="handleUpdate"
         @cancel="drawerOpen = false"

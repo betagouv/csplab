@@ -65,6 +65,7 @@ def update_recrutement_etapes(
         )
         anciennes_par_id = {etape.id: etape for etape in anciennes}
         rang_ancien = {etape.id: rang for rang, etape in enumerate(anciennes)}
+        anciens_noms = {etape.id: etape.nom for etape in anciennes}
 
         finales: list[EtapeModel] = []
         ajoutees: list[EtapeModel] = []
@@ -115,13 +116,16 @@ def update_recrutement_etapes(
 
         noms = {etape.id: etape.nom for etape in [*anciennes, *finales]}
         for etape_id, event_name in journal:
+            details = {"type": "etape", "id": etape_id, "name": noms[etape_id]}
+            if event_name == AuditAction.ETAPE_RENAMED:
+                details["old_name"] = anciens_noms[etape_id]
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
                 object_type=ObjectType.RECRUTEMENT,
                 object_id=recrutement.pk,
                 action=event_name,
-                details={"type": "etape", "id": etape_id, "name": noms[etape_id]},
+                details=details,
             )
         log_action(
             actor_id=utilisateur.username,
