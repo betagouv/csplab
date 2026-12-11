@@ -14,6 +14,7 @@ src/web/frontend/src/
 ├── composables/  # Composables techniques, par catégorie (async, data, dnd, navigation, storage, ui)
 ├── stores/       # Requêtes et composables lus par plusieurs features
 ├── api/          # Client HTTP, clés de requête, paramètres de chemin, appels transverses
+├── constants/    # Textes des erreurs de l'API
 ├── utils/        # Fonctions pures sans métier
 ├── types/        # Types générés depuis le schéma OpenAPI interne (api.d.ts)
 ├── styles/       # Feuilles globales, tokens, variables, et les modules qui les produisent
@@ -34,7 +35,7 @@ On range le code du front par feature. Une feature est une partie de l'ATS (`rec
 
 Règles que la personne qui relit vérifie :
 
-- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf les clés de requête et les paramètres de chemin, dans `api/`, et l'utilisateur connecté, l'organisme et les documents d'une candidature, dans `api/` et `stores/`.
+- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf les clés de requête et les paramètres de chemin, dans `api/`, l'utilisateur connecté, l'organisme et les documents d'une candidature, dans `api/` et `stores/`, et les textes des erreurs de l'API, dans `constants/`.
 - Le dossier `features/shared/` est exclu. Un code commun à plusieurs features reste dans la feature qui le possède, qui l'expose à l'autre : `candidatures` importe `EtapeRecrutement` de `etapes-recrutement`. Un code commun sans métier va dans un dossier racine.
 - Un composable technique, dans `composables/`, ne nomme aucune notion métier. Dès qu'il parle de recrutement, d'étape ou de candidature, il va dans une feature.
 - Un nouveau fichier est dans le dossier que ce document lui donne.
