@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{J as t,c as n,gt as r,m as i,o as a}from"./iframe-DPwnOxIO.js";function o(){let e=n();r(()=>e.params.candidatureUuid,async(e,n)=>{e||typeof n!=`string`||(await t(),document.querySelector(`a[data-candidature-uuid="${n}"]`)?.focus())})}function s(){return(s=e((()=>{i(),a()})))()}export{o as n,s as t};

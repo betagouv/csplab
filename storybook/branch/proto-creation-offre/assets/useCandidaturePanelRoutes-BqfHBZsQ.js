@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{A as t,c as n,m as r,o as i}from"./iframe-DPwnOxIO.js";import{Bt as a,Mt as o,Nt as s}from"./tags-Dyic-h9D.js";function c(){let e=n(),r=t(()=>e.meta.candidaturesLayout??`kanban`);return{layout:r,names:t(()=>s[r.value]),parentName:t(()=>o[r.value])}}function l(){return(l=e((()=>{r(),i(),a()})))()}export{c as n,l as t};

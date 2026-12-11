@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{Bt as t,Ht as n,Vt as r}from"./tags-Dyic-h9D.js";function i(e){return{label:o,to:r(e)}}function a(e,t){return{label:s,to:n(e,t)}}var o,s;function c(){return(c=e((()=>{t(),o=`Accueil`,s=`Recrutements`})))()}export{a,c as i,s as n,i as r,o as t};
