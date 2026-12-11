@@ -913,3 +913,9 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - Suite (Alice, 10/12/2026) : l'avancement de l'étape en toutes lettres (« Reste 2 champs obligatoires * sur 4 »,
   « Étape complétée », « 1 champ à corriger ») s'affiche à gauche du bouton « Enregistrer et continuer », seulement
   dans la story de test ; rien pour une étape facultative.
+
+## Réorganisation du parcours 2 (Alice, 11/12/2026)
+
+- Le métier (famille, métier, compétences) n'est plus une étape : il est dans « Le poste », entre l'intitulé et le descriptif du poste. La story 3 bis ouvre donc l'étape 1.
+- « Le profil recherché » devient l'étape 2 : poste, profil, cadre, environnement de travail. La partie 1 compte 4 étapes, le parcours 9 au lieu de 10.
+- Le nombre de postes et le statut du poste, avec la date de vacance, ouvrent « Le cadre du recrutement ».

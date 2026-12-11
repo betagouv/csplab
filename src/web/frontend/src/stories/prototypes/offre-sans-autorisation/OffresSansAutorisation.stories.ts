@@ -39,9 +39,9 @@ export const NavAllegee: Story = { name: '2 ter. Test — suivi des étapes all�
 // Parcours principal retenu (Alice, 10/12/2026) : la story 2 et l'affichage 3 bis des compétences. Les variantes
 // « 2 bis » (étapes en entonnoir) et « 3 ter » (compétences en étiquettes) sont retirées de la liste.
 export const Rediger: Story = { name: '3. Formulaire en étapes — brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
-export const MetierColonnes: Story = { name: '3 bis. Le métier — compétences en deux colonnes', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 4 }) }
+export const MetierColonnes: Story = { name: '3 bis. Le métier — compétences en deux colonnes', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 1 }) }
 export const Brouillon: Story = { name: '4. Offre en préparation complète — page de l\'offre en blocs', render: story({ nom: 'offre', id: 'OFF-2026-0145' }) }
-export const Publier: Story = { name: '5. Publier — date de fin, puis onglet Recrutement', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }) }
+export const Publier: Story = { name: '5. Publier — date de fin, puis onglet Recrutement', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 7 }) }
 export const Publiee: Story = { name: '6. Offre publiée — modifiable, prolonger ou retirer', render: story({ nom: 'offre', id: 'OFF-2026-0131' }) }
 export const FinProche: Story = { name: '6 bis. Offre publiée qui se termine dans 4 jours', render: story({ nom: 'offre', id: 'OFF-2026-0118' }) }
 export const Depubliee: Story = { name: '7. Publication terminée — remettre en ligne avec une nouvelle date', render: story({ nom: 'offre', id: 'OFF-2026-0122' }) }
@@ -106,7 +106,7 @@ export const ParametresDroits: Story = {
 
 export const Televersee: Story = { name: '12. Offre téléversée — candidatures gérées hors ATS', render: story({ nom: 'offre', id: 'OFF-2026-0112' }) }
 // LinkedIn désactivé par l'organisme : la ligne reste, grisée (retour PO, 01/12/2026).
-export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 9 }, true, { sansLinkedin: true }) }
+export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn désactivé par l\'organisme', render: story({ nom: 'rediger', id: 'OFF-2026-0145', etape: 8 }, true, { sansLinkedin: true }) }
 // Onglet « Recrutement » de la page de l'offre : chiffres et accès rapides (retour PO, 01/12/2026, piste à tester).
 export const OngletRecrutement: Story = { name: '14. Offre en ligne — onglet Recrutement', render: story({ nom: 'offre', id: 'OFF-2026-0131', section: 'recrutement' }) }
 

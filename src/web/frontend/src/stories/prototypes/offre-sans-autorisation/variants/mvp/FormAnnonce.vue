@@ -324,12 +324,11 @@ function formater() {
     <!-- Étape « Le poste ». Entonnoir (Alice, 10/12/2026) : l'intitulé est la première question du cadre du
          recrutement (ce bloc ne garde alors que lui, placé en tête par `order`) ; « Le poste » garde le descriptif. -->
     <div
-      v-if="partie === 'poste' || (entonnoir && partie === 'cadre')"
+      v-if="entonnoir ? partie === 'cadre' : partie === 'poste'"
       class="groupe"
       :class="{ 'groupe--titre': entonnoir && partie === 'cadre' }"
     >
       <ChampOffre
-        v-if="entonnoir ? partie === 'cadre' : true"
         :offre="o"
         champ="titre"
         label="Intitulé de l'offre"
@@ -375,97 +374,12 @@ function formater() {
           </button>
         </p>
       </ChampOffre>
-      <!-- Nombre de postes : liste de 1 à 10, 1 par défaut (Alice, 10/12/2026) ; l'explication n'apparaît qu'au-delà de 1 (retours tests, 09/12/2026). En
-           entonnoir, il est dans « Le cadre du recrutement ». -->
-      <FieldRow
-        v-if="!entonnoir"
-        :cols="3"
-      >
-        <ChampSimple
-          label="Nombre de postes"
-          obligatoire
-          :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
-        >
-          <CspSelect
-            v-model="o.nbPostes"
-            label="Nombre de postes"
-            :options="OPTIONS_POSTES"
-          />
-        </ChampSimple>
-      </FieldRow>
-      <!-- Parcours 2 : statut du poste et date de vacance, après le nombre de postes (Alice, 10/12/2026) -->
-      <FieldRow
-        v-if="!entonnoir && partie === 'poste'"
-        :cols="2"
-      >
-        <ChampSimple
-          label="Statut du poste"
-          obligatoire
-        >
-          <CspRadioGroup
-            v-model="statutPoste"
-            label="Statut du poste"
-            name="statut-poste"
-            :options="radio(STATUTS_POSTE)"
-          />
-        </ChampSimple>
-        <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
-        <ChampSimple
-          v-if="avecDateVacance(o)"
-          label="Date de vacance"
-          obligatoire
-        >
-          <ChampDate
-            v-model="o.dateVacance"
-            label="Date de vacance"
-            :disabled="vacanceInconnue"
-          />
-          <CspCheckbox
-            v-if="susceptible"
-            v-model="vacanceInconnue"
-            class="vacance-inconnue"
-            label="Date non connue"
-          />
-        </ChampSimple>
-      </FieldRow>
-      <ChampOffre
-        v-if="partie === 'poste'"
-        :offre="o"
-        champ="missions"
-        label="Descriptif du poste"
-        obligatoire
-        :hint="entonnoir ? 'Ce qui est propre à ce poste, une mission par ligne, en commençant par un verbe. Les compétences choisies à l\'étape « Le métier » s\'affichent déjà dans l\'annonce : inutile de les répéter.' : 'Une mission par ligne, en commençant par un verbe'"
-        for-id="a-missions"
-        :repris="repris('missions')"
-        :modifie="modifie('missions')"
-        :compteur="{ texte: o.missions, max: limite('missions') }"
-        @restaurer="restaurer('missions')"
-      >
-        <EditeurTexte
-          id="a-missions"
-          v-model="o.missions"
-          label="Descriptif du poste"
-          :rows="6"
-        />
-      </ChampOffre>
-      <div
-        v-if="partie === 'poste' && aMettreEnForme(o.missions)"
-        class="outil"
-      >
-        <CspButton
-          label="Mettre en forme (une mission par ligne)"
-          variant="tertiary-no-outline"
-          size="sm"
-          icon="ri:list-unordered"
-          is-icon-left
-          @click="formater"
-        />
-      </div>
     </div>
 
-    <!-- Étape « Le métier » : page dédiée au métier et aux compétences -->
+    <!-- Étape « Le métier » (entonnoir) ; parcours 2 : le métier est dans « Le poste », avant le descriptif
+         (Alice, 11/12/2026) -->
     <div
-      v-if="partie === 'metier'"
+      v-if="partie === 'metier' || (!entonnoir && partie === 'poste')"
       class="groupe"
     >
       <div class="metier">
@@ -667,9 +581,48 @@ function formater() {
       </div>
     </div>
 
+    <!-- Descriptif du poste, après le métier dans le parcours 2 (Alice, 11/12/2026) -->
+    <div
+      v-if="partie === 'poste'"
+      class="groupe"
+    >
+      <ChampOffre
+        :offre="o"
+        champ="missions"
+        label="Descriptif du poste"
+        obligatoire
+        :hint="entonnoir ? 'Ce qui est propre à ce poste, une mission par ligne, en commençant par un verbe. Les compétences choisies à l\'étape « Le métier » s\'affichent déjà dans l\'annonce : inutile de les répéter.' : 'Une mission par ligne, en commençant par un verbe'"
+        for-id="a-missions"
+        :repris="repris('missions')"
+        :modifie="modifie('missions')"
+        :compteur="{ texte: o.missions, max: limite('missions') }"
+        @restaurer="restaurer('missions')"
+      >
+        <EditeurTexte
+          id="a-missions"
+          v-model="o.missions"
+          label="Descriptif du poste"
+          :rows="6"
+        />
+      </ChampOffre>
+      <div
+        v-if="aMettreEnForme(o.missions)"
+        class="outil"
+      >
+        <CspButton
+          label="Mettre en forme (une mission par ligne)"
+          variant="tertiary-no-outline"
+          size="sm"
+          icon="ri:list-unordered"
+          is-icon-left
+          @click="formater"
+        />
+      </div>
+    </div>
+
     <!-- Étape « Cadre du recrutement » : Catégorie, Corps puis Grade (le grade dépend du corps, F8) -->
     <div
-      v-else-if="partie === 'cadre'"
+      v-if="partie === 'cadre'"
       class="groupe"
       :class="{ 'groupe--suite': entonnoir }"
     >
@@ -679,6 +632,51 @@ function formater() {
       >
         Cadre du recrutement
       </h3>
+      <!-- Nombre de postes et statut du poste en tête du cadre du recrutement (Alice, 11/12/2026) -->
+      <FieldRow :cols="3">
+        <ChampSimple
+          label="Nombre de postes"
+          obligatoire
+          :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
+        >
+          <CspSelect
+            v-model="o.nbPostes"
+            label="Nombre de postes"
+            :options="OPTIONS_POSTES"
+          />
+        </ChampSimple>
+      </FieldRow>
+      <FieldRow :cols="2">
+        <ChampSimple
+          label="Statut du poste"
+          obligatoire
+        >
+          <CspRadioGroup
+            v-model="statutPoste"
+            label="Statut du poste"
+            name="statut-poste"
+            :options="radio(STATUTS_POSTE)"
+          />
+        </ChampSimple>
+        <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
+        <ChampSimple
+          v-if="avecDateVacance(o)"
+          label="Date de vacance"
+          obligatoire
+        >
+          <ChampDate
+            v-model="o.dateVacance"
+            label="Date de vacance"
+            :disabled="vacanceInconnue"
+          />
+          <CspCheckbox
+            v-if="susceptible"
+            v-model="vacanceInconnue"
+            class="vacance-inconnue"
+            label="Date non connue"
+          />
+        </ChampSimple>
+      </FieldRow>
       <ChampSimple
         label="Nature de l'emploi"
         obligatoire
@@ -732,58 +730,6 @@ function formater() {
               rel="noopener"
             >Lire l'article sur Légifrance</a>
           </p>
-        </ChampSimple>
-      </FieldRow>
-      <!-- Parcours 2 : le statut du poste est dans « Le poste » (Alice, 10/12/2026) -->
-      <FieldRow
-        v-if="entonnoir"
-        :cols="2"
-      >
-        <ChampSimple
-          label="Statut du poste"
-          obligatoire
-        >
-          <CspRadioGroup
-            v-model="statutPoste"
-            label="Statut du poste"
-            name="statut-poste"
-            :options="radio(STATUTS_POSTE)"
-          />
-        </ChampSimple>
-        <!-- Seulement pour un poste vacant ou susceptible de l'être (Alice, 10/12/2026) -->
-        <ChampSimple
-          v-if="avecDateVacance(o)"
-          label="Date de vacance"
-          obligatoire
-        >
-          <ChampDate
-            v-model="o.dateVacance"
-            label="Date de vacance"
-            :disabled="vacanceInconnue"
-          />
-          <CspCheckbox
-            v-if="susceptible"
-            v-model="vacanceInconnue"
-            class="vacance-inconnue"
-            label="Date non connue"
-          />
-        </ChampSimple>
-      </FieldRow>
-      <!-- Entonnoir : le nombre de postes, à côté du statut (Alice, 10/12/2026) -->
-      <FieldRow
-        v-if="entonnoir"
-        :cols="3"
-      >
-        <ChampSimple
-          label="Nombre de postes"
-          obligatoire
-          :info="plusieursPostes ? 'Plusieurs postes identiques : même intitulé, mêmes missions. Une seule offre est publiée pour tous ces postes.' : undefined"
-        >
-          <CspSelect
-            v-model="o.nbPostes"
-            label="Nombre de postes"
-            :options="OPTIONS_POSTES"
-          />
         </ChampSimple>
       </FieldRow>
       <FieldRow :cols="3">

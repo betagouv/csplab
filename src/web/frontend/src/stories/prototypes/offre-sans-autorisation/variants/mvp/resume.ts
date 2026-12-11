@@ -67,9 +67,8 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     case 'poste':
       return [
         // Entonnoir : intitulé et nombre de postes dans le cadre du recrutement (Alice, 10/12/2026).
-        ...(entonnoir ? [] : [l('Intitulé de l\'offre', o.titre), l('Nombre de postes', o.nbPostes)]),
-        // Parcours 2 : statut du poste et date de vacance dans « Le poste » (Alice, 10/12/2026).
-        ...(entonnoir ? [] : [l('Statut du poste', o.statutPoste), vacance]),
+        // Parcours 2 : le métier avant le descriptif (Alice, 11/12/2026).
+        ...(entonnoir ? [] : [l('Intitulé de l\'offre', o.titre), ...lignesMetier()]),
         l('Descriptif du poste', o.missions, { long: true }),
         // Entonnoir : les conditions de travail sont dans « Le poste » (Alice, 10/12/2026).
         ...(entonnoir ? [lignesService()[2]!, ...lignesConditions()] : []),
@@ -80,9 +79,12 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
       return [
         // Entonnoir : intitulé, puis service recruteur avant le cadre, son lieu après (Alice, 10/12/2026).
         ...(entonnoir ? [l('Intitulé de l\'offre', o.titre), ...lignesService().slice(0, 2)] : []),
+        // Nombre de postes et statut en tête du cadre (Alice, 11/12/2026).
+        l('Nombre de postes', o.nbPostes),
+        l('Statut du poste', o.statutPoste),
+        vacance,
         l('Nature de l\'emploi', nature(o)),
         ...(contractuels ? [l('Nature du contrat', o.natureContrat), l('Fondement juridique du contrat', o.fondementJuridique)] : []),
-        ...(entonnoir ? [l('Statut du poste', o.statutPoste), l('Nombre de postes', o.nbPostes), vacance] : []),
         l('Catégorie', o.categorie),
         l('Corps', o.corps),
         l('Grade', o.grade),
