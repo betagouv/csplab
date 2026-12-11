@@ -15,7 +15,6 @@ import ApercuCandidat from './ApercuCandidat.vue'
 import BlocAutorisation from './BlocAutorisation.vue'
 import BlocEtape from './BlocEtape.vue'
 import ChampDate from './ChampDate.vue'
-import DemandeAutorisation from './DemandeAutorisation.vue'
 import { dupliquer } from './dupliquer'
 import { ETAPES_OFFRE, groupeDe, GROUPES } from './etapes'
 import GardeSocle from './GardeSocle.vue'
@@ -27,6 +26,7 @@ import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, estValideur, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche, UTILISATEUR } from './store'
 import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, socleComplet, statutHorsLigne } from './suivi'
+import TiroirDemande from './TiroirDemande.vue'
 import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
@@ -405,9 +405,11 @@ function confirmerRetrait() {
       </div>
     </div>
 
-    <DemandeAutorisation
+    <!-- Depuis la page de l'offre, « Remplir » ouvre le formulaire à l'étape du champ (Alice, 11/12/2026). -->
+    <TiroirDemande
       v-model:open="demandeOuverte"
       :offre="o"
+      @aller="(partie: PartieOffre) => aller({ nom: 'rediger', id: o.id, etape: ETAPES_OFFRE.findIndex(e => e.id === partie) + 1 })"
     />
     <GardeSocle :offre="o" />
 

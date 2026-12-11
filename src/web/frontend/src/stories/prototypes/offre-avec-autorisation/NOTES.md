@@ -51,7 +51,15 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
 - **Variante 2 écartée** : les champs restent à leur place d'origine, avec la mention « Pour l'autorisation » de la
   variante 1. Stories retirées ; le code (`placement: 'en_tete'`) reste en place, inutilisé, à supprimer plus tard.
 - **Encart « Demande d'autorisation » peu parlant**, ni par son contenu ni par sa place. À garder : être mené vers les
-  champs manquants, depuis un endroit plus explicite et qui explique la demande. Pistes en cours de cadrage.
+  champs manquants, depuis un endroit plus explicite et qui explique la demande. Remplacé par un panneau latéral (ci-dessous).
+- **Panneau « Demande d'autorisation »** (`TiroirDemande.vue`, choix d'Alice) : il résume la demande et mène aux champs
+  sans changer la navigation principale. On l'ouvre depuis le bouton « Demander l'autorisation » en haut à droite, toujours
+  actif, et depuis le bandeau « Cette offre doit être autorisée avant d'être publiée » en tête du formulaire (pistes A et
+  B retenues). Contenu : à quoi sert la demande, les 6 ou 7 informations examinées (valeur ou « À remplir », lien
+  « Remplir » / « Modifier »), qui autorise, et « Envoyer la demande » en pied, actif quand tout est rempli. Il remplace
+  l'encart sur les étapes et la fenêtre de confirmation. Il ne se ferme qu'avec sa croix : on remplit le formulaire en le
+  gardant ouvert. « Remplir » ouvre l'étape, centre le champ, le surligne un instant et y place le curseur. Depuis la
+  page de l'offre, « Remplir » ouvre le formulaire à la bonne étape.
 
 ## Données de démo
 

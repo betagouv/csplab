@@ -7,6 +7,7 @@ import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
+import { champsSocle } from './aide'
 import { dupliquer } from './dupliquer'
 import { useNav } from './nav'
 import { estValideur, le, repondre, retirerDemande, sauvegarder, UTILISATEUR } from './store'
@@ -25,6 +26,8 @@ const etat = computed(() => o.value.validationEtat)
 // Autorisation que le compte connecté peut donner : en attente, et il en est valideur.
 const aMoi = computed(() => (etat.value === 'en_attente' && estValideur(o.value) ? (o.value.validations ?? []).findIndex(v => v.decision === 'attente' && v.valideurs.includes(UTILISATEUR)) : -1))
 const demandeur = computed(() => (o.value.creePar || UTILISATEUR) === UTILISATEUR)
+const socle = computed(() => champsSocle(o.value))
+const socleRemplis = computed(() => socle.value.filter(c => c.ok).length)
 const references = computed(() => [o.value.codePoste, o.value.groupeRifseep, o.value.cycleTravail].filter(Boolean).length)
 
 const BADGES = {
@@ -91,12 +94,23 @@ function retirer() {
 <template>
   <!-- Version compacte, en tête du formulaire -->
   <template v-if="compact">
+    <!-- Bandeau d'une offre à faire autoriser (Alice, 11/12/2026) : la règle en une phrase, où en est la demande, et
+         l'accès au panneau « Demande d'autorisation » qui mène aux champs. -->
     <CspCallout
-      v-if="etat === 'non_demandee' && o.correction"
-      variant="warning"
-      :title="`Correction demandée par ${o.correction.par} (${o.correction.nom}) ${le(o.correction.le)}`"
-      :description="`« ${o.correction.commentaire} »`"
-    />
+      v-if="etat === 'non_demandee'"
+      :variant="o.correction ? 'warning' : 'info'"
+      :title="o.correction ? `Correction demandée par ${o.correction.par} (${o.correction.nom}) ${le(o.correction.le)}` : 'Cette offre doit être autorisée avant d\'être publiée'"
+      :description="o.correction ? `« ${o.correction.commentaire} »` : `${socleRemplis} / ${socle.length} informations nécessaires à la demande sont remplies. Elles sont marquées « Pour l'autorisation » dans le formulaire.`"
+    >
+      <CspButton
+        :label="o.correction ? 'Corriger et renvoyer la demande' : 'Voir la demande d\'autorisation'"
+        size="sm"
+        variant="secondary"
+        icon="ri:shield-check-line"
+        is-icon-left
+        @click="emit('demander')"
+      />
+    </CspCallout>
     <CspCallout
       v-else-if="etat === 'en_attente' && aMoi < 0"
       variant="info"

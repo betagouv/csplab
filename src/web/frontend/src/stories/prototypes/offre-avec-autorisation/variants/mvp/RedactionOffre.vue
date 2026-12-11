@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import type { PartieOffre } from './etapes'
+import { computed, nextTick, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import { manquesAnnonce } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
 import BlocAutorisation from './BlocAutorisation.vue'
-import DemandeAutorisation from './DemandeAutorisation.vue'
 import { ETAPES_OFFRE } from './etapes'
 import GardeSocle from './GardeSocle.vue'
 import { useNav } from './nav'
@@ -14,6 +14,7 @@ import ParcoursOffre from './ParcoursOffre.vue'
 import { db, estValideur, heure, sauvegarder, titreAffiche, UTILISATEUR } from './store'
 import { etatPreparation, socleComplet } from './suivi'
 import TexteEtoile from './TexteEtoile.vue'
+import TiroirDemande from './TiroirDemande.vue'
 
 // Créer une offre (retour Alice du 25/11/2026) : formulaire vide (bouton « Créer une offre ») ou pré-rempli
 // (« Dupliquer » dans le menu « … » d'une offre), sans écran de choix. Une page par étape. Enregistrement automatique :
@@ -57,6 +58,21 @@ function quitter() {
 function verifier() {
   parcours.value?.aller(etapeApercu.value)
 }
+// Depuis le panneau « Demande d'autorisation » (Alice, 11/12/2026) : ouvre l'étape du champ, le fait défiler au milieu
+// de l'écran, le signale un instant et y place le curseur. Le panneau reste ouvert.
+async function allerAuChamp(partie: PartieOffre, label: string) {
+  parcours.value?.aller(ETAPES_OFFRE.findIndex(e => e.id === partie) + 1)
+  await nextTick()
+  await nextTick()
+  const champ = [...document.querySelectorAll<HTMLElement>('.corps .champ')]
+    .find(c => c.querySelector('.champ__label')?.textContent?.trim().startsWith(label))
+  if (!champ) {
+    return
+  }
+  champ.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  champ.animate([{ backgroundColor: 'var(--background-alt-blue-france)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' })
+  champ.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [role="combobox"], button[role="radio"], [role="radio"]')?.focus({ preventScroll: true })
+}
 function publier() {
   aller({ nom: 'publier', id: o.value.id })
 }
@@ -92,8 +108,6 @@ function publier() {
         size="sm"
         icon="ri:send-plane-line"
         is-icon-left
-        :disabled="!socleComplet(o)"
-        :title="socleComplet(o) ? undefined : 'Remplissez d\'abord les champs nécessaires à la demande'"
         @click="demandeOuverte = true"
       />
       <CspButton
@@ -110,6 +124,7 @@ function publier() {
       class="bandeau"
       :offre="o"
       compact
+      @demander="demandeOuverte = true"
     />
 
     <ParcoursOffre
@@ -136,7 +151,6 @@ function publier() {
           label="Demander l'autorisation"
           icon="ri:send-plane-line"
           is-icon-left
-          :disabled="!socleComplet(o)"
           @click="demandeOuverte = true"
         />
         <CspButton
@@ -169,9 +183,10 @@ function publier() {
       </template>
     </ParcoursOffre>
 
-    <DemandeAutorisation
+    <TiroirDemande
       v-model:open="demandeOuverte"
       :offre="o"
+      @aller="allerAuChamp"
     />
     <GardeSocle :offre="o" />
 

@@ -10,7 +10,6 @@ import FormEtape from './FormEtape.vue'
 import { NAV_ALLEGEE, useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
 import { socleComplet } from './suivi'
-import SuiviSocle from './SuiviSocle.vue'
 import TexteEtoile from './TexteEtoile.vue'
 
 // Formulaire de création, une page par étape (retour Alice du 25/11/2026). À gauche, les étapes regroupées dans les
@@ -21,9 +20,7 @@ const props = defineProps<{ offre: Offre, lectureSeule?: boolean }>()
 const emit = defineEmits<{ demander: [] }>()
 const etape = defineModel<number>('etape', { default: 1 })
 const surPlace = placementSocle.valeur === 'sur_place'
-function allerPartie(id: string) {
-  aller(ETAPES_OFFRE.findIndex(e => e.id === id) + 1)
-}
+
 const { notifier } = useNav()
 
 // Dernière étape « Aperçu et publication » (Alice, 10/12/2026) : après la dernière étape du formulaire, dans la même
@@ -92,13 +89,6 @@ defineExpose({ aller, apercu })
 <template>
   <div class="parcours">
     <div class="parcours__nav">
-      <!-- Au-dessus des étapes pour rester visible sans défiler (Alice, 11/12/2026) -->
-      <SuiviSocle
-        v-if="surPlace"
-        :offre="offre"
-        @aller="allerPartie"
-        @demander="emit('demander')"
-      />
       <NavEtapes
         :offre="offre"
         :active="surApercu ? undefined : courante.id"
