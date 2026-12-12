@@ -1,6 +1,6 @@
 # Glossaire métier
 
-Ce glossaire définit les termes du métier qu'on garde en français dans les identifiants ([ADR-011](../architecture-decisions/ADR-011-identifier-language.md)). Les règles pour ajouter un terme et pour l'écrire sont dans [Nommage des identifiants](../conventions/identifier_naming.md).
+Ce glossaire définit les termes du métier qu'on garde en français dans les identifiants. Les règles pour ajouter un terme et pour l'écrire sont dans [Nommage des identifiants](../conventions/identifier_naming.md).
 
 - `candidature` : dossier qu'un candidat dépose sur une offre. On n'écrit pas `application`, qui désigne aussi la couche `application/`.
 - `candidat` : personne qui dépose une candidature.

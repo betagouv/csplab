@@ -492,7 +492,7 @@ Use BEM or flat classes instead of deep nesting:
 
 ## Naming (What ESLint Doesn't Cover)
 
-We write identifiers in English, except the terms that the [domain glossary](../domain/domain_glossary.md) keeps in French ([ADR-011](../architecture-decisions/ADR-011-identifier-language.md)).
+We write identifiers in English, except the terms that the [domain glossary](../domain/domain_glossary.md) keeps in French.
 
 | Element        | Convention          | Example                     |
 | -------------- | ------------------- | --------------------------- |
