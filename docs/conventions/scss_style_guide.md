@@ -31,7 +31,7 @@ Use `@use`/`@forward` module system. Every partial imports abstracts:
 
 | Type | Source | Example |
 |------|--------|---------|
-| DSFR colors | CSS custom properties | `var(--text-title-blue-france)` |
+| [DSFR colors](https://www.systeme-de-design.gouv.fr/version-courante/fr/fondamentaux/couleurs/utilisation-des-couleurs-dans-le-dsfr) | CSS custom properties | `var(--text-title-blue-france)` |
 | Custom colors | `_colors.scss` | `$hero-gradient` |
 | Spacing | `_spacing.scss` | `$sp-2w` (1rem) |
 | Breakpoints | `_breakpoints.scss` | `$md` (48em) |

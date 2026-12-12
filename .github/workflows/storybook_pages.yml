@@ -85,6 +85,7 @@ jobs:
         with:
           branch: gh-pages
           folder: ${{ runner.temp }}/ghpages-root
+          # this step writes at the root of gh-pages: cleaning would delete every preview
           clean: false
           force: false
           commit-message: "🚀(storybook) deploy root files from ${{ steps.sha.outputs.short }}"
