@@ -4,6 +4,80 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-12
+
+### Design-system
+
+#### <!-- 3 --> Fixed
+
+- Déclare color-scheme et montre l'onglet actif ([#2777](https://github.com/betagouv/csplab/pull/2777))
+
+
+### Ingestion
+
+#### <!-- 1 --> Added
+
+- Ajoute une route de santé vérifiant base, Redis et workers Celery ([#2852](https://github.com/betagouv/csplab/pull/2852))
+- Ajoute les documents facultatifs aux critères d'une offre ([#2891](https://github.com/betagouv/csplab/pull/2891))
+
+#### <!-- 2 --> Modified
+
+- Utilise le service list_sources dans la vue SourcesListView ([#2873](https://github.com/betagouv/csplab/pull/2873))
+- Renomme le service liste_offres en list_offers ([#2875](https://github.com/betagouv/csplab/pull/2875))
+- Sert la liste des offres fake-ts depuis un service ([#2876](https://github.com/betagouv/csplab/pull/2876))
+- Supprime le usecase ListOffersUsecase et le filtrage par repository ([#2877](https://github.com/betagouv/csplab/pull/2877))
+
+#### <!-- 3 --> Fixed
+
+- N'expose plus Flower publiquement, accès par tunnel SSH Scalingo ([#2845](https://github.com/betagouv/csplab/pull/2845))
+- Borne le chemin et la méthode du journal des appels ([#2782](https://github.com/betagouv/csplab/pull/2782))
+
+
+### Recruteur
+
+#### <!-- 0 --> Breaking Changes
+
+- Recherche d'agent en liste, refus de lecture en 404 ([#2839](https://github.com/betagouv/csplab/pull/2839))
+- Applique le format d'erreur de l'ATS aux organismes ([#2743](https://github.com/betagouv/csplab/pull/2743))
+
+#### <!-- 1 --> Added
+
+- Retire rôles et étiquettes d'équipe à la révocation ([#2819](https://github.com/betagouv/csplab/pull/2819))
+- Affiche le vrai journal d'une candidature ([#2844](https://github.com/betagouv/csplab/pull/2844))
+- Lit le code des erreurs de l'ATS ([#2790](https://github.com/betagouv/csplab/pull/2790))
+- Précise les erreurs de création d'organisme et d'ajout d'utilisateur ([#2805](https://github.com/betagouv/csplab/pull/2805))
+- Affiche le téléphone et la ville du candidat ([#2825](https://github.com/betagouv/csplab/pull/2825))
+- Garde l'ancienne valeur dans le journal d'audit ([#2886](https://github.com/betagouv/csplab/pull/2886))
+
+#### <!-- 3 --> Fixed
+
+- Garde la recherche après un échec de rechargement ([#2871](https://github.com/betagouv/csplab/pull/2871))
+- Date la liaison agent-organisme à chaque modification ([#2892](https://github.com/betagouv/csplab/pull/2892))
+
+
+### Tooling
+
+#### <!-- 1 --> Added
+
+- Ajoute une route de santé web vérifiant base, Redis, S3 et worker ([#2851](https://github.com/betagouv/csplab/pull/2851))
+- Signale la fin des jobs cron à n8n ([#2853](https://github.com/betagouv/csplab/pull/2853))
+- Synchronise la surveillance des crons n8n avec cron.json ([#2913](https://github.com/betagouv/csplab/pull/2913))
+- Renvoie le commit déployé dans les routes de santé ([#2908](https://github.com/betagouv/csplab/pull/2908))
+
+#### <!-- 3 --> Fixed
+
+- Corrige les tâches portless en reprenant celles de mise.toml ([#2809](https://github.com/betagouv/csplab/pull/2809))
+- N'exporte pas les secrets OCR en démo, faute d'app OCR ([#2850](https://github.com/betagouv/csplab/pull/2850))
+- Logs du CV sans message d'erreur, filtre Sentry étendu ([#2792](https://github.com/betagouv/csplab/pull/2792))
+
+#### <!-- 4 --> Documentation
+
+- Range les documents de docs/ dans un dossier par nature ([#2862](https://github.com/betagouv/csplab/pull/2862))
+- Écrit l'en-tête des décisions au format de l'ADR-014 ([#2865](https://github.com/betagouv/csplab/pull/2865))
+- Passe les ADR des tests et des vues du front à l'ADR-014 ([#2866](https://github.com/betagouv/csplab/pull/2866))
+- Passe la langue des identifiants en convention ([#2867](https://github.com/betagouv/csplab/pull/2867))
+
+
 ## [0.8.0] - 2026-12-07
 
 ### Candidatures
