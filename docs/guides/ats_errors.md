@@ -14,6 +14,7 @@ Une vue de l'ATS répond à ses erreurs avec `{ "code": ..., "message": ... }`, 
 4. Ajouter à `_STATUS_BY_EXCEPTION`, dans `presentation/api/errors.py`, chaque exception de service que la vue attrapait, avec son statut et son `ErrorCode`. La recherche suit l'héritage : une entrée pour une classe de base couvre ses sous-classes.
 5. Pour un nouveau code, l'ajouter à `ErrorCode` et son texte en français à `_FIXED_MESSAGES`, sans identifiant ni détail de la cause. Le renommer ou le retirer casse le front : c'est un contrat.
 6. Regénérer le schéma et les types : `mise run web:schema` puis `mise run front:types`.
+7. Pour un nouveau code, ajouter son texte à `ERROR_TEXTS`, dans `src/web/frontend/src/constants/errors.ts`. La vérification des types du front échoue tant qu'il manque.
 
 ## Ce que fait le gestionnaire
 
