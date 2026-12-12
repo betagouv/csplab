@@ -16,7 +16,8 @@ set -eo pipefail
 # Environment (optional):
 #   SCALINGO_REGION         default: osc-fr1
 #
-# Prerequisites for --from: `scalingo login` done, and access to the app.
+# Prerequisites for --from: `mise x scalingo-cli@1 -- scalingo login` done, and
+# access to the app.
 # ---------------------------------------------------------------------------
 
 REGION="${SCALINGO_REGION:-osc-fr1}"
@@ -78,7 +79,7 @@ if [[ -n "$FROM" ]]; then
     exit 1
   fi
   if ! scalingo whoami >/dev/null 2>&1; then
-    echo "❌ Not logged in to Scalingo: run 'scalingo login'."
+    echo "❌ Not logged in to Scalingo: run 'mise x scalingo-cli@1 -- scalingo login'."
     exit 1
   fi
 
