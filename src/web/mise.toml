@@ -228,10 +228,12 @@ run = [
 alias = "web:lint:schema"
 description = "Check the public OpenAPI schema is up to date"
 depends = ["install:py"]
-run = [
-  "DJANGO_SETTINGS_MODULE=config.settings.base python manage.py openapi_schema --file presentation/static/api/schema.yaml --validate --fail-on-warn",
-  "git diff --exit-code presentation/static/api/schema.yaml",
-]
+run = """
+generated=$(mktemp)
+trap 'rm -f "$generated"' EXIT
+DJANGO_SETTINGS_MODULE=config.settings.base python manage.py openapi_schema --file "$generated" --validate --fail-on-warn
+diff -u presentation/static/api/schema.yaml "$generated"
+"""
 
 [tasks."lint:changelog-api"]
 alias = "web:lint:changelog-api"
@@ -249,12 +251,13 @@ run = "python manage.py changelog_api dater"
 alias = "web:lint:types"
 description = "Check the internal schema and TypeScript types are up to date"
 depends = ["install:py", "install:js"]
-run = [
-  "DJANGO_SETTINGS_MODULE=config.settings.schema_internal python manage.py openapi_schema --file presentation/static/api/internal-schema.yaml --validate --fail-on-warn",
-  "git diff --exit-code presentation/static/api/internal-schema.yaml",
-  "pnpm run generate-types",
-  "git diff --exit-code frontend/src/types/api.d.ts",
-]
+run = """
+generated=$(mktemp)
+trap 'rm -f "$generated"' EXIT
+DJANGO_SETTINGS_MODULE=config.settings.schema_internal python manage.py openapi_schema --file "$generated" --validate --fail-on-warn
+diff -u presentation/static/api/internal-schema.yaml "$generated"
+pnpm run generate-types --check
+"""
 
 [tasks."test:cov"]
 alias = "web:test:cov"
