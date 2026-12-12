@@ -1,8 +1,12 @@
 ---
-title: "DDR-007 : Un seul dessin par rôle"
-created: 2026-11-11
 status: proposé
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-007 : Un seul dessin par rôle
 
 ## Contexte
 

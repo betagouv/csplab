@@ -1,12 +1,14 @@
+---
+status: accepté
+date: 2026-12-04
+decision-makers:
+  - Élodie Royant
+  - Lucas Poulain
+  - Vincent Porte
+amended-by: ADR-009
+---
 
 # ADR-001: Testing Strategy
-
-**Status:** Accepted — Amended by ADR-009
-**Date:** 2026.03.12
-**Deciders:** Élodie R, Lucas P, Vincent P
-**Tags:** testing
-
----
 
 > ⚠️ **Amendée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 >

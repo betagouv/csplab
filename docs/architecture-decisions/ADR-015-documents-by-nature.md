@@ -1,6 +1,6 @@
 ---
 status: proposé
-date: 2026-12-03
+date: 2026-12-04
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti

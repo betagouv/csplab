@@ -1,8 +1,12 @@
 ---
-title: "DDR-004 : Mouvement réglé par rôle"
-created: 2026-07-23
 status: accepté
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-004 : Mouvement réglé par rôle
 
 ## Contexte
 

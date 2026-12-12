@@ -1,8 +1,12 @@
 ---
-title: "DDR-003 : Stabilité visuelle au chargement"
-created: 2026-07-23
 status: accepté
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-003 : Stabilité visuelle au chargement
 
 ## Contexte
 

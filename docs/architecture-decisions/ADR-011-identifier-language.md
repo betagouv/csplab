@@ -1,11 +1,14 @@
-# ADR-011 : Langue des identifiants
-
-**Statut:** Proposé
-**Date:** 2026.10.12
-**Decideurs:** Lucas P
-**Tags:** conventions, naming, frontend, backend
-
 ---
+status: proposé
+date: 2026-12-04
+decision-makers:
+  - Antoine Augusti
+  - Lucas Poulain
+  - Sofian Thibaut
+  - Vincent Porte
+---
+
+# ADR-011 : Langue des identifiants
 
 ## Contexte
 

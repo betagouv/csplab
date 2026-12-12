@@ -1,0 +1,6 @@
+# Header of a decision record (ADR-014), checked by the "mdschema" step of hk.pkl
+frontmatter:
+  fields:
+    - { name: status, enum: [proposé, accepté, déprécié, remplacé] }
+    - { name: date, format: date }
+    - { name: decision-makers, type: array }

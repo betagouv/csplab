@@ -1,8 +1,12 @@
 ---
-title: "DDR-006 : États d'exception des zones de données"
-created: 2026-07-23
 status: accepté
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-006 : États d'exception des zones de données
 
 ## Contexte
 

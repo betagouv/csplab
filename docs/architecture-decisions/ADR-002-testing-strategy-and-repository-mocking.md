@@ -1,7 +1,13 @@
-# ADR-002: Testing Strategy and Repository Mocking
+---
+status: accepté
+date: 2026-12-04
+decision-makers:
+  - Élodie Royant
+  - Vincent Porte
+amended-by: ADR-009
+---
 
-## Status
-Accepted — Amended by ADR-009
+# ADR-002: Testing Strategy and Repository Mocking
 
 > ⚠️ **Amendée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 

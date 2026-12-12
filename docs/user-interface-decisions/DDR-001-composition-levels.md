@@ -1,8 +1,12 @@
 ---
-title: "DDR-001 : Niveaux de composition et frontières"
-created: 2026-05-12
 status: accepté
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-001 : Niveaux de composition et frontières
 
 ## Contexte
 

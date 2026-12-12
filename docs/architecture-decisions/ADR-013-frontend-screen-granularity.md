@@ -1,11 +1,12 @@
-# ADR-013 : Granularité et nommage des écrans du front
-
-**Statut:** Proposé
-**Date:** 2026.11.17
-**Decideurs:** Équipe front
-**Tags:** conventions, naming, frontend
-
 ---
+status: proposé
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
+---
+
+# ADR-013 : Granularité et nommage des écrans du front
 
 ## Contexte
 
@@ -43,7 +44,7 @@ Tout autre composant de feature est rangé dans `components/` et son nom ne fini
 
 Un onglet routé est toujours une route enfant qui monte son propre écran : le parent affiche `<router-view />` et ne choisit pas lui-même le contenu de l'onglet.
 
-Les définitions des rôles et des suffixes vivent dans [`frontend_conventions.md`](../conventions/frontend_conventions.md), sections « Component Naming » et « Routing ».
+Les définitions des rôles et des suffixes sont dans [`frontend_conventions.md`](../conventions/frontend_conventions.md), sections « Component Naming » et « Routing ».
 
 On migre en deux temps : une PR de déplacements et de renommages, sans changement de comportement, puis une PR par écran à découper, en commençant par le panneau de candidature.
 

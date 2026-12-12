@@ -1,15 +1,13 @@
 ---
-title: "DDR-000 : Pourquoi des DDR (Design Decision Records)"
-created: 2026-05-13
 status: accepté
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 superseded-by: ADR-014
 ---
 
 # DDR-000 : Pourquoi des DDR (Design Decision Records)
-
-## Statut
-
-Accepté
 
 ## Contexte
 

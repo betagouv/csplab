@@ -1,11 +1,13 @@
-# ADR-010 : Sortir le frontend Vue de la couche `presentation`
-
-**Status:** Proposé
-**Date:** 2026.09.03
-**Deciders:** Lucas P
-**Tags:** frontend, monorepo, tooling
-
 ---
+status: proposé
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
+  - Vincent Porte
+---
+
+# ADR-010 : Sortir le frontend Vue de la couche `presentation`
 
 ## Context
 

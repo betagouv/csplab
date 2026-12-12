@@ -1,11 +1,13 @@
-# ADR-003: DDD Aggregate Root Pattern
-
-**Status:** Superseded by ADR-009
-**Date:** 2026.05.28
-**Deciders:** Élodie R
-**Tags:** ddd, domain, architecture
-
 ---
+status: remplacé
+date: 2026-12-04
+decision-makers:
+  - Élodie Royant
+  - Vincent Porte
+superseded-by: ADR-009
+---
+
+# ADR-003: DDD Aggregate Root Pattern
 
 > ⚠️ **Remplacée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 

@@ -1,8 +1,12 @@
 ---
-title: "DDR-005 : Largeur de contenu des pages"
-created: 2026-07-23
 status: accepté
+date: 2026-12-04
+decision-makers:
+  - Lucas Poulain
+  - Sofian Thibaut
 ---
+
+# DDR-005 : Largeur de contenu des pages
 
 ## Contexte
 

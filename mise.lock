@@ -2,6 +2,53 @@
 
 lockfile_version = 1
 
+[[tools."aqua:jackchuka/mdschema"]]
+version = "0.16.1"
+backend = "aqua:jackchuka/mdschema"
+specifiers = ["0.16"]
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-arm64"]
+checksum = "sha256:6ca601e33c921fc7d76070055a5372b3cd2453d0f7ffe0ea05112be78ac0ac7e"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250951"
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-arm64-musl"]
+checksum = "sha256:6ca601e33c921fc7d76070055a5372b3cd2453d0f7ffe0ea05112be78ac0ac7e"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250951"
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-x64"]
+checksum = "sha256:9abb8db2549b97391af3ab21b522fc4eef1158c8fc1ffc0000a6b07e2a66b9bc"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816251006"
+
+[tools."aqua:jackchuka/mdschema"."platforms.linux-x64-musl"]
+checksum = "sha256:9abb8db2549b97391af3ab21b522fc4eef1158c8fc1ffc0000a6b07e2a66b9bc"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816251006"
+
+[tools."aqua:jackchuka/mdschema"."platforms.macos-arm64"]
+checksum = "sha256:609c9a7b3d1ef9f153031ffc382c2bed180c9671ec026e0d74640a00bf0799a5"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250945"
+
+[tools."aqua:jackchuka/mdschema"."platforms.macos-x64"]
+checksum = "sha256:d2b7ca54d80a29dd09ad5b571775fa1e619a50287d9d263e868e6f970977bb9f"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250949"
+
+[tools."aqua:jackchuka/mdschema"."platforms.windows-x64"]
+checksum = "sha256:87cf5af4cbc231ce659cec955d302ae505a24fc87709c3387fbacbacf0d88d3c"
+checksum_source = "mise-versions"
+url = "https://github.com/jackchuka/mdschema/releases/download/v0.16.1/mdschema_0.16.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/jackchuka/mdschema/releases/assets/816250946"
+
 [[tools.gh]]
 version = "2.102.0"
 backend = "aqua:cli/cli"
