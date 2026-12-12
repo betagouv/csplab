@@ -5,7 +5,9 @@ decision-makers:
   - Élodie Royant
   - Lucas Poulain
   - Vincent Porte
-amended-by: ADR-009
+amended-by:
+  - ADR-009
+  - ADR-012
 ---
 
 # ADR-001: Testing Strategy

@@ -1,60 +1,42 @@
 ---
-status: proposé
-date: 2026-12-04
+status: accepté
+date: 2026-12-08
 decision-makers:
+  - Amaury Leproux
+  - Antoine Augusti
   - Lucas Poulain
   - Sofian Thibaut
+  - Thomas Grammatico
+  - Vincent Porte
+amends: ADR-012
 ---
 
-# ADR-013 : Granularité et nommage des écrans du front
+# ADR-013 : Composer l'interface utilisateur avec des vues
 
-## Contexte
+## Contexte et problème
 
-Le code emploie page, vue, section, onglet et panneau sans définition commune, et un même mot désigne des choses différentes :
+Comment compose-t-on l'interface utilisateur de l'ATS pour que chaque partie que le recruteur manipule puisse évoluer et être vérifiée séparément ?
 
-- `View` nomme aussi bien une page, un onglet, un mode d'affichage (kanban, liste) qu'un tiroir.
-- `Section` nomme aussi bien un onglet, le corps d'une page, une partie d'un onglet qu'une zone de la barre latérale.
-- Un composant que le routeur monte est rangé tantôt dans `views/`, tantôt dans `components/`.
-
-Les onglets routés suivent trois modèles :
-
-1. une route enfant par onglet, qui monte son propre composant dans le `<router-view>` du parent (organisme, recrutement) ;
-2. deux routes qui montent la même page, qui lit l'onglet dans `meta` (recrutements actifs et archivés) ;
-3. huit routes qui montent toutes `CandidaturePanelView`, qui affiche lui-même l'onglet demandé.
-
-Le troisième modèle explique la taille du panneau, qui porte le contenu de tous ses onglets. L'[ADR-012](ADR-012-frontend-testing-strategy.md) monte directement « le composant qu'une route affiche » : la règle ne s'applique que si on sait reconnaître ce composant.
-
-## Options Considérées
-
-1. Un glossaire, sans toucher au code : les mots sont définis, mais les fichiers continuent de dire autre chose.
-2. Un suffixe par rôle (`Page`, `Tab`, `Panel`) : précis, mais presque tous les écrans changent de nom, et un onglet promu en page change encore de nom.
-3. Le routeur tranche : tout composant monté par une route est un écran, rangé dans `views/` et suffixé `View`. Son rôle se lit dans l'arbre des routes. Les autres composants sont nommés par leur forme.
+Une page de l'ATS assemble des parties que le recruteur consulte une par une, comme des onglets ou un panneau. Ces parties ont en commun une navigation, des données et parfois un état, comme des filtres.
 
 ## Décision
 
-Option 3.
+On compose l'interface utilisateur avec des vues : des pages, des onglets et des panneaux. La vue est à la fois l'unité de composition, de routage et de test.
 
-Un **écran** est un composant que le routeur monte. Il est rangé dans le dossier `views/` de sa feature et son nom finit par `View`. Son rôle dépend de sa place dans l'arbre des routes :
+- On compose une vue avec des composants, comme une carte, une modale ou un formulaire. La vue fait ses propres requêtes à l'API et gère ses états de chargement, vide et d'erreur.
+- Chaque vue a sa route, et l'imbrication des routes suit celle des layouts. Une vue parente affiche ce que ses vues enfants ont en commun, comme l'en-tête et la navigation. Une vue enfant lit ses identifiants dans l'URL.
+- On teste une vue seule, et ses composants à travers elle, comme l'utilisateur s'en sert. Quand des vues enfants partagent un état, comme des filtres, la vue parente le fournit, et on les teste à travers elle.
 
-- **Page** : montée par une route sous le shell.
-- **Onglet** : monté par une route enfant dans le `<router-view>` d'une page ou d'un panneau.
-- **Panneau** : monté par une route enfant qui ouvre un tiroir au-dessus de la page, qui reste montée dessous.
+## Options considérées
 
-Tout autre composant de feature est rangé dans `components/` et son nom ne finit jamais par `View`.
-
-Un onglet routé est toujours une route enfant qui monte son propre écran : le parent affiche `<router-view />` et ne choisit pas lui-même le contenu de l'onglet.
-
-Les définitions des rôles et des suffixes sont dans [`frontend_conventions.md`](../conventions/frontend_conventions.md), sections « Component Naming » et « Routing ».
-
-On migre en deux temps : une PR de déplacements et de renommages, sans changement de comportement, puis une PR par écran à découper, en commençant par le panneau de candidature.
+1. Une seule vue pour plusieurs onglets, qui choisit l'onglet à afficher d'après la route : elle garde une saisie en cours quand l'utilisateur change d'onglet, mais chaque onglet dépend des données qu'elle lui passe.
+2. Une vue par onglet, dans une route enfant. C'est l'option retenue.
 
 ## Conséquences
 
-- Le dossier dit comment tester un composant, au sens de l'ADR-012 : un écran de `views/` se monte directement, un composant de `components/` se teste par l'écran qui l'ouvre, sauf s'il a un contrat propre ou des branches coûteuses à atteindre.
-- `routes.test.ts` peut vérifier que le nom de chaque composant monté par `routes.ts` finit par `View`.
-- Les onglets rangés dans `components/` deviennent des écrans de `views/`.
-- `CandidaturePanelView` et `RecrutementsView` se découpent en un écran par onglet. Le parent garde ce que ses onglets partagent : le tiroir, l'en-tête et la navigation pour le panneau, la requête et l'état d'erreur pour les recrutements.
-- Les noms qui emploient `View` ou `Section` dans un autre sens sont renommés.
+- Le dossier d'un composant signale comment le tester, au sens de l'ADR-012 : on affiche directement une vue de `views/`, et on teste un composant de `components/` par la vue qui l'ouvre, sauf s'il sert à plusieurs vues ou si certains cas sont difficiles à reproduire à l'écran.
+- Une vue parente et une vue enfant peuvent demander la même donnée : le cache des requêtes évite le second appel à l'API.
 
-## Points ouverts
-- **Préfixe `Csp`** : les conventions le prévoient aussi pour des composants métier (`CspCandidatCard`), mais aucun composant de feature ne le porte. À aligner sur le code : `Csp` est réservé à `components/`.
+## Confirmation
+
+`router/routes.test.ts` vérifie, en erreur, que chaque composant monté par `routes.ts` est un fichier `views/*View.vue`. Le relecteur d'une PR vérifie le nom des autres composants et les requêtes de chaque vue.
