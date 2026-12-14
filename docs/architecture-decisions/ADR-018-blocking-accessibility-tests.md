@@ -11,32 +11,29 @@ decision-makers:
 amends: ADR-001
 ---
 
-# ADR-018 : Bloquer la fusion sur les tests d'accessibilité de l'ATS
+# ADR-018 : Rendre bloquants les tests d'accessibilité de l'ATS
 
 ## Contexte et problème
 
-Un échec des tests d'accessibilité de l'ATS doit-il empêcher la fusion d'une PR ?
+Comment s'assure-t-on que les pages de l'ATS restent accessibles à chaque recruteur, à mesure que le code évolue ?
 
-Un job qui n'est pas requis peut rester en échec sur `main` sans que personne n'agisse, comme le test de l'onglet Historique en décembre 2026 ([PR 2900](https://github.com/betagouv/csplab/pull/2900)).
+L'ATS, comme tout service numérique de l'État, doit respecter le RGAA. Un contrôle automatique vérifie une partie de ses critères à chaque changement, les autres demandent une vérification à la main.
 
 ## Décision
 
-Le job `test-web-a11y` est un contrôle requis pour fusionner dans `main` : une PR dont les tests d'accessibilité de l'ATS échouent ne fusionne pas.
-
-Les tests de navigation au clavier et les tests d'accessibilité des autres pages restent sans effet sur la fusion, comme le prévoit l'ADR-001. Le rapport hebdomadaire, qui applique toutes les règles par défaut d'axe ([guide des tests d'accessibilité](../guides/accessibility_testing.md)), reste aussi sans effet sur la fusion.
+Une PR dont les tests d'accessibilité des pages de l'ATS échouent ne fusionne pas. Cette règle amende celle de l'ADR-001 sur les tests non bloquants.
 
 ## Options considérées
 
-1. Le job est un contrôle requis. C'est l'option retenue.
-2. Le job tourne sur chaque PR sans bloquer la fusion, et l'auteur et le relecteur lisent son résultat : une régression entre dans `main` quand personne ne le lit.
-3. Seul le rapport hebdomadaire contrôle l'accessibilité : une régression se voit jusqu'à une semaine après sa fusion.
+1. Les tests tournent sur chaque PR sans bloquer la fusion : un échec peut entrer dans `main` et y rester.
+2. Les tests tournent seulement dans le rapport hebdomadaire : on découvre une régression après sa fusion.
+3. Les tests bloquent la fusion. C'est l'option retenue.
 
 ## Conséquences
 
-- Une PR qui ajoute une violation d'accessibilité sur une page testée de l'ATS ne fusionne pas tant que la violation reste.
-- Un test d'accessibilité instable bloque aussi les PR, jusqu'à ce qu'on le corrige.
-- Une PR qui ne touche pas au web ne lance pas ce job : GitHub compte un job sauté comme réussi.
+- Une régression d'accessibilité que les tests détectent sur une page de l'ATS n'entre pas dans `main`.
+- Un test d'accessibilité instable bloque les PR qui touchent le web, jusqu'à ce qu'on le corrige.
 
 ## Confirmation
 
-La règle de branche « main » du dépôt liste `test-web-a11y` parmi ses contrôles requis.
+Le job `test-web-a11y` fait partie des contrôles requis de la règle de branche de `main`, en erreur.
