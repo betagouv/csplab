@@ -35,7 +35,7 @@ Les tests qui bloquent la fusion :
 - les use cases, avec leurs conditions et leurs erreurs, hors erreurs des repositories déjà couvertes, par pytest ;
 - les parcours principaux, ceux qu'empruntent environ 80 % des utilisateurs, par des tests de bout en bout avec Playwright.
 
-L'ADR-009 remplace le découpage en repositories et use cases par trois niveaux : fonctions pures, service avec la base, vue avec la base. L'ADR-018 rend bloquants les tests d'accessibilité des pages de l'ATS.
+L'ADR-009 remplace le découpage en repositories et use cases par trois niveaux : fonctions pures, service avec la base, vue avec la base. Pour le front, l'ADR-012 garde un test tant qu'il attrape une régression qu'aucun autre test n'attrape. L'ADR-018 rend bloquants les tests d'accessibilité des pages de l'ATS.
 
 Les tests qui informent l'équipe : les tests de navigation au clavier et les tests d'accessibilité des autres pages tournent au début de chaque itération. On suit leurs résultats sans bloquer les PR.
 
