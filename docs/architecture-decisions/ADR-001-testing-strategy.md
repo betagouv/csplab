@@ -8,13 +8,14 @@ decision-makers:
 amended-by:
   - ADR-009
   - ADR-012
+  - ADR-018
 ---
 
 # ADR-001: Testing Strategy
 
 > ⚠️ **Amendée par [ADR-009](./ADR-009-idiomatic-django-switch.md)**. Voir la section « Impact sur les ADR existantes » d'ADR-009.
 >
-> Amended on 2026.11.26: the accessibility tests of the ATS pages run on every PR in a job that does not block the merge, see “Non-blocking tests” below.
+> Amendée par [ADR-018](./ADR-018-blocking-accessibility-tests.md) : les tests d'accessibilité des pages de l'ATS tournent sur chaque PR et bloquent la fusion. Cette règle remplace ce que la section « Non-blocking tests » en dit.
 
 ## Context
 
