@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckboxIndicator, CheckboxRoot } from 'reka-ui'
+import { CheckboxIndicator, CheckboxRoot, injectCheckboxGroupRootContext } from 'reka-ui'
 import { computed, useAttrs, useId } from 'vue'
 
 defineOptions({
@@ -26,6 +26,8 @@ const props = withDefaults(defineProps<{
 const model = defineModel<boolean>()
 
 const attrs = useAttrs()
+// Inside CspCheckboxGroup, the group draws the error bar for all its checkboxes.
+const inGroup = injectCheckboxGroupRootContext(null) !== null
 const labelId = useId()
 const hintId = useId()
 
@@ -63,6 +65,7 @@ function handleUpdate(val: unknown): void {
       `csp-checkbox--${size}`,
       { 'csp-checkbox--disabled': disabled },
       { 'csp-checkbox--error': error },
+      { 'csp-checkbox--error-bar': error && !inGroup },
       { 'csp-checkbox--with-hint': hint },
     ]"
   >
@@ -97,6 +100,7 @@ function handleUpdate(val: unknown): void {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-checkbox {
   display: inline-flex;
   align-items: center;
@@ -188,6 +192,12 @@ function handleUpdate(val: unknown): void {
 
 .csp-checkbox--error .csp-checkbox__control {
   border-color: var(--border-plain-error);
+}
+
+.csp-checkbox--error-bar {
+  @include field.error-bar;
+
+  color: var(--text-default-error);
 }
 
 .csp-checkbox__control[data-disabled] {

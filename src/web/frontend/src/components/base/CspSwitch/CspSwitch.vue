@@ -51,6 +51,7 @@ const model = defineModel<boolean>({ required: true })
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-switch {
   display: inline-flex;
   align-items: center;
@@ -76,12 +77,10 @@ const model = defineModel<boolean>({ required: true })
 }
 
 .csp-switch--error {
-  --csp-switch-color: var(--text-default-error);
+  @include field.error-bar;
 
-  .csp-switch__root {
-    outline: 2px solid var(--border-plain-error);
-    outline-offset: 2px;
-  }
+  --csp-switch-color: var(--text-default-error);
+  --csp-switch-border-color: var(--border-plain-error);
 }
 
 .csp-switch--sm {
