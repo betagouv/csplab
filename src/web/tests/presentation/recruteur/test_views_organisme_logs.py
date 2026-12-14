@@ -25,6 +25,7 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 
+LIMITED_PAGE_SIZE = 2
 LOGS_COUNT = 3
 EXPECTED_QUERY_COUNT = (
     2  # authentification
@@ -115,6 +116,11 @@ def _assert_not_found(response):
 
 
 class TestOrganismeLogsView:
+    def test_anonymous_access_is_unauthorized(self, api_client):
+        response = api_client.get(_url(uuid4()))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
     def test_includes_the_logs_of_the_organisme(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
         _organisme_log(organisme)
@@ -283,6 +289,21 @@ class TestOrganismeLogsView:
             (log["candidat_prenom"], log["candidat_nom"])
             for log in response.json()["results"]
         ] == [("", ""), ("", "")]
+
+    def test_limit_param_caps_page_size(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        for _ in range(LOGS_COUNT):
+            _organisme_log(organisme)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"limit": LIMITED_PAGE_SIZE}
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        body = response.json()
+        assert body["count"] == LOGS_COUNT
+        assert len(body["results"]) == LIMITED_PAGE_SIZE
+        assert body["next"] is not None
 
     def test_organisme_without_log_returns_an_empty_list(
         self, authenticated_client, test_user
