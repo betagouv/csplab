@@ -6369,6 +6369,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         poste:
           type: string
         role:
@@ -6390,6 +6392,7 @@ components:
       - email
       - nom
       - organisme_id
+      - pending
       - poste
       - prenom
       - role
@@ -7741,6 +7744,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         recrutement_role:
           $ref: '#/components/schemas/RecrutementRoleEnum'
         tags:
@@ -7757,6 +7762,7 @@ components:
       - authorized_actions
       - email
       - nom
+      - pending
       - poste
       - prenom
       - recrutement_role

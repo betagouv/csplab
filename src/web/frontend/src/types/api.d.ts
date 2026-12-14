@@ -679,6 +679,7 @@ export interface components {
             prenom: string;
             /** Format: email */
             email: string;
+            pending: boolean;
             poste: string;
             role: components["schemas"]["RoleEnum"];
             /** Format: date-time */
@@ -1296,6 +1297,7 @@ export interface components {
             poste: string;
             /** Format: email */
             email: string;
+            pending: boolean;
             recrutement_role: components["schemas"]["RecrutementRoleEnum"];
             readonly tags: components["schemas"]["Tag"][];
             readonly authorized_actions: components["schemas"]["AuthorizedActionsEnum"][];

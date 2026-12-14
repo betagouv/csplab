@@ -516,6 +516,7 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
     nom = serializers.CharField(source="agent.utilisateur.last_name")
     prenom = serializers.CharField(source="agent.utilisateur.first_name")
     email = serializers.EmailField(source="agent.utilisateur.email")
+    pending = serializers.BooleanField(source="agent.pending")
     poste = serializers.CharField(source="agent.intitule_poste")
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
@@ -536,6 +537,7 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
             "nom",
             "prenom",
             "email",
+            "pending",
             "poste",
             "role",
             "date_derniere_activite",
@@ -627,6 +629,7 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
     prenom = serializers.CharField(source="agent.utilisateur.first_name")
     poste = serializers.CharField(source="agent.intitule_poste")
     email = serializers.EmailField(source="agent.utilisateur.email")
+    pending = serializers.BooleanField(source="agent.pending")
     recrutement_role = serializers.ChoiceField(
         source="role", choices=[(r.value, r.value) for r in AgentRecrutementRole]
     )
@@ -641,6 +644,7 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
             "prenom",
             "poste",
             "email",
+            "pending",
             "recrutement_role",
             "tags",
             "authorized_actions",
