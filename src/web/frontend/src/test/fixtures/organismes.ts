@@ -9,6 +9,7 @@ export const AGENT_ORGANISME: AgentOrganisme = {
   nom: 'Dupont',
   prenom: 'Jeanne',
   email: 'jeanne.dupont@example.gouv.fr',
+  pending: false,
   poste: 'Chargée de recrutement',
   role: 'agent',
   date_derniere_activite: null,
