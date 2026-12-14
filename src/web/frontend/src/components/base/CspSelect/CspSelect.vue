@@ -129,7 +129,6 @@ const model = defineModel<T>()
 
 <style scoped lang="scss">
 @use '@/styles/field';
-@use '@/styles/menu';
 
 .csp-select {
   display: flex;
@@ -228,8 +227,12 @@ const model = defineModel<T>()
     color: var(--text-default-error);
   }
 }
+</style>
 
-:deep(.csp-select-content) {
+<style lang="scss">
+@use '@/styles/menu';
+
+.csp-select-content {
   width: var(--reka-select-trigger-width);
   max-height: var(--reka-select-content-available-height);
   background-color: var(--background-overlap-grey);
@@ -250,11 +253,11 @@ const model = defineModel<T>()
   }
 }
 
-:deep(.csp-select-content__viewport) {
+.csp-select-content__viewport {
   padding: var(--csp-menu-padding);
 }
 
-:deep(.csp-select-content__item) {
+.csp-select-content__item {
   @include menu.item;
 
   justify-content: space-between;
@@ -266,14 +269,14 @@ const model = defineModel<T>()
   }
 }
 
-:deep(.csp-select-content__item-indicator) {
+.csp-select-content__item-indicator {
   display: flex;
   align-items: center;
   color: var(--text-action-high-blue-france);
   font-size: 1rem;
 }
 
-:deep(.csp-select-content__scroll-btn) {
+.csp-select-content__scroll-btn {
   display: flex;
   align-items: center;
   justify-content: center;
