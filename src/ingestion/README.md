@@ -28,7 +28,7 @@ Flower is not exposed by the deployed service. To monitor the demo or prod Celer
 mise run ingestion:flower:remote -- demo   # or prod
 ```
 
-Prerequisites: `scalingo login` done, an SSH key registered on Scalingo, and access to the `csplab-ingestion(-demo)` app. Flower listens on http://127.0.0.1:5556 only (`FLOWER_REMOTE_PORT` to change it), next to the local Flower; the tunnel closes when Flower stops (Ctrl+C). Flower can revoke tasks and shut down workers: on prod, use it to observe.
+Prerequisites: `mise x scalingo-cli@1 -- scalingo login` done, an SSH key registered on Scalingo, and access to the `csplab-ingestion(-demo)` app. Flower listens on http://127.0.0.1:5556 only (`FLOWER_REMOTE_PORT` to change it), next to the local Flower; the tunnel closes when Flower stops (Ctrl+C). Flower can revoke tasks and shut down workers: on prod, use it to observe.
 
 ## Talentsoft
 
