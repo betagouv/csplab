@@ -1,52 +1,18 @@
 # CSPLab
 
-⚠️ Ce projet est en cours de développement. ⚠️
+CSPLab accompagne le travail des employeurs de la fonction publique. La [page de la startup d'État](https://beta.gouv.fr/startups/csplab.html) présente le projet, qui est en cours de développement.
 
-## Objectif du projet
+## Services
 
-Accompagner le travail des employeurs de la fonction publique.
+- [`src/web`](src/web) : l'ATS, l'espace candidat, la recherche d'offres, l'espace éditorial et l'API d'ingestion de contenus
+- [`src/ingestion`](src/ingestion) : la récupération des offres et des référentiels
+- [`src/ocr`](src/ocr) : l'extraction du texte des PDF
+- [`src/notebook`](src/notebook) : l'analyse et le prototypage, avec Jupyter
+- [`libs`](libs) : les bibliothèques Python que les services partagent
 
-Plus d'information sur la page dédiée à notre startup d'état 👉
-https://beta.gouv.fr/startups/csplab.html
+## Documentation
 
-## 🏗️ Architecture
-
-Le monorepo est organisé en services :
-
-- **notebook** : Service Jupyter pour l'analyse et le prototypage
-
-### Prérequis
-
-- [mise](https://mise.jdx.dev/getting-started.html) : lanceur de tâches du repo ([docs/guides/mise.md](docs/guides/mise.md)), il installe et épingle lui-même les outils déclarés dans la section `[tools]` de `mise.toml`.
-- Docker + Docker Compose (Colima, Docker Desktop, OrbStack…)
-- [scw](https://www.scaleway.com/en/docs/scaleway-cli/quickstart/), installé par mise : les secrets des services sont lus dans Scaleway Secret Manager. `scw init` enregistre une [clé d'API](https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/) et le projet CSPLab (identifiants fournis par l'équipe) dans `~/.config/scw/config.yaml`.
-- [poppler](https://poppler.freedesktop.org/) : requis pour le service OCR en local (géré automatiquement en production via l'`Aptfile`)
-- [tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) avec le pack de langue française (`tesseract-lang` sur macOS, `tesseract-ocr-fra` sur Linux) — requis pour le service OCR en local (géré automatiquement en production via l'`Aptfile`)
-
-## Installation de l'environnement de dev
-
-```bash
-git clone <repository-url>
-cd csplab
-mise run onboard
-```
-
-La commande `onboard` créés les fichiers d'environnement depuis les exemples, installe les git hooks, les services docker, les dépendances, les migrations et créé un superuser.
-Les étapes qui la composent sont disponibles séparément (`mise run setup`, `mise run git-hooks`, `mise run bootstrap`) et sont idempotentes.
-Pour repartir de zéro sur une machine existante (fichiers d'env réinitialisés, bases locales recréées) : `mise run onboard:reset`.
-
-### Configuration
-
-Les fichiers `env.d/*`, créés depuis les exemples, portent la configuration locale (ports, bases Docker, `SCALEWAY_ENV=dev`). Les secrets viennent de Scaleway Secret Manager et sont injectés par mise à chaque tâche : `mise run secrets:check` vérifie l'accès et liste ce qui est disponible. Détail dans [docs/guides/env_variables.md](docs/guides/env_variables.md).
-
-Les bases locales et les ports des services Docker sont décrits dans [docs/guides/local_services.md](docs/guides/local_services.md).
-
-🤓 développement ...
-
-```bash
-mise run lint:fix
-git add .
-git commit
-```
-
-Les règles de contribution au dépôt sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
+- [Installation](docs/guides/installation.md)
+- [Commandes courantes](docs/guides/mise.md)
+- [Guides](docs/guides)
+- [Contribution](CONTRIBUTING.md)
