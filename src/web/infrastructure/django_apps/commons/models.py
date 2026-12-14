@@ -60,7 +60,12 @@ class AuditLogQuerySet(models.QuerySet):
                 object_type__in=[ObjectType.ORGANISME, ObjectType.RECRUTEMENT],
                 object_id__in=object_ids,
             )
-            .exclude(action=AuditAction.ORGANISME_AGENTS_LISTED)
+            .exclude(
+                action__in=[
+                    AuditAction.ORGANISME_AGENTS_LISTED,
+                    AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                ]
+            )
             .order_by("-occurred_at", "-id")
         )
 

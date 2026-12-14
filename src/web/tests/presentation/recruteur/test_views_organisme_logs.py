@@ -47,11 +47,13 @@ def _organisme_log(organisme, **kwargs):
     )
 
 
-def _recrutement_log(recrutement, **kwargs):
+def _recrutement_log(
+    recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED, **kwargs
+):
     return AuditLogDjangoFactory(
         object_type=ObjectType.RECRUTEMENT,
         object_id=recrutement.pk,
-        action=AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+        action=action,
         **kwargs,
     )
 
@@ -160,6 +162,17 @@ class TestOrganismeLogsView:
     ):
         organisme = _superviseur(test_user)
         _organisme_log(organisme, action=AuditAction.ORGANISME_AGENTS_LISTED)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert _object_ids(response) == []
+
+    def test_excludes_the_summary_of_a_candidatures_etape_change(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _recrutement_log(recrutement, action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
 
         response = authenticated_client.get(_url(organisme.pk))
 
