@@ -47,11 +47,13 @@ def _url(organisme_uuid, recrutement_uuid):
     )
 
 
-def _recrutement_log(recrutement, **kwargs):
+def _recrutement_log(
+    recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED, **kwargs
+):
     return AuditLogDjangoFactory(
         object_type=ObjectType.RECRUTEMENT,
         object_id=recrutement.pk,
-        action=AuditAction.CANDIDATURES_ETAPE_CHANGED,
+        action=action,
         **kwargs,
     )
 
@@ -230,6 +232,22 @@ class TestRecrutementLogsView:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["count"] == 0
+
+    def test_excludes_the_summary_of_a_candidatures_etape_change(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        _candidature_log(candidature)
+        _recrutement_log(recrutement, action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["object_id"] for log in response.json()["results"]] == [
+            str(candidature.id)
+        ]
 
     def test_exposes_the_details_the_object_and_the_candidate_of_a_candidature_log(
         self, authenticated_client, test_user

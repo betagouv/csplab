@@ -45,10 +45,14 @@ class AuditLogQuerySet(models.QuerySet):
         ).order_by("-occurred_at", "-id")
 
     def by_recrutement(self, object_ids: models.QuerySet) -> "AuditLogQuerySet":
-        return self.filter(
-            object_type__in=[ObjectType.RECRUTEMENT, ObjectType.CANDIDATURE],
-            object_id__in=object_ids,
-        ).order_by("-occurred_at", "-id")
+        return (
+            self.filter(
+                object_type__in=[ObjectType.RECRUTEMENT, ObjectType.CANDIDATURE],
+                object_id__in=object_ids,
+            )
+            .exclude(action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+            .order_by("-occurred_at", "-id")
+        )
 
     def with_actor_names(self) -> "AuditLogQuerySet":
         actor = UserModel.objects.filter(username=OuterRef("actor_id"))
