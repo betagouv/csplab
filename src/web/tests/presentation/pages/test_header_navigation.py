@@ -91,3 +91,12 @@ def test_main_navigation_does_not_query_the_database_without_a_request(
 
     assert 'href="/actualites/"' in html
     assert "aria-current" not in html
+
+
+def test_editorial_space_link_opens_the_wagtail_login_page(client: Client, db):
+    response = client.get(reverse("pages:home"))
+
+    assert (
+        'href="/cockpit-facile/login/?next=/cockpit-facile/">Espace éditorial</a>'
+        in response.content.decode()
+    )

@@ -54,7 +54,7 @@
         </li>
         <li>
             <a class="fr-btn fr-icon-edit-box-line"
-               href="{% url 'wagtailadmin_home' %}">Espace éditorial</a>
+               href="{% url 'wagtailadmin_login' %}?next={% url 'wagtailadmin_home' %}">Espace éditorial</a>
         </li>
     {% endif %}
 {% endblock header_tools %}
