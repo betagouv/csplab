@@ -53,13 +53,6 @@ class TestKeyboardNavigation:
             "Espace candidat",
         ]
 
-    @pytest.mark.xfail(
-        reason="Le bouton Menu est masqué à toutes les largeurs "
-        "(_dsfr-patches.scss, #fr-btn-menu-mobile { display: none }) alors que le "
-        "DSFR masque les liens de l'en-tête sous 992 px : sur mobile, ni le menu ni "
-        "les liens « Espace recruteurs » / « Espace candidat » ne sont atteignables.",
-        strict=True,
-    )
     def test_mobile_menu_traps_focus_and_closes_with_escape(
         self, page: Page, live_server, db
     ) -> None:
