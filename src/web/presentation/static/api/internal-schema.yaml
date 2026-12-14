@@ -7364,9 +7364,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7384,7 +7381,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRead:
@@ -7406,9 +7402,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7432,7 +7425,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRecherche:

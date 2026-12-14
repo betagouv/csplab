@@ -1093,7 +1093,6 @@ export interface components {
             readonly nom: string;
             readonly versant: components["schemas"]["VersantEnum"];
             readonly siret: string;
-            readonly superviseurs: string;
             readonly gestion_ats: boolean;
             /** Format: date-time */
             readonly date_derniere_activite: string;
@@ -1106,7 +1105,6 @@ export interface components {
             readonly nom: string;
             readonly versant: components["schemas"]["VersantEnum"];
             readonly siret: string;
-            readonly superviseurs: string;
             readonly gestion_ats: boolean;
             /** Format: date-time */
             readonly date_derniere_activite: string;

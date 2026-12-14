@@ -133,9 +133,6 @@ class OrganismeDetailSerializer(serializers.ModelSerializer):
     gestion_ats = serializers.BooleanField(read_only=True)
     date_derniere_activite = serializers.DateTimeField(read_only=True)
     date_creation = serializers.DateTimeField(read_only=True)
-    # TODO : fill with the active superviseurs (comma-separated, as in
-    # OrganismesListSerializer) ; the detail view now passes the model
-    superviseurs = serializers.SerializerMethodField()
 
     class Meta:
         model = OrganismeModel
@@ -144,15 +141,11 @@ class OrganismeDetailSerializer(serializers.ModelSerializer):
             "nom",
             "versant",
             "siret",
-            "superviseurs",
             "gestion_ats",
             "date_derniere_activite",
             "date_creation",
         ]
         read_only_fields = fields
-
-    def get_superviseurs(self, organisme) -> str:
-        return ""
 
 
 class OrganismeReadSerializer(OrganismeDetailSerializer):

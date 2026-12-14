@@ -265,7 +265,6 @@ class TestCreateOrganisme:
             "nom": body["nom"],
             "versant": Verse.FPE.value,
             "siret": VALID_SIRET,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_derniere_activite": datetime_to_drf_representation(
                 organisme.date_derniere_activite
