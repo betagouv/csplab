@@ -1,5 +1,5 @@
 {% extends "dsfr/header.html" %}
-{% load static %}
+{% load static wagtailcore_tags %}
 {% block brand %}
     <p class="fr-logo">
         République
@@ -54,7 +54,7 @@
         </li>
         <li>
             <a class="fr-btn fr-icon-edit-box-line"
-               href="{% url 'wagtailadmin_home' %}">Espace éditorial</a>
+               href="{% url 'wagtailadmin_login' %}?next={% url 'wagtailadmin_home' %}">Espace éditorial</a>
         </li>
     {% endif %}
 {% endblock header_tools %}
@@ -67,6 +67,31 @@
         <div class="fr-container">
             <button class="fr-btn--close fr-btn" aria-controls="fr-menu-mobile">Fermer</button>
             <div class="fr-header__menu-links"></div>
+            <nav class="fr-nav" id="fr-navigation" aria-label="Menu principal">
+                {% url 'pages:home' as home_url %}
+                {% url 'pages:offers' as offers_url %}
+                {% if request %}{% slugurl "actualites" as news_url %}{% endif %}
+                <ul class="fr-nav__list">
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{{ home_url }}"
+                           {% if request.path == home_url %}aria-current="page"{% endif %}>Accueil</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{{ offers_url }}"
+                           {% if request.path == offers_url %}aria-current="page"{% endif %}>Offres d'emploi</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link"
+                           href="{{ news_url|default:'/actualites/' }}"
+                           {% if request and request.path == news_url %}aria-current="page"{% endif %}>Actualités</a>
+                    </li>
+                    <li class="fr-nav__item">
+                        <a class="fr-nav__link" href="{{ home_url }}#territoires">Territoires</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
     </div>
 {% endblock main_menu %}

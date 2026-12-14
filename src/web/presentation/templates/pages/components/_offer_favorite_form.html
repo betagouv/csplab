@@ -1,0 +1,19 @@
+{% url favorite_url_name offer.id as favorite_url %}
+<form method="post"
+      action="{{ favorite_url }}"
+      class="fr-m-0"
+      {% if mode == "htmx" %}hx-post="{{ favorite_url }}" hx-swap="outerHTML"{% endif %}
+      {% if mode == "mixte" %}data-offer-favorite-form{% endif %}>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <button type="submit"
+            class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm {% if offer.id in favorites %}fr-icon-star-fill{% else %}fr-icon-star-line{% endif %} fr-btn--icon-right csplab-offer__favorite"
+            aria-pressed="{% if offer.id in favorites %}true{% else %}false{% endif %}">
+        {% if offer.id in favorites %}
+            Retirer des favoris
+        {% else %}
+            Ajouter aux favoris
+        {% endif %}
+        <span class="fr-sr-only">: {{ offer.title }}</span>
+    </button>
+</form>

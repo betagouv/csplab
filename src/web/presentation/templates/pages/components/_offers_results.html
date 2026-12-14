@@ -1,0 +1,25 @@
+{% url list_url_name as list_url %}
+{% include "pages/components/_offers_list_header.html" %}
+<ul class="fr-grid-row fr-grid-row--gutters csplab-offers-grid">
+    {% for offer in offers %}
+        <li class="fr-col-12 fr-col-lg-6">{% include "pages/components/_offer_card.html" %}</li>
+    {% endfor %}
+</ul>
+{% if not offers %}<p>Aucune offre ne correspond à votre recherche.</p>{% endif %}
+{% if offers.paginator.num_pages > 1 %}
+    <nav role="navigation" class="fr-pagination" aria-label="Pagination">
+        <ul class="fr-pagination__list">
+            <li>
+                <a class="fr-pagination__link fr-pagination__link--prev fr-pagination__link--lg-label" {% if offers.has_previous %}href="{{ list_url }}?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ offers.previous_page_number }}" {% if mode == "htmx" %}hx-get="{{ list_url }}?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ offers.previous_page_number }}" hx-target="#offers-results" hx-push-url="true"{% endif %}{% else %}aria-disabled="true" role="link"{% endif %}>Page précédente</a>
+            </li>
+            {% for number in offers.paginator.page_range %}
+                <li>
+                    <a class="fr-pagination__link" href="{{ list_url }}?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ number }}" {% if mode == "htmx" %}hx-get="{{ list_url }}?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ number }}" hx-target="#offers-results" hx-push-url="true"{% endif %} {% if number == offers.number %}aria-current="page"{% endif %} title="Page {{ number }}">{{ number }}</a>
+                </li>
+            {% endfor %}
+            <li>
+                <a class="fr-pagination__link fr-pagination__link--next fr-pagination__link--lg-label" {% if offers.has_next %}href="{{ list_url }}?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ offers.next_page_number }}" {% if mode == "htmx" %}hx-get="{{ list_url }}?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ offers.next_page_number }}" hx-target="#offers-results" hx-push-url="true"{% endif %}{% else %}aria-disabled="true" role="link"{% endif %}>Page suivante</a>
+            </li>
+        </ul>
+    </nav>
+{% endif %}
