@@ -10,9 +10,6 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
-from infrastructure.factories.messagerie.conversation_django_factory import (
-    ConversationDjangoFactory,
-)
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
@@ -23,10 +20,6 @@ class ConversationIds(NamedTuple):
     recrutement_id: UUID
     candidature_id: UUID
     conversation_id: UUID | None
-
-
-def conversation_without_message(candidature):
-    return ConversationDjangoFactory(candidature=candidature).pk
 
 
 def no_conversation(candidature):
