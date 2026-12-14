@@ -17,11 +17,11 @@ amends: ADR-001
 
 Comment s'assure-t-on que les pages de l'ATS restent accessibles à chaque recruteur, à mesure que le code évolue ?
 
-L'ATS, comme tout service numérique de l'État, doit respecter le RGAA. Un contrôle automatique vérifie une partie de ses critères à chaque changement, les autres demandent une vérification à la main.
+L'ATS, comme tout service numérique de l'État, doit respecter le RGAA. Un outil automatique vérifie une partie des critères du RGAA, les autres demandent une vérification à la main.
 
 ## Décision
 
-Une PR dont les tests d'accessibilité des pages de l'ATS échouent ne fusionne pas. Cette règle amende celle de l'ADR-001 sur les tests non bloquants.
+Une PR dont les tests d'accessibilité des pages de l'ATS échouent ne fusionne pas. Cette règle amende celle de l'ADR-001 sur les tests qui informent l'équipe.
 
 ## Options considérées
 

@@ -52,8 +52,8 @@ Les tests qui informent l'équipe : les tests de navigation au clavier et les te
 - Chaque comportement est testé une fois, ce qui réduit la maintenance des tests.
 - La suite reste assez rapide pour tourner sur chaque PR.
 - Un service externe ne fait pas échouer les tests. Une panne d'intégration avec lui apparaît en staging ou en production, où des contrôles de santé la surveillent.
-- Chaque développeur apprend quelle couche porte quel test.
-- Les tests qui informent accumulent des défauts si l'équipe ne relit pas leurs résultats à chaque itération.
+- Chaque développeur apprend à quelle couche et avec quel outil écrire chaque test.
+- Les défauts que relèvent les tests qui informent s'accumulent si l'équipe ne relit pas leurs résultats à chaque itération.
 
 ## Confirmation
 
