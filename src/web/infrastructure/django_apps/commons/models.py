@@ -44,12 +44,10 @@ class AuditLogQuerySet(models.QuerySet):
             object_type=ObjectType.CANDIDATURE, object_id=candidature_id
         ).order_by("-occurred_at", "-id")
 
-    def by_recrutement(
-        self, recrutement_id: UUID, candidature_ids: models.QuerySet
-    ) -> "AuditLogQuerySet":
+    def by_recrutement(self, object_ids: models.QuerySet) -> "AuditLogQuerySet":
         return self.filter(
-            Q(object_type=ObjectType.RECRUTEMENT, object_id=recrutement_id)
-            | Q(object_type=ObjectType.CANDIDATURE, object_id__in=candidature_ids)
+            object_type__in=[ObjectType.RECRUTEMENT, ObjectType.CANDIDATURE],
+            object_id__in=object_ids,
         ).order_by("-occurred_at", "-id")
 
     def with_actor_names(self) -> "AuditLogQuerySet":

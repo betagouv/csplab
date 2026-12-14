@@ -9,6 +9,7 @@ from application.recruteur.context_services.recrutement_agent_service import (
 from domain.identite.value_objects.permission_action import PermissionAction
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.commons.models import AuditLogModel, AuditLogQuerySet
+from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
 
 
@@ -29,8 +30,13 @@ def list_recrutement_logs(
     candidature_ids = CandidatureModel.objects.by_recrutement(recrutement_id).values(
         "pk"
     )
+    object_ids = (
+        RecrutementModel.objects.filter(pk=recrutement_id)
+        .values("pk")
+        .union(candidature_ids.order_by())
+    )
     return (
-        AuditLogModel.objects.by_recrutement(recrutement_id, candidature_ids)
+        AuditLogModel.objects.by_recrutement(object_ids)
         .with_actor_names()
         .with_candidat_names()
     )
