@@ -39,13 +39,6 @@ L'ADR-009 remplace le découpage en repositories et use cases par trois niveaux 
 
 Les tests qui informent l'équipe : les tests de navigation au clavier et les tests d'accessibilité des autres pages tournent au début de chaque itération. On suit leurs résultats sans bloquer les PR.
 
-## Options considérées
-
-1. Tous les tests avec pytest : pytest ne pilote pas de navigateur, et un contrôle d'accessibilité ou de navigation au clavier demande une vraie page.
-2. Tous les tests avec Playwright : les tests dans un navigateur sont trop lents pour tourner tous sur chaque PR, et on débogue mal la logique du back à travers l'interface.
-3. Toute la suite à chaque exécution : la CI devient trop longue à mesure que la suite grandit, et un test lent ou instable bloque toutes les PR.
-4. Une suite répartie par couche, avec des tests qui informent sans bloquer. C'est l'option retenue.
-
 ## Conséquences
 
 - La CI détecte tôt les régressions des parcours critiques.
