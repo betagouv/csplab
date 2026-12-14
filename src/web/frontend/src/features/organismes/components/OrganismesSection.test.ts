@@ -1,8 +1,9 @@
 import type { CreateOrganismePayload, OrganismesList, UpdateOrganismePayload } from '../types'
+import type { AgentSummary } from '@/features/agents/types'
 import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { getMe } from '@/api/utilisateur'
-import { CREATED_ORGANISME, ORGANISME, ORGANISMES } from '@/test/fixtures/organismes'
+import { AGENT_ORGANISME, CREATED_ORGANISME, ORGANISME, ORGANISMES } from '@/test/fixtures/organismes'
 import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
 import { apiError } from '@/test/handlers/http'
 import { organismeCreation, organismeCreationFailure, organismes, organismesFailure, organismesPending, organismeUpdate } from '@/test/handlers/organismes'
@@ -15,9 +16,26 @@ const REJECTED_SIRET_MESSAGE = 'Ce SIRET est déjà utilisé par un autre organi
 
 const CREATED_ORGANISME_ROW: OrganismesList = {
   ...CREATED_ORGANISME,
+  superviseurs: [],
   nombre_agents: 0,
   nombre_offres_publiees: 0,
   authorized_actions: [],
+}
+
+const SUPERVISEUR: AgentSummary = {
+  uuid: AGENT_ORGANISME.uuid,
+  prenom: AGENT_ORGANISME.prenom,
+  nom: AGENT_ORGANISME.nom,
+  email: AGENT_ORGANISME.email,
+  pending: false,
+}
+
+const INVITATION: AgentSummary = {
+  uuid: 'aaaaaaaa-0002-0002-0002-000000000002',
+  prenom: '',
+  nom: '',
+  email: 'paul.bernard@example.gouv.fr',
+  pending: true,
 }
 
 const Host = withToaster(OrganismesSection)
@@ -63,6 +81,23 @@ describe('organismesSection', () => {
     await renderWithApp(Host)
 
     expect(await screen.findByRole('cell', { name: ORGANISME.siret })).toBeInTheDocument()
+  })
+
+  it('shows the superviseurs of each organisme, apart from their invitations', async () => {
+    server.use(organismes([
+      { ...ORGANISME, superviseurs: [SUPERVISEUR, INVITATION] },
+      { ...CREATED_ORGANISME_ROW, superviseurs: [INVITATION] },
+    ]))
+    await renderWithApp(Host)
+
+    const rows = await screen.findAllByRole('row')
+    const [supervise, invite] = [ORGANISME.nom, CREATED_ORGANISME_ROW.nom].map(nom =>
+      rows.find(row => within(row).queryByText(nom))!,
+    )
+    expect(within(supervise).getByText('Jeanne Dupont')).toBeInTheDocument()
+    expect(within(supervise).getByRole('button', { name: `+1 invitation en attente pour ${ORGANISME.nom}` })).toBeInTheDocument()
+    expect(within(invite).getByText('Aucun superviseur')).toBeInTheDocument()
+    expect(within(invite).getByRole('button', { name: `+1 invitation en attente pour ${CREATED_ORGANISME_ROW.nom}` })).toBeInTheDocument()
   })
 
   it('creates an organisme with the entered details, then lists it', async () => {

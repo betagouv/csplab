@@ -11,6 +11,7 @@ import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useToast } from '@/composables/ui/useToast'
+import AgentSummaryList from '@/features/agents/components/AgentSummaryList.vue'
 import { pluralize } from '@/utils/format'
 import { ORGANISMES_LIST_COLUMNS } from '../columns'
 import { provideOrganismeEdition } from '../composables/useOrganismeEdition'
@@ -124,7 +125,18 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
         caption="Organismes"
         empty-label="Aucun organisme"
         :page-size="ORGANISMES_PAGE_SIZE"
-      />
+      >
+        <template #cell-superviseurs="{ row }">
+          <AgentSummaryList
+            :agents="row.superviseurs"
+            :subject="row.nom"
+          >
+            <template #empty>
+              <span class="organismes-section__aucun-superviseur">Aucun superviseur</span>
+            </template>
+          </AgentSummaryList>
+        </template>
+      </CspDataTable>
     </CspAsyncSection>
 
     <CspDrawer
@@ -143,3 +155,9 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
     </CspDrawer>
   </section>
 </template>
+
+<style scoped lang="scss">
+.organismes-section__aucun-superviseur {
+  color: var(--text-mention-grey);
+}
+</style>
