@@ -102,6 +102,7 @@ function updateModel(val: unknown): void {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-radio-group {
   border: none;
   padding: 0;
@@ -136,8 +137,7 @@ function updateModel(val: unknown): void {
 }
 
 .csp-radio-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-radio-group__legend {
     color: var(--text-default-error);

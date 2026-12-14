@@ -115,6 +115,7 @@ function submit() {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 @use '@/styles/search';
 
 .csp-search-bar {
@@ -124,8 +125,7 @@ function submit() {
 }
 
 .csp-search-bar--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-search-bar__label {
     color: var(--text-default-error);
