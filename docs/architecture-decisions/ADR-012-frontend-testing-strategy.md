@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-12-08
+date: 2026-12-09
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti
@@ -39,7 +39,7 @@ On garde un test tant qu'il attrape une régression qu'aucun autre test n'attrap
 
 Les tests simulent le serveur avec Mock Service Worker, dont les réponses sont typées par le schéma de l'API.
 
-Les conventions d'écriture des tests restent dans [`frontend_conventions.md`](../conventions/frontend_conventions.md).
+Les [conventions des tests du front](../conventions/frontend_tests.md) donnent les règles d'écriture des tests.
 
 ## Options considérées
 
