@@ -140,6 +140,12 @@ function handleUpdate(val: unknown): void {
   align-items: flex-start;
 }
 
+.csp-checkbox--error-bar {
+  @include field.error-bar;
+
+  color: var(--text-default-error);
+}
+
 .csp-checkbox--disabled {
   cursor: not-allowed;
   color: var(--text-disabled-grey);
@@ -192,12 +198,6 @@ function handleUpdate(val: unknown): void {
 
 .csp-checkbox--error .csp-checkbox__control {
   border-color: var(--border-plain-error);
-}
-
-.csp-checkbox--error-bar {
-  @include field.error-bar;
-
-  color: var(--text-default-error);
 }
 
 .csp-checkbox__control[data-disabled] {

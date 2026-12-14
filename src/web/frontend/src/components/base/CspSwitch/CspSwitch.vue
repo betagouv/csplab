@@ -69,18 +69,18 @@ const model = defineModel<boolean>({ required: true })
   --csp-switch-icon-size: 1rem;
 }
 
-.csp-switch--disabled {
-  cursor: not-allowed;
-  color: var(--text-disabled-grey);
-
-  --csp-switch-border-color: var(--border-disabled-grey);
-}
-
 .csp-switch--error {
   @include field.error-bar;
 
   --csp-switch-color: var(--text-default-error);
   --csp-switch-border-color: var(--border-plain-error);
+}
+
+.csp-switch--disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled-grey);
+
+  --csp-switch-border-color: var(--border-disabled-grey);
 }
 
 .csp-switch--sm {
