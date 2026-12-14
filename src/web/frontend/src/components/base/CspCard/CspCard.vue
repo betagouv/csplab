@@ -172,7 +172,7 @@ const isNamedRoot = computed(() => NAMED_ROOTS.includes(props.as))
   margin: 0;
   color: var(--text-title-grey);
   font-size: var(--csp-card-title-size);
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   line-height: 1.25;
 }
 

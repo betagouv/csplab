@@ -183,7 +183,7 @@ watch(
 }
 
 .conversation-thread__author {
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
 }
 
 .conversation-thread__date {
@@ -218,7 +218,7 @@ watch(
 .conversation-thread__document-name {
   overflow: hidden;
   min-width: 0;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
