@@ -113,3 +113,4 @@ storybook-static/
 dumps/*
 
 mise.local.toml
+.miserc.local.toml
