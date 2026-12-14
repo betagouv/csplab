@@ -6419,6 +6419,27 @@ components:
       - nom
       - prenom
       - uuid
+    AgentSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        email:
+          type: string
+          format: email
+        pending:
+          type: boolean
+      required:
+      - email
+      - nom
+      - pending
+      - prenom
+      - uuid
     ApiError:
       type: object
       properties:
@@ -7446,7 +7467,9 @@ components:
           maxLength: 14
           minLength: 14
         superviseurs:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
           readOnly: true
         gestion_ats:
           type: boolean

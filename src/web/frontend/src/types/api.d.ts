@@ -698,6 +698,15 @@ export interface components {
             nom: string;
             intitule_poste: string;
         };
+        AgentSummary: {
+            /** Format: uuid */
+            uuid: string;
+            prenom: string;
+            nom: string;
+            /** Format: email */
+            email: string;
+            pending: boolean;
+        };
         ApiError: {
             code: components["schemas"]["CodeEnum"];
             message: string;
@@ -1117,7 +1126,7 @@ export interface components {
             nom: string;
             versant: components["schemas"]["VersantEnum"];
             siret: string;
-            readonly superviseurs: string;
+            readonly superviseurs: components["schemas"]["AgentSummary"][];
             gestion_ats: boolean;
             /** Format: date-time */
             date_derniere_activite: string;

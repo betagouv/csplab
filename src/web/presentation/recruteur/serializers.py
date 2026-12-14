@@ -72,9 +72,19 @@ class ListOrganismesFiltersSerializer(serializers.Serializer):
     )
 
 
+class AgentSummarySerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(source="agent_id")
+    prenom = serializers.CharField(source="agent.utilisateur.first_name")
+    nom = serializers.CharField(source="agent.utilisateur.last_name")
+    email = serializers.EmailField(source="agent.utilisateur.email")
+    pending = serializers.BooleanField(source="agent.pending")
+
+
 class OrganismesListSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(source="id")
-    superviseurs = serializers.SerializerMethodField()
+    superviseurs = AgentSummarySerializer(
+        source="superviseurs_actifs", many=True, read_only=True
+    )
     gestion_ats = serializers.BooleanField(source="managed_ats")
     date_derniere_activite = serializers.DateTimeField(source="last_activity_date")
     date_creation = serializers.DateTimeField(source="created_at")
@@ -98,12 +108,6 @@ class OrganismesListSerializer(serializers.ModelSerializer):
             "authorized_actions",
         )
         extra_kwargs = {"siret": {"min_length": 14}}
-
-    def get_superviseurs(self, organisme) -> str:
-        return ", ".join(
-            liaison.agent.utilisateur.get_full_name()
-            for liaison in organisme.superviseurs_actifs
-        )
 
 
 class CreateOrganismeSerializer(serializers.ModelSerializer):
