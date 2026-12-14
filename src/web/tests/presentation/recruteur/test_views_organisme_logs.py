@@ -25,8 +25,8 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 
-NOMBRE_LOGS = 3
-NOMBRE_REQUETES_ATTENDU = (
+LOGS_COUNT = 3
+EXPECTED_QUERY_COUNT = (
     2  # authentification
     + 1  # organisme
     + 1  # agent's role in the organisme
@@ -149,9 +149,9 @@ class TestOrganismeLogsView:
         self, authenticated_client, test_user
     ):
         organisme = _superviseur(test_user)
-        autre_organisme = OrganismeDjangoFactory()
-        _organisme_log(autre_organisme)
-        _recrutement_log(RecrutementDjangoFactory(organisme=autre_organisme))
+        other_organisme = OrganismeDjangoFactory()
+        _organisme_log(other_organisme)
+        _recrutement_log(RecrutementDjangoFactory(organisme=other_organisme))
 
         response = authenticated_client.get(_url(organisme.pk))
 
@@ -202,12 +202,12 @@ class TestOrganismeLogsView:
             occurred_at=now - timedelta(days=1),
             details={"name": "organisme"},
         )
-        for rang in (1, 2):
+        for rank in (1, 2):
             _organisme_log(
                 organisme,
-                id=UUID(int=rang),
+                id=UUID(int=rank),
                 occurred_at=now - timedelta(days=2),
-                details={"name": f"meme-instant-{rang}"},
+                details={"name": f"meme-instant-{rank}"},
             )
 
         response = authenticated_client.get(_url(organisme.pk))
@@ -220,12 +220,11 @@ class TestOrganismeLogsView:
             "meme-instant-1",
         ]
 
-    def test_staff_reads_the_logs(self, api_client):
+    def test_staff_reads_the_logs(self, staff_client):
         organisme = OrganismeDjangoFactory()
         _organisme_log(organisme)
-        api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
 
-        response = api_client.get(_url(organisme.pk))
+        response = staff_client.get(_url(organisme.pk))
 
         assert _object_ids(response) == [str(organisme.pk)]
 
@@ -302,11 +301,11 @@ class TestOrganismeLogsView:
     ):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)
-        for _ in range(NOMBRE_LOGS):
+        for _ in range(LOGS_COUNT):
             _organisme_log(organisme)
             _recrutement_log(recrutement)
 
-        with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
+        with django_assert_num_queries(EXPECTED_QUERY_COUNT):
             response = authenticated_client.get(_url(organisme.pk))
 
         assert response.status_code == status.HTTP_200_OK
