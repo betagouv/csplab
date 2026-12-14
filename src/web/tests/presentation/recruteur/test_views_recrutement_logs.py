@@ -25,9 +25,9 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
 )
 
-TAILLE_PAGE_LIMITEE = 2
-NOMBRE_LOGS = 3
-NOMBRE_REQUETES_ATTENDU = (
+LIMITED_PAGE_SIZE = 2
+LOGS_COUNT = 3
+EXPECTED_QUERY_COUNT = (
     2  # authentification
     + 1  # organisme
     + 1  # agent's role in the organisme
@@ -103,8 +103,8 @@ def _recrutement_of_another_organisme_for_a_superviseur(test_user):
     _, organisme = create_organisme_with_agent(
         role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
     )
-    autre_recrutement, _ = create_recrutement_with_candidature()
-    return organisme.id, autre_recrutement.pk
+    other_recrutement, _ = create_recrutement_with_candidature()
+    return organisme.id, other_recrutement.pk
 
 
 class TestRecrutementLogsView:
@@ -171,7 +171,7 @@ class TestRecrutementLogsView:
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
-        autre_candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
+        other_candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
         now = datetime.now(tz=timezone.utc)
         _candidature_log(candidature, occurred_at=now, details={"name": "candidature"})
         _recrutement_log(
@@ -179,12 +179,12 @@ class TestRecrutementLogsView:
             occurred_at=now - timedelta(days=1),
             details={"name": "recrutement"},
         )
-        for rang in (1, 2):
+        for rank in (1, 2):
             _candidature_log(
-                autre_candidature,
-                id=UUID(int=rang),
+                other_candidature,
+                id=UUID(int=rank),
                 occurred_at=now - timedelta(days=2),
-                details={"name": f"meme-instant-{rang}"},
+                details={"name": f"meme-instant-{rank}"},
             )
 
         response = authenticated_client.get(_url(organisme.id, recrutement.pk))
@@ -203,12 +203,12 @@ class TestRecrutementLogsView:
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
-        autre_recrutement, autre_candidature = create_recrutement_with_candidature(
+        other_recrutement, other_candidature = create_recrutement_with_candidature(
             organisme
         )
         _candidature_log(candidature)
-        _recrutement_log(autre_recrutement)
-        _candidature_log(autre_candidature)
+        _recrutement_log(other_recrutement)
+        _candidature_log(other_candidature)
 
         response = authenticated_client.get(_url(organisme.id, recrutement.pk))
 
@@ -292,17 +292,17 @@ class TestRecrutementLogsView:
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
-        for _ in range(NOMBRE_LOGS):
+        for _ in range(LOGS_COUNT):
             _candidature_log(candidature)
 
         response = authenticated_client.get(
-            _url(organisme.id, recrutement.pk), {"limit": TAILLE_PAGE_LIMITEE}
+            _url(organisme.id, recrutement.pk), {"limit": LIMITED_PAGE_SIZE}
         )
 
         assert response.status_code == status.HTTP_200_OK
         body = response.json()
-        assert body["count"] == NOMBRE_LOGS
-        assert len(body["results"]) == TAILLE_PAGE_LIMITEE
+        assert body["count"] == LOGS_COUNT
+        assert len(body["results"]) == LIMITED_PAGE_SIZE
         assert body["next"] is not None
 
     def test_does_not_trigger_n_plus_one_queries(
@@ -318,13 +318,13 @@ class TestRecrutementLogsView:
             agent=agent,
             role=AgentRecrutementRole.RECRUTEUR.value,
         )
-        autre_candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
-        for _ in range(NOMBRE_LOGS):
+        other_candidature = CandidatureDjangoFactory(etape__recrutement=recrutement)
+        for _ in range(LOGS_COUNT):
             _candidature_log(candidature)
-            _candidature_log(autre_candidature)
+            _candidature_log(other_candidature)
             _recrutement_log(recrutement)
 
-        with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
+        with django_assert_num_queries(EXPECTED_QUERY_COUNT):
             response = authenticated_client.get(_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_200_OK
