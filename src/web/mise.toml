@@ -233,7 +233,7 @@ run = """
 generated=$(mktemp)
 trap 'rm -f "$generated"' EXIT
 DJANGO_SETTINGS_MODULE=config.settings.base python manage.py openapi_schema --file "$generated" --validate --fail-on-warn
-diff -u presentation/static/api/schema.yaml "$generated"
+diff -u presentation/static/api/schema.yaml "$generated" || { echo "Lancez 'mise run web:schema' et committez."; exit 1; }
 """
 
 [tasks."lint:changelog-api"]
@@ -256,8 +256,7 @@ run = """
 generated=$(mktemp)
 trap 'rm -f "$generated"' EXIT
 DJANGO_SETTINGS_MODULE=config.settings.schema_internal python manage.py openapi_schema --file "$generated" --validate --fail-on-warn
-diff -u presentation/static/api/internal-schema.yaml "$generated"
-pnpm run generate-types --check
+{ diff -u presentation/static/api/internal-schema.yaml "$generated" && pnpm run generate-types --check; } || { echo "Lancez 'mise run web:schema' et committez."; exit 1; }
 """
 
 [tasks."test:cov"]

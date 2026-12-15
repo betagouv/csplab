@@ -64,9 +64,7 @@ jobs:
       - name: Lint schema
         run: mise run web:lint:schema
       - name: Check internal schema and frontend types are up to date
-        run: |
-          mise run web:lint:types || \
-            (echo "::error::Le schéma OpenAPI interne ou les types TypeScript ne sont pas synchronisés avec le schéma OpenAPI. Lancez 'mise run web:schema' et committez." && exit 1)
+        run: mise run web:lint:types
 
   test-front:
     needs: check-changes
