@@ -1,6 +1,7 @@
 from infrastructure.django_apps.commons.enums import (
     ACTIONS_BY_EVENT_TYPE,
     AuditAction,
+    AuditEventType,
 )
 
 ACTIONS_OUTSIDE_THE_HISTORIES = {
@@ -36,3 +37,7 @@ def test_actions_outside_the_histories_belong_to_no_event_type():
     }
 
     assert classified == {}
+
+
+def test_every_event_type_has_its_actions():
+    assert set(ACTIONS_BY_EVENT_TYPE) == set(AuditEventType)

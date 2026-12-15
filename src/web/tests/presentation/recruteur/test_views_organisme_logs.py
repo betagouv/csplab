@@ -115,6 +115,22 @@ def _assert_not_found(response):
     assert response.json() == {"error": "Not found."}
 
 
+def _one_log_of_each_event_type(test_user):
+    organisme = _superviseur(test_user)
+    for action in (
+        AuditAction.TAG_CREATED,
+        AuditAction.ORGANISME_AGENT_ATTACHED,
+        AuditAction.ORGANISME_UPDATED,
+    ):
+        _organisme_log(organisme, action=action)
+    return organisme
+
+
+def _event_names(response):
+    assert response.status_code == status.HTTP_200_OK
+    return [log["event_name"] for log in response.json()["results"]]
+
+
 class TestOrganismeLogsView:
     def test_anonymous_access_is_unauthorized(self, api_client):
         response = api_client.get(_url(uuid4()))
@@ -330,3 +346,46 @@ class TestOrganismeLogsView:
             response = authenticated_client.get(_url(organisme.pk))
 
         assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.parametrize(
+        ("event_type", "action"),
+        [
+            ("tags", AuditAction.TAG_CREATED),
+            ("members", AuditAction.ORGANISME_AGENT_ATTACHED),
+            ("settings", AuditAction.ORGANISME_UPDATED),
+        ],
+    )
+    def test_event_type_param_keeps_only_the_logs_of_that_type(
+        self, authenticated_client, test_user, event_type, action
+    ):
+        organisme = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"event_type": event_type}
+        )
+
+        assert _event_names(response) == [action.value]
+        assert response.json()["count"] == 1
+
+    def test_several_event_types_keep_the_logs_of_each(
+        self, authenticated_client, test_user
+    ):
+        organisme = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"event_type": ["tags", "settings"]}
+        )
+
+        assert sorted(_event_names(response)) == sorted(
+            [AuditAction.TAG_CREATED.value, AuditAction.ORGANISME_UPDATED.value]
+        )
+
+    def test_unknown_event_type_is_a_bad_request(self, authenticated_client, test_user):
+        organisme = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"event_type": "unknown"}
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert list(response.json()) == ["event_type"]

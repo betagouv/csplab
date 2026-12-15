@@ -58,11 +58,13 @@ def _recrutement_log(
     )
 
 
-def _candidature_log(candidature, **kwargs):
+def _candidature_log(
+    candidature, action=AuditAction.CANDIDATURE_ETAPE_CHANGED, **kwargs
+):
     return AuditLogDjangoFactory(
         object_type=ObjectType.CANDIDATURE,
         object_id=candidature.id,
-        action=AuditAction.CANDIDATURE_ETAPE_CHANGED,
+        action=action,
         **kwargs,
     )
 
@@ -70,6 +72,27 @@ def _candidature_log(candidature, **kwargs):
 def _assert_not_found(response):
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {"error": "Not found."}
+
+
+def _one_log_of_each_event_type(test_user):
+    _, organisme, recrutement, candidature = (
+        create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+    )
+    for action in (
+        AuditAction.CANDIDATURE_ETAPE_CHANGED,
+        AuditAction.MESSAGE_CREATED,
+        AuditAction.NOTE_ADDED,
+        AuditAction.CANDIDATURE_TAG_ATTACHED,
+    ):
+        _candidature_log(candidature, action=action)
+    _recrutement_log(recrutement, action=AuditAction.RECRUTEMENT_AGENT_ADDED)
+    _recrutement_log(recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED)
+    return organisme, recrutement
+
+
+def _event_names(response):
+    assert response.status_code == status.HTTP_200_OK
+    return [log["event_name"] for log in response.json()["results"]]
 
 
 def _agent_outside_the_organisme(test_user):
@@ -328,3 +351,53 @@ class TestRecrutementLogsView:
             response = authenticated_client.get(_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.parametrize(
+        ("event_type", "action"),
+        [
+            ("candidature_etapes", AuditAction.CANDIDATURE_ETAPE_CHANGED),
+            ("messages", AuditAction.MESSAGE_CREATED),
+            ("notes_documents", AuditAction.NOTE_ADDED),
+            ("tags", AuditAction.CANDIDATURE_TAG_ATTACHED),
+            ("members", AuditAction.RECRUTEMENT_AGENT_ADDED),
+            ("settings", AuditAction.RECRUTEMENT_ETAPES_UPDATED),
+        ],
+    )
+    def test_event_type_param_keeps_only_the_logs_of_that_type(
+        self, authenticated_client, test_user, event_type, action
+    ):
+        organisme, recrutement = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk), {"event_type": event_type}
+        )
+
+        assert _event_names(response) == [action.value]
+        assert response.json()["count"] == 1
+
+    def test_several_event_types_keep_the_logs_of_each(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk),
+            {"event_type": ["messages", "members"]},
+        )
+
+        assert sorted(_event_names(response)) == sorted(
+            [
+                AuditAction.MESSAGE_CREATED.value,
+                AuditAction.RECRUTEMENT_AGENT_ADDED.value,
+            ]
+        )
+
+    def test_unknown_event_type_is_a_bad_request(self, authenticated_client, test_user):
+        organisme, recrutement = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk), {"event_type": "unknown"}
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert list(response.json()) == ["event_type"]

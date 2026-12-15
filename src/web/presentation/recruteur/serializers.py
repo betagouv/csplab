@@ -19,6 +19,7 @@ from domain.recruteur.value_objects.roles import (
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.candidate.models.document import DocumentModel
+from infrastructure.django_apps.commons.enums import AuditEventType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
@@ -892,6 +893,12 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "candidat_prenom",
             "candidat_nom",
         ]
+
+
+class AuditLogListQuerySerializer(serializers.Serializer):
+    event_type = serializers.MultipleChoiceField(
+        choices=AuditEventType.choices, required=False
+    )
 
 
 # ---------------------------------------------------------------------------
