@@ -16,3 +16,7 @@ export function formatAgentLabel(agent: AgentIdentite & { email: string }): stri
 export function agentSearchKeys(agent: AgentIdentite & { email: string }): string[] {
   return [formatPersonName(agent), formatAgentNameAlphabetical(agent), agent.email]
 }
+
+export function accountNames(agents: Array<AgentIdentite & { pending: boolean }>): string[] {
+  return agents.filter(agent => !agent.pending).map(agent => formatPersonName(agent))
+}

@@ -3,19 +3,15 @@ import type { AgentSummary } from '../types'
 import { computed } from 'vue'
 import CspPopover from '@/components/base/CspPopover/CspPopover.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
-import { formatPersonName, pluralize } from '@/utils/format'
+import { pluralize } from '@/utils/format'
+import { accountNames } from '../format'
 
 const props = defineProps<{
   agents: AgentSummary[]
   subject: string
 }>()
 
-const names = computed(() =>
-  props.agents
-    .filter(agent => !agent.pending)
-    .map(agent => formatPersonName(agent))
-    .join(', '),
-)
+const names = computed(() => accountNames(props.agents).join(', '))
 
 const invitations = computed(() => props.agents.filter(agent => agent.pending))
 
