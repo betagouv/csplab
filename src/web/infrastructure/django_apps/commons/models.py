@@ -1,5 +1,6 @@
 import logging
 import uuid
+from collections.abc import Collection
 from uuid import UUID
 
 from django.core.serializers.json import DjangoJSONEncoder
@@ -10,8 +11,10 @@ from django.utils import timezone
 
 from config.logger_names import LoggerName
 from infrastructure.django_apps.commons.enums import (
+    ACTIONS_BY_EVENT_TYPE,
     ActorType,
     AuditAction,
+    AuditEventType,
     Canal,
     ObjectType,
     Resultat,
@@ -68,6 +71,12 @@ class AuditLogQuerySet(models.QuerySet):
             )
             .order_by("-occurred_at", "-id")
         )
+
+    def of_event_types(
+        self, event_types: Collection[AuditEventType]
+    ) -> "AuditLogQuerySet":
+        actions = [a for t in event_types for a in ACTIONS_BY_EVENT_TYPE[t]]
+        return self.filter(action__in=actions)
 
     def with_actor_names(self) -> "AuditLogQuerySet":
         actor = UserModel.objects.filter(username=OuterRef("actor_id"))
