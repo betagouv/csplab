@@ -1,4 +1,6 @@
 import logging
+import shutil
+import tempfile
 import time
 from collections.abc import Callable
 from typing import cast
@@ -17,9 +19,14 @@ logger = logging.getLogger(LoggerName.WEB.value)
 WORKER_HEARTBEAT_CACHE_KEY = "health:worker_heartbeat"
 WORKER_HEARTBEAT_MAX_AGE_SECONDS = 5 * 60
 S3_TIMEOUT_SECONDS = 3
+DISK_MIN_FREE_RATIO = 0.1
 
 
 class StaleWorkerHeartbeatError(Exception):
+    pass
+
+
+class LowDiskSpaceError(Exception):
     pass
 
 
@@ -67,11 +74,18 @@ def _check_worker() -> None:
         raise StaleWorkerHeartbeatError(f"last heartbeat {age:.0f}s ago")
 
 
+def _check_disk() -> None:
+    usage = shutil.disk_usage(tempfile.gettempdir())
+    if usage.free < usage.total * DISK_MIN_FREE_RATIO:
+        raise LowDiskSpaceError(f"{usage.free} bytes free out of {usage.total}")
+
+
 CHECKS: dict[str, Callable[[], None]] = {
     "database": _check_database,
     "redis": _check_redis,
     "s3": _check_s3,
     "worker": _check_worker,
+    "disk": _check_disk,
 }
 
 

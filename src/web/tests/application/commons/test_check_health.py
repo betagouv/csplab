@@ -1,5 +1,6 @@
 import copy
 import time
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -8,6 +9,7 @@ from django.core.cache import cache
 from django.test import override_settings
 
 from application.commons.services.check_health import (
+    DISK_MIN_FREE_RATIO,
     WORKER_HEARTBEAT_CACHE_KEY,
     WORKER_HEARTBEAT_MAX_AGE_SECONDS,
     check_health,
@@ -54,3 +56,21 @@ def test_database_fails_when_the_query_raises(db):
         side_effect=ConnectionError,
     ):
         assert check_health()["database"] is False
+
+
+def disk_with_free_ratio(ratio):
+    total = 1000
+    return patch(
+        "application.commons.services.check_health.shutil.disk_usage",
+        return_value=SimpleNamespace(total=total, free=total * ratio),
+    )
+
+
+def test_disk_passes_with_enough_free_space(db):
+    with disk_with_free_ratio(DISK_MIN_FREE_RATIO):
+        assert check_health()["disk"] is True
+
+
+def test_disk_fails_when_free_space_is_low(db):
+    with disk_with_free_ratio(DISK_MIN_FREE_RATIO / 2):
+        assert check_health()["disk"] is False

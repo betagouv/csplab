@@ -31,6 +31,7 @@ def test_returns_200_when_every_check_passes(db, api_client):
         "redis": "ok",
         "s3": "ok",
         "worker": "ok",
+        "disk": "ok",
         "commit": "9c287bfa3",
     }
 
