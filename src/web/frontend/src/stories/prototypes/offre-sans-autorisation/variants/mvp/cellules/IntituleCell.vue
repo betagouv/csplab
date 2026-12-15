@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import type { Offre } from '../store'
-import { computed } from 'vue'
 import { useNav } from '../nav'
-import { fiche } from '../store'
 
-// Intitulé, puis service · lieu · référence pour distinguer des offres au même intitulé.
+// Intitulé, puis le lieu. Nom du service retiré : information pas encore disponible (Alice, 15/12/2026). La référence a sa
+// propre colonne (retours tests, 09/12/2026).
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ row: Offre }>()
+defineProps<{ row: Offre }>()
 const { aller } = useNav()
-const service = computed(() => props.row.service ?? fiche(props.row.ficheId)?.service.split(' — ').at(-1) ?? '')
-// La référence a sa propre colonne dans le tableau (retours tests, 09/12/2026).
-const sous = computed(() => [service.value, props.row.lieu].filter(Boolean).join(' · '))
 </script>
 
 <template>
@@ -22,7 +18,10 @@ const sous = computed(() => [service.value, props.row.lieu].filter(Boolean).join
     >
       {{ row.titre || 'Sans titre' }}
     </button>
-    <span class="intitule__sous">{{ sous }}</span>
+    <span
+      v-if="row.lieu"
+      class="intitule__sous"
+    >{{ row.lieu }}</span>
   </div>
 </template>
 

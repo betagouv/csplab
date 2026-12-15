@@ -919,3 +919,7 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - Le métier (famille, métier, compétences) n'est plus une étape : il est dans « Le poste », entre l'intitulé et le descriptif du poste. La story 3 bis ouvre donc l'étape 1.
 - « Le profil recherché » devient l'étape 2 : poste, profil, cadre, environnement de travail. La partie 1 compte 4 étapes, le parcours 9 au lieu de 10.
 - Le nombre de postes et le statut du poste, avec la date de vacance, ouvrent « Le cadre du recrutement ».
+
+## Tableau « Mes offres d'emploi » : nom du service retiré (Alice, 15/12/2026)
+
+- Sous l'intitulé, seul le lieu reste : le nom du service n'est pas disponible pour l'instant. La recherche ne porte plus dessus non plus.
