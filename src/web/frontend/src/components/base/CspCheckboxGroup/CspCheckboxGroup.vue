@@ -80,6 +80,7 @@ function updateModel(val: unknown[]): void {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-checkbox-group {
   border: none;
   padding: 0;
@@ -88,6 +89,8 @@ function updateModel(val: unknown[]): void {
 }
 
 .csp-checkbox-group__legend {
+  @include field.legend;
+
   font-size: 0.875rem;
   font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
@@ -96,23 +99,23 @@ function updateModel(val: unknown[]): void {
 }
 
 .csp-checkbox-group__items {
+  clear: both;
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-2);
 }
 
-.csp-checkbox-group--disabled {
-  .csp-checkbox-group__legend {
-    color: var(--text-disabled-grey);
-  }
-}
-
 .csp-checkbox-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-checkbox-group__legend {
     color: var(--text-default-error);
+  }
+}
+
+.csp-checkbox-group--disabled {
+  .csp-checkbox-group__legend {
+    color: var(--text-disabled-grey);
   }
 }
 </style>

@@ -70,6 +70,7 @@ const attrs = useAttrs()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-textarea {
   width: 100%;
   appearance: none;
@@ -146,8 +147,7 @@ const attrs = useAttrs()
 }
 
 .csp-textarea-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-textarea-group__label {
     color: var(--text-default-error);

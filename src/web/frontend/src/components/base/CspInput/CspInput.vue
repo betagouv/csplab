@@ -84,6 +84,7 @@ const inputAttrs = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-input {
   width: 100%;
   appearance: none;
@@ -164,8 +165,7 @@ const inputAttrs = computed(() => {
 }
 
 .csp-input-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-input-group__label {
     color: var(--text-default-error);

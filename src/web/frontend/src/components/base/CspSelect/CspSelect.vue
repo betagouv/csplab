@@ -128,6 +128,7 @@ const model = defineModel<T>()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 @use '@/styles/menu';
 
 .csp-select {
@@ -221,8 +222,7 @@ const model = defineModel<T>()
 }
 
 .csp-select-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-select-group__label {
     color: var(--text-default-error);
