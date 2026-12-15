@@ -35,6 +35,7 @@ class OrganismeLogsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
         return list_organisme_logs(
             organisme_id=self.kwargs["organisme_uuid"],
             utilisateur=self.request.user,
+            event_types=(),
         )
 
     def handle_exception(self, exc: Exception) -> Response:

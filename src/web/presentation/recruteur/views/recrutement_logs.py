@@ -39,6 +39,7 @@ class RecrutementLogsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
             organisme_id=self.kwargs["organisme_uuid"],
             recrutement_id=self.kwargs["recrutement_uuid"],
             utilisateur=self.request.user,
+            event_types=(),
         )
 
     def handle_exception(self, exc: Exception) -> Response:
