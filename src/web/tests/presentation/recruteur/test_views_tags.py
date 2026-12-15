@@ -438,13 +438,17 @@ class TestUpdateTag:
             "id": str(tag.id),
             "name": "Profil expert",
             "old_name": "Expert",
+            "old_color": "bleu",
         }
 
     @pytest.mark.parametrize(
         ("data", "details_attendus"),
         [
             ({"name": "Expert", "color": "bleu"}, {"name": "Expert"}),
-            ({"name": "Expert", "color": "rose"}, {"name": "Expert"}),
+            (
+                {"name": "Expert", "color": "rose"},
+                {"name": "Expert", "old_color": "bleu"},
+            ),
             (
                 {"name": "Profil expert", "color": "bleu"},
                 {"name": "Profil expert", "old_name": "Expert"},
