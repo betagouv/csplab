@@ -1,6 +1,9 @@
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+
+from api.health import DISK_MIN_FREE_RATIO
 
 PROBE_CREDENTIAL = "probe-credential"
 URL = "/health/dependencies"
@@ -42,6 +45,7 @@ def test_returns_200_when_every_check_passes(client, redis_ping, worker_ping):
         "database": "ok",
         "redis": "ok",
         "worker": "ok",
+        "disk": "ok",
         "commit": None,
     }
 
@@ -77,6 +81,7 @@ def test_skips_the_worker_ping_when_redis_is_down(client, redis_ping, worker_pin
         "database": "ok",
         "redis": "error",
         "worker": "error",
+        "disk": "ok",
         "commit": None,
     }
     worker_ping.assert_not_called()
@@ -88,6 +93,18 @@ def test_returns_503_when_the_database_is_down(client, redis_ping, worker_ping):
 
     assert response.status_code == 503
     assert response.json()["database"] == "error"
+
+
+def test_returns_503_when_free_disk_space_is_low(client, redis_ping, worker_ping):
+    total = 1000
+    with patch(
+        "api.health.shutil.disk_usage",
+        return_value=SimpleNamespace(total=total, free=total * DISK_MIN_FREE_RATIO / 2),
+    ):
+        response = get(client)
+
+    assert response.status_code == 503
+    assert response.json()["disk"] == "error"
 
 
 @pytest.mark.parametrize("credential", ["", "wrong", "é".encode()])
