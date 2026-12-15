@@ -68,6 +68,16 @@ describe('attachAgentForm', () => {
     expect(emitted().add).toEqual([['superviseur']])
   })
 
+  it('attaches the user with the imposed role, without offering a choice', async () => {
+    const user = setupUser()
+    const { emitted } = renderForm({ status: 'found', agent: AGENT_RECHERCHE, role: 'superviseur' })
+
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
+
+    expect(emitted().add).toEqual([['superviseur']])
+  })
+
   it('disables the submission until the search has answered', () => {
     renderForm()
 
