@@ -15,4 +15,13 @@ describe('cspCheckboxGroup', () => {
 
     expect(screen.getByRole('group')).toHaveAccessibleDescription('Message d\'erreur')
   })
+
+  it('leaves the error bar to the group', () => {
+    const { html } = render(CspCheckboxGroup, {
+      props: { modelValue: [], options: OPTIONS, label: 'Libellé', error: true },
+    })
+
+    expect(html()).toContain('csp-checkbox--error')
+    expect(html()).not.toContain('csp-checkbox--error-bar')
+  })
 })

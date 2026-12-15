@@ -5,3 +5,10 @@
   border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
   padding-inline-start: var(--csp-field-error-bar-offset);
 }
+
+// Browsers start the border of a `fieldset` at the middle of its `legend`. A floated legend is laid out inside the
+// box, so the error bar covers it. The element after the legend needs `clear: both`.
+@mixin legend {
+  float: left;
+  width: 100%;
+}
