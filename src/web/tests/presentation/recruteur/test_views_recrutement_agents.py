@@ -700,6 +700,9 @@ class TestRecrutementAgentsViewPut:
             ).date_revocation
             is not None
         )
+        (log,) = AuditLogModel.objects.filter(object_type=ObjectType.RECRUTEMENT)
+        assert log.action == "AgentRecrutementRevoque"
+        assert log.details == {"type": "agent", "id": str(membre.utilisateur_id)}
 
     def test_staff_can_revoke_agent_without_organisme_role(self, api_client):
         staff_user = UtilisateurDjangoFactory(is_staff=True)

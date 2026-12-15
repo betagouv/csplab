@@ -613,7 +613,13 @@ class TestDeleteTag:
             (ObjectType.CANDIDATURE, second.pk),
         }
         assert all(
-            log.details == {"type": "tag", "id": str(tag.id), "name": tag.name}
+            log.details
+            == {
+                "type": "tag",
+                "id": str(tag.id),
+                "name": tag.name,
+                "cause": "suppression",
+            }
             for log in detached
         )
 
@@ -648,6 +654,7 @@ class TestDeleteTag:
             "name": tag.name,
             "related_type": "note",
             "related_id": str(kept.note_id),
+            "cause": "suppression",
         }
 
     def test_logs_a_detachment_for_each_active_recrutement_agent_only(
@@ -684,6 +691,7 @@ class TestDeleteTag:
             "name": tag.name,
             "related_type": "agent",
             "related_id": str(kept.recrutement_agent.agent_id),
+            "cause": "suppression",
         }
 
     def test_unused_tag_writes_only_the_deletion(
