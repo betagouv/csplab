@@ -7919,7 +7919,8 @@ components:
         responsables:
           type: array
           items:
-            $ref: '#/components/schemas/Responsable'
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
         authorized_actions:
           type: array
           items:
@@ -7967,7 +7968,8 @@ components:
         responsables:
           type: array
           items:
-            $ref: '#/components/schemas/Responsable'
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
         authorized_actions:
           type: array
           items:
@@ -7995,13 +7997,6 @@ components:
       - responsables
       - unread_conversations
       - uuid
-    Responsable:
-      type: object
-      properties:
-        nom:
-          type: string
-      required:
-      - nom
     RoleEnum:
       enum:
       - superviseur

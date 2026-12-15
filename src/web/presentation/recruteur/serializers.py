@@ -193,10 +193,6 @@ class UpdateMotifRefusSerializer(serializers.Serializer):
     motif_refus = serializers.ChoiceField(choices=MotifRefus.choices)
 
 
-class ResponsableSerializer(serializers.Serializer):
-    nom = serializers.CharField()
-
-
 class CandidaturesActivesSerializer(serializers.Serializer):
     total = serializers.IntegerField(source="candidatures_total", allow_null=True)
     a_traiter = serializers.IntegerField(
@@ -226,7 +222,7 @@ class RecrutementsSerializer(serializers.ModelSerializer):
         choices=[(c.name, c.value) for c in OfferNature],
         allow_null=True,
     )
-    responsables = ResponsableSerializer(many=True)
+    responsables = AgentSummarySerializer(many=True, read_only=True)
     authorized_actions = authorized_actions_field()
 
     def to_representation(self, instance: RecrutementModel) -> dict:
