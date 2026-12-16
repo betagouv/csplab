@@ -100,13 +100,26 @@ const cartes = computed(() => ([
   color: var(--text-title-grey);
 }
 
+.a-faire {
+  container-type: inline-size;
+}
+
+// Toutes les cartes sur une seule ligne, à largeur égale (Alice, 16/12/2026) ; l'une sous l'autre si la place manque.
 .a-faire__cartes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22rem, 28rem));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 28rem);
   gap: var(--csp-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@container (max-width: 48rem) {
+  .a-faire__cartes {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
 }
 
 .carte {

@@ -6,9 +6,10 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { useDemande } from './demande'
 import { peutCreer } from './store'
 
-// « Ce que les valideurs examinent » : les informations du socle, remplies ou non, avec leur valeur et un lien vers le
+// Pas de titre (Alice, 16/12/2026) : le texte au-dessus dit déjà ce que les valideurs examinent.
+// Les informations du socle, remplies ou non, avec leur valeur et un lien vers le
 // champ. La même liste dans le panneau du formulaire et dans l'onglet « Autorisation de recrutement » (Alice, 16/12/2026).
-const props = defineProps<{ offre: Offre, titre?: string }>()
+const props = defineProps<{ offre: Offre }>()
 const emit = defineEmits<{ aller: [partie: PartieOffre, label: string] }>()
 const o = computed(() => props.offre)
 const { aDemander, champs, remplis, complet } = useDemande(o)
@@ -17,20 +18,14 @@ const action = (c: { corriger: boolean, ok: boolean }) => (c.corriger ? 'Corrige
 </script>
 
 <template>
-  <section aria-labelledby="champs-demande">
-    <div class="tete">
-      <h3
-        id="champs-demande"
-        class="titre"
-      >
-        {{ titre ?? 'Ce que les valideurs examinent' }}
-      </h3>
-      <span
-        v-if="aDemander"
-        class="compte"
-        :class="{ 'compte--ok': complet }"
-      >{{ remplis }} / {{ champs.length }} remplis</span>
-    </div>
+  <section aria-label="Informations de la demande">
+    <p
+      v-if="aDemander"
+      class="compte"
+      :class="{ 'compte--ok': complet }"
+    >
+      {{ remplis }} / {{ champs.length }} informations remplies
+    </p>
     <div
       v-if="aDemander"
       class="jauge"
@@ -101,19 +96,8 @@ const action = (c: { corriger: boolean, ok: boolean }) => (c.corriger ? 'Corrige
 </template>
 
 <style scoped lang="scss">
-.tete {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--csp-space-3);
-}
-
-.titre {
-  margin: 0 0 var(--csp-space-3);
-  font-size: 1rem;
-}
-
 .compte {
+  margin: 0 0 var(--csp-space-2);
   font-size: var(--csp-font-size-xs);
   font-weight: 700;
   color: var(--text-mention-grey);
@@ -154,6 +138,10 @@ const action = (c: { corriger: boolean, ok: boolean }) => (c.corriger ? 'Corrige
   padding: var(--csp-space-3) 0;
   border-top: 1px solid var(--border-default-grey);
   font-size: var(--csp-font-size-sm);
+
+  &:first-child {
+    border-top: 0;
+  }
 
   &--retrait {
     padding-left: var(--csp-space-6);

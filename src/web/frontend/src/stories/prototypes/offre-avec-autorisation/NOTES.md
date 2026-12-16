@@ -37,6 +37,14 @@ tableau, étape « Mode de candidature », étapes masquées hors ATS, adresse o
    **Autorisée à compléter** : story 7, « Compléter l'annonce » et liste de ce qui manque avant de publier.
 8. **Historique d'activité** : seulement dans son onglet, retiré du menu « … ».
 
+### Retours d'Alice sur ces écrans (16/12/2026)
+
+- « À faire » : toutes les cartes sur une seule ligne, l'une sous l'autre seulement si la place manque.
+- Fenêtre « Demander une correction », agrandie : une liste « Champ à corriger » par correction, puis son commentaire
+  (remplace les cases à cocher du point 7). « Retirer », « Ajouter un champ à corriger », commentaire général en bas.
+- « Facultatif » s'écrit sous le titre du champ, jamais dans le titre.
+- Titre « Ce que les valideurs examinent » retiré de la liste (onglet et panneau).
+
 Les sections ci-dessous décrivent les états précédents ; `BlocAutorisation.vue` n'existe plus.
 
 ## Les deux variantes : où le demandeur trouve le socle
