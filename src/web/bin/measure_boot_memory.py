@@ -49,7 +49,7 @@ def measure(output: Path) -> None:
     for _ in range(RUNS):
         result = subprocess.run(  # noqa: S603
             [sys.executable, __file__, "boot"],
-            capture_output=True,
+            stdout=subprocess.PIPE,
             text=True,
             check=True,
         )

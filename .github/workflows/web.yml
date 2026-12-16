@@ -83,6 +83,9 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - uses: ./.github/actions/setup-mise
+      # A separate step: mise resolves the .venv before its dependencies create it.
+      - name: Install web Python dependencies
+        run: mise run web:install:py
       - name: Measure the memory of this PR
         run: |
           cp src/web/bin/measure_boot_memory.py "$RUNNER_TEMP/"
