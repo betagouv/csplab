@@ -7079,6 +7079,7 @@ components:
       - error
       - siret_already_exists
       - agent_already_attached
+      - own_role_not_modifiable
       type: string
       description: |-
         * `invalid` - invalid
@@ -7096,6 +7097,7 @@ components:
         * `error` - error
         * `siret_already_exists` - siret_already_exists
         * `agent_already_attached` - agent_already_attached
+        * `own_role_not_modifiable` - own_role_not_modifiable
     ColorEnum:
       enum:
       - vert
