@@ -14,6 +14,7 @@ import subprocess
 import sys
 import sysconfig
 from pathlib import Path
+from typing import Optional
 
 RUNS = 3
 
@@ -62,7 +63,9 @@ def measure(output: Path) -> None:
     sys.stdout.write(f"{report['rss_mb']} Mo, {len(report['packages'])} packages\n")
 
 
-def compare(base_file: Path, head_file: Path, threshold_mb: float) -> int:
+def compare(
+    base_file: Path, head_file: Path, threshold_mb: float, accepted_by: Optional[str]
+) -> int:
     base = json.loads(base_file.read_text())
     head = json.loads(head_file.read_text())
     delta = round(head["rss_mb"] - base["rss_mb"], 1)
@@ -77,7 +80,7 @@ def compare(base_file: Path, head_file: Path, threshold_mb: float) -> int:
         "|---|---|---|---|",
         (
             f"| {base['rss_mb']} Mo | {head['rss_mb']} Mo "
-            f"| {delta:+} Mo | +{threshold_mb} Mo |"
+            f"| {delta:+} Mo | +{threshold_mb:g} Mo |"
         ),
         "",
     ]
@@ -85,17 +88,29 @@ def compare(base_file: Path, head_file: Path, threshold_mb: float) -> int:
         lines.append(f"Packages chargés en plus : {', '.join(f'`{p}`' for p in added)}")
     if removed:
         lines.append(f"Packages plus chargés : {', '.join(f'`{p}`' for p in removed)}")
-    if failed:
+    if failed and accepted_by:
+        lines += [
+            "",
+            f"⚠️ Hausse au-delà de {threshold_mb:g} Mo, acceptée par {accepted_by}.",
+        ]
+    elif failed:
         lines += [
             "",
             (
-                f"❌ La mémoire au démarrage augmente de plus de {threshold_mb} Mo. "
+                f"❌ La mémoire au démarrage augmente de plus de {threshold_mb:g} Mo. "
                 "Chaque worker gunicorn paie ce surcoût : importez la bibliothèque "
                 "là où elle sert plutôt qu'au chargement du module."
             ),
+            "",
+            (
+                "Si la hausse est justifiée, ou si la mesure se trompe : ajoutez le "
+                "label `memoire-acceptee` ou postez un commentaire commençant par "
+                "`/memoire-acceptee` avec la raison, puis relancez ce job "
+                "(docs/guides/memoire_web.md)."
+            ),
         ]
     sys.stdout.write("\n".join(lines) + "\n")
-    return 1 if failed else 0
+    return 1 if failed and not accepted_by else 0
 
 
 def main() -> int:
@@ -107,7 +122,8 @@ def main() -> int:
     compare_parser = commands.add_parser("compare")
     compare_parser.add_argument("base", type=Path)
     compare_parser.add_argument("head", type=Path)
-    compare_parser.add_argument("--threshold-mb", type=float, default=15)
+    compare_parser.add_argument("--threshold-mb", type=float, required=True)
+    compare_parser.add_argument("--accepted-by")
     args = parser.parse_args()
 
     if args.command == "boot":
@@ -116,7 +132,7 @@ def main() -> int:
     if args.command == "measure":
         measure(args.output)
         return 0
-    return compare(args.base, args.head, args.threshold_mb)
+    return compare(args.base, args.head, args.threshold_mb, args.accepted_by)
 
 
 if __name__ == "__main__":
