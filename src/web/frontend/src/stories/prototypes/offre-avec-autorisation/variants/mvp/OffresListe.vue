@@ -19,8 +19,10 @@ import AFaire from './AFaire.vue'
 import { champsObligatoires } from './aide'
 import ActionsOffreCell from './cellules/ActionsOffreCell.vue'
 import ActiviteOffreCell from './cellules/ActiviteOffreCell.vue'
+import AutresAutorisationsCell from './cellules/AutresAutorisationsCell.vue'
 import CandidaturesCell from './cellules/CandidaturesCell.vue'
 import CompletionCell from './cellules/CompletionCell.vue'
+import DemandeCell from './cellules/DemandeCell.vue'
 import DepublicationCell from './cellules/DepublicationCell.vue'
 import EtatPreparationCell from './cellules/EtatPreparationCell.vue'
 import IntituleCell from './cellules/IntituleCell.vue'
@@ -30,7 +32,7 @@ import StatutLigneCell from './cellules/StatutLigneCell.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, dateTri, db, joursRestants, plusJours, UTILISATEUR } from './store'
+import { aujourdhui, aValiderParMoi, compte, dateTri, db, joursRestants, peutCreer, plusJours } from './store'
 import { actionOffre, categorieOffre, dateHorsLigne, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
@@ -42,10 +44,14 @@ const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id
 
 // Onglets par statut (voir plus bas).
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
-type Onglet = CategorieOffre
+// « À autoriser » (Alice, 16/12/2026) : les demandes auxquelles la personne connectée doit répondre, à part des offres en
+// préparation. Onglet réservé aux valideurs, ouvert en premier pour qui ne fait que valider.
+type Onglet = CategorieOffre | 'a_autoriser'
+const ongletDe = (o: Offre): Onglet => (aValiderParMoi(o) ? 'a_autoriser' : categorieOffre(o))
+const valideur = computed(() => db.organisme.groupes.some(g => g.valideurs.includes(compte.nom)))
 // Accès direct depuis le tableau de bord. À l'ouverture, on arrive sur les offres en ligne (retour Alice).
 const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'hors_ligne', en_pause: 'hors_ligne', archivee: 'archivee' }
-const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || 'en_ligne')
+const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || (valideur.value && !peutCreer() ? 'a_autoriser' : 'en_ligne'))
 
 // --- Filtres (retour PO, L3), dans un tiroir et appliqués au clic, comme sur les autres listes ---
 // Adaptés aux colonnes de chaque onglet (retour PO, 27/11/2026) : partout Date de publication, Fin de publication,
@@ -53,7 +59,7 @@ const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || 'en
 const TOUS = 'tous'
 type CleFiltre = 'statut' | 'publication' | 'fin' | 'responsable' | 'lieu'
 const filtres = useDraft<Record<CleFiltre, string>>(() => ({ statut: TOUS, publication: TOUS, fin: TOUS, responsable: TOUS, lieu: TOUS }))
-const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier))
+const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.publier))
 const tiroir = useDisclosure()
 function ouvrirFiltres() {
   filtres.syncDraft()
@@ -105,7 +111,7 @@ function finFiltre(o: Offre, v: string): boolean {
 // Filtres proposés dans l'onglet affiché ; ceux d'un autre onglet ne s'appliquent pas.
 const FILTRES_ONGLET = computed<CleFiltre[]>(() => [
   ...(onglet.value === 'brouillon' ? ['statut' as const] : []),
-  ...(onglet.value !== 'brouillon' ? ['publication' as const, 'fin' as const] : []),
+  ...(!['brouillon', 'a_autoriser'].includes(onglet.value) ? ['publication' as const, 'fin' as const] : []),
   'responsable',
   'lieu',
 ])
@@ -142,13 +148,14 @@ const filtrees = computed(() => trouvees.value.filter((o) => {
 // --- Onglets par statut : En préparation, En ligne, Hors ligne, Archivée ---
 // Les compteurs des onglets restent les totaux, même quand la vue est filtrée (Alice).
 const parPhase = computed(() => {
-  const m = new Map<CategorieOffre, number>()
+  const m = new Map<Onglet, number>()
   for (const o of offres.value) {
-    m.set(categorieOffre(o), (m.get(categorieOffre(o)) ?? 0) + 1)
+    m.set(ongletDe(o), (m.get(ongletDe(o)) ?? 0) + 1)
   }
   return m
 })
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
+  ...(valideur.value ? [{ value: 'a_autoriser' as const, label: `À autoriser (${parPhase.value.get('a_autoriser') ?? 0})` }] : []),
   ...PHASES.map(p => ({ value: p.id, label: `${p.label} (${parPhase.value.get(p.id) ?? 0})` })),
 ])
 
@@ -158,18 +165,17 @@ function dateActivite(o: Offre) {
 }
 // --- Encart « À faire » (prolonger, publier) : un clic applique un filtre et ouvre l'onglet concerné ---
 const offresAFaire = computed(() => {
-  const c: Record<CarteAFaire, Offre[]> = { prolonger: [], publier: [] }
+  const c: Record<CarteAFaire, Offre[]> = { autoriser: [], prolonger: [], publier: [] }
   for (const o of offres.value) {
     const a = actionOffre(o, peutPublier.value)
-    // Les cartes « À faire » restent celles du parcours sans autorisation : prolonger et publier.
-    if (a && (a.type === 'prolonger' || a.type === 'publier')) {
+    if (a && (a.type === 'autoriser' || a.type === 'prolonger' || a.type === 'publier')) {
       c[a.type].push(o)
     }
   }
   return c
 })
 // Les cartes appliquent les filtres existants : Statut « Prête à publier », Fin de publication « moins de 7 jours ».
-const ONGLET_ACTION: Record<CarteAFaire, CategorieOffre> = { prolonger: 'en_ligne', publier: 'brouillon' }
+const ONGLET_ACTION: Record<CarteAFaire, Onglet> = { autoriser: 'a_autoriser', prolonger: 'en_ligne', publier: 'brouillon' }
 function choisirAction(t: CarteAFaire) {
   filtres.syncDraft()
   filtres.draft.statut = t === 'publier' ? 'Prête à publier' : TOUS
@@ -180,7 +186,11 @@ function choisirAction(t: CarteAFaire) {
 }
 
 const lignes = computed(() => {
-  const l = filtrees.value.filter(o => categorieOffre(o) === onglet.value)
+  const l = filtrees.value.filter(o => ongletDe(o) === onglet.value)
+  // Demandes à vérifier : la plus ancienne d'abord.
+  if (onglet.value === 'a_autoriser') {
+    return [...l].sort((a, b) => dateTri(a.validationDemandeeLe ?? '').localeCompare(dateTri(b.validationDemandeeLe ?? '')))
+  }
   if (onglet.value === 'en_ligne') {
     return [...l].sort((a, b) => a.dateFin.localeCompare(b.dateFin))
   }
@@ -190,6 +200,15 @@ const lignes = computed(() => {
 // Socle commun (Alice, 25/11/2026) : Offre d'emploi, Statut, Responsable, Activité sur l'offre, puis
 // Fin de publication et Candidatures seulement là où elles existent (pas pour un brouillon ; pas de fin pour une archivée).
 const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
+  if (onglet.value === 'a_autoriser') {
+    return [
+      { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
+      { id: 'reference', header: 'Référence', sortable: true, accessor: o => o.id.replace(/-/g, '\u2011'), width: '8.5rem' },
+      { id: 'demande', header: 'Demande envoyée', sortable: true, accessor: o => dateTri(o.validationDemandeeLe ?? ''), cellComponent: DemandeCell, width: '13rem' },
+      { id: 'autres', header: 'Autres autorisations', accessor: o => o.id, cellComponent: AutresAutorisationsCell, width: '11rem' },
+      { id: 'actions', header: 'Actions', align: 'end', width: '10rem', cellComponent: ActionsOffreCell },
+    ]
+  }
   const avecFin = ['en_ligne', 'hors_ligne'].includes(onglet.value)
   const avecCandidatures = onglet.value !== 'brouillon'
   return [
@@ -212,7 +231,7 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
   ]
 })
 
-const compte = computed(() => {
+const nombre = computed(() => {
   const n = lignes.value.length
   return `${n} offre${n > 1 ? 's' : ''}`
 })
@@ -239,6 +258,7 @@ const SOUS_TITRE = 'Créez et gérez vos offres d\'emploi, de leur préparation 
     </template>
     <template #actions>
       <CspButton
+        v-if="peutCreer()"
         label="Créer une offre"
         icon="ri:add-line"
         is-icon-left
@@ -250,7 +270,7 @@ const SOUS_TITRE = 'Créez et gérez vos offres d\'emploi, de leur préparation 
       <CspTableToolbar :bordered="false">
         <template #status>
           <p class="compte">
-            {{ compte }}
+            {{ nombre }}
           </p>
         </template>
         <CspSearchBar
@@ -301,7 +321,7 @@ const SOUS_TITRE = 'Créez et gérez vos offres d\'emploi, de leur préparation 
         :row-key="o => o.id"
         activation-mode="cell"
         caption="Mes offres d'emploi"
-        :empty-label="search || nbFiltres ? 'Aucune offre ne correspond à votre recherche.' : 'Aucune offre.'"
+        :empty-label="search || nbFiltres ? 'Aucune offre ne correspond à votre recherche.' : onglet === 'a_autoriser' ? 'Aucune demande à vérifier.' : 'Aucune offre.'"
         :page-size="10"
         @activate="id => aller({ nom: 'offre', id })"
       />

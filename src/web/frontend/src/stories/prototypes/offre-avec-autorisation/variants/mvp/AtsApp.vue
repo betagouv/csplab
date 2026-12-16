@@ -10,12 +10,12 @@ import OffreEspace from './OffreEspace.vue'
 import OffresListe from './OffresListe.vue'
 import { mettreEnLigne } from './publication'
 import RedactionOffre from './RedactionOffre.vue'
-import { db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR } from './store'
+import { compte, db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR } from './store'
 
 // Racine du proto « Offres avec autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
 // `competences` : affichage des compétences à comparer ; `sansLinkedin` : LinkedIn désactivé par l'organisme (retour PO, 01/12/2026).
-const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: OrdreEtapes, navAllegee?: boolean, placement?: PlacementSocle }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false, ordre: 'classique', navAllegee: false, placement: 'sur_place' })
+const props = withDefaults(defineProps<{ depart?: Ecran, publier?: boolean, competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: OrdreEtapes, navAllegee?: boolean, placement?: PlacementSocle, connecte?: string }>(), { depart: () => ({ nom: 'offres' }), publier: true, competences: 'colonnes', sansLinkedin: false, ordre: 'classique', navAllegee: false, placement: 'sur_place', connecte: UTILISATEUR })
 // `ordre` : ordre des étapes de l'annonce, classique ou « en entonnoir » (Alice, 10/12/2026).
 choisirOrdre(props.ordre)
 // `placement` : où le demandeur trouve le socle de la demande d'autorisation (Alice, 11/12/2026). Après l'ordre, qu'il remplace.
@@ -25,13 +25,16 @@ provide(AFFICHAGE_COMPETENCES, props.competences)
 provide(NAV_ALLEGEE, props.navAllegee)
 sitesDesactives.ids = props.sansLinkedin ? ['linkedin'] : []
 
-const moi = db.organisme.agents.find(a => a.nom === UTILISATEUR)
-if (moi) {
+// `connecte` : la personne connectée, demandeuse ou valideuse (Alice, 16/12/2026). Les données restent les mêmes : une
+// demande envoyée dans une story se retrouve chez le valideur.
+compte.nom = props.connecte
+const moi = db.organisme.agents.find(a => a.nom === compte.nom)
+if (moi && compte.nom === UTILISATEUR) {
   moi.publier = props.publier
 }
 retraitsAutomatiques()
 
-const ecran = ref<Ecran>(props.depart.nom === 'creation' ? { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id } : props.depart)
+const ecran = ref<Ecran>(props.depart.nom === 'creation' ? { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id, demande: true } : props.depart)
 const flash = ref<string | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -51,7 +54,7 @@ void router.replace(chemin(ecran.value))
 function aller(e: Ecran) {
   // « Créer une offre » ouvre directement le formulaire vide (retour Alice du 25/11/2026) : plus d'écran de choix.
   if (e.nom === 'creation') {
-    e = { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id }
+    e = { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id, demande: true }
   }
   const aPublier = e.nom === 'publier' ? e.id : undefined
   const offre = aPublier && db.offres.find(o => o.id === aPublier)
@@ -92,6 +95,7 @@ provide(NAV, { ecran, aller, notifier, flash })
     :id="ecran.id"
     :key="`r-${ecran.id}`"
     :etape="ecran.etape"
+    :demande="ecran.demande"
   />
   <OffreEspace
     v-else-if="ecran.nom === 'offre'"

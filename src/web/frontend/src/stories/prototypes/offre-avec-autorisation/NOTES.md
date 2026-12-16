@@ -11,6 +11,34 @@ impossible ; une fois rempli, le demandeur choisit : demander tout de suite, ou 
 Socle (doc PO) : intitulé, catégorie, métier, statut du poste, date de vacance (si le poste est vacant ou susceptible de
 l'être), nombre de postes, motif de recrutement.
 
+## Alignement et retours du 16/12/2026 (PDF « retours-offre-avec-autorisation-2 »)
+
+Le proto reprend les changements faits dans « Offres sans autorisation » depuis la copie du 11/12 : service retiré du
+tableau, étape « Mode de candidature », étapes masquées hors ATS, adresse ou lien modifiable en ligne, ticket 2961.
+
+1. **À faire** : carte « N demande(s) d'autorisation à vérifier », en premier.
+2. **Onglet « À autoriser »** dans la liste, pour les valideurs : demande envoyée (date, heure, auteur) et réponses des
+   autres services. Ces offres ne sont plus dans « En préparation ».
+3. **Boutons** : « Vérifier » (avant « Autoriser ou non »), « Publier » (avant « Vérifier et publier », aussi dans
+   l'en-tête). « Offres sans autorisation » garde « Vérifier et publier ».
+4. **Vue du valideur** : stories « Valideur », connecté en tant que Paul Martin (option `connecte` d'`AtsApp`,
+   `compte` dans `store.ts`). Il ne crée ni ne modifie d'offre en dehors des demandes qui l'attendent.
+5. **Brouillon** : le bloc au-dessus des onglets disparaît. À la place, un rappel avec les informations de l'offre
+   (« Autorisation : 4 / 6 informations remplies ») et un onglet « Autorisation de recrutement » après « Annonce »
+   (`OngletAutorisation.vue`) : ce qui est rempli ou non, qui autorise, et l'envoi. « Demander l'autorisation » est
+   toujours dans l'en-tête. Le panneau du formulaire s'ouvre dès la création ; le bandeau nomme les champs manquants.
+6. **Demande envoyée** : date et heure, par qui, réponse de chaque service (`SuiviDemande.vue`). Toute l'offre est
+   verrouillée pour le demandeur (doc PO), et chaque bloc le dit.
+7. **Correction** : le valideur coche les champs et écrit un commentaire pour chacun. Le demandeur voit le champ précis
+   et son commentaire partout (onglet, étapes, bloc, champ). « Enregistrer et renvoyer la demande » dans le bloc.
+   **Autorisée à compléter** : story 7, « Compléter l'annonce » et liste de ce qui manque avant de publier.
+8. **Historique d'activité** : seulement dans son onglet, retiré du menu « … ».
+
+À confirmer : le demandeur peut-il compléter le reste de l'annonce (hors socle) pendant l'attente ? Le retour parle de
+bloquer le socle, le doc PO bloque toute l'offre ; le proto suit le doc PO.
+
+Les sections ci-dessous décrivent les états précédents ; `BlocAutorisation.vue` n'existe plus.
+
 ## Les deux variantes : où le demandeur trouve le socle
 
 Option `placement` d'`AtsApp` (`etapes.ts`, `choisirPlacement`).
@@ -94,8 +122,8 @@ rempli), et à la dernière étape à la place de « Publier l'offre » tant que
 Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Paul Martin), en parallèle. Camille Moreau,
 le compte connecté, est valideuse du Bureau recrutement. Offres : 0151 socle incomplet, 0145 socle rempli, 0148 en
 attente (demandée par Camille), 0160 en attente (demandée par Julien, Camille valide), 0153 correction demandée par le
-budget, 0158 autorisée et complète, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
-Clé de session `csplab-proto-offre-autorisation-v6` : à monter à chaque changement des données de démo.
+budget, 0158 autorisée et complète, 0159 autorisée mais à compléter, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
+Clé de session `csplab-proto-offre-autorisation-v10` : à monter à chaque changement des données de démo.
 
 ## Hypothèses du proto (à confirmer)
 
@@ -103,7 +131,6 @@ Clé de session `csplab-proto-offre-autorisation-v6` : à monter à chaque chang
 - Le valideur répond depuis la page de l'offre ; le formulaire en étapes lui rappelle seulement qu'il est valideur.
 - Agent remplacé et motif de départ ne s'affichent que pour un remplacement ou un renouvellement.
 - Groupes RIFSEEP proposés : Groupe 1 à 4 (liste fictive).
-- Les cartes « À faire » de la liste restent « prolonger » et « publier ».
 
 ## Pas encore fait
 

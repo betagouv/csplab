@@ -5,7 +5,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { useNav } from './nav'
 import { joursRestants } from './store'
 
-export type CarteAFaire = 'prolonger' | 'publier'
+export type CarteAFaire = 'autoriser' | 'prolonger' | 'publier'
 
 // Encart « À faire » en tête de « Mes offres d'emploi » (Alice, 25/11/2026) : prolongations d'abord, puis offres
 // prêtes à publier (en vert). Pas les offres en préparation à compléter : pas d'urgence. Une carte disparaît
@@ -23,6 +23,8 @@ function echeance(offres: Offre[]) {
   return { court: `J-${j}`, long: j === 0 ? 'aujourd\'hui' : j === 1 ? 'demain' : `dans ${j} jours` }
 }
 const cartes = computed(() => ([
+  // Valideur : les demandes auxquelles il doit répondre, en premier (Alice, 16/12/2026).
+  { id: 'autoriser' as const, icone: 'ri:shield-check-line', titre: (n: number) => (n > 1 ? `${n} demandes d'autorisation à vérifier` : '1 demande d\'autorisation à vérifier') },
   // Titre raccourci (Alice, 27/11/2026) : « 1 offre arrive en fin de publication » + repère J-x. Remplace « Une offre
   // sera dépubliée automatiquement dans N jours » (retour PO du 26/11/2026, à revalider avec elle).
   { id: 'prolonger' as const, icone: 'ri:time-line', titre: (n: number) => (n > 1 ? `${n} offres arrivent en fin de publication` : '1 offre arrive en fin de publication') },

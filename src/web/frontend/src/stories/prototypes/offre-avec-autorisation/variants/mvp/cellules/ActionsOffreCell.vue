@@ -6,7 +6,7 @@ import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import { dupliquer } from '../dupliquer'
 import { useNav } from '../nav'
-import { db, retirer, sauvegarder, UTILISATEUR } from '../store'
+import { compte, db, peutCreer, retirer, sauvegarder } from '../store'
 import { actionOffre, televersee } from '../suivi'
 
 // Menu « … » d'une offre. Une seule action pour arrêter la diffusion (retour PO, point 6), appelée « Mettre en pause »
@@ -15,14 +15,14 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Offre }>()
 const { aller, notifier } = useNav()
 
-const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier)
+const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === compte.nom)?.publier)
 // Action à faire sur la ligne (Continuer, Publier, Prolonger), avant le menu (Alice, 25/11/2026).
 // En pause : « Remettre en ligne » visible dans la ligne, plus seulement dans le menu (retour PO, 27/11/2026).
 const hors = computed(() => televersee(props.row))
 const action = computed(() => props.row.etat === 'retiree' && peutPublier.value && !hors.value
   ? { type: 'remettre', label: 'Remettre en ligne', ecran: { nom: 'offre' as const, id: props.row.id, section: 'remettre' } }
   : actionOffre(props.row, Boolean(peutPublier.value)))
-// « Vérifier et publier » ouvre l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026) ; elle remplace la
+// « Publier » ouvre l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026) ; elle remplace la
 // fenêtre de confirmation du 03/12 : on relit l'offre avant de la publier.
 function agir() {
   if (action.value) {
@@ -46,7 +46,7 @@ const sections = computed(() => [{
       ]
     : [
         { label: 'Voir l’offre', icon: 'ri:file-list-3-line', onSelect: () => aller({ nom: 'offre', id: props.row.id }) },
-        { label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(props.row, { aller, notifier }) },
+        ...(peutCreer() ? [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(props.row, { aller, notifier }) }] : []),
         ...(props.row.etat === 'publiee' && peutPublier.value
           ? [{ label: 'Mettre en pause', icon: 'ri:stop-circle-line', onSelect: () => {
               retrait.value = true

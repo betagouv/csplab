@@ -4,14 +4,14 @@ import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { useToast } from '@/composables/ui/useToast'
 import { manquesAnnonce } from './aide'
-import { db, publier, sauvegarder, SUPPORT_MAITRE, UTILISATEUR } from './store'
+import { compte, db, publier, sauvegarder, SUPPORT_MAITRE } from './store'
 
 /** Met l'offre en ligne et renvoie l'écran à ouvrir ; s'il manque quelque chose, ramène au formulaire. */
 export function mettreEnLigne(o: Offre): Ecran {
   if (o.etat !== 'brouillon') {
     return { nom: 'offre', id: o.id }
   }
-  if (manquesAnnonce(o).length || !db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier) {
+  if (manquesAnnonce(o).length || !db.organisme.agents.find(a => a.nom === compte.nom)?.publier) {
     return { nom: 'rediger', id: o.id }
   }
   const partenaires = o.canaux.filter(c => c !== SUPPORT_MAITRE.id)

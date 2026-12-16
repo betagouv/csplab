@@ -13,9 +13,10 @@ import { aujourdhui, dateTri, plusJours } from './store'
 // JJ/MM/AAAA à HHhMM ; une modification de plusieurs champs se déplie (« Déplier / Replier »).
 const props = defineProps<{ offre: Offre }>()
 
-type Type = 'creation' | 'publication' | 'modification' | 'pause' | 'archivage' | 'autre'
+type Type = 'creation' | 'autorisation' | 'publication' | 'modification' | 'pause' | 'archivage' | 'autre'
 const TYPES: { id: Type, label: string, icone: string }[] = [
   { id: 'creation', label: 'Création', icone: 'ri:file-add-line' },
+  { id: 'autorisation', label: 'Autorisation de recrutement', icone: 'ri:shield-check-line' },
   { id: 'modification', label: 'Modification', icone: 'ri:edit-line' },
   { id: 'publication', label: 'Publication et multidiffusion', icone: 'ri:send-plane-line' },
   { id: 'pause', label: 'Mise en pause et retrait', icone: 'ri:stop-circle-line' },
@@ -38,6 +39,12 @@ const REGLES: [RegExp, Type, (m: RegExpExecArray) => string][] = [
   [/^Publication arrêtée : (.+)$/, 'pause', m => `a arrêté la publication sur ${m[1]}`],
   [/^Offre mise en pause$/, 'pause', () => 'a mis l\'offre en pause'],
   [/^Offre retirée/, 'pause', () => 'a retiré l\'offre'],
+  // Autorisation de recrutement (Alice, 16/12/2026) : une phrase avec l'auteur, sans le répéter.
+  [/^Autorisation demandée \((.+)\)$/, 'autorisation', m => `a demandé l'autorisation de recrutement (${m[1]})`],
+  [/^Demande d'autorisation retirée$/, 'autorisation', () => 'a retiré la demande d\'autorisation'],
+  [/^Autorisation accordée par [^(]+\(([^)]+)\)(.*)$/, 'autorisation', m => `a donné son accord (${m[1]})${m[2]}`],
+  [/^Correction demandée par [^(]+\(([^)]+)\) : (.+)$/, 'autorisation', m => `a demandé une correction (${m[1]}) : ${m[2]}`],
+  [/^Recrutement refusé par [^(]+\(([^)]+)\) : (.+)$/, 'autorisation', m => `a refusé le recrutement (${m[1]}) : ${m[2]}`],
   [/^Offre archivée$/, 'archivage', () => 'a archivé l\'offre'],
 ]
 function lire(texte: string): Ligne {

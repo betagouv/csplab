@@ -6,7 +6,7 @@ import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { inject, reactive, ref } from 'vue'
 import { ordreEtapes, placementSocle } from './etapes'
-import { aujourdhui, avecDateVacance, champsACorriger, plusJours, plusUnMois, SOCLE } from './store'
+import { aujourdhui, avecDateVacance, champsACorriger, corrections, plusJours, plusUnMois, SOCLE } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
 
@@ -173,6 +173,18 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     const ok = rempli && !corriger
     return { etape: partie === 'mode' || partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok, invalide: corriger || (!ok && Boolean(renseigne)) }
   })
+}
+
+/** Champs d'une étape visés par une correction : « À corriger : nombre de postes » (Alice, 16/12/2026), ou rien. */
+export function aCorrigerDans(o: Offre, partie: PartieOffre): string {
+  const vises = champsACorriger(o)
+  const l = champsObligatoires(o).filter(c => c.partie === partie && vises.includes(c.label)).map(c => c.label)
+  return l.length ? `À corriger : ${l.join(', ').toLowerCase()}` : ''
+}
+
+/** Message d'erreur des champs visés par une correction, par libellé : ce que demande le valideur. */
+export function messagesCorrection(o: Offre): Map<string, string> {
+  return new Map(corrections(o).filter(c => !c.fait).map(c => [c.label, `À corriger${c.commentaire ? ` : « ${c.commentaire} »` : ''} (${o.correction!.par}, ${o.correction!.nom})`]))
 }
 
 /** Les champs du socle, remplis ou non, avec l'étape où ils se trouvent (dans l'ordre du formulaire). */

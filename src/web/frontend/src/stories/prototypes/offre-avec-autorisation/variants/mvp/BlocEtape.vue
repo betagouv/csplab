@@ -4,7 +4,7 @@ import type { Offre } from './store'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avancementEtape, champsObligatoires, CLE_MANQUANTS } from './aide'
+import { aCorrigerDans, avancementEtape, champsObligatoires, champsSocle, CLE_CORRECTION, CLE_MANQUANTS, messagesCorrection } from './aide'
 import { ETAPES_OFFRE } from './etapes'
 import FormCandidature from './FormCandidature.vue'
 import FormDiffusion from './FormDiffusion.vue'
@@ -17,7 +17,7 @@ import TexteRiche from './TexteRiche.vue'
 // Un bloc de la page de l'offre (façon Malt, retour Alice du 25/11/2026) : l'étape en lecture, et un crayon pour
 // la modifier sur place. On modifie une copie : « Annuler » ne change rien, « Enregistrer » applique.
 const props = defineProps<{ offre: Offre, partie: PartieOffre, modifiable: boolean, verrouille?: string }>()
-const emit = defineEmits<{ enregistre: [titre: string, champs: string[]] }>()
+const emit = defineEmits<{ enregistre: [titre: string, champs: string[]], renvoyer: [] }>()
 const edition = defineModel<boolean>('edition', { default: false })
 const etape = computed(() => ETAPES_OFFRE.find(e => e.id === props.partie)!)
 const lignes = computed(() => resume(props.offre, props.partie))
@@ -35,6 +35,17 @@ const copie = ref<Offre | null>(null)
 const refuse = ref(false)
 const aCorriger = computed(() => (copie.value && props.partie === 'mode' && props.offre.etat !== 'brouillon' ? champsObligatoires(copie.value).filter(c => c.partie === 'mode' && !c.ok) : []))
 provide(CLE_MANQUANTS, computed(() => new Set(refuse.value ? aCorriger.value.map(c => c.label) : [])))
+// Correction demandée (Alice, 16/12/2026) : le champ visé est en erreur ici aussi, et on peut renvoyer la demande sans
+// passer d'abord par « Enregistrer ».
+const suivie = computed(() => copie.value ?? props.offre)
+const messages = computed(() => messagesCorrection(suivie.value))
+provide(CLE_CORRECTION, messages)
+const enCorrection = computed(() => Boolean(props.offre.correction) && props.offre.validationEtat === 'non_demandee')
+const renvoiPossible = computed(() => champsSocle(suivie.value).every(c => c.ok))
+async function enregistrerEtRenvoyer() {
+  await enregistrer()
+  emit('renvoyer')
+}
 watch(edition, (v) => {
   refuse.value = false
   copie.value = v ? JSON.parse(JSON.stringify(props.offre)) as Offre : null
@@ -76,7 +87,7 @@ async function enregistrer() {
           name="ri:error-warning-line"
           :size="16"
         />
-        <TexteEtoile :texte="avancementEtape(total, reste, champs.filter(c => c.invalide).length)" />
+        <TexteEtoile :texte="aCorrigerDans(offre, partie) || avancementEtape(total, reste, champs.filter(c => c.invalide).length)" />
       </span>
       <span class="bloc__espace" />
       <span
@@ -105,7 +116,10 @@ async function enregistrer() {
         :offre="copie"
         :partie="partie"
       />
-      <div class="bloc__actions">
+      <div
+        class="bloc__actions"
+        :class="{ 'bloc__actions--collees': enCorrection }"
+      >
         <!-- Offre en ligne : prévenir à côté des boutons, au moment de modifier (Alice, 26/11/2026) -->
         <p
           v-if="offre.etat === 'publiee'"
@@ -117,6 +131,12 @@ async function enregistrer() {
           />
           Offre en ligne : les modifications seront visibles tout de suite par les candidats.
         </p>
+        <p
+          v-if="enCorrection && !renvoiPossible"
+          class="bloc__a-corriger"
+        >
+          Renvoi possible une fois corrigé : {{ champsSocle(suivie).filter(c => !c.ok).map(c => c.label).join(', ').toLowerCase() }}.
+        </p>
         <CspButton
           label="Annuler"
           variant="secondary"
@@ -126,8 +146,17 @@ async function enregistrer() {
         <CspButton
           :label="partie === 'diffusion' && offre.etat === 'publiee' ? 'Publier' : 'Enregistrer'"
           :icon="partie === 'diffusion' && offre.etat === 'publiee' ? 'ri:send-plane-line' : undefined"
+          :variant="enCorrection ? 'secondary' : 'primary'"
           is-icon-left
           @click="enregistrer"
+        />
+        <CspButton
+          v-if="enCorrection"
+          label="Enregistrer et renvoyer la demande"
+          icon="ri:send-plane-line"
+          is-icon-left
+          :disabled="!renvoiPossible"
+          @click="enregistrerEtRenvoyer"
         />
       </div>
     </template>
@@ -195,6 +224,12 @@ async function enregistrer() {
           class="lecture__vide"
         >
           Non renseigné
+        </dd>
+        <dd
+          v-if="messages.has(l.label)"
+          class="lecture__corriger"
+        >
+          {{ messages.get(l.label) }}
         </dd>
       </div>
     </dl>
@@ -269,6 +304,16 @@ async function enregistrer() {
   border-top: 1px solid var(--border-default-grey);
 }
 
+// Pendant une correction, « Enregistrer et renvoyer la demande » reste visible en bas de l'écran (Alice, 16/12/2026).
+.bloc__actions--collees {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--csp-space-6) + 2px);
+  padding-bottom: var(--csp-space-5);
+  background: var(--background-default-grey);
+}
+
 .bloc__en-ligne {
   display: flex;
   align-items: center;
@@ -276,6 +321,12 @@ async function enregistrer() {
   margin: 0 auto 0 0;
   font-size: var(--csp-font-size-sm);
   color: var(--text-default-info);
+}
+
+.bloc__a-corriger {
+  margin: 0 auto 0 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .lecture {
@@ -305,6 +356,11 @@ async function enregistrer() {
     color: var(--text-title-grey);
     white-space: pre-line;
   }
+}
+
+.lecture__ligne .lecture__corriger {
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-default-error);
 }
 
 .lecture__vides {

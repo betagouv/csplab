@@ -5,7 +5,7 @@ import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { champsObligatoires, champsSocle, manquesAnnonce } from './aide'
 import { etapesDe } from './etapes'
-import { aujourdhui, aValiderParMoi, dateLongue, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
+import { aujourdhui, aValiderParMoi, dateLongue, dateTri, joursRestants, le, peutCreer, termineBientot, validationManquante } from './store'
 
 /** Le socle est rempli : on peut demander l'autorisation (doc PO, section 4). */
 export function socleComplet(o: Offre): boolean {
@@ -59,7 +59,7 @@ export interface ActionAFaire {
 export function actionAFaire(o: Offre): ActionAFaire | null {
   const offre = { nom: 'offre' as const, id: o.id }
   if (aValiderParMoi(o)) {
-    return { label: 'Valider ou refuser', ecran: offre }
+    return { label: 'Vérifier', ecran: offre }
   }
   switch (statutListe(o)) {
     case 'brouillon':
@@ -71,9 +71,9 @@ export function actionAFaire(o: Offre): ActionAFaire | null {
     case 'validation_refusee':
       return { label: 'Corriger l\'offre', ecran: offre }
     case 'validee':
-      return manquesAnnonce(o).length ? { label: 'Compléter l\'offre', ecran: offre } : { label: 'Vérifier et publier', ecran: ecranApercu(o) }
+      return manquesAnnonce(o).length ? { label: 'Compléter l\'offre', ecran: offre } : { label: 'Publier', ecran: ecranApercu(o) }
     case 'prete':
-      return { label: 'Vérifier et publier', ecran: ecranApercu(o) }
+      return { label: 'Publier', ecran: ecranApercu(o) }
     case 'publiee': {
       if (termineBientot(o)) {
         const j = joursRestants(o.dateFin)
@@ -168,7 +168,7 @@ export function prochaineEtape(o: Offre, peutPublier = true): ActionAFaire {
       // Circuit d'autorisation (Alice, 11/12/2026) : la demande d'abord, puis la publication.
       if (o.validationEtat === 'en_attente') {
         return aValiderParMoi(o)
-          ? { label: 'Autoriser ou non', ecran: offre }
+          ? { label: 'Vérifier', ecran: offre }
           : { label: 'En attente d\'autorisation', detail: `${(o.validations ?? []).filter(v => v.decision === 'accord').length} / ${(o.validations ?? []).length} autorisations` }
       }
       if (o.validationEtat === 'refusee') {
@@ -259,9 +259,10 @@ export type TypeAction = 'continuer' | 'publier' | 'prolonger' | 'demander' | 'a
 export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, label: string, ecran: Ecran } | null {
   if (o.etat === 'brouillon') {
     if (aValiderParMoi(o)) {
-      return { type: 'autoriser', label: 'Autoriser ou non', ecran: { nom: 'offre', id: o.id } }
+      return { type: 'autoriser', label: 'Vérifier', ecran: { nom: 'offre', id: o.id } }
     }
-    if (o.validationEtat === 'en_attente' || o.validationEtat === 'refusee') {
+    // Un valideur sans droit de rédaction n'a rien à faire sur les offres des autres tant qu'on ne lui demande rien.
+    if (o.validationEtat === 'en_attente' || o.validationEtat === 'refusee' || !peutCreer()) {
       return null
     }
     if (o.validationEtat === 'non_demandee') {
@@ -272,7 +273,7 @@ export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, l
     if (champsObligatoires(o).some(c => !c.ok)) {
       return { type: 'continuer', label: 'Compléter', ecran: { nom: 'rediger', id: o.id } }
     }
-    return peutPublier ? { type: 'publier', label: 'Vérifier et publier', ecran: ecranApercu(o) } : null
+    return peutPublier ? { type: 'publier', label: 'Publier', ecran: ecranApercu(o) } : null
   }
   // Offre téléversée : sa publication se gère ailleurs, pas d'action ici (retour PO, 27/11/2026).
   if (termineBientot(o) && peutPublier && !televersee(o)) {

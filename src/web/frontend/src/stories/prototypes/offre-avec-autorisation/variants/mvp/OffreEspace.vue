@@ -4,6 +4,7 @@ import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
@@ -12,21 +13,21 @@ import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import LienInfo from '../../shared/LienInfo.vue'
 import { champsObligatoires } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
-import BlocAutorisation from './BlocAutorisation.vue'
 import BlocEtape from './BlocEtape.vue'
 import ChampDate from './ChampDate.vue'
+import { allerAuChamp, useDemande } from './demande'
 import { dupliquer } from './dupliquer'
 import { etapesDe, groupeDe, GROUPES } from './etapes'
 import GardeSocle from './GardeSocle.vue'
 import HistoriqueOffre from './HistoriqueOffre.vue'
 import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
+import OngletAutorisation from './OngletAutorisation.vue'
 import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, estValideur, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche, UTILISATEUR } from './store'
-import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, socleComplet, statutHorsLigne, televersee } from './suivi'
-import TiroirDemande from './TiroirDemande.vue'
+import { aujourdhui, aValiderParMoi, CANAUX_DIFFUSION, compte, dateLongue, db, heure, journal, joursRestants, le, leComplet, noterModification, peutCreer, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche } from './store'
+import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, statutHorsLigne, televersee } from './suivi'
 import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
@@ -45,11 +46,22 @@ const ETATS = {
 }
 // En préparation : « Brouillon » ou « Prête à publier » selon les champs obligatoires (Alice, 30/11/2026).
 const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]))
-const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier))
+const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.publier))
 // Autorisation (doc PO, section 4) : en attente, seuls les valideurs modifient l'offre ; refusée, plus personne.
-const bloquee = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !estValideur(o.value)))
-const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value)
-const demandeOuverte = ref(props.section === 'demander')
+const bloquee = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !aValiderParMoi(o.value)))
+const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value && (peutCreer() || aValiderParMoi(o.value)))
+const { aDemander, aCorriger, champs: champsDemande, remplis, complet: demandeComplete, restants: restantsAnnonce, envoyer } = useDemande(o)
+// Rappel de l'autorisation dans l'en-tête, avec les informations de l'offre (Alice, 16/12/2026) ; il ouvre l'onglet.
+const rappelAutorisation = computed(() => {
+  switch (o.value.validationEtat) {
+    case 'en_attente': return `Autorisation demandée ${leComplet(o.value.validationDemandeeLe)}`
+    case 'validee': return `Recrutement autorisé ${leComplet(o.value.validationObtenueLe)}`
+    case 'refusee': return 'Recrutement refusé'
+    default: return aCorriger.value.length
+      ? `Autorisation : ${aCorriger.value.length} champ${aCorriger.value.length > 1 ? 's' : ''} à corriger`
+      : `Autorisation : ${remplis.value} / ${champsDemande.value.length} informations remplies`
+  }
+})
 // Le valideur remplit les références du poste, à la fin du cadre du recrutement.
 function allerReferences() {
   void allerBloc('cadre', true)
@@ -59,7 +71,7 @@ const lectureSeule = computed(() => televersee(o.value))
 // Publication sur Choisir le Service Public : modifiable avant la mise en ligne ; ensuite, c'est « Prolonger ».
 function modifiableBloc(partie: PartieOffre) {
   return partie === 'publication'
-    ? o.value.etat === 'brouillon'
+    ? o.value.etat === 'brouillon' && modifiable.value
     : modifiable.value && (!lectureSeule.value || partie === 'diffusion')
 }
 const restants = computed(() => (o.value.dateFin ? joursRestants(o.value.dateFin) : 0))
@@ -105,8 +117,13 @@ function choisirEtape(partie: PartieOffre) {
 }
 
 // --- Onglets (revue UI équipe, 27/11/2026) : les trois parties de la création, puis l'activité. Remplacent « Accéder à ». ---
-type Onglet = GroupeOffre | 'recrutement' | 'activite'
-const onglet = ref<Onglet>(props.section === 'recrutement' ? 'recrutement' : 'annonce')
+type Onglet = GroupeOffre | 'autorisation' | 'recrutement' | 'activite'
+const onglet = ref<Onglet>(props.section === 'recrutement'
+  ? 'recrutement'
+  // L'onglet de l'autorisation s'ouvre d'abord quand c'est là que ça se passe : demande à faire, en attente ou refusée.
+  : o.value.etat === 'brouillon' && (['demander', 'autorisation'].includes(props.section ?? '') || ['en_attente', 'refusee'].includes(o.value.validationEtat) || Boolean(o.value.correction && aDemander.value))
+    ? 'autorisation'
+    : 'annonce')
 // Sommaire des étapes à gauche, dans l'onglet « Annonce » seulement (les autres parties sont facultatives) : pour toute
 // offre, pas seulement en préparation (Alice, 30/11/2026). Un clic fait défiler jusqu'au bloc.
 const avecEtapes = computed(() => onglet.value === 'annonce')
@@ -129,7 +146,11 @@ onBeforeUnmount(() => observateur?.disconnect())
 const LIBELLES_ONGLET: Record<GroupeOffre, string> = { demande: 'Demande d\'autorisation', annonce: 'Annonce', interne: 'Informations internes', candidature: 'Formulaire de candidature', diffusion: 'Diffusion' }
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
   // Offre téléversée : ni formulaire de candidature ni multidiffusion (Alice, 01/12/2026).
-  ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').map(g => ({ value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone })),
+  ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').flatMap(g => [
+    { value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone },
+    // Après « Annonce », tant que l'offre n'est pas publiée (Alice, 16/12/2026).
+    ...(g.id === 'annonce' && o.value.etat === 'brouillon' ? [{ value: 'autorisation' as const, label: 'Autorisation de recrutement', icon: 'ri:shield-check-line' }] : []),
+  ]),
   // Onglet « Recrutement » pour une offre qui en a un (retour PO, 01/12/2026, piste à tester).
   ...(avecRecrutement.value ? [{ value: 'recrutement' as const, label: 'Recrutement', icon: 'ri:team-line' }] : []),
   { value: 'activite', label: 'Historique d\'activité', icon: 'ri:history-line' },
@@ -144,6 +165,10 @@ const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefin
 // des candidatures. Le mode lui-même ne change plus (FormMode).
 const coordonneesModifiables = computed(() => o.value.modeCandidature !== 'ats' && modifiable.value)
 function verrouBloc(partie: PartieOffre) {
+  // Pendant l'attente, le demandeur ne modifie plus rien : le valideur se prononce sur ce qui a été envoyé (Alice, 16/12/2026).
+  if (o.value.etat === 'brouillon' && bloquee.value) {
+    return o.value.validationEtat === 'refusee' ? 'Verrouillé : recrutement refusé' : 'Verrouillé pendant l\'autorisation'
+  }
   return groupeDe(partie).id !== 'candidature' || (partie === 'mode' && coordonneesModifiables.value) ? undefined : verrouCandidature.value
 }
 async function allerBloc(partie: PartieOffre, modifier = false) {
@@ -177,21 +202,40 @@ function enregistreBloc(titre: string, champsModifies: string[]) {
     ].join(' '))
     return
   }
-  notifier(o.value.etat === 'publiee' ? `« ${titre} » enregistré : la modification est en ligne.` : `« ${titre} » enregistré.`)
+  notifier(o.value.etat === 'publiee'
+    ? `« ${titre} » enregistré : la modification est en ligne.`
+    : aDemander.value && demandeComplete.value
+      ? `« ${titre} » enregistré. Vous pouvez ${o.value.correction ? 'renvoyer la demande' : 'demander l\'autorisation'}.`
+      : `« ${titre} » enregistré.`)
 }
 // Depuis la liste, « Compléter » peut viser une étape.
 if (props.section && etapesDe(o.value).some(e => e.id === props.section)) {
   void allerBloc(props.section as PartieOffre, true)
 }
 
+function envoyerDemande() {
+  envoyer()
+  onglet.value = 'autorisation'
+  document.querySelectorAll('.ats__main, .csp-page-container').forEach(e => e.scrollTo({ top: 0 }))
+}
+// Offre autorisée avant d'être complète : le formulaire, à la première étape où il manque quelque chose.
+function completer() {
+  const manque = champs.value.find(c => !c.ok)
+  aller({ nom: 'rediger', id: o.value.id, etape: etapesDe(o.value).findIndex(e => e.id === manque?.partie) + 1 })
+}
+async function remplir(partie: PartieOffre, label: string) {
+  await allerBloc(partie, true)
+  await allerAuChamp('.bloc--edition', label)
+}
+
 const apercu = ref(false)
 const retrait = ref(false)
+// Historique d'activité : seulement dans son onglet, plus dans ce menu (Alice, 16/12/2026).
 const menu = computed(() => [
   {
     items: [
       ...(avecRecrutement.value ? [{ label: 'Voir le recrutement', icon: 'ri:team-line', onSelect: () => aller({ nom: 'recrutement', id: o.value.id }) }] : []),
-      ...(lectureSeule.value ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
-      { label: 'Historique d\'activité', icon: 'ri:history-line', onSelect: () => (onglet.value = 'activite') },
+      ...(lectureSeule.value || !peutCreer() ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
     ],
   },
   ...(o.value.etat === 'publiee' && peutPublier.value && !lectureSeule.value
@@ -267,6 +311,12 @@ function confirmerRetrait() {
         <div class="meta__ligne">
           <CspMetaList :items="meta" />
           <LienInfo
+            v-if="o.etat === 'brouillon'"
+            icon="ri:shield-check-line"
+            :label="rappelAutorisation"
+            @click="onglet = 'autorisation'"
+          />
+          <LienInfo
             v-if="avecRecrutement"
             icon="ri:briefcase-line"
             :label="`${candidatures(o).total} candidature${candidatures(o).total > 1 ? 's' : ''}`"
@@ -286,6 +336,7 @@ function confirmerRetrait() {
         @click="apercu = true"
       />
       <CspDropdownMenu
+        v-if="menu.some(m => m.items.length)"
         :sections="menu"
         side="bottom"
         align="end"
@@ -299,18 +350,34 @@ function confirmerRetrait() {
           />
         </template>
       </CspDropdownMenu>
+      <!-- L'action de l'autorisation, toujours visible (Alice, 16/12/2026) : elle mène à l'onglet, où l'on envoie ou répond. -->
+      <CspButton
+        v-if="aDemander && peutCreer() && onglet !== 'autorisation' && !edition"
+        :label="o.correction ? 'Renvoyer la demande' : 'Demander l\'autorisation'"
+        size="sm"
+        icon="ri:send-plane-line"
+        is-icon-left
+        @click="onglet = 'autorisation'"
+      />
+      <CspButton
+        v-else-if="o.etat === 'brouillon' && aValiderParMoi(o) && onglet !== 'autorisation'"
+        label="Répondre à la demande"
+        size="sm"
+        icon="ri:shield-check-line"
+        is-icon-left
+        @click="onglet = 'autorisation'"
+      />
+      <CspButton
+        v-else-if="o.etat === 'brouillon' && o.validationEtat === 'validee' && restantsAnnonce && peutCreer()"
+        label="Compléter l'annonce"
+        size="sm"
+        icon="ri:arrow-right-line"
+        @click="completer"
+      />
       <template v-if="peutPublier">
         <CspButton
-          v-if="o.etat === 'brouillon' && o.validationEtat === 'non_demandee' && socleComplet(o)"
-          label="Demander l'autorisation"
-          size="sm"
-          icon="ri:send-plane-line"
-          is-icon-left
-          @click="demandeOuverte = true"
-        />
-        <CspButton
-          v-else-if="o.etat === 'brouillon' && o.validationEtat === 'validee'"
-          label="Vérifier et publier"
+          v-if="o.etat === 'brouillon' && o.validationEtat === 'validee' && !restantsAnnonce"
+          label="Publier"
           size="sm"
           icon="ri:arrow-right-line"
           @click="aller(ecranApercu(o))"
@@ -327,21 +394,8 @@ function confirmerRetrait() {
       </template>
     </template>
 
-    <!-- Bloc « Autorisation » (doc PO, section 4), tant que l'offre n'est pas publiée (Alice, 11/12/2026) -->
     <template
-      v-if="o.etat === 'brouillon'"
-      #avant-onglets
-    >
-      <div class="fond fond--haut">
-        <BlocAutorisation
-          :offre="o"
-          @demander="demandeOuverte = true"
-          @references="allerReferences"
-        />
-      </div>
-    </template>
-    <template
-      v-else-if="o.etat === 'publiee' && restants <= 7 && !lectureSeule"
+      v-if="o.etat === 'publiee' && restants <= 7 && !lectureSeule"
       #avant-onglets
     >
       <div class="fond fond--haut">
@@ -385,6 +439,14 @@ function confirmerRetrait() {
               {{ groupeActif.aide }}
             </p>
           </header>
+          <!-- Autorisée, pas encore complète : ce qu'il reste à remplir avant de publier (Alice, 16/12/2026) -->
+          <CspCallout
+            v-if="o.etat === 'brouillon' && o.validationEtat === 'validee' && restantsAnnonce && groupeActif.id === 'annonce'"
+            variant="success"
+            title-as="h3"
+            :title="`Recrutement autorisé ${leComplet(o.validationObtenueLe)}`"
+            :description="`Avant de publier, il reste à remplir : ${champs.filter(c => !c.ok).map(c => c.label).join(', ').toLowerCase()}.`"
+          />
           <BlocEtape
             v-for="e in etapesDe(o).filter(x => x.groupe === groupeActif!.id)"
             :key="e.id"
@@ -395,9 +457,17 @@ function confirmerRetrait() {
             :edition="edition === e.id"
             @update:edition="(v: boolean) => (edition = v ? e.id : null)"
             @enregistre="enregistreBloc"
+            @renvoyer="envoyerDemande"
           />
         </section>
 
+        <OngletAutorisation
+          v-else-if="onglet === 'autorisation'"
+          :offre="o"
+          @aller="remplir"
+          @references="allerReferences"
+          @completer="completer"
+        />
         <OngletRecrutement
           v-else-if="onglet === 'recrutement'"
           :offre="o"
@@ -410,12 +480,6 @@ function confirmerRetrait() {
       </div>
     </div>
 
-    <!-- Depuis la page de l'offre, « Remplir » ouvre le formulaire à l'étape du champ (Alice, 11/12/2026). -->
-    <TiroirDemande
-      v-model:open="demandeOuverte"
-      :offre="o"
-      @aller="(partie: PartieOffre) => aller({ nom: 'rediger', id: o.id, etape: etapesDe(o).findIndex(e => e.id === partie) + 1 })"
-    />
     <GardeSocle :offre="o" />
 
     <CspDialog

@@ -6,7 +6,7 @@ import type { Offre } from '../variants/mvp/store'
 import type { Utilisateur } from '@/api/utilisateur'
 import type { components } from '@/types/api'
 import { RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatures'
-import { dateTri, db, UTILISATEUR } from '../variants/mvp/store'
+import { compte, dateTri, db, UTILISATEUR } from '../variants/mvp/store'
 import { referenceCsp } from '../variants/mvp/suivi'
 import { candidaturesDe, ETAPES } from './candidatures'
 import { roleDe } from './roles'
@@ -62,9 +62,9 @@ const ACTIONS: Utilisateur['authorized_actions'] = [
 ]
 
 export function utilisateur(): Utilisateur {
-  const [prenom = '', ...nom] = UTILISATEUR.split(' ')
+  const [prenom = '', ...nom] = compte.nom.split(' ')
   return {
-    email: 'camille.moreau@example.gouv.fr',
+    email: `${compte.nom.toLowerCase().replace(' ', '.')}@example.gouv.fr`,
     prenom,
     nom: nom.join(' '),
     authorized_actions: [],

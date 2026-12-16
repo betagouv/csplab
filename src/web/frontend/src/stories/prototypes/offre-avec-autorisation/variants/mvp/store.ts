@@ -210,6 +210,7 @@ export interface Offre {
   validationEtat: EtatValidation
   validations?: ValidationOffre[]
   validationDemandeeLe?: string
+  validationDemandeePar?: string
   validationObtenueLe?: string
   modifieeDepuisValidation?: boolean
   propositions?: Proposition[]
@@ -217,8 +218,9 @@ export interface Offre {
   /**
    * Correction demandée par un valideur. `champs` : champs du socle visés (clés de SOCLE), avec leur valeur au moment de
    * la demande ; un champ reste « à corriger » (en erreur) tant que sa valeur n'a pas changé (Alice, 11/12/2026).
+   * `commentaires` : ce qu'il faut corriger, champ par champ (Alice, 16/12/2026) ; `commentaire` : message général.
    */
-  correction?: { nom: string, par: string, le: string, commentaire: string, champs?: Record<string, string> }
+  correction?: { nom: string, par: string, le: string, commentaire: string, champs?: Record<string, string>, commentaires?: Record<string, string> }
   /** Valeurs du socle au moment de l'autorisation : en modifier une annule l'autorisation (doc PO, section 4). */
   socleAutorise?: Record<string, string>
 
@@ -435,7 +437,10 @@ export interface Organisme {
 
 export const VERSANTS = ['Fonction publique de l\'État', 'Fonction publique territoriale', 'Fonction publique hospitalière']
 
+/** Autrice des données de démonstration, et compte connecté par défaut. */
 export const UTILISATEUR = 'Camille Moreau'
+/** Compte connecté, choisi par la story (Alice, 16/12/2026) : le proto se regarde comme demandeur ou comme valideur. */
+export const compte = reactive({ nom: UTILISATEUR })
 
 // --- Dates (ISO, relatives à aujourd'hui pour que la démonstration reste juste) ---
 
@@ -657,8 +662,8 @@ function socle() {
 
 /** Offre que le compte connecté doit valider : créée par quelqu'un d'autre, validation demandée, il fait partie des valideurs. */
 export function aValiderParMoi(o: Offre): boolean {
-  return Boolean(o.creePar) && o.creePar !== UTILISATEUR && o.validationEtat === 'en_attente'
-    && (o.validations ?? []).some(v => v.decision === 'attente' && v.valideurs.includes(UTILISATEUR))
+  return (o.creePar || UTILISATEUR) !== compte.nom && o.validationEtat === 'en_attente'
+    && (o.validations ?? []).some(v => v.decision === 'attente' && v.valideurs.includes(compte.nom))
 }
 
 /** Contenu de l'annonce proposé à partir d'une fiche : repris tel quel, à adapter pour les candidats. */
@@ -684,7 +689,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // Changer la version à chaque modification des données de démo : les onglets déjà ouverts repartent alors des nouvelles
 // données au lieu de garder l'ancienne copie (Alice part toujours de « Mes offres », dans le même onglet).
-const CLE = 'csplab-proto-offre-autorisation-v7'
+const CLE = 'csplab-proto-offre-autorisation-v10'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -738,7 +743,7 @@ function offresMvp(fiches: Fiche[]): Offre[] {
   // Réponses du circuit (Bureau recrutement, Bureau budget) pour les offres de démonstration.
   const GR = (): ValidationOffre => ({ nom: 'Bureau recrutement', valideurs: ['Camille Moreau', 'Anne Dubois'], decision: 'attente' })
   const GB = (): ValidationOffre => ({ nom: 'Bureau budget', valideurs: ['Paul Martin'], decision: 'attente' })
-  const ok = (v: ValidationOffre, par: string, j: number): ValidationOffre => ({ ...v, decision: 'accord', par, le: dateLongue(J(j)) })
+  const ok = (v: ValidationOffre, par: string, j: number): ValidationOffre => ({ ...v, decision: 'accord', par, le: `${dateLongue(J(j))} à 16:40` })
   const demande = { motifRecrutement: 'Remplacement', agentRemplace: 'Sophie Laurent', motifDepart: 'Mutation' }
   return [
     // Brouillon à compléter (créé hier) : socle incomplet (statut du poste, motif)
@@ -752,12 +757,12 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       nbPostes: '2',
       dateFin: J(45),
       validationEtat: 'en_attente',
-      validationDemandeeLe: dateLongue(J(-3)),
+      validationDemandeeLe: `${dateLongue(J(-3))} à 10:22`,
       validations: [ok(GR(), 'Anne Dubois', -1), GB()],
       modifieLe: dateLongue(J(-1)),
       historique: [
         { date: dateLongue(J(-6)), texte: 'Offre créée (formulaire vide)', par: UTILISATEUR },
-        { date: dateLongue(J(-3)), texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
+        { date: `${dateLongue(J(-3))} à 10:22`, texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
         { date: dateLongue(J(-1)), texte: 'Autorisation accordée par Anne Dubois (Bureau recrutement)', par: 'Anne Dubois' },
       ],
     },
@@ -787,14 +792,14 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       lieu: 'Sète (34)',
       nbPostes: '3',
       validationEtat: 'non_demandee',
-      validationDemandeeLe: dateLongue(J(-5)),
+      validationDemandeeLe: `${dateLongue(J(-5))} à 14:05`,
       validations: [ok(GR(), 'Anne Dubois', -4), { ...GB() }],
-      correction: { nom: 'Bureau budget', par: 'Paul Martin', le: dateLongue(J(-2)), commentaire: 'Le schéma d\'emploi prévoit 2 postes d\'accueil à Sète, pas 3. Merci de corriger le nombre de postes.', champs: { nbPostes: '3' } },
+      correction: { nom: 'Bureau budget', par: 'Paul Martin', le: `${dateLongue(J(-2))} à 15:10`, commentaire: '', champs: { nbPostes: '3', motifRecrutement: 'Remplacement' }, commentaires: { nbPostes: 'Le schéma d\'emploi prévoit 2 postes d\'accueil à Sète, pas 3.', motifRecrutement: 'Les contrats en cours se terminent : ce sont des renouvellements, pas des remplacements.' } },
       historique: [
         { date: dateLongue(J(-7)), texte: 'Offre créée (formulaire vide)', par: UTILISATEUR },
-        { date: dateLongue(J(-5)), texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
+        { date: `${dateLongue(J(-5))} à 14:05`, texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
         { date: dateLongue(J(-4)), texte: 'Autorisation accordée par Anne Dubois (Bureau recrutement)', par: 'Anne Dubois' },
-        { date: dateLongue(J(-2)), texte: 'Correction demandée par Paul Martin (Bureau budget) : « Le schéma d\'emploi prévoit 2 postes d\'accueil à Sète, pas 3. Merci de corriger le nombre de postes. »', par: 'Paul Martin' },
+        { date: `${dateLongue(J(-2))} à 15:10`, texte: 'Correction demandée par Paul Martin (Bureau budget) : Nombre de postes « Le schéma d\'emploi prévoit 2 postes d\'accueil à Sète, pas 3. » ; Motif de recrutement « Les contrats en cours se terminent : ce sont des renouvellements, pas des remplacements. »', par: 'Paul Martin' },
       ],
     },
     // Autorisée, annonce complète : il reste à publier ; les valideurs ont rempli code poste, RIFSEEP et cycle
@@ -806,14 +811,37 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       groupeRifseep: 'Groupe 3',
       cycleTravail: 'Cycle 38 h 30 hebdomadaires, avec RTT',
       validationEtat: 'validee',
-      validationDemandeeLe: dateLongue(J(-8)),
-      validationObtenueLe: dateLongue(J(-2)),
+      validationDemandeeLe: `${dateLongue(J(-8))} à 09:30`,
+      validationObtenueLe: `${dateLongue(J(-2))} à 16:40`,
       validations: [ok(GR(), 'Anne Dubois', -6), ok(GB(), 'Paul Martin', -2)],
       historique: [
         { date: dateLongue(J(-10)), texte: 'Offre créée (formulaire vide)', par: UTILISATEUR },
-        { date: dateLongue(J(-8)), texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
+        { date: `${dateLongue(J(-8))} à 09:30`, texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
         { date: dateLongue(J(-6)), texte: 'Autorisation accordée par Anne Dubois (Bureau recrutement)', par: 'Anne Dubois' },
         { date: dateLongue(J(-2)), texte: 'Autorisation accordée par Paul Martin (Bureau budget) — recrutement autorisé', par: 'Paul Martin' },
+      ],
+    },
+    // Autorisée avant d'être complète (Alice, 16/12/2026) : le demandeur finit l'annonce, puis publie
+    {
+      ...base('OFF-2026-0159', 'FP-SG-2023-010', 'Chargé·e d\'accueil — site de Perpignan'),
+      ...demande,
+      lieu: 'Perpignan (66)',
+      creeLe: dateLongue(J(-4)),
+      missions: '',
+      tempsTravail: '',
+      codePoste: 'DREAL-OCC-ACC-0017',
+      groupeRifseep: 'Groupe 2',
+      cycleTravail: 'Cycle 38 h 30 hebdomadaires, avec RTT',
+      validationEtat: 'validee',
+      validationDemandeeLe: `${dateLongue(J(-4))} à 17:02`,
+      validationObtenueLe: `${dateLongue(J(-1))} à 16:40`,
+      validations: [ok(GR(), 'Anne Dubois', -3), ok(GB(), 'Paul Martin', -1)],
+      modifieLe: dateLongue(J(-1)),
+      historique: [
+        { date: dateLongue(J(-4)), texte: 'Offre créée (formulaire vide)', par: UTILISATEUR },
+        { date: `${dateLongue(J(-4))} à 17:02`, texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
+        { date: `${dateLongue(J(-3))} à 16:40`, texte: 'Autorisation accordée par Anne Dubois (Bureau recrutement)', par: 'Anne Dubois' },
+        { date: `${dateLongue(J(-1))} à 16:40`, texte: 'Autorisation accordée par Paul Martin (Bureau budget) — recrutement autorisé', par: 'Paul Martin' },
       ],
     },
     // Refusée : état final, consultable, à dupliquer pour relancer
@@ -823,11 +851,11 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       statutPoste: 'Création de poste',
       dateVacance: '',
       validationEtat: 'refusee',
-      validationDemandeeLe: dateLongue(J(-12)),
-      validations: [ok(GR(), 'Anne Dubois', -11), { ...GB(), decision: 'refus', par: 'Paul Martin', le: dateLongue(J(-9)), commentaire: 'Pas de création de poste possible sur le programme 217 cette année.' }],
+      validationDemandeeLe: `${dateLongue(J(-12))} à 11:48`,
+      validations: [ok(GR(), 'Anne Dubois', -11), { ...GB(), decision: 'refus', par: 'Paul Martin', le: `${dateLongue(J(-9))} à 09:15`, commentaire: 'Pas de création de poste possible sur le programme 217 cette année.' }],
       historique: [
         { date: dateLongue(J(-14)), texte: 'Offre créée (formulaire vide)', par: UTILISATEUR },
-        { date: dateLongue(J(-12)), texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
+        { date: `${dateLongue(J(-12))} à 11:48`, texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: UTILISATEUR },
         { date: dateLongue(J(-11)), texte: 'Autorisation accordée par Anne Dubois (Bureau recrutement)', par: 'Anne Dubois' },
         { date: dateLongue(J(-9)), texte: 'Recrutement refusé par Paul Martin (Bureau budget) : « Pas de création de poste possible sur le programme 217 cette année. »', par: 'Paul Martin' },
       ],
@@ -1053,6 +1081,8 @@ const GEO: Record<string, [string, string]> = {
   'Montpellier (34)': ['520 allée Henri II de Montmorency, 34000 Montpellier', '43,6119 · 3,8999'],
   'Toulouse (31)': ['1 rue de la Cité administrative, 31000 Toulouse', '43,6106 · 1,4436'],
   'Nîmes (30)': ['5 rue Saint-Rémy, 30000 Nîmes', '43,8336 · 4,3591'],
+  'Sète (34)': ['1 quai de la Résistance, 34200 Sète', '43,4045 · 3,6960'],
+  'Perpignan (66)': ['24 quai Sadi-Carnot, 66000 Perpignan', '42,7010 · 2,8940'],
 }
 function avecLieux(b: Base): Base {
   for (const o of b.offres) {
@@ -1095,6 +1125,11 @@ export function le(date: string | undefined): string {
   return /^(?:Aujourd'hui|Hier)/.test(date) ? date.charAt(0).toLowerCase() + date.slice(1) : `le ${date}`
 }
 
+/** « le 13 décembre 2026 à 10:22 » : date complète, même le jour même, pour suivre une demande dans le temps (Alice, 16/12/2026). */
+export function leComplet(date: string | undefined): string {
+  return le(date?.replace(/^Aujourd'hui, /, `${dateLongue(aujourdhui())} à `))
+}
+
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
 
 /** Clé de tri d'une date affichée (« 12 octobre 2026 », « Hier, 16:12 », « Aujourd'hui, 14:25 »). */
@@ -1113,11 +1148,16 @@ export function maintenant(): string {
   return `Aujourd'hui, ${heure()}`
 }
 
+/** Droit de créer et de rédiger des offres : un valideur ne l'a pas forcément. */
+export function peutCreer(): boolean {
+  return Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.creer)
+}
+
 export const fiche = (id: string) => db.fiches.find(f => f.id === id)
 export const offre = (id: string) => db.offres.find(o => o.id === id)
 export const offresDe = (ficheId: string) => db.offres.filter(o => o.ficheId === ficheId)
 
-export function journal(o: Offre, texte: string, par: string | undefined = UTILISATEUR) {
+export function journal(o: Offre, texte: string, par: string | undefined = compte.nom) {
   o.modifieLe = maintenant()
   o.historique.push({ date: maintenant(), texte, par })
   sauvegarder()
@@ -1225,6 +1265,7 @@ export function nouvelleOffre(f: Fiche | undefined, origineContenu: OrigineConte
     ...socle(),
     ...annonce,
     nbPostes: '',
+    creePar: compte.nom,
     id: `OFF-2026-0${prochainNumero('', db.offres.filter(x => x.id.startsWith('OFF-2026-')))}`,
     ficheId: f?.id ?? '',
     etat: 'brouillon',
@@ -1334,6 +1375,13 @@ export function champsACorriger(o: Offre): string[] {
   return SOCLE.filter(s => s.cle in c && v[s.cle] === c[s.cle]).map(s => s.label)
 }
 
+/** Ce que le valideur demande de corriger, champ par champ : `fait` dès que la valeur a changé (Alice, 16/12/2026). */
+export function corrections(o: Offre): { cle: string, label: string, commentaire: string, fait: boolean }[] {
+  const reste = champsACorriger(o)
+  return SOCLE.filter(s => o.correction?.champs && s.cle in o.correction.champs)
+    .map(s => ({ cle: s.cle, label: s.label, commentaire: o.correction!.commentaires?.[s.cle] ?? '', fait: !reste.includes(s.label) }))
+}
+
 export function valeursSocle(o: Offre): Record<string, string> {
   return Object.fromEntries(SOCLE.map(c => [c.cle, String(o[c.cle] ?? '') + (c.cle === 'dateVacance' && o.dateVacanceInconnue ? ' (non connue)' : '')]))
 }
@@ -1369,7 +1417,7 @@ export function restaurerSocle(o: Offre) {
  * Compte connecté valideur de l'offre : désigné dans une autorisation du circuit de l'offre. Hypothèse du proto
  * (Alice, 11/12/2026, à confirmer) : on ne répond pas à sa propre demande, même en étant valideur.
  */
-export function estValideur(o: Offre, nom = UTILISATEUR): boolean {
+export function estValideur(o: Offre, nom = compte.nom): boolean {
   if ((o.creePar || UTILISATEUR) === nom) {
     return false
   }
@@ -1385,6 +1433,7 @@ export function demanderValidation(o: Offre) {
   })
   o.correction = undefined
   o.validationDemandeeLe = maintenant()
+  o.validationDemandeePar = compte.nom
   journal(o, `Autorisation demandée (${o.validations.map(v => v.nom).join(', ')})`)
   if (o.validations.every(v => v.decision === 'accord')) {
     autorisee(o)
@@ -1407,13 +1456,14 @@ export function retirerDemande(o: Offre) {
 }
 
 /** Réponse d'un valideur : autoriser, demander une correction ou refuser (commentaire obligatoire pour les deux derniers). */
-export function repondre(o: Offre, i: number, decision: 'accord' | 'correction' | 'refus', par: string, commentaire?: string, champs?: string[]) {
+export function repondre(o: Offre, i: number, decision: 'accord' | 'correction' | 'refus', par: string, commentaire?: string, commentaires: Record<string, string> = {}) {
   const v = o.validations![i]!
   if (decision === 'correction') {
     o.validationEtat = 'non_demandee'
     const valeurs = valeursSocle(o)
-    o.correction = { nom: v.nom, par, le: maintenant(), commentaire: commentaire ?? '', champs: Object.fromEntries((champs ?? []).map(c => [c, valeurs[c] ?? ''])) }
-    journal(o, `Correction demandée par ${par} (${v.nom}) : « ${commentaire} »`, par)
+    o.correction = { nom: v.nom, par, le: maintenant(), commentaire: commentaire ?? '', champs: Object.fromEntries(Object.keys(commentaires).map(c => [c, valeurs[c] ?? ''])), commentaires }
+    const details = [...corrections(o).map(c => `${c.label} « ${c.commentaire} »`), ...(commentaire ? [`« ${commentaire} »`] : [])]
+    journal(o, `Correction demandée par ${par} (${v.nom}) : ${details.join(' ; ')}`, par)
     return
   }
   v.decision = decision
@@ -1498,7 +1548,7 @@ export function retirer(o: Offre, mode: 'automatique' | 'manuel' | 'urgence' | '
   }
   o.etat = 'retiree'
   o.retireeLe = maintenant()
-  journal(o, { automatique: 'Retrait automatique à la date limite', manuel: 'Offre retirée', urgence: 'Offre retirée en urgence (avant un mois)', pause: 'Offre mise en pause' }[mode], mode === 'automatique' ? undefined : UTILISATEUR)
+  journal(o, { automatique: 'Retrait automatique à la date limite', manuel: 'Offre retirée', urgence: 'Offre retirée en urgence (avant un mois)', pause: 'Offre mise en pause' }[mode], mode === 'automatique' ? undefined : compte.nom)
 }
 
 export function arreterSupport(o: Offre, id: string) {

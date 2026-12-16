@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import type { PartieOffre } from './etapes'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import { manquesAnnonce } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
-import BlocAutorisation from './BlocAutorisation.vue'
+import BandeauAutorisation from './BandeauAutorisation.vue'
+import { allerAuChamp as montrerChamp } from './demande'
 import { etapesDe } from './etapes'
 import GardeSocle from './GardeSocle.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import ParcoursOffre from './ParcoursOffre.vue'
-import { db, estValideur, heure, sauvegarder, titreAffiche, UTILISATEUR } from './store'
+import { aValiderParMoi, compte, db, heure, sauvegarder, titreAffiche } from './store'
 import { etatPreparation, socleComplet } from './suivi'
 import TexteEtoile from './TexteEtoile.vue'
 import TiroirDemande from './TiroirDemande.vue'
@@ -19,7 +20,7 @@ import TiroirDemande from './TiroirDemande.vue'
 // Créer une offre (retour Alice du 25/11/2026) : formulaire vide (bouton « Créer une offre ») ou pré-rempli
 // (« Dupliquer » dans le menu « … » d'une offre), sans écran de choix. Une page par étape. Enregistrement automatique :
 // on peut quitter à tout moment. « Publier » s'active dès que tous les champs obligatoires sont remplis.
-const props = defineProps<{ id: string, etape?: number }>()
+const props = defineProps<{ id: string, etape?: number, demande?: boolean }>()
 const { aller, notifier } = useNav()
 const o = computed(() => db.offres.find(x => x.id === props.id)!)
 // Statut qui suit le remplissage (Alice, 30/11/2026) : « Prête à publier » dès que tous les champs obligatoires sont
@@ -28,9 +29,10 @@ const statut = computed(() => `En préparation · ${etatPreparation(o.value)}`)
 // Autorisation (doc PO, section 4) : la demande d'abord, possible dès que le socle est rempli ; publier ensuite.
 const autorisee = computed(() => o.value.validationEtat === 'validee')
 const aDemander = computed(() => o.value.validationEtat === 'non_demandee')
-const demandeOuverte = ref(false)
+// Ouvert dès la création d'une offre, pour savoir tout de suite ce que la demande attend (Alice, 16/12/2026).
+const demandeOuverte = ref(Boolean(props.demande))
 // En attente : seuls les valideurs modifient l'offre ; refusée : plus modifiable du tout.
-const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !estValideur(o.value)))
+const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !aValiderParMoi(o.value)))
 
 // L'étape peut aussi venir de l'adresse (?etape=3) : utile pour montrer ou capturer une étape précise.
 const etapeUrl = Number(new URLSearchParams(window.location.search).get('etape')) || undefined
@@ -46,32 +48,22 @@ watch(o, () => {
 }, { deep: true })
 
 const reste = computed(() => manquesAnnonce(o.value).length)
-const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier)
+const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === compte.nom)?.publier)
 const source = computed(() => (o.value.origineContenu === 'duplication' ? db.offres.find(x => x.id === o.value.sourceOffreId) : undefined))
 
 function quitter() {
   notifier('Offre enregistrée. Vous pouvez la reprendre à tout moment.')
   aller({ nom: 'offres' })
 }
-// « Vérifier et publier » (Alice, 10/12/2026) : le bouton de l'en-tête mène à l'étape « Aperçu et publication » ; c'est
+// « Publier » (Alice, 16/12/2026 ; avant, « Vérifier et publier ») : le bouton de l'en-tête mène à l'étape « Aperçu et publication » ; c'est
 // là que l'offre est publiée. Toujours actif : l'étape dit ce qui reste à remplir.
 function verifier() {
   parcours.value?.aller(etapeApercu.value)
 }
-// Depuis le panneau « Demande d'autorisation » (Alice, 11/12/2026) : ouvre l'étape du champ, le fait défiler au milieu
-// de l'écran, le signale un instant et y place le curseur. Le panneau reste ouvert.
+// Depuis le panneau « Demande d'autorisation » ou le bandeau : ouvre l'étape du champ et y place le curseur.
 async function allerAuChamp(partie: PartieOffre, label: string) {
   parcours.value?.aller(etapesDe(o.value).findIndex(e => e.id === partie) + 1)
-  await nextTick()
-  await nextTick()
-  const champ = [...document.querySelectorAll<HTMLElement>('.corps .champ')]
-    .find(c => c.querySelector('.champ__label')?.textContent?.trim().startsWith(label))
-  if (!champ) {
-    return
-  }
-  champ.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  champ.animate([{ backgroundColor: 'var(--background-alt-blue-france)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' })
-  champ.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [role="combobox"], button[role="radio"], [role="radio"]')?.focus({ preventScroll: true })
+  await montrerChamp('.corps', label)
 }
 function publier() {
   aller({ nom: 'publier', id: o.value.id })
@@ -104,7 +96,7 @@ function publier() {
       />
       <CspButton
         v-if="aDemander"
-        label="Demander l'autorisation"
+        :label="o.correction ? 'Renvoyer la demande' : 'Demander l\'autorisation'"
         size="sm"
         icon="ri:send-plane-line"
         is-icon-left
@@ -112,7 +104,7 @@ function publier() {
       />
       <CspButton
         v-else-if="autorisee"
-        :label="peutPublier ? 'Vérifier et publier' : 'Vérifier l\'offre'"
+        :label="peutPublier ? 'Publier' : 'Vérifier l\'offre'"
         size="sm"
         icon="ri:arrow-right-line"
         :disabled="etape === etapeApercu"
@@ -120,11 +112,11 @@ function publier() {
       />
     </template>
 
-    <BlocAutorisation
+    <BandeauAutorisation
       class="bandeau"
       :offre="o"
-      compact
       @demander="demandeOuverte = true"
+      @aller="allerAuChamp"
     />
 
     <ParcoursOffre
@@ -148,7 +140,7 @@ function publier() {
         />
         <CspButton
           v-if="aDemander"
-          label="Demander l'autorisation"
+          :label="o.correction ? 'Renvoyer la demande' : 'Demander l\'autorisation'"
           icon="ri:send-plane-line"
           is-icon-left
           @click="demandeOuverte = true"

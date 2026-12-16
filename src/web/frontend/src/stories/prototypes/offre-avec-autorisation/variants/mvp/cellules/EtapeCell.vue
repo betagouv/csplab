@@ -2,14 +2,14 @@
 import type { Offre } from '../store'
 import { computed } from 'vue'
 import { useNav } from '../nav'
-import { db, UTILISATEUR } from '../store'
+import { compte, db } from '../store'
 import { prochaineEtape } from '../suivi'
 
 // Prochaine étape : lien s'il y a quelque chose à faire, texte sinon. Jamais vide.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Offre }>()
 const { aller } = useNav()
-const e = computed(() => prochaineEtape(props.row, Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier)))
+const e = computed(() => prochaineEtape(props.row, Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.publier)))
 </script>
 
 <template>

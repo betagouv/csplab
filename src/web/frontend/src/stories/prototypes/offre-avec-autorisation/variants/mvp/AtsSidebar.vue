@@ -4,6 +4,7 @@ import CspSidebarGroup from '@/components/layout/CspSidebar/CspSidebarGroup.vue'
 import CspSidebarItem from '@/components/layout/CspSidebar/CspSidebarItem.vue'
 import CspSidebarLogo from '@/components/layout/CspSidebar/CspSidebarLogo.vue'
 import CspSidebarUser from '@/components/layout/CspSidebar/CspSidebarUser.vue'
+import { compte } from './store'
 
 // Navigation principale du MVP : offres d'emploi, recrutements, paramètres de l'organisme. La racine suit la route.
 defineProps<{ actif: 'accueil' | 'fiches' | 'offres' | 'recrutements' | 'parametres' }>()
@@ -38,7 +39,7 @@ defineProps<{ actif: 'accueil' | 'fiches' | 'offres' | 'recrutements' | 'paramet
         />
       </CspSidebarGroup>
       <template #footer>
-        <CspSidebarUser name="Camille Moreau" />
+        <CspSidebarUser :name="compte.nom" />
       </template>
     </CspSidebar>
   </aside>

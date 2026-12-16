@@ -3,7 +3,7 @@ import type { GroupeOffre, PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { computed, inject } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avancementEtape, champsObligatoires } from './aide'
+import { aCorrigerDans, avancementEtape, champsObligatoires } from './aide'
 import { etapesDe, GROUPES } from './etapes'
 import { NAV_ALLEGEE } from './nav'
 import TexteEtoile from './TexteEtoile.vue'
@@ -102,7 +102,7 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
                     name="ri:error-warning-fill"
                     :size="14"
                   />
-                  <TexteEtoile :texte="avancementEtape(e.total, e.reste, e.invalides)" />
+                  <TexteEtoile :texte="aCorrigerDans(offre, e.id) || avancementEtape(e.total, e.reste, e.invalides)" />
                 </span>
               </span>
             </template>
@@ -262,6 +262,11 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
   font-weight: 400;
   font-size: var(--csp-font-size-xs);
   color: var(--text-mention-grey);
+
+  > :deep(svg),
+  > :first-child:not(:last-child) {
+    flex-shrink: 0;
+  }
 
   &--ok {
     color: var(--text-default-success);

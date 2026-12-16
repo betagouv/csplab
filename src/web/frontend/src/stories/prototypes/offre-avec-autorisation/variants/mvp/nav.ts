@@ -6,7 +6,8 @@ import { inject } from 'vue'
 export type Ecran
   = | { nom: 'offres', filtre?: string }
     | { nom: 'creation', mode?: 'manuel' | 'duplication', offreId?: string }
-    | { nom: 'rediger', id: string, etape?: number }
+    /** `demande` : ouvre le panneau « Demande d'autorisation » à l'arrivée (création d'une offre). */
+    | { nom: 'rediger', id: string, etape?: number, demande?: boolean }
     | { nom: 'offre', id: string, section?: string }
     /** Pas un écran : publie l'offre, puis ouvre sa page (`publication.ts`). */
     | { nom: 'publier', id: string }
