@@ -27,6 +27,9 @@ def update_organisme_agent(
         utilisateur=utilisateur,
         organisme_id=organisme_id,
     )
+    PermissionService().check_not_own_organisme_role(
+        utilisateur=utilisateur, agent_id=agent_id
+    )
 
     liaisons = OrganismeAgentModel.objects.any_status_by_organisme_and_agent(
         organisme_id, agent_id
