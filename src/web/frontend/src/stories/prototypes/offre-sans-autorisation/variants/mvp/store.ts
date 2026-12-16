@@ -1070,8 +1070,8 @@ export function nouvelleOffre(f: Fiche | undefined, origineContenu: OrigineConte
         corps: depuis.corps,
         grade: depuis.grade,
         infosComplementaires: depuis.infosComplementaires,
-        // Une offre créée dans l'ATS y gère toujours ses candidatures (retour PO, 27/11/2026), même copiée d'une offre téléversée.
-        modeCandidature: 'ats' as const,
+        // Mode de candidature repris (Alice, 16/12/2026), sauf d'une offre téléversée : la copie est créée dans l'ATS.
+        ...(depuis.origineContenu === 'televersement' ? { modeCandidature: 'ats' as const } : { modeCandidature: depuis.modeCandidature, courrielCandidature: depuis.courrielCandidature, urlCandidature: depuis.urlCandidature }),
         pieces: { ...depuis.pieces },
         questions: [...depuis.questions],
       }

@@ -923,3 +923,11 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 ## Tableau « Mes offres d'emploi » : nom du service retiré (Alice, 15/12/2026)
 
 - Sous l'intitulé, seul le lieu reste : le nom du service n'est pas disponible pour l'instant. La recherche ne porte plus dessus non plus.
+
+## Étape « Mode de candidature » (Alice, 16/12/2026)
+
+- Nouvelle étape en tête de « Formulaire de candidature » : dans l'ATS (par défaut), par courriel (adresse obligatoire) ou sur une autre plateforme (lien obligatoire). Le format est contrôlé en quittant le champ. Remplace la règle du 27/11/2026 : « une offre créée dans l'ATS y gère toujours ses candidatures ».
+- Hors ATS : « Documents » et « Questions » restent dans le parcours, avec un message à la place des champs. À trancher : les masquer.
+- L'aperçu candidat donne l'adresse ou le lien ; pas d'onglet « Recrutement » après la publication.
+- Une offre créée ici mais hors ATS se modifie, se prolonge, se met en pause et se duplique (avec son mode). Seule une offre téléversée reste en lecture seule.
+- À trancher : après la publication, le mode est verrouillé comme le reste de la partie. Une erreur dans l'adresse ou le lien ne peut donc pas être corrigée.

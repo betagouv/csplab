@@ -19,6 +19,10 @@ const emit = defineEmits<{ choisir: [id: PartieOffre, n: number], apercu: [] }>(
 // (coche verte, nombre de champs obligatoires restants, alerte), « Facultatif » n'est plus écrit.
 const allegee = inject(NAV_ALLEGEE, false)
 const champs = computed(() => champsObligatoires(props.offre))
+// Candidatures hors ATS : ni documents ni questions à demander (Alice, 16/12/2026).
+function avancement(e: { id: PartieOffre, total: number, reste: number, invalides: number }) {
+  return props.offre.modeCandidature !== 'ats' && ['documents', 'formulaire'].includes(e.id) ? 'Rien à remplir' : avancementEtape(e.total, e.reste, e.invalides)
+}
 function etat(id: string) {
   const c = champs.value.filter(x => x.partie === id)
   return { total: c.length, reste: c.filter(x => !x.ok).length, invalides: c.filter(x => x.invalide).length }
@@ -64,7 +68,7 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
             <template v-if="allegee">
               <span class="etape__num">{{ e.n }}</span>
               <span class="etape__titre">{{ e.titre }}</span>
-              <span class="sr-only">, {{ avancementEtape(e.total, e.reste, e.invalides).replace('*', '') }}</span>
+              <span class="sr-only">, {{ avancement(e).replace('*', '') }}</span>
               <CspIcon
                 v-if="e.invalides"
                 class="etape__etat etape__etat--erreur"
@@ -102,7 +106,7 @@ const groupes = computed(() => GROUPES.map((g, gi) => ({
                     name="ri:error-warning-fill"
                     :size="14"
                   />
-                  <TexteEtoile :texte="avancementEtape(e.total, e.reste, e.invalides)" />
+                  <TexteEtoile :texte="avancement(e)" />
                 </span>
               </span>
             </template>

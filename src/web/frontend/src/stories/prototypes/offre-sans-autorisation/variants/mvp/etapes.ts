@@ -4,12 +4,12 @@
 // Retirées : « Informations internes » (France Travail, référence interne), « Étapes de recrutement » et
 // « Équipe de recrutement ».
 
-export type PartieOffre = 'organisme' | 'poste' | 'metier' | 'cadre' | 'profil' | 'lieu' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
+export type PartieOffre = 'organisme' | 'poste' | 'metier' | 'cadre' | 'profil' | 'lieu' | 'mode' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
 export type GroupeOffre = 'annonce' | 'candidature' | 'diffusion'
 
 export const GROUPES: { id: GroupeOffre, titre: string, aide: string, icone: string }[] = [
   { id: 'annonce', titre: 'Annonce visible du candidat', aide: 'Ce que liront les candidats sur Choisir le Service Public.', icone: 'ri:eye-line' },
-  { id: 'candidature', titre: 'Formulaire de candidature', aide: 'Ce que vous demandez aux candidats quand ils postulent. Les candidatures arrivent dans l\'ATS.', icone: 'ri:settings-3-line' },
+  { id: 'candidature', titre: 'Formulaire de candidature', aide: 'Comment les candidats postulent, et ce que vous leur demandez.', icone: 'ri:settings-3-line' },
   // Partie 3 (revue UI équipe, 27/11/2026) : où l'offre est diffusée et où arrivent les candidatures.
   { id: 'diffusion', titre: 'Diffusion de l\'offre', aide: 'Où l\'offre est publiée, et jusqu\'à quand.', icone: 'ri:megaphone-line' },
 ]
@@ -24,6 +24,8 @@ const ETAPES_CLASSIQUES: Etape[] = [
   { id: 'cadre', groupe: 'annonce', titre: 'Le cadre du recrutement', aide: 'Indique aux candidats les conditions d\'accès au poste.' },
   // Environnement après le cadre (Alice, 10/12/2026).
   { id: 'lieu', groupe: 'annonce', titre: 'L\'environnement de travail', aide: 'Permet aux candidats de mieux connaître leur futur employeur.' },
+  // En tête de la partie (Alice, 16/12/2026) : dans l'ATS, par courriel ou sur une autre plateforme.
+  { id: 'mode', groupe: 'candidature', titre: 'Mode de candidature', aide: 'Choisissez où les candidats envoient leur candidature.' },
   // Documents d'abord : le plus utilisé (CV, lettre de motivation) ; les questions ensuite (retour PO, 27/11/2026).
   { id: 'documents', groupe: 'candidature', titre: 'Documents', aide: 'Pièces que les candidats joignent à leur candidature.' },
   { id: 'formulaire', groupe: 'candidature', titre: 'Questions', aide: 'Questions posées au candidat au moment où il postule.' },
@@ -44,6 +46,8 @@ const ETAPES_ENTONNOIR: Etape[] = [
   // Le poste : missions, lieu d'exercice et conditions de travail ; l'intitulé est dans le cadre (Alice, 10/12/2026).
   { id: 'poste', groupe: 'annonce', titre: 'Le poste', aide: 'Les missions, le lieu d\'exercice et les conditions de travail.' },
   { id: 'profil', groupe: 'annonce', titre: 'Le profil recherché', aide: 'Permet aux candidats de se projeter dans le poste.' },
+  // En tête de la partie (Alice, 16/12/2026) : dans l'ATS, par courriel ou sur une autre plateforme.
+  { id: 'mode', groupe: 'candidature', titre: 'Mode de candidature', aide: 'Choisissez où les candidats envoient leur candidature.' },
   // Documents d'abord : le plus utilisé (CV, lettre de motivation) ; les questions ensuite (retour PO, 27/11/2026).
   { id: 'documents', groupe: 'candidature', titre: 'Documents', aide: 'Pièces que les candidats joignent à leur candidature.' },
   { id: 'formulaire', groupe: 'candidature', titre: 'Questions', aide: 'Questions posées au candidat au moment où il postule.' },

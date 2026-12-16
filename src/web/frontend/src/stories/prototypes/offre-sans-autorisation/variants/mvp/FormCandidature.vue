@@ -6,8 +6,8 @@ import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmen
 import ListEditor from '../../shared/ListEditor.vue'
 import { PIECES } from './store'
 
-// Paramétrage des candidatures, en deux étapes : « Formulaire » (questions) et « Documents » (pièces demandées). Les candidats postulent
-// toujours dans l'ATS (plus de choix « par courriel » ni « sur un site externe »).
+// Paramétrage des candidatures, en deux étapes : « Formulaire » (questions) et « Documents » (pièces demandées). Seulement si
+// les candidats postulent dans l'ATS : sinon un message remplace les champs (étape « Mode de candidature », 16/12/2026).
 // Une fois l'offre publiée, ce qui est demandé aux candidats est verrouillé (des candidats ont déjà postulé).
 // `lecture` : page de l'offre. Mêmes lignes qu'en modification, avec la valeur choisie (Alice, 30/11/2026).
 const props = defineProps<{ offre: Offre, partie: 'formulaire' | 'documents', verrouille?: boolean, lecture?: boolean }>()
@@ -34,7 +34,6 @@ const AFFICHAGES = [
   { value: 'non', label: 'Non posée' },
   { value: 'posee', label: 'Posée' },
 ]
-// Partie 3 « Diffusion » : si les candidatures sont gérées hors de l'ATS, il n'y a rien à paramétrer ici.
 const horsAts = computed(() => o.value.modeCandidature !== 'ats')
 
 const EXIGENCES = [
@@ -46,7 +45,7 @@ const EXIGENCES = [
 
 <template>
   <p
-    v-if="verrouille && !lecture"
+    v-if="verrouille && !lecture && !horsAts"
     class="verrou"
   >
     Offre publiée : ce qui est demandé aux candidats ne peut plus changer, des candidats ont déjà postulé.
@@ -55,11 +54,11 @@ const EXIGENCES = [
     v-if="horsAts"
     class="verrou"
   >
-    Candidatures gérées hors de l'ATS (choix fait dans la partie « Diffusion ») : ces paramètres ne s'appliquent pas.
+    Rien à remplir ici : les candidats postulent {{ o.modeCandidature === 'courriel' ? 'par courriel' : 'sur une autre plateforme' }}. {{ partie === 'documents' ? 'Les documents' : 'Les questions' }} ne se demandent que pour les candidatures dans l'ATS.
   </p>
 
   <div
-    v-if="partie === 'documents'"
+    v-if="!horsAts && partie === 'documents'"
     class="groupe"
   >
     <h3 class="groupe__titre">
@@ -100,7 +99,7 @@ const EXIGENCES = [
   </div>
 
   <div
-    v-if="partie === 'formulaire'"
+    v-if="!horsAts && partie === 'formulaire'"
     class="groupe"
   >
     <h3 class="groupe__titre">
@@ -141,7 +140,7 @@ const EXIGENCES = [
   </div>
 
   <div
-    v-if="partie === 'formulaire'"
+    v-if="!horsAts && partie === 'formulaire'"
     class="groupe"
   >
     <h3 class="groupe__titre">

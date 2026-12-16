@@ -148,7 +148,14 @@ const etiquettes = computed(() => [
       <p>
         Date limite de candidature : <strong>{{ offre.dateFin ? dateFr(offre.dateFin) : 'à renseigner' }}</strong>.
       </p>
-      <p v-if="pieces.length">
+      <!-- Selon le mode de candidature (Alice, 16/12/2026) -->
+      <p v-if="offre.modeCandidature === 'courriel'">
+        Envoyez votre candidature par courriel à : <strong>{{ offre.courrielCandidature || 'adresse à renseigner' }}</strong>.
+      </p>
+      <p v-else-if="offre.modeCandidature === 'externe'">
+        Déposez votre candidature sur : <strong>{{ offre.urlCandidature || 'lien à renseigner' }}</strong>
+      </p>
+      <p v-else-if="pieces.length">
         Pièces demandées : {{ pieces.join(', ') }}.
       </p>
     </section>

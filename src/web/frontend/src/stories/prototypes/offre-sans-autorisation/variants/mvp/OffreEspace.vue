@@ -23,7 +23,7 @@ import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche, UTILISATEUR } from './store'
-import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, statutHorsLigne } from './suivi'
+import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, statutHorsLigne, televersee } from './suivi'
 import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
@@ -44,17 +44,17 @@ const ETATS = {
 const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]))
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier))
 const modifiable = computed(() => o.value.etat !== 'archivee')
-// Offre gérée hors ATS (téléversée) : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
-const horsAts = computed(() => o.value.modeCandidature !== 'ats')
+// Offre téléversée : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
+const lectureSeule = computed(() => televersee(o.value))
 // Publication sur Choisir le Service Public : modifiable avant la mise en ligne ; ensuite, c'est « Prolonger ».
 function modifiableBloc(partie: PartieOffre) {
   return partie === 'publication'
     ? o.value.etat === 'brouillon'
-    : modifiable.value && (!horsAts.value || partie === 'diffusion')
+    : modifiable.value && (!lectureSeule.value || partie === 'diffusion')
 }
 const restants = computed(() => (o.value.dateFin ? joursRestants(o.value.dateFin) : 0))
 const enLigne = computed(() => o.value.etat === 'publiee' || o.value.etat === 'retiree')
-// Offre téléversée ou « Diffuser uniquement » : pas de recrutement dans l'ATS (revue UI, 27/11/2026).
+// Candidatures par courriel, sur une autre plateforme, ou offre téléversée : pas de recrutement dans l'ATS (revue UI, 27/11/2026).
 const avecRecrutement = computed(() => enLigne.value && o.value.modeCandidature === 'ats')
 
 const enregistre = ref(heure())
@@ -129,7 +129,7 @@ const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
 
 // --- Blocs : un seul en modification à la fois ---
 const edition = ref<PartieOffre | null>(null)
-const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefined : 'Verrouillé : des candidats ont déjà postulé'))
+const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefined : o.value.modeCandidature === 'ats' ? 'Verrouillé : des candidats ont déjà postulé' : 'Verrouillé : offre déjà publiée'))
 async function allerBloc(partie: PartieOffre, modifier = false) {
   onglet.value = groupeDe(partie).id
   if (modifier) {
@@ -174,11 +174,11 @@ const menu = computed(() => [
   {
     items: [
       ...(avecRecrutement.value ? [{ label: 'Voir le recrutement', icon: 'ri:team-line', onSelect: () => aller({ nom: 'recrutement', id: o.value.id }) }] : []),
-      ...(horsAts.value ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
+      ...(lectureSeule.value ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
       { label: 'Historique d\'activité', icon: 'ri:history-line', onSelect: () => (onglet.value = 'activite') },
     ],
   },
-  ...(o.value.etat === 'publiee' && peutPublier.value && !horsAts.value
+  ...(o.value.etat === 'publiee' && peutPublier.value && !lectureSeule.value
     ? [{ items: [{ label: 'Mettre en pause', icon: 'ri:stop-circle-line', onSelect: () => (retrait.value = true) }] }]
     : []),
 ])
@@ -292,7 +292,7 @@ function confirmerRetrait() {
           @click="aller(ecranApercu(o))"
         />
         <CspButton
-          v-else-if="enLigne && !horsAts"
+          v-else-if="enLigne && !lectureSeule"
           :label="pause ? 'Remettre en ligne' : 'Prolonger'"
           size="sm"
           :variant="pause || restants <= 7 ? 'primary' : 'secondary'"
@@ -304,7 +304,7 @@ function confirmerRetrait() {
     </template>
 
     <template
-      v-if="o.etat === 'publiee' && restants <= 7 && !horsAts"
+      v-if="o.etat === 'publiee' && restants <= 7 && !lectureSeule"
       #avant-onglets
     >
       <div class="fond fond--haut">
