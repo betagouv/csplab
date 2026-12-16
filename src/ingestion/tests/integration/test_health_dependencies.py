@@ -33,6 +33,18 @@ def worker_ping():
         yield ping
 
 
+@pytest.fixture(autouse=True)
+def disk_usage():
+    with patch("shutil.disk_usage") as usage:
+        usage.return_value = disk_with_free_ratio(0.5)
+        yield usage
+
+
+def disk_with_free_ratio(ratio):
+    total = 1000
+    return SimpleNamespace(total=total, free=total * ratio)
+
+
 def get(client, credential=PROBE_CREDENTIAL):
     return client.get(URL, headers={"X-Healthcheck-Token": credential})
 
@@ -95,16 +107,19 @@ def test_returns_503_when_the_database_is_down(client, redis_ping, worker_ping):
     assert response.json()["database"] == "error"
 
 
-def test_returns_503_when_free_disk_space_is_low(client, redis_ping, worker_ping):
-    total = 1000
-    with patch(
-        "api.health.shutil.disk_usage",
-        return_value=SimpleNamespace(total=total, free=total * DISK_MIN_FREE_RATIO / 2),
-    ):
-        response = get(client)
+@pytest.mark.parametrize(
+    ("free_ratio", "status_code", "disk"),
+    [(DISK_MIN_FREE_RATIO, 200, "ok"), (DISK_MIN_FREE_RATIO / 2, 503, "error")],
+)
+def test_checks_free_disk_space_against_the_threshold(
+    client, redis_ping, worker_ping, disk_usage, free_ratio, status_code, disk
+):
+    disk_usage.return_value = disk_with_free_ratio(free_ratio)
 
-    assert response.status_code == 503
-    assert response.json()["disk"] == "error"
+    response = get(client)
+
+    assert response.status_code == status_code
+    assert response.json()["disk"] == disk
 
 
 @pytest.mark.parametrize("credential", ["", "wrong", "é".encode()])
