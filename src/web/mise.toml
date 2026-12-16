@@ -192,6 +192,12 @@ depends = ["install:py"]
 shell = "bash -c"
 run = "python manage.py makemigrations --check"
 
+[tasks.memory]
+alias = "web:memory"
+description = "Measure the memory of a web process once Django is loaded"
+depends = ["install:py"]
+run = "python bin/measure_boot_memory.py measure"
+
 [tasks."lint:candidate-js"]
 alias = "web:lint:candidate-js"
 description = "Lint the candidate app JS (eslint)"
