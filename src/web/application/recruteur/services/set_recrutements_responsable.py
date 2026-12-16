@@ -72,6 +72,11 @@ def set_recrutements_responsable(
             recrutement_id: recrutement_agent.role
             for recrutement_id, recrutement_agent in existing_agent_roles.items()
         }
+        recrutements_revoques = {
+            recrutement_id
+            for recrutement_id, recrutement_agent in existing_agent_roles.items()
+            if recrutement_agent.date_revocation is not None
+        }
 
         failures: list[RecrutementResponsableFailure] = [
             {"recrutement_id": rid, "raison": str(RecrutementInexistant(rid))}
@@ -112,19 +117,21 @@ def set_recrutements_responsable(
                 "id": agent_id,
                 "role": AgentRecrutementRole.RESPONSABLE.value,
             }
-            ancien_role = anciens_roles.get(recrutement_id)
-            if ancien_role is not None and ancien_role != details["role"]:
-                details["old_role"] = ancien_role
+            if recrutement_id in recrutements_revoques:
+                action = AuditAction.RECRUTEMENT_AGENT_REINSTATED
+            elif recrutement_id in existing_agent_roles:
+                action = AuditAction.RECRUTEMENT_AGENT_UPDATED
+                ancien_role = anciens_roles[recrutement_id]
+                if ancien_role != details["role"]:
+                    details["old_role"] = ancien_role
+            else:
+                action = AuditAction.RECRUTEMENT_AGENT_ADDED
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
                 object_type=ObjectType.RECRUTEMENT,
                 object_id=recrutement_id,
-                action=(
-                    AuditAction.RECRUTEMENT_AGENT_UPDATED
-                    if recrutement_id in existing_agent_roles
-                    else AuditAction.RECRUTEMENT_AGENT_ADDED
-                ),
+                action=action,
                 details=details,
             )
 
