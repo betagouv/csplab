@@ -73,7 +73,7 @@ const televersement = computed(() => {
   return `Téléversée automatiquement ${le(o.value.creeLe)} · Candidatures gérées hors ATS`
 })
 const meta = computed(() => [
-  { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.sansLieuFixe ? 'Pas de lieu fixe' : o.value.lieu || 'Lieu à préciser' },
+  { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.lieu ? `${o.value.lieu}${o.value.sansLieuFixe ? ' · Poste itinérant' : ''}` : 'Lieu à préciser' },
   ...(o.value.categorie ? [{ icon: 'ri:price-tag-3-line', srLabel: 'Catégorie', label: `Catégorie ${o.value.categorie}` }] : []),
   ...(nature.value ? [{ icon: 'ri:user-line', srLabel: 'Nature de l\'emploi', label: nature.value }] : []),
   ...(o.value.nbPostes ? [{ icon: 'ri:group-line', srLabel: 'Postes', label: `${o.value.nbPostes} poste${Number(o.value.nbPostes) > 1 ? 's' : ''}` }] : []),

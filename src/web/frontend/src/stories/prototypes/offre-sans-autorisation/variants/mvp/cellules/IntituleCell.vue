@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Offre } from '../store'
+import { computed } from 'vue'
 import { useNav } from '../nav'
 
-// Intitulé, puis le lieu. Nom du service retiré : information pas encore disponible (Alice, 15/12/2026). La référence a sa
+// Intitulé, puis le premier lieu, et le nombre des autres : « Toulouse (31) +1 » (ticket 2961). Nom du service retiré : information pas encore disponible (Alice, 15/12/2026). La référence a sa
 // propre colonne (retours tests, 09/12/2026).
 defineOptions({ inheritAttrs: false })
-defineProps<{ row: Offre }>()
+const props = defineProps<{ row: Offre }>()
 const { aller } = useNav()
+const lieux = computed(() => props.row.lieu.split(',').map(l => l.trim()).filter(Boolean))
 </script>
 
 <template>
@@ -19,9 +21,9 @@ const { aller } = useNav()
       {{ row.titre || 'Sans titre' }}
     </button>
     <span
-      v-if="row.lieu"
+      v-if="lieux.length"
       class="intitule__sous"
-    >{{ row.lieu }}</span>
+    >{{ lieux[0] }}{{ lieux.length > 1 ? ` +${lieux.length - 1}` : '' }}</span>
   </div>
 </template>
 

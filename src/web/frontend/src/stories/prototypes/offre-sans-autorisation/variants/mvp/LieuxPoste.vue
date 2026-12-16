@@ -8,10 +8,11 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import { useManquants } from './aide'
 import ChampSimple from './ChampSimple.vue'
+import { db } from './store'
 
 // Lieux du poste (retour PO, F9) : « Ajouter un lieu » ; chaque lieu a son adresse, saisie avec des suggestions
 // (simulées ici, la Base adresse nationale en vrai) et géolocalisée dès qu'on choisit une suggestion.
-// « Pas de lieu fixe » est gardé en attendant la réponse de la DGAFP. Le champ « lieu » (villes) suit pour la liste.
+// « Pas de lieu fixe » : l'offre est localisée dans le département de l'organisme (ticket 2961). Le champ « lieu » (villes) suit pour la liste.
 // `simple` : l'adresse du service recruteur, facultative, une seule, gardée à part des lieux d'exercice du poste
 // (« Lieu du service recruteur », Alice, 10/12/2026).
 const props = defineProps<{ offre: Offre, simple?: boolean }>()
@@ -40,7 +41,7 @@ function synchro() {
   if (props.simple) {
     return
   }
-  o.value.lieu = o.value.sansLieuFixe ? 'Pas de lieu fixe' : lieux.value.map(l => l.ville).filter(Boolean).join(', ')
+  o.value.lieu = o.value.sansLieuFixe ? db.organisme.departement : lieux.value.map(l => l.ville).filter(Boolean).join(', ')
   // Pas de lieu fixe : aucune adresse ne reste attachée à l'offre (retours tests, 09/12/2026).
   o.value.adresse = o.value.sansLieuFixe ? '' : lieux.value[0]?.adresse ?? ''
 }

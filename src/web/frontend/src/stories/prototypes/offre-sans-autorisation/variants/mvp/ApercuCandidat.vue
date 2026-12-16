@@ -14,10 +14,7 @@ const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString('fr-FR',
 const pieces = computed(() => PIECES.filter(p => props.offre.pieces[p.id] !== 'non').map(p => `${p.label}${props.offre.pieces[p.id] === 'facultatif' ? ' (facultatif)' : ''}`))
 const etiquettes = computed(() => [
   Number(props.offre.nbPostes) > 1 ? `${props.offre.nbPostes} postes à pourvoir` : '',
-  // Télétravail : « Oui » s'affiche « Télétravail possible » ; « Non » n'est pas affiché (Alice, 10/12/2026).
-  teletravailOuiNon(props.offre.teletravail) === 'Oui' ? 'Télétravail possible' : '',
-  props.offre.management === 'Oui' ? 'Poste de management' : '',
-  props.offre.remuneration,
+  props.offre.ouvertA.includes('titulaire') ? props.offre.remuneration : '',
 ].filter(Boolean))
 </script>
 
@@ -40,10 +37,10 @@ const etiquettes = computed(() => [
       {{ titreAffiche(offre.titre) || 'Titre de l\'offre' }}
     </h2>
     <p class="apercu__meta">
-      <span v-if="offre.sansLieuFixe || offre.lieu"><CspIcon
+      <span v-if="offre.lieu"><CspIcon
         name="ri:map-pin-line"
         :size="14"
-      />{{ offre.sansLieuFixe ? 'Pas de lieu fixe' : offre.lieu }}</span>
+      />{{ offre.lieu }}{{ offre.sansLieuFixe ? ' · Poste itinérant' : '' }}</span>
       <!-- Date limite de candidature = date de fin de publication (Alice, 30/11/2026) -->
       <span><CspIcon
         name="ri:calendar-line"
@@ -120,18 +117,21 @@ const etiquettes = computed(() => [
       <p v-if="avecDateVacance(offre) && (offre.dateVacance || offre.dateVacanceInconnue)">
         Date de prise de poste : {{ offre.dateVacance ? `à partir du ${dateFr(offre.dateVacance)}` : 'à définir' }}
       </p>
+      <!-- Oui, Non ou Non renseigné, affichés tels quels (Alice, 16/12/2026, ticket 2961) -->
+      <p>Télétravail : {{ teletravailOuiNon(offre.teletravail) || 'Non renseigné' }}</p>
+      <p>Management : {{ offre.management || 'Non renseigné' }}</p>
       <TexteRiche
         v-if="offre.conditions"
         :texte="offre.conditions"
       />
-      <!-- Valeurs vides ou « Non » : rien n'est affiché ; le management est dans les étiquettes (retours tests, 09/12/2026) -->
+      <!-- Corps et grade vides : rien n'est affiché (retours tests, 09/12/2026) -->
       <p v-if="offre.corps || offre.grade">
         {{ [offre.corps && `Corps : ${offre.corps}`, offre.grade && `Grade : ${offre.grade}`].filter(Boolean).join(' · ') }}
       </p>
-      <p v-if="offre.remuneration">
+      <p v-if="offre.remuneration && offre.ouvertA.includes('titulaire')">
         Rémunération des fonctionnaires : {{ offre.remuneration }}
       </p>
-      <p v-if="offre.remunerationContractuels">
+      <p v-if="offre.remunerationContractuels && offre.ouvertA.includes('contractuel')">
         Rémunération des contractuels : {{ offre.remunerationContractuels }}<template v-if="offre.natureContrat">
           ({{ offre.natureContrat }})
         </template>

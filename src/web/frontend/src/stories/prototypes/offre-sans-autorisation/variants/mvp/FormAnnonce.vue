@@ -63,6 +63,7 @@ const EXPERIENCES = ['Débutant accepté', 'Confirmé (2 à 5 ans)', 'Expert (pl
 // Doctorat ajouté (retours tests, 09/12/2026, cité par un seul groupe).
 const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5', 'Doctorat (Bac + 8)']
 const contractuels = computed(() => o.value.ouvertA.includes('contractuel'))
+const fonctionnaires = computed(() => o.value.ouvertA.includes('titulaire'))
 // Harmonisation (Alice, 10/12/2026) : boutons radio, l'un sous l'autre, pour un choix obligatoire de 3 options au plus ;
 // liste déroulante sinon, et toujours pour un choix facultatif, qui garde « Non renseigné ».
 const radio = (l: string[]) => l.map(v => ({ value: v, label: v }))
@@ -1114,8 +1115,13 @@ function formater() {
             :rows="2"
           />
         </ChampOffre>
-        <FieldRow :cols="2">
+        <!-- Chaque rémunération selon la nature de l'emploi choisie à l'étape 3 (ticket 2961) -->
+        <FieldRow
+          v-if="fonctionnaires || contractuels"
+          :cols="2"
+        >
           <ChampOffre
+            v-if="fonctionnaires"
             :offre="o"
             champ="remuneration"
             label="Rémunération des fonctionnaires"

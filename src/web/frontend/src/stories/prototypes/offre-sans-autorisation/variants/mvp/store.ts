@@ -172,7 +172,7 @@ export interface Offre {
   specialisation?: string
   /** Langues demandées, chacune avec son niveau (obligatoire si une langue est ajoutée). */
   languesListe?: { langue: string, niveau: string }[]
-  /** Poste itinérant : « Pas de lieu fixe » à la place des villes. */
+  /** Poste itinérant : `lieu` contient alors le département de l'organisme, à la place des villes. */
   sansLieuFixe?: boolean
   /** Lieux du poste (retour PO, F9) : chacun avec son adresse, choisie dans une liste (saisie assistée) et géolocalisée. */
   lieux?: LieuPoste[]
@@ -404,6 +404,8 @@ export interface Organisme {
   /** Droits des agents : créer des offres, publier, autoriser (peut être désigné valideur). */
   agents: { nom: string, creer: boolean, publier: boolean, autoriser?: boolean }[]
   versant?: string
+  /** Département de l'organisme, simulé (Alice, 16/12/2026) : localise les offres sans lieu fixe. Source à confirmer. */
+  departement: string
   /** Marque employeur : présentation de l'organisme, rédigée par le superviseur et reprise dans les offres (Alice, 10/12/2026). */
   presentation?: string
   /** Lien vers la page employeur de l'organisme, renseigné avec la présentation (Alice, 10/12/2026). */
@@ -662,7 +664,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // Changer la version à chaque modification des données de démo : les onglets déjà ouverts repartent alors des nouvelles
 // données au lieu de garder l'ancienne copie (Alice part toujours de « Mes offres », dans le même onglet).
-const CLE = 'csplab-proto-offre-mvp-v16'
+const CLE = 'csplab-proto-offre-mvp-v17'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -823,6 +825,7 @@ function organismeInitial(): Organisme {
   return {
     nom: 'DREAL Occitanie',
     versant: 'Fonction publique de l\'État',
+    departement: 'Haute-Garonne (31)',
     presentation: 'La DREAL Occitanie met en œuvre les politiques de l\'État en matière de transition écologique, d\'énergie, de logement et de prévention des risques, auprès des 13 départements de la région. Ses 900 agents, répartis entre Toulouse, Montpellier et les unités départementales, conjuguent expertise technique et proximité des territoires.\n\nRejoindre la DREAL, c\'est agir concrètement pour l\'environnement, dans un cadre de travail qui favorise le télétravail, la formation et l\'équilibre entre vie professionnelle et vie personnelle.',
     pageEmployeur: 'https://www.choisirleservicepublic.gouv.fr/employeur/dreal-occitanie',
     superviseur: 'Isabelle Fournier',

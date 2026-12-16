@@ -931,3 +931,11 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - L'aperçu candidat donne l'adresse ou le lien ; pas d'onglet « Recrutement » après la publication.
 - Une offre créée ici mais hors ATS se modifie, se prolonge, se met en pause et se duplique (avec son mode). Seule une offre téléversée reste en lecture seule.
 - Une fois l'offre publiée, le mode ne change plus, mais l'adresse ou le lien reste modifiable (décision Alice) : une erreur ferait perdre des candidatures. Un champ vide ou mal écrit ne peut pas être enregistré. La correction est notée dans l'historique d'activité. Dans l'ATS, toute la partie reste verrouillée.
+
+## Étape 4 « L'environnement de travail », ticket betagouv/csplab#2961 (Alice, 16/12/2026)
+
+- Rémunération des fonctionnaires : affichée seulement si le poste est ouvert aux fonctionnaires, comme celle des contractuels. Dans l'annonce aussi. Tant que la nature de l'emploi n'est pas choisie (étape 3), aucun des deux champs n'apparaît.
+- Liste des offres : le premier lieu, puis le nombre des autres (« Toulouse (31) +1 »).
+- Poste itinérant : l'annonce est localisée dans le département de l'organisme, simulé (`departement`, « Haute-Garonne (31) »). Source à confirmer par Alice, probablement l'organisme.
+- Télétravail et management : Oui, Non ou Non renseigné, affichés tels quels dans l'annonce. Remplace la règle du 10/12/2026 (« Non » masqué, étiquettes « Télétravail possible » et « Poste de management »). **Le critère 17 du ticket dit l'inverse** pour « Non renseigné » : à aligner.
+- Lieu d'affectation : inchangé, texte libre facultatif.
