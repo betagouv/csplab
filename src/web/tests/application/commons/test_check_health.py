@@ -61,7 +61,7 @@ def test_database_fails_when_the_query_raises(db):
 def disk_with_free_ratio(ratio):
     total = 1000
     return patch(
-        "application.commons.services.check_health.shutil.disk_usage",
+        "shutil.disk_usage",
         return_value=SimpleNamespace(total=total, free=total * ratio),
     )
 

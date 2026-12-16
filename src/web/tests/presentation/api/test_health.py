@@ -1,3 +1,6 @@
+from types import SimpleNamespace
+from unittest.mock import patch
+
 import pytest
 from django.core.cache import cache
 from django.test import override_settings
@@ -17,6 +20,12 @@ PROBE_CREDENTIAL = "probe-credential"
 @pytest.fixture(autouse=True)
 def no_heartbeat():
     cache.delete(WORKER_HEARTBEAT_CACHE_KEY)
+
+
+@pytest.fixture(autouse=True)
+def enough_free_disk():
+    with patch("shutil.disk_usage", return_value=SimpleNamespace(total=1000, free=500)):
+        yield
 
 
 @override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL, DEPLOYED_VERSION="9c287bfa3")
