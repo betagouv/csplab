@@ -4,7 +4,7 @@ import type { Offre } from './store'
 import { computed, inject } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { avancementEtape, champsObligatoires } from './aide'
-import { ETAPES_OFFRE, GROUPES } from './etapes'
+import { etapesDe, GROUPES } from './etapes'
 import { NAV_ALLEGEE } from './nav'
 import TexteEtoile from './TexteEtoile.vue'
 
@@ -26,7 +26,7 @@ function etat(id: string) {
 const groupes = computed(() => GROUPES.map((g, gi) => ({
   ...g,
   n: gi + 1,
-  etapes: ETAPES_OFFRE.map((e, i) => ({ ...e, n: i + 1, ...etat(e.id) })).filter(e => e.groupe === g.id),
+  etapes: etapesDe(props.offre).map((e, i) => ({ ...e, n: i + 1, ...etat(e.id) })).filter(e => e.groupe === g.id),
 })).filter(g => !props.seule || g.id === props.seule))
 </script>
 

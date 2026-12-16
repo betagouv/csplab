@@ -48,7 +48,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     // Parcours 2 : descriptif du service retiré (Alice, 10/12/2026) ; l'entonnoir garde la présentation du service.
     ...(entonnoir ? [l('Présentation du service', o.presentation, { long: true })] : []),
     o.sansLieuFixe
-      ? l('Lieux', 'Pas de lieu fixe')
+      ? l('Lieux', `${o.lieu} · Poste itinérant`)
       : { label: 'Lieux', liste: (o.lieux ?? []).map(x => [x.adresse, x.affectation].filter(Boolean).join(' · ')), manque: manquants.has('Lieu (adresse géolocalisée)') },
   ]
   // Conditions de travail : à l'étape 5 depuis la revue UI du 27/11/2026.
@@ -58,7 +58,7 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     // Management dans les conditions de travail, dans les deux parcours (Alice, 10/12/2026).
     l('Management', o.management),
     l('Conditions particulières', o.conditions, { long: true }),
-    l('Rémunération des fonctionnaires', o.remuneration),
+    ...(o.ouvertA.includes('titulaire') ? [l('Rémunération des fonctionnaires', o.remuneration)] : []),
     ...(contractuels ? [l('Rémunération des contractuels', o.remunerationContractuels)] : []),
     l('Informations complémentaires', o.infosComplementaires, { long: true }),
   ]
@@ -127,9 +127,14 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
       return [...lignesOrganisme(), ...lignesService(), ...lignesConditions()]
     case 'organisme':
       return lignesOrganisme()
+    case 'mode':
+      return [
+        l('Mode de candidature', { ats: 'Dans l\'ATS', courriel: 'Par courriel', externe: 'Sur une autre plateforme' }[o.modeCandidature]),
+        ...(o.modeCandidature === 'courriel' ? [l('Adresse électronique pour postuler', o.courrielCandidature)] : []),
+        ...(o.modeCandidature === 'externe' ? [l('Lien pour postuler', o.urlCandidature)] : []),
+      ]
     case 'formulaire':
       return [
-        ...(o.modeCandidature === 'ats' ? [] : [l('Candidatures', 'Gérées hors de l\'ATS (voir « Diffusion »)')]),
         l('Question RQTH (oui / non)', o.questionsFixes?.rqth === true ? 'Posée' : 'Non posée'),
         l('Question fonctionnaire (oui / non)', o.questionsFixes?.fonctionnaire === true ? 'Posée' : 'Non posée'),
         { label: 'Questions aux candidats', liste: o.questions.filter(q => q.trim()) },
@@ -141,10 +146,6 @@ export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
     case 'diffusion': {
       const partenaires = SITES_PARTENAIRES.filter(c => o.canaux.includes(c.id)).map(c => c.nom)
       return [
-        // Seules les offres téléversées sont gérées hors ATS (retour PO, 27/11/2026).
-        ...(o.modeCandidature === 'ats' ? [] : [l('Candidatures', 'Gérées hors de l\'ATS')]),
-        ...(o.modeCandidature === 'externe' ? [l('Lien pour postuler', o.urlCandidature)] : []),
-        ...(o.modeCandidature === 'courriel' ? [l('Adresse électronique pour postuler', o.courrielCandidature)] : []),
         { label: 'Sites de diffusion', liste: [SUPPORT_MAITRE.nom, ...(o.diffusion === 'multi' ? partenaires : [])] },
       ]
     }

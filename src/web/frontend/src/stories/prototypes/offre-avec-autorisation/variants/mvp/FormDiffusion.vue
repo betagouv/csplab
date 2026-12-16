@@ -5,15 +5,17 @@ import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { aujourdhui, dateLongue, dateTri, siteDesactive, SITES_PARTENAIRES, SUPPORT_MAITRE } from './store'
+import { televersee } from './suivi'
 
 // Étape 9 « Multidiffusion » (Alice, 27/11/2026 ; séparée de la publication sur Choisir le Service Public, dans
 // FormPublication.vue, le 03/12/2026) : l'offre est publiée par défaut sur Choisir le Service Public ; on coche
-// directement les sites partenaires en plus, sans question oui / non. Les candidatures sont toujours gérées dans l'ATS
-// (retour PO, 27/11/2026) ; seules les offres téléversées sont gérées hors ATS : on le rappelle, en lecture seule.
+// directement les sites partenaires en plus, sans question oui / non. Offre téléversée : on
+// rappelle que les candidatures sont gérées hors ATS, en lecture seule.
 // En lecture (page de l'offre, revue Alice du 27/11/2026) : les mêmes cartes, sans case, avec l'état de publication de chaque site.
 const props = defineProps<{ offre: Offre, lecture?: boolean }>()
 const o = computed(() => props.offre)
-const horsAts = computed(() => o.value.modeCandidature !== 'ats')
+// Offre créée ici : le mode de candidature a sa propre étape, on ne le rappelle pas (Alice, 16/12/2026).
+const rappelHorsAts = computed(() => televersee(o.value))
 
 function coche(id: string) {
   return o.value.canaux.includes(id)
@@ -59,7 +61,7 @@ const uid = useId()
 
 <template>
   <div
-    v-if="horsAts"
+    v-if="rappelHorsAts"
     class="groupe"
   >
     <h3 class="groupe__titre">

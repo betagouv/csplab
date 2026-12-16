@@ -16,7 +16,7 @@ import BlocAutorisation from './BlocAutorisation.vue'
 import BlocEtape from './BlocEtape.vue'
 import ChampDate from './ChampDate.vue'
 import { dupliquer } from './dupliquer'
-import { ETAPES_OFFRE, groupeDe, GROUPES } from './etapes'
+import { etapesDe, groupeDe, GROUPES } from './etapes'
 import GardeSocle from './GardeSocle.vue'
 import HistoriqueOffre from './HistoriqueOffre.vue'
 import { useNav } from './nav'
@@ -25,7 +25,7 @@ import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, CANAUX_DIFFUSION, dateLongue, db, estValideur, heure, journal, joursRestants, le, noterModification, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche, UTILISATEUR } from './store'
-import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, socleComplet, statutHorsLigne } from './suivi'
+import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, socleComplet, statutHorsLigne, televersee } from './suivi'
 import TiroirDemande from './TiroirDemande.vue'
 import '../../shared/entete.scss'
 
@@ -47,25 +47,24 @@ const ETATS = {
 const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]))
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier))
 // Autorisation (doc PO, section 4) : en attente, seuls les valideurs modifient l'offre ; refusée, plus personne.
-const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !estValideur(o.value)))
-const modifiable = computed(() => o.value.etat !== 'archivee' && !lectureSeule.value)
+const bloquee = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !estValideur(o.value)))
+const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value)
 const demandeOuverte = ref(props.section === 'demander')
-// Le valideur remplit les références du poste : fin du cadre du recrutement (variante 1) ou première étape (variante 2).
+// Le valideur remplit les références du poste, à la fin du cadre du recrutement.
 function allerReferences() {
-  const partie = ETAPES_OFFRE.some(e => e.id === 'demande') ? 'demande' : 'cadre'
-  void allerBloc(partie, true)
+  void allerBloc('cadre', true)
 }
-// Offre gérée hors ATS (téléversée) : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
-const horsAts = computed(() => o.value.modeCandidature !== 'ats')
+// Offre téléversée : en lecture seule, sauf la diffusion (retour PO, 27/11/2026).
+const lectureSeule = computed(() => televersee(o.value))
 // Publication sur Choisir le Service Public : modifiable avant la mise en ligne ; ensuite, c'est « Prolonger ».
 function modifiableBloc(partie: PartieOffre) {
   return partie === 'publication'
     ? o.value.etat === 'brouillon'
-    : modifiable.value && (!horsAts.value || partie === 'diffusion')
+    : modifiable.value && (!lectureSeule.value || partie === 'diffusion')
 }
 const restants = computed(() => (o.value.dateFin ? joursRestants(o.value.dateFin) : 0))
 const enLigne = computed(() => o.value.etat === 'publiee' || o.value.etat === 'retiree')
-// Offre téléversée ou « Diffuser uniquement » : pas de recrutement dans l'ATS (revue UI, 27/11/2026).
+// Candidatures par courriel, sur une autre plateforme, ou offre téléversée : pas de recrutement dans l'ATS (revue UI, 27/11/2026).
 const avecRecrutement = computed(() => enLigne.value && o.value.modeCandidature === 'ats')
 
 const enregistre = ref(heure())
@@ -84,7 +83,7 @@ const televersement = computed(() => {
   return `Téléversée automatiquement ${le(o.value.creeLe)} · Candidatures gérées hors ATS`
 })
 const meta = computed(() => [
-  { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.sansLieuFixe ? 'Pas de lieu fixe' : o.value.lieu || 'Lieu à préciser' },
+  { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.lieu ? `${o.value.lieu}${o.value.sansLieuFixe ? ' · Poste itinérant' : ''}` : 'Lieu à préciser' },
   ...(o.value.categorie ? [{ icon: 'ri:price-tag-3-line', srLabel: 'Catégorie', label: `Catégorie ${o.value.categorie}` }] : []),
   ...(nature.value ? [{ icon: 'ri:user-line', srLabel: 'Nature de l\'emploi', label: nature.value }] : []),
   ...(o.value.nbPostes ? [{ icon: 'ri:group-line', srLabel: 'Postes', label: `${o.value.nbPostes} poste${Number(o.value.nbPostes) > 1 ? 's' : ''}` }] : []),
@@ -140,7 +139,13 @@ const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
 
 // --- Blocs : un seul en modification à la fois ---
 const edition = ref<PartieOffre | null>(null)
-const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefined : 'Verrouillé : des candidats ont déjà postulé'))
+const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefined : o.value.modeCandidature === 'ats' ? 'Verrouillé : des candidats ont déjà postulé' : 'Verrouillé : offre déjà publiée'))
+// Hors ATS, l'adresse ou le lien reste modifiable une fois l'offre publiée (Alice, 16/12/2026) : une erreur ferait perdre
+// des candidatures. Le mode lui-même ne change plus (FormMode).
+const coordonneesModifiables = computed(() => o.value.modeCandidature !== 'ats' && modifiable.value)
+function verrouBloc(partie: PartieOffre) {
+  return groupeDe(partie).id !== 'candidature' || (partie === 'mode' && coordonneesModifiables.value) ? undefined : verrouCandidature.value
+}
 async function allerBloc(partie: PartieOffre, modifier = false) {
   onglet.value = groupeDe(partie).id
   if (modifier) {
@@ -175,7 +180,7 @@ function enregistreBloc(titre: string, champsModifies: string[]) {
   notifier(o.value.etat === 'publiee' ? `« ${titre} » enregistré : la modification est en ligne.` : `« ${titre} » enregistré.`)
 }
 // Depuis la liste, « Compléter » peut viser une étape.
-if (props.section && ETAPES_OFFRE.some(e => e.id === props.section)) {
+if (props.section && etapesDe(o.value).some(e => e.id === props.section)) {
   void allerBloc(props.section as PartieOffre, true)
 }
 
@@ -185,11 +190,11 @@ const menu = computed(() => [
   {
     items: [
       ...(avecRecrutement.value ? [{ label: 'Voir le recrutement', icon: 'ri:team-line', onSelect: () => aller({ nom: 'recrutement', id: o.value.id }) }] : []),
-      ...(horsAts.value ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
+      ...(lectureSeule.value ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
       { label: 'Historique d\'activité', icon: 'ri:history-line', onSelect: () => (onglet.value = 'activite') },
     ],
   },
-  ...(o.value.etat === 'publiee' && peutPublier.value && !horsAts.value
+  ...(o.value.etat === 'publiee' && peutPublier.value && !lectureSeule.value
     ? [{ items: [{ label: 'Mettre en pause', icon: 'ri:stop-circle-line', onSelect: () => (retrait.value = true) }] }]
     : []),
 ])
@@ -311,7 +316,7 @@ function confirmerRetrait() {
           @click="aller(ecranApercu(o))"
         />
         <CspButton
-          v-else-if="enLigne && !horsAts"
+          v-else-if="enLigne && !lectureSeule"
           :label="pause ? 'Remettre en ligne' : 'Prolonger'"
           size="sm"
           :variant="pause || restants <= 7 ? 'primary' : 'secondary'"
@@ -336,7 +341,7 @@ function confirmerRetrait() {
       </div>
     </template>
     <template
-      v-else-if="o.etat === 'publiee' && restants <= 7 && !horsAts"
+      v-else-if="o.etat === 'publiee' && restants <= 7 && !lectureSeule"
       #avant-onglets
     >
       <div class="fond fond--haut">
@@ -381,12 +386,12 @@ function confirmerRetrait() {
             </p>
           </header>
           <BlocEtape
-            v-for="e in ETAPES_OFFRE.filter(x => x.groupe === groupeActif!.id)"
+            v-for="e in etapesDe(o).filter(x => x.groupe === groupeActif!.id)"
             :key="e.id"
             :offre="o"
             :partie="e.id"
             :modifiable="modifiableBloc(e.id)"
-            :verrouille="groupeActif.id === 'candidature' ? verrouCandidature : undefined"
+            :verrouille="verrouBloc(e.id)"
             :edition="edition === e.id"
             @update:edition="(v: boolean) => (edition = v ? e.id : null)"
             @enregistre="enregistreBloc"
@@ -409,7 +414,7 @@ function confirmerRetrait() {
     <TiroirDemande
       v-model:open="demandeOuverte"
       :offre="o"
-      @aller="(partie: PartieOffre) => aller({ nom: 'rediger', id: o.id, etape: ETAPES_OFFRE.findIndex(e => e.id === partie) + 1 })"
+      @aller="(partie: PartieOffre) => aller({ nom: 'rediger', id: o.id, etape: etapesDe(o).findIndex(e => e.id === partie) + 1 })"
     />
     <GardeSocle :offre="o" />
 

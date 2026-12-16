@@ -7,7 +7,7 @@ import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.v
 import { dupliquer } from '../dupliquer'
 import { useNav } from '../nav'
 import { db, retirer, sauvegarder, UTILISATEUR } from '../store'
-import { actionOffre, horsAts } from '../suivi'
+import { actionOffre, televersee } from '../suivi'
 
 // Menu « … » d'une offre. Une seule action pour arrêter la diffusion (retour PO, point 6), appelée « Mettre en pause »
 // comme le statut ; une offre en pause se remet en ligne, sans forcément la prolonger (Alice, 25/11/2026).
@@ -18,7 +18,7 @@ const { aller, notifier } = useNav()
 const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === UTILISATEUR)?.publier)
 // Action à faire sur la ligne (Continuer, Publier, Prolonger), avant le menu (Alice, 25/11/2026).
 // En pause : « Remettre en ligne » visible dans la ligne, plus seulement dans le menu (retour PO, 27/11/2026).
-const hors = computed(() => horsAts(props.row))
+const hors = computed(() => televersee(props.row))
 const action = computed(() => props.row.etat === 'retiree' && peutPublier.value && !hors.value
   ? { type: 'remettre', label: 'Remettre en ligne', ecran: { nom: 'offre' as const, id: props.row.id, section: 'remettre' } }
   : actionOffre(props.row, Boolean(peutPublier.value)))
@@ -37,7 +37,7 @@ function confirmerRetrait() {
   notifier('Offre mise en pause : elle n\'est plus visible des candidats. Les candidatures reçues restent à traiter.')
 }
 
-// Offre gérée hors ATS (téléversée) : seulement la voir (en lecture seule) et la multidiffuser (retour PO, 27/11/2026).
+// Offre téléversée : seulement la voir (en lecture seule) et la multidiffuser (retour PO, 27/11/2026).
 const sections = computed(() => [{
   items: hors.value
     ? [

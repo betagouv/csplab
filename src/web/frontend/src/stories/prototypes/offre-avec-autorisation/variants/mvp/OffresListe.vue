@@ -30,7 +30,7 @@ import StatutLigneCell from './cellules/StatutLigneCell.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, dateTri, db, fiche, joursRestants, plusJours, UTILISATEUR } from './store'
+import { aujourdhui, dateTri, db, joursRestants, plusJours, UTILISATEUR } from './store'
 import { actionOffre, categorieOffre, dateHorsLigne, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
@@ -38,7 +38,7 @@ const props = defineProps<{ filtre?: string }>()
 const { aller } = useNav()
 
 const offres = computed(() => db.offres)
-const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id, o.lieu, fiche(o.ficheId)?.service])
+const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id, o.lieu])
 
 // Onglets par statut (voir plus bas).
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).

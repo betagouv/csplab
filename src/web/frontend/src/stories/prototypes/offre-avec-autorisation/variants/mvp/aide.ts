@@ -118,6 +118,13 @@ export function manquesPublication(o: Offre): { etape: EtapeFormulaire, label: s
   return champsObligatoires(o).filter(c => !c.ok).map(({ etape, label }) => ({ etape, label: label.charAt(0).toLowerCase() + label.slice(1) }))
 }
 
+export function courrielValide(v?: string): boolean {
+  return /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(v?.trim() ?? '')
+}
+export function lienValide(v?: string): boolean {
+  return /^https?:\/\/[^\s/.]+(?:\.[^\s/.]+)+(?:\/\S*)?$/.test(v?.trim() ?? '')
+}
+
 /** Champs obligatoires applicables à cette offre (certains dépendent d'autres réponses), remplis ou non. */
 export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: PartieOffre, label: string, ok: boolean, invalide: boolean }[] {
   const lieux = o.lieux ?? []
@@ -151,10 +158,12 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
     // pas à remplir par l'agent.
     ['lieu', !entonnoir, Boolean(o.descriptifEmployeur.trim()), 'Descriptif de l\'employeur'],
     [entonnoir ? 'poste' : 'lieu', !o.sansLieuFixe, lieux.length > 0 && lieux.every(l => l.geo), 'Lieu (adresse géolocalisée)'],
+    // Mode de candidature (Alice, 16/12/2026) : « Dans l'ATS » par défaut ; sinon une adresse ou un lien valide.
+    ['mode', true, Boolean(o.modeCandidature), 'Mode de candidature'],
+    ['mode', o.modeCandidature === 'courriel', courrielValide(o.courrielCandidature), 'Adresse électronique pour postuler', Boolean(o.courrielCandidature?.trim())],
+    ['mode', o.modeCandidature === 'externe', lienValide(o.urlCandidature), 'Lien pour postuler', Boolean(o.urlCandidature?.trim())],
     // Avant la première publication seulement ; ensuite la date se change avec « Prolonger ».
     ['publication', o.etat === 'brouillon', !manquesDates(o).length, 'Date de fin de publication', Boolean(o.dateFin)],
-    ['diffusion', o.modeCandidature === 'externe', Boolean(o.urlCandidature?.trim()), 'Lien pour postuler'],
-    ['diffusion', o.modeCandidature === 'courriel', Boolean(o.courrielCandidature?.trim()), 'Adresse électronique pour postuler'],
   ]
   // Champ visé par une correction du valideur, pas encore modifié : « à corriger », il bloque la demande et l'étape
   // n'est plus complète (Alice, 11/12/2026).
@@ -162,7 +171,7 @@ export function champsObligatoires(o: Offre): { etape: EtapeFormulaire, partie: 
   return liste.filter(([, a]) => a).map(([partie, , rempli, label, renseigne]) => {
     const corriger = aCorriger.has(label)
     const ok = rempli && !corriger
-    return { etape: partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok, invalide: corriger || (!ok && Boolean(renseigne)) }
+    return { etape: partie === 'mode' || partie === 'formulaire' || partie === 'documents' || partie === 'publication' || partie === 'diffusion' ? 'candidature' as const : 'annonce' as const, partie, label, ok, invalide: corriger || (!ok && Boolean(renseigne)) }
   })
 }
 

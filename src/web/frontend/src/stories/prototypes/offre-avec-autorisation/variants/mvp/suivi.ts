@@ -4,7 +4,7 @@
 import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { champsObligatoires, champsSocle, manquesAnnonce } from './aide'
-import { ETAPES_OFFRE } from './etapes'
+import { etapesDe } from './etapes'
 import { aujourdhui, aValiderParMoi, dateLongue, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
 
 /** Le socle est rempli : on peut demander l'autorisation (doc PO, section 4). */
@@ -14,7 +14,7 @@ export function socleComplet(o: Offre): boolean {
 
 /** Publier passe toujours par l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026). */
 export function ecranApercu(o: Offre): Ecran {
-  return { nom: 'rediger', id: o.id, etape: ETAPES_OFFRE.length + 1 }
+  return { nom: 'rediger', id: o.id, etape: etapesDe(o).length + 1 }
 }
 
 export type StatutListe = 'brouillon' | 'validation_attente' | 'validation_refusee' | 'validee' | 'prete' | 'publiee' | 'retiree' | 'archivee'
@@ -117,7 +117,16 @@ export const CATEGORIES_OFFRE: { id: CategorieOffre, label: string, badge: 'info
 /** Onglets de la liste : un par statut, puis « Toutes ». Pas de « À valider » : organisme sans autorisation. */
 export const PHASES: { id: CategorieOffre, label: string }[] = CATEGORIES_OFFRE.map(c => ({ id: c.id, label: c.label }))
 
-/** Candidatures gérées hors de l'ATS : offre téléversée ou « Diffuser uniquement » (revue UI, 27/11/2026). */
+/**
+ * Offre téléversée : contenu et publication gérés ailleurs, donc en lecture seule. À distinguer de `horsAts` : une offre
+ * créée ici dont les candidats postulent par courriel ou sur une autre plateforme se modifie, se prolonge et se met en
+ * pause normalement (Alice, 16/12/2026).
+ */
+export function televersee(o: Offre): boolean {
+  return o.origineContenu === 'televersement'
+}
+
+/** Candidatures gérées hors de l'ATS : offre téléversée, ou mode de candidature par courriel ou autre plateforme. */
 export function horsAts(o: Offre): boolean {
   return o.modeCandidature !== 'ats'
 }
@@ -265,8 +274,8 @@ export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, l
     }
     return peutPublier ? { type: 'publier', label: 'Vérifier et publier', ecran: ecranApercu(o) } : null
   }
-  // Offre gérée hors ATS (téléversée) : sa publication se gère ailleurs, pas d'action ici (retour PO, 27/11/2026).
-  if (termineBientot(o) && peutPublier && !horsAts(o)) {
+  // Offre téléversée : sa publication se gère ailleurs, pas d'action ici (retour PO, 27/11/2026).
+  if (termineBientot(o) && peutPublier && !televersee(o)) {
     return { type: 'prolonger', label: 'Prolonger', ecran: { nom: 'offre', id: o.id, section: 'prolonger' } }
   }
   return null

@@ -6,7 +6,7 @@ import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import { manquesAnnonce } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
 import BlocAutorisation from './BlocAutorisation.vue'
-import { ETAPES_OFFRE } from './etapes'
+import { etapesDe } from './etapes'
 import GardeSocle from './GardeSocle.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
@@ -34,9 +34,9 @@ const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.v
 
 // L'étape peut aussi venir de l'adresse (?etape=3) : utile pour montrer ou capturer une étape précise.
 const etapeUrl = Number(new URLSearchParams(window.location.search).get('etape')) || undefined
-const etape = ref(Math.min(Math.max(props.etape ?? etapeUrl ?? 1, 1), ETAPES_OFFRE.length + 1))
+const etape = ref(Math.min(Math.max(props.etape ?? etapeUrl ?? 1, 1), etapesDe(o.value).length + 1))
 const parcours = ref<InstanceType<typeof ParcoursOffre>>()
-const etapeApercu = computed(() => ETAPES_OFFRE.length + 1)
+const etapeApercu = computed(() => etapesDe(o.value).length + 1)
 
 const enregistre = ref(heure())
 const apercu = ref(false)
@@ -61,7 +61,7 @@ function verifier() {
 // Depuis le panneau « Demande d'autorisation » (Alice, 11/12/2026) : ouvre l'étape du champ, le fait défiler au milieu
 // de l'écran, le signale un instant et y place le curseur. Le panneau reste ouvert.
 async function allerAuChamp(partie: PartieOffre, label: string) {
-  parcours.value?.aller(ETAPES_OFFRE.findIndex(e => e.id === partie) + 1)
+  parcours.value?.aller(etapesDe(o.value).findIndex(e => e.id === partie) + 1)
   await nextTick()
   await nextTick()
   const champ = [...document.querySelectorAll<HTMLElement>('.corps .champ')]
