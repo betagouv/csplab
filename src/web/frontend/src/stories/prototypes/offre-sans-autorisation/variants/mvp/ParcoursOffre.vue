@@ -5,7 +5,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { avancementEtape, champsObligatoires, CLE_MANQUANTS, etapesControlees } from './aide'
-import { ETAPES_OFFRE, GROUPES } from './etapes'
+import { etapesDe, GROUPES } from './etapes'
 import FormEtape from './FormEtape.vue'
 import { NAV_ALLEGEE, useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
@@ -21,13 +21,14 @@ const { notifier } = useNav()
 // Dernière étape « Aperçu et publication » (Alice, 10/12/2026) : après la dernière étape du formulaire, dans la même
 // page, avec les boutons au même endroit (« Précédent » à gauche, l'action principale à droite). Elle ne fait pas
 // partie des étapes de l'offre (page de l'offre, récapitulatif, champs obligatoires) : seulement du parcours.
-const apercu = computed(() => ETAPES_OFFRE.length + 1)
-const total = computed(() => ETAPES_OFFRE.length + 1)
+const etapes = computed(() => etapesDe(props.offre))
+const apercu = computed(() => etapes.value.length + 1)
+const total = apercu
 const surApercu = computed(() => etape.value === apercu.value)
-const courante = computed(() => ETAPES_OFFRE[Math.min(etape.value, ETAPES_OFFRE.length) - 1]!)
+const courante = computed(() => etapes.value[Math.min(etape.value, etapes.value.length) - 1]!)
 const derniere = surApercu
-const titreSuivante = computed(() => ETAPES_OFFRE[etape.value]?.titre ?? 'Aperçu et publication')
-const suivante = computed(() => ETAPES_OFFRE[etape.value])
+const titreSuivante = computed(() => etapes.value[etape.value]?.titre ?? 'Aperçu et publication')
+const suivante = computed(() => etapes.value[etape.value])
 const changeDePartie = computed(() => !surApercu.value && suivante.value && suivante.value.groupe !== courante.value.groupe)
 
 function aller(n: number) {

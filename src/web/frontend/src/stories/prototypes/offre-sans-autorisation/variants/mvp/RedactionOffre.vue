@@ -4,7 +4,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import { manquesAnnonce } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
-import { ETAPES_OFFRE } from './etapes'
+import { etapesDe } from './etapes'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import ParcoursOffre from './ParcoursOffre.vue'
@@ -24,9 +24,9 @@ const statut = computed(() => `En préparation · ${etatPreparation(o.value)}`)
 
 // L'étape peut aussi venir de l'adresse (?etape=3) : utile pour montrer ou capturer une étape précise.
 const etapeUrl = Number(new URLSearchParams(window.location.search).get('etape')) || undefined
-const etape = ref(Math.min(Math.max(props.etape ?? etapeUrl ?? 1, 1), ETAPES_OFFRE.length + 1))
+const etape = ref(Math.min(Math.max(props.etape ?? etapeUrl ?? 1, 1), etapesDe(o.value).length + 1))
 const parcours = ref<InstanceType<typeof ParcoursOffre>>()
-const etapeApercu = computed(() => ETAPES_OFFRE.length + 1)
+const etapeApercu = computed(() => etapesDe(o.value).length + 1)
 
 const enregistre = ref(heure())
 const apercu = ref(false)

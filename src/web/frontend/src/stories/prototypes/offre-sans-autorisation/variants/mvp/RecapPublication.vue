@@ -3,7 +3,7 @@ import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { champsObligatoires } from './aide'
-import { ETAPES_OFFRE } from './etapes'
+import { etapesDe } from './etapes'
 
 // Récapitulatif avant publication (retour PO, F4) : ce qui est fait (coché) et ce qui reste, étape par étape,
 // avec « Plus que N champs obligatoires à remplir avant de publier ». Un clic mène à l'étape concernée.
@@ -12,7 +12,7 @@ const emit = defineEmits<{ aller: [etape: number] }>()
 
 const champs = computed(() => champsObligatoires(props.offre))
 const reste = computed(() => champs.value.filter(c => !c.ok).length)
-const parEtape = computed(() => ETAPES_OFFRE
+const parEtape = computed(() => etapesDe(props.offre)
   .map((e, i) => ({ ...e, n: i + 1, champs: champs.value.filter(c => c.partie === e.id) }))
   .filter(e => e.champs.length))
 </script>

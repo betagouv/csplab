@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, provide, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avancementEtape, champsObligatoires } from './aide'
+import { avancementEtape, champsObligatoires, CLE_MANQUANTS } from './aide'
 import { ETAPES_OFFRE } from './etapes'
 import FormCandidature from './FormCandidature.vue'
 import FormDiffusion from './FormDiffusion.vue'
@@ -30,12 +30,24 @@ const total = computed(() => champs.value.length)
 const reste = computed(() => champs.value.filter(c => !c.ok).length)
 
 const copie = ref<Offre | null>(null)
+// Offre publiée, candidatures hors ATS : pas d'enregistrement avec une adresse ou un lien vide ou mal formé, les candidats
+// ne pourraient plus postuler (16/12/2026).
+const refuse = ref(false)
+const aCorriger = computed(() => (copie.value && props.partie === 'mode' && props.offre.etat !== 'brouillon' ? champsObligatoires(copie.value).filter(c => c.partie === 'mode' && !c.ok) : []))
+provide(CLE_MANQUANTS, computed(() => new Set(refuse.value ? aCorriger.value.map(c => c.label) : [])))
 watch(edition, (v) => {
+  refuse.value = false
   copie.value = v ? JSON.parse(JSON.stringify(props.offre)) as Offre : null
 }, { immediate: true })
 
 // Les champs changés sont notés dans l'historique d'activité (revue UI, 27/11/2026).
-function enregistrer() {
+async function enregistrer() {
+  if (aCorriger.value.length) {
+    refuse.value = true
+    await nextTick()
+    document.querySelector<HTMLElement>('.bloc--edition .champ--manquant input')?.focus()
+    return
+  }
   const cible = props.offre
   const avant = resume(cible, props.partie)
   Object.assign(cible, JSON.parse(JSON.stringify(copie.value)))

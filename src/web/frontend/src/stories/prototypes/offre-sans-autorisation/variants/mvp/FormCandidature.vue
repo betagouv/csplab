@@ -7,7 +7,7 @@ import ListEditor from '../../shared/ListEditor.vue'
 import { PIECES } from './store'
 
 // Paramétrage des candidatures, en deux étapes : « Formulaire » (questions) et « Documents » (pièces demandées). Seulement si
-// les candidats postulent dans l'ATS : sinon un message remplace les champs (étape « Mode de candidature », 16/12/2026).
+// les candidats postulent dans l'ATS : sinon ces étapes sont masquées (`etapesDe`, Alice, 16/12/2026).
 // Une fois l'offre publiée, ce qui est demandé aux candidats est verrouillé (des candidats ont déjà postulé).
 // `lecture` : page de l'offre. Mêmes lignes qu'en modification, avec la valeur choisie (Alice, 30/11/2026).
 const props = defineProps<{ offre: Offre, partie: 'formulaire' | 'documents', verrouille?: boolean, lecture?: boolean }>()
@@ -34,7 +34,6 @@ const AFFICHAGES = [
   { value: 'non', label: 'Non posée' },
   { value: 'posee', label: 'Posée' },
 ]
-const horsAts = computed(() => o.value.modeCandidature !== 'ats')
 
 const EXIGENCES = [
   { value: 'non', label: 'Non demandé' },
@@ -45,20 +44,14 @@ const EXIGENCES = [
 
 <template>
   <p
-    v-if="verrouille && !lecture && !horsAts"
+    v-if="verrouille && !lecture"
     class="verrou"
   >
     Offre publiée : ce qui est demandé aux candidats ne peut plus changer, des candidats ont déjà postulé.
   </p>
-  <p
-    v-if="horsAts"
-    class="verrou"
-  >
-    Rien à remplir ici : les candidats postulent {{ o.modeCandidature === 'courriel' ? 'par courriel' : 'sur une autre plateforme' }}. {{ partie === 'documents' ? 'Les documents' : 'Les questions' }} ne se demandent que pour les candidatures dans l'ATS.
-  </p>
 
   <div
-    v-if="!horsAts && partie === 'documents'"
+    v-if="partie === 'documents'"
     class="groupe"
   >
     <h3 class="groupe__titre">
@@ -99,7 +92,7 @@ const EXIGENCES = [
   </div>
 
   <div
-    v-if="!horsAts && partie === 'formulaire'"
+    v-if="partie === 'formulaire'"
     class="groupe"
   >
     <h3 class="groupe__titre">
@@ -140,7 +133,7 @@ const EXIGENCES = [
   </div>
 
   <div
-    v-if="!horsAts && partie === 'formulaire'"
+    v-if="partie === 'formulaire'"
     class="groupe"
   >
     <h3 class="groupe__titre">

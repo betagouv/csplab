@@ -3,6 +3,7 @@
 // Textes d'aide et ordre des étapes : retour Alice du 25/11/2026.
 // Retirées : « Informations internes » (France Travail, référence interne), « Étapes de recrutement » et
 // « Équipe de recrutement ».
+import type { Offre } from './store'
 
 export type PartieOffre = 'organisme' | 'poste' | 'metier' | 'cadre' | 'profil' | 'lieu' | 'mode' | 'formulaire' | 'documents' | 'publication' | 'diffusion'
 export type GroupeOffre = 'annonce' | 'candidature' | 'diffusion'
@@ -63,6 +64,11 @@ export const ETAPES_OFFRE: Etape[] = [...ETAPES_CLASSIQUES]
 export function choisirOrdre(ordre: OrdreEtapes) {
   ordreEtapes.valeur = ordre
   ETAPES_OFFRE.splice(0, ETAPES_OFFRE.length, ...(ordre === 'entonnoir' ? ETAPES_ENTONNOIR : ETAPES_CLASSIQUES))
+}
+
+/** Étapes d'une offre : hors ATS, ni « Documents » ni « Questions » (Alice, 16/12/2026). Les numéros suivent. */
+export function etapesDe(o: Offre): Etape[] {
+  return o.modeCandidature === 'ats' ? ETAPES_OFFRE : ETAPES_OFFRE.filter(e => e.id !== 'documents' && e.id !== 'formulaire')
 }
 
 export function groupeDe(partie: PartieOffre) {

@@ -8,9 +8,10 @@ import ChampSimple from './ChampSimple.vue'
 
 // Étape « Mode de candidature », en tête du formulaire de candidature (Alice, 16/12/2026) : les candidats postulent dans
 // l'ATS (par défaut), par courriel ou sur une autre plateforme. Pour ces deux derniers, l'adresse ou le lien est
-// obligatoire.
+// obligatoire. Une fois l'offre publiée, le mode ne change plus : seuls l'adresse ou le lien se corrigent.
 const props = defineProps<{ offre: Offre }>()
 const o = computed(() => props.offre)
+const publiee = computed(() => o.value.etat !== 'brouillon')
 
 const MODES: { value: Offre['modeCandidature'], label: string, hint: string }[] = [
   { value: 'ats', label: 'Dans l\'ATS', hint: 'Les candidatures arrivent dans l\'ATS, où vous les suivez.' },
@@ -26,7 +27,14 @@ const erreurLien = computed(() => (quitte.value.lien && o.value.urlCandidature?.
 
 <template>
   <div class="mode">
+    <p
+      v-if="publiee"
+      class="mode__fige"
+    >
+      Les candidats postulent {{ o.modeCandidature === 'courriel' ? 'par courriel' : 'sur une autre plateforme' }}. Ce choix ne peut plus changer : l'offre est déjà publiée.
+    </p>
     <ChampSimple
+      v-else
       label="Comment les candidats postulent-ils ?"
       cle="Mode de candidature"
       obligatoire
@@ -79,5 +87,11 @@ const erreurLien = computed(() => (quitte.value.lien && o.value.urlCandidature?.
   flex-direction: column;
   gap: var(--csp-space-5);
   max-width: 60rem;
+}
+
+.mode__fige {
+  margin: 0;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 </style>

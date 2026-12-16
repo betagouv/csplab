@@ -4,12 +4,12 @@
 import type { Ecran } from './nav'
 import type { Offre } from './store'
 import { champsObligatoires, manquesAnnonce } from './aide'
-import { ETAPES_OFFRE } from './etapes'
+import { etapesDe } from './etapes'
 import { aujourdhui, aValiderParMoi, dateLongue, dateTri, joursRestants, le, termineBientot, validationManquante } from './store'
 
 /** Publier passe toujours par l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026). */
 export function ecranApercu(o: Offre): Ecran {
-  return { nom: 'rediger', id: o.id, etape: ETAPES_OFFRE.length + 1 }
+  return { nom: 'rediger', id: o.id, etape: etapesDe(o).length + 1 }
 }
 
 export type StatutListe = 'brouillon' | 'validation_attente' | 'validation_refusee' | 'validee' | 'prete' | 'publiee' | 'retiree' | 'archivee'

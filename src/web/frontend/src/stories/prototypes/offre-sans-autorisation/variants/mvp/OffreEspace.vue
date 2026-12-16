@@ -15,7 +15,7 @@ import ApercuCandidat from './ApercuCandidat.vue'
 import BlocEtape from './BlocEtape.vue'
 import ChampDate from './ChampDate.vue'
 import { dupliquer } from './dupliquer'
-import { ETAPES_OFFRE, groupeDe, GROUPES } from './etapes'
+import { etapesDe, groupeDe, GROUPES } from './etapes'
 import HistoriqueOffre from './HistoriqueOffre.vue'
 import { useNav } from './nav'
 import NavEtapes from './NavEtapes.vue'
@@ -130,6 +130,12 @@ const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
 // --- Blocs : un seul en modification à la fois ---
 const edition = ref<PartieOffre | null>(null)
 const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefined : o.value.modeCandidature === 'ats' ? 'Verrouillé : des candidats ont déjà postulé' : 'Verrouillé : offre déjà publiée'))
+// Hors ATS, l'adresse ou le lien reste modifiable une fois l'offre publiée (Alice, 16/12/2026) : une erreur ferait perdre
+// des candidatures. Le mode lui-même ne change plus (FormMode).
+const coordonneesModifiables = computed(() => o.value.modeCandidature !== 'ats' && modifiable.value)
+function verrouBloc(partie: PartieOffre) {
+  return groupeDe(partie).id !== 'candidature' || (partie === 'mode' && coordonneesModifiables.value) ? undefined : verrouCandidature.value
+}
 async function allerBloc(partie: PartieOffre, modifier = false) {
   onglet.value = groupeDe(partie).id
   if (modifier) {
@@ -164,7 +170,7 @@ function enregistreBloc(titre: string, champsModifies: string[]) {
   notifier(o.value.etat === 'publiee' ? `« ${titre} » enregistré : la modification est en ligne.` : `« ${titre} » enregistré.`)
 }
 // Depuis la liste, « Compléter » peut viser une étape.
-if (props.section && ETAPES_OFFRE.some(e => e.id === props.section)) {
+if (props.section && etapesDe(o.value).some(e => e.id === props.section)) {
   void allerBloc(props.section as PartieOffre, true)
 }
 
@@ -349,12 +355,12 @@ function confirmerRetrait() {
             </p>
           </header>
           <BlocEtape
-            v-for="e in ETAPES_OFFRE.filter(x => x.groupe === groupeActif!.id)"
+            v-for="e in etapesDe(o).filter(x => x.groupe === groupeActif!.id)"
             :key="e.id"
             :offre="o"
             :partie="e.id"
             :modifiable="modifiableBloc(e.id)"
-            :verrouille="groupeActif.id === 'candidature' ? verrouCandidature : undefined"
+            :verrouille="verrouBloc(e.id)"
             :edition="edition === e.id"
             @update:edition="(v: boolean) => (edition = v ? e.id : null)"
             @enregistre="enregistreBloc"
