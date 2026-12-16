@@ -68,7 +68,7 @@ function retirer() {
       variant="info"
       title-as="h3"
       :title="`Demande envoyée ${leComplet(o.validationDemandeeLe)}`"
-      description="Pendant l'attente, vous ne pouvez plus modifier l'offre : les valideurs se prononcent sur ce que vous avez envoyé. Pour la modifier, retirez votre demande."
+      description="Pendant l'attente, les informations ci-dessous sont verrouillées : pour les modifier, retirez votre demande. Vous pouvez compléter le reste de l'annonce."
     >
       <CspButton
         label="Retirer ma demande"

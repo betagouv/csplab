@@ -12,7 +12,7 @@ import GardeSocle from './GardeSocle.vue'
 import { useNav } from './nav'
 import PageAts from './PageAts.vue'
 import ParcoursOffre from './ParcoursOffre.vue'
-import { aValiderParMoi, compte, db, heure, sauvegarder, titreAffiche } from './store'
+import { aValiderParMoi, compte, db, heure, peutCreer, sauvegarder, titreAffiche } from './store'
 import { etatPreparation, socleComplet } from './suivi'
 import TexteEtoile from './TexteEtoile.vue'
 import TiroirDemande from './TiroirDemande.vue'
@@ -31,8 +31,8 @@ const autorisee = computed(() => o.value.validationEtat === 'validee')
 const aDemander = computed(() => o.value.validationEtat === 'non_demandee')
 // Ouvert dès la création d'une offre, pour savoir tout de suite ce que la demande attend (Alice, 16/12/2026).
 const demandeOuverte = ref(Boolean(props.demande))
-// En attente : seuls les valideurs modifient l'offre ; refusée : plus modifiable du tout.
-const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !aValiderParMoi(o.value)))
+// Refusée : plus modifiable du tout. En attente, le demandeur complète le reste de l'annonce (Alice, 16/12/2026).
+const lectureSeule = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !aValiderParMoi(o.value) && !peutCreer()))
 
 // L'étape peut aussi venir de l'adresse (?etape=3) : utile pour montrer ou capturer une étape précise.
 const etapeUrl = Number(new URLSearchParams(window.location.search).get('etape')) || undefined

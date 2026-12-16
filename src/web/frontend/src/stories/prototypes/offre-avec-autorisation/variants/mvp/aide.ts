@@ -6,7 +6,7 @@ import type { PartieOffre } from './etapes'
 import type { Offre } from './store'
 import { inject, reactive, ref } from 'vue'
 import { ordreEtapes, placementSocle } from './etapes'
-import { aujourdhui, avecDateVacance, champsACorriger, corrections, plusJours, plusUnMois, SOCLE } from './store'
+import { aujourdhui, aValiderParMoi, avecDateVacance, champsACorriger, corrections, plusJours, plusUnMois, SOCLE } from './store'
 
 export type EtapeFormulaire = 'annonce' | 'candidature' | 'parametres' | 'publication'
 
@@ -212,6 +212,19 @@ export function useCorrection(): Ref<Map<string, string>> {
 }
 export function useManquants(): Ref<Set<string>> {
   return inject(CLE_MANQUANTS, ref(new Set<string>()))
+}
+/**
+ * Champs verrouillés pendant l'attente d'autorisation (Alice, 16/12/2026) : seulement ceux que les valideurs examinent ;
+ * le demandeur peut compléter le reste de l'annonce. La famille suit le métier : la changer le viderait.
+ */
+export const CLE_VERROUS: InjectionKey<Ref<Set<string>>> = Symbol('champsVerrouilles')
+export function useVerrous(): Ref<Set<string>> {
+  return inject(CLE_VERROUS, ref(new Set<string>()))
+}
+export function champsVerrouilles(o: Offre): Set<string> {
+  return new Set(o.etat === 'brouillon' && o.validationEtat === 'en_attente' && !aValiderParMoi(o)
+    ? [...SOCLE.map(c => c.label), 'Famille (référentiel RMFP+)', 'Agent remplacé ou renouvelé', 'Motif de départ']
+    : [])
 }
 /** Étapes déjà contrôlées, par offre : `${id}:${partie}`. */
 export const etapesControlees = reactive(new Set<string>())

@@ -64,7 +64,7 @@ const reste = computed(() => champsObligatoires(o.value).filter(c => !c.ok).map(
     v-else-if="o.validationEtat === 'en_attente'"
     variant="info"
     :title="`Demande d'autorisation envoyée ${leComplet(o.validationDemandeeLe)}`"
-    description="Pendant l'attente, seuls les valideurs peuvent modifier l'offre. Retirez votre demande pour la modifier."
+    description="Les informations examinées par les valideurs sont verrouillées. Vous pouvez compléter le reste de l'annonce."
   />
   <CspCallout
     v-else-if="o.validationEtat === 'validee'"

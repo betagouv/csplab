@@ -75,7 +75,8 @@ function envoyerEtSuivre() {
         <SuiviDemande :offre="o" />
         <p class="note">
           Les demandes partent en même temps. Les valideurs remplissent ensuite le code poste, le groupe RIFSEEP et le
-          cycle de travail. Pendant l'attente, seuls les valideurs peuvent modifier l'offre.
+          cycle de travail. Pendant l'attente, ces informations sont verrouillées ; vous pouvez
+          compléter le reste de l'annonce.
         </p>
       </div>
     </div>

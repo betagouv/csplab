@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspTooltip from '@/components/base/CspTooltip/CspTooltip.vue'
-import { MESSAGE_OBLIGATOIRE, useCorrection, useManquants } from './aide'
+import { MESSAGE_OBLIGATOIRE, useCorrection, useManquants, useVerrous } from './aide'
 import Compteur from './Compteur.vue'
 import MarqueSocle from './MarqueSocle.vue'
 
@@ -14,6 +14,9 @@ import MarqueSocle from './MarqueSocle.vue'
 // libellé ou par `cle` ; `manquant` force l'état (ex. le niveau d'une langue précise).
 const props = withDefaults(defineProps<{ label?: string, hint?: string, forId?: string, info?: string, obligatoire?: boolean, bulle?: string, cle?: string, manquant?: boolean, compteur?: { texte?: string, max: number }, erreur?: string }>(), { manquant: undefined, erreur: undefined })
 const manquants = useManquants()
+const verrous = useVerrous()
+// Pendant l'attente d'autorisation, les champs examinés par les valideurs sont désactivés (Alice, 16/12/2026).
+const verrouille = computed(() => verrous.value.has(props.label ?? ''))
 // `erreur` : message propre au champ (ex. lien mal formé), affiché comme l'erreur « obligatoire » (harmonisation, 10/12/2026).
 const correction = useCorrection()
 // Champ visé par une correction du valideur : en erreur, avec qui la demande (Alice, 11/12/2026).
@@ -53,9 +56,13 @@ const enErreur = computed(() => Boolean(props.erreur) || Boolean(aCorriger.value
         class="champ__hint"
       >{{ hint }}</span>
     </component>
-    <div :class="{ champ__controle: label }">
+    <fieldset
+      class="champ__saisie"
+      :class="{ champ__controle: label }"
+      :disabled="verrouille"
+    >
       <slot />
-    </div>
+    </fieldset>
     <!-- Erreur ou information à gauche, compteur à droite, sur la même ligne (Alice, 10/12/2026) -->
     <div
       v-if="enErreur || info || compteur"
@@ -94,6 +101,13 @@ const enErreur = computed(() => Boolean(props.erreur) || Boolean(aCorriger.value
 </template>
 
 <style scoped lang="scss">
+.champ__saisie {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .champ__label {
   display: flex;
   flex-direction: column;

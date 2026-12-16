@@ -689,7 +689,7 @@ export function contenuDepuisFiche(f: Fiche): Pick<Offre, 'titre' | 'categorie' 
 
 // Changer la version à chaque modification des données de démo : les onglets déjà ouverts repartent alors des nouvelles
 // données au lieu de garder l'ancienne copie (Alice part toujours de « Mes offres », dans le même onglet).
-const CLE = 'csplab-proto-offre-autorisation-v10'
+const CLE = 'csplab-proto-offre-autorisation-v11'
 
 interface Base { fiches: Fiche[], offres: Offre[], organisme: Organisme, role: 'recruteur' | 'superviseur' }
 
@@ -756,6 +756,9 @@ function offresMvp(fiches: Fiche[]): Offre[] {
       ...demande,
       nbPostes: '2',
       dateFin: J(45),
+      // Incomplète : pendant l'attente, le demandeur peut finir l'annonce (Alice, 16/12/2026).
+      missions: '',
+      tempsTravail: '',
       validationEtat: 'en_attente',
       validationDemandeeLe: `${dateLongue(J(-3))} à 10:22`,
       validations: [ok(GR(), 'Anne Dubois', -1), GB()],

@@ -27,15 +27,15 @@ tableau, étape « Mode de candidature », étapes masquées hors ATS, adresse o
    (« Autorisation : 4 / 6 informations remplies ») et un onglet « Autorisation de recrutement » après « Annonce »
    (`OngletAutorisation.vue`) : ce qui est rempli ou non, qui autorise, et l'envoi. « Demander l'autorisation » est
    toujours dans l'en-tête. Le panneau du formulaire s'ouvre dès la création ; le bandeau nomme les champs manquants.
-6. **Demande envoyée** : date et heure, par qui, réponse de chaque service (`SuiviDemande.vue`). Toute l'offre est
-   verrouillée pour le demandeur (doc PO), et chaque bloc le dit.
+6. **Demande envoyée** : date et heure, par qui, réponse de chaque service (`SuiviDemande.vue`). Pendant l'attente, seuls
+   les champs examinés par les valideurs sont verrouillés (Alice, 16/12/2026) : le socle, la famille (elle commande le
+   métier), l'agent remplacé et le motif de départ. Ils portent la mention « Verrouillé » (`champsVerrouilles`,
+   `aide.ts`). Le demandeur complète le reste : « Compléter » dans la liste, « Compléter l'annonce » dans l'en-tête.
+   Le doc PO (section 4), qui bloque toute l'offre, est à mettre à jour sur ce point.
 7. **Correction** : le valideur coche les champs et écrit un commentaire pour chacun. Le demandeur voit le champ précis
    et son commentaire partout (onglet, étapes, bloc, champ). « Enregistrer et renvoyer la demande » dans le bloc.
    **Autorisée à compléter** : story 7, « Compléter l'annonce » et liste de ce qui manque avant de publier.
 8. **Historique d'activité** : seulement dans son onglet, retiré du menu « … ».
-
-À confirmer : le demandeur peut-il compléter le reste de l'annonce (hors socle) pendant l'attente ? Le retour parle de
-bloquer le socle, le doc PO bloque toute l'offre ; le proto suit le doc PO.
 
 Les sections ci-dessous décrivent les états précédents ; `BlocAutorisation.vue` n'existe plus.
 
@@ -123,7 +123,7 @@ Circuit : Bureau recrutement (Camille Moreau, Anne Dubois) et Bureau budget (Pau
 le compte connecté, est valideuse du Bureau recrutement. Offres : 0151 socle incomplet, 0145 socle rempli, 0148 en
 attente (demandée par Camille), 0160 en attente (demandée par Julien, Camille valide), 0153 correction demandée par le
 budget, 0158 autorisée et complète, 0159 autorisée mais à compléter, 0140 refusée. Les offres déjà publiées sont marquées autorisées.
-Clé de session `csplab-proto-offre-autorisation-v10` : à monter à chaque changement des données de démo.
+Clé de session `csplab-proto-offre-autorisation-v11` : à monter à chaque changement des données de démo.
 
 ## Hypothèses du proto (à confirmer)
 

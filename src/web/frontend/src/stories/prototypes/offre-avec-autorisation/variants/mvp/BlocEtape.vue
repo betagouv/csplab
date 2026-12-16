@@ -4,7 +4,7 @@ import type { Offre } from './store'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { aCorrigerDans, avancementEtape, champsObligatoires, champsSocle, CLE_CORRECTION, CLE_MANQUANTS, messagesCorrection } from './aide'
+import { aCorrigerDans, avancementEtape, champsObligatoires, champsSocle, champsVerrouilles, CLE_CORRECTION, CLE_MANQUANTS, CLE_VERROUS, messagesCorrection } from './aide'
 import { ETAPES_OFFRE } from './etapes'
 import FormCandidature from './FormCandidature.vue'
 import FormDiffusion from './FormDiffusion.vue'
@@ -40,6 +40,7 @@ provide(CLE_MANQUANTS, computed(() => new Set(refuse.value ? aCorriger.value.map
 const suivie = computed(() => copie.value ?? props.offre)
 const messages = computed(() => messagesCorrection(suivie.value))
 provide(CLE_CORRECTION, messages)
+provide(CLE_VERROUS, computed(() => champsVerrouilles(props.offre)))
 const enCorrection = computed(() => Boolean(props.offre.correction) && props.offre.validationEtat === 'non_demandee')
 const renvoiPossible = computed(() => champsSocle(suivie.value).every(c => c.ok))
 async function enregistrerEtRenvoyer() {

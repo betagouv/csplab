@@ -4,7 +4,7 @@ import { computed, inject, nextTick, provide, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { avancementEtape, champsObligatoires, CLE_CORRECTION, CLE_MANQUANTS, etapesControlees, messagesCorrection } from './aide'
+import { avancementEtape, champsObligatoires, champsVerrouilles, CLE_CORRECTION, CLE_MANQUANTS, CLE_VERROUS, etapesControlees, messagesCorrection } from './aide'
 import { etapesDe, GROUPES, placementSocle } from './etapes'
 import FormEtape from './FormEtape.vue'
 import { NAV_ALLEGEE, useNav } from './nav'
@@ -15,7 +15,7 @@ import TexteEtoile from './TexteEtoile.vue'
 // Formulaire de création, une page par étape (retour Alice du 25/11/2026). À gauche, les étapes regroupées dans les
 // deux grandes parties : « Annonce visible du candidat » et « Formulaire de candidature » (et « Diffusion »). Les étapes restent
 // cliquables : on n'est jamais bloqué. Une étape est cochée quand ses champs obligatoires sont remplis.
-// `lectureSeule` : offre en attente d'autorisation (pour qui n'est pas valideur) ou refusée : tout est désactivé.
+// `lectureSeule` : offre refusée, tout est désactivé. En attente, seuls les champs examinés le sont (CLE_VERROUS).
 const props = defineProps<{ offre: Offre, lectureSeule?: boolean }>()
 const emit = defineEmits<{ demander: [] }>()
 const etape = defineModel<number>('etape', { default: 1 })
@@ -49,6 +49,7 @@ const cle = (partie: string) => `${props.offre.id}:${partie}`
 provide(CLE_MANQUANTS, computed(() => new Set(champsObligatoires(props.offre).filter(c => !c.ok && etapesControlees.has(cle(c.partie))).map(c => c.label))))
 // Correction demandée : le champ visé est en erreur jusqu'à ce qu'il soit modifié (Alice, 11/12/2026).
 provide(CLE_CORRECTION, computed(() => messagesCorrection(props.offre)))
+provide(CLE_VERROUS, computed(() => champsVerrouilles(props.offre)))
 // Suivi allégé (test, Alice 10/12/2026) : l'avancement de l'étape, retiré de la navigation, s'affiche près du bouton.
 const allegee = inject(NAV_ALLEGEE, false)
 const etatEtape = computed(() => {

@@ -262,7 +262,7 @@ export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, l
       return { type: 'autoriser', label: 'Vérifier', ecran: { nom: 'offre', id: o.id } }
     }
     // Un valideur sans droit de rédaction n'a rien à faire sur les offres des autres tant qu'on ne lui demande rien.
-    if (o.validationEtat === 'en_attente' || o.validationEtat === 'refusee' || !peutCreer()) {
+    if (o.validationEtat === 'refusee' || !peutCreer()) {
       return null
     }
     if (o.validationEtat === 'non_demandee') {
@@ -272,6 +272,10 @@ export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, l
     }
     if (champsObligatoires(o).some(c => !c.ok)) {
       return { type: 'continuer', label: 'Compléter', ecran: { nom: 'rediger', id: o.id } }
+    }
+    // En attente : le reste de l'annonce se complète, puis plus rien à faire avant la réponse (Alice, 16/12/2026).
+    if (o.validationEtat === 'en_attente') {
+      return null
     }
     return peutPublier ? { type: 'publier', label: 'Publier', ecran: ecranApercu(o) } : null
   }

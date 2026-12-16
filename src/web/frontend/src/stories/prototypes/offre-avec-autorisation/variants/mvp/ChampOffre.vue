@@ -3,7 +3,7 @@ import type { Champ } from './aide'
 import type { Offre } from './store'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useCorrection, useManquants } from './aide'
+import { alerte, MESSAGE_OBLIGATOIRE, tentatives, useCorrection, useManquants, useVerrous } from './aide'
 import Compteur from './Compteur.vue'
 import MarqueSocle from './MarqueSocle.vue'
 
@@ -36,6 +36,9 @@ const emit = defineEmits<{ restaurer: [] }>()
 
 // Champ obligatoire laissé vide à « Enregistrer et continuer » (Alice, 10/12/2026).
 const manquants = useManquants()
+const verrous = useVerrous()
+// Pendant l'attente d'autorisation, les champs examinés par les valideurs sont désactivés (Alice, 16/12/2026).
+const verrouille = computed(() => verrous.value.has(props.label ?? ''))
 const correction = useCorrection()
 // Champ visé par une correction du valideur (Alice, 11/12/2026).
 const message = computed(() => props.erreur ?? correction.value.get(props.label ?? '') ?? (props.obligatoire && manquants.value.has(props.label ?? '') ? MESSAGE_OBLIGATOIRE : undefined))
@@ -82,7 +85,7 @@ const a = computed(() => {
         class="champ__tag"
       >Repris de la fiche</span>
       <button
-        v-else-if="modifie"
+        v-else-if="modifie && !verrouille"
         type="button"
         class="champ__lien"
         @click="emit('restaurer')"
@@ -100,7 +103,12 @@ const a = computed(() => {
       v-if="label"
       class="champ__espace"
     />
-    <slot />
+    <fieldset
+      class="champ__saisie"
+      :disabled="verrouille"
+    >
+      <slot />
+    </fieldset>
     <!-- Aide ou erreur à gauche, compteur à droite, sur la même ligne (Alice, 10/12/2026) -->
     <div
       v-if="message || a || compteur"
@@ -142,6 +150,13 @@ const a = computed(() => {
 .champ {
   display: flex;
   flex-direction: column;
+}
+
+.champ__saisie {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .champ__espace {

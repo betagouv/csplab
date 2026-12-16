@@ -47,8 +47,9 @@ const ETATS = {
 // En préparation : « Brouillon » ou « Prête à publier » selon les champs obligatoires (Alice, 30/11/2026).
 const etat = computed(() => (o.value.etat === 'brouillon' ? { label: etatPreparation(o.value), type: 'new' as const } : o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]))
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.publier))
-// Autorisation (doc PO, section 4) : en attente, seuls les valideurs modifient l'offre ; refusée, plus personne.
-const bloquee = computed(() => o.value.validationEtat === 'refusee' || (o.value.validationEtat === 'en_attente' && !aValiderParMoi(o.value)))
+// Autorisation : refusée, plus personne ne modifie l'offre. En attente, seuls les champs examinés par les valideurs
+// sont verrouillés ; le reste de l'annonce peut être complété (Alice, 16/12/2026).
+const bloquee = computed(() => o.value.validationEtat === 'refusee')
 const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value && (peutCreer() || aValiderParMoi(o.value)))
 const { aDemander, aCorriger, champs: champsDemande, remplis, complet: demandeComplete, restants: restantsAnnonce, envoyer } = useDemande(o)
 // Rappel de l'autorisation dans l'en-tête, avec les informations de l'offre (Alice, 16/12/2026) ; il ouvre l'onglet.
@@ -165,9 +166,8 @@ const verrouCandidature = computed(() => (o.value.etat === 'brouillon' ? undefin
 // des candidatures. Le mode lui-même ne change plus (FormMode).
 const coordonneesModifiables = computed(() => o.value.modeCandidature !== 'ats' && modifiable.value)
 function verrouBloc(partie: PartieOffre) {
-  // Pendant l'attente, le demandeur ne modifie plus rien : le valideur se prononce sur ce qui a été envoyé (Alice, 16/12/2026).
   if (o.value.etat === 'brouillon' && bloquee.value) {
-    return o.value.validationEtat === 'refusee' ? 'Verrouillé : recrutement refusé' : 'Verrouillé pendant l\'autorisation'
+    return 'Verrouillé : recrutement refusé'
   }
   return groupeDe(partie).id !== 'candidature' || (partie === 'mode' && coordonneesModifiables.value) ? undefined : verrouCandidature.value
 }
@@ -368,7 +368,7 @@ function confirmerRetrait() {
         @click="onglet = 'autorisation'"
       />
       <CspButton
-        v-else-if="o.etat === 'brouillon' && o.validationEtat === 'validee' && restantsAnnonce && peutCreer()"
+        v-else-if="o.etat === 'brouillon' && ['en_attente', 'validee'].includes(o.validationEtat) && restantsAnnonce && peutCreer()"
         label="Compléter l'annonce"
         size="sm"
         icon="ri:arrow-right-line"
