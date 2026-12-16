@@ -13,6 +13,9 @@ from domain.identite.errors.organisme_permission_errors import (
     OrganismePermissionError,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.errors.organisme_agent_errors import (
+    RoleOrganismePropreNonModifiable,
+)
 from domain.recruteur.errors.recrutement_agent_errors import (
     MembreRecrutementNonModifiable,
     RoleRecrutementNonAutorise,
@@ -397,6 +400,12 @@ class PermissionService:
             and role not in _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR
         ):
             raise RoleRecrutementNonAutorise(role)
+
+    def check_not_own_organisme_role(
+        self, *, utilisateur: UserModel, agent_id: UUID
+    ) -> None:
+        if not utilisateur.is_staff and agent_id == _agent_id(utilisateur):
+            raise RoleOrganismePropreNonModifiable(agent_id)
 
     def authorize(
         self,
