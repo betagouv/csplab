@@ -1,9 +1,5 @@
 # OCR
 
-Service qui extrait le texte des PDF, avec FastAPI et Tesseract. `mise run ocr:dev` le lance sur http://127.0.0.1:8001.
+Service FastAPI et Tesseract qui extrait le texte des PDF. `mise run ocr:dev` le lance sur http://127.0.0.1:8001 ; ses prérequis sont dans le [guide d'installation](../../docs/guides/installation.md).
 
-Le [guide d'installation](../../docs/guides/installation.md) donne ses prérequis.
-
-## Licence
-
-Ce service est publié sous licence MIT (voir [LICENSE](../../LICENSE)).
+Licence MIT (voir [LICENSE](../../LICENSE)).
