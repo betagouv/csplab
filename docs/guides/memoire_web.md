@@ -21,9 +21,6 @@ Le plus souvent, il suffit d'importer la bibliothèque dans la fonction qui s'en
 
 ## Accepter une hausse
 
-Si la hausse est justifiée, ou si la mesure se trompe, une personne qui a les droits d'écriture sur le dépôt peut l'accepter :
+Si la hausse est justifiée, ou si la mesure se trompe, une personne qui a les droits d'écriture sur le dépôt peut l'accepter en postant dans la PR un commentaire qui commence par `/memoire-acceptee`, suivi de la raison.
 
-- en ajoutant le label `memoire-acceptee` à la PR ;
-- ou en postant un commentaire qui commence par `/memoire-acceptee`, suivi de la raison.
-
-Relancez ensuite le job `memory-web` (« Re-run jobs » sur GitHub, ou `gh run rerun <id> --failed`) : ni le label ni le commentaire ne le relancent. Le job passe alors, et le résumé indique qui a accepté la hausse.
+Relancez ensuite le job `memory-web` (« Re-run jobs » sur GitHub, ou `gh run rerun <id> --failed`) : le commentaire ne le relance pas. Le job passe alors, et le résumé indique qui a accepté la hausse.

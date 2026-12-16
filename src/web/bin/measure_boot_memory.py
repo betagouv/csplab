@@ -103,10 +103,9 @@ def compare(
             ),
             "",
             (
-                "Si la hausse est justifiée, ou si la mesure se trompe : ajoutez le "
-                "label `memoire-acceptee` ou postez un commentaire commençant par "
-                "`/memoire-acceptee` avec la raison, puis relancez ce job "
-                "(docs/guides/memoire_web.md)."
+                "Si la hausse est justifiée, ou si la mesure se trompe : postez un "
+                "commentaire commençant par `/memoire-acceptee` avec la raison, puis "
+                "relancez ce job (docs/guides/memoire_web.md)."
             ),
         ]
     sys.stdout.write("\n".join(lines) + "\n")
