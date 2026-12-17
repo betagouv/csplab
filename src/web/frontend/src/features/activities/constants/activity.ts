@@ -1,5 +1,5 @@
 import type { ActivityEventName } from '../types'
-import { RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
+import { ORGANISME_ROLE_LABELS, RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
 
 export const ACTIVITIES_PAGE_SIZE = 50
 
@@ -9,6 +9,9 @@ const NOTE_ICON = 'ri:draft-line'
 const TAG_ICON = 'ri:bookmark-line'
 const TEAM_ICON = 'ri:group-line'
 const SETTINGS_ICON = 'ri:settings-3-line'
+const ADDED_ICON = 'ri:add-line'
+const EDITED_ICON = 'ri:edit-line'
+const REMOVED_ICON = 'ri:delete-bin-line'
 
 export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtapeModifiee: CANDIDATURE_ETAPE_ICON,
@@ -37,10 +40,19 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   EtapeReordonnee: SETTINGS_ICON,
   EtapeRenommee: SETTINGS_ICON,
   RecrutementEtapesReinitialisees: SETTINGS_ICON,
+  OrganismeCree: ADDED_ICON,
+  OrganismeModifie: EDITED_ICON,
+  OrganismeEtapesInitialises: ADDED_ICON,
+  AgentOrganismeRoleAttache: 'ri:user-add-line',
+  AgentOrganismeRoleModifie: EDITED_ICON,
+  AgentOrganismeRoleRevoque: REMOVED_ICON,
+  TagCree: ADDED_ICON,
+  TagModifie: EDITED_ICON,
+  TagSupprime: REMOVED_ICON,
 }
 
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
 
 export const DEFAULT_ACTIVITY_PHRASE = 'a effectué une action'
 
-export const ROLE_LABELS: Partial<Record<string, string>> = RECRUTEMENT_ROLE_LABELS
+export const ROLE_LABELS: Partial<Record<string, string>> = { ...RECRUTEMENT_ROLE_LABELS, ...ORGANISME_ROLE_LABELS }
