@@ -426,9 +426,7 @@ PUBLIC_API_PREFIX = "/api/"
 
 
 CSPLAB_TCHAP_URL = api_docs.CSPLAB_TCHAP_URL
-CSPLAB_TICKET_FORM_URL = (
-    "https://grist.numerique.gouv.fr/o/csplab/forms/cDzzg3ygAyX6rvPsCtaVqa/257"
-)
+CSPLAB_TICKET_FORM_URL = api_docs.CSPLAB_TICKET_FORM_URL
 
 
 def _doc_api_markdown(filename: str) -> str:

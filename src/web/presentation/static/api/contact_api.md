@@ -19,4 +19,4 @@ des nouveaux changements.
 
 Pour tout rapport de bug et toute demande d'évolution sur les produits CSPLab (ATS,
 API, Analyse de CV), merci d'utiliser notre
-[formulaire de création de tickets](https://grist.numerique.gouv.fr/o/csplab/forms/cDzzg3ygAyX6rvPsCtaVqa/257).
+[formulaire de création de tickets]({{CSPLAB_TICKET_FORM_URL}}).
