@@ -11,6 +11,7 @@ from django.views.generic import TemplateView
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
+from config.api_docs import read_api_doc
 from presentation.api.changelog_api import (
     TYPE_LABELS,
     Filters,
@@ -183,7 +184,7 @@ class ApiGuideView(ApiDocumentationMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["content"], context["toc_items"] = _render_guide(
-            (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
+            read_api_doc(settings.STATIC_DIR / "api" / "guide_api.md")
         )
         return context
 

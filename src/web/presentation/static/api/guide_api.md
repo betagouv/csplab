@@ -268,9 +268,18 @@ dans les liens `next` et `previous` : renvoyez-le à chaque appel.
 
 ## 2. Consulter les offres d'une source — `GET /api/v1/offres/sources/{source_id}`
 
-Retourne, **paginée**, la liste complète des offres d'emploi rattachées à la source
-identifiée par son identifiant unique (`source_id`, UUID). La pagination fonctionne
-comme pour la liste principale des offres (paramètres `page` et `taille`).
+Retourne, **paginée**, la liste des offres d'emploi **actives** (non archivées)
+rattachées à la source identifiée par son identifiant unique (`source_id`, UUID). La
+pagination fonctionne comme pour la liste principale des offres (paramètres `page` et
+`taille`).
+
+> **Règle métier :** une offre archivée (voir
+> [section 3](#3-archiver-une-offre-post-apiv1offresarchiver)) n'est plus renvoyée par
+> cette route. Renvoyée à
+> [`POST /api/v1/offres/creer_modifier`](#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier),
+> elle est réactivée et réapparaît dans la liste. Pour accéder par l'API aux offres
+> archivées de vos sources, contactez l'équipe CSPLab, de préférence sur le
+> [salon public CSPLab sur Tchap]({{CSPLAB_TCHAP_URL}}).
 
 > **Règle métier :** l'accès à une source non autorisée pour l'utilisateur authentifié
 > renvoie une erreur `403`, même si la source existe.
@@ -461,7 +470,7 @@ longueur et de valeurs autorisées**.
 |---|---|
 | `referentiel` | Référentiel utilisé. Valeur par défaut : **RMFPv2**. |
 | `domaine` | Facultatif. Code du domaine fonctionnel. Absent, il est déduit du métier ; renseigné, il doit correspondre au `domaine_fonctionnel_code` du métier, sinon l'offre est rejetée. Obligatoire lorsque le code métier relève de plusieurs domaines (ex. `ERJUS008`, `ERTRA007`) : il doit alors être l'un d'eux. Vérifié uniquement si `referentiel=RMFPv2`. **3 caractères maximum.** |
-| `metier` | Obligatoire. Code métier : valeur du champ `code_emploi_csp` d'un métier renvoyé par [`GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers), par exemple `ERAMT001` (vérifié uniquement si `referentiel=RMFPv2`). **8 caractères maximum.** |
+| `metier` | Obligatoire. Code métier : valeur du champ `code_emploi_csp` d'un métier renvoyé par [`GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers), par exemple `ERAMT001` (vérifié uniquement si `referentiel=RMFPv2`). Un métier archivé reste accepté (voir [section 5](#5-consulter-les-metiers-get-apiv1metiers)). **8 caractères maximum.** |
 | `code_emploi_local` | Code emploi local propre au partenaire. Peut être vide. **50 caractères maximum.** |
 
 #### Catégorie et contrat
@@ -641,6 +650,15 @@ Chaque métier renvoyé contient :
 | `libelle_emploi_csp` | Libellé de l'emploi de référence du `code_emploi_csp` (nomenclature INGRES `RMFP_EMPL_REF_CSP`), commun à tous les métiers de ce code. `null` si l'emploi de référence n'est pas encore connu. |
 | `actif` | `true` si le métier est actif, `false` s'il est archivé. |
 | `referentiel` | Référentiel du `code_emploi_csp` (`RMFPv2`), à renseigner dans `profession.referentiel` lors de l'envoi d'une offre. |
+
+> **Règle métier :** un métier archivé reste accepté dans `profession.metier` de
+> `POST /api/v1/offres/creer_modifier`. Quand un code regroupe des métiers actifs et
+> archivés, le domaine de l'offre est vérifié, ou déduit, à partir des seuls métiers
+> actifs.
+>
+> Ce cas reste théorique pour l'instant : CSPLab s'appuie sur le RMFPv2, dont aucun
+> métier n'est archivé. Le support du RMFPv3 est prévu quand il sera disponible, début
+> 2027.
 
 
 

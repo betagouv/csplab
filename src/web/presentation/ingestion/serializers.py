@@ -1083,7 +1083,7 @@ class ProfessionInputSerializer(serializers.Serializer):
         help_text="Code métier, vérifié uniquement si "
         f"referentiel={JobFamilyReferential.RMFPV2.value} : valeur du champ "
         "`code_emploi_csp` d'un métier renvoyé par l'API `/api/v1/metiers` "
-        "(exemple : `ERAMT001`).",
+        "(exemple : `ERAMT001`). Un métier archivé reste accepté.",
     )
     code_emploi_local = serializers.CharField(
         max_length=50,

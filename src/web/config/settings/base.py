@@ -7,6 +7,7 @@ import environ
 from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
+from config import api_docs
 from config.logger_names import LoggerName
 from config.settings._keys import require_min_key_length
 
@@ -424,16 +425,13 @@ require_min_key_length(SECRET_KEY=SECRET_KEY, JWT_SIGNING_KEY=SIMPLE_JWT["SIGNIN
 PUBLIC_API_PREFIX = "/api/"
 
 
-CSPLAB_TCHAP_URL = (
-    "https://tchap.gouv.fr/#/room/!qhvvUVvMxxOUAAMqzi:agent.dinum.tchap.gouv.fr"
-)
-CSPLAB_TICKET_FORM_URL = (
-    "https://grist.numerique.gouv.fr/o/csplab/forms/cDzzg3ygAyX6rvPsCtaVqa/257"
-)
+CSPLAB_TCHAP_URL = api_docs.CSPLAB_TCHAP_URL
+CSPLAB_TICKET_FORM_URL = api_docs.CSPLAB_TICKET_FORM_URL
 
 
 def _doc_api_markdown(filename: str) -> str:
-    return (STATIC_DIR / "api" / filename).read_text().partition("\n")[2].lstrip()
+    doc = api_docs.read_api_doc(STATIC_DIR / "api" / filename)
+    return doc.partition("\n")[2].lstrip()
 
 
 SPECTACULAR_SETTINGS = {
