@@ -583,6 +583,26 @@ paths:
       operationId: recruteur_organismes_logs_list
       summary: Journal d'activité d'un organisme et de ses recrutements
       parameters:
+      - in: query
+        name: event_type
+        schema:
+          type: array
+          items:
+            enum:
+            - candidature_etapes
+            - messages
+            - notes_documents
+            - tags
+            - members
+            - settings
+            type: string
+            description: |-
+              * `candidature_etapes` - Étapes des candidatures
+              * `messages` - Messages
+              * `notes_documents` - Notes et documents
+              * `tags` - Étiquettes
+              * `members` - Membres et accès
+              * `settings` - Paramétrage
       - name: limit
         required: false
         in: query
@@ -675,7 +695,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericError'
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
           description: ''
           headers:
             X-RateLimit-Limit:
@@ -5491,6 +5515,26 @@ paths:
       operationId: recruteur_organismes_recrutements_logs_list
       summary: Journal d'activité d'un recrutement et de ses candidatures
       parameters:
+      - in: query
+        name: event_type
+        schema:
+          type: array
+          items:
+            enum:
+            - candidature_etapes
+            - messages
+            - notes_documents
+            - tags
+            - members
+            - settings
+            type: string
+            description: |-
+              * `candidature_etapes` - Étapes des candidatures
+              * `messages` - Messages
+              * `notes_documents` - Notes et documents
+              * `tags` - Étiquettes
+              * `members` - Membres et accès
+              * `settings` - Paramétrage
       - name: limit
         required: false
         in: query
@@ -5589,7 +5633,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericError'
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
           description: ''
           headers:
             X-RateLimit-Limit:

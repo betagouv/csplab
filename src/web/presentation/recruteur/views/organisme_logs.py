@@ -13,17 +13,24 @@ from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.commons.pagination import PageNumberLimitPagination
-from presentation.recruteur.serializers import AuditLogSerializer
+from presentation.recruteur.serializers import (
+    AuditLogListQuerySerializer,
+    AuditLogSerializer,
+)
 
 
 @extend_schema_view(
     get=extend_schema(
         summary="Journal d'activité d'un organisme et de ses recrutements",
         tags=["recruteur"],
+        parameters=[AuditLogListQuerySerializer],
         responses={
             **generic_response_format,
             200: AuditLogSerializer(many=True),
-            400: GenericErrorSerializer,
+            400: {
+                "type": "object",
+                "additionalProperties": {"type": "array", "items": {"type": "string"}},
+            },
         },
     ),
 )
@@ -32,9 +39,12 @@ class OrganismeLogsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
     pagination_class = PageNumberLimitPagination
 
     def get_queryset(self) -> QuerySet[AuditLogModel]:
+        query = AuditLogListQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
         return list_organisme_logs(
             organisme_id=self.kwargs["organisme_uuid"],
             utilisateur=self.request.user,
+            event_types=query.validated_data["event_type"],
         )
 
     def handle_exception(self, exc: Exception) -> Response:
