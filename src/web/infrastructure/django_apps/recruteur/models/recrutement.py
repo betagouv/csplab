@@ -342,7 +342,3 @@ class RecrutementAgentModel(TaggedModelMixin, BaseDatedModel):
 
     def __str__(self) -> str:
         return str(self.id)
-
-    @property
-    def nom(self) -> str:
-        return self.agent.utilisateur.get_full_name() or self.agent.utilisateur.email

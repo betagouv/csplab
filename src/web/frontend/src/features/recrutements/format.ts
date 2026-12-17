@@ -4,6 +4,7 @@ import type {
   RecrutementDetail,
 } from './types'
 import type { CspMetaItem } from '@/components/base/CspMeta/types'
+import { accountNames } from '@/features/agents/format'
 import { formatDateLong } from '@/utils/date'
 
 export const NATURE_OFFRE_LABELS = {
@@ -12,8 +13,12 @@ export const NATURE_OFFRE_LABELS = {
   TERRITORIAL: 'Territorial',
 } satisfies Record<NatureOffre, string>
 
+export function responsableNames(row: RecrutementBase): string[] {
+  return accountNames(row.responsables)
+}
+
 export function formatResponsablesLabel(row: RecrutementBase): string {
-  return row.responsables.map(r => r.nom).join(', ') || '-'
+  return responsableNames(row).join(', ') || '-'
 }
 
 export function formatNatureOffreLabel(row: RecrutementBase): string {
