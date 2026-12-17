@@ -30,7 +30,7 @@ export function installerParametresRecrutement(router: Router) {
       {
         path: 'equipe',
         name: PARAMETRES_RECRUTEMENT_ROUTES.equipe,
-        component: () => import('@/features/equipe-recrutement/views/EquipeRecrutementView.vue'),
+        component: () => import('./EquipeRecrutementProto.vue'),
         props: true,
         meta: { tab: 'equipe' },
       },

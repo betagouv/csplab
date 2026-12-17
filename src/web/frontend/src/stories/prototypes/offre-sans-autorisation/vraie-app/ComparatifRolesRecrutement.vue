@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { choixRole } from './equipe'
 
 // « Rôle dans le recrutement » en tableau comparatif (Alice, 02/12/2026), sur le modèle du « Rôle dans l'organisme »
 // (`ComparatifTypes.vue`) : les rôles en colonnes qu'on choisit d'un clic, leurs missions en lignes.
@@ -39,6 +40,9 @@ const choisi = ref<Role>('recruteur')
 const proposes = ref<Role[]>([])
 
 function placer() {
+  if (choixRole.value === 'boutons') {
+    return
+  }
   const fieldset = [...document.querySelectorAll<HTMLElement>('.csp-drawer fieldset.csp-radio-group')]
     .find(f => f.querySelector('legend')?.textContent?.trim() === LEGENDE)
   if (!fieldset) {

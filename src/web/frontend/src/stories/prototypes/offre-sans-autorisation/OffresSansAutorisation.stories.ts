@@ -1,5 +1,6 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import AtsApp from './variants/mvp/AtsApp.vue'
+import { choixRole } from './vraie-app/equipe'
 
 // Création manuelle des offres, parcours SANS autorisation (MVP) : brouillon → en ligne → hors ligne (en pause ou publication terminée).
 // D'après le doc « Création manuelle des offres ». Le proto « ATS — fiches de poste et offres » (avec validation)
@@ -111,9 +112,24 @@ export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn dés
 export const OngletRecrutement: Story = { name: '14. Offre en ligne — onglet Recrutement', render: story({ nom: 'offre', id: 'OFF-2026-0131', section: 'recrutement' }) }
 
 export const EquipeRoles: Story = {
-  name: '14 bis. Équipe d\'un recrutement — modifier le rôle d\'un membre',
+  name: '14 bis. Équipe d\'un recrutement — modifier les droits d\'accès et l\'étiquette',
   render: story({ nom: 'recrutement', id: 'OFF-2026-0131', vue: 'equipe' }),
   ...ouvrirDroits('Jeanne Dupont'),
+}
+
+// Ticket betagouv/csplab#1888 : le même panneau, avec les boutons radio de l'application au lieu du tableau comparatif.
+const droitsJeanne = ouvrirDroits('Jeanne Dupont')
+export const EquipeDroits: Story = {
+  name: '14 quater. Équipe d\'un recrutement — droits d\'accès et étiquette, panneau existant (ticket 1888)',
+  render: story({ nom: 'recrutement', id: 'OFF-2026-0131', vue: 'equipe' }),
+  play: droitsJeanne.play,
+  beforeEach: () => {
+    replierMenu()
+    choixRole.value = 'boutons'
+    return () => {
+      choixRole.value = 'tableau'
+    }
+  },
 }
 
 // Kanban des candidatures d'un recrutement, menu de gauche replié, pour la diapositive « Ce que voit le candidat »

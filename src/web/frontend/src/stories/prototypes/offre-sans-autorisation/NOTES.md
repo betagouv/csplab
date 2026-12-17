@@ -946,3 +946,10 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - Étiquettes en liste déroulante avec recherche dans le panneau, pour qu'il ne s'allonge pas.
 - Code dans `filtres/`, partagé avec le prototype `filtres-candidatures`. Règles et composants utilisés : `../filtres-candidatures/NOTES.md`.
 - Données : des étiquettes et plus de conversations non lues sur les candidatures.
+
+## Droits d'accès et étiquette d'un membre, ticket betagouv/csplab#1888 (Alice, 17/12/2026)
+
+- Équipe d'un recrutement, menu « … » : l'entrée « Modifier l'étiquette » est retirée. « Modifier les droits d'accès » ouvre un seul panneau, avec le rôle et l'étiquette, comme « Ajouter un membre ».
+- Stories : « 14 quater » avec le panneau existant de l'application (boutons radio), pour le ticket ; « 14 bis » avec le tableau comparatif des rôles du proto, où il faut défiler pour voir l'étiquette.
+- Libellé : « Modifier les droits d'accès », demandé par Alice, remplace ici « Modifier le rôle » (03/12/2026). Les comptes de l'organisme gardent « Modifier le rôle » : à harmoniser ou non.
+- **Pour Lucas** : aucun nouveau composant. `AgentRoleForm` avec un emplacement `fields` comme `AgentAddForm`, et `TagSelect` dedans ; `MembreTagForm` et `tagChange` ne servent plus. À prévoir : une personne qui a le droit de changer l'étiquette mais pas le rôle (deux droits distincts dans l'application), et l'échec de l'un des deux enregistrements.

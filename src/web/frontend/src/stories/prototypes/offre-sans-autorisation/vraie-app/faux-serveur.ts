@@ -3,6 +3,7 @@
 // Les gestionnaires du proto passent d'abord (recrutements tirés des offres), puis ceux des tests de l'application.
 
 import type { RequestHandler } from 'msw'
+import type { components } from '@/types/api'
 import { getResponse, http, HttpResponse } from 'msw'
 import { agentsHandlers } from '@/test/handlers/agents'
 import { candidaturesHandlers } from '@/test/handlers/candidatures'
@@ -14,6 +15,9 @@ import { recrutementsHandlers } from '@/test/handlers/recrutements'
 import { tagsHandlers } from '@/test/handlers/tags'
 import { candidaturesDe, changerEtape, changerEtiquette, detailCandidature, ETAPES, ETIQUETTES } from './candidatures'
 import { agentsOrganisme, ajouterAgent, changerRole, offreDe, organismeDetail, rechercherAgent, recrutementDetail, recrutementsActifs, recrutementsArchives, utilisateur } from './donnees'
+import { ajouterMembre, equipeDe, ETIQUETTES_MEMBRES, modifierMembre } from './membres'
+
+type ChangementMembre = components['schemas']['RecrutementAgentRole']
 
 const RECRUTEMENTS = '/recruteur/organismes/:organisme/recrutements'
 
@@ -56,7 +60,34 @@ const handlersProto: RequestHandler[] = [
     return HttpResponse.json({ reussites, echecs: [] })
   }),
   // Étiquettes : celles du proto, gardées sur la candidature (la réponse vient des gestionnaires de test).
-  http.get('/recruteur/organismes/:organisme/parametres/tags', () => HttpResponse.json({ count: ETIQUETTES.length, results: ETIQUETTES })),
+  http.get('/recruteur/organismes/:organisme/parametres/tags', () => {
+    const results = [...ETIQUETTES, ...ETIQUETTES_MEMBRES]
+    return HttpResponse.json({ count: results.length, results })
+  }),
+  // Équipe d'un recrutement (ticket betagouv/csplab#1888) : rôle et étiquette de chaque membre.
+  http.get(`${RECRUTEMENTS}/:recrutement/parametres/agents`, ({ params }) => {
+    const results = equipeDe(String(params.recrutement))
+    return HttpResponse.json({ count: results.length, results })
+  }),
+  http.post(`${RECRUTEMENTS}/:recrutement/parametres/agents`, async ({ params, request }) => {
+    const corps = await request.clone().json() as ChangementMembre
+    const membre = ajouterMembre(String(params.recrutement), corps.agent_id, corps.recrutement_role)
+    return membre ? HttpResponse.json(membre, { status: 201 }) : undefined
+  }),
+  http.put(`${RECRUTEMENTS}/:recrutement/parametres/agents`, async ({ params, request }) => {
+    const corps = await request.clone().json() as ChangementMembre
+    modifierMembre(String(params.recrutement), corps.agent_id, corps.date_revocation_recrutement ? 'retirer' : { recrutement_role: corps.recrutement_role })
+    return undefined
+  }),
+  http.post(`${RECRUTEMENTS}/:recrutement/agents/:agent/tags`, async ({ params, request }) => {
+    const { tag_uuid } = await request.clone().json() as { tag_uuid: string }
+    modifierMembre(String(params.recrutement), String(params.agent), { tags: ETIQUETTES_MEMBRES.filter(t => t.uuid === tag_uuid) })
+    return undefined
+  }),
+  http.delete(`${RECRUTEMENTS}/:recrutement/agents/:agent/tags/:tag`, ({ params }) => {
+    modifierMembre(String(params.recrutement), String(params.agent), { tags: [] })
+    return undefined
+  }),
   http.post(`${RECRUTEMENTS}/:recrutement/candidatures/:candidature/tags`, async ({ params, request }) => {
     changerEtiquette(String(params.candidature), (await request.clone().json() as { tag_uuid: string }).tag_uuid, true)
     return undefined
