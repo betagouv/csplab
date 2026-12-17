@@ -154,10 +154,11 @@ const recrutementRoutes: RouteRecordRaw[] = [
         ],
       },
       {
-        path: 'activites',
-        name: RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES['activites-et-taches'],
-        component: () => import('@/features/recrutements/views/ActivitesTachesView.vue'),
-        meta: recrutementTabMeta('activites-et-taches'),
+        path: 'historique',
+        name: RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES.historique,
+        component: () => import('@/features/recrutements/views/RecrutementHistoriqueView.vue'),
+        props: true,
+        meta: recrutementTabMeta('historique'),
       },
       {
         path: 'equipe',

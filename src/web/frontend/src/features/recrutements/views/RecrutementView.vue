@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { RecrutementDetailTabKey } from '../constants/recrutement'
 import type { CspBreadcrumbItem } from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
+import type { AuthorizedAction } from '@/utils/authorizedActions'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { isHttpStatus } from '@/api/errors'
@@ -49,23 +50,25 @@ const metaItems = computed(() =>
   recrutementDetail.value ? formatRecrutementMeta(recrutementDetail.value) : [],
 )
 
-const canListEquipe = computed(() =>
-  can(recrutementDetail.value?.authorized_actions, 'list_recrutement_agents'),
-)
+const RESTRICTED_TABS: Partial<Record<RecrutementDetailTabKey, AuthorizedAction>> = {
+  equipe: 'list_recrutement_agents',
+  historique: 'list_recrutement_logs',
+}
+
+function canOpenTab(tab: RecrutementDetailTabKey): boolean {
+  const action = RESTRICTED_TABS[tab]
+  return !action || can(recrutementDetail.value?.authorized_actions, action)
+}
 
 const TABS = tabItems(RECRUTEMENT_DETAIL_TAB_LABELS, RECRUTEMENT_DETAIL_TAB_ICONS)
-const visibleTabs = computed(() =>
-  canListEquipe.value ? TABS : TABS.filter(tab => tab.value !== 'equipe'),
-)
+const visibleTabs = computed(() => TABS.filter(tab => canOpenTab(tab.value)))
 const activeTab = useRouteTab<RecrutementDetailTabKey>(RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES, 'candidatures')
 
 useDocumentTitle(() => RECRUTEMENT_DETAIL_TAB_LABELS[activeTab.value], intitule)
 
-const equipeForbidden = computed(() =>
-  activeTab.value === 'equipe' && Boolean(recrutementDetail.value) && !canListEquipe.value,
-)
+const tabForbidden = computed(() => Boolean(recrutementDetail.value) && !canOpenTab(activeTab.value))
 
-const forbidden = computed(() => isHttpStatus(error.value, 403) || equipeForbidden.value)
+const forbidden = computed(() => isHttpStatus(error.value, 403) || tabForbidden.value)
 
 const canCustomizeEtapes = computed(() =>
   can(recrutementDetail.value?.authorized_actions, 'update_recrutement_etapes'),
