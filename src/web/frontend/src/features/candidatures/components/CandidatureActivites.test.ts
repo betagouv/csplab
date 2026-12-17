@@ -1,4 +1,3 @@
-import type { Activity } from '@/features/activities/types'
 import { screen, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CANDIDATURE_PANEL_ROUTE_NAMES } from '@/router/names'
@@ -29,19 +28,19 @@ describe('candidatureActivites', () => {
     server.use(candidatureActivites([
       ACTIVITE,
       { ...ACTIVITE, event_name: 'CandidatureEtapeModifiee', utilisateur_prenom: 'Paul', utilisateur_nom: 'Bernard' },
-      { ...ACTIVITE, event_name: 'CandidatureRecue' as Activity['event_name'], utilisateur_prenom: '', utilisateur_nom: '' },
+      { ...ACTIVITE, event_name: 'NoteSupprimee', utilisateur_prenom: '', utilisateur_nom: '' },
     ], requested))
     await renderActivites()
 
     const list = await screen.findByRole('list')
-    const [note, etape, reception] = within(list).getAllByRole('listitem')
+    const [note, etape, withoutAuthor] = within(list).getAllByRole('listitem')
     expect(within(note).getByText('Note ajoutée')).toBeInTheDocument()
     expect(within(note).getByText('par Marie Dupont')).toBeInTheDocument()
     expect(within(note).getByText('il y a 2 heures')).toBeInTheDocument()
     expect(within(etape).getByText('Étape modifiée')).toBeInTheDocument()
     expect(within(etape).getByText('par Paul Bernard')).toBeInTheDocument()
-    expect(within(reception).getByText('Candidature reçue')).toBeInTheDocument()
-    expect(within(reception).queryByText(/^par /)).not.toBeInTheDocument()
+    expect(within(withoutAuthor).getByText('Note supprimée')).toBeInTheDocument()
+    expect(within(withoutAuthor).queryByText(/^par /)).not.toBeInTheDocument()
     expect(requested).toHaveBeenCalledWith(CANDIDATURE_ALICE, '3')
   })
 
@@ -52,8 +51,8 @@ describe('candidatureActivites', () => {
     await screen.findByText('La candidature n\'a aucune activité')
   })
 
-  it('names an unknown activity with a generic label', async () => {
-    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'TagPose' as Activity['event_name'] }]))
+  it('names an activity without a label with a generic label', async () => {
+    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'CandidatureEtiquettePosee' }]))
     await renderActivites()
 
     expect(await screen.findByText('Activité')).toBeInTheDocument()

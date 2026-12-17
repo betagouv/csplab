@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ActivityEventName } from '../constants/activity'
-import type { Activity } from '../types'
+import type { LabelledEventName } from '../constants/activity'
+import type { Activity, ActivityEventName } from '../types'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
@@ -17,7 +17,7 @@ defineProps<{
   emptyTitle: string
 }>()
 
-function isKnown(eventName: string): eventName is ActivityEventName {
+function isKnown(eventName: ActivityEventName): eventName is LabelledEventName {
   return eventName in ACTIVITY_LABELS
 }
 
