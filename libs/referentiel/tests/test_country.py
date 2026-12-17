@@ -29,3 +29,10 @@ def test_iso_country_keeps_its_name_and_alpha2_code():
 
     assert germany.short_name == "Germany"
     assert germany.alpha2 == "DE"
+
+
+def test_kosovo_has_no_numeric_code():
+    kosovo = _adapter.validate_python("XKX")
+
+    with pytest.raises(ValueError, match="no ISO 3166-1 numeric code"):
+        _ = kosovo.numeric_code

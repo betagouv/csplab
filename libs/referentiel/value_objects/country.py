@@ -29,5 +29,11 @@ class Country(CountryAlpha3):
         return "XK" if self == KOSOVO else super().alpha2
 
     @property
+    def numeric_code(self) -> str:
+        if self == KOSOVO:
+            raise ValueError("Kosovo has no ISO 3166-1 numeric code")
+        return super().numeric_code
+
+    @property
     def short_name(self) -> str:
         return KOSOVO_NAME if self == KOSOVO else super().short_name
