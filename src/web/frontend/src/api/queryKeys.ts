@@ -53,6 +53,12 @@ export const recrutementKeys = {
   liste: (params: RecrutementParams) => {
     return [...recrutementKeys.root(params), 'liste'] as const
   },
+  activities: (params: RecrutementParams) => {
+    return [...recrutementKeys.root(params), 'logs'] as const
+  },
+  activitiesPage: (params: RecrutementParams & { page: number }) => {
+    return [...recrutementKeys.activities(params), params.page] as const
+  },
 }
 
 export const candidatureKeys = {
