@@ -112,7 +112,7 @@ export const SansLinkedin: Story = { name: '13. Multidiffusion — LinkedIn dés
 export const OngletRecrutement: Story = { name: '14. Offre en ligne — onglet Recrutement', render: story({ nom: 'offre', id: 'OFF-2026-0131', section: 'recrutement' }) }
 
 export const EquipeRoles: Story = {
-  name: '14 bis. Équipe d\'un recrutement — modifier les droits d\'accès et l\'étiquette',
+  name: '14 bis. Équipe d\'un recrutement — modifier le rôle et l\'étiquette',
   render: story({ nom: 'recrutement', id: 'OFF-2026-0131', vue: 'equipe' }),
   ...ouvrirDroits('Jeanne Dupont'),
 }
@@ -120,7 +120,7 @@ export const EquipeRoles: Story = {
 // Ticket betagouv/csplab#1888 : le même panneau, avec les boutons radio de l'application au lieu du tableau comparatif.
 const droitsJeanne = ouvrirDroits('Jeanne Dupont')
 export const EquipeDroits: Story = {
-  name: '14 quater. Équipe d\'un recrutement — droits d\'accès et étiquette, panneau existant (ticket 1888)',
+  name: '14 quater. Équipe d\'un recrutement — modifier le rôle et l\'étiquette, panneau existant (ticket 1888)',
   render: story({ nom: 'recrutement', id: 'OFF-2026-0131', vue: 'equipe' }),
   play: droitsJeanne.play,
   beforeEach: () => {

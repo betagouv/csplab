@@ -8,10 +8,13 @@ const TEXTES: Record<string, string> = {
   'Modifier les droits d\'accès': 'Modifier le rôle',
   'Participent aux recrutements auxquels ils sont rattachés, selon les droits qui leur sont attribués.':
     'Participent aux recrutements auxquels ils sont rattachés, selon le rôle qui leur est attribué.',
+  // Champ des panneaux « Ajouter un membre » et « Modifier le rôle » : nom du type d'étiquette dans l'application
+  // (`TAG_CATEGORY_TEXTS`), pour ne pas le confondre avec les étiquettes des candidatures (Alice, 17/12/2026).
+  'Étiquette': 'Étiquette membre recrutement',
   'Dernières activités': 'Historique d\'activité',
   'Activités et tâches (à venir)': 'Historique d\'activité (à venir)',
 }
-const CIBLES = '[role="menuitem"], [role="menuitem"] *, .csp-drawer__title, .organisme-agents-section__description, .candidature-activites__header *, .activites-taches'
+const CIBLES = '[role="menuitem"], [role="menuitem"] *, .csp-drawer__title, .csp-drawer .csp-select-group__label, .organisme-agents-section__description, .candidature-activites__header *, .activites-taches'
 
 function renommer() {
   for (const el of document.querySelectorAll(CIBLES)) {

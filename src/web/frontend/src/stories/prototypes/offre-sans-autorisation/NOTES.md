@@ -947,9 +947,10 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - Code dans `filtres/`, partagé avec le prototype `filtres-candidatures`. Règles et composants utilisés : `../filtres-candidatures/NOTES.md`.
 - Données : des étiquettes et plus de conversations non lues sur les candidatures.
 
-## Droits d'accès et étiquette d'un membre, ticket betagouv/csplab#1888 (Alice, 17/12/2026)
+## Rôle et étiquette d'un membre, ticket betagouv/csplab#1888 (Alice, 17/12/2026)
 
-- Équipe d'un recrutement, menu « … » : l'entrée « Modifier l'étiquette » est retirée. « Modifier les droits d'accès » ouvre un seul panneau, avec le rôle et l'étiquette, comme « Ajouter un membre ».
+- Équipe d'un recrutement, menu « … » : l'entrée « Modifier l'étiquette » est retirée. « Modifier le rôle » ouvre un seul panneau, avec le rôle et l'étiquette, comme « Ajouter un membre ».
 - Stories : « 14 quater » avec le panneau existant de l'application (boutons radio), pour le ticket ; « 14 bis » avec le tableau comparatif des rôles du proto, où il faut défiler pour voir l'étiquette.
-- Libellé : « Modifier les droits d'accès », demandé par Alice, remplace ici « Modifier le rôle » (03/12/2026). Les comptes de l'organisme gardent « Modifier le rôle » : à harmoniser ou non.
-- **Pour Lucas** : aucun nouveau composant. `AgentRoleForm` avec un emplacement `fields` comme `AgentAddForm`, et `TagSelect` dedans ; `MembreTagForm` et `tagChange` ne servent plus. À prévoir : une personne qui a le droit de changer l'étiquette mais pas le rôle (deux droits distincts dans l'application), et l'échec de l'un des deux enregistrements.
+- Libellés (Alice, 17/12/2026) : « Modifier le rôle » partout, comme décidé le 03/12/2026 ; plus de « droits d'accès ».
+- Champ : « Étiquette membre recrutement », dans les panneaux « Ajouter un membre » et « Modifier le rôle ». C'est le nom du type d'étiquette dans l'application (`TAG_CATEGORY_TEXTS.recrutement_agent.option`). La colonne du tableau reste « Étiquette ».
+- **Pour Lucas** : aucun nouveau composant. `AgentRoleForm` avec un emplacement `fields` comme `AgentAddForm`, et `TagSelect` dedans, avec un titre de champ réglable (« Étiquette » est écrit en dur) ; `MembreTagForm` et `tagChange` ne servent plus. À prévoir : une personne qui a le droit de changer l'étiquette mais pas le rôle (deux droits distincts dans l'application), et l'échec de l'un des deux enregistrements.

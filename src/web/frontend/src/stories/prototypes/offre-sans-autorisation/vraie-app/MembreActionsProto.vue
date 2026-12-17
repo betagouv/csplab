@@ -7,15 +7,15 @@ import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.v
 import { formatAgentLabel } from '@/features/agents/format'
 // eslint-disable-next-line no-restricted-imports -- proto : copie du menu du vrai écran
 import { useMembreEquipeActions } from '@/features/equipe-recrutement/composables/useMembreEquipeActions'
-import { modification, MODIFIER_DROITS } from './equipe'
+import { modification, MODIFIER_ROLE } from './equipe'
 
-// Copie de MembreActionsCell, sans l'entrée « Modifier l'étiquette » : l'étiquette se change avec les droits d'accès.
+// Copie de MembreActionsCell, sans l'entrée « Modifier l'étiquette » : l'étiquette se change avec le rôle.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ row: Membre }>()
 
 const { revocation } = useMembreEquipeActions()
 const sections = computed(() => [
-  { items: [{ label: MODIFIER_DROITS, icon: 'ri:shield-user-line', onSelect: () => modification.request(props.row) }] },
+  { items: [{ label: MODIFIER_ROLE, icon: 'ri:shield-user-line', onSelect: () => modification.request(props.row) }] },
   { items: [{ label: 'Retirer de l\'équipe', icon: 'ri:user-unfollow-line', destructive: true, onSelect: () => revocation.request(props.row) }] },
 ])
 </script>

@@ -10,7 +10,7 @@ import { formatAgentLabel } from '@/features/agents/format'
 import { useEquipeRecrutement } from '@/features/equipe-recrutement/composables/useEquipeRecrutement'
 // eslint-disable-next-line no-restricted-imports -- proto : complète le vrai écran, voir equipe.ts
 import EquipeRecrutementView from '@/features/equipe-recrutement/views/EquipeRecrutementView.vue'
-import { modification, MODIFIER_DROITS, remplacerMenu } from './equipe'
+import { modification, MODIFIER_ROLE, remplacerMenu } from './equipe'
 import ModifierMembre from './ModifierMembre.vue'
 
 // Écran « Équipe » de l'application, avec le rôle et l'étiquette dans un même panneau (ticket betagouv/csplab#1888).
@@ -30,7 +30,7 @@ async function enregistrer(role: Membre['recrutement_role'], etiquette: string |
     await changeRole({ membre, role })
   }
   await changeTag({ membre, tagUuid: etiquette })
-  addToast({ variant: 'success', title: 'Modifications enregistrées', description: `Les droits d'accès de ${formatAgentLabel(membre)} sont à jour.` })
+  addToast({ variant: 'success', title: 'Modifications enregistrées', description: `Le rôle et l'étiquette de ${formatAgentLabel(membre)} sont à jour.` })
   ouvert.value = false
 }
 </script>
@@ -42,7 +42,7 @@ async function enregistrer(role: Membre['recrutement_role'], etiquette: string |
   />
   <CspDrawer
     v-model:open="ouvert"
-    :title="MODIFIER_DROITS"
+    :title="MODIFIER_ROLE"
   >
     <ModifierMembre
       v-if="modification.requested"
