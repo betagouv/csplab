@@ -16,6 +16,16 @@ class SentEmailQuerySet(models.QuerySet):
     def pending_since_before(self, moment: datetime) -> "SentEmailQuerySet":
         return self.filter(status=SentEmailStatus.PENDING, created_at__lt=moment)
 
+    def awaiting_final_status(
+        self, updated_after: datetime, updated_before: datetime
+    ) -> "SentEmailQuerySet":
+        return self.filter(
+            status__in=[SentEmailStatus.QUEUED, SentEmailStatus.DEFERRED],
+            scaleway_email_id__isnull=False,
+            status_updated_at__gte=updated_after,
+            status_updated_at__lt=updated_before,
+        )
+
 
 class SentEmailModel(BaseDatedModel):
     id = models.UUIDField(primary_key=True, default=uuid4)
