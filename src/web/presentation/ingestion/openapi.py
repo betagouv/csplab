@@ -156,8 +156,9 @@ OFFERS_BY_SOURCE_DESCRIPTION = (
     """
 # API de consultation des offres d'une source
 
-Cette API retourne, paginée, la liste complète des offres d'emploi rattachées
-à la source identifiée par son `uuid`.
+Cette API retourne, paginée, la liste des offres d'emploi actives (non archivées)
+rattachées à la source identifiée par son `uuid`. Une offre archivée n'est plus
+renvoyée ; renvoyée à `POST /api/v1/offres/creer_modifier`, elle est réactivée.
 
 L'accès à une source non autorisée pour l'utilisateur authentifié renvoie une
 erreur `403`.

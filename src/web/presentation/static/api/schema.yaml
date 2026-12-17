@@ -4053,8 +4053,9 @@ paths:
 
         # API de consultation des offres d'une source
 
-        Cette API retourne, paginée, la liste complète des offres d'emploi rattachées
-        à la source identifiée par son `uuid`.
+        Cette API retourne, paginée, la liste des offres d'emploi actives (non archivées)
+        rattachées à la source identifiée par son `uuid`. Une offre archivée n'est plus
+        renvoyée ; renvoyée à `POST /api/v1/offres/creer_modifier`, elle est réactivée.
 
         L'accès à une source non autorisée pour l'utilisateur authentifié renvoie une
         erreur `403`.
@@ -7696,7 +7697,7 @@ components:
           type: string
           description: 'Code métier, vérifié uniquement si referentiel=RMFPv2 : valeur
             du champ `code_emploi_csp` d''un métier renvoyé par l''API `/api/v1/metiers`
-            (exemple : `ERAMT001`).'
+            (exemple : `ERAMT001`). Un métier archivé reste accepté.'
           maxLength: 8
         code_emploi_local:
           type: string
