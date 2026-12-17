@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Activity } from '../types'
+import type { ActivityContext } from '../utils/activityPhrase'
 import { computed } from 'vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
@@ -11,6 +12,7 @@ const props = defineProps<{
   title: string
   description: string
   emptyTitle: string
+  context: ActivityContext
   activities: Activity[]
   count: number
   pending: boolean
@@ -48,6 +50,7 @@ const pageCount = computed(() => Math.ceil(props.count / ACTIVITIES_PAGE_SIZE))
       :error="error"
       :skeleton-count="5"
       :empty-title="emptyTitle"
+      :context="context"
     />
     <CspPagination
       v-if="pageCount > 1"
