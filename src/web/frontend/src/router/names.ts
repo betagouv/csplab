@@ -31,9 +31,9 @@ export const CANDIDATURES_LAYOUT_ROUTE_NAMES = {
 export type CandidaturesLayoutName = keyof typeof CANDIDATURES_LAYOUT_ROUTE_NAMES
 
 export const RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES = {
-  'candidatures': CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban,
-  'activites-et-taches': 'recrutement-activites',
-  'equipe': 'recrutement-equipe',
+  candidatures: CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban,
+  historique: 'recrutement-historique',
+  equipe: 'recrutement-equipe',
 } as const
 
 function panelRouteNames(prefix: string) {
