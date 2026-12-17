@@ -13,7 +13,8 @@ from infrastructure.django_apps.utils.models import BaseDatedModel
 
 
 class SentEmailQuerySet(models.QuerySet):
-    pass
+    def pending_since_before(self, moment: datetime) -> "SentEmailQuerySet":
+        return self.filter(status=SentEmailStatus.PENDING, created_at__lt=moment)
 
 
 class SentEmailModel(BaseDatedModel):
