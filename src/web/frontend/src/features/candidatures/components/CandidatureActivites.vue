@@ -43,6 +43,7 @@ const historiqueLocation = computed(() => ({
       :error="error"
       :skeleton-count="LATEST_ACTIVITES_LIMIT"
       :empty-title="ACTIVITIES_EMPTY_TITLE"
+      context="candidature"
     />
   </section>
 </template>

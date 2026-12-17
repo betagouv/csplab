@@ -41,6 +41,7 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'activité
       :error="error"
       :skeleton-count="HISTORIQUE_SKELETON_COUNT"
       :empty-title="ACTIVITIES_EMPTY_TITLE"
+      context="candidature"
     />
   </section>
 </template>

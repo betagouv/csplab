@@ -1,57 +1,167 @@
 import type { Activity, ActivityEventName } from '../types'
-import { prepositionOf, quote } from '@/utils/format'
+import { formatPersonName, prepositionOf, quote } from '@/utils/format'
+import { ROLE_LABELS } from '../constants/activity'
 
 export interface ActivityPhrasePart {
   text: string
   strong?: boolean
 }
 
-type PhraseBuilder = (activity: Activity) => ActivityPhrasePart[]
+export type ActivityContext = 'candidature' | 'recrutement'
+
+type Parts = ActivityPhrasePart[]
+
+type PhraseBuilder = (activity: Activity, context: ActivityContext) => Parts
 
 function strong(text: string): ActivityPhrasePart {
   return { text, strong: true }
 }
 
-function tagChange(verb: string, activity: Activity, complement = ''): ActivityPhrasePart[] {
+function text(value: string): ActivityPhrasePart {
+  return { text: value }
+}
+
+function of(parts: Parts): Parts {
+  return [text(prepositionOf(parts[0]?.text ?? '')), ...parts]
+}
+
+function named(name: string, fallback: string): Parts {
+  return name ? [strong(name)] : [text(fallback)]
+}
+
+function candidat(activity: Activity): Parts {
+  return named(formatPersonName({ prenom: activity.candidat_prenom, nom: activity.candidat_nom }), 'le candidat')
+}
+
+function membre(activity: Activity): Parts {
+  return named(formatPersonName({ prenom: activity.membre_prenom, nom: activity.membre_nom }), 'un membre')
+}
+
+function roleLabel(role: string): string {
+  return ROLE_LABELS[role] ?? role
+}
+
+function quoted(name: string): Parts {
+  return [text('«\u00A0'), strong(name), text('\u00A0»')]
+}
+
+function aboutCandidat(activity: Activity, context: ActivityContext, link: 'à' | 'sur' | 'avec' | 'de'): Parts {
+  if (context === 'candidature') {
+    return []
+  }
+  return link === 'de' ? [text(' '), ...of(candidat(activity))] : [text(` ${link} `), ...candidat(activity)]
+}
+
+function inConversation({ conversation_subject: subject }: Activity): Parts {
+  return subject ? [text(` dans le fil ${quote(subject)}`)] : []
+}
+
+function tagChange(verb: string, activity: Activity, complement: Parts): Parts {
   const { name } = activity.details
-  const tagParts = name ? [{ text: `${verb} l'étiquette ` }, strong(name)] : [{ text: `${verb} une étiquette` }]
-  return [...tagParts, ...(complement ? [{ text: complement }] : [])]
+  const tag = name ? [text(`${verb} l'étiquette `), strong(name)] : [text(`${verb} une étiquette`)]
+  return [...tag, ...complement]
 }
 
-function tagRemoval(activity: Activity, complement = ''): ActivityPhrasePart[] {
-  return activity.details.cause === 'suppression'
-    ? tagChange('a supprimé', activity, ' de l\'organisme')
-    : tagChange('a retiré', activity, complement)
+function tagRemoval(activity: Activity, context: ActivityContext, complement: Parts): Parts {
+  if (activity.details.cause !== 'suppression') {
+    return tagChange('a retiré', activity, complement)
+  }
+  return tagChange('a supprimé', activity, context === 'candidature' ? [text(' de l\'organisme')] : [text(', retirée'), ...complement])
 }
 
-function etapeChange(activity: Activity): ActivityPhrasePart[] {
+function etapeChange(activity: Activity, context: ActivityContext): Parts {
   const { name, old_name: oldName } = activity.details
-  const origin = oldName ? [{ text: ` ${prepositionOf(oldName)}` }, strong(oldName)] : []
-  const destination = name ? [{ text: ' vers ' }, strong(name)] : []
-  return [{ text: 'a déplacé la candidature' }, ...origin, ...destination]
+  const subject = context === 'candidature' ? [text('a déplacé la candidature')] : [text('a déplacé '), ...candidat(activity)]
+  const origin = oldName ? [text(` ${prepositionOf(oldName)}`), strong(oldName)] : []
+  const destination = name ? [text(' vers '), strong(name)] : []
+  return [...subject, ...origin, ...destination]
 }
 
 function noteChange(verb: string): PhraseBuilder {
-  return ({ details }) => [{ text: `${verb} une note${details.is_private ? ' personnelle' : ''}` }]
+  return (activity, context) => [
+    text(`${verb} une note${activity.details.is_private ? ' personnelle' : ''}`),
+    ...aboutCandidat(activity, context, 'sur'),
+  ]
+}
+
+function noteShared(activity: Activity, context: ActivityContext): Parts {
+  if (context === 'candidature') {
+    return [text('a passé une note personnelle en note d\'équipe')]
+  }
+  return [text('a partagé une note'), ...aboutCandidat(activity, context, 'sur'), text(' avec l\'équipe')]
+}
+
+function etape(verb: string): PhraseBuilder {
+  return ({ details: { name } }) => name ? [text(`${verb} l'étape `), ...quoted(name)] : [text(`${verb} une étape`)]
+}
+
+function etapeRenamed({ details: { name, old_name: oldName } }: Activity): Parts {
+  if (!name || !oldName) {
+    return [text('a renommé une étape')]
+  }
+  return [text('a renommé l\'étape '), ...quoted(oldName), text(' en '), ...quoted(name)]
+}
+
+function membreWithRole(verb: string): PhraseBuilder {
+  return (activity) => {
+    const { role } = activity.details
+    return [text(`${verb} `), ...membre(activity), ...(role ? [text(` comme ${roleLabel(role)}`)] : [])]
+  }
+}
+
+function membreRoleChange(activity: Activity): Parts {
+  const { role, old_role: oldRole } = activity.details
+  if (!role) {
+    return [text('a modifié le rôle de '), ...membre(activity)]
+  }
+  if (!oldRole) {
+    return [text('a désigné '), ...membre(activity), text(` comme ${roleLabel(role)}`)]
+  }
+  return [text('a passé '), ...membre(activity), text(` ${prepositionOf(roleLabel(oldRole))}${roleLabel(oldRole)} à ${roleLabel(role)}`)]
 }
 
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
-  MotifRefusModifie: () => [{ text: 'a modifié le motif de refus' }],
-  ConversationCreee: ({ conversation_subject: subject }) => [{ text: `a ouvert le fil ${subject ? quote(subject) : 'de discussion'}` }],
-  MessageCree: ({ conversation_subject: subject }) => [{ text: `a envoyé un message${subject ? ` dans le fil ${quote(subject)}` : ''}` }],
+  MotifRefusModifie: (activity, context) => [text('a modifié le motif de refus'), ...aboutCandidat(activity, context, 'de')],
+  ConversationCreee: (activity, context) => {
+    const { conversation_subject: subject } = activity
+    const conversation = context === 'candidature' ? 'le fil de discussion' : 'un fil de discussion'
+    return [text(`a ouvert ${subject ? `le fil ${quote(subject)}` : conversation}`), ...aboutCandidat(activity, context, 'avec')]
+  },
+  MessageCree: (activity, context) => {
+    const recipient = activity.actor_type === 'candidat' ? [] : aboutCandidat(activity, context, 'à')
+    return [text('a envoyé un message'), ...recipient, ...inConversation(activity)]
+  },
   NoteAjoutee: noteChange('a ajouté'),
   NoteEditee: noteChange('a modifié'),
   NoteSupprimee: noteChange('a supprimé'),
-  NotePartagee: () => [{ text: 'a passé une note personnelle en note d\'équipe' }],
-  NoteUnshared: () => [{ text: 'a passé une note d\'équipe en note personnelle' }],
-  DocumentAjoute: ({ document_name: name }) => name ? [{ text: 'a ajouté le document ' }, strong(name)] : [{ text: 'a ajouté un document' }],
-  CandidatureEtiquettePosee: activity => tagChange('a ajouté', activity),
-  CandidatureEtiquetteRetiree: activity => tagRemoval(activity),
-  NoteEtiquettePosee: activity => tagChange('a ajouté', activity, ' à une note'),
-  NoteEtiquetteRetiree: activity => tagRemoval(activity, ' d\'une note'),
+  NotePartagee: noteShared,
+  NoteUnshared: () => [text('a passé une note d\'équipe en note personnelle')],
+  DocumentAjoute: (activity, context) => {
+    const { document_name: name } = activity
+    const document = name ? [text('a ajouté le document '), strong(name)] : [text('a ajouté un document')]
+    return [...document, ...aboutCandidat(activity, context, 'à')]
+  },
+  CandidatureEtiquettePosee: (activity, context) => tagChange('a ajouté', activity, aboutCandidat(activity, context, 'à')),
+  CandidatureEtiquetteRetiree: (activity, context) => tagRemoval(activity, context, aboutCandidat(activity, context, 'de')),
+  NoteEtiquettePosee: (activity, context) =>
+    tagChange('a ajouté', activity, [text(' à une note'), ...aboutCandidat(activity, context, 'sur')]),
+  NoteEtiquetteRetiree: (activity, context) =>
+    tagRemoval(activity, context, [text(' d\'une note'), ...aboutCandidat(activity, context, 'sur')]),
+  AgentRecrutementAjoute: membreWithRole('a ajouté'),
+  AgentRecrutementReintegre: membreWithRole('a réintégré'),
+  AgentRecrutementModifie: membreRoleChange,
+  AgentRecrutementRoleModifie: membreRoleChange,
+  AgentRecrutementRevoque: activity => [text('a retiré '), ...membre(activity), text(activity.details.cause === 'revocation' ? ' de l\'organisme' : ' de l\'équipe')],
+  AgentRecrutementEtiquettePosee: activity => tagChange('a attribué', activity, [text(' à '), ...membre(activity)]),
+  AgentRecrutementEtiquetteRetiree: (activity, context) => tagRemoval(activity, context, [text(' '), ...of(membre(activity))]),
+  EtapeAjoutee: etape('a ajouté'),
+  EtapeSupprimee: etape('a supprimé'),
+  EtapeReordonnee: etape('a déplacé'),
+  EtapeRenommee: etapeRenamed,
+  RecrutementEtapesReinitialisees: () => [text('a réinitialisé le processus du recrutement')],
 }
 
-export function activityPhrase(activity: Activity): ActivityPhrasePart[] | null {
-  return PHRASES[activity.event_name]?.(activity) ?? null
+export function activityPhrase(activity: Activity, context: ActivityContext): Parts | null {
+  return PHRASES[activity.event_name]?.(activity, context) ?? null
 }
