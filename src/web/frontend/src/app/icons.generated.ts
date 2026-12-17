@@ -78,6 +78,7 @@ import riMailAddLine from '@iconify-icons/ri/mail-add-line'
 import riMailCloseLine from '@iconify-icons/ri/mail-close-line'
 import riMailLine from '@iconify-icons/ri/mail-line'
 import riMailUnreadFill from '@iconify-icons/ri/mail-unread-fill'
+import riMailUnreadLine from '@iconify-icons/ri/mail-unread-line'
 import riMapPin2Line from '@iconify-icons/ri/map-pin-2-line'
 import riMapPinLine from '@iconify-icons/ri/map-pin-line'
 import riMenuLine from '@iconify-icons/ri/menu-line'
@@ -196,6 +197,7 @@ addIcon('ri:mail-add-line', riMailAddLine)
 addIcon('ri:mail-close-line', riMailCloseLine)
 addIcon('ri:mail-line', riMailLine)
 addIcon('ri:mail-unread-fill', riMailUnreadFill)
+addIcon('ri:mail-unread-line', riMailUnreadLine)
 addIcon('ri:map-pin-2-line', riMapPin2Line)
 addIcon('ri:map-pin-line', riMapPinLine)
 addIcon('ri:menu-line', riMenuLine)

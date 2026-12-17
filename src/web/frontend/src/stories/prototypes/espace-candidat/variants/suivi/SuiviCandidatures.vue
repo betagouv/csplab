@@ -1,50 +1,43 @@
 <script setup lang="ts">
-import type { CategorieId, Opportunite } from '../../data/suiviMock'
+import type { CategorieId } from '../../data/suiviMock'
+import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
 import { computed, ref } from 'vue'
 import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspFiltersDrawer from '@/components/base/CspFiltersDrawer/CspFiltersDrawer.vue'
+import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
+import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
+import CspTabsList from '@/components/base/CspTabs/CspTabsList.vue'
+import CspTabsPanels from '@/components/base/CspTabs/CspTabsPanels.vue'
+import CspTag from '@/components/base/CspTag/CspTag.vue'
 import { categories, opportunites } from '../../data/suiviMock'
 import CarteOpportunite from '../../shared/suivi/CarteOpportunite.vue'
-import CategoriesSuivi from '../../shared/suivi/CategoriesSuivi.vue'
+import EncartConversations from '../../shared/suivi/EncartConversations.vue'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
 
-const props = withDefaults(defineProps<{
-  // A « liste-unique » : offres sauvegardées et candidatures ensemble.
-  // B « messages-en-tete » : candidatures seules, celles qui ont un nouveau message en premier.
-  option?: 'liste-unique' | 'messages-en-tete'
-}>(), {
-  option: 'liste-unique',
-})
+const TITRE = 'Suivi des opportunités'
 
-const textes = computed(() => props.option === 'liste-unique'
-  ? {
-      titre: 'Suivi des opportunités',
-      intro: 'Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs.',
-      nom: 'opportunité',
-    }
-  : {
-      titre: 'Suivi des candidatures',
-      intro: 'Suivez l’avancement de vos candidatures en temps réel et échangez avec les recruteurs.',
-      nom: 'candidature',
-    })
+function dansCategorie(id: CategorieId) {
+  const statuts = categories.find(c => c.id === id)?.statuts ?? []
+  return opportunites.filter(o => statuts.includes(o.statut))
+}
 
-const perimetre = computed(() => props.option === 'liste-unique'
-  ? opportunites
-  : opportunites.filter(o => o.statut !== 'sauvegardee'))
+// Les compteurs des onglets restent les totaux, même quand la vue est filtrée, comme dans « Mes offres d'emploi ».
+const onglets: CspTabItem<CategorieId>[] = categories.map(c => ({
+  value: c.id,
+  label: `${c.label} (${dansCategorie(c.id).length})`,
+}))
+const onglet = ref<CategorieId>('toutes')
 
-const categoriesAffichees = computed(() => categories
-  .filter(c => props.option === 'liste-unique' || c.id !== 'sauvegardees')
-  .map(c => ({
-    id: c.id,
-    label: c.label,
-    total: perimetre.value.filter(o => c.statuts.includes(o.statut)).length,
-  })))
-
-const categorie = ref<CategorieId>('toutes')
+type Tri = 'recentes' | 'non_lues'
+const TRIS: { value: Tri, label: string }[] = [
+  { value: 'recentes', label: 'Les plus récentes' },
+  { value: 'non_lues', label: 'Conversations non lues' },
+]
+const tri = ref<Tri>('recentes')
 
 const filtresOuverts = ref(false)
 const nonLuesChoisi = ref(false)
@@ -65,29 +58,22 @@ function reinitialiserFiltres() {
   appliquerFiltres()
 }
 
+const totalNonLues = dansCategorie('toutes').reduce((total, o) => total + o.conversationsNonLues, 0)
+
+function voirNonLues() {
+  onglet.value = 'toutes'
+  nonLuesSeulement.value = true
+}
+
+// Les données sont déjà rangées de la plus récente à la plus ancienne.
 const resultats = computed(() => {
-  const statuts = categories.find(c => c.id === categorie.value)?.statuts ?? []
-  return perimetre.value.filter(o =>
-    statuts.includes(o.statut) && (!nonLuesSeulement.value || o.conversationsNonLues > 0),
-  )
+  const liste = dansCategorie(onglet.value).filter(o => !nonLuesSeulement.value || o.conversationsNonLues > 0)
+  return tri.value === 'non_lues'
+    ? liste.sort((a, b) => Number(b.conversationsNonLues > 0) - Number(a.conversationsNonLues > 0))
+    : liste
 })
 
-const groupes = computed<{ titre: string | null, cartes: Opportunite[] }[]>(() => {
-  if (props.option === 'liste-unique') {
-    return [{ titre: null, cartes: resultats.value }]
-  }
-  const avecMessage = resultats.value.filter(o => o.conversationsNonLues > 0)
-  const autres = resultats.value.filter(o => o.conversationsNonLues === 0)
-  if (avecMessage.length === 0) {
-    return [{ titre: null, cartes: autres }]
-  }
-  return [
-    { titre: 'Nouveaux messages', cartes: avecMessage },
-    { titre: 'Autres candidatures', cartes: autres },
-  ].filter(g => g.cartes.length > 0)
-})
-
-const total = computed(() => `${resultats.value.length} ${textes.value.nom}${resultats.value.length > 1 ? 's' : ''}`)
+const total = computed(() => `${resultats.value.length} ${resultats.value.length > 1 ? 'opportunités' : 'opportunité'}`)
 </script>
 
 <template>
@@ -95,78 +81,92 @@ const total = computed(() => `${resultats.value.length} ${textes.value.nom}${res
     <EnTeteCandidat />
 
     <main class="suivi__contenu">
-      <div class="suivi__titres">
-        <CspBreadcrumb
-          class="suivi__fil"
-          :items="[{ label: 'Accueil', to: '/' }, { label: textes.titre }]"
+      <CspBreadcrumb
+        class="suivi__fil"
+        :items="[{ label: 'Accueil', to: '/' }, { label: TITRE }]"
+      />
+      <div class="suivi__titre-ligne">
+        <h1 class="suivi__titre">
+          {{ TITRE }}
+        </h1>
+        <CspButton
+          class="suivi__trouver"
+          variant="tertiary"
+          size="lg"
+          label="Trouver une offre"
         />
-        <div class="suivi__titre-ligne">
-          <h1 class="suivi__titre">
-            {{ textes.titre }}
-          </h1>
-          <CspButton
-            class="suivi__trouver"
-            variant="tertiary"
-            size="lg"
-            label="Trouver une offre"
-          />
-        </div>
-        <p class="suivi__intro">
-          {{ textes.intro }}
-        </p>
       </div>
+      <p class="suivi__intro">
+        Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs.
+      </p>
 
-      <div class="suivi__corps">
-        <CategoriesSuivi
-          v-model="categorie"
-          :categories="categoriesAffichees"
+      <EncartConversations
+        class="suivi__encart"
+        :total="totalNonLues"
+        @choisir="voirNonLues"
+      />
+
+      <CspTabs
+        v-model="onglet"
+        class="suivi__onglets"
+      >
+        <CspTabsList
+          class="suivi__liste-onglets"
+          :tabs="onglets"
         />
+        <CspTabsPanels :tabs="onglets">
+          <div class="suivi__resultats">
+            <div class="suivi__outils">
+              <p
+                class="suivi__total"
+                aria-live="polite"
+              >
+                {{ total }}
+              </p>
+              <CspSelect
+                v-model="tri"
+                class="suivi__tri"
+                label="Trier par"
+                size="sm"
+                :options="TRIS"
+              />
+              <CspButton
+                variant="tertiary"
+                size="sm"
+                icon="ri:filter-line"
+                is-icon-left
+                :label="nonLuesSeulement ? 'Filtres (1)' : 'Filtres'"
+                @click="ouvrirFiltres"
+              />
+            </div>
 
-        <div class="suivi__resultats">
-          <div class="suivi__outils">
-            <p
-              class="suivi__total"
-              aria-live="polite"
+            <div
+              v-if="nonLuesSeulement"
+              class="suivi__vue-filtree"
             >
-              {{ total }}
-            </p>
-            <CspButton
-              :class="{ 'suivi__filtres--actifs': nonLuesSeulement }"
-              variant="tertiary"
-              size="sm"
-              icon="ri:filter-line"
-              is-icon-left
-              :label="nonLuesSeulement ? 'Filtres (1)' : 'Filtres'"
-              @click="ouvrirFiltres"
+              <span class="suivi__vue-filtree-label">Vue filtrée :</span>
+              <CspTag
+                variant="dismissible"
+                size="sm"
+                label="Conversations non lues"
+                dismiss-label="Retirer le filtre Conversations non lues"
+                @dismiss="reinitialiserFiltres"
+              />
+            </div>
+
+            <CspEmptyState
+              v-if="resultats.length === 0"
+              icon="ri:briefcase-line"
+              :title="nonLuesSeulement ? 'Aucune conversation non lue dans cet onglet' : 'Rien à afficher ici pour le moment'"
             />
-          </div>
-
-          <CspEmptyState
-            v-if="resultats.length === 0"
-            icon="ri:briefcase-line"
-            title="Rien à afficher ici pour le moment"
-          />
-
-          <section
-            v-for="groupe in groupes"
-            v-else
-            :key="groupe.titre ?? 'toutes'"
-            class="suivi__groupe"
-          >
-            <h2
-              v-if="groupe.titre"
-              class="suivi__groupe-titre"
-            >
-              {{ groupe.titre }} ({{ groupe.cartes.length }})
-            </h2>
             <CarteOpportunite
-              v-for="opportunite in groupe.cartes"
+              v-for="opportunite in resultats"
               :key="opportunite.id"
               :opportunite="opportunite"
             />
-          </section>
-        </div>
-      </div>
+          </div>
+        </CspTabsPanels>
+      </CspTabs>
     </main>
 
     <MenuBasMobile />
@@ -219,8 +219,7 @@ const total = computed(() => `${resultats.value.length} ${textes.value.nom}${res
   color: var(--text-title-grey);
 }
 
-.suivi__trouver,
-.suivi__outils {
+.suivi__trouver {
   display: none;
 }
 
@@ -231,43 +230,65 @@ const total = computed(() => `${resultats.value.length} ${textes.value.nom}${res
   color: var(--text-mention-grey);
 }
 
-.suivi__corps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-3);
-  margin-top: 2.25rem;
+.suivi__encart {
+  margin-top: var(--csp-space-6);
+}
+
+.suivi__onglets {
+  margin-top: var(--csp-space-6);
+}
+
+// Téléphone : les onglets défilent jusqu'aux bords de l'écran.
+.suivi__liste-onglets {
+  margin: 0 calc(-1 * var(--csp-space-4));
 }
 
 .suivi__resultats {
   display: flex;
   flex-direction: column;
-  gap: var(--csp-space-6);
-  min-width: 0;
-}
-
-.suivi__groupe {
-  display: flex;
-  flex-direction: column;
   gap: var(--csp-space-4);
+  padding-top: var(--csp-space-4);
 }
 
-.suivi__groupe-titre {
-  margin: 0;
-  font-size: var(--csp-font-size-lg);
-  font-weight: var(--csp-font-weight-bold);
-  line-height: 1.75rem;
-  color: var(--text-title-grey);
+.suivi__outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-2);
 }
 
 .suivi__total {
+  flex-basis: 100%;
   margin: 0;
   font-size: var(--csp-font-size-base);
   line-height: 1.5rem;
   color: var(--text-default-grey);
 }
 
-.suivi .suivi__filtres--actifs {
-  background-color: var(--background-contrast-grey);
+.suivi__outils .suivi__tri {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--csp-space-2);
+
+  :deep(.csp-select-group__label) {
+    flex-shrink: 0;
+    margin: 0;
+    font-weight: var(--csp-font-weight-regular);
+  }
+}
+
+.suivi__vue-filtree {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-2);
+}
+
+.suivi__vue-filtree-label {
+  font-size: var(--csp-font-size-sm);
+  font-weight: var(--csp-font-weight-bold);
+  color: var(--text-title-grey);
 }
 
 @include bp.from(bp.$md) {
@@ -294,30 +315,24 @@ const total = computed(() => `${resultats.value.length} ${textes.value.nom}${res
     font-size: var(--csp-font-size-base);
   }
 
-  .suivi__corps {
-    flex-direction: row;
-    gap: var(--csp-space-8);
-    margin-top: var(--csp-space-10);
+  .suivi__liste-onglets {
+    margin: 0;
   }
 
   .suivi__resultats {
+    gap: var(--csp-space-3);
+  }
+
+  .suivi__total {
     flex: 1;
-    gap: var(--csp-space-3);
   }
 
-  .suivi__outils {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    height: 3rem;
-  }
+  .suivi__outils .suivi__tri {
+    flex: 0 0 auto;
 
-  .suivi__groupe {
-    gap: var(--csp-space-3);
-  }
-
-  .suivi__groupe + .suivi__groupe {
-    margin-top: var(--csp-space-5);
+    :deep(.csp-select) {
+      width: 13rem;
+    }
   }
 }
 </style>

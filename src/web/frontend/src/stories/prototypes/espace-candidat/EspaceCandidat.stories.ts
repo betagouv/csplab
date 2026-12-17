@@ -17,13 +17,6 @@ const meta = {
       },
     },
   },
-  argTypes: {
-    option: {
-      control: 'radio',
-      options: ['liste-unique', 'messages-en-tete'],
-      description: 'A : offres sauvegardées et candidatures ensemble. B : candidatures seules, nouveaux messages en premier.',
-    },
-  },
 } satisfies Meta<typeof SuiviCandidatures>
 
 export default meta
@@ -31,24 +24,11 @@ type Story = StoryObj<typeof meta>
 
 const telephone = { viewport: { value: 'telephone', isRotated: false } }
 
-export const SuiviA: Story = {
-  name: 'Suivi A — Tout au même endroit',
-  args: { option: 'liste-unique' },
+export const Suivi: Story = {
+  name: 'Suivi des opportunités',
 }
 
-export const SuiviATelephone: Story = {
-  name: 'Suivi A — Tout au même endroit (téléphone)',
-  args: { option: 'liste-unique' },
-  globals: telephone,
-}
-
-export const SuiviB: Story = {
-  name: 'Suivi B — Nouveaux messages en premier',
-  args: { option: 'messages-en-tete' },
-}
-
-export const SuiviBTelephone: Story = {
-  name: 'Suivi B — Nouveaux messages en premier (téléphone)',
-  args: { option: 'messages-en-tete' },
+export const SuiviTelephone: Story = {
+  name: 'Suivi des opportunités (téléphone)',
   globals: telephone,
 }

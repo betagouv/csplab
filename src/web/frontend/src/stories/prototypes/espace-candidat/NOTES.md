@@ -2,11 +2,28 @@
 
 Périmètre actif : suivi des candidatures et messages, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`). Liste montée ; détail et conversations à venir.
 Passe en cours : Aucune
-Décisions actées : reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype.
-Options ouvertes : liste du suivi, prop `option` de `SuiviCandidatures.vue` — A `liste-unique` (stories `Suivi A`), B `messages-en-tete` (stories `Suivi B`).
+Décisions actées : reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Options ouvertes : aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Onglets, encart, tri et filtres dans la liste (17 décembre 2026)
+
+Alice garde l'option A (tout au même endroit). L'option B et la colonne d'états sont retirées du
+code ; elles restent dans le commit `5692d0493`.
+
+- États en onglets (`CspTabs`), sur ordinateur et téléphone, où ils défilent. Ils remplacent la
+  colonne et les pastilles des maquettes. Les compteurs restent les totaux quand la vue est filtrée.
+- Encart « Vous avez N conversations non lues » (`shared/suivi/EncartConversations.vue`), repris de
+  l'encart « À faire » de « Mes offres d'emploi » (`offre-sans-autorisation`). Au clic : onglet
+  « Toutes », filtré. Il disparaît quand tout est lu.
+- « Trier par » : les plus récentes (par défaut) ou conversations non lues d'abord.
+- « Filtres » garde son seul choix et apparaît aussi sur téléphone. Filtre actif : « Vue filtrée »
+  et une étiquette à retirer, comme dans « Mes offres d'emploi ».
+
+À préciser : l'encart ne compte pas les conversations des candidatures archivées (aucune non lue
+dans les exemples). Les cartes n'affichent pas la date sur laquelle porte « Les plus récentes ».
 
 ## Liste du suivi d'après les maquettes Figma (17 décembre 2026)
 
