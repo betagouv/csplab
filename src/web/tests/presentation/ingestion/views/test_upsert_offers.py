@@ -1574,7 +1574,7 @@ def test_overseas_country_code_is_rejected(
     assert _upserted_offers() == []
 
 
-@pytest.mark.parametrize("pays", ["DOM", "ATF", "DEU"])
+@pytest.mark.parametrize("pays", ["DOM", "ATF", "DEU", "XKX"])
 def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays):
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-015", "versant": "FPT"},

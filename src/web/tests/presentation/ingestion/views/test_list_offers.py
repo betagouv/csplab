@@ -180,6 +180,12 @@ def test_archived_offers(jwt_client):
             id="pays",
         ),
         pytest.param(
+            {"pays": "XKX"},
+            {"country": "XKX", **ABROAD},
+            {"country": "SRB", **ABROAD},
+            id="pays_kosovo",
+        ),
+        pytest.param(
             {"zone": "EUROPE,AFRIQUE"},
             {"area": GeographicalArea.AFRIQUE.value, "country": "SEN", **ABROAD},
             {"area": GeographicalArea.ASIE.value, "country": "JPN", **ABROAD},

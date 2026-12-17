@@ -231,17 +231,16 @@ def test_region_and_department_must_match_the_country(
     ]
 
 
+@pytest.mark.parametrize("pays", ["DEU", "XKX"])
 def test_organisme_abroad_without_region_nor_department_is_accepted(
-    api_key_client, use_case
+    api_key_client, use_case, pays
 ):
     response = api_key_client.post(
         URL,
         data={
             "organismes": [
                 _organisme_payload(
-                    localisation=_localisation(
-                        pays="DEU", region=None, departement=None
-                    )
+                    localisation=_localisation(pays=pays, region=None, departement=None)
                 )
             ]
         },

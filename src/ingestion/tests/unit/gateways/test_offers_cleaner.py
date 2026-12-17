@@ -574,6 +574,7 @@ def _make_raw_offer_abroad(
     ("country", "area", "expected_area"),
     [
         ("DEU", "_TS_CO_GeographicalArea_Europe", GeographicalArea.EUROPE),
+        ("XKX", "_TS_CO_GeographicalArea_Europe", GeographicalArea.EUROPE),
         (
             "MAR",
             "_TS_CO_GeographicalArea_MoyenOrientAfriqueduNord",
