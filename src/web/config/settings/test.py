@@ -66,6 +66,8 @@ _throttle_rates["auth_rejection"] = None
 
 SENTRY_DNS = "example.com"
 
+EMAIL_BACKEND = "anymail.backends.test.EmailBackend"
+
 # Huey namespaces its Redis keys (queue, schedule, task locks) by `name`, so
 # give each pytest-xdist worker its own to keep parallel workers from
 # contending for the same locks.

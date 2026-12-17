@@ -77,6 +77,10 @@ SENTRY_DNS = "example.com"
 ADMIN_OTP_REQUIRED = False
 
 HUEY["immediate"] = True  # noqa: F405
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "localhost"
+EMAIL_PORT = 1025
 HUEY["consumer"]["periodic"] = False  # noqa: F405
 AUTH_PASSWORD_VALIDATORS = []
 REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] = []  # noqa: F405
