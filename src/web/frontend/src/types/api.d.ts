@@ -748,6 +748,17 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /**
+         * @description * `tag` - Étiquette
+         *     * `agent` - Membre
+         *     * `etape` - Étape
+         *     * `note` - Note
+         *     * `message` - Message
+         *     * `document` - Document
+         *     * `conversation` - Conversation
+         * @enum {string}
+         */
+        AuditDetailTypeEnum: "tag" | "agent" | "etape" | "note" | "message" | "document" | "conversation";
         AuditLog: {
             /** Format: uuid */
             utilisateur_id: string;
@@ -755,18 +766,29 @@ export interface components {
             utilisateur_nom: string;
             /** Format: date-time */
             occurred_at: string;
-            event_name: string;
-            type: string | null;
-            related_type: string | null;
+            event_name: components["schemas"]["EventNameEnum"];
+            type: (components["schemas"]["AuditDetailTypeEnum"] | components["schemas"]["NullEnum"]) | null;
+            related_type: (components["schemas"]["RelatedTypeEnum"] | components["schemas"]["NullEnum"]) | null;
             name: string | null;
             object_type: components["schemas"]["ObjectTypeEnum"];
             /** Format: uuid */
             object_id: string;
-            details: {
-                [key: string]: unknown;
-            };
+            details: components["schemas"]["AuditLogDetails"];
             candidat_prenom: string;
             candidat_nom: string;
+        };
+        AuditLogDetails: {
+            type?: components["schemas"]["AuditDetailTypeEnum"];
+            id?: string;
+            name?: string;
+            related_type?: components["schemas"]["RelatedTypeEnum"];
+            related_id?: string;
+            role?: string;
+            old_role?: string;
+            old_id?: string;
+            old_name?: string;
+            old_color?: string;
+            cause?: components["schemas"]["CauseEnum"];
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -907,6 +929,12 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "candidature" | "recrutement_agent" | "note";
+        /**
+         * @description * `suppression` - Suppression de l'étiquette
+         *     * `revocation` - Révocation du membre
+         * @enum {string}
+         */
+        CauseEnum: "suppression" | "revocation";
         ChangerEtapeResultat: {
             reussites: string[];
             echecs: components["schemas"]["CandidatureEchec"][];
@@ -1059,6 +1087,52 @@ export interface components {
             readonly categorie: components["schemas"]["CategorieEnum"];
             readonly motif_refus_required: boolean;
         };
+        /**
+         * @description * `NoteAjoutee` - Note ajoutée
+         *     * `NoteEditee` - Note modifiée
+         *     * `NotePartagee` - Note partagée
+         *     * `NoteSupprimee` - Note supprimée
+         *     * `CandidatureEtiquettePosee` - Étiquette posée sur la candidature
+         *     * `CandidatureEtiquetteRetiree` - Étiquette retirée de la candidature
+         *     * `NoteEtiquettePosee` - Étiquette posée sur la note
+         *     * `NoteEtiquetteRetiree` - Étiquette retirée de la note
+         *     * `AgentRecrutementEtiquettePosee` - Étiquette posée sur un agent du recrutement
+         *     * `AgentRecrutementEtiquetteRetiree` - Étiquette retirée d'un agent du recrutement
+         *     * `TagCree` - Étiquette créée
+         *     * `TagModifie` - Étiquette modifiée
+         *     * `TagSupprime` - Étiquette supprimée
+         *     * `ConversationCreee` - Conversation créée
+         *     * `MessageCree` - Message créé
+         *     * `DocumentAjoute` - Document ajouté
+         *     * `CandidatureEtapeModifiee` - Étape de la candidature modifiée
+         *     * `EtapeCandidaturesChangees` - Étape de plusieurs candidatures modifiée
+         *     * `MotifRefusModifie` - Motif de refus modifié
+         *     * `EtapeAjoutee` - Étape ajoutée
+         *     * `EtapeRenommee` - Étape renommée
+         *     * `EtapeReordonnee` - Étape réordonnée
+         *     * `EtapeSupprimee` - Étape supprimée
+         *     * `RecrutementEtapesMisesAJour` - Étapes du recrutement mises à jour
+         *     * `RecrutementEtapesReinitialisees` - Étapes du recrutement réinitialisées
+         *     * `AgentRecrutementAjoute` - Agent ajouté au recrutement
+         *     * `AgentRecrutementReintegre` - Agent réintégré au recrutement
+         *     * `AgentRecrutementModifie` - Agent du recrutement modifié
+         *     * `AgentRecrutementRoleModifie` - Rôle de l'agent dans le recrutement modifié
+         *     * `AgentRecrutementRevoque` - Agent retiré du recrutement
+         *     * `OrganismeCree` - Organisme créé
+         *     * `OrganismeModifie` - Organisme modifié
+         *     * `OrganismeEtapesInitialises` - Étapes de l'organisme initialisées
+         *     * `OrganismeEtapesMisesAJour` - Étapes de l'organisme mises à jour
+         *     * `OrganismeAgentsConsultes` - Agents de l'organisme consultés
+         *     * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
+         *     * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
+         *     * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+         *     * `ProfilAgentCree` - Profil agent créé
+         *     * `ProfilCandidatCree` - Profil candidat créé
+         *     * `CompteApiDesactive` - Compte API désactivé
+         *     * `JetonsApiRevoques` - Jetons API révoqués
+         * @enum {string}
+         */
+        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
         GenericError: {
             error: string;
         };
@@ -1441,6 +1515,14 @@ export interface components {
             recrute: string | null;
             candidatures: components["schemas"]["CandidaturesTotal"];
         };
+        /**
+         * @description * `note` - Note
+         *     * `agent` - Membre
+         *     * `conversation` - Conversation
+         *     * `message` - Message
+         * @enum {string}
+         */
+        RelatedTypeEnum: "note" | "agent" | "conversation" | "message";
         /**
          * @description * `superviseur` - superviseur
          *     * `agent` - agent

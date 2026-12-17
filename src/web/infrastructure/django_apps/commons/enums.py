@@ -127,6 +127,28 @@ class AuditAction(models.TextChoices):
     API_TOKENS_REVOKED = "JetonsApiRevoques", "Jetons API révoqués"
 
 
+class AuditDetailType(models.TextChoices):
+    TAG = "tag", "Étiquette"
+    AGENT = "agent", "Membre"
+    ETAPE = "etape", "Étape"
+    NOTE = "note", "Note"
+    MESSAGE = "message", "Message"
+    DOCUMENT = "document", "Document"
+    CONVERSATION = "conversation", "Conversation"
+
+
+class AuditRelatedType(models.TextChoices):
+    NOTE = "note", "Note"
+    AGENT = "agent", "Membre"
+    CONVERSATION = "conversation", "Conversation"
+    MESSAGE = "message", "Message"
+
+
+class AuditDetailCause(models.TextChoices):
+    SUPPRESSION = "suppression", "Suppression de l'étiquette"
+    REVOCATION = "revocation", "Révocation du membre"
+
+
 class Metric(models.TextChoices):
     PUBLISHED_OFFERS = "nb_offres_publiees", "Offres publiées"
     ARCHIVED_OFFERS = "nb_offres_archivees", "Offres archivées"
