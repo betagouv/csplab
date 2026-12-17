@@ -7,6 +7,7 @@ type CspBadgeProps = {
   variant?: 'default' | 'soft' | 'outline'
   label: string
   icon?: string
+  withIcon?: boolean
 } & ({
   type?: 'info' | 'new' | 'warning' | 'error' | 'success'
   color?: never
@@ -18,9 +19,14 @@ type CspBadgeProps = {
 const props = withDefaults(defineProps<CspBadgeProps>(), {
   variant: 'default',
   size: 'md',
+  withIcon: true,
 })
 
 const resolvedIcon = computed(() => {
+  if (!props.withIcon) {
+    return null
+  }
+
   if (props.icon) {
     return props.icon
   }

@@ -98,7 +98,7 @@ defineEmits<{
   background-color: var(--background-overlap-grey);
   box-shadow:
     inset 0 0 0 1px var(--border-default-grey),
-    var(--csp-shadow-lg);
+    var(--csp-overlap-shadow);
   outline: none;
 
   &[data-state='open'] {

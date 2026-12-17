@@ -1,7 +1,47 @@
 # Notes — Prototype espace candidat
 
+Périmètre actif : suivi des candidatures et messages, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`). Liste montée ; détail et conversations à venir.
+Passe en cours : Aucune
+Décisions actées : reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype.
+Options ouvertes : liste du suivi, prop `option` de `SuiviCandidatures.vue` — A `liste-unique` (stories `Suivi A`), B `messages-en-tete` (stories `Suivi B`).
+
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Liste du suivi d'après les maquettes Figma (17 décembre 2026)
+
+Source : fichier Figma « Espace candidat », page du même nom (`bsMmtYXaKv8aHIsR0xVLgS`, écrans
+`124:2337` ordinateur et `26:69` téléphone ; `183:8442` pour le filtre actif).
+
+- Un seul composant, `variants/suivi/SuiviCandidatures.vue`, adapté à la largeur : sous 48em,
+  pastilles et menu flottant ; au-dessus, en-tête du site et colonne d'états.
+- Option A : offres sauvegardées et candidatures dans la même liste. Option B : candidatures
+  seules, « Nouveaux messages » puis « Autres candidatures » (commentaire de Marion, 13 novembre).
+- « Offres » ajouté au menu du bas (commentaire d'Alice, 18 novembre), avec l'icône de la piste
+  de menu `26:504`.
+
+Écarts entre maquettes, et choix faits ici :
+
+- Catégories : l'ordinateur a « Sauvegardées » et « Proposition d'embauche », le téléphone a
+  « Finalisées ». Celles de l'ordinateur servent partout.
+- Titre : « Suivi des opportunités » sur ordinateur, « Suivi des candidatures » sur téléphone.
+  Ici, A prend le premier et B le second, quelle que soit la largeur.
+- Les maquettes comptent une candidature envoyée et trois archivées sans les montrer : cartes
+  complétées avec les exemples de `espaceMock.ts`.
+- Filtres : les maquettes montrent « Filtres (1) » sans son contenu. Le panneau n'a que « Avec une
+  conversation non lue ». Le bouton est absent sur téléphone, comme dans la maquette.
+
+À trancher ou à faire :
+
+- Les cartes n'ouvrent encore rien (détail et conversations : étape suivante).
+- Connexion : FranceConnect seul (commentaire du 2 décembre) ou aussi courriel et mot de passe.
+- Candidature sans compte : règle voulue ou problème à éviter, à clarifier ; parcours 1 inchangé.
+
+Composant partagé modifié : `CspBadge` reçoit `withIcon` (vrai par défaut), pour un badge coloré
+par `type` sans icône, comme dans les maquettes. Aucun badge existant ne change.
+
+Manques du design system : en-tête public et navigation du site, menu bas mobile, pastilles de
+filtre à sélection claire (`CspTag` sélectionné est bleu foncé avec une coche).
 
 ## Espace connecté refondu sur la spec « strict nécessaire » (24 septembre 2026)
 

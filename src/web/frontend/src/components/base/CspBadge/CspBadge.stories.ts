@@ -9,7 +9,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     controls: {
-      include: ['variant', 'size', 'label', 'type', 'icon', 'color'],
+      include: ['variant', 'size', 'label', 'type', 'icon', 'withIcon', 'color'],
     },
     docs: {
       description: {
@@ -69,6 +69,18 @@ const meta = {
       table: {
         type: {
           summary: 'string',
+        },
+      },
+    },
+    withIcon: {
+      control: { type: 'boolean' },
+      description: 'Affiche une icône à côté du label. À désactiver pour un badge préconfiguré par `type` sans icône.',
+      table: {
+        type: {
+          summary: 'boolean',
+        },
+        defaultValue: {
+          summary: 'true',
         },
       },
     },

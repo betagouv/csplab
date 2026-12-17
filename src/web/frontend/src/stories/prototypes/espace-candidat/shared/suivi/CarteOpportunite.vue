@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import type { Opportunite } from '../../data/suiviMock'
+import { computed, ref } from 'vue'
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { statutSuiviMeta } from '../../data/suiviMock'
+
+const props = defineProps<{
+  opportunite: Opportunite
+}>()
+
+const statut = computed(() =>
+  props.opportunite.statut === 'sauvegardee' ? null : statutSuiviMeta[props.opportunite.statut],
+)
+const nonLues = computed(() => props.opportunite.conversationsNonLues)
+const sauvegardee = ref(true)
+</script>
+
+<template>
+  <div
+    v-if="!statut"
+    class="carte carte--offre"
+  >
+    <div class="carte__textes">
+      <span class="carte__intitule">{{ opportunite.intitule }}</span>
+      <span class="carte__organisme">{{ opportunite.organisme }}</span>
+    </div>
+    <div class="carte__actions">
+      <CspButton
+        variant="tertiary"
+        :icon="sauvegardee ? 'ri:star-fill' : 'ri:star-line'"
+        :aria-label="`Offre sauvegardée : ${opportunite.intitule}`"
+        :aria-pressed="sauvegardee"
+        size="sm"
+        @click="sauvegardee = !sauvegardee"
+      />
+      <CspButton
+        label="Postuler"
+        size="sm"
+      />
+    </div>
+  </div>
+
+  <button
+    v-else
+    type="button"
+    class="carte carte--candidature"
+  >
+    <span class="carte__principal">
+      <span class="carte__textes">
+        <span class="carte__organisme">{{ opportunite.organisme }}</span>
+        <span class="carte__intitule">{{ opportunite.intitule }}</span>
+        <CspBadge
+          class="carte__statut"
+          :label="statut.label"
+          :type="statut.ton"
+          :with-icon="false"
+        />
+      </span>
+      <CspIcon
+        name="ri:arrow-right-s-line"
+        :size="20"
+        class="carte__chevron"
+      />
+    </span>
+    <span
+      v-if="nonLues > 0"
+      class="carte__messages"
+    >
+      <CspIcon
+        name="ri:mail-unread-fill"
+        :size="12"
+      />
+      {{ nonLues }} {{ nonLues > 1 ? 'conversations non lues' : 'conversation non lue' }}
+    </span>
+  </button>
+</template>
+
+<style scoped lang="scss">
+.carte {
+  width: 100%;
+  padding: var(--csp-space-4) var(--csp-space-3);
+  border: 1px solid var(--border-disabled-grey);
+  border-radius: var(--csp-raised-radius);
+  background-color: var(--background-default-grey);
+  font: inherit;
+  text-align: left;
+  color: var(--text-title-grey);
+}
+
+.carte--offre {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-2);
+}
+
+.carte--candidature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-2);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--background-default-grey-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--csp-focus-ring-offset);
+  }
+}
+
+.carte__principal {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.carte__textes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.5rem;
+}
+
+.carte__intitule {
+  font-size: var(--csp-font-size-md);
+  font-weight: var(--csp-font-weight-bold);
+}
+
+.carte__organisme {
+  font-size: var(--csp-font-size-base);
+}
+
+.carte__statut {
+  margin: var(--csp-space-3) 0 0;
+}
+
+.carte__actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--csp-space-2);
+}
+
+.carte__chevron {
+  flex-shrink: 0;
+  color: var(--text-action-high-blue-france);
+}
+
+.carte__messages {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-1);
+  width: 100%;
+  padding-top: var(--csp-space-2);
+  border-top: 1px solid var(--border-disabled-grey);
+  font-size: var(--csp-font-size-xs);
+  line-height: 1.25rem;
+  color: var(--background-action-high-blue-france-active);
+}
+</style>

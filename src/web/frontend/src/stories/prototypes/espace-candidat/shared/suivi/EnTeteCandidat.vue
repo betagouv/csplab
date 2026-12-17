@@ -1,0 +1,266 @@
+<script setup lang="ts">
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import logoChoisir from '../../assets/choisir-le-service-public.svg'
+import devise from '../../assets/devise.svg'
+import marianne from '../../assets/marianne.svg'
+
+const entrees = [
+  { label: 'Offres', depliant: false },
+  { label: 'Découvrir le service public', depliant: true },
+  { label: 'Employeurs', depliant: false },
+  { label: 'Territoires', depliant: true },
+  { label: 'Actualités', depliant: false },
+]
+</script>
+
+<template>
+  <header class="en-tete">
+    <div class="en-tete__mobile">
+      <span class="en-tete__mobile-titre">CSPLab</span>
+      <span class="en-tete__mobile-sous-titre">Espace candidat</span>
+    </div>
+
+    <div class="en-tete__bandeau">
+      <div class="en-tete__marque">
+        <div class="en-tete__etat">
+          <img
+            :src="marianne"
+            alt=""
+            width="33"
+            height="12"
+          >
+          <span class="en-tete__etat-nom">République<br>française</span>
+          <img
+            :src="devise"
+            alt="Liberté, égalité, fraternité"
+            width="32"
+            height="22"
+          >
+        </div>
+        <img
+          :src="logoChoisir"
+          alt="Choisir le service public"
+          width="128"
+          height="72"
+        >
+        <div>
+          <p class="en-tete__site">
+            Choisir le service public
+            <CspBadge
+              label="Lab"
+              type="success"
+              size="lg"
+              :with-icon="false"
+            />
+          </p>
+          <p class="en-tete__espace">
+            Espace candidat
+          </p>
+        </div>
+      </div>
+
+      <div class="en-tete__acces">
+        <CspButton
+          variant="tertiary-no-outline"
+          size="sm"
+          label="Aides"
+          icon="ri:question-line"
+          is-icon-left
+        />
+        <CspButton
+          variant="secondary"
+          size="sm"
+          label="Mon espace candidat"
+        />
+      </div>
+    </div>
+
+    <nav
+      class="en-tete__nav"
+      aria-label="Menu principal"
+    >
+      <ul class="en-tete__entrees">
+        <li>
+          <button
+            type="button"
+            class="en-tete__entree en-tete__entree--active"
+            aria-label="Accueil de mon espace"
+          >
+            <CspIcon name="ri:home-4-fill" />
+          </button>
+        </li>
+        <li
+          v-for="entree in entrees"
+          :key="entree.label"
+        >
+          <button
+            type="button"
+            class="en-tete__entree"
+          >
+            {{ entree.label }}
+            <CspIcon
+              v-if="entree.depliant"
+              name="ri:arrow-down-s-line"
+            />
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+</template>
+
+<style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
+.en-tete {
+  background-color: var(--background-default-grey);
+}
+
+.en-tete__mobile {
+  display: flex;
+  flex-direction: column;
+  padding: var(--csp-space-3) var(--csp-space-4);
+  border-bottom: 1px solid var(--border-default-grey);
+  font-weight: var(--csp-font-weight-bold);
+}
+
+.en-tete__mobile-titre {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  color: var(--text-title-blue-france);
+}
+
+.en-tete__mobile-sous-titre {
+  font-size: var(--csp-font-size-xs);
+  line-height: 1.25rem;
+  text-transform: uppercase;
+  color: var(--text-mention-grey);
+}
+
+.en-tete__bandeau,
+.en-tete__nav {
+  display: none;
+}
+
+.en-tete__marque {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-4);
+}
+
+.en-tete__etat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--csp-space-1);
+  padding: var(--csp-space-4) 0;
+}
+
+.en-tete__etat-nom {
+  font-size: var(--csp-font-size-xs);
+  font-weight: var(--csp-font-weight-bold);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-title-grey);
+}
+
+.en-tete__site {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-3);
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: var(--csp-font-weight-bold);
+  line-height: 1.75rem;
+  color: var(--text-title-grey);
+}
+
+.en-tete__espace {
+  margin: 0;
+  font-size: var(--csp-font-size-base);
+  line-height: 1.5rem;
+  color: var(--text-default-grey);
+}
+
+.en-tete__acces {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-2);
+  margin-left: auto;
+}
+
+.en-tete__entrees {
+  display: flex;
+  width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.en-tete__entree {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-2);
+  height: 3.5rem;
+  padding: 0 var(--csp-space-3) 0 var(--csp-space-4);
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--csp-font-size-base);
+  white-space: nowrap;
+  color: var(--text-action-high-grey);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--background-default-grey-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--csp-focus-ring-width));
+  }
+}
+
+.en-tete__entree--active {
+  padding: 0 var(--csp-space-4);
+  color: var(--text-active-blue-france);
+  box-shadow: inset 0 -2px 0 var(--border-active-blue-france);
+}
+
+@include bp.from(bp.$md) {
+  .en-tete {
+    // Au-dessus du contenu, pour que son ombre reste visible.
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 2px 3px rgb(0 0 18 / 16%));
+  }
+
+  .en-tete__mobile {
+    display: none;
+  }
+
+  .en-tete__bandeau {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--csp-space-6);
+    max-width: 79rem;
+    margin: 0 auto;
+    padding: var(--csp-space-3) var(--csp-space-8);
+  }
+
+  .en-tete__nav {
+    display: block;
+    padding: 0 var(--csp-space-4);
+    border-top: 1px solid var(--border-default-grey);
+  }
+
+  .en-tete__entrees {
+    max-width: 77rem;
+  }
+}
+</style>
