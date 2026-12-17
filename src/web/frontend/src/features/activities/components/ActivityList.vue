@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import type { LabelledEventName } from '../constants/activity'
-import type { Activity, ActivityEventName } from '../types'
+import type { Activity } from '../types'
+import type { ActivityPhrasePart } from '../utils/activityPhrase'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { formatElapsedTime } from '@/utils/date'
 import { formatPersonName } from '@/utils/format'
-import { ACTIVITY_ICONS, ACTIVITY_LABELS, DEFAULT_ACTIVITY } from '../constants/activity'
+import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE } from '../constants/activity'
+import { activityPhrase } from '../utils/activityPhrase'
 
 defineProps<{
   activities: Activity[]
@@ -17,16 +18,12 @@ defineProps<{
   emptyTitle: string
 }>()
 
-function isKnown(eventName: ActivityEventName): eventName is LabelledEventName {
-  return eventName in ACTIVITY_LABELS
-}
-
-function label(activity: Activity): string {
-  return isKnown(activity.event_name) ? ACTIVITY_LABELS[activity.event_name] : DEFAULT_ACTIVITY.label
+function phrase(activity: Activity): ActivityPhrasePart[] {
+  return activityPhrase(activity) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
 }
 
 function icon(activity: Activity): string {
-  return isKnown(activity.event_name) ? ACTIVITY_ICONS[activity.event_name] : DEFAULT_ACTIVITY.icon
+  return ACTIVITY_ICONS[activity.event_name] ?? DEFAULT_ACTIVITY_ICON
 }
 
 function author(activity: Activity): string {
@@ -89,13 +86,25 @@ function author(activity: Activity): string {
           />
         </span>
         <div class="activity-list__content">
-          <p class="activity-list__label">
-            {{ label(activity) }}
+          <p class="activity-list__phrase">
+            <span
+              v-if="author(activity)"
+              class="activity-list__author"
+            >{{ `${author(activity)} ` }}</span>
+            <component
+              :is="part.strong ? 'strong' : 'span'"
+              v-for="(part, index) in phrase(activity)"
+              :key="index"
+            >
+              {{ part.text }}
+            </component>
           </p>
-          <p class="activity-list__meta">
-            <span v-if="author(activity)">par {{ author(activity) }}</span>
-            <time :datetime="activity.occurred_at">{{ formatElapsedTime(activity.occurred_at) }}</time>
-          </p>
+          <time
+            :datetime="activity.occurred_at"
+            class="activity-list__time"
+          >
+            {{ formatElapsedTime(activity.occurred_at) }}
+          </time>
         </div>
       </li>
     </ol>
@@ -126,13 +135,12 @@ function author(activity: Activity): string {
   width: 1.75rem;
   height: 1.75rem;
   color: var(--text-action-high-grey);
-  background-color: var(--background-alt-grey);
-  border-radius: 50%;
+  border: 1px solid var(--csp-surface-border-color);
+  border-radius: var(--csp-surface-radius);
 }
 
 .activity-list__item .activity-list__icon-skeleton {
   flex-shrink: 0;
-  border-radius: 50%;
 }
 
 .activity-list__content {
@@ -143,18 +151,18 @@ function author(activity: Activity): string {
   padding-top: var(--csp-space-1);
 }
 
-.activity-list__label {
+.activity-list__phrase {
   margin: 0;
   font-size: var(--csp-font-size-base);
   line-height: 1.4;
   color: var(--text-default-grey);
 }
 
-.activity-list__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-2);
-  margin: 0;
+.activity-list__author {
+  color: var(--text-mention-grey);
+}
+
+.activity-list__time {
   font-size: var(--csp-font-size-xs);
   line-height: 1.4;
   color: var(--text-mention-grey);

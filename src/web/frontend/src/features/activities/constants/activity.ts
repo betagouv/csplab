@@ -1,19 +1,25 @@
 import type { ActivityEventName } from '../types'
 
-export const ACTIVITY_LABELS = {
-  CandidatureEtapeModifiee: 'Étape modifiée',
-  NoteAjoutee: 'Note ajoutée',
-  NoteEditee: 'Note modifiée',
-  NoteSupprimee: 'Note supprimée',
-} as const satisfies Partial<Record<ActivityEventName, string>>
+const ADDED_ICON = 'ri:add-line'
+const EDITED_ICON = 'ri:edit-line'
+const REMOVED_ICON = 'ri:delete-bin-line'
 
-export type LabelledEventName = keyof typeof ACTIVITY_LABELS
-
-export const ACTIVITY_ICONS = {
+export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtapeModifiee: 'ri:arrow-left-right-line',
-  NoteAjoutee: 'ri:sticky-note-line',
-  NoteEditee: 'ri:edit-line',
-  NoteSupprimee: 'ri:delete-bin-line',
-} as const satisfies Record<LabelledEventName, string>
+  MotifRefusModifie: EDITED_ICON,
+  ConversationCreee: 'ri:chat-new-line',
+  MessageCree: 'ri:message-2-line',
+  NoteAjoutee: ADDED_ICON,
+  NoteEditee: EDITED_ICON,
+  NoteSupprimee: REMOVED_ICON,
+  NotePartagee: 'ri:team-line',
+  DocumentAjoute: ADDED_ICON,
+  CandidatureEtiquettePosee: ADDED_ICON,
+  CandidatureEtiquetteRetiree: REMOVED_ICON,
+  NoteEtiquettePosee: ADDED_ICON,
+  NoteEtiquetteRetiree: REMOVED_ICON,
+}
 
-export const DEFAULT_ACTIVITY = { label: 'Activité', icon: 'ri:history-line' }
+export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
+
+export const DEFAULT_ACTIVITY_PHRASE = 'a effectué une action'
