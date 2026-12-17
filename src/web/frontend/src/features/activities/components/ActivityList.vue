@@ -1,35 +1,36 @@
 <script setup lang="ts">
-import type { ActiviteEventName } from '../constants/candidature'
-import type { Activite } from '../types'
+import type { ActivityEventName } from '../constants/activity'
+import type { Activity } from '../types'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { formatElapsedTime } from '@/utils/date'
 import { formatPersonName } from '@/utils/format'
-import { ACTIVITE_ICONS, ACTIVITE_LABELS, DEFAULT_ACTIVITE } from '../constants/candidature'
+import { ACTIVITY_ICONS, ACTIVITY_LABELS, DEFAULT_ACTIVITY } from '../constants/activity'
 
 defineProps<{
-  activites: Activite[]
+  activities: Activity[]
   pending: boolean
   error: unknown
   skeletonCount: number
+  emptyTitle: string
 }>()
 
-function isKnown(eventName: string): eventName is ActiviteEventName {
-  return eventName in ACTIVITE_LABELS
+function isKnown(eventName: string): eventName is ActivityEventName {
+  return eventName in ACTIVITY_LABELS
 }
 
-function label(activite: Activite): string {
-  return isKnown(activite.event_name) ? ACTIVITE_LABELS[activite.event_name] : DEFAULT_ACTIVITE.label
+function label(activity: Activity): string {
+  return isKnown(activity.event_name) ? ACTIVITY_LABELS[activity.event_name] : DEFAULT_ACTIVITY.label
 }
 
-function icon(activite: Activite): string {
-  return isKnown(activite.event_name) ? ACTIVITE_ICONS[activite.event_name] : DEFAULT_ACTIVITE.icon
+function icon(activity: Activity): string {
+  return isKnown(activity.event_name) ? ACTIVITY_ICONS[activity.event_name] : DEFAULT_ACTIVITY.icon
 }
 
-function author(activite: Activite): string {
-  return formatPersonName({ prenom: activite.utilisateur_prenom, nom: activite.utilisateur_nom })
+function author(activity: Activity): string {
+  return formatPersonName({ prenom: activity.utilisateur_prenom, nom: activity.utilisateur_nom })
 }
 </script>
 
@@ -41,18 +42,18 @@ function author(activite: Activite): string {
     error-title="Les activités n'ont pas pu être chargées."
   >
     <template #skeleton>
-      <div class="candidature-activites-list">
+      <div class="activity-list">
         <div
           v-for="index in skeletonCount"
           :key="index"
-          class="candidature-activites-list__item"
+          class="activity-list__item"
         >
           <CspSkeleton
             width="1.75rem"
             height="1.75rem"
-            class="candidature-activites-list__icon-skeleton"
+            class="activity-list__icon-skeleton"
           />
-          <div class="candidature-activites-list__content">
+          <div class="activity-list__content">
             <CspSkeleton
               width="10rem"
               height="1.225rem"
@@ -67,33 +68,33 @@ function author(activite: Activite): string {
     </template>
 
     <CspEmptyState
-      v-if="activites.length === 0"
+      v-if="activities.length === 0"
       icon="ri:history-line"
-      title="La candidature n'a aucune activité"
+      :title="emptyTitle"
     />
     <ol
       v-else
-      class="candidature-activites-list"
+      class="activity-list"
     >
       <li
-        v-for="activite in activites"
-        :key="`${activite.event_name}-${activite.occurred_at}`"
-        class="candidature-activites-list__item"
+        v-for="activity in activities"
+        :key="`${activity.event_name}-${activity.occurred_at}`"
+        class="activity-list__item"
       >
-        <span class="candidature-activites-list__icon">
+        <span class="activity-list__icon">
           <CspIcon
-            :name="icon(activite)"
+            :name="icon(activity)"
             :size="14"
             aria-hidden="true"
           />
         </span>
-        <div class="candidature-activites-list__content">
-          <p class="candidature-activites-list__label">
-            {{ label(activite) }}
+        <div class="activity-list__content">
+          <p class="activity-list__label">
+            {{ label(activity) }}
           </p>
-          <p class="candidature-activites-list__meta">
-            <span v-if="author(activite)">par {{ author(activite) }}</span>
-            <time :datetime="activite.occurred_at">{{ formatElapsedTime(activite.occurred_at) }}</time>
+          <p class="activity-list__meta">
+            <span v-if="author(activity)">par {{ author(activity) }}</span>
+            <time :datetime="activity.occurred_at">{{ formatElapsedTime(activity.occurred_at) }}</time>
           </p>
         </div>
       </li>
@@ -102,7 +103,7 @@ function author(activite: Activite): string {
 </template>
 
 <style scoped lang="scss">
-.candidature-activites-list {
+.activity-list {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-3);
@@ -111,13 +112,13 @@ function author(activite: Activite): string {
   list-style: none;
 }
 
-.candidature-activites-list__item {
+.activity-list__item {
   display: flex;
   align-items: flex-start;
   gap: var(--csp-space-3);
 }
 
-.candidature-activites-list__icon {
+.activity-list__icon {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -129,12 +130,12 @@ function author(activite: Activite): string {
   border-radius: 50%;
 }
 
-.candidature-activites-list__item .candidature-activites-list__icon-skeleton {
+.activity-list__item .activity-list__icon-skeleton {
   flex-shrink: 0;
   border-radius: 50%;
 }
 
-.candidature-activites-list__content {
+.activity-list__content {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -142,14 +143,14 @@ function author(activite: Activite): string {
   padding-top: var(--csp-space-1);
 }
 
-.candidature-activites-list__label {
+.activity-list__label {
   margin: 0;
   font-size: var(--csp-font-size-base);
   line-height: 1.4;
   color: var(--text-default-grey);
 }
 
-.candidature-activites-list__meta {
+.activity-list__meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--csp-space-2);
