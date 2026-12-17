@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Interactively creates or deletes Talentsoft webhooks, then prints a summary
-to paste into Vaultwarden. See docs/talentsoft_webhooks.md.
+to paste into Vaultwarden. See docs/guides/talentsoft_webhooks.md.
 """
 
 import getpass

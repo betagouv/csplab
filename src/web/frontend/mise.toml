@@ -92,6 +92,7 @@ depends = [ "//src/web:install:js" ]
 sources = [
   "frontend/src/**/*",
   "frontend/.storybook/**/*",
+  "../../docs/user-interface-decisions/*.md",
   "package.json"
 ]
 outputs = [ "frontend/storybook-static/index.html" ]

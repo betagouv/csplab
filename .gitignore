@@ -101,6 +101,7 @@ src/web/test-results/
 docker-compose.override.yml
 
 ARCHITECTURE*
+!docs/architecture-decisions/
 
 # VSCode - opt-in for shared configs, ignore private configs
 .vscode/**
@@ -112,3 +113,4 @@ storybook-static/
 dumps/*
 
 mise.local.toml
+.miserc.local.toml

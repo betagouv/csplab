@@ -174,6 +174,10 @@ class TestCandidatureLogsView:
             "Haddad",
         )
         assert (inconnu["utilisateur_prenom"], inconnu["utilisateur_nom"]) == ("", "")
+        assert {
+            (log["candidat_prenom"], log["candidat_nom"])
+            for log in (connu, candidat, inconnu)
+        } == {("Nadia", "Haddad")}
 
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -214,6 +218,8 @@ def _serialize(**details):
     log = AuditLogDjangoFactory.build(details=details)
     log.utilisateur_prenom = "Marie"
     log.utilisateur_nom = "Martin"
+    log.candidat_prenom = "Nadia"
+    log.candidat_nom = "Haddad"
     return AuditLogSerializer(log).data
 
 

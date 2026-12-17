@@ -394,6 +394,32 @@ class TestRecrutementDetailView:
         assert "list_candidature_logs" in response.json()["authorized_actions"]
 
     @pytest.mark.parametrize(
+        ("organisme_role", "recrutement_role"),
+        [
+            (AgentOrganismeRole.SUPERVISEUR, None),
+            (AgentOrganismeRole.AGENT, AgentRecrutementRole.RESPONSABLE),
+            (AgentOrganismeRole.AGENT, AgentRecrutementRole.RECRUTEUR),
+            (AgentOrganismeRole.AGENT, AgentRecrutementRole.CONTRIBUTEUR),
+        ],
+    )
+    def test_exposes_list_recrutement_logs_to_every_role_reading_the_recrutement(
+        self, authenticated_client, test_user, organisme_role, recrutement_role
+    ):
+        agent, organisme = create_organisme_with_agent(
+            role=organisme_role, utilisateur=test_user
+        )
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        if recrutement_role is not None:
+            RecrutementAgentDjangoFactory(
+                recrutement=recrutement, agent=agent, role=recrutement_role.value
+            )
+
+        response = authenticated_client.get(_detail_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert "list_recrutement_logs" in response.json()["authorized_actions"]
+
+    @pytest.mark.parametrize(
         ("organisme_role", "recrutement_role", "expose"),
         [
             (AgentOrganismeRole.SUPERVISEUR, None, True),
@@ -1115,8 +1141,8 @@ class TestRecrutementCandidaturesEtapeView:
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     def test_echoes_candidatures_as_reussites(self, authenticated_client, test_user):
-        organisme, recrutement, _, cible, candidatures = _recrutement_et_candidatures(
-            test_user, nombre=3
+        organisme, recrutement, origine, cible, candidatures = (
+            _recrutement_et_candidatures(test_user, nombre=3)
         )
 
         response = authenticated_client.patch(
@@ -1141,7 +1167,7 @@ class TestRecrutementCandidaturesEtapeView:
                 UUID(reussite),
                 "CandidatureEtapeModifiee",
                 test_user.username,
-                etape_cible,
+                {**etape_cible, "old_id": str(origine.id), "old_name": origine.nom},
             )
             for reussite in data["reussites"]
         ] + [
@@ -1153,6 +1179,34 @@ class TestRecrutementCandidaturesEtapeView:
                 etape_cible,
             )
         ]
+
+    def test_logs_each_candidature_with_its_own_etape_de_depart(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, origine, cible, (depuis_origine, depuis_cible) = (
+            _recrutement_et_candidatures(test_user)
+        )
+        depuis_cible.etape = cible
+        depuis_cible.save(update_fields=["etape"])
+        acceptee = EtapeModel.objects.get(
+            recrutement=recrutement, categorie=CategorieEtapeRecrutement.ACCEPTE.value
+        )
+
+        response = authenticated_client.patch(
+            _etape_url(organisme.id, recrutement.pk),
+            data=_corps(acceptee.id, [depuis_origine.id, depuis_cible.id]),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert {
+            (object_id, details["old_id"], details["old_name"])
+            for _, object_id, action, _, details in _audit()
+            if action == "CandidatureEtapeModifiee"
+        } == {
+            (depuis_origine.id, str(origine.id), origine.nom),
+            (depuis_cible.id, str(cible.id), cible.nom),
+        }
 
     def test_requires_etape_cible_uuid(self, authenticated_client):
         response = authenticated_client.patch(

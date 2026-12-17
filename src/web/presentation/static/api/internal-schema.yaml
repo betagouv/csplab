@@ -578,6 +578,131 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/logs:
+    get:
+      operationId: recruteur_organismes_logs_list
+      summary: Journal d'activité d'un organisme et de ses recrutements
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Nombre maximal d'appels autorisés dépassé.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                    example: Request was throttled. Expected available in 42 seconds.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
   /recruteur/organismes/{organisme_uuid}/parametres/agents:
     get:
       operationId: recruteur_organismes_parametres_agents_list
@@ -5361,6 +5486,137 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/logs:
+    get:
+      operationId: recruteur_organismes_recrutements_logs_list
+      summary: Journal d'activité d'un recrutement et de ses candidatures
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: path
+        name: recrutement_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Nombre maximal d'appels autorisés dépassé.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                    example: Request was throttled. Expected available in 42 seconds.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
   /recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/parametres/agents:
     get:
       operationId: recruteur_organismes_recrutements_parametres_agents_list
@@ -6369,6 +6625,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         poste:
           type: string
         role:
@@ -6390,6 +6648,7 @@ components:
       - email
       - nom
       - organisme_id
+      - pending
       - poste
       - prenom
       - role
@@ -6414,6 +6673,27 @@ components:
       - email
       - intitule_poste
       - nom
+      - prenom
+      - uuid
+    AgentSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        email:
+          type: string
+          format: email
+        pending:
+          type: boolean
+      required:
+      - email
+      - nom
+      - pending
       - prenom
       - uuid
     ApiError:
@@ -6457,9 +6737,26 @@ components:
         name:
           type: string
           nullable: true
+        object_type:
+          $ref: '#/components/schemas/ObjectTypeEnum'
+        object_id:
+          type: string
+          format: uuid
+        details:
+          type: object
+          additionalProperties: {}
+        candidat_prenom:
+          type: string
+        candidat_nom:
+          type: string
       required:
+      - candidat_nom
+      - candidat_prenom
+      - details
       - event_name
       - name
+      - object_id
+      - object_type
       - occurred_at
       - related_type
       - type
@@ -6473,6 +6770,7 @@ components:
       - update_organisme_steps
       - list_recrutements
       - get_recrutement
+      - list_recrutement_logs
       - get_candidature
       - list_candidature_logs
       - change_etape_candidatures
@@ -6484,6 +6782,7 @@ components:
       - list_organismes
       - update_organisme
       - list_organisme_agents
+      - list_organisme_logs
       - search_agent
       - attach_organisme_agent
       - update_organisme_agent
@@ -6519,6 +6818,7 @@ components:
         * `update_organisme_steps` - update_organisme_steps
         * `list_recrutements` - list_recrutements
         * `get_recrutement` - get_recrutement
+        * `list_recrutement_logs` - list_recrutement_logs
         * `get_candidature` - get_candidature
         * `list_candidature_logs` - list_candidature_logs
         * `change_etape_candidatures` - change_etape_candidatures
@@ -6530,6 +6830,7 @@ components:
         * `list_organismes` - list_organismes
         * `update_organisme` - update_organisme
         * `list_organisme_agents` - list_organisme_agents
+        * `list_organisme_logs` - list_organisme_logs
         * `search_agent` - search_agent
         * `attach_organisme_agent` - attach_organisme_agent
         * `update_organisme_agent` - update_organisme_agent
@@ -7279,6 +7580,20 @@ components:
     NullEnum:
       enum:
       - null
+    ObjectTypeEnum:
+      enum:
+      - organisme
+      - recrutement
+      - candidature
+      - utilisateur
+      - legacy
+      type: string
+      description: |-
+        * `organisme` - Organisme
+        * `recrutement` - Recrutement
+        * `candidature` - Candidature
+        * `utilisateur` - Utilisateur
+        * `legacy` - Ancien journal
     OffreLocalisation:
       type: object
       properties:
@@ -7340,9 +7655,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7360,7 +7672,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRead:
@@ -7382,9 +7693,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7408,7 +7716,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRecherche:
@@ -7443,7 +7750,9 @@ components:
           maxLength: 14
           minLength: 14
         superviseurs:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
           readOnly: true
         gestion_ats:
           type: boolean
@@ -7741,6 +8050,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         recrutement_role:
           $ref: '#/components/schemas/RecrutementRoleEnum'
         tags:
@@ -7757,6 +8068,7 @@ components:
       - authorized_actions
       - email
       - nom
+      - pending
       - poste
       - prenom
       - recrutement_role
@@ -7898,7 +8210,8 @@ components:
         responsables:
           type: array
           items:
-            $ref: '#/components/schemas/Responsable'
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
         authorized_actions:
           type: array
           items:
@@ -7946,7 +8259,8 @@ components:
         responsables:
           type: array
           items:
-            $ref: '#/components/schemas/Responsable'
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
         authorized_actions:
           type: array
           items:
@@ -7974,13 +8288,6 @@ components:
       - responsables
       - unread_conversations
       - uuid
-    Responsable:
-      type: object
-      properties:
-        nom:
-          type: string
-      required:
-      - nom
     RoleEnum:
       enum:
       - superviseur

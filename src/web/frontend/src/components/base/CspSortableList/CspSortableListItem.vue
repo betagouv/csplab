@@ -185,7 +185,7 @@ function setHandleRef(element: Element | null) {
   transition: box-shadow var(--csp-motion-duration-state);
   background-color: var(--csp-raised-background);
   color: var(--text-default-grey);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
 }
 
 .csp-sortable-list-item--static {
@@ -201,7 +201,7 @@ function setHandleRef(element: Element | null) {
   width: 3rem;
   text-align: center;
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 

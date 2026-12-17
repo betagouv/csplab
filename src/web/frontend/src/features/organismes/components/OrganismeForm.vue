@@ -159,7 +159,7 @@ const formId = useId()
 
 .organisme-form__section-title {
   margin: 0;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   display: flex;
   align-items: baseline;
   gap: var(--csp-space-3);
@@ -167,7 +167,7 @@ const formId = useId()
 
 .organisme-form__required-hint {
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: var(--csp-font-weight-regular);
   color: var(--text-mention-grey);
 }
 

@@ -39,6 +39,7 @@ from presentation.recruteur.views.organisme_detail import (
     MotifsRefusOrganismeView,
     OrganismeDetailView,
 )
+from presentation.recruteur.views.organisme_logs import OrganismeLogsView
 from presentation.recruteur.views.organismes import (
     OrganismesView,
 )
@@ -62,6 +63,7 @@ from presentation.recruteur.views.recrutement_listes import (
     RecrutementsActifsView,
     RecrutementsArchivesView,
 )
+from presentation.recruteur.views.recrutement_logs import RecrutementLogsView
 from presentation.recruteur.views.recrutement_params import (
     InitRecrutementEtapeView,
     RecrutementEtapeView,
@@ -93,6 +95,11 @@ urlpatterns = [
         "organismes/<uuid:organisme_uuid>",
         OrganismeDetailView.as_view(),
         name="organisme_detail",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/logs",
+        OrganismeLogsView.as_view(),
+        name="organisme_logs",
     ),
     path(
         "organismes/<uuid:organisme_uuid>/parametres/etapes",
@@ -153,6 +160,11 @@ urlpatterns = [
         "organismes/<uuid:organisme_uuid>/recrutements/<uuid:recrutement_uuid>/liste",
         RecrutementListeView.as_view(),
         name="organisme_recrutement_liste",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/recrutements/<uuid:recrutement_uuid>/logs",
+        RecrutementLogsView.as_view(),
+        name="organisme_recrutement_logs",
     ),
     path(
         "organismes/<uuid:organisme_uuid>/recrutements/<uuid:recrutement_uuid>/candidatures/etape",

@@ -150,7 +150,6 @@ class TestOrganismeDetailView:
             "nom": organisme.nom,
             "versant": organisme.versant,
             "siret": organisme.siret,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_creation": "2019-03-01T09:00:00Z",
             "date_derniere_activite": "2026-01-15T10:00:00Z",
@@ -180,6 +179,21 @@ class TestOrganismeDetailView:
             for organisme in liste["results"]
             if organisme["uuid"] == ORGANISME_UUID
         ] == [detail["authorized_actions"]]
+
+    @pytest.mark.parametrize(
+        "client_fixture",
+        ["authenticated_client", "staff_client"],
+        ids=["superviseur", "staff"],
+    )
+    def test_exposes_list_organisme_logs_to_superviseur_and_staff(
+        self, request, test_user, client_fixture
+    ):
+        _superviseur(test_user)
+
+        response = request.getfixturevalue(client_fixture).get(ORGANISME_URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert "list_organisme_logs" in response.json()["authorized_actions"]
 
     def test_membre_is_hidden(self, authenticated_client, test_user):
         _membre_agent(test_user)
@@ -250,7 +264,6 @@ class TestOrganismeDetailView:
             "nom": nouveau_nom,
             "versant": "FPT",
             "siret": organisme.siret,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_creation": datetime_to_drf_representation(organisme.date_creation),
             "date_derniere_activite": datetime_to_drf_representation(

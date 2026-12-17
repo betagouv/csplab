@@ -93,7 +93,7 @@ const counter = computed(() =>
 .csp-sequence-nav__counter {
   min-height: 1.4em;
   margin: 0;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-title-grey);
 }
 </style>

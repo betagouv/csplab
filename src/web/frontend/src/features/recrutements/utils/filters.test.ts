@@ -1,9 +1,11 @@
 import type { RecrutementBase, RecrutementsActifs } from '../types'
 import { describe, expect, it } from 'vitest'
+import { invitation, responsable } from '@/test/fixtures/recrutements'
 import {
   emptyRecrutementsFilters,
   matchesFilters,
   recrutementSearchableText,
+  responsableOptions,
 } from './filters'
 
 function makeRow(overrides: Partial<RecrutementsActifs> = {}): RecrutementsActifs {
@@ -12,7 +14,7 @@ function makeRow(overrides: Partial<RecrutementsActifs> = {}): RecrutementsActif
     intitule: 'Chargé·e de mission',
     reference_csp: 'REF-001',
     unread_conversations: 0,
-    responsables: [{ nom: 'Camille Durand' }],
+    responsables: [responsable('Camille', 'Durand')],
     authorized_actions: ['get_recrutement'],
     nature_offre: 'TITULAIRE_CONTRACTUEL',
     date_publication: '2026-07-01T12:00:00Z',
@@ -30,7 +32,7 @@ describe('matchesFilters', () => {
   it('filters by responsable and type of contrat', () => {
     const responsableFilters = { ...emptyRecrutementsFilters(), responsable: 'Camille Durand' }
     expect(matchesFilters(makeRow(), responsableFilters)).toBe(true)
-    expect(matchesFilters(makeRow({ responsables: [{ nom: 'John Doe' }] }), responsableFilters)).toBe(false)
+    expect(matchesFilters(makeRow({ responsables: [responsable('John', 'Doe')] }), responsableFilters)).toBe(false)
 
     const typeFilters = { ...emptyRecrutementsFilters(), natureOffre: 'CONTRACTUEL' as const }
     expect(matchesFilters(makeRow(), typeFilters)).toBe(false)
@@ -47,18 +49,30 @@ describe('matchesFilters', () => {
   })
 })
 
+describe('responsableOptions', () => {
+  it('offers the responsables with an account only', () => {
+    const rows = [makeRow({ responsables: [responsable('Léa', 'Martin'), invitation('paul.bernard@example.gouv.fr')] })]
+    expect(responsableOptions(rows)).toEqual([{ value: 'Léa Martin', label: 'Léa Martin' }])
+  })
+})
+
 describe('recrutementSearchableText', () => {
   it('exposes intitulé, référence and responsable names', () => {
     const fields = recrutementSearchableText(makeRow({
       intitule: 'Développeur back-end',
       reference_csp: 'REF-042',
       unread_conversations: 0,
-      responsables: [{ nom: 'Léa Martin' }],
+      responsables: [responsable('Léa', 'Martin')],
       authorized_actions: ['get_recrutement'],
     }))
     expect(fields).toContain('Développeur back-end')
     expect(fields).toContain('REF-042')
     expect(fields).toContain('Léa Martin')
+  })
+
+  it('finds an invitation by its email', () => {
+    const fields = recrutementSearchableText(makeRow({ responsables: [invitation('paul.bernard@example.gouv.fr')] }))
+    expect(fields).toContain('paul.bernard@example.gouv.fr')
   })
 
   it('includes the recruited person on archived offers', () => {

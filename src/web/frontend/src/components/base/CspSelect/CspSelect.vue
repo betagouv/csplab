@@ -128,7 +128,7 @@ const model = defineModel<T>()
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/menu';
+@use '@/styles/field';
 
 .csp-select {
   display: flex;
@@ -210,26 +210,29 @@ const model = defineModel<T>()
   gap: var(--csp-field-hint-gap);
   margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
 .csp-select-group__hint {
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: var(--csp-font-weight-regular);
   color: var(--text-mention-grey);
 }
 
 .csp-select-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-select-group__label {
     color: var(--text-default-error);
   }
 }
+</style>
 
-:deep(.csp-select-content) {
+<style lang="scss">
+@use '@/styles/menu';
+
+.csp-select-content {
   width: var(--reka-select-trigger-width);
   max-height: var(--reka-select-content-available-height);
   background-color: var(--background-overlap-grey);
@@ -250,11 +253,11 @@ const model = defineModel<T>()
   }
 }
 
-:deep(.csp-select-content__viewport) {
+.csp-select-content__viewport {
   padding: var(--csp-menu-padding);
 }
 
-:deep(.csp-select-content__item) {
+.csp-select-content__item {
   @include menu.item;
 
   justify-content: space-between;
@@ -266,14 +269,14 @@ const model = defineModel<T>()
   }
 }
 
-:deep(.csp-select-content__item-indicator) {
+.csp-select-content__item-indicator {
   display: flex;
   align-items: center;
   color: var(--text-action-high-blue-france);
   font-size: 1rem;
 }
 
-:deep(.csp-select-content__scroll-btn) {
+.csp-select-content__scroll-btn {
   display: flex;
   align-items: center;
   justify-content: center;

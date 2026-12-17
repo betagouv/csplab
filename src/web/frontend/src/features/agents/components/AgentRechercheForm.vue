@@ -98,7 +98,7 @@ function handleSearch(value: string): void {
 
 .agent-recherche-form__agent-name {
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
 }
 
 .agent-recherche-form__agent-detail {

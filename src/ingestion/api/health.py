@@ -1,5 +1,7 @@
 import logging
 import secrets
+import shutil
+import tempfile
 from collections.abc import Callable
 
 import redis
@@ -13,11 +15,16 @@ from infrastructure.celery_app import celery_app
 logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 2
+DISK_MIN_FREE_RATIO = 0.1
 
 health_router = APIRouter()
 
 
 class NoWorkerReplyError(Exception):
+    pass
+
+
+class LowDiskSpaceError(Exception):
     pass
 
 
@@ -48,6 +55,12 @@ def _check_worker(request: Request) -> None:
         raise NoWorkerReplyError
 
 
+def _check_disk(request: Request) -> None:
+    usage = shutil.disk_usage(tempfile.gettempdir())
+    if usage.free < usage.total * DISK_MIN_FREE_RATIO:
+        raise LowDiskSpaceError(f"{usage.free} bytes free out of {usage.total}")
+
+
 def _passes(check: Callable[[Request], None], request: Request) -> bool:
     try:
         check(request)
@@ -66,6 +79,7 @@ def health_dependencies(request: Request) -> JSONResponse:
         "redis": _passes(_check_redis, request),
     }
     results["worker"] = results["redis"] and _passes(_check_worker, request)
+    results["disk"] = _passes(_check_disk, request)
     return JSONResponse(
         {
             **{name: "ok" if healthy else "error" for name, healthy in results.items()},

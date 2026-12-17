@@ -7,7 +7,7 @@ import { AGENT_RECHERCHE } from '@/test/fixtures/agents'
 import { ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
 import { MEMBRE_EQUIPE } from '@/test/fixtures/equipe'
 import { AGENT_ORGANISME, ORGANISME_DETAIL } from '@/test/fixtures/organismes'
-import { RECRUTEMENTS_ACTIFS } from '@/test/fixtures/recrutements'
+import { invitation, RECRUTEMENTS_ACTIFS, responsable } from '@/test/fixtures/recrutements'
 import { makeUser } from '@/test/fixtures/utilisateur'
 import { equipe } from '@/test/handlers/equipe-recrutement'
 import { organismeAgents, organismeDetail } from '@/test/handlers/organismes'
@@ -144,9 +144,24 @@ describe('recrutementsActifsView', () => {
     expect(screen.queryByRole('button', { name: /Assigner un responsable/ })).not.toBeInTheDocument()
   })
 
+  it('shows the responsables apart from their invitations, and offers to assign one while only invitations are pending', async () => {
+    server.use(recrutementsActifs([
+      { ...FIRST_RECRUTEMENT, responsables: [responsable('Camille', 'Durand'), invitation('paul.bernard@example.gouv.fr')] },
+      { ...SECOND_RECRUTEMENT, responsables: [invitation('lea.martin@example.gouv.fr')] },
+    ]))
+    await renderWithApp(RouterView, { route: RECRUTEMENTS_PATH })
+
+    const first = await screen.findByRole('row', { name: new RegExp(FIRST_RECRUTEMENT.intitule) })
+    expect(within(first).getByText('Camille Durand')).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: `+1 invitation en attente pour ${FIRST_RECRUTEMENT.intitule}` })).toBeInTheDocument()
+    const second = screen.getByRole('row', { name: new RegExp(SECOND_RECRUTEMENT.intitule) })
+    expect(within(second).getByRole('button', { name: `Assigner un responsable à ${SECOND_RECRUTEMENT.intitule}` })).toBeInTheDocument()
+    expect(within(second).getByRole('button', { name: `+1 invitation en attente pour ${SECOND_RECRUTEMENT.intitule}` })).toBeInTheDocument()
+  })
+
   it('shows the assigned responsable on the row of the recrutement', async () => {
     const user = setupUser()
-    const assigned = SECOND_WITHOUT_RESPONSABLE.map(row => row.uuid === SECOND_RECRUTEMENT.uuid ? { ...row, responsables: [{ nom: 'Jeanne Dupont' }] } : row)
+    const assigned = SECOND_WITHOUT_RESPONSABLE.map(row => row.uuid === SECOND_RECRUTEMENT.uuid ? { ...row, responsables: [responsable('Jeanne', 'Dupont')] } : row)
     server.use(
       recrutementsActifs(SECOND_WITHOUT_RESPONSABLE),
       responsableAssignment({ reussites: [SECOND_RECRUTEMENT.uuid], echecs: [] }, () => server.use(recrutementsActifs(assigned))),

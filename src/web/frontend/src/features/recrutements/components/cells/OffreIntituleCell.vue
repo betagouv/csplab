@@ -25,7 +25,7 @@ defineProps<{
   border: none;
   background: none;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-title-grey);
   text-align: left;
   cursor: pointer;

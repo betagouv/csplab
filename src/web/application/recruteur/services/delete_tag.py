@@ -55,7 +55,12 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                 object_type=ObjectType.CANDIDATURE,
                 object_id=candidature_id,
                 action=AuditAction.CANDIDATURE_TAG_DETACHED,
-                details={"type": "tag", "id": tag_id, "name": tag.name},
+                details={
+                    "type": "tag",
+                    "id": tag_id,
+                    "name": tag.name,
+                    "cause": "suppression",
+                },
             )
         for note_id, candidature_id in notes:
             log_action(
@@ -70,6 +75,7 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                     "name": tag.name,
                     "related_type": "note",
                     "related_id": note_id,
+                    "cause": "suppression",
                 },
             )
         for recrutement_id, agent_id in members:
@@ -85,6 +91,7 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                     "name": tag.name,
                     "related_type": "agent",
                     "related_id": agent_id,
+                    "cause": "suppression",
                 },
             )
         log_action(

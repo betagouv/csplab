@@ -195,6 +195,22 @@ class TestCandidatureNotesView:
         assert data[0]["publie_par_prenom"] == note.publie_par.utilisateur.first_name
         assert data[0]["publie_par_nom"] == note.publie_par.utilisateur.last_name
 
+    def test_response_is_not_stored_by_the_browser(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        NoteDjangoFactory(candidature=candidature)
+
+        response = authenticated_client.get(
+            _notes_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert not response.has_header("ETag")
+        assert set(response["Cache-Control"].split(", ")) == {"private", "no-store"}
+
     def test_post_creates_and_persists_the_note(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)

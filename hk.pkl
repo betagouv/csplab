@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
 
 local linters = new Mapping<String, Step> {
   ["yaml"] {
@@ -14,6 +14,23 @@ local linters = new Mapping<String, Step> {
   }
   ["python-debug-statements"] = (Builtins.python_debug_statements) {
     glob = "src/**/*.py"
+  }
+  ["docs-folders"] {
+    glob = "docs/**"
+    exclude = List(
+      "docs/architecture-decisions/**",
+      "docs/user-interface-decisions/**",
+      "docs/conventions/**",
+      "docs/guides/**",
+      "docs/domain/**",
+      "docs/dat",
+      "docs/dat/**",
+      "docs/notebook/**"
+    )
+    check = "echo 'Move to one of the five folders of docs/ (ADR-015):' {{files}}; exit 1"
+  }
+  ["mdschema"] = (Builtins.mdschema) {
+    glob = List("docs/architecture-decisions/*.md", "docs/user-interface-decisions/*.md")
   }
 }
 

@@ -53,11 +53,12 @@ def change_etape_candidatures(
         except RecrutementModel.DoesNotExist as error:
             raise RecrutementInexistant(recrutement_id) from error
 
-        reussites = list(
+        reussites_depart = dict(
             CandidatureModel.objects.for_etape_change(
                 recrutement.pk, candidature_ids
-            ).values_list("id", flat=True)
+            ).values_list("id", "etape_id")
         )
+        reussites = list(reussites_depart)
         trouvees = set(reussites)
         echecs = [
             (candidature_id, CandidatureInaccessible())
@@ -71,10 +72,11 @@ def change_etape_candidatures(
                 recrutement.pk,
             )
 
+        etapes = {etape.id: etape for etape in recrutement.etapes.all()}
         etape_cible = next(
             (
                 etape
-                for etape in etapes_ordonnees(recrutement)
+                for etape in etapes_ordonnees(recrutement, etapes.values())
                 if etape.id == etape_cible_id
             ),
             None,
@@ -94,7 +96,7 @@ def change_etape_candidatures(
             updated_by_recruteur=now,
         )
 
-        for candidature_id in reussites:
+        for candidature_id, etape_depart_id in reussites_depart.items():
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
@@ -105,6 +107,8 @@ def change_etape_candidatures(
                     "type": "etape",
                     "id": etape_cible_id,
                     "name": etape_cible.nom,
+                    "old_id": etape_depart_id,
+                    "old_name": etapes[etape_depart_id].nom,
                 },
             )
         if reussites:

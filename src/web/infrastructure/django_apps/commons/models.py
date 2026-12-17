@@ -44,6 +44,31 @@ class AuditLogQuerySet(models.QuerySet):
             object_type=ObjectType.CANDIDATURE, object_id=candidature_id
         ).order_by("-occurred_at", "-id")
 
+    def by_recrutement(self, object_ids: models.QuerySet) -> "AuditLogQuerySet":
+        return (
+            self.filter(
+                object_type__in=[ObjectType.RECRUTEMENT, ObjectType.CANDIDATURE],
+                object_id__in=object_ids,
+            )
+            .exclude(action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+            .order_by("-occurred_at", "-id")
+        )
+
+    def by_organisme(self, object_ids: models.QuerySet) -> "AuditLogQuerySet":
+        return (
+            self.filter(
+                object_type__in=[ObjectType.ORGANISME, ObjectType.RECRUTEMENT],
+                object_id__in=object_ids,
+            )
+            .exclude(
+                action__in=[
+                    AuditAction.ORGANISME_AGENTS_LISTED,
+                    AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                ]
+            )
+            .order_by("-occurred_at", "-id")
+        )
+
     def with_actor_names(self) -> "AuditLogQuerySet":
         actor = UserModel.objects.filter(username=OuterRef("actor_id"))
         return self.annotate(
@@ -54,6 +79,22 @@ class AuditLogQuerySet(models.QuerySet):
                 Subquery(actor.values("last_name")[:1]), Value("")
             ),
         )
+
+    def with_candidat_names(self) -> "AuditLogQuerySet":
+        candidat = UserModel.objects.filter(
+            profil_candidat__candidatures__id=OuterRef("object_id")
+        )
+        return self.annotate(
+            candidat_prenom=Coalesce(
+                Subquery(candidat.values("first_name")[:1]), Value("")
+            ),
+            candidat_nom=Coalesce(
+                Subquery(candidat.values("last_name")[:1]), Value("")
+            ),
+        )
+
+    def without_candidat_names(self) -> "AuditLogQuerySet":
+        return self.annotate(candidat_prenom=Value(""), candidat_nom=Value(""))
 
 
 class AuditLogModel(BaseDatedModel):
