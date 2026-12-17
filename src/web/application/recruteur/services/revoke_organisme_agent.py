@@ -69,7 +69,7 @@ def revoke_organisme_agent(
                     object_type=ObjectType.RECRUTEMENT,
                     object_id=recrutement_id,
                     action=AuditAction.RECRUTEMENT_AGENT_REVOKED,
-                    details={"type": "agent", "id": agent_id},
+                    details={"type": "agent", "id": agent_id, "cause": "revocation"},
                 )
             for recrutement_id, tag_id, name in retraits:
                 log_action(

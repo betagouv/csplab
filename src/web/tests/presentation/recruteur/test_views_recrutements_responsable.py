@@ -2,9 +2,15 @@ from uuid import uuid4
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from domain.recruteur.value_objects.roles import (
+    AgentOrganismeRole,
+    AgentRecrutementRole,
+)
+from infrastructure.django_apps.commons.enums import ObjectType
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -15,6 +21,7 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
 from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
 )
 
@@ -73,6 +80,83 @@ class TestRecrutementsResponsableView:
         assert response.status_code == status.HTTP_200_OK
         assert response.data["reussites"] == [str(r.pk) for r in recrutements]
         assert response.data["echecs"] == []
+
+    @pytest.mark.parametrize(
+        ("role_existant", "details_attendus"),
+        [
+            (
+                AgentRecrutementRole.CONTRIBUTEUR,
+                {"role": "responsable", "old_role": "contributeur"},
+            ),
+            (AgentRecrutementRole.RESPONSABLE, {"role": "responsable"}),
+            (None, {"role": "responsable"}),
+        ],
+        ids=["contributeur", "deja_responsable", "nouveau_membre"],
+    )
+    def test_logs_old_role_only_when_it_changes(
+        self, authenticated_client, test_user, role_existant, details_attendus
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        if role_existant is not None:
+            RecrutementAgentDjangoFactory(
+                recrutement=recrutement, agent=membre, role=role_existant.value
+            )
+        payload = {
+            "recrutement_ids": [str(recrutement.pk)],
+            "agent_id": str(membre.utilisateur_id),
+        }
+
+        response = authenticated_client.put(_url(organisme.id), payload, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        (log,) = AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT, object_id=recrutement.pk
+        )
+        assert log.details == {
+            "type": "agent",
+            "id": str(membre.utilisateur_id),
+            **details_attendus,
+        }
+
+    def test_reinstates_revoked_member_without_old_role(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
+        )
+        membre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        ).agent
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            agent=membre,
+            role=AgentRecrutementRole.CONTRIBUTEUR.value,
+            date_revocation=timezone.now(),
+        )
+        payload = {
+            "recrutement_ids": [str(recrutement.pk)],
+            "agent_id": str(membre.utilisateur_id),
+        }
+
+        response = authenticated_client.put(_url(organisme.id), payload, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        (log,) = AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT, object_id=recrutement.pk
+        )
+        assert log.action == "AgentRecrutementReintegre"
+        assert log.details == {
+            "type": "agent",
+            "id": str(membre.utilisateur_id),
+            "role": "responsable",
+        }
 
     def test_staff_can_set_responsable_without_organisme_role(self, api_client):
         staff_user = UtilisateurDjangoFactory(is_staff=True)

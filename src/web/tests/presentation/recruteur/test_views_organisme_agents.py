@@ -805,14 +805,14 @@ class TestOrganismeAgentsView:
                     membre_etiquete.recrutement_id,
                     "AgentRecrutementRevoque",
                     test_user.username,
-                    {"type": "agent", "id": agent_id},
+                    {"type": "agent", "id": agent_id, "cause": "revocation"},
                 ),
                 (
                     "recrutement",
                     membre_simple.recrutement_id,
                     "AgentRecrutementRevoque",
                     test_user.username,
-                    {"type": "agent", "id": agent_id},
+                    {"type": "agent", "id": agent_id, "cause": "revocation"},
                 ),
                 (
                     "recrutement",

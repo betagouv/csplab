@@ -36,6 +36,7 @@ def update_tag(
             raise TagNotFound(tag_id) from exc
 
         ancien_nom = tag.name
+        ancienne_couleur = tag.color
         tag.name = name
         tag.color = color
         try:
@@ -45,6 +46,8 @@ def update_tag(
         details = {"type": "tag", "id": tag.id, "name": tag.name}
         if ancien_nom != tag.name:
             details["old_name"] = ancien_nom
+        if ancienne_couleur != tag.color:
+            details["old_color"] = ancienne_couleur
         log_action(
             actor_id=utilisateur.username,
             actor_type=ActorType.AGENT,

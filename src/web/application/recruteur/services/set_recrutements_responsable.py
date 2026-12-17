@@ -65,8 +65,17 @@ def set_recrutements_responsable(
             for recrutement_agent in (
                 RecrutementAgentModel.objects.get_all_by_agent_and_recrutements(
                     agent_id, existing_recrutement_ids
-                )
+                ).select_for_update()
             )
+        }
+        anciens_roles = {
+            recrutement_id: recrutement_agent.role
+            for recrutement_id, recrutement_agent in existing_agent_roles.items()
+        }
+        recrutements_revoques = {
+            recrutement_id
+            for recrutement_id, recrutement_agent in existing_agent_roles.items()
+            if recrutement_agent.date_revocation is not None
         }
 
         failures: list[RecrutementResponsableFailure] = [
@@ -103,21 +112,27 @@ def set_recrutements_responsable(
             RecrutementAgentModel.objects.bulk_create(roles_to_create)
 
         for recrutement_id in successes:
+            details = {
+                "type": "agent",
+                "id": agent_id,
+                "role": AgentRecrutementRole.RESPONSABLE.value,
+            }
+            if recrutement_id in recrutements_revoques:
+                action = AuditAction.RECRUTEMENT_AGENT_REINSTATED
+            elif recrutement_id in existing_agent_roles:
+                action = AuditAction.RECRUTEMENT_AGENT_UPDATED
+                ancien_role = anciens_roles[recrutement_id]
+                if ancien_role != details["role"]:
+                    details["old_role"] = ancien_role
+            else:
+                action = AuditAction.RECRUTEMENT_AGENT_ADDED
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
                 object_type=ObjectType.RECRUTEMENT,
                 object_id=recrutement_id,
-                action=(
-                    AuditAction.RECRUTEMENT_AGENT_UPDATED
-                    if recrutement_id in existing_agent_roles
-                    else AuditAction.RECRUTEMENT_AGENT_ADDED
-                ),
-                details={
-                    "type": "agent",
-                    "id": agent_id,
-                    "role": AgentRecrutementRole.RESPONSABLE.value,
-                },
+                action=action,
+                details=details,
             )
 
     return {"reussites": successes, "echecs": failures}
