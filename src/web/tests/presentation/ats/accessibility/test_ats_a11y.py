@@ -55,6 +55,7 @@ class TestAtsAccessibility:
             ("", "table", "Comptes utilisateurs de l'organisme"),
             ("/etapes", "button", "Ajouter une étape"),
             ("/etiquettes", "heading", "Candidature"),
+            ("/historique", "heading", "Historique d'activité de l'organisme"),
         ],
     )
     def test_organisme_page_has_no_axe_violation(

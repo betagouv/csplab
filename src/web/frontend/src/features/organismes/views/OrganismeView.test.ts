@@ -1,10 +1,13 @@
-import { screen } from '@testing-library/vue'
+import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
+import { getMe } from '@/api/utilisateur'
+import { ACTIVITE, USER_ORGANISME } from '@/test/fixtures/candidatures'
 import { ETAPES, RECEPTION } from '@/test/fixtures/etapes-recrutement'
 import { ORGANISME_DETAIL } from '@/test/fixtures/organismes'
+import { makeUser } from '@/test/fixtures/utilisateur'
 import { etapesOrganisme } from '@/test/handlers/etapes-recrutement'
-import { organismeDetail, organismeDetailFailure } from '@/test/handlers/organismes'
+import { organismeActivities, organismeDetail, organismeDetailFailure } from '@/test/handlers/organismes'
 import { renderWithApp } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -36,5 +39,22 @@ describe('organismeView', () => {
     await renderWithApp(RouterView, { route: ORGANISME_ROUTE })
 
     expect(await screen.findByText('Cette page n’existe pas.')).toBeInTheDocument()
+  })
+
+  it('opens the activity history to a member who can read it', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid, authorized_actions: ['list_organisme_logs'] }]))
+    server.use(organismeActivities([{ ...ACTIVITE, event_name: 'OrganismeCree' }]))
+    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+
+    expect(await screen.findByRole('tab', { name: /Historique d'activité/, selected: true })).toBeInTheDocument()
+    expect(await within(screen.getByRole('tabpanel')).findByRole('listitem')).toHaveTextContent('Marie Dupont a créé l\'organisme')
+  })
+
+  it('refuses the activity history to a member who cannot read it', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid }]))
+    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+
+    expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Historique d'activité/ })).not.toBeInTheDocument()
   })
 })
