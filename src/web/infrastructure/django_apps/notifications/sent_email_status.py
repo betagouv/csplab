@@ -51,3 +51,25 @@ TEM_EVENT_STATUSES = {
     "email_spam": SentEmailStatus.SPAM,
     "email_blocklisted": SentEmailStatus.BLOCKLISTED,
 }
+
+TEM_FAILURE_FLAGS = (
+    ("mailbox_not_found", SentEmailStatus.MAILBOX_NOT_FOUND),
+    ("blocklisted", SentEmailStatus.BLOCKLISTED),
+    ("spam", SentEmailStatus.SPAM),
+    ("hard_bounce", SentEmailStatus.DROPPED),
+)
+
+
+def status_from_tem_email(status: str, flags: list[str]) -> SentEmailStatus | None:
+    if status == "sent":
+        return SentEmailStatus.SPAM if "spam" in flags else SentEmailStatus.DELIVERED
+    if status == "failed":
+        return next(
+            (mapped for flag, mapped in TEM_FAILURE_FLAGS if flag in flags),
+            SentEmailStatus.DROPPED,
+        )
+    if status == "canceled":
+        return SentEmailStatus.FAILED
+    if "soft_bounce" in flags or "greylisted" in flags:
+        return SentEmailStatus.DEFERRED
+    return None
