@@ -89,6 +89,17 @@ def postprocess_add_too_many_requests_response(result, **kwargs):
     return result
 
 
+_CSPLAB_ONLY_BADGE = {"name": "Réservé à CSPLab", "color": "#b34000"}
+
+
+def postprocess_add_csplab_only_badge(result, **kwargs):
+    for path in result.get("paths", {}).values():
+        for operation in path.values():
+            if operation.get("security") == [{"ApiKeyAuth": []}]:
+                operation["x-badges"] = [dict(_CSPLAB_ONLY_BADGE)]
+    return result
+
+
 def preprocess_public_only(endpoints, **kwargs):
     selected_endpoints = []
     for path, path_regex, method, callback in endpoints:

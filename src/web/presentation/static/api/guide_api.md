@@ -26,14 +26,8 @@
     - [En cas de problème](#en-cas-de-probleme)
   - [5. Consulter les métiers — `GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers)
   - [6. Consulter les organismes — `GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes)
-  - [7. Importer des concours (fichier CSV) — `POST /api/v1/concours/upload`](#7-importer-des-concours-fichier-csv-post-apiv1concoursupload)
-    - [Format du fichier attendu](#format-du-fichier-attendu)
-    - [Colonnes obligatoires](#colonnes-obligatoires)
-    - [Comment se passe le traitement ?](#comment-se-passe-le-traitement)
-    - [Réponses possibles](#reponses-possibles)
-  - [8. Simuler l'API Talentsoft — `/api/fake-ts`](#8-simuler-lapi-talentsoft-apifake-ts)
-  - [9. Lire la documentation de l'API](#9-lire-la-documentation-de-lapi)
-  - [10. Routes réservées à CSPLab](#10-routes-reservees-a-csplab)
+  - [7. Simuler l'API Talentsoft — `/api/fake-ts`](#7-simuler-lapi-talentsoft-apifake-ts)
+  - [8. Lire la documentation de l'API](#8-lire-la-documentation-de-lapi)
 - [Annexe — Les codes de réponse, en clair](#annexe-les-codes-de-reponse-en-clair)
 - [Annexe — Récapitulatif des listes de valeurs autorisées](#annexe-recapitulatif-des-listes-de-valeurs-autorisees)
   - [Domaine fonctionnel (référentiel RMFPv2)](#domaine-fonctionnel-referentiel-rmfpv2)
@@ -74,10 +68,10 @@ Avant d'utiliser l'API, l'appelant doit prouver son identité. Deux moyens exist
 
 | Moyen | Description | Où est-il utilisé ? |
 |---|---|---|
-| **Jeton JWT** (`jwtAuth`) | Un jeton temporaire obtenu en échange d'un email et d'un mot de passe, envoyé sous la forme `Bearer <jeton>`. Il expire au bout d'un certain temps et doit être renouvelé. | Toutes les routes, sauf les [routes réservées à CSPLab](#10-routes-reservees-a-csplab) |
-| **Clé d'API** (`ApiKeyAuth`) | Une clé permanente fournie au partenaire, envoyée sous la forme `Api-Key <clé>`. | Offres (consultation, création/modification, archivage), métiers, et [routes réservées à CSPLab](#10-routes-reservees-a-csplab), dont l'import de concours |
+| **Jeton JWT** (`jwtAuth`) | Un jeton temporaire obtenu en échange d'un email et d'un mot de passe, envoyé sous la forme `Bearer <jeton>`. Il expire au bout d'un certain temps et doit être renouvelé. | Toutes les routes |
+| **Clé d'API** (`ApiKeyAuth`) | Une clé permanente fournie au partenaire, envoyée sous la forme `Api-Key <clé>`. | Offres (consultation, création/modification, archivage), métiers |
 
-Les routes de [documentation](#9-lire-la-documentation-de-lapi) et l'obtention d'un
+Les routes de [documentation](#8-lire-la-documentation-de-lapi) et l'obtention d'un
 jeton ne demandent aucune authentification.
 
 > **Règle générale :** un jeton ou une clé absent, invalide ou expiré entraîne
@@ -149,10 +143,8 @@ L'API est organisée en grands domaines, repris dans la
 | **Offres** (`offres`) | Consulter, créer/modifier et archiver des offres d'emploi |
 | **Métiers** (`metiers`) | Consulter le référentiel des métiers de la Fonction Publique |
 | **Organismes** (`organismes`) | Consulter le référentiel des organismes de la Fonction Publique |
-| **Concours** (`concours`) | Réservé à CSPLab : importer des données de concours via un fichier CSV |
 | **Simulation Talentsoft** (`fake-ts`) | Lire les offres de CSPLab au format de l'API Talentsoft |
 | **Documentation** (`documentation`) | Lire ce guide et le changelog de l'API en formats bruts |
-| **Organismes Talentsoft** (`talentsoft_organisme`) | Réservé à CSPLab : synchroniser les organismes Talentsoft |
 
 Les listes (offres, métiers, organismes) sont **paginées** de la même façon :
 paramètres `page` (numéro de page, défaut `1`) et `taille` (nombre d'éléments par
@@ -686,64 +678,14 @@ Un filtre invalide (par exemple un versant inconnu) renvoie une erreur `400`.
 | `versant` | `FPE`, `FPT` ou `FPH` |
 | `siret` | SIRET de l'organisme, à renseigner dans `organisation.siret` d'une offre |
 | `parent_id` | Identifiant de l'organisme parent, ou vide |
-| `referentiel` | Référentiel source : `FINESS`, `GIPCDG` ou `DILA`. Avec `external_id`, c'est la clé utilisée pour créer, mettre à jour ou supprimer un organisme |
+| `referentiel` | Référentiel source : `FINESS`, `GIPCDG` ou `DILA` |
 | `external_id` | Identifiant de l'organisme dans le référentiel source |
 | `millesime` | Version du référentiel source dont provient l'organisme (peut être vide) |
 | `localisation` | Vide, ou `zone_geographique`, `pays`, `region` et `departement` de l'organisme. `region` et `departement` valent `null` hors de France |
 
 
 
-## 7. Importer des concours (fichier CSV) — `POST /api/v1/concours/upload`
-
-Permet d'importer en masse des données de concours **GRECO** via un fichier CSV,
-envoyé dans le champ `file` d'un formulaire `multipart/form-data`.
-
-> **Route réservée à CSPLab :** elle n'est accessible qu'avec une **clé d'API**. Un
-> jeton JWT est refusé (`401 Non autorisé`).
-
-### Format du fichier attendu
-- **Encodage :** UTF-8
-- **Séparateur :** point-virgule (`;`)
-
-### Colonnes obligatoires
-| Colonne | Rôle |
-|---|---|
-| `N° NOR` | **Identifiant unique de l'arrêté** — sert de clé : une ligne avec un NOR déjà connu **met à jour**, un NOR inconnu **crée**. |
-| `Corps` | Obligatoire |
-| `Grade` | Obligatoire |
-| `Ministère` | Obligatoire |
-
-### Comment se passe le traitement ?
-- Chaque ligne est **validée individuellement**.
-- Les lignes **valides** sont créées ou mises à jour.
-- Les lignes **invalides** sont **ignorées** mais listées dans `validation_errors`
-  (avec le numéro de ligne et le motif), afin de pouvoir les corriger.
-
-> **Règle métier importante :** un import peut être **partiellement réussi**. Si
-> certaines lignes sont invalides, les lignes valides sont **quand même enregistrées**.
-> L'import n'échoue (`400`) que si **aucune** ligne n'est valide, ou si le fichier est
-> absent, n'est pas un `.csv`, ou est mal formé.
-
-### Réponses possibles
-| Code | Signification |
-|---|---|
-| `201` | Au moins une ligne valide a été traitée (voir le détail créées / mises à jour / erreurs) |
-| `400` | Fichier absent, mauvais format, ou aucune ligne valide |
-| `401` | Clé d'API absente ou invalide, ou appel avec un jeton JWT |
-| `500` | Erreur inattendue du serveur |
-
-La réponse de succès détaille :
-
-| Champ | Signification |
-|---|---|
-| `total_rows` | Nombre total de lignes du fichier |
-| `valid_rows` / `invalid_rows` | Nombre de lignes valides / invalides |
-| `created` / `updated` | Nombre de concours créés / mis à jour |
-| `validation_errors` | Erreurs des lignes invalides, avec le numéro de ligne et le motif |
-
-
-
-## 8. Simuler l'API Talentsoft — `/api/fake-ts`
+## 7. Simuler l'API Talentsoft — `/api/fake-ts`
 
 Ces routes exposent les offres de CSPLab **au format de l'API Talentsoft**, pour les
 partenaires qui lisaient déjà les offres dans Talentsoft. Elles ne sont accessibles
@@ -762,7 +704,7 @@ l'[annexe dédiée](#annexe-correspondance-entre-le-format-talentsoft-et-lapi-v1
 
 
 
-## 9. Lire la documentation de l'API
+## 8. Lire la documentation de l'API
 
 Ces routes ne demandent **aucune authentification**. Elles servent aux outils et aux
 assistants IA.
@@ -784,20 +726,6 @@ Les trois formats du changelog acceptent les mêmes filtres :
 
 La [référence technique Redoc](/api/schema/redoc) et le
 [schéma OpenAPI](/static/api/schema.yaml) décrivent chaque route en détail.
-
-
-
-## 10. Routes réservées à CSPLab
-
-Ces routes servent aux services de CSPLab à synchroniser les référentiels. Elles ne
-sont accessibles qu'avec une **clé d'API** et ne concernent pas les partenaires.
-
-| Route | À quoi ça sert |
-|---|---|
-| `POST /api/v1/organismes/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes, identifiés par le couple `referentiel` + `external_id`. CSPLab attribue l'`id` d'un organisme créé : un `id` envoyé est ignoré. Le parent est désigné par `parent_external_id`, dans le même référentiel : il existe déjà (non supprimé) ou figure dans le même lot, sinon l'organisme est rejeté dans `errors`. Un organisme ne peut pas être son propre parent, et les enfants d'un parent rejeté dans le même lot sont rejetés aussi. Un même couple `referentiel` + `external_id` envoyé plusieurs fois dans un lot n'est enregistré qu'une fois : les entrées suivantes sont rejetées dans `errors`. L'`entity_id` d'une erreur vaut `null` quand l'organisme rejeté n'existait pas encore |
-| `PUT /api/v1/organismes` | Supprimer de 1 à 100 organismes, identifiés de la même façon. Un organisme supprimé n'est plus renvoyé par `GET /api/v1/organismes` |
-| `POST /api/v1/talentsoft_organisme/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes Talentsoft, identifiés par leur `entity_code` |
-| `POST /api/v1/concours/upload` | Importer des concours GRECO depuis un fichier CSV (voir [section 7](#7-importer-des-concours-fichier-csv-post-apiv1concoursupload)) |
 
 
 
@@ -825,7 +753,7 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | Jeton JWT utilisé depuis une adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
 | Clé d'API invalide | `{"detail": "Clé d'API invalide."}` |
 | Clé d'API utilisée depuis une adresse IP non autorisée | `{"detail": "Adresse IP non autorisée."}` |
-| Aucune authentification, ou jeton JWT sur une route réservée à la clé d'API | `{"detail": "Informations d'authentification non fournies."}` |
+| Aucune authentification, ou mode d'authentification que la route n'accepte pas | `{"detail": "Informations d'authentification non fournies."}` |
 | `POST /api/token` : identifiants invalides ou adresse IP non autorisée | `{"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"}` |
 | `POST /api/token/refresh` : jeton invalide, expiré ou révoqué | `detail` et `code` (`token_not_valid`) |
 | `POST /api/token/refresh` : adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |

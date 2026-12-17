@@ -5,18 +5,57 @@ from django.conf import settings
 _HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 
 
-def _public_routes() -> list[str]:
+def _operations() -> list[tuple[str, str, dict]]:
     schema = yaml.safe_load((settings.STATIC_DIR / "api" / "schema.yaml").read_text())
     return [
-        f"{method.upper()} {path}"
+        (method.upper(), path, operation)
         for path, operations in schema["paths"].items()
-        for method in operations
+        for method, operation in operations.items()
         if method in _HTTP_METHODS
     ]
 
 
-@pytest.mark.parametrize("route", _public_routes())
-def test_guide_mentions_every_public_route(route):
-    guide = (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
+def _is_csplab_only(operation: dict) -> bool:
+    return bool(operation.get("x-badges"))
 
-    assert f"`{route}`" in guide
+
+def _guide() -> str:
+    return (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        f"{method} {path}"
+        for method, path, operation in _operations()
+        if not _is_csplab_only(operation)
+    ],
+)
+def test_guide_mentions_every_partner_route(route):
+    assert f"`{route}`" in _guide()
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        f"{method} {path}"
+        for method, path, operation in _operations()
+        if _is_csplab_only(operation)
+    ],
+)
+def test_guide_never_mentions_csplab_only_route(route):
+    assert route not in _guide()
+
+
+@pytest.mark.parametrize(
+    "path",
+    sorted(
+        {
+            path
+            for _, path, _ in _operations()
+            if all(_is_csplab_only(op) for _, p, op in _operations() if p == path)
+        }
+    ),
+)
+def test_guide_never_mentions_csplab_only_path(path):
+    assert path not in _guide()

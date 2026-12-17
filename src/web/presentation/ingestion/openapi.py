@@ -36,9 +36,8 @@ CONCOURS_UPLOAD_DESCRIPTION = (
     "**Codes de retour :**\n"
     "- `201 Created` — au moins une ligne valide a été traitée avec succès\n"
     "- `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide\n"
-    "- `401 Unauthorized` — clé d'API manquante ou invalide, ou jeton JWT\n"
-    "- `500 Internal Server Error` — erreur inattendue côté serveur\n\n"
-    "**Authentification :** clé d'API uniquement, route réservée à CSPLab."
+    "- `401 Unauthorized` — authentification manquante ou invalide\n"
+    "- `500 Internal Server Error` — erreur inattendue côté serveur"
 )
 
 CONCOURS_UPLOAD_EXAMPLES = [
@@ -176,8 +175,7 @@ ARCHIVE_OFFER_DESCRIPTION = (
     "- `200 OK` — l'offre a été archivée avec succès\n"
     "- `400 Bad Request` — corps de la requête invalide ou champ manquant\n"
     "- `401 Unauthorized` — authentification manquante ou invalide\n"
-    "- `404 Not Found` — aucune offre trouvée pour cette référence\n\n"
-    "**Authentification :** Token JWT ou clé d'API requis."
+    "- `404 Not Found` — aucune offre trouvée pour cette référence"
 )
 
 ARCHIVE_OFFER_EXAMPLES = [

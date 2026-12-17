@@ -1952,10 +1952,8 @@ paths:
         **Codes de retour :**
         - `201 Created` — au moins une ligne valide a été traitée avec succès
         - `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide
-        - `401 Unauthorized` — clé d'API manquante ou invalide, ou jeton JWT
+        - `401 Unauthorized` — authentification manquante ou invalide
         - `500 Internal Server Error` — erreur inattendue côté serveur
-
-        **Authentification :** clé d'API uniquement, route réservée à CSPLab.
 
         **Limites d'appels**
 
@@ -2127,6 +2125,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
   /api/v1/metiers:
     get:
       operationId: v1_metiers_list
@@ -3744,8 +3745,6 @@ paths:
         - `401 Unauthorized` — authentification manquante ou invalide
         - `404 Not Found` — aucune offre trouvée pour cette référence
 
-        **Authentification :** Token JWT ou clé d'API requis.
-
         **Limites d'appels**
 
         | Appel | Limite | Décompte |
@@ -4709,6 +4708,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
   /api/v1/organismes/creer_modifier:
     post:
       operationId: v1_organismes_creer_modifier_create
@@ -4796,6 +4798,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
   /api/v1/talentsoft_organisme/creer_modifier:
     post:
       operationId: v1_talentsoft_organisme_creer_modifier_create
@@ -4883,6 +4888,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
 components:
   responses:
     UnauthorizedApiKey:
