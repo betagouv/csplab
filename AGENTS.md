@@ -1,23 +1,20 @@
-# AGENTS.md
+# Repères pour les agents de code
 
-Ce fichier indique aux agents de code quels documents lire dans CSPLab selon la partie du dépôt modifiée.
+Toutes les commandes du dépôt passent par `mise` (il charge `env.d/`, les `.venv` et les secrets Scaleway). Ne pas lancer `pytest`, `python manage.py` ou `pnpm` directement. Ne jamais lire ni afficher `env.d/*` ni `dumps/*` (secrets et dumps locaux).
 
-## Ordre de lecture
+## Selon la tâche
 
-Pour toute contribution, on lit [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), le [glossaire métier](docs/domain/domain_glossary.md) et le [nommage des identifiants](docs/conventions/identifier_naming.md). Avant de suivre une décision d'architecture ou d'interface, on vérifie les champs `status`, `superseded-by` et `amended-by` dans son en-tête YAML.
+- Commits, PR ou ajout de documentation : lire [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Nommage d'un identifiant ou d'un terme métier : lire le [nommage des identifiants](docs/conventions/identifier_naming.md) et le [glossaire métier](docs/domain/domain_glossary.md).
+- Décisions (`docs/architecture-decisions/`, `docs/user-interface-decisions/`) : vérifier `status`, `superseded-by` et `amended-by` dans l'en-tête YAML avant de les suivre.
+- `src/web/` (Django, API, pages serveur) : ne pas imiter le code DDD historique en cours de migration ; suivre les [décisions d'architecture](docs/architecture-decisions/) en vigueur. Pour l'API interne de l'ATS, consulter [`internal-schema.yaml`](src/web/presentation/static/api/internal-schema.yaml) et les [erreurs de l'ATS](docs/guides/ats_errors.md). Pour l'API publique (`/api/v1`, `/api/fake-ts`), consulter [`schema.yaml`](src/web/presentation/static/api/schema.yaml), le [guide de l'API](src/web/presentation/static/api/guide_api.md), la [mise à jour du schéma](docs/guides/updating_API_schema.md) et le [changelog de l'API](docs/guides/changelog_api.md). Pour le SCSS des pages Django, voir le [guide SCSS](docs/conventions/scss_style_guide.md).
+- `src/web/frontend/` (Vue) : lire les conventions `frontend_*.md` dans [`docs/conventions/`](docs/conventions/), les [décisions d'interface utilisateur](docs/user-interface-decisions/) et les [décisions d'architecture](docs/architecture-decisions/) liées au front.
+- `src/ingestion/` et `libs/` : lire le `README.md` du dossier touché (Talentsoft et Flower dans `src/ingestion/` ; règles de dépendances ou usage dans `libs/`).
+- Environnement local, outils et worktrees : voir [`docs/guides/`](docs/guides/), notamment [mise](docs/guides/mise.md) et les [services locaux](docs/guides/local_services.md). Les tests `web` et `ingestion` partagent les bases Docker du clone principal : ne pas les lancer en parallèle entre deux worktrees.
 
-- Sur `src/web/frontend/`, on lit les [conventions](docs/conventions/) du front ([organisation](docs/conventions/frontend_organisation.md), [code](docs/conventions/frontend_code.md), [tests](docs/conventions/frontend_tests.md)), les [décisions d'interface utilisateur](docs/user-interface-decisions/) et les [décisions d'architecture](docs/architecture-decisions/) qui concernent le front.
-- Sur `src/web/` hors `frontend/`, on lit les [décisions d'architecture](docs/architecture-decisions/) en vigueur et le [guide SCSS](docs/conventions/scss_style_guide.md) pour les styles des pages Django.
-- Sur `src/ingestion/`, `src/ocr/`, `src/notebook/` et `libs/`, on lit le `mise.toml` et, lorsqu'il existe, le `README.md` du sous-projet.
+## Vérifications
 
-Les [guides](docs/guides/) détaillent les outils et les opérations propres au dépôt selon la tâche en cours.
-
-## Commandes de vérification
-
-Les vérifications passent par `mise`. Le [guide de mise](docs/guides/mise.md) décrit la convention `<projet>:lint` et `<projet>:test` pour chaque sous-projet ainsi que le passage d'arguments ciblés après `--`, et `mise tasks --all` affiche la liste complète des tâches.
-
-- `mise run check` exécute le lint et les tests hors navigateur de tous les sous-projets.
-- `mise run front:check` lance ESLint, la vérification TypeScript et les tests Vitest du front Vue, et `mise run front:build` vérifie la compilation de production du front.
-- `mise run web:lint` et `mise run web:test` contrôlent le code Python, les gabarits, les styles, le schéma OpenAPI et les tests Django hors navigateur.
-- `mise run web:test:e2e` et `mise run web:test:a11y` lancent les tests Playwright de bout en bout et d'accessibilité, qui complètent `mise run check` en CI.
-- `mise run lint:files` exécute les contrôles `hk` sur les fichiers, dont le rangement dans `docs/` et les en-têtes des décisions.
+- Tout le dépôt : `mise run check` (lint et tests hors navigateur), `mise run lint:fix` (corrections automatiques).
+- Un sous-projet : `mise run <projet>:lint` et `mise run <projet>:test` (arguments ciblés après `--` ; `mise tasks --all` liste les préfixes).
+- Compléments hors `check` : `mise run front:check`, `mise run front:build`, `mise run web:test:e2e`, `mise run web:test:a11y`.
+- Après changement d'une route ou d'un sérialiseur : `mise run web:schema` (régénère les schémas OpenAPI et les types TypeScript du front).
