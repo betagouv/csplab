@@ -4,6 +4,9 @@ from huey.contrib.djhuey import db_periodic_task, lock_task
 from application.notifications.services.deliver_email import (
     requeue_stale_pending_emails,
 )
+from application.notifications.services.purge_expired_email_records import (
+    purge_expired_email_records,
+)
 from application.notifications.services.reconcile_sent_emails import (
     reconcile_sent_emails,
 )
@@ -28,3 +31,9 @@ def reconcile_sent_emails_periodic():
 @lock_task("sync-email-blocklists")
 def sync_email_blocklists_periodic():
     sync_email_blocklists()
+
+
+@db_periodic_task(crontab(hour="3", minute="15"))
+@lock_task("purge-expired-email-records")
+def purge_expired_email_records_periodic():
+    purge_expired_email_records()
