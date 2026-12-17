@@ -1,3 +1,4 @@
+import type { Activite } from '../types'
 import { screen, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CANDIDATURE_PANEL_ROUTE_NAMES } from '@/router/names'
@@ -28,7 +29,7 @@ describe('candidatureActivites', () => {
     server.use(candidatureActivites([
       ACTIVITE,
       { ...ACTIVITE, event_name: 'CandidatureEtapeModifiee', utilisateur_prenom: 'Paul', utilisateur_nom: 'Bernard' },
-      { ...ACTIVITE, event_name: 'CandidatureRecue', utilisateur_prenom: '', utilisateur_nom: '' },
+      { ...ACTIVITE, event_name: 'CandidatureRecue' as Activite['event_name'], utilisateur_prenom: '', utilisateur_nom: '' },
     ], requested))
     await renderActivites()
 
@@ -52,7 +53,7 @@ describe('candidatureActivites', () => {
   })
 
   it('names an unknown activity with a generic label', async () => {
-    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'TagPose' }]))
+    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'TagPose' as Activite['event_name'] }]))
     await renderActivites()
 
     expect(await screen.findByText('Activité')).toBeInTheDocument()

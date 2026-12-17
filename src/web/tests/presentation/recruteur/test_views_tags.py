@@ -437,6 +437,7 @@ class TestUpdateTag:
             "type": "tag",
             "id": str(tag.id),
             "name": "Profil expert",
+            "color": "rose",
             "old_name": "Expert",
             "old_color": "bleu",
         }
@@ -444,14 +445,14 @@ class TestUpdateTag:
     @pytest.mark.parametrize(
         ("data", "details_attendus"),
         [
-            ({"name": "Expert", "color": "bleu"}, {"name": "Expert"}),
+            ({"name": "Expert", "color": "bleu"}, {"name": "Expert", "color": "bleu"}),
             (
                 {"name": "Expert", "color": "rose"},
-                {"name": "Expert", "old_color": "bleu"},
+                {"name": "Expert", "color": "rose", "old_color": "bleu"},
             ),
             (
                 {"name": "Profil expert", "color": "bleu"},
-                {"name": "Profil expert", "old_name": "Expert"},
+                {"name": "Profil expert", "color": "bleu", "old_name": "Expert"},
             ),
         ],
         ids=["inchangee", "couleur_seule", "nom_seul"],

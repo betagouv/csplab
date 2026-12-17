@@ -8,7 +8,14 @@ from application.identite.context_services.permission_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotFound
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailCause,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.tag.models import (
     CandidatureTagModel,
     NoteTagModel,
@@ -56,10 +63,10 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                 object_id=candidature_id,
                 action=AuditAction.CANDIDATURE_TAG_DETACHED,
                 details={
-                    "type": "tag",
+                    "type": AuditDetailType.TAG,
                     "id": tag_id,
                     "name": tag.name,
-                    "cause": "suppression",
+                    "cause": AuditDetailCause.SUPPRESSION,
                 },
             )
         for note_id, candidature_id in notes:
@@ -70,12 +77,12 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                 object_id=candidature_id,
                 action=AuditAction.NOTE_TAG_DETACHED,
                 details={
-                    "type": "tag",
+                    "type": AuditDetailType.TAG,
                     "id": tag_id,
                     "name": tag.name,
-                    "related_type": "note",
+                    "related_type": AuditRelatedType.NOTE,
                     "related_id": note_id,
-                    "cause": "suppression",
+                    "cause": AuditDetailCause.SUPPRESSION,
                 },
             )
         for recrutement_id, agent_id in members:
@@ -86,12 +93,12 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                 object_id=recrutement_id,
                 action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED,
                 details={
-                    "type": "tag",
+                    "type": AuditDetailType.TAG,
                     "id": tag_id,
                     "name": tag.name,
-                    "related_type": "agent",
+                    "related_type": AuditRelatedType.AGENT,
                     "related_id": agent_id,
-                    "cause": "suppression",
+                    "cause": AuditDetailCause.SUPPRESSION,
                 },
             )
         log_action(
@@ -100,5 +107,5 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
             object_type=ObjectType.ORGANISME,
             object_id=organisme_id,
             action=AuditAction.TAG_DELETED,
-            details={"type": "tag", "id": tag_id, "name": tag.name},
+            details={"type": AuditDetailType.TAG, "id": tag_id, "name": tag.name},
         )

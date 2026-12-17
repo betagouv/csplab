@@ -19,6 +19,12 @@ from domain.recruteur.value_objects.roles import (
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.candidate.models.document import DocumentModel
+from infrastructure.django_apps.commons.enums import (
+    AuditAction,
+    AuditDetailCause,
+    AuditDetailType,
+    AuditRelatedType,
+)
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
@@ -860,17 +866,31 @@ class CandidatureDetailSerializer(serializers.Serializer):
 # ---------------------------------------------------------------------------
 
 
+class AuditLogDetailsSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=AuditDetailType.choices, required=False)
+    id = serializers.CharField(required=False)
+    name = serializers.CharField(required=False)
+    color = serializers.CharField(required=False)
+    related_type = serializers.ChoiceField(
+        choices=AuditRelatedType.choices, required=False
+    )
+    related_id = serializers.CharField(required=False)
+    role = serializers.CharField(required=False)
+    old_role = serializers.CharField(required=False)
+    old_id = serializers.CharField(required=False)
+    old_name = serializers.CharField(required=False)
+    old_color = serializers.CharField(required=False)
+    cause = serializers.ChoiceField(choices=AuditDetailCause.choices, required=False)
+
+
 class AuditLogSerializer(serializers.ModelSerializer):
     utilisateur_id = serializers.UUIDField(source="actor_id")
-    event_name = serializers.CharField(source="action", max_length=255)
+    event_name = serializers.ChoiceField(source="action", choices=AuditAction.choices)
     utilisateur_prenom = serializers.CharField()
     utilisateur_nom = serializers.CharField()
     candidat_prenom = serializers.CharField()
     candidat_nom = serializers.CharField()
-    details = serializers.DictField()
-    type = serializers.CharField(source="details.type", allow_null=True)
-    related_type = serializers.CharField(source="details.related_type", allow_null=True)
-    name = serializers.CharField(source="details.name", allow_null=True)
+    details = AuditLogDetailsSerializer()
 
     class Meta:
         model = AuditLogModel
@@ -880,9 +900,6 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "utilisateur_nom",
             "occurred_at",
             "event_name",
-            "type",
-            "related_type",
-            "name",
             "object_type",
             "object_id",
             "details",

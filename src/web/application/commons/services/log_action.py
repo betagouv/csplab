@@ -1,10 +1,32 @@
-from typing import Any
+from typing import TypedDict
 from uuid import UUID, uuid4
 
 from django.utils import timezone
 
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailCause,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.commons.models import AuditLogModel
+
+
+class AuditLogDetails(TypedDict, total=False):
+    type: AuditDetailType
+    id: UUID
+    name: str | None
+    color: str
+    related_type: AuditRelatedType
+    related_id: UUID
+    role: str
+    old_role: str
+    old_id: UUID
+    old_name: str
+    old_color: str
+    cause: AuditDetailCause
 
 
 def log_action(
@@ -14,7 +36,7 @@ def log_action(
     object_type: ObjectType,
     object_id: UUID,
     action: AuditAction,
-    details: dict[str, Any] | None = None,
+    details: AuditLogDetails | None = None,
 ) -> AuditLogModel:
     return AuditLogModel.objects.create(
         id=uuid4(),

@@ -11,7 +11,13 @@ from application.recruteur.context_services.recrutement_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotFound
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -50,10 +56,10 @@ def add_recrutement_agent_tag(
             object_id=recrutement_id,
             action=AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED,
             details={
-                "type": "tag",
+                "type": AuditDetailType.TAG,
                 "id": tag.id,
                 "name": tag.name,
-                "related_type": "agent",
+                "related_type": AuditRelatedType.AGENT,
                 "related_id": agent_id,
             },
         )

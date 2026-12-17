@@ -22,7 +22,6 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
 )
-from presentation.recruteur.serializers import AuditLogSerializer
 
 NOMBRE_LOGS = 3
 NOMBRE_LOGS_DE_LA_CANDIDATURE = 2
@@ -134,7 +133,10 @@ class TestCandidatureLogsView:
         assert response.status_code == status.HTTP_200_OK
         body = response.json()
         assert body["count"] == NOMBRE_LOGS_DE_LA_CANDIDATURE
-        assert [log["name"] for log in body["results"]] == ["recent", "ancien"]
+        assert [log["details"]["name"] for log in body["results"]] == [
+            "recent",
+            "ancien",
+        ]
 
     def test_exposes_the_name_of_agents_and_candidates_and_an_empty_name_when_unknown(
         self, authenticated_client, test_user
@@ -212,30 +214,3 @@ class TestCandidatureLogsView:
             )
 
         assert response.status_code == status.HTTP_200_OK
-
-
-def _serialize(**details):
-    log = AuditLogDjangoFactory.build(details=details)
-    log.utilisateur_prenom = "Marie"
-    log.utilisateur_nom = "Martin"
-    log.candidat_prenom = "Nadia"
-    log.candidat_nom = "Haddad"
-    return AuditLogSerializer(log).data
-
-
-def test_serializer_exposes_the_type_related_type_and_name_of_details():
-    data = _serialize(
-        type="tag", id=str(uuid4()), name="Urgent", related_type="note", related_id="x"
-    )
-
-    assert (data["type"], data["related_type"], data["name"]) == (
-        "tag",
-        "note",
-        "Urgent",
-    )
-
-
-def test_serializer_returns_null_when_details_are_empty():
-    data = _serialize()
-
-    assert (data["type"], data["related_type"], data["name"]) == (None, None, None)
