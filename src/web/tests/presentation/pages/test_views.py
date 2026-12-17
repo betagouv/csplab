@@ -3,6 +3,7 @@ from collections import Counter
 from http import HTTPStatus
 
 import pytest
+from django.conf import settings
 from django.test import Client
 from django.urls import reverse
 from dsfr.models import DsfrConfig
@@ -138,6 +139,14 @@ class TestApiChangelogView:
         assert checked == ["retire"]
         assert "Valeur de filtre ignorée" in content
         assert "zzz-injecte" not in content
+
+
+@pytest.mark.parametrize("url", ["/pages/guide_api", "/api/guide.md"])
+def test_api_guide_links_to_tchap(db, client: Client, url):
+    content = client.get(url).content.decode()
+
+    assert settings.CSPLAB_TCHAP_URL in content
+    assert "{{CSPLAB_TCHAP_URL}}" not in content
 
 
 def test_llms_txt_lists_the_api_documents(db, client: Client):

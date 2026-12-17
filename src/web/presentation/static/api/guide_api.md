@@ -287,7 +287,7 @@ pagination fonctionne comme pour la liste principale des offres (paramètres `pa
 > [`POST /api/v1/offres/creer_modifier`](#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier),
 > elle est réactivée et réapparaît dans la liste. Pour accéder par l'API aux offres
 > archivées de vos sources, contactez l'équipe CSPLab, de préférence sur le
-> [salon public CSPLab sur Tchap](https://tchap.gouv.fr/#/room/!qhvvUVvMxxOUAAMqzi:agent.dinum.tchap.gouv.fr).
+> [salon public CSPLab sur Tchap]({{CSPLAB_TCHAP_URL}}).
 
 > **Règle métier :** l'accès à une source non autorisée pour l'utilisateur authentifié
 > renvoie une erreur `403`, même si la source existe.

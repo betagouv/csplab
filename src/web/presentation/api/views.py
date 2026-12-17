@@ -17,6 +17,7 @@ from rest_framework.negotiation import BaseContentNegotiation
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.api_docs import read_api_doc
 from infrastructure.authentication.rate_throttle import DocumentationRateThrottle
 from presentation.api.authentication import UnauthenticatedMixin
 from presentation.api.changelog_api import (
@@ -251,4 +252,4 @@ class GuideMarkdownView(_PublicDocumentationView):
 
 @cache
 def _guide_markdown() -> str:
-    return (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
+    return read_api_doc(settings.STATIC_DIR / "api" / "guide_api.md")

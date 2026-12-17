@@ -5,7 +5,7 @@
 Nous vous invitons à privilégier notre salon public CSPLab sur Tchap pour nous
 contacter.
 
-- [Salon public CSPLab sur Tchap](https://tchap.gouv.fr/#/room/!qhvvUVvMxxOUAAMqzi:agent.dinum.tchap.gouv.fr)
+- [Salon public CSPLab sur Tchap]({{CSPLAB_TCHAP_URL}})
 
 ## Suivre les évolutions de l'API
 
