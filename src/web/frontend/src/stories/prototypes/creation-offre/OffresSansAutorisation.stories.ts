@@ -125,6 +125,3 @@ export const RecrutementKanban: Story = {
     remettreMenu()
   },
 }
-
-export const ClotureAvecRetenu: Story = { name: '15. Clore un recrutement — un candidat retenu', render: story({ nom: 'recrutement', id: 'OFF-2026-0131' }) }
-export const ClotureSansRetenu: Story = { name: '15 bis. Clore un recrutement — publication terminée, personne de retenu', render: story({ nom: 'recrutement', id: 'OFF-2026-0122' }) }
