@@ -1,0 +1,42 @@
+from datetime import datetime
+
+from django.db import models
+
+
+class SentEmailStatus(models.TextChoices):
+    PENDING = "pending", "En attente d'envoi"
+    QUEUED = "queued", "Pris en charge par Scaleway"
+    DEFERRED = "deferred", "Remise différée"
+    DELIVERED = "delivered", "Remis"
+    DROPPED = "dropped", "Rejeté"
+    MAILBOX_NOT_FOUND = "mailbox_not_found", "Adresse inexistante"
+    SPAM = "spam", "Classé en spam"
+    BLOCKLISTED = "blocklisted", "Adresse bloquée"
+    FAILED = "failed", "Échec"
+
+
+FINAL_STATUSES = frozenset(
+    {
+        SentEmailStatus.DELIVERED,
+        SentEmailStatus.DROPPED,
+        SentEmailStatus.MAILBOX_NOT_FOUND,
+        SentEmailStatus.SPAM,
+        SentEmailStatus.BLOCKLISTED,
+        SentEmailStatus.FAILED,
+    }
+)
+
+
+def should_replace_status(
+    current: SentEmailStatus,
+    current_at: datetime,
+    new: SentEmailStatus,
+    new_at: datetime,
+) -> bool:
+    if new == current:
+        return False
+    if current in FINAL_STATUSES:
+        return current == SentEmailStatus.DELIVERED and new == SentEmailStatus.SPAM
+    if new in FINAL_STATUSES:
+        return True
+    return new_at >= current_at
