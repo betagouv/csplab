@@ -57,12 +57,13 @@ export const EtapesFormulaire: StoryObj<{ variant: StepperVariant, withError: bo
         type: 'inline-radio',
         labels: {
           'compact-numbered': 'Compacte type menu DSFR',
+          'compact-stacked': 'Compacte type menu DSFR (précision sous le titre)',
           'alice-2ter': 'Allégée à barre par partie (2 ter Alice)',
           'compact-unnumbered': 'Compacte sans numéro',
           'detailed': 'Détaillée initiale (#2940)',
         },
       },
-      options: ['compact-numbered', 'alice-2ter', 'compact-unnumbered', 'detailed'] satisfies StepperVariant[],
+      options: ['compact-numbered', 'compact-stacked', 'alice-2ter', 'compact-unnumbered', 'detailed'] satisfies StepperVariant[],
     },
     withError: {
       name: 'Afficher une étape à corriger',

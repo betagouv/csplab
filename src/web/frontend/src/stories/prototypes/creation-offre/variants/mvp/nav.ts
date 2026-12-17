@@ -25,7 +25,7 @@ export type AuthorizationMark = 'mention' | 'icon' | 'badge' | 'none'
 export type ApprovalPlacement = 'sidebar' | 'top'
 export type SectionFraming = 'cards' | 'dividers'
 export type SaveLabelsMode = 'autosave' | 'explicit-save'
-export type StepperVariant = 'compact-numbered' | 'alice-2ter' | 'compact-unnumbered' | 'detailed'
+export type StepperVariant = 'compact-numbered' | 'compact-stacked' | 'alice-2ter' | 'compact-unnumbered' | 'detailed'
 
 export const NAV: InjectionKey<Nav> = Symbol('nav-offre-autorisation')
 /** Affichage des compétences à comparer (retour PO, 01/12/2026), choisi par la story. */

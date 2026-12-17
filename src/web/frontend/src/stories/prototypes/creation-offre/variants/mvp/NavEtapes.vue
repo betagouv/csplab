@@ -41,6 +41,7 @@ const resolvedVariant = computed<StepperVariant>(() => {
 })
 const isCompact = computed(() => resolvedVariant.value !== 'detailed')
 const isAlice2Ter = computed(() => resolvedVariant.value === 'alice-2ter')
+const isStacked = computed(() => resolvedVariant.value === 'compact-stacked')
 const showStepNumbers = computed(() => resolvedVariant.value !== 'compact-unnumbered')
 
 const champs = computed(() => champsObligatoires(props.offre))
@@ -72,6 +73,7 @@ function chooseApercu() {
     :class="{
       'etapes--allegee': isCompact,
       'etapes--dsfr': isCompact && !isAlice2Ter,
+      'etapes--dsfr-stacked': isStacked,
       'etapes--2ter': isAlice2Ter,
       'etapes--detailed': !isCompact,
     }"
@@ -148,6 +150,38 @@ function chooseApercu() {
                   aria-hidden="true"
                   :title="`${e.reste} champ${e.reste > 1 ? 's' : ''} obligatoire${e.reste > 1 ? 's' : ''} à remplir`"
                 >{{ e.reste }}</span>
+              </template>
+              <template v-else-if="isStacked">
+                <span
+                  v-if="!seule"
+                  class="etape__num"
+                  aria-hidden="true"
+                >{{ e.n }}.</span>
+                <span class="etape__corps">
+                  <span class="etape__titre">{{ e.titre }}</span>
+                  <span
+                    v-if="e.total && e.reste"
+                    class="etape__reste"
+                    :class="{ 'etape__reste--erreur': e.invalides }"
+                  >
+                    <CspIcon
+                      v-if="e.invalides"
+                      name="ri:error-warning-fill"
+                      :size="14"
+                    />
+                    <TexteEtoile :texte="aCorrigerDans(offre, e.id) || avancementEtape(e.total, e.reste, e.invalides)" />
+                  </span>
+                  <span
+                    v-else-if="e.total"
+                    class="sr-only"
+                  >, {{ avancementEtape(e.total, e.reste) }}</span>
+                </span>
+                <CspIcon
+                  v-if="e.total && !e.reste"
+                  class="etape__etat etape__etat--ok"
+                  name="ri:checkbox-circle-fill"
+                  :size="16"
+                />
               </template>
               <template v-else-if="isCompact">
                 <span
@@ -461,6 +495,30 @@ function chooseApercu() {
     &:hover {
       background: var(--background-default-grey-hover);
     }
+  }
+}
+
+.etapes--dsfr-stacked {
+  .etape {
+    align-items: flex-start;
+    padding: var(--csp-space-2) var(--csp-space-2) var(--csp-space-2) var(--csp-space-3);
+  }
+
+  .etape__corps {
+    gap: 2px;
+  }
+
+  .etape__reste {
+    line-height: 1.35;
+
+    :deep(svg) {
+      flex-shrink: 0;
+    }
+  }
+
+  .etape__etat {
+    align-self: flex-start;
+    margin-top: 2px;
   }
 }
 

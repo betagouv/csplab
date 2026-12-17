@@ -26,11 +26,12 @@ const meta = {
         type: 'inline-radio' as const,
         labels: {
           'compact-numbered': 'Compact type menu DSFR',
+          'compact-stacked': 'Compact type menu DSFR (précision sous le titre)',
           'alice-2ter': 'Allégé à barre par partie (2 ter Alice)',
           'detailed': 'Détaillé initial (#2940)',
         },
       },
-      options: ['compact-numbered', 'alice-2ter', 'detailed'] satisfies StepperVariant[],
+      options: ['compact-numbered', 'compact-stacked', 'alice-2ter', 'detailed'] satisfies StepperVariant[],
     },
     sectionFraming: {
       name: 'Page offre : sections',

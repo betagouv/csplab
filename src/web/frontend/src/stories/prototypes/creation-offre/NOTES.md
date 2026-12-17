@@ -3,7 +3,15 @@
 Périmètre actif : dossier unique `src/web/frontend/src/stories/prototypes/creation-offre/` sur la branche `proto/creation-offre`, regroupant le parcours sans autorisation (lot de janvier, stories `prototypes-offre-mvp`, `prototypes-offre-compositions`, `prototypes-offre-ecrans`) et le parcours avec autorisation (`prototypes-offre-autorisation`).
 Passe en cours : aucune (convergence et archivage effectués le 17/12/2026).
 Décisions actées : cadre de champ commun (`ChampSimple`), barre d'erreur dans la marge (PR #2924 fusionnée sur `main`), mise en page DSFR en trois zones, barre d'actions fixe en bas, compétences sur une colonne avec `CspSegmentedControl`, texte d'aide du champ « Adresse » à l'étape 4 (retour Alice sur #2972, critère 4 de #2961), refonte PO du parcours avec autorisation (onglet Autorisation, verrouillage du seul socle, correction par champ, onglet « À autoriser »).
-Options ouvertes : suivi latéral des étapes (`alice-2ter` ou menu latéral DSFR), disposition des champs courts (une colonne calibrée ou paires ponctuelles), libellés avec enregistrement automatique (`Continuer / Fermer` ou `Enregistrer et continuer / quitter`), encadrement des sections de lecture (`cards` sans arrondi ou filets), maintien ou retrait de la fenêtre des champs obligatoires (#2940, confirmation attendue de Marion).
+Options ouvertes : suivi latéral des étapes (`compact-numbered`, `compact-stacked` avec précision sous le titre, `alice-2ter`, `detailed`), disposition des champs courts (une colonne calibrée ou paires ponctuelles), libellés avec enregistrement automatique (`Continuer / Fermer` ou `Enregistrer et continuer / quitter`), encadrement des sections de lecture (`cards` sans arrondi ou filets), maintien ou retrait de la fenêtre des champs obligatoires (#2940, confirmation attendue de Marion), et exploration UX du parcours avec autorisation (point PO du 17/12/2026 ci-dessous).
+
+## Point produit sur l'autorisation (17/12/2026)
+
+Synthèse de la présentation du 17/12/2026 (Hex `1797517785246-18841`) :
+- L'autorisation est une contrainte ajoutée au cycle de vie de l'offre (pas un formulaire séparé qui duplique les champs), paramétrable au niveau de l'organisme avec des valideurs nominatifs.
+- Fréquence attendue : quelques demandes par jour dans un organisme mature (SPM), jusqu'à une dizaine par jour dans un ministère à services déconcentrés (ministères sociaux).
+- Une fois l'autorisation accordée (y compris offre en ligne), les données du socle sont verrouillées pour éviter des boucles infinies.
+- Pistes à explorer en variantes `Compositions` et `Écrans` : vue dédiée « Autorisations » dans la barre latérale (pour un valideur qui traite ses demandes par lot) face à l'onglet « À autoriser » ou au filtre dans « En préparation » ; lisibilité côté valideur (socle examiné, 3 champs réservés au valideur, 3 décisions) ; distinction claire côté rédacteur entre champs du socle verrouillés et annonce modifiable, sans multiplier les badges dans le formulaire.
 
 ## Archives (17/12/2026)
 
