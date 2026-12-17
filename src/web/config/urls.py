@@ -14,6 +14,7 @@ from presentation.identite.admin_site import (
 )
 from presentation.ingestion import urls as ingestion_urls
 from presentation.ingestion import urls_fake_ts as ingestion_fake_ts_urls
+from presentation.notifications import urls as notifications_urls
 from presentation.pages import urls as pages_urls
 from presentation.pages.views import llms_txt, security_txt
 from presentation.recruteur import urls as recruteur_urls
@@ -27,6 +28,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("llms.txt", llms_txt, name="llms_txt"),
     path("", include(pages_urls)),
     path("api/", include(api_urls)),
+    path("webhooks/", include(notifications_urls)),
     path(
         "cockpit/stat-snapshots/",
         admin.site.admin_view(stat_snapshot_list_view),
