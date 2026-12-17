@@ -276,6 +276,22 @@ class TestOrganismeLogsView:
 
         _assert_not_found(response)
 
+    def test_exposes_the_name_of_an_attached_member(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        membre = UtilisateurDjangoFactory(first_name="Abbu", last_name="Daï")
+        _organisme_log(
+            organisme,
+            action=AuditAction.ORGANISME_AGENT_ATTACHED,
+            details={"type": "agent", "id": str(membre.username), "role": "agent"},
+        )
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
+
     def test_candidat_names_are_empty(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)
