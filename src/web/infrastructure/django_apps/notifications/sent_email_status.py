@@ -57,3 +57,14 @@ def should_replace_status(
     if new in FINAL_STATUSES:
         return True
     return new_at >= current_at
+
+
+TEM_EVENT_STATUSES = {
+    "email_queued": SentEmailStatus.QUEUED,
+    "email_deferred": SentEmailStatus.DEFERRED,
+    "email_delivered": SentEmailStatus.DELIVERED,
+    "email_dropped": SentEmailStatus.DROPPED,
+    "email_mailbox_not_found": SentEmailStatus.MAILBOX_NOT_FOUND,
+    "email_spam": SentEmailStatus.SPAM,
+    "email_blocklisted": SentEmailStatus.BLOCKLISTED,
+}

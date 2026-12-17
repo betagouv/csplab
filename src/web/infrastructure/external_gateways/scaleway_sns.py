@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 SIGNING_CERT_URL_PREFIX = "https://messaging.s3.fr-par.scw.cloud/fr-par/sns/"
+SUBSCRIBE_URL_PREFIX = "https://sns.mnq.fr-par.scaleway.com/"
 TRUST_CHAIN_URL = f"{SIGNING_CERT_URL_PREFIX}sns-trust-chain.pem"
 ROOT_CERTIFICATE_PATH = Path(__file__).with_name("scaleway_sns_root.pem")
 MAX_MESSAGE_AGE = timedelta(hours=1)
@@ -206,3 +207,9 @@ def _check_chain(
         certificate = issuer
         path.append(certificate)
     raise InvalidSnsMessage("untrusted certificate")
+
+
+def confirm_subscription(subscribe_url: str) -> None:
+    if not subscribe_url.startswith(SUBSCRIBE_URL_PREFIX):
+        raise InvalidSnsMessage("unexpected subscribe URL")
+    requests.get(subscribe_url, timeout=DOWNLOAD_TIMEOUT_SECONDS).raise_for_status()
