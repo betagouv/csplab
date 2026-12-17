@@ -3,6 +3,7 @@ from typing import Any
 from uuid import uuid4
 
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 from infrastructure.django_apps.notifications.sent_email_status import (
@@ -10,6 +11,59 @@ from infrastructure.django_apps.notifications.sent_email_status import (
     should_replace_status,
 )
 from infrastructure.django_apps.utils.models import BaseDatedModel
+
+
+class BlocklistReason(models.TextChoices):
+    MAILBOX_NOT_FOUND = "mailbox_not_found", "Adresse inexistante"
+    MAILBOX_FULL = "mailbox_full", "Boîte pleine"
+    SPAM = "spam", "Signalement en spam"
+
+
+class EmailBlocklistEntryQuerySet(models.QuerySet):
+    def active(self, now: datetime) -> "EmailBlocklistEntryQuerySet":
+        return self.filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=now))
+
+    def for_email(self, email: str) -> "EmailBlocklistEntryQuerySet":
+        return self.filter(email=email.lower())
+
+    def from_scaleway(self) -> "EmailBlocklistEntryQuerySet":
+        return self.filter(scaleway_blocklist_id__isnull=False)
+
+
+class EmailBlocklistEntryModel(BaseDatedModel):
+    id = models.UUIDField(primary_key=True, default=uuid4)
+    email = models.EmailField()
+    reason = models.CharField(max_length=20, choices=BlocklistReason.choices)
+    scaleway_blocklist_id = models.UUIDField(null=True, blank=True, unique=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+
+    objects = EmailBlocklistEntryQuerySet.as_manager()
+
+    class Meta:
+        db_table = "email_blocklist_entry"
+        verbose_name = "Adresse bloquée"
+        verbose_name_plural = "Adresses bloquées"
+        indexes = [
+            models.Index(fields=["email"], name="email_blocklist_email_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(reason__in=BlocklistReason.values),
+                name="email_blocklist_reason_valid",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(email=Lower("email")),
+                name="email_blocklist_email_lowercase",
+            ),
+            models.UniqueConstraint(
+                fields=["email"],
+                condition=models.Q(reason=BlocklistReason.SPAM),
+                name="email_blocklist_unique_spam",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.email} ({self.get_reason_display()})"
 
 
 class SentEmailQuerySet(models.QuerySet):
