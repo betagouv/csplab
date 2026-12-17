@@ -1,0 +1,40 @@
+@use '@/styles/breakpoints' as bp;
+
+// En-tête moins haut (Alice, 03/12/2026), pages d'une offre et d'un recrutement : les boutons d'action restent à droite du
+// titre, et la ligne d'informations prend toute la largeur, jusque sous les boutons. Posé par la classe `infos-entete`.
+// Sélecteur renforcé : doit passer devant les styles de CspPageHeader, quel que soit l'ordre de chargement.
+.csp-page-header.csp-page-header .csp-page-header__main-row:has(.infos-entete) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0;
+
+  .csp-page-header__hgroup-wrapper,
+  .csp-page-header__hgroup {
+    display: contents;
+  }
+
+  .csp-page-header__back-link {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin-right: var(--csp-page-header-back-link-gap);
+
+    @include bp.from(bp.$lg) {
+      margin-left: calc(-1 * (var(--csp-page-header-back-link-size) + var(--csp-page-header-back-link-gap)));
+    }
+  }
+
+  .csp-page-header__title {
+    grid-area: 1 / 2;
+  }
+
+  .csp-page-header__actions {
+    grid-area: 1 / 3;
+    align-self: start;
+    padding-left: var(--csp-space-4);
+  }
+
+  .csp-page-header__subtitle {
+    grid-area: 2 / 2 / auto / span 2;
+    margin-top: var(--csp-page-header-subtitle-gap);
+  }
+}
