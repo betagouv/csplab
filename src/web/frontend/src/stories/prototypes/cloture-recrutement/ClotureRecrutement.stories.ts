@@ -38,3 +38,11 @@ function story(id: string): Story['render'] {
 
 export const AvecRetenu: Story = { name: '1. Un candidat est retenu', render: story('OFF-2026-0131') }
 export const SansRetenu: Story = { name: '2. Personne n\'est retenu, publication terminée', render: story('OFF-2026-0122') }
+export const Recrutements: Story = {
+  name: '3. Liste des recrutements, onglet Recrutements terminés',
+  render: () => ({
+    components: { AtsApp },
+    setup: () => ({ depart: { nom: 'recrutements' } }),
+    template: '<AtsApp :depart="depart" />',
+  }),
+}
