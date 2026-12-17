@@ -52,7 +52,7 @@ const preview: Preview = {
           'Système de design',
           [
             'Introduction',
-            'DDR',
+            'UIDR',
           ],
           'Fondations',
           'Éléments',
