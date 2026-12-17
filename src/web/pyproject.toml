@@ -42,6 +42,7 @@ dependencies = [
     "authlib>=1.7.2",
     "markdown-it-py>=4.2.0",
     "nh3>=0.3.7",
+    "django-anymail>=15.3,<16",
 ]
 
 [build-system]
