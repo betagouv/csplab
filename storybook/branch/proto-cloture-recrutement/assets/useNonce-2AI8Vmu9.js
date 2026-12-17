@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{Mt as t,O as n,m as r}from"./iframe-D7oJJhs_.js";import{i,r as a}from"./useId-CyZhFKwX.js";function o(e){let r=i({nonce:t()});return n(()=>e?.value||r.nonce?.value)}function s(){return(s=e((()=>{a(),r()})))()}export{o as n,s as t};
