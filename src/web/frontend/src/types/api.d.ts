@@ -713,6 +713,7 @@ export interface components {
             prenom: string;
             /** Format: email */
             email: string;
+            pending: boolean;
             poste: string;
             role: components["schemas"]["RoleEnum"];
             /** Format: date-time */
@@ -730,6 +731,15 @@ export interface components {
             prenom: string;
             nom: string;
             intitule_poste: string;
+        };
+        AgentSummary: {
+            /** Format: uuid */
+            uuid: string;
+            prenom: string;
+            nom: string;
+            /** Format: email */
+            email: string;
+            pending: boolean;
         };
         ApiError: {
             code: components["schemas"]["CodeEnum"];
@@ -1136,7 +1146,6 @@ export interface components {
             readonly nom: string;
             readonly versant: components["schemas"]["VersantEnum"];
             readonly siret: string;
-            readonly superviseurs: string;
             readonly gestion_ats: boolean;
             /** Format: date-time */
             readonly date_derniere_activite: string;
@@ -1149,7 +1158,6 @@ export interface components {
             readonly nom: string;
             readonly versant: components["schemas"]["VersantEnum"];
             readonly siret: string;
-            readonly superviseurs: string;
             readonly gestion_ats: boolean;
             /** Format: date-time */
             readonly date_derniere_activite: string;
@@ -1169,7 +1177,7 @@ export interface components {
             nom: string;
             versant: components["schemas"]["VersantEnum"];
             siret: string;
-            readonly superviseurs: string;
+            readonly superviseurs: components["schemas"]["AgentSummary"][];
             gestion_ats: boolean;
             /** Format: date-time */
             date_derniere_activite: string;
@@ -1349,6 +1357,7 @@ export interface components {
             poste: string;
             /** Format: email */
             email: string;
+            pending: boolean;
             recrutement_role: components["schemas"]["RecrutementRoleEnum"];
             readonly tags: components["schemas"]["Tag"][];
             readonly authorized_actions: components["schemas"]["AuthorizedActionsEnum"][];

@@ -150,7 +150,6 @@ class TestOrganismeDetailView:
             "nom": organisme.nom,
             "versant": organisme.versant,
             "siret": organisme.siret,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_creation": "2019-03-01T09:00:00Z",
             "date_derniere_activite": "2026-01-15T10:00:00Z",
@@ -265,7 +264,6 @@ class TestOrganismeDetailView:
             "nom": nouveau_nom,
             "versant": "FPT",
             "siret": organisme.siret,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_creation": datetime_to_drf_representation(organisme.date_creation),
             "date_derniere_activite": datetime_to_drf_representation(

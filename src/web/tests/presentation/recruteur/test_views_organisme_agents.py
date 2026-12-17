@@ -105,6 +105,7 @@ class TestOrganismeAgentsView:
             "nom": test_user.last_name,
             "prenom": test_user.first_name,
             "email": test_user.email,
+            "pending": False,
             "poste": test_user.profil_agent.intitule_poste,
             "role": AgentOrganismeRole.SUPERVISEUR.value,
             "date_derniere_activite": test_user.last_login.isoformat().replace(

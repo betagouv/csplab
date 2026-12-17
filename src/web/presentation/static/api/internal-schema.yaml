@@ -6625,6 +6625,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         poste:
           type: string
         role:
@@ -6646,6 +6648,7 @@ components:
       - email
       - nom
       - organisme_id
+      - pending
       - poste
       - prenom
       - role
@@ -6670,6 +6673,27 @@ components:
       - email
       - intitule_poste
       - nom
+      - prenom
+      - uuid
+    AgentSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        email:
+          type: string
+          format: email
+        pending:
+          type: boolean
+      required:
+      - email
+      - nom
+      - pending
       - prenom
       - uuid
     ApiError:
@@ -7631,9 +7655,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7651,7 +7672,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRead:
@@ -7673,9 +7693,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7699,7 +7716,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRecherche:
@@ -7734,7 +7750,9 @@ components:
           maxLength: 14
           minLength: 14
         superviseurs:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
           readOnly: true
         gestion_ats:
           type: boolean
@@ -8032,6 +8050,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         recrutement_role:
           $ref: '#/components/schemas/RecrutementRoleEnum'
         tags:
@@ -8048,6 +8068,7 @@ components:
       - authorized_actions
       - email
       - nom
+      - pending
       - poste
       - prenom
       - recrutement_role

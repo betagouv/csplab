@@ -101,6 +101,13 @@ describe('equipeRecrutementView', () => {
     expect(loads).toHaveBeenCalledWith(MTE_UUID, RECRUTEMENT_UUID)
   })
 
+  it('shows a pending member as an invitation instead of a name', async () => {
+    server.use(equipe([{ ...SECOND_MEMBRE_EQUIPE, prenom: '', nom: '', pending: true }, MEMBRE_EQUIPE]))
+    await renderView()
+
+    expect(screen.getByText('Invitation en attente')).toBeInTheDocument()
+  })
+
   it('adds the found agent with the chosen role without creating an account, then lists them in the team', async () => {
     const user = setupUser()
     const sent = payloadSpy()

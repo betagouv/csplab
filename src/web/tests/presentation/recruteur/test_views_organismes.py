@@ -73,7 +73,13 @@ class TestListOrganismes:
         RecrutementDjangoFactory(organisme=organisme)
         superviseur = OrganismeAgentDjangoFactory(
             organisme=organisme, role=AgentOrganismeRole.SUPERVISEUR.value
-        )
+        ).agent
+        invite = OrganismeAgentDjangoFactory(
+            organisme=organisme,
+            role=AgentOrganismeRole.SUPERVISEUR.value,
+            agent__utilisateur__first_name="",
+            agent__utilisateur__last_name="",
+        ).agent
         OrganismeAgentDjangoFactory(
             organisme=organisme,
             role=AgentOrganismeRole.SUPERVISEUR.value,
@@ -99,11 +105,26 @@ class TestListOrganismes:
             "nom": organisme.nom,
             "versant": organisme.versant,
             "siret": organisme.siret,
-            "superviseurs": superviseur.agent.utilisateur.get_full_name(),
+            "superviseurs": [
+                {
+                    "uuid": str(invite.utilisateur_id),
+                    "prenom": "",
+                    "nom": "",
+                    "email": invite.utilisateur.email,
+                    "pending": True,
+                },
+                {
+                    "uuid": str(superviseur.utilisateur_id),
+                    "prenom": superviseur.utilisateur.first_name,
+                    "nom": superviseur.utilisateur.last_name,
+                    "email": superviseur.utilisateur.email,
+                    "pending": False,
+                },
+            ],
             "gestion_ats": True,
             "date_creation": datetime_to_drf_representation(organisme.created_at),
             "date_derniere_activite": datetime_to_drf_representation(last_activity),
-            "nombre_agents": 2,
+            "nombre_agents": 3,
             "nombre_offres_publiees": 1,
             "authorized_actions": [
                 action.value
@@ -244,7 +265,6 @@ class TestCreateOrganisme:
             "nom": body["nom"],
             "versant": Verse.FPE.value,
             "siret": VALID_SIRET,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_derniere_activite": datetime_to_drf_representation(
                 organisme.date_derniere_activite
