@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{Gt as t,Kt as n,qt as r}from"./tags-BhrzjmD8.js";function i(e){return{label:o,to:n(e)}}function a(e,t){return{label:s,to:r(e,t)}}var o,s;function c(){return(c=e((()=>{t(),o=`Accueil`,s=`Recrutements`})))()}export{a,c as i,s as n,i as r,o as t};
