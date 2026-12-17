@@ -1,3 +1,6 @@
+import traceback
+from pathlib import Path
+
 from ddd.domain_errors import DomainError
 from rest_framework import exceptions
 from rest_framework.response import Response
@@ -28,28 +31,35 @@ def custom_exception_handler(exc, context):
     error_type = getattr(exc, "error_type", exc.__class__.__name__)
 
     if isinstance(exc, InfrastructureError):
-        infrastructure_logger.error("%s: %s", error_type, exc.message)
+        logger = infrastructure_logger
     elif isinstance(exc, ApplicationError):
-        application_logger.error("%s: %s", error_type, exc.message)
-    elif isinstance(exc, DomainError):
-        domain_logger.error("%s: %s", error_type, exc.message)
+        logger = application_logger
     else:
-        # Fallback logger for other custom exceptions
-        domain_logger.error("UNKNOWN_TYPE::%s: %s", error_type, exc.message)
+        logger = domain_logger
+    logger.error(*_diagnostic(exc, error_type, context))
 
     status_code = getattr(exc, "status_code", status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    response_data = {
-        "status": "error",
-        "message": exc.message,
-        "type": error_type,
-    }
+    return Response(
+        {"status": "error", "message": "Une erreur inattendue est survenue."},
+        status=status_code,
+    )
 
-    # Add details if they exist
-    if hasattr(exc, "details") and exc.details:
-        response_data["details"] = exc.details
 
-    return Response(response_data, status=status_code)
+def _diagnostic(exc: Exception, error_type: str, context: dict) -> tuple:
+    frame = traceback.extract_tb(exc.__traceback__)[-1]
+    message = "%s in %s (%s:%d, %s)"
+    args: list[object] = [
+        error_type,
+        type(context["view"]).__name__,
+        Path(frame.filename).name,
+        frame.lineno,
+        frame.name,
+    ]
+    if exc.__cause__ is not None:
+        message += " caused by %s"
+        args.append(type(exc.__cause__).__name__)
+    return (message, *args)
 
 
 def ats_exception_handler(exc, context):
