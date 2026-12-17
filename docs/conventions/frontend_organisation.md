@@ -51,7 +51,7 @@ Règles qu'ESLint impose (`no-restricted-imports`, hors des tests) :
 Selon l'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md), on compose l'interface utilisateur avec des vues.
 
 - Une vue est un composant que le routeur monte. Elle est dans le dossier `views/` de sa feature, et son nom finit par `View`. Son rôle dépend de sa place dans l'arbre des routes :
-  - une page est montée par une route du cadre de l'application, et rend `CspPageHeader` et `CspPageContainer`, selon la décision [« Ossature de page pilotée par la configuration »](../user-interface-decisions/DDR-002-configured-page-frame.md), avec une largeur de la décision [« Largeur de contenu des pages »](../user-interface-decisions/DDR-005-page-content-width.md) ;
+  - une page est montée par une route du cadre de l'application, et rend `CspPageHeader` et `CspPageContainer`, avec une largeur de la décision [« Largeur de contenu des pages »](../user-interface-decisions/UIDR-005-page-content-width.md) ;
   - un onglet est monté par une route enfant dans le `<router-view>` d'une page ou d'un panneau ;
   - un panneau est monté par une route enfant qui ouvre un `CspDrawer` par-dessus la page.
 - `router/routes.ts` contient tout l'arbre des routes, et l'imbrication suit l'URL. `router/names.ts` contient les noms des routes, que les vues, les composants et la navigation importent. Une fonction construit un ensemble de routes monté sous plusieurs parents, comme `candidaturePanelRoutes` sous le kanban et sous la liste.

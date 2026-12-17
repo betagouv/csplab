@@ -14,7 +14,7 @@ const meta = {
     },
     docs: {
       description: {
-        component: 'Conteneur de page, sert de référence aux container queries (`@container page`). Voir DDR-005.',
+        component: 'Conteneur de page, sert de référence aux container queries (`@container page`). Voir UIDR-005.',
       },
     },
   },
