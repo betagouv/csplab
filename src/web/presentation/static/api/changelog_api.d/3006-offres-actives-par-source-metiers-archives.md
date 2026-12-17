@@ -2,7 +2,7 @@
 titre: "Documentation : offres actives seulement par source, métiers archivés acceptés"
 type: corrige
 date: 2026-12-17
-pr: 3014
+pr: 3015
 liens:
   - https://github.com/betagouv/csplab/issues/3006
 ---
