@@ -1,0 +1,12 @@
+{% extends "wagtailadmin/admin_base.html" %}
+{% load static %}
+{% block branding_title %}Choisir le service public{% endblock %}
+{% block branding_favicon %}
+    <link rel="shortcut icon"
+          href="{% static 'dsfr/dist/favicon/favicon.ico' %}" />
+{% endblock %}
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'editorial/admin.css' %}" />
+    <script src="{% static 'editorial/admin-defaults.js' %}"></script>
+{% endblock %}

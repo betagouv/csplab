@@ -13,16 +13,19 @@ from wagtail.models import (
 )
 
 from presentation.editorial import seed_data
+from presentation.editorial.demo_images import with_demo_images
 from presentation.editorial.models import (
     AdviceIndexPage,
     AdvicePage,
     AdviceTheme,
+    FreePage,
     NewsIndexPage,
     NewsPage,
     TerritoryIndexPage,
     TerritoryPage,
 )
 
+SITE_NAME = "Choisir le service public"
 _PAGE_PERMISSIONS = (
     "add_page",
     "change_page",
@@ -61,7 +64,9 @@ class Command(BaseCommand):
     help = "Crée les pages éditoriales (actualités, conseils, territoires)."
 
     def handle(self, *args, **options):
-        home = Site.objects.get(is_default_site=True).root_page
+        site = Site.objects.get(is_default_site=True)
+        Site.objects.filter(pk=site.pk).update(site_name=SITE_NAME)
+        home = site.root_page
         news_index, _ = _get_or_add(
             home, NewsIndexPage, "actualites", title="Actualités"
         )
@@ -74,7 +79,8 @@ class Command(BaseCommand):
         self._news(news_index)
         self._advice(advice_index)
         self._territories(territory_index)
-        self._editors_group([news_index, advice_index, territory_index])
+        self._free_page(home)
+        self._editors_group([home])
         self._territory_editor(
             "normandie",
             "Rédacteur Normandie",
@@ -83,6 +89,20 @@ class Command(BaseCommand):
             "Normandie",
         )
         self.stdout.write(self.style.SUCCESS("Contenu éditorial créé."))
+
+    def _free_page(self, home):
+        existing = home.get_children().filter(slug=seed_data.FREE_PAGE_SLUG).first()
+        if existing:
+            self.stdout.write(f"Page libre : {existing.specific.url}")
+            return
+        page, _ = _get_or_add(
+            home,
+            FreePage,
+            seed_data.FREE_PAGE_SLUG,
+            title=seed_data.FREE_PAGE_TITLE,
+            body=with_demo_images(seed_data.FREE_PAGE_BODY),
+        )
+        self.stdout.write(f"Page libre : {page.url}")
 
     def _news(self, index):
         items = [(n, True) for n in seed_data._FEATURED_NEWS] + [

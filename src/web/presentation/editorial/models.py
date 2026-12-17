@@ -4,12 +4,18 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from modelcluster.fields import ParentalManyToManyField
 from wagtail import blocks
-from wagtail.admin.panels import FieldPanel
+from wagtail.admin.panels import (
+    FieldPanel,
+    HelpPanel,
+    ObjectList,
+    TabbedInterface,
+)
 from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Page
 from wagtail.snippets.models import register_snippet
 
+from presentation.editorial.blocks import FREE_PAGE_BLOCKS
 from presentation.pages.stub_offers import OFFERS
 
 
@@ -290,4 +296,68 @@ class TerritoryPage(PictureMixin, Page):
         }
         context["offers_count"] = sum(o["region"] == self.name for o in OFFERS)
         context["breadcrumb_data"] = {"links": [], "current": self.name}
+        return context
+
+
+class FreePage(Page):
+    body = StreamField(FREE_PAGE_BLOCKS, blank=True, collapsed=True)
+
+    parent_page_types = ["wagtailcore.Page"]
+    subpage_types: list[str] = []
+    template = "editorial/free_page.html"
+    content_panels = [
+        HelpPanel(
+            content=(
+                "<p>Votre page est une suite de blocs. Ajoutez, déplacez, modifiez.</p>"
+            ),
+            heading="Comment ça marche ?",
+        ),
+        FieldPanel(
+            "title",
+            heading="Titre de la page",
+            help_text="Nom de la page dans les listes et les moteurs de recherche.",
+        ),
+        FieldPanel("body", heading="Contenu de la page"),
+    ]
+    promote_panels = [
+        FieldPanel(
+            "slug",
+            heading="Adresse de la page",
+            help_text="Fin de l'adresse web, sans espace ni accent.",
+        ),
+        FieldPanel(
+            "seo_title",
+            heading="Titre pour les moteurs de recherche",
+            help_text="Laissez vide pour reprendre le titre de la page.",
+        ),
+        FieldPanel(
+            "search_description",
+            heading="Description pour les moteurs de recherche",
+            help_text="Une ou deux phrases qui résument la page.",
+        ),
+    ]
+    edit_handler = TabbedInterface(
+        [
+            ObjectList(content_panels, heading="Contenu"),
+            ObjectList(promote_panels, heading="Référencement"),
+            ObjectList(Page.settings_panels, heading="Publication"),
+        ]
+    )
+
+    @property
+    def default_preview_size(self):
+        return "desktop"
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        in_section = False
+        sections = []
+        for child in self.body:
+            if child.block_type == "section_title":
+                in_section = True
+                level = 2
+            else:
+                level = 3 if in_section else 2
+            sections.append({"block": child, "level": level})
+        context["sections"] = sections
         return context

@@ -1,0 +1,8 @@
+<ul class="fr-btns-group fr-btns-group--inline-md">
+    {% for button in value.buttons %}
+        <li>
+            <a class="fr-btn{% if button.secondary %} fr-btn--secondary{% endif %}"
+               href="{{ button.url }}">{{ button.label }}</a>
+        </li>
+    {% endfor %}
+</ul>

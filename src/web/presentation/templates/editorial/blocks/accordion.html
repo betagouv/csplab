@@ -1,0 +1,12 @@
+{% load dsfr_tags editorial_tags %}
+<div class="fr-grid-row">
+    <div class="fr-col-12 fr-col-md-8">
+        <div class="fr-accordions-group">
+            {% for entry in accordion_items %}
+                {% with body=entry.content|richtext_clean %}
+                    {% dsfr_accordion id=entry.id title=entry.title content=body heading_tag=entry.heading_tag %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+</div>

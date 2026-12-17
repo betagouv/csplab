@@ -1,0 +1,12 @@
+<div class="fr-background-contrast--blue-france">
+    <div class="fr-container fr-py-8w">
+        <ul class="fr-grid-row fr-grid-row--gutters fr-raw-list">
+            {% for figure in value.figures %}
+                <li class="fr-col-12 fr-col-md-4">
+                    <p class="fr-display--sm fr-text-title--blue-france fr-mb-1w">{{ figure.value }}</p>
+                    <p class="fr-text--lg fr-mb-0">{{ figure.label }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>

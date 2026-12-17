@@ -1,0 +1,18 @@
+{% load wagtailcore_tags static dsfr_tags %}
+<!DOCTYPE html>
+<html lang="fr" data-fr-scheme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex">
+        <title>{{ page_title }}</title>
+        {% dsfr_css %}
+        <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    </head>
+    <body>
+        <main class="fr-container fr-py-4w">
+            {% include_block bound_block with level=2 %}
+        </main>
+        {% dsfr_js %}
+    </body>
+</html>

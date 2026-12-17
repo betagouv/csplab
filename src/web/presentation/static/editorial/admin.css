@@ -1,0 +1,25 @@
+:root {
+  --w-color-primary-hue: 240;
+  --w-color-primary-saturation: 100%;
+  --w-color-primary-lightness: 28%;
+  --w-color-primary-200-hue: 240;
+  --w-color-primary-200-saturation: 100%;
+  --w-color-primary-200-lightness: 36%;
+  --w-color-secondary-hue: 240;
+  --w-color-secondary-saturation: 100%;
+  --w-color-secondary-lightness: 28%;
+}
+
+.editorial-brand {
+  display: block;
+  margin: 0.5rem 0.75rem;
+  padding: 0.5rem;
+  background: #fff;
+  border-radius: 0.25rem;
+}
+
+.editorial-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
