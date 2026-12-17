@@ -1256,6 +1256,7 @@ class DocumentListField(serializers.ListField):
                 ]
             ),
             required=False,
+            allow_null=True,
             **kwargs,
         )
 
@@ -1309,13 +1310,14 @@ class CriteriaInputSerializer(serializers.Serializer):
     documents_requis = DocumentListField(
         "Obligatoire",
         help_text="Documents obligatoires pour candidater, sans doublon : `CV`, "
-        "`LETTRE_MOTIVATION`, `PORTFOLIO`.",
+        f"`LETTRE_MOTIVATION`, `PORTFOLIO`. {_OPTIONAL_HELP_TEXT}",
     )
     documents_optionnels = DocumentListField(
         "Facultatif",
         help_text="Documents facultatifs pour candidater, sans doublon : `CV`, "
         "`LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois "
-        "dans `documents_requis` et dans `documents_optionnels`.",
+        "dans `documents_requis` et dans `documents_optionnels`. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     competences_requises = serializers.CharField(
         max_length=2000,
