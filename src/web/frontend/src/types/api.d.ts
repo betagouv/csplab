@@ -773,6 +773,8 @@ export interface components {
             details: components["schemas"]["AuditLogDetails"];
             candidat_prenom: string;
             candidat_nom: string;
+            membre_prenom: string;
+            membre_nom: string;
         };
         AuditLogDetails: {
             type?: components["schemas"]["AuditDetailTypeEnum"];

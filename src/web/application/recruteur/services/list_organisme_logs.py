@@ -29,4 +29,5 @@ def list_organisme_logs(
         AuditLogModel.objects.by_organisme(object_ids)
         .with_actor_names()
         .without_candidat_names()
+        .with_member_names()
     )

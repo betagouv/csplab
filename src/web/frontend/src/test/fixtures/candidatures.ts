@@ -179,6 +179,8 @@ export const ACTIVITE: Activite = {
   details: {},
   candidat_prenom: CANDIDAT_ALICE.prenom,
   candidat_nom: CANDIDAT_ALICE.nom,
+  membre_prenom: '',
+  membre_nom: '',
 }
 
 export function etapeChangeBody(etapeCibleUuid: string, candidatureUuids: string[], motifRefus?: MotifRefus): components['schemas']['PatchedChangerEtapeCandidatures'] {

@@ -4,14 +4,26 @@ from uuid import UUID
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
-from django.db.models import OuterRef, Q, Subquery, Value
-from django.db.models.functions import Coalesce
+from django.db.models import (
+    Case,
+    CharField,
+    OuterRef,
+    Q,
+    Subquery,
+    UUIDField,
+    Value,
+    When,
+)
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
 from config.logger_names import LoggerName
 from infrastructure.django_apps.commons.enums import (
     ActorType,
     AuditAction,
+    AuditDetailType,
+    AuditRelatedType,
     Canal,
     ObjectType,
     Resultat,
@@ -95,6 +107,32 @@ class AuditLogQuerySet(models.QuerySet):
 
     def without_candidat_names(self) -> "AuditLogQuerySet":
         return self.annotate(candidat_prenom=Value(""), candidat_nom=Value(""))
+
+    def with_member_names(self) -> "AuditLogQuerySet":
+        return self.annotate(
+            membre_prenom=self._member_name("first_name"),
+            membre_nom=self._member_name("last_name"),
+        )
+
+    @staticmethod
+    def _member_name(field: str) -> Coalesce:
+        def lookup(key: str) -> Subquery:
+            member = UserModel.objects.filter(
+                username=Cast(KeyTextTransform(key, OuterRef("details")), UUIDField())
+            )
+            return Subquery(member.values(field)[:1])
+
+        return Coalesce(
+            Case(
+                When(details__type=AuditDetailType.AGENT, then=lookup("id")),
+                When(
+                    details__related_type=AuditRelatedType.AGENT,
+                    then=lookup("related_id"),
+                ),
+                output_field=CharField(),
+            ),
+            Value(""),
+        )
 
 
 class AuditLogModel(BaseDatedModel):

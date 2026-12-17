@@ -39,4 +39,5 @@ def list_recrutement_logs(
         AuditLogModel.objects.by_recrutement(object_ids)
         .with_actor_names()
         .with_candidat_names()
+        .with_member_names()
     )
