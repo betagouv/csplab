@@ -29,11 +29,19 @@ export const ETIQUETTES: Etiquette[] = ([
   ['Disponible tout de suite', 'jaune'],
   ['Dossier incomplet', 'rouge'],
   ['Vivier', 'beige'],
-] as const).map(([name, color], i) => ({ uuid: `aaaaaaaa-0002-4001-8001-00000000000${i + 1}`, name, color, category: 'candidature' as const, usage_count: 0 }))
+  ['Expérience en paie', 'rose'],
+  ['Logiciel RenoiRH', 'gris'],
+  ['Références vérifiées', 'vert'],
+  ['Prétentions à discuter', 'orange'],
+  ['Reconversion', 'menthe'],
+  ['Temps partiel souhaité', 'violet'],
+  ['Déjà reçu en entretien', 'bleu'],
+  ['Recommandé par un agent', 'jaune'],
+] as const).map(([name, color], i) => ({ uuid: `aaaaaaaa-0002-4001-8001-${String(i + 1).padStart(12, '0')}`, name, color, category: 'candidature' as const, usage_count: 0 }))
 
 /** Une candidature sur trois sans étiquette, les autres avec une ou deux. */
 function etiquettesDe(i: number): Etiquette[] {
-  return i % 3 === 2 ? [] : [...new Set(i % 3 === 0 ? [i % 8] : [i % 8, (i * 3 + 1) % 8])].map(n => ETIQUETTES[n]!)
+  return i % 3 === 2 ? [] : [...new Set(i % 3 === 0 ? [i % 16] : [i % 16, (i * 3 + 1) % 16])].map(n => ETIQUETTES[n]!)
 }
 
 const PRENOMS = ['Inès', 'Thomas', 'Clara', 'Mehdi', 'Julie', 'Antoine', 'Sarah', 'Lucas', 'Emma', 'Yanis', 'Chloé', 'Hugo', 'Léa', 'Karim', 'Manon', 'Nathan', 'Zoé', 'Bastien', 'Aïcha', 'Romain']

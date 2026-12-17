@@ -5,6 +5,7 @@ import CspCheckboxGroup from '@/components/base/CspCheckboxGroup/CspCheckboxGrou
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import ChampDate from '../variants/mvp/ChampDate.vue'
+import ChoixEtiquettes from './ChoixEtiquettes.vue'
 import { OPTIONS_DATE, useFiltres } from './filtres'
 
 // Panneau « Filtres » complété (ticket betagouv/csplab#2824) : on fait défiler la liste des filtres ; « Appliquer » et
@@ -42,16 +43,15 @@ function appliquer() {
         label="Étapes de recrutement"
         :options="etapes"
       />
-      <CspCheckboxGroup
+      <ChoixEtiquettes
         v-if="etiquettes.length"
         v-model="draft.etiquettes"
-        label="Étiquettes"
-        :options="etiquettes"
+        :etiquettes="etiquettes"
       />
       <CspCheckboxGroup
         v-model="draft.conversations"
         label="Conversations"
-        :options="[{ value: 'non_lues', label: 'Conversations non lues' }]"
+        :options="[{ value: 'non_lues', label: 'Non lues' }]"
       />
       <div
         ref="blocDate"

@@ -943,5 +943,6 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 ## Filtres sur les candidatures, ticket betagouv/csplab#2824 (Alice, 17/12/2026)
 
 - Panneau « Filtres » d'un recrutement : étapes, étiquettes, conversations non lues, date de candidature. Les filtres actifs s'affichent en tags gris sous la barre ; le bouton « Filtres » ne porte pas de nombre.
+- Étiquettes en liste déroulante avec recherche dans le panneau, pour qu'il ne s'allonge pas.
 - Code dans `filtres/`, partagé avec le prototype `filtres-candidatures`. Règles et composants utilisés : `../filtres-candidatures/NOTES.md`.
 - Données : des étiquettes et plus de conversations non lues sur les candidatures.

@@ -13,6 +13,7 @@ import { aujourdhui, plusJours } from '../variants/mvp/store'
 
 type RecrutementListe = components['schemas']['RecrutementListe']
 type CandidatureListe = components['schemas']['CandidatureListe']
+export type Etiquette = CandidatureListe['tags'][number]
 type Filtrable = Pick<CandidatureListe, 'tags' | 'unread_conversations' | 'date_soumission'>
 
 export interface FiltresCandidatures extends Record<string, unknown> {
@@ -102,10 +103,10 @@ function creer(liste: () => RecrutementListe | undefined) {
 
   const toutes = computed(() => liste()?.results ?? [])
   // Seulement les étiquettes présentes dans ce recrutement : aucun choix ne mène à une liste vide à lui seul.
-  const etiquettes = computed<CspCheckboxGroupOption[]>(() =>
-    [...new Map(toutes.value.flatMap(c => c.tags).map(t => [t.uuid, t.name]))]
-      .map(([value, label]) => ({ value, label }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'fr')))
+  const etiquettes = computed<Etiquette[]>(() =>
+    [...new Map(toutes.value.flatMap(c => c.tags).map(t => [t.uuid, t])).values()]
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr')))
+
   function actif(cle: 'etapes' | 'etiquettes', noms: [string, string], options: CspCheckboxGroupOption[]): FiltreActif[] {
     const choix = options.filter(o => applied[cle].includes(o.value)).map(o => o.label)
     if (!choix.length) {
@@ -116,7 +117,7 @@ function creer(liste: () => RecrutementListe | undefined) {
   }
   const actifs = computed<FiltreActif[]>(() => [
     ...actif('etapes', ['Étape', 'Étapes'], app.etapeOptions.value),
-    ...actif('etiquettes', ['Étiquette', 'Étiquettes'], etiquettes.value),
+    ...actif('etiquettes', ['Étiquette', 'Étiquettes'], etiquettes.value.map(e => ({ value: e.uuid, label: e.name }))),
     ...(applied.conversations.length ? [{ cle: 'conversations' as const, label: 'Conversations non lues', complet: 'Conversations non lues' }] : []),
     ...(dateActive(applied) ? [{ cle: 'date' as const, label: libelleDate(applied), complet: `Date de candidature : ${libelleDate(applied)}` }] : []),
   ])

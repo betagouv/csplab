@@ -2,7 +2,7 @@
 
 Périmètre actif : panneau « Filtres » et affichage des filtres actifs, dans `../offre-sans-autorisation/filtres/` (un seul code pour les deux prototypes).
 Passe en cours : Aucune
-Décisions actées : étapes, étiquettes, conversations non lues et date de candidature dans le panneau ; filtres actifs en tags sous la barre, bouton « Filtres » sans nombre (Alice, 17/12/2026).
+Décisions actées : étapes, étiquettes, conversations non lues et date de candidature dans le panneau ; filtres actifs en tags sous la barre, bouton « Filtres » sans nombre ; tags gris ; étiquettes en liste déroulante avec recherche dans le panneau (Alice, 17/12/2026).
 Options ouvertes : aucune.
 
 Ticket betagouv/csplab#2824. Isolé pour le joindre au ticket (Alice, 16/12/2026). Ce dossier est une **copie** du proto
@@ -14,10 +14,12 @@ Ticket betagouv/csplab#2824. Isolé pour le joindre au ticket (Alice, 16/12/2026
 Les mêmes filtres en kanban et en liste. On fait défiler la liste des filtres ; « Réinitialiser » et « Appliquer les
 filtres » restent visibles en bas (dans l'application, ils sont à la fin de la liste).
 
-- **Étapes de recrutement** (déjà dans l'application), **Étiquettes** : cases à cocher. Plusieurs cases d'un même filtre :
-  la candidature correspond dès qu'elle en a une.
-- **Étiquettes** : seulement celles présentes dans le recrutement.
-- **Conversations non lues** : une case.
+- **Étapes de recrutement** (déjà dans l'application) : cases à cocher.
+- **Étiquettes** : liste déroulante avec recherche, pour que le panneau ne s'allonge pas quand il y en a beaucoup (Alice,
+  17/12/2026). Les étiquettes choisies s'affichent dessous avec leur couleur, une croix les retire une à une. Seules celles
+  présentes dans le recrutement sont proposées. 16 étiquettes dans la démo, pour juger une longue liste.
+- Plusieurs choix d'un même filtre : la candidature correspond dès qu'elle en a un.
+- **Conversations** : une case, « Non lues ».
 - **Date de candidature** : toutes les dates, 7 ou 30 derniers jours, ou une période (« Du », « Au », l'une des deux suffit).
 - Les filtres se cumulent entre eux et avec la recherche.
 
@@ -54,8 +56,9 @@ Les vues Kanban et Liste sont celles de l'application : `filtres.ts` complète s
 ## Composants : ce qui existe, ce qui est à ajouter (Alice, 17/12/2026 : rester sobre)
 
 - Pas de nouveau composant de tag : `CspTag`, variante `dismissible`, taille `sm`, comme dans « Mes offres d'emploi ».
-- **Un écart de style** : fond gris au lieu du bleu (`filtres/FiltresActifs.vue`). À intégrer comme variante de couleur de
-  `CspTag` ; sinon, retirer ce style suffit pour revenir au bleu.
+- **Un écart de style**, confirmé par Alice le 17/12/2026 : fond gris au lieu du bleu (`filtres/FiltresActifs.vue`). À intégrer comme variante de couleur de
+  `CspTag`.
+- Étiquettes du panneau : `CspCombobox` et `TagList` (`features/tags`), tels quels, assemblés dans `filtres/ChoixEtiquettes.vue`.
 - Panneau : `CspDrawer`, `CspCheckboxGroup`, `CspSelect`, `CspButton`, tels quels. Seul écart avec `CspFiltersDrawer` : les
   boutons sont dans le pied du panneau.
 - **Manque** : pas de champ date avec calendrier dans le design system. La période utilise le `ChampDate` du prototype de
