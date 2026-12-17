@@ -11,20 +11,17 @@ import riArrowLeftDoubleLine from '@iconify-icons/ri/arrow-left-double-line'
 import riArrowLeftLine from '@iconify-icons/ri/arrow-left-line'
 import riArrowLeftRightLine from '@iconify-icons/ri/arrow-left-right-line'
 import riArrowLeftSLine from '@iconify-icons/ri/arrow-left-s-line'
-import riArrowRightCircleLine from '@iconify-icons/ri/arrow-right-circle-line'
 import riArrowRightDoubleLine from '@iconify-icons/ri/arrow-right-double-line'
 import riArrowRightLine from '@iconify-icons/ri/arrow-right-line'
 import riArrowRightSLine from '@iconify-icons/ri/arrow-right-s-line'
 import riArrowUpLine from '@iconify-icons/ri/arrow-up-line'
 import riArrowUpSLine from '@iconify-icons/ri/arrow-up-s-line'
 import riAttachment2 from '@iconify-icons/ri/attachment-2'
-import riBarChart2Line from '@iconify-icons/ri/bar-chart-2-line'
 import riBold from '@iconify-icons/ri/bold'
 import riBookmarkLine from '@iconify-icons/ri/bookmark-line'
 import riBriefcaseLine from '@iconify-icons/ri/briefcase-line'
 import riBuildingLine from '@iconify-icons/ri/building-line'
 import riCalendarLine from '@iconify-icons/ri/calendar-line'
-import riChat1Line from '@iconify-icons/ri/chat-1-line'
 import riChat3Line from '@iconify-icons/ri/chat-3-line'
 import riCheckLine from '@iconify-icons/ri/check-line'
 import riCheckboxBlankCircleLine from '@iconify-icons/ri/checkbox-blank-circle-line'
@@ -36,10 +33,7 @@ import riCloseLine from '@iconify-icons/ri/close-line'
 import riCompass3Line from '@iconify-icons/ri/compass-3-line'
 import riDashboardLine from '@iconify-icons/ri/dashboard-line'
 import riDeleteBinLine from '@iconify-icons/ri/delete-bin-line'
-import riDownload2Line from '@iconify-icons/ri/download-2-line'
 import riDraggable from '@iconify-icons/ri/draggable'
-import riEdit2Line from '@iconify-icons/ri/edit-2-line'
-import riEditCircleLine from '@iconify-icons/ri/edit-circle-line'
 import riEditLine from '@iconify-icons/ri/edit-line'
 import riErrorWarningFill from '@iconify-icons/ri/error-warning-fill'
 import riErrorWarningLine from '@iconify-icons/ri/error-warning-line'
@@ -53,48 +47,37 @@ import riFileCopyLine from '@iconify-icons/ri/file-copy-line'
 import riFileList3Line from '@iconify-icons/ri/file-list-3-line'
 import riFileListLine from '@iconify-icons/ri/file-list-line'
 import riFileTextFill from '@iconify-icons/ri/file-text-fill'
-import riFileTextLine from '@iconify-icons/ri/file-text-line'
 import riFileUserLine from '@iconify-icons/ri/file-user-line'
 import riFilter3Line from '@iconify-icons/ri/filter-3-line'
 import riFilterLine from '@iconify-icons/ri/filter-line'
 import riFlashlightFill from '@iconify-icons/ri/flashlight-fill'
-import riFlaskLine from '@iconify-icons/ri/flask-line'
 import riFullscreenLine from '@iconify-icons/ri/fullscreen-line'
-import riGlobalLine from '@iconify-icons/ri/global-line'
 import riGovernmentFill from '@iconify-icons/ri/government-fill'
 import riGovernmentLine from '@iconify-icons/ri/government-line'
-import riGridLine from '@iconify-icons/ri/grid-line'
 import riGroupLine from '@iconify-icons/ri/group-line'
 import riHistoryLine from '@iconify-icons/ri/history-line'
-import riHome4Line from '@iconify-icons/ri/home-4-line'
 import riHomeLine from '@iconify-icons/ri/home-line'
 import riInbox2Line from '@iconify-icons/ri/inbox-2-line'
-import riIndeterminateCircleLine from '@iconify-icons/ri/indeterminate-circle-line'
 import riInformationFill from '@iconify-icons/ri/information-fill'
 import riInformationLine from '@iconify-icons/ri/information-line'
 import riItalic from '@iconify-icons/ri/italic'
 import riLayoutColumnLine from '@iconify-icons/ri/layout-column-line'
 import riLayoutGridLine from '@iconify-icons/ri/layout-grid-line'
 import riLightbulbLine from '@iconify-icons/ri/lightbulb-line'
-import riLink from '@iconify-icons/ri/link'
 import riListCheck from '@iconify-icons/ri/list-check'
-import riListCheck3 from '@iconify-icons/ri/list-check-3'
 import riListOrdered from '@iconify-icons/ri/list-ordered'
-import riListSettingsLine from '@iconify-icons/ri/list-settings-line'
 import riListUnordered from '@iconify-icons/ri/list-unordered'
 import riLoader4Line from '@iconify-icons/ri/loader-4-line'
 import riLockLine from '@iconify-icons/ri/lock-line'
 import riLockUnlockLine from '@iconify-icons/ri/lock-unlock-line'
 import riLoginBoxLine from '@iconify-icons/ri/login-box-line'
 import riLogoutBoxRLine from '@iconify-icons/ri/logout-box-r-line'
-import riMagicLine from '@iconify-icons/ri/magic-line'
 import riMailAddLine from '@iconify-icons/ri/mail-add-line'
 import riMailCloseLine from '@iconify-icons/ri/mail-close-line'
 import riMailLine from '@iconify-icons/ri/mail-line'
 import riMailUnreadFill from '@iconify-icons/ri/mail-unread-fill'
 import riMapPin2Line from '@iconify-icons/ri/map-pin-2-line'
 import riMapPinLine from '@iconify-icons/ri/map-pin-line'
-import riMedalLine from '@iconify-icons/ri/medal-line'
 import riMegaphoneLine from '@iconify-icons/ri/megaphone-line'
 import riMenuLine from '@iconify-icons/ri/menu-line'
 import riMoonLine from '@iconify-icons/ri/moon-line'
@@ -112,7 +95,6 @@ import riRefreshLine from '@iconify-icons/ri/refresh-line'
 import riRestartLine from '@iconify-icons/ri/restart-line'
 import riRouteLine from '@iconify-icons/ri/route-line'
 import riSave3Line from '@iconify-icons/ri/save-3-line'
-import riScales3Line from '@iconify-icons/ri/scales-3-line'
 import riSearchLine from '@iconify-icons/ri/search-line'
 import riSendPlaneFill from '@iconify-icons/ri/send-plane-fill'
 import riSendPlaneLine from '@iconify-icons/ri/send-plane-line'
@@ -125,17 +107,11 @@ import riStickyNoteLine from '@iconify-icons/ri/sticky-note-line'
 import riStopCircleLine from '@iconify-icons/ri/stop-circle-line'
 import riSunLine from '@iconify-icons/ri/sun-line'
 import riTableLine from '@iconify-icons/ri/table-line'
-import riTaskLine from '@iconify-icons/ri/task-line'
 import riTeamLine from '@iconify-icons/ri/team-line'
-import riThumbDownFill from '@iconify-icons/ri/thumb-down-fill'
-import riThumbDownLine from '@iconify-icons/ri/thumb-down-line'
-import riThumbUpFill from '@iconify-icons/ri/thumb-up-fill'
-import riThumbUpLine from '@iconify-icons/ri/thumb-up-line'
 import riTimeLine from '@iconify-icons/ri/time-line'
 import riUpload2Line from '@iconify-icons/ri/upload-2-line'
 import riUserAddLine from '@iconify-icons/ri/user-add-line'
 import riUserLine from '@iconify-icons/ri/user-line'
-import riUserSharedLine from '@iconify-icons/ri/user-shared-line'
 import riUserUnfollowLine from '@iconify-icons/ri/user-unfollow-line'
 import { addIcon } from '@iconify/vue'
 
@@ -150,20 +126,17 @@ addIcon('ri:arrow-left-double-line', riArrowLeftDoubleLine)
 addIcon('ri:arrow-left-line', riArrowLeftLine)
 addIcon('ri:arrow-left-right-line', riArrowLeftRightLine)
 addIcon('ri:arrow-left-s-line', riArrowLeftSLine)
-addIcon('ri:arrow-right-circle-line', riArrowRightCircleLine)
 addIcon('ri:arrow-right-double-line', riArrowRightDoubleLine)
 addIcon('ri:arrow-right-line', riArrowRightLine)
 addIcon('ri:arrow-right-s-line', riArrowRightSLine)
 addIcon('ri:arrow-up-line', riArrowUpLine)
 addIcon('ri:arrow-up-s-line', riArrowUpSLine)
 addIcon('ri:attachment-2', riAttachment2)
-addIcon('ri:bar-chart-2-line', riBarChart2Line)
 addIcon('ri:bold', riBold)
 addIcon('ri:bookmark-line', riBookmarkLine)
 addIcon('ri:briefcase-line', riBriefcaseLine)
 addIcon('ri:building-line', riBuildingLine)
 addIcon('ri:calendar-line', riCalendarLine)
-addIcon('ri:chat-1-line', riChat1Line)
 addIcon('ri:chat-3-line', riChat3Line)
 addIcon('ri:check-line', riCheckLine)
 addIcon('ri:checkbox-blank-circle-line', riCheckboxBlankCircleLine)
@@ -175,10 +148,7 @@ addIcon('ri:close-line', riCloseLine)
 addIcon('ri:compass-3-line', riCompass3Line)
 addIcon('ri:dashboard-line', riDashboardLine)
 addIcon('ri:delete-bin-line', riDeleteBinLine)
-addIcon('ri:download-2-line', riDownload2Line)
 addIcon('ri:draggable', riDraggable)
-addIcon('ri:edit-2-line', riEdit2Line)
-addIcon('ri:edit-circle-line', riEditCircleLine)
 addIcon('ri:edit-line', riEditLine)
 addIcon('ri:error-warning-fill', riErrorWarningFill)
 addIcon('ri:error-warning-line', riErrorWarningLine)
@@ -192,48 +162,37 @@ addIcon('ri:file-copy-line', riFileCopyLine)
 addIcon('ri:file-list-3-line', riFileList3Line)
 addIcon('ri:file-list-line', riFileListLine)
 addIcon('ri:file-text-fill', riFileTextFill)
-addIcon('ri:file-text-line', riFileTextLine)
 addIcon('ri:file-user-line', riFileUserLine)
 addIcon('ri:filter-3-line', riFilter3Line)
 addIcon('ri:filter-line', riFilterLine)
 addIcon('ri:flashlight-fill', riFlashlightFill)
-addIcon('ri:flask-line', riFlaskLine)
 addIcon('ri:fullscreen-line', riFullscreenLine)
-addIcon('ri:global-line', riGlobalLine)
 addIcon('ri:government-fill', riGovernmentFill)
 addIcon('ri:government-line', riGovernmentLine)
-addIcon('ri:grid-line', riGridLine)
 addIcon('ri:group-line', riGroupLine)
 addIcon('ri:history-line', riHistoryLine)
-addIcon('ri:home-4-line', riHome4Line)
 addIcon('ri:home-line', riHomeLine)
 addIcon('ri:inbox-2-line', riInbox2Line)
-addIcon('ri:indeterminate-circle-line', riIndeterminateCircleLine)
 addIcon('ri:information-fill', riInformationFill)
 addIcon('ri:information-line', riInformationLine)
 addIcon('ri:italic', riItalic)
 addIcon('ri:layout-column-line', riLayoutColumnLine)
 addIcon('ri:layout-grid-line', riLayoutGridLine)
 addIcon('ri:lightbulb-line', riLightbulbLine)
-addIcon('ri:link', riLink)
 addIcon('ri:list-check', riListCheck)
-addIcon('ri:list-check-3', riListCheck3)
 addIcon('ri:list-ordered', riListOrdered)
-addIcon('ri:list-settings-line', riListSettingsLine)
 addIcon('ri:list-unordered', riListUnordered)
 addIcon('ri:loader-4-line', riLoader4Line)
 addIcon('ri:lock-line', riLockLine)
 addIcon('ri:lock-unlock-line', riLockUnlockLine)
 addIcon('ri:login-box-line', riLoginBoxLine)
 addIcon('ri:logout-box-r-line', riLogoutBoxRLine)
-addIcon('ri:magic-line', riMagicLine)
 addIcon('ri:mail-add-line', riMailAddLine)
 addIcon('ri:mail-close-line', riMailCloseLine)
 addIcon('ri:mail-line', riMailLine)
 addIcon('ri:mail-unread-fill', riMailUnreadFill)
 addIcon('ri:map-pin-2-line', riMapPin2Line)
 addIcon('ri:map-pin-line', riMapPinLine)
-addIcon('ri:medal-line', riMedalLine)
 addIcon('ri:megaphone-line', riMegaphoneLine)
 addIcon('ri:menu-line', riMenuLine)
 addIcon('ri:moon-line', riMoonLine)
@@ -251,7 +210,6 @@ addIcon('ri:refresh-line', riRefreshLine)
 addIcon('ri:restart-line', riRestartLine)
 addIcon('ri:route-line', riRouteLine)
 addIcon('ri:save-3-line', riSave3Line)
-addIcon('ri:scales-3-line', riScales3Line)
 addIcon('ri:search-line', riSearchLine)
 addIcon('ri:send-plane-fill', riSendPlaneFill)
 addIcon('ri:send-plane-line', riSendPlaneLine)
@@ -264,15 +222,9 @@ addIcon('ri:sticky-note-line', riStickyNoteLine)
 addIcon('ri:stop-circle-line', riStopCircleLine)
 addIcon('ri:sun-line', riSunLine)
 addIcon('ri:table-line', riTableLine)
-addIcon('ri:task-line', riTaskLine)
 addIcon('ri:team-line', riTeamLine)
-addIcon('ri:thumb-down-fill', riThumbDownFill)
-addIcon('ri:thumb-down-line', riThumbDownLine)
-addIcon('ri:thumb-up-fill', riThumbUpFill)
-addIcon('ri:thumb-up-line', riThumbUpLine)
 addIcon('ri:time-line', riTimeLine)
 addIcon('ri:upload-2-line', riUpload2Line)
 addIcon('ri:user-add-line', riUserAddLine)
 addIcon('ri:user-line', riUserLine)
-addIcon('ri:user-shared-line', riUserSharedLine)
 addIcon('ri:user-unfollow-line', riUserUnfollowLine)

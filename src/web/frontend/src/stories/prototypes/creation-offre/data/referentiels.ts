@@ -2,7 +2,6 @@
 // le vrai répertoire des métiers, les motifs et les profils dépendent du versant et de la réglementation.
 
 import type { Canal, Personne } from './types'
-import type { CspSelectOption } from '@/components/base/CspSelect/CspSelect.vue'
 
 export const ORGANISMES = [
   { value: 'dreal-occ', label: 'DREAL Occitanie', versant: 'Fonction publique d\'État' },
@@ -72,7 +71,7 @@ export const PROFILS = [
   { value: 'handicap', label: 'Bénéficiaires de l\'obligation d\'emploi — voie contractuelle spécifique (à confirmer)' },
 ]
 
-export const TYPES_CRITERE: CspSelectOption<'autre' | 'diplome' | 'experience' | 'competence' | 'permis'>[] = [
+export const TYPES_CRITERE = [
   { value: 'diplome', label: 'Diplôme ou niveau' },
   { value: 'experience', label: 'Expérience' },
   { value: 'competence', label: 'Compétence' },

@@ -1,0 +1,15 @@
+// Page with two zones under its header: a narrow column (steps, authorization), a line, then the content.
+@mixin zones {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 44rem);
+  gap: var(--csp-space-12);
+  align-items: start;
+  background: linear-gradient(var(--border-default-grey), var(--border-default-grey)) no-repeat
+    calc(16rem + var(--csp-space-6)) 0 / 1px 100%;
+
+  @media (width <= 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--csp-space-8);
+    background: none;
+  }
+}

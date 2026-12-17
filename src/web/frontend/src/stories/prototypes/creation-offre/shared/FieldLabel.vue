@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import FieldOrigin from './FieldOrigin.vue'
-
 // Libellé de champ « maison » quand le composant Csp n'affiche pas lui-même son label
 // (ou pour lui adjoindre l'origine de la valeur et la mention facultatif/obligatoire).
 defineProps<{
@@ -26,10 +24,6 @@ defineProps<{
         aria-hidden="true"
       > *</span>
     </component>
-    <FieldOrigin
-      v-if="path"
-      :path="path"
-    />
   </div>
   <p
     v-if="hint"
