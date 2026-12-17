@@ -1549,6 +1549,22 @@ def test_clean_returns_empty_languages_when_absent(cleaner):
     assert offer.languages == []
 
 
+def test_clean_skips_an_empty_language(cleaner):
+    raw_offer = _make_raw_offer(
+        languages=[
+            TalentsoftLanguage(),
+            TalentsoftLanguage(
+                languageName=TalentsoftCodedObjectFactory.build(clientCode="EN"),
+                languageLevel=TalentsoftCodedObjectFactory.build(clientCode="B2"),
+            ),
+        ]
+    )
+
+    offer = cleaner.clean(raw_offer)
+
+    assert offer.languages == [Language(iso_code="EN", language_level=LanguageLevel.B2)]
+
+
 def test_clean_maps_ars_raw_language_level(cleaner):
     raw_offer = _make_raw_offer(
         languages=[
