@@ -82,7 +82,7 @@ UNKNOWN_SIRET = (
     "Aucun organisme avec ce SIRET : retrouvez-le avec `GET /api/v1/organismes`."
 )
 SIRET_WITH_TALENTSOFT_ORGANISME = (
-    "SIRET à laisser vide pour une offre rattachée à un organisme Talentsoft."
+    "SIRET à envoyer à `null` pour une offre rattachée à un organisme Talentsoft."
 )
 
 
@@ -1265,6 +1265,8 @@ class DocumentListField(serializers.ListField):
             ),
             required=False,
             allow_null=True,
+            allow_empty=False,
+            error_messages=EMPTY_ERRORS,
             **kwargs,
         )
 

@@ -458,8 +458,9 @@ longueur et de valeurs autorisées**.
 > - dans un champ Facultatif, un texte vide (`""`) ou composé seulement d'espaces, ou
 >   une liste vide (`[]`), est rejeté avec le message « omettez-le ou envoyez `null` »
 >   (pour un champ à valeurs imposées, le message indique que la valeur n'est pas un
->   choix valide). Dans un champ obligatoire, il est rejeté avec « Ce champ ne peut être
->   vide. » (pour `organisation.siret`, le message indique que le SIRET est obligatoire).
+>   choix valide ; pour une date ou un nombre, que le format n'est pas valide). Dans un
+>   champ obligatoire, il est rejeté avec « Ce champ ne peut être vide. » (pour
+>   `organisation.siret`, le message indique que le SIRET est obligatoire).
 >
 > Les dates sont au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 

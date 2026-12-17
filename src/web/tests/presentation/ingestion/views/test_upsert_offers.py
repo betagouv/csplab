@@ -2489,6 +2489,7 @@ BLANK_REJECTED = [
 EMPTY_REJECTED = [
     ("criteres", "specialisations"),
     ("criteres", "documents_requis"),
+    ("criteres", "documents_optionnels"),
     ("contacts", 0, "emails"),
 ]
 
