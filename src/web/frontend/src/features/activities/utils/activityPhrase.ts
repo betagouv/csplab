@@ -7,7 +7,7 @@ export interface ActivityPhrasePart {
   strong?: boolean
 }
 
-export type ActivityContext = 'candidature' | 'recrutement'
+export type ActivityContext = 'candidature' | 'recrutement' | 'organisme'
 
 type Parts = ActivityPhrasePart[]
 
@@ -124,6 +124,19 @@ function membreRoleChange(activity: Activity): Parts {
   return [text('a passé '), ...membre(activity), text(` ${preposition(roleLabel(oldRole))}${roleLabel(oldRole)} à ${roleLabel(role)}`)]
 }
 
+function tagUpdated({ details: { name, old_name: oldName, old_color: oldColor } }: Activity): Parts {
+  if (!name) {
+    return [text('a modifié une étiquette')]
+  }
+  if (oldName) {
+    return [text('a renommé l\'étiquette '), strong(oldName), text(' en '), strong(name), ...(oldColor ? [text(' et changé sa couleur')] : [])]
+  }
+  if (oldColor) {
+    return [text('a changé la couleur de l\'étiquette '), strong(name)]
+  }
+  return [text('a modifié l\'étiquette '), strong(name)]
+}
+
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
   MotifRefusModifie: (activity, context) => [text('a modifié le motif de refus'), ...aboutCandidat(activity, context, 'de')],
@@ -154,6 +167,18 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   EtapeReordonnee: etape('a déplacé'),
   EtapeRenommee: etapeRenamed,
   RecrutementEtapesReinitialisees: () => [text('a réinitialisé le processus du recrutement')],
+  OrganismeCree: () => [text('a créé l\'organisme')],
+  OrganismeModifie: () => [text('a modifié l\'organisme')],
+  OrganismeEtapesInitialises: () => [text('a initialisé les étapes de recrutement')],
+  AgentOrganismeRoleAttache: (activity) => {
+    const { role } = activity.details
+    return [text('a ajouté '), ...membre(activity), text(' à l\'organisme'), ...(role ? [text(` comme ${roleLabel(role)}`)] : [])]
+  },
+  AgentOrganismeRoleModifie: membreRoleChange,
+  AgentOrganismeRoleRevoque: activity => [text('a révoqué '), ...membre(activity)],
+  TagCree: activity => tagChange('a créé', activity, []),
+  TagModifie: tagUpdated,
+  TagSupprime: activity => tagChange('a supprimé', activity, []),
 }
 
 export function activityPhrase(activity: Activity, context: ActivityContext): Parts | null {
