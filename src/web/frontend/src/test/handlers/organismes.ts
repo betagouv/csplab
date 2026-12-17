@@ -1,4 +1,5 @@
 import type { OrganismeRead } from '@/api/organismes'
+import type { Activity } from '@/features/activities/types'
 import type {
   AgentOrganisme,
   CreateOrganismePayload,
@@ -17,6 +18,7 @@ const ORGANISMES_PATH = '/recruteur/organismes'
 const SEARCH_PATH = '/recruteur/organismes/recherche'
 const ORGANISME_PATH = '/recruteur/organismes/{organisme_uuid}'
 const AGENTS_PATH = '/recruteur/organismes/{organisme_uuid}/parametres/agents'
+const ACTIVITIES_PATH = '/recruteur/organismes/{organisme_uuid}/logs'
 
 const FIXED_SEGMENTS = ['recherche']
 
@@ -136,6 +138,10 @@ export function organismeAgentUpdateFailure(status: number) {
   return http.put(AGENTS_PATH, ({ response }) => response.untyped(failure(status)))
 }
 
+export function organismeActivities(results: Activity[] = []) {
+  return http.get(ACTIVITIES_PATH, ({ response }) => response(200).json({ count: results.length, results }))
+}
+
 export const organismesHandlers = [
   organismes(),
   organismeCreation(),
@@ -145,4 +151,5 @@ export const organismesHandlers = [
   organismeAgents(),
   organismeAgentAddition(),
   organismeAgentUpdate(),
+  organismeActivities(),
 ]

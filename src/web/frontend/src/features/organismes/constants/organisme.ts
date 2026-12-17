@@ -37,12 +37,14 @@ export const ORGANISME_TAB_LABELS = {
   membres: 'Comptes utilisateurs',
   etapes: 'Étapes de recrutement',
   tags: 'Étiquettes',
+  historique: 'Historique d\'activité',
 } as const
 
 export const ORGANISME_TAB_ICONS = {
   membres: 'ri:group-line',
   etapes: 'ri:route-line',
   tags: 'ri:price-tag-3-line',
+  historique: 'ri:history-line',
 } as const
 
 export type OrganismeTabKey = keyof typeof ORGANISME_TAB_LABELS

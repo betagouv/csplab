@@ -14,6 +14,7 @@ export const ORGANISME_TAB_ROUTE_NAMES = {
   membres: 'organisme',
   etapes: 'organisme-etapes',
   tags: 'organisme-tags',
+  historique: 'organisme-historique',
 } as const
 
 export const RECRUTEMENTS_TAB_ROUTE_NAMES = {
