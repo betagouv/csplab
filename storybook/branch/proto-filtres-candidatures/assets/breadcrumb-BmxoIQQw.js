@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{Mt as t,Nt as n,jt as r}from"./FiltresCandidatures.stories-CCwQJNFo.js";function i(e){return{label:o,to:t(e)}}function a(e,t){return{label:s,to:n(e,t)}}var o,s;function c(){return(c=e((()=>{r(),o=`Accueil`,s=`Recrutements`})))()}export{a,c as i,s as n,i as r,o as t};
