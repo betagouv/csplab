@@ -21,6 +21,9 @@ from domain.identite.errors.organisme_permission_errors import (
     OrganismeInaccessible,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.errors.organisme_agent_errors import (
+    RoleOrganismePropreNonModifiable,
+)
 from domain.recruteur.errors.recrutement_agent_errors import RoleRecrutementNonAutorise
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
@@ -1217,3 +1220,25 @@ def test_create_agent_by_agent_not_responsable_stays_forbidden() -> None:
         )
 
     assert not isinstance(exc_info.value, OrganismeInaccessible)
+
+
+class TestCheckNotOwnOrganismeRole:
+    def test_refuses_an_agent_targeting_his_own_role(self) -> None:
+        agent_id = uuid4()
+
+        with pytest.raises(RoleOrganismePropreNonModifiable):
+            PermissionService().check_not_own_organisme_role(
+                utilisateur=UserModel(username=agent_id), agent_id=agent_id
+            )
+
+    def test_accepts_an_agent_targeting_another_agent(self) -> None:
+        PermissionService().check_not_own_organisme_role(
+            utilisateur=UserModel(username=uuid4()), agent_id=uuid4()
+        )
+
+    def test_accepts_staff_targeting_his_own_role(self) -> None:
+        agent_id = uuid4()
+
+        PermissionService().check_not_own_organisme_role(
+            utilisateur=UserModel(username=agent_id, is_staff=True), agent_id=agent_id
+        )
