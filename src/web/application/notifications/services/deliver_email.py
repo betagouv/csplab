@@ -16,7 +16,10 @@ from django.utils import timezone
 from huey.contrib.djhuey import db_task
 
 from config.logger_names import LoggerName
-from infrastructure.django_apps.notifications.models import SentEmailModel
+from infrastructure.django_apps.notifications.models import (
+    EmailBlocklistEntryModel,
+    SentEmailModel,
+)
 from infrastructure.django_apps.notifications.sent_email_status import (
     SentEmailStatus,
 )
@@ -85,6 +88,16 @@ def deliver_email(sent_email_id: UUID, *, is_last_attempt: bool) -> None:
             _fail(sent_email, "recipient_domain_not_allowed")
             sentry_sdk.capture_exception(
                 RecipientDomainNotAllowed(sent_email.recipient.rpartition("@")[2])
+            )
+            return
+
+        if (
+            EmailBlocklistEntryModel.objects.for_email(sent_email.recipient)
+            .active(timezone.now())
+            .exists()
+        ):
+            sent_email.apply_status(
+                SentEmailStatus.BLOCKLISTED, timezone.now(), reason="local_blocklist"
             )
             return
 

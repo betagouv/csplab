@@ -1,8 +1,14 @@
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from django.test import override_settings
 
 from application.notifications.services.handle_tem_event import handle_tem_event
+from infrastructure.django_apps.notifications.models import (
+    BlocklistReason,
+    EmailBlocklistEntryModel,
+)
 from infrastructure.django_apps.notifications.sent_email_status import (
     SentEmailStatus,
 )
@@ -61,10 +67,29 @@ def test_ignores_an_event_for_an_unknown_email(db):
     assert sent_email.status == SentEmailStatus.QUEUED
 
 
-def test_ignores_blocklist_created_events(db):
-    sent_email = SentEmailDjangoFactory(queued=True)
+def test_spam_blocks_the_recipient(db):
+    sent_email = SentEmailDjangoFactory(queued=True, recipient="Agent@beta.gouv.fr")
 
-    handle_tem_event(_event(sent_email, "blocklist_created", email_id=None))
+    handle_tem_event(_event(sent_email, "email_spam"))
+    handle_tem_event(_event(sent_email, "email_spam"))
 
-    sent_email.refresh_from_db()
-    assert sent_email.status_history == []
+    entry = EmailBlocklistEntryModel.objects.get()
+    assert entry.email == "agent@beta.gouv.fr"
+    assert entry.reason == BlocklistReason.SPAM
+    assert entry.ends_at is None
+
+
+@override_settings(SCALEWAY_TEM_DOMAIN_ID=str(uuid4()))
+def test_blocklist_created_syncs_blocklists(db, tem_api):
+    tem_api.list_blocklists_all.return_value = [
+        SimpleNamespace(
+            id=str(uuid4()),
+            email="agent@beta.gouv.fr",
+            type_="mailbox_full",
+            ends_at=None,
+        )
+    ]
+
+    handle_tem_event({"id": str(uuid4()), "type": "blocklist_created"})
+
+    assert EmailBlocklistEntryModel.objects.get().reason == BlocklistReason.MAILBOX_FULL

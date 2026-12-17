@@ -4,7 +4,11 @@ import factory
 from django.utils import timezone
 from factory.django import DjangoModelFactory
 
-from infrastructure.django_apps.notifications.models import SentEmailModel
+from infrastructure.django_apps.notifications.models import (
+    BlocklistReason,
+    EmailBlocklistEntryModel,
+    SentEmailModel,
+)
 from infrastructure.django_apps.notifications.sent_email_status import (
     SentEmailStatus,
 )
@@ -25,3 +29,12 @@ class SentEmailDjangoFactory(DjangoModelFactory):
             scaleway_email_id=factory.LazyFunction(uuid4),
             sent_at=factory.LazyFunction(timezone.now),
         )
+
+
+class EmailBlocklistEntryDjangoFactory(DjangoModelFactory):
+    class Meta:
+        model = EmailBlocklistEntryModel
+
+    email = factory.Faker("email", domain="beta.gouv.fr")
+    reason = BlocklistReason.MAILBOX_NOT_FOUND
+    scaleway_blocklist_id = factory.LazyFunction(uuid4)

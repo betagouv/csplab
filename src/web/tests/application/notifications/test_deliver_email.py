@@ -19,6 +19,7 @@ from infrastructure.django_apps.notifications.sent_email_status import (
     SentEmailStatus,
 )
 from infrastructure.factories.notifications.sent_email_django_factory import (
+    EmailBlocklistEntryDjangoFactory,
     SentEmailDjangoFactory,
 )
 from tests.application.notifications.conftest import accepted, scaleway_response
@@ -133,6 +134,31 @@ def test_recipient_outside_allowed_domains_is_not_sent(
     (error,) = capture_exception.call_args.args
     assert isinstance(error, RecipientDomainNotAllowed)
     assert str(error) == "example.com"
+
+
+def test_blocklisted_recipient_is_not_sent(sent_email, scaleway_api):
+    EmailBlocklistEntryDjangoFactory(email=sent_email.recipient)
+
+    deliver_email(sent_email.id, is_last_attempt=False)
+
+    sent_email.refresh_from_db()
+    assert sent_email.status == SentEmailStatus.BLOCKLISTED
+    assert sent_email.status_history[-1]["reason"] == "local_blocklist"
+    scaleway_api.assert_not_called()
+
+
+def test_expired_blocklist_entry_does_not_block(sent_email, scaleway_api):
+    EmailBlocklistEntryDjangoFactory(
+        email=sent_email.recipient, ends_at=timezone.now() - timedelta(minutes=1)
+    )
+    scaleway_api.return_value = scaleway_response(
+        200, accepted(sent_email.recipient, uuid4())
+    )
+
+    deliver_email(sent_email.id, is_last_attempt=False)
+
+    sent_email.refresh_from_db()
+    assert sent_email.status == SentEmailStatus.QUEUED
 
 
 def test_requeues_only_emails_pending_for_too_long(
