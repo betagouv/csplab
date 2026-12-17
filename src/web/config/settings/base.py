@@ -452,6 +452,7 @@ SPECTACULAR_SETTINGS = {
         "drf_spectacular.hooks.postprocess_schema_enums",
         "presentation.api.openapi_hooks.postprocess_add_rate_limit_headers",
         "presentation.api.openapi_hooks.postprocess_add_too_many_requests_response",
+        "presentation.api.openapi_hooks.postprocess_add_csplab_only_badge",
     ],
     "ENUM_NAME_OVERRIDES": {
         "MotifRefusEnum": (

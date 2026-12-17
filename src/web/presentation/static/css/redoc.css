@@ -141,3 +141,7 @@
     height: 1rem;
     fill: currentcolor;
 }
+
+.csplab-redoc .menu-content .operation-type.badge {
+    display: none;
+}
