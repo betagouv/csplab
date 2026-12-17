@@ -5,7 +5,7 @@
 import type { InjectionKey } from 'vue'
 import type { CspCheckboxGroupOption } from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import type { components } from '@/types/api'
-import { computed, inject, provide } from 'vue'
+import { computed, inject, provide, reactive } from 'vue'
 import { useDraft } from '@/composables/storage/useDraft'
 // eslint-disable-next-line no-restricted-imports -- proto : complète les filtres du vrai écran
 import { provideCandidaturesFilters } from '@/features/candidatures/composables/useCandidaturesFilters'
@@ -27,6 +27,17 @@ export interface FiltresCandidatures extends Record<string, unknown> {
 
 const vides = (): FiltresCandidatures => ({ etapes: [], etiquettes: [], conversations: [], date: 'toutes', du: '', au: '' })
 
+/** Réglages des stories : affichage des filtres actifs (NOTES.md) et filtres déjà appliqués à l'ouverture. */
+export const reglages = reactive<{ affichage: 'compteur' | 'tags', filtres: Partial<FiltresCandidatures> }>({ affichage: 'compteur', filtres: {} })
+
+/** Un filtre actif, quel que soit le nombre de choix cochés : quatre tags au plus, donc une seule ligne. */
+export interface FiltreActif {
+  cle: 'etapes' | 'etiquettes' | 'conversations' | 'date'
+  label: string
+  /** Tous les choix, quand le tag n'en montre qu'un. */
+  complet: string
+}
+
 export const OPTIONS_DATE: { value: FiltresCandidatures['date'], label: string }[] = [
   { value: 'toutes', label: 'Toutes les dates' },
   { value: '7', label: '7 derniers jours' },
@@ -38,6 +49,20 @@ export const OPTIONS_DATE: { value: FiltresCandidatures['date'], label: string }
 function jour(date: string): string {
   const d = new Date(date)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function jourFr(date: string): string {
+  return date.split('-').reverse().join('/')
+}
+
+function libelleDate(f: FiltresCandidatures): string {
+  if (f.date !== 'periode') {
+    return OPTIONS_DATE.find(o => o.value === f.date)!.label
+  }
+  if (f.du && f.au) {
+    return `Du ${jourFr(f.du)} au ${jourFr(f.au)}`
+  }
+  return f.du ? `Depuis le ${jourFr(f.du)}` : `Jusqu'au ${jourFr(f.au)}`
 }
 
 function dateActive(f: FiltresCandidatures): boolean {
@@ -64,6 +89,7 @@ function correspond(c: Filtrable, f: FiltresCandidatures): boolean {
  */
 function creer(liste: () => RecrutementListe | undefined) {
   const { draft, applied, canReset, syncDraft, apply, reset } = useDraft(vides)
+  Object.assign(applied, vides(), reglages.filtres)
   const app = provideCandidaturesFilters(() => liste()?.etapes ?? [])
   const origine = { filterEtapes: app.filterEtapes, filterCandidatures: app.filterCandidatures, reset: app.reset }
   const dansEtape = (uuid: string) => !applied.etapes.length || applied.etapes.includes(uuid)
@@ -80,7 +106,28 @@ function creer(liste: () => RecrutementListe | undefined) {
     [...new Map(toutes.value.flatMap(c => c.tags).map(t => [t.uuid, t.name]))]
       .map(([value, label]) => ({ value, label }))
       .sort((a, b) => a.label.localeCompare(b.label, 'fr')))
-  const nombre = computed(() => [applied.etapes.length, applied.etiquettes.length, applied.conversations.length, dateActive(applied)].filter(Boolean).length)
+  function actif(cle: 'etapes' | 'etiquettes', noms: [string, string], options: CspCheckboxGroupOption[]): FiltreActif[] {
+    const choix = options.filter(o => applied[cle].includes(o.value)).map(o => o.label)
+    if (!choix.length) {
+      return []
+    }
+    const nom = noms[choix.length > 1 ? 1 : 0]
+    return [{ cle, label: `${nom} : ${choix[0]}${choix.length > 1 ? ` +${choix.length - 1}` : ''}`, complet: `${nom} : ${choix.join(', ')}` }]
+  }
+  const actifs = computed<FiltreActif[]>(() => [
+    ...actif('etapes', ['Étape', 'Étapes'], app.etapeOptions.value),
+    ...actif('etiquettes', ['Étiquette', 'Étiquettes'], etiquettes.value),
+    ...(applied.conversations.length ? [{ cle: 'conversations' as const, label: 'Conversations non lues', complet: 'Conversations non lues' }] : []),
+    ...(dateActive(applied) ? [{ cle: 'date' as const, label: libelleDate(applied), complet: `Date de candidature : ${libelleDate(applied)}` }] : []),
+  ])
+  const nombre = computed(() => actifs.value.length)
+
+  function retirer(cle: FiltreActif['cle']) {
+    const v = vides()
+    Object.assign(applied, cle === 'date' ? { date: v.date, du: v.du, au: v.au } : { [cle]: v[cle] })
+    syncDraft()
+  }
+
   const aucunResultat = computed(() => toutes.value.length > 0 && app.filterCandidatures(toutes.value).length === 0)
 
   return {
@@ -89,6 +136,8 @@ function creer(liste: () => RecrutementListe | undefined) {
     syncDraft,
     apply,
     nombre,
+    actifs,
+    retirer,
     aucunResultat,
     etiquettes,
     etapes: app.etapeOptions,

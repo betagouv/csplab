@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import { useQuery } from '@pinia/colada'
+import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 // eslint-disable-next-line no-restricted-imports -- proto : copie de l'onglet du vrai écran
 import { provideCandidaturesToolbar } from '@/features/candidatures/composables/useCandidaturesToolbar'
 // eslint-disable-next-line no-restricted-imports -- proto : copie de l'onglet du vrai écran
 import { candidatureListeQuery } from '@/features/candidatures/queries'
 import BarreCandidatures from './BarreCandidatures.vue'
-import { fournirFiltres } from './filtres'
+import { fournirFiltres, reglages } from './filtres'
+import FiltresActifs from './FiltresActifs.vue'
 
 // Onglet « Candidatures » d'un recrutement (copie de CandidaturesTabView), avec les filtres du ticket
 // betagouv/csplab#2824. Les vues Kanban et Liste sont celles de l'application.
 const props = defineProps<{ organismeUuid: string, recrutementUuid: string }>()
 
 const liste = useQuery(() => candidatureListeQuery(props))
-const { aucunResultat, reset } = fournirFiltres(() => liste.data.value)
+const { actifs, aucunResultat, reset } = fournirFiltres(() => liste.data.value)
 provideCandidaturesToolbar()
+const enTags = computed(() => reglages.affichage === 'tags' && actifs.value.length > 0)
 </script>
 
 <template>
@@ -22,6 +25,7 @@ provideCandidaturesToolbar()
     :organisme-uuid="organismeUuid"
     :recrutement-uuid="recrutementUuid"
   />
+  <FiltresActifs v-if="enTags" />
   <div
     role="status"
     class="aucun"
@@ -30,6 +34,7 @@ provideCandidaturesToolbar()
     <template v-if="aucunResultat">
       Aucune candidature ne correspond à vos filtres.
       <CspButton
+        v-if="!enTags"
         label="Réinitialiser les filtres"
         variant="tertiary-no-outline"
         size="sm"

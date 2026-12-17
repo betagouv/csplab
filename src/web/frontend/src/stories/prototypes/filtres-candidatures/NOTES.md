@@ -1,5 +1,10 @@
 # Proto « Filtres sur les candidatures »
 
+Périmètre actif : panneau « Filtres » et affichage des filtres actifs (`filtres/`).
+Passe en cours : Aucune
+Décisions actées : étapes, étiquettes, conversations non lues et date de candidature dans le panneau.
+Options ouvertes : filtres actifs, prop `affichage` : `compteur` (stories 1 et 2) ou `tags` (stories 3 et 4).
+
 Ticket betagouv/csplab#2824. Isolé pour le joindre au ticket (Alice, 16/12/2026). Ce dossier est une **copie** du proto
 « Clôture d'un recrutement », lui-même tiré de « Offres sans autorisation ». Le cœur du sujet est dans `filtres/`.
 
@@ -27,8 +32,11 @@ filtres » restent visibles en bas (dans l'application, ils sont à la fin de la
 En attendant, celui d'aujourd'hui : « Filtres (2) », le nombre de filtres utilisés.
 
 1. **« Filtres (2) » seul.** Pour : aucune place prise. Contre : il faut rouvrir le panneau pour savoir ce qui est filtré.
-2. **Étiquettes sous la barre**, comme dans « Mes offres d'emploi ». Pour : on voit à quoi correspond la vue. Contre : charge
-   la page, surtout en bleu.
+2. **Tags sous la barre** (proposition montée le 17/12/2026, « ne pas trop rallonger le haut de l'écran »). Pour : on voit à
+   quoi correspond la vue. Contre : charge la page, surtout en bleu. Réponses de la proposition :
+   - une ligne fine (32 px), seulement quand un filtre est actif ;
+   - un tag par filtre et non par choix, « Étiquettes : À rappeler +1 » (la liste complète au survol) : quatre tags au plus ;
+   - en gris, au lieu du bleu de `CspTag` ; la croix retire le filtre entier, « Réinitialiser » les retire tous.
 3. **Dans l'en-tête du tableau.** Pour : gain de place, au bon endroit. Contre : usage moins connu, accessibilité à vérifier,
    pas possible en kanban.
 
@@ -41,3 +49,12 @@ Les filtres dans l'adresse de la page (partage du lien).
 ## Technique
 
 Les vues Kanban et Liste sont celles de l'application : `filtres/filtres.ts` complète ses filtres, dans le proto seulement.
+
+## Besoins design system
+
+- `CspTag` supprimable n'existe qu'en bleu plein : variante grise faite dans `filtres/FiltresActifs.vue`.
+
+## À signaler à Lucas
+
+- Storybook sur https://storybook.csplab.localhost : l'affichage ne se met pas à jour tout seul (la connexion
+  `wss://storybook.csplab.localhost:4201` échoue). Il faut recharger la page.
