@@ -6745,19 +6745,6 @@ components:
           format: date-time
         event_name:
           $ref: '#/components/schemas/EventNameEnum'
-        type:
-          nullable: true
-          oneOf:
-          - $ref: '#/components/schemas/AuditDetailTypeEnum'
-          - $ref: '#/components/schemas/NullEnum'
-        related_type:
-          nullable: true
-          oneOf:
-          - $ref: '#/components/schemas/RelatedTypeEnum'
-          - $ref: '#/components/schemas/NullEnum'
-        name:
-          type: string
-          nullable: true
         object_type:
           $ref: '#/components/schemas/ObjectTypeEnum'
         object_id:
@@ -6774,12 +6761,9 @@ components:
       - candidat_prenom
       - details
       - event_name
-      - name
       - object_id
       - object_type
       - occurred_at
-      - related_type
-      - type
       - utilisateur_id
       - utilisateur_nom
       - utilisateur_prenom
@@ -6791,6 +6775,8 @@ components:
         id:
           type: string
         name:
+          type: string
+        color:
           type: string
         related_type:
           $ref: '#/components/schemas/RelatedTypeEnum'

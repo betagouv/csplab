@@ -767,9 +767,6 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
             event_name: components["schemas"]["EventNameEnum"];
-            type: (components["schemas"]["AuditDetailTypeEnum"] | components["schemas"]["NullEnum"]) | null;
-            related_type: (components["schemas"]["RelatedTypeEnum"] | components["schemas"]["NullEnum"]) | null;
-            name: string | null;
             object_type: components["schemas"]["ObjectTypeEnum"];
             /** Format: uuid */
             object_id: string;
@@ -781,6 +778,7 @@ export interface components {
             type?: components["schemas"]["AuditDetailTypeEnum"];
             id?: string;
             name?: string;
+            color?: string;
             related_type?: components["schemas"]["RelatedTypeEnum"];
             related_id?: string;
             role?: string;

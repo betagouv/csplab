@@ -9,7 +9,13 @@ from application.recruteur.context_services.candidature_agent_service import (
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.note_errors import NoteIntrouvable
 from domain.recruteur.errors.tag_errors import TagNotOnNote
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.tag.models import NoteTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
@@ -52,9 +58,9 @@ def remove_note_tag(
             object_id=candidature_id,
             action=AuditAction.NOTE_TAG_DETACHED,
             details={
-                "type": "tag",
+                "type": AuditDetailType.TAG,
                 "id": tag_id,
-                "related_type": "note",
+                "related_type": AuditRelatedType.NOTE,
                 "related_id": note_id,
                 "name": TagModel.objects.by_id(organisme_id, tag_id)
                 .values_list("name", flat=True)

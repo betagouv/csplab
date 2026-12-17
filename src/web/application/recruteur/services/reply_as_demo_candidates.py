@@ -7,7 +7,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from application.commons.services.log_action import log_action
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
     MessageModel,
@@ -45,9 +51,9 @@ def reply_as_demo_candidates() -> int:
                 object_id=conversation.candidature_id,
                 action=AuditAction.MESSAGE_CREATED,
                 details={
-                    "type": "message",
+                    "type": AuditDetailType.MESSAGE,
                     "id": message.id,
-                    "related_type": "conversation",
+                    "related_type": AuditRelatedType.CONVERSATION,
                     "related_id": conversation.pk,
                 },
             )

@@ -8,7 +8,12 @@ from application.recruteur.context_services.candidature_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.note_errors import NoteIntrouvable
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -56,6 +61,6 @@ def update_note_visibility(
             action=AuditAction.NOTE_EDITED
             if note.est_privee
             else AuditAction.NOTE_SHARED,
-            details={"type": "note", "id": note.id},
+            details={"type": AuditDetailType.NOTE, "id": note.id},
         )
     return note

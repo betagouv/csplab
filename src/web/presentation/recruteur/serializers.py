@@ -870,6 +870,7 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     type = serializers.ChoiceField(choices=AuditDetailType.choices, required=False)
     id = serializers.CharField(required=False)
     name = serializers.CharField(required=False)
+    color = serializers.CharField(required=False)
     related_type = serializers.ChoiceField(
         choices=AuditRelatedType.choices, required=False
     )
@@ -890,15 +891,6 @@ class AuditLogSerializer(serializers.ModelSerializer):
     candidat_prenom = serializers.CharField()
     candidat_nom = serializers.CharField()
     details = AuditLogDetailsSerializer()
-    type = serializers.ChoiceField(
-        source="details.type", choices=AuditDetailType.choices, allow_null=True
-    )
-    related_type = serializers.ChoiceField(
-        source="details.related_type",
-        choices=AuditRelatedType.choices,
-        allow_null=True,
-    )
-    name = serializers.CharField(source="details.name", allow_null=True)
 
     class Meta:
         model = AuditLogModel
@@ -908,9 +900,6 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "utilisateur_nom",
             "occurred_at",
             "event_name",
-            "type",
-            "related_type",
-            "name",
             "object_type",
             "object_id",
             "details",

@@ -190,7 +190,7 @@ class TestRecrutementLogsView:
         response = authenticated_client.get(_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_200_OK
-        assert [log["name"] for log in response.json()["results"]] == [
+        assert [log["details"]["name"] for log in response.json()["results"]] == [
             "candidature",
             "recrutement",
             "meme-instant-2",
