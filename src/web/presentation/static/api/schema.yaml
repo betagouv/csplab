@@ -707,6 +707,7 @@ paths:
             - VUT
             - WLF
             - WSM
+            - XKX
             - YEM
             - ZAF
             - ZMB
@@ -958,6 +959,7 @@ paths:
               * `VUT` - Vanuatu
               * `WLF` - Wallis et Futuna
               * `WSM` - Samoa
+              * `XKX` - Kosovo
               * `YEM` - Yémen
               * `ZAF` - Afrique du Sud
               * `ZMB` - Zambie
@@ -3181,6 +3183,7 @@ paths:
             - VUT
             - WLF
             - WSM
+            - XKX
             - YEM
             - ZAF
             - ZMB
@@ -3432,6 +3435,7 @@ paths:
               * `VUT` - Vanuatu
               * `WLF` - Wallis et Futuna
               * `WSM` - Samoa
+              * `XKX` - Kosovo
               * `YEM` - Yémen
               * `ZAF` - Afrique du Sud
               * `ZMB` - Zambie
