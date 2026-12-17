@@ -8,6 +8,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import CspToaster from '@/components/base/CspToast/CspToaster.vue'
 import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvider.vue'
 import { routes } from '@/router/routes'
+import { routesAvecFiltres } from '../filtres/installer'
 import AtsSidebar from '../variants/mvp/AtsSidebar.vue'
 import { useNav } from '../variants/mvp/nav'
 import BoutonParametres from './BoutonParametres.vue'
@@ -54,7 +55,7 @@ onMounted(() => {
   const history = createMemoryHistory()
   const SOUS_PAGES = { etapes: '/parametres/etapes', equipe: '/parametres/equipe' }
   history.replace(props.zone === 'parametres' ? ORGANISME : props.offreId ? `${BASE}/${uuidDe(props.offreId)}${props.vue ? SOUS_PAGES[props.vue] : ''}` : BASE)
-  const router = createRouter({ history, routes })
+  const router = createRouter({ history, routes: routesAvecFiltres(routes) })
   installerParametresRecrutement(router)
   installerMarqueEmployeur(router)
   // Recrutements et paramètres de l'organisme restent dans l'application ; le reste (accueil…) ramène au proto.

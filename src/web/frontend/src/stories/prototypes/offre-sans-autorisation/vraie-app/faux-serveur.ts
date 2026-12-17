@@ -12,7 +12,7 @@ import { messagesHandlers } from '@/test/handlers/messages'
 import { organismesHandlers } from '@/test/handlers/organismes'
 import { recrutementsHandlers } from '@/test/handlers/recrutements'
 import { tagsHandlers } from '@/test/handlers/tags'
-import { candidaturesDe, changerEtape, detailCandidature, ETAPES } from './candidatures'
+import { candidaturesDe, changerEtape, changerEtiquette, detailCandidature, ETAPES, ETIQUETTES } from './candidatures'
 import { agentsOrganisme, ajouterAgent, changerRole, offreDe, organismeDetail, rechercherAgent, recrutementDetail, recrutementsActifs, recrutementsArchives, utilisateur } from './donnees'
 
 const RECRUTEMENTS = '/recruteur/organismes/:organisme/recrutements'
@@ -54,6 +54,16 @@ const handlersProto: RequestHandler[] = [
     const corps = await request.json() as { etape_cible_uuid?: string, candidatures?: { candidature_uuid: string }[] }
     const reussites = changerEtape(corps.etape_cible_uuid ?? '', (corps.candidatures ?? []).map(c => c.candidature_uuid))
     return HttpResponse.json({ reussites, echecs: [] })
+  }),
+  // Étiquettes : celles du proto, gardées sur la candidature (la réponse vient des gestionnaires de test).
+  http.get('/recruteur/organismes/:organisme/parametres/tags', () => HttpResponse.json({ count: ETIQUETTES.length, results: ETIQUETTES })),
+  http.post(`${RECRUTEMENTS}/:recrutement/candidatures/:candidature/tags`, async ({ params, request }) => {
+    changerEtiquette(String(params.candidature), (await request.clone().json() as { tag_uuid: string }).tag_uuid, true)
+    return undefined
+  }),
+  http.delete(`${RECRUTEMENTS}/:recrutement/candidatures/:candidature/tags/:tag`, ({ params }) => {
+    changerEtiquette(String(params.candidature), String(params.tag), false)
+    return undefined
   }),
   http.get(`${RECRUTEMENTS}/:recrutement/candidatures/:candidature`, ({ params }) => {
     const detail = detailCandidature(String(params.candidature))

@@ -12,14 +12,14 @@ import { useCandidaturesToolbar } from '@/features/candidatures/composables/useC
 import { useFiltres } from './filtres'
 import TiroirFiltres from './TiroirFiltres.vue'
 
-// Copie de la barre de l'application (CandidaturesToolbar), avec le panneau de filtres complété. L'affichage des filtres
-// actifs reste celui d'aujourd'hui, « Filtres (2) », en attendant le choix d'Alice (NOTES.md).
+// Copie de la barre de l'application (CandidaturesToolbar), avec le panneau de filtres complété. Les filtres actifs sont
+// affichés en tags sous la barre (FiltresActifs) : le bouton ne porte plus leur nombre (Alice, 17/12/2026).
 defineProps<{ organismeUuid: string, recrutementUuid: string }>()
 
 const barre = useCandidaturesToolbar()
 const route = useRoute()
 const affichage = computed(() => route.meta.candidaturesLayout ?? 'kanban')
-const { search, flushSearch, nombre, syncDraft } = useFiltres()
+const { search, flushSearch, syncDraft } = useFiltres()
 const tiroir = useDisclosure()
 function ouvrir() {
   syncDraft()
@@ -61,7 +61,7 @@ function ouvrir() {
       @search="flushSearch()"
     />
     <CspButton
-      :label="nombre ? `Filtres (${nombre})` : 'Filtres'"
+      label="Filtres"
       variant="tertiary"
       icon="ri:filter-line"
       is-icon-left

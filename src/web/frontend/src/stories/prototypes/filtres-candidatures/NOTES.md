@@ -1,12 +1,13 @@
 # Proto « Filtres sur les candidatures »
 
-Périmètre actif : panneau « Filtres » et affichage des filtres actifs (`filtres/`).
+Périmètre actif : panneau « Filtres » et affichage des filtres actifs, dans `../offre-sans-autorisation/filtres/` (un seul code pour les deux prototypes).
 Passe en cours : Aucune
-Décisions actées : étapes, étiquettes, conversations non lues et date de candidature dans le panneau.
-Options ouvertes : filtres actifs, prop `affichage` : `compteur` (stories 1 et 2) ou `tags` (stories 3 et 4).
+Décisions actées : étapes, étiquettes, conversations non lues et date de candidature dans le panneau ; filtres actifs en tags sous la barre, bouton « Filtres » sans nombre (Alice, 17/12/2026).
+Options ouvertes : aucune.
 
 Ticket betagouv/csplab#2824. Isolé pour le joindre au ticket (Alice, 16/12/2026). Ce dossier est une **copie** du proto
-« Clôture d'un recrutement », lui-même tiré de « Offres sans autorisation ». Le cœur du sujet est dans `filtres/`.
+« Clôture d'un recrutement », lui-même tiré de « Offres sans autorisation ». Le cœur du sujet est dans
+`../offre-sans-autorisation/filtres/`.
 
 ## Panneau « Filtres »
 
@@ -27,14 +28,14 @@ filtres » restent visibles en bas (dans l'application, ils sont à la fin de la
 - Aucun résultat : « Aucune candidature ne correspond à vos filtres. » et « Réinitialiser les filtres ».
 - Panneau d'une candidature : précédent / suivant parmi les candidatures affichées.
 
-## À décider : l'affichage des filtres actifs (Alice, 16/12/2026)
+## Affichage des filtres actifs : option 2 retenue (Alice, 17/12/2026)
 
-En attendant, celui d'aujourd'hui : « Filtres (2) », le nombre de filtres utilisés.
+Le bouton reste « Filtres », sans nombre : les tags le disent déjà. Les trois options étudiées :
 
 1. **« Filtres (2) » seul.** Pour : aucune place prise. Contre : il faut rouvrir le panneau pour savoir ce qui est filtré.
 2. **Tags sous la barre** (proposition montée le 17/12/2026, « ne pas trop rallonger le haut de l'écran »). Pour : on voit à
    quoi correspond la vue. Contre : charge la page, surtout en bleu. Réponses de la proposition :
-   - une ligne fine (32 px), seulement quand un filtre est actif ;
+   - une ligne fine (environ 38 px), seulement quand un filtre est actif ;
    - un tag par filtre et non par choix, « Étiquettes : À rappeler +1 » (la liste complète au survol) : quatre tags au plus ;
    - en gris, au lieu du bleu de `CspTag` ; la croix retire le filtre entier, « Réinitialiser » les retire tous.
 3. **Dans l'en-tête du tableau.** Pour : gain de place, au bon endroit. Contre : usage moins connu, accessibilité à vérifier,
@@ -48,11 +49,17 @@ Les filtres dans l'adresse de la page (partage du lien).
 
 ## Technique
 
-Les vues Kanban et Liste sont celles de l'application : `filtres/filtres.ts` complète ses filtres, dans le proto seulement.
+Les vues Kanban et Liste sont celles de l'application : `filtres.ts` complète ses filtres, dans le proto seulement.
 
-## Besoins design system
+## Composants : ce qui existe, ce qui est à ajouter (Alice, 17/12/2026 : rester sobre)
 
-- `CspTag` supprimable n'existe qu'en bleu plein : variante grise faite dans `filtres/FiltresActifs.vue`.
+- Pas de nouveau composant de tag : `CspTag`, variante `dismissible`, taille `sm`, comme dans « Mes offres d'emploi ».
+- **Un écart de style** : fond gris au lieu du bleu (`filtres/FiltresActifs.vue`). À intégrer comme variante de couleur de
+  `CspTag` ; sinon, retirer ce style suffit pour revenir au bleu.
+- Panneau : `CspDrawer`, `CspCheckboxGroup`, `CspSelect`, `CspButton`, tels quels. Seul écart avec `CspFiltersDrawer` : les
+  boutons sont dans le pied du panneau.
+- **Manque** : pas de champ date avec calendrier dans le design system. La période utilise le `ChampDate` du prototype de
+  création d'offre. Sans lui, garder seulement « 7 » et « 30 derniers jours ».
 
 ## À signaler à Lucas
 

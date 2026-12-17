@@ -8,6 +8,7 @@ import { CANDIDATURE_LISTE } from '@/test/fixtures/candidatures'
 import { candidatures as compte } from '../variants/mvp/recrutement'
 
 type CandidatureListe = components['schemas']['CandidatureListe']
+type Etiquette = components['schemas']['TagDetail']
 type CandidatureDetail = components['schemas']['CandidatureDetail']
 
 // Étape « Recrutement » (catégorie ACCEPTE) ajoutée aux étapes de test (Alice, 04/12/2026) : la clôture d'un recrutement
@@ -17,6 +18,23 @@ export const ETAPES = [...CANDIDATURE_LISTE.etapes, RECRUTEMENT]
 const [RECEPTION, ENTRETIEN, REFUS] = ETAPES
 /** Candidats retenus (étape « Recrutement ») dans les recrutements de démonstration. */
 const RETENUS: Record<string, number> = { 'OFF-2026-0131': 1 }
+
+/** Étiquettes de l'organisme pour les candidatures (ticket betagouv/csplab#2824). */
+export const ETIQUETTES: Etiquette[] = ([
+  ['À rappeler', 'orange'],
+  ['Profil senior', 'vert'],
+  ['Profil junior', 'menthe'],
+  ['Mobilité interne', 'bleu'],
+  ['Contractuel', 'violet'],
+  ['Disponible tout de suite', 'jaune'],
+  ['Dossier incomplet', 'rouge'],
+  ['Vivier', 'beige'],
+] as const).map(([name, color], i) => ({ uuid: `aaaaaaaa-0002-4001-8001-00000000000${i + 1}`, name, color, category: 'candidature' as const, usage_count: 0 }))
+
+/** Une candidature sur trois sans étiquette, les autres avec une ou deux. */
+function etiquettesDe(i: number): Etiquette[] {
+  return i % 3 === 2 ? [] : [...new Set(i % 3 === 0 ? [i % 8] : [i % 8, (i * 3 + 1) % 8])].map(n => ETIQUETTES[n]!)
+}
 
 const PRENOMS = ['Inès', 'Thomas', 'Clara', 'Mehdi', 'Julie', 'Antoine', 'Sarah', 'Lucas', 'Emma', 'Yanis', 'Chloé', 'Hugo', 'Léa', 'Karim', 'Manon', 'Nathan', 'Zoé', 'Bastien', 'Aïcha', 'Romain']
 const NOMS = ['Garnier', 'Rousseau', 'Faure', 'Benali', 'Mercier', 'Lambert', 'Girard', 'Bonnet', 'Fontaine', 'Chevalier', 'Robin', 'Masson', 'Nicolas', 'Henry', 'Roux', 'Perrin', 'Morel', 'Gauthier', 'Dumas', 'Blanc']
@@ -42,8 +60,8 @@ function generer(o: Offre, recrutementUuid: string): CandidatureListe[] {
       uuid: `ca0d0000-0000-4000-8000-${suffixe}${String(i).padStart(4, '0')}`,
       date_soumission: ilYaJours(jours, 9 + (i % 8)),
       date_derniere_activite: ilYaJours(Math.max(0, jours - 1), 10 + (i % 7)),
-      unread_conversations: i === 1 ? 1 : 0,
-      tags: [],
+      unread_conversations: i % 7 === 1 ? 1 + (i % 2) : 0,
+      tags: etiquettesDe(i),
       candidat: {
         uuid: `ca0da000-0000-4000-8000-${suffixe}${String(i).padStart(4, '0')}`,
         prenom: PRENOMS[(graine + i) % PRENOMS.length],
@@ -97,9 +115,17 @@ export function detailCandidature(candidatureUuid: string): CandidatureDetail | 
     date_derniere_maj_recruteur: null,
     document_uuid: null,
     navigation_candidature_uuids: liste.filter(x => x.etape.uuid === c.etape.uuid).map(x => x.uuid),
-    tags: [],
+    tags: c.tags,
     // Recrutement clos : plus de changement d'étape (ticket 2455).
     authorized_actions: o.recrutementClos ? [] : ['change_etape_candidatures', 'update_motif_refus'],
+  }
+}
+
+export function changerEtiquette(candidatureUuid: string, etiquetteUuid: string, ajout: boolean): void {
+  const c = trouver(candidatureUuid)?.c
+  const e = ETIQUETTES.find(x => x.uuid === etiquetteUuid)
+  if (c && e) {
+    Object.assign(c, { tags: ajout ? [...c.tags, e] : c.tags.filter(t => t.uuid !== e.uuid) })
   }
 }
 

@@ -939,3 +939,9 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - Poste itinérant : l'annonce est localisée dans le département de l'organisme, simulé (`departement`, « Haute-Garonne (31) »). Source à confirmer par Alice, probablement l'organisme.
 - Télétravail et management : Oui, Non ou Non renseigné, affichés tels quels dans l'annonce. Remplace la règle du 10/12/2026 (« Non » masqué, étiquettes « Télétravail possible » et « Poste de management »). **Le critère 17 du ticket dit l'inverse** pour « Non renseigné » : à aligner.
 - Lieu d'affectation : inchangé, texte libre facultatif.
+
+## Filtres sur les candidatures, ticket betagouv/csplab#2824 (Alice, 17/12/2026)
+
+- Panneau « Filtres » d'un recrutement : étapes, étiquettes, conversations non lues, date de candidature. Les filtres actifs s'affichent en tags gris sous la barre ; le bouton « Filtres » ne porte pas de nombre.
+- Code dans `filtres/`, partagé avec le prototype `filtres-candidatures`. Règles et composants utilisés : `../filtres-candidatures/NOTES.md`.
+- Données : des étiquettes et plus de conversations non lues sur les candidatures.

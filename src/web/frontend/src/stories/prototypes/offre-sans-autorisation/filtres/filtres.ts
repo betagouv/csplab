@@ -27,8 +27,8 @@ export interface FiltresCandidatures extends Record<string, unknown> {
 
 const vides = (): FiltresCandidatures => ({ etapes: [], etiquettes: [], conversations: [], date: 'toutes', du: '', au: '' })
 
-/** Réglages des stories : affichage des filtres actifs (NOTES.md) et filtres déjà appliqués à l'ouverture. */
-export const reglages = reactive<{ affichage: 'compteur' | 'tags', filtres: Partial<FiltresCandidatures> }>({ affichage: 'compteur', filtres: {} })
+/** Filtres déjà appliqués à l'ouverture, pour les stories du proto « Filtres sur les candidatures ». */
+export const depart = reactive<{ filtres: Partial<FiltresCandidatures> }>({ filtres: {} })
 
 /** Un filtre actif, quel que soit le nombre de choix cochés : quatre tags au plus, donc une seule ligne. */
 export interface FiltreActif {
@@ -89,7 +89,7 @@ function correspond(c: Filtrable, f: FiltresCandidatures): boolean {
  */
 function creer(liste: () => RecrutementListe | undefined) {
   const { draft, applied, canReset, syncDraft, apply, reset } = useDraft(vides)
-  Object.assign(applied, vides(), reglages.filtres)
+  Object.assign(applied, vides(), depart.filtres)
   const app = provideCandidaturesFilters(() => liste()?.etapes ?? [])
   const origine = { filterEtapes: app.filterEtapes, filterCandidatures: app.filterCandidatures, reset: app.reset }
   const dansEtape = (uuid: string) => !applied.etapes.length || applied.etapes.includes(uuid)
@@ -120,7 +120,6 @@ function creer(liste: () => RecrutementListe | undefined) {
     ...(applied.conversations.length ? [{ cle: 'conversations' as const, label: 'Conversations non lues', complet: 'Conversations non lues' }] : []),
     ...(dateActive(applied) ? [{ cle: 'date' as const, label: libelleDate(applied), complet: `Date de candidature : ${libelleDate(applied)}` }] : []),
   ])
-  const nombre = computed(() => actifs.value.length)
 
   function retirer(cle: FiltreActif['cle']) {
     const v = vides()
@@ -135,7 +134,6 @@ function creer(liste: () => RecrutementListe | undefined) {
     canReset,
     syncDraft,
     apply,
-    nombre,
     actifs,
     retirer,
     aucunResultat,

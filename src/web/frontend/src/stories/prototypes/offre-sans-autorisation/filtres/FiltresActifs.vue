@@ -3,8 +3,8 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
 import { useFiltres } from './filtres'
 
-// Option « tags » : les filtres actifs sur une ligne fine, seulement quand il y en a. Un tag par filtre (et non par
-// choix), en gris pour ne pas prendre le pas sur les candidatures.
+// Filtres actifs sur une ligne fine, seulement quand il y en a. Un CspTag supprimable par filtre (et non par choix).
+// Seul écart avec le composant existant : le fond gris au lieu du bleu (NOTES.md).
 const { actifs, retirer, reset } = useFiltres()
 </script>
 
@@ -43,7 +43,6 @@ const { actifs, retirer, reset } = useFiltres()
   margin-bottom: var(--csp-space-2);
 
   .actifs__tag {
-    min-height: 1.5rem;
     background-color: var(--background-contrast-grey);
     color: var(--text-label-grey);
 
@@ -54,11 +53,6 @@ const { actifs, retirer, reset } = useFiltres()
     &:active:not(:disabled) {
       background-color: var(--background-contrast-grey-active);
     }
-  }
-
-  :deep(.csp-btn) {
-    min-height: 1.5rem;
-    padding-block: 0;
   }
 }
 </style>
