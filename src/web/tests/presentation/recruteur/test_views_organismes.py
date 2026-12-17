@@ -1,211 +1,314 @@
-from datetime import datetime, timezone
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from faker import Faker
-from pydantic import ValidationError
-from referentiel.value_objects.siret import SIRET
 from referentiel.value_objects.verse import Verse
 from rest_framework import status
 
-from application.identite.services.organisme_query_service_interface import (
-    OrganismeReadModel,
+from application.identite.context_services.permission_service import (
+    PermissionService,
 )
-from application.identite.usecases.list_organismes import (
-    ListOrganismesCommand,
+from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.commons.models import AuditLogModel
+from infrastructure.django_apps.recruteur.models.organisme import (
+    OrganismeModel,
+    OrganismeQuerySet,
 )
-from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
-from domain.identite.errors.organisme_permission_errors import (
-    OperationOrganismeRefusee,
+from infrastructure.django_apps.users.models import UserModel
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeAgentDjangoFactory,
+    OrganismeDjangoFactory,
 )
-from infrastructure.factories.identite.organisme_factory import OrganismeFactory
-from infrastructure.factories.seed_recruteur_datas import _ORGANISME_UUID
-from tests.utils.dates import datetime_to_drf_representation, datetime_to_str
+from infrastructure.factories.identite.utilisateur_django_factory import (
+    UtilisateurDjangoFactory,
+)
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementDjangoFactory,
+)
+from tests.utils.dates import datetime_to_drf_representation
 
 fake = Faker("fr_FR")
 
-ORGANISME_UUID = fake.uuid4()
 ORGANISME_URL = reverse("recruteur:organismes")
-
-
-def _invalid_siret_error() -> ValidationError:
-    try:
-        SIRET(code="not-a-siret")
-    except ValidationError as err:
-        return err
-    raise AssertionError("expected SIRET validation to fail")
+VALID_SIRET = fake.siret().replace(" ", "")
+NOMBRE_REQUETES_ATTENDU = 5  # session, user, count, organismes, superviseurs
+INVALID_CHECKSUM_SIRET = VALID_SIRET[:-1] + str((int(VALID_SIRET[-1]) + 1) % 10)
+PERMISSION_DENIED = {"code": "permission_denied", "message": "Accès refusé."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
 
 
 @pytest.fixture
-def container():
-    with patch(
-        "presentation.recruteur.views.organismes.create_identite_container"
-    ) as mock:
-        instance = MagicMock()
-        mock.return_value = instance
-        yield instance
+def staff_client(api_client):
+    api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
+    return api_client
 
 
-siret = fake.siret().replace(" ", "")
+def _body(**overrides):
+    return {
+        "nom": fake.company(),
+        "siret": VALID_SIRET,
+        "versant": Verse.FPE.value,
+        "gestion_ats": True,
+        **overrides,
+    }
 
 
-class TestOrganismesView:
+def _post(client, body):
+    return client.post(ORGANISME_URL, body, format="json")
+
+
+class TestListOrganismes:
     def test_anonymous_access_is_unauthorized(self, api_client):
         response = api_client.get(ORGANISME_URL)
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-    def test_get_returns_organismes(
-        self,
-        container,
-        authenticated_client,
-    ):
-        mock_usecase = MagicMock()
-        organismes = OrganismeFactory.create_entity_batch(
-            gestion_ats=True,
-            date_creation=datetime(2025, 10, 1),
-            date_derniere_activite=datetime.now(timezone.utc),
+    def test_get_returns_organismes(self, staff_client):
+        organisme = OrganismeDjangoFactory(gestion_ats=True)
+        RecrutementDjangoFactory(organisme=organisme)
+        superviseur = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.SUPERVISEUR.value
         )
-        expected_result = [
-            OrganismeReadModel(
-                entity_id=organisme.entity_id,
-                name=organisme.nom,
-                siret=organisme.siret,
-                verse=organisme.versant,
-                managed_ats=organisme.gestion_ats,
-                creation_date=organisme.date_creation,
-                last_activity_date=organisme.date_derniere_activite,
-                number_agents=5,
-                number_published_offers=100,
-            )
-            for organisme in organismes
-        ]
+        OrganismeAgentDjangoFactory(
+            organisme=organisme,
+            role=AgentOrganismeRole.SUPERVISEUR.value,
+            date_revocation=timezone.now(),
+        )
+        OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.AGENT.value
+        )
 
-        mock_usecase.execute.return_value = expected_result
-        container.list_organismes_usecase.return_value = mock_usecase
-        response = authenticated_client.get(ORGANISME_URL)
+        response = staff_client.get(ORGANISME_URL)
 
-        mock_usecase.execute.assert_called_once()
-        (called_command,), _ = mock_usecase.execute.call_args
-        assert isinstance(called_command, ListOrganismesCommand)
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == [
-            {
-                "organisme_uuid": str(organisme.entity_id),
-                "nom": organisme.name,
-                "versant": organisme.verse.value,
-                "siret": str(organisme.siret),
-                "gestionnaire": None,
-                "gestion_ats": organisme.managed_ats,
-                # TODO : inspect the origin of these divergent formats
-                "date_creation": datetime_to_drf_representation(
-                    organisme.creation_date
-                ),
-                "date_derniere_activite": datetime_to_str(organisme.last_activity_date),
-                "nombre_agents": 5,
-                "nombre_offres_publiees": 100,
-            }
-            for organisme in expected_result
-        ]
+        organisme.refresh_from_db()
+        matching = next(
+            o for o in response.json()["results"] if o["uuid"] == str(organisme.id)
+        )
+        last_activity = max(
+            organisme.updated_at,
+            *organisme.agents_liaisons.values_list("updated_at", flat=True),
+        )
+        assert matching == {
+            "uuid": str(organisme.id),
+            "nom": organisme.nom,
+            "versant": organisme.versant,
+            "siret": organisme.siret,
+            "superviseurs": superviseur.agent.utilisateur.get_full_name(),
+            "gestion_ats": True,
+            "date_creation": datetime_to_drf_representation(organisme.created_at),
+            "date_derniere_activite": datetime_to_drf_representation(last_activity),
+            "nombre_agents": 2,
+            "nombre_offres_publiees": 1,
+            "authorized_actions": [
+                action.value
+                for action in PermissionAction
+                if action
+                in {
+                    *PermissionService().authorized_actions_organisme(
+                        AgentOrganismeRole.SUPERVISEUR,
+                        utilisateur=UserModel(is_staff=True),
+                        organisme_id=organisme.id,
+                        organisme_ids_responsable=frozenset(),
+                    ),
+                    PermissionAction.UPDATE_ORGANISME,
+                }
+            ],
+        }
 
-    @pytest.mark.parametrize(
-        ("exception", "expected_status", "expected_body"),
-        [
-            (
-                OperationOrganismeRefusee(),
-                status.HTTP_403_FORBIDDEN,
-                {"error": OperationOrganismeRefusee().message},
-            ),
-            (
-                Exception("unexpected"),
-                status.HTTP_500_INTERNAL_SERVER_ERROR,
-                {"error": "Unexpected error"},
-            ),
-        ],
-    )
-    def test_get_returns_error_from_usecase(
-        self,
-        container,
-        authenticated_client,
-        exception,
-        expected_status,
-        expected_body,
+    def test_get_query_count_does_not_grow_with_organismes(
+        self, staff_client, django_assert_num_queries
     ):
-        mock_usecase = MagicMock()
-        mock_usecase.execute.side_effect = exception
-        container.list_organismes_usecase.return_value = mock_usecase
+        OrganismeDjangoFactory()
+        with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
+            response = staff_client.get(ORGANISME_URL)
+        assert response.status_code == status.HTTP_200_OK
+
+        for organisme in OrganismeDjangoFactory.create_batch(3):
+            OrganismeAgentDjangoFactory.create_batch(5, organisme=organisme)
+            RecrutementDjangoFactory.create_batch(5, organisme=organisme)
+
+        with django_assert_num_queries(NOMBRE_REQUETES_ATTENDU):
+            response = staff_client.get(ORGANISME_URL)
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_get_paginates_with_taille(self, staff_client):
+        total, taille = 3, 2
+        OrganismeDjangoFactory.create_batch(total)
+
+        response = staff_client.get(ORGANISME_URL, {"taille": taille})
+
+        body = response.json()
+        assert response.status_code == status.HTTP_200_OK
+        assert body["count"] == total
+        assert len(body["results"]) == taille
+        assert body["next"] is not None
+
+    @pytest.mark.parametrize("filtre", ["mairie", "  MAIRIE ", "mAiRiE", "mâirié"])
+    def test_get_filter_by_name_ignores_case_and_accents(self, staff_client, filtre):
+        cible = OrganismeDjangoFactory(nom="Mairie de Lyon")
+        OrganismeDjangoFactory(nom="Préfecture du Rhône")
+
+        response = staff_client.get(ORGANISME_URL, {"filter": filtre})
+
+        assert [r["uuid"] for r in response.json()["results"]] == [str(cible.id)]
+
+    @pytest.mark.parametrize("filtre", ["%%%", "_airie", "mai%"])
+    def test_get_filter_by_name_escapes_like_wildcards(self, staff_client, filtre):
+        OrganismeDjangoFactory(nom="Mairie de Lyon")
+
+        response = staff_client.get(ORGANISME_URL, {"filter": filtre})
+
+        assert response.json()["count"] == 0
+
+    @pytest.mark.parametrize("filtre", ["12345678", "123 456 78", " 1234 "])
+    def test_get_filter_by_siret_strips_spaces(self, staff_client, filtre):
+        cible = OrganismeDjangoFactory(siret="12345678901234")
+        OrganismeDjangoFactory(siret="99999999999999")
+
+        response = staff_client.get(ORGANISME_URL, {"filter": filtre})
+
+        assert [r["uuid"] for r in response.json()["results"]] == [str(cible.id)]
+
+    def test_get_filter_with_digits_does_not_search_name(self, staff_client):
+        OrganismeDjangoFactory(nom="Bureau 123", siret="99999999999999")
+
+        response = staff_client.get(ORGANISME_URL, {"filter": "123"})
+
+        assert response.json()["count"] == 0
+
+    @pytest.mark.parametrize("filtre", ["", "ab", " a ", "12", "1 2", "a b"])
+    def test_get_filter_under_three_chars_is_ignored(self, staff_client, filtre):
+        total = 2
+        OrganismeDjangoFactory.create_batch(total)
+
+        response = staff_client.get(ORGANISME_URL, {"filter": filtre})
+
+        assert response.json()["count"] == total
+
+    def test_get_filter_over_max_length_is_rejected(self, staff_client):
+        response = staff_client.get(ORGANISME_URL, {"filter": "a" * 101})
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["filter"]
+
+    def test_get_filter_at_max_length_is_accepted(self, staff_client):
+        response = staff_client.get(ORGANISME_URL, {"filter": "a" * 100})
+
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_get_filter_excludes_deleted_organismes(self, staff_client):
+        OrganismeDjangoFactory(nom="Mairie de Lyon", supprime_le=timezone.now())
+
+        response = staff_client.get(ORGANISME_URL, {"filter": "mairie"})
+
+        assert response.json()["count"] == 0
+
+    def test_get_refuses_non_staff(self, authenticated_client):
         response = authenticated_client.get(ORGANISME_URL)
 
-        assert response.status_code == expected_status
-        assert response.json() == expected_body
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == PERMISSION_DENIED
 
-    def test_post_create_organisme(
-        self,
-        container,
-        authenticated_client,
-    ):
-        mock_usecase = MagicMock()
-        organisme = OrganismeFactory.create_entity(entity_id=_ORGANISME_UUID)
-        mock_usecase.execute.return_value = organisme
-        container.create_organisme_usecase.return_value = mock_usecase
-        body = {
-            "nom": organisme.nom,
-            "siret": organisme.siret.code,
-            "versant": fake.random_choices(
-                [Verse.FPE.value, Verse.FPT.value, Verse.FPH.value]
-            ),
-            "gestion_ats": organisme.gestion_ats,
-        }
-        response = authenticated_client.post(ORGANISME_URL, body)
+    def test_get_returns_500_on_unexpected_error(self, staff_client):
+        with patch.object(
+            OrganismeQuerySet, "with_counts", side_effect=Exception("unexpected")
+        ):
+            response = staff_client.get(ORGANISME_URL)
+
+        assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        assert response.json() == SERVER_ERROR
+
+
+class TestCreateOrganisme:
+    def test_anonymous_access_is_unauthorized(self, api_client):
+        response = _post(api_client, _body())
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_staff_creates_and_persists_the_organisme(self, staff_client):
+        body = _body()
+
+        response = _post(staff_client, body)
+
         assert response.status_code == status.HTTP_201_CREATED
-        assert response.json()["organisme_uuid"] == str(organisme.entity_id)
-        assert response.json()["gestion_ats"] == organisme.gestion_ats
+        organisme = OrganismeModel.objects.get(siret=VALID_SIRET)
+        assert response.json() == {
+            "uuid": str(organisme.id),
+            "nom": body["nom"],
+            "versant": Verse.FPE.value,
+            "siret": VALID_SIRET,
+            "superviseurs": "",
+            "gestion_ats": True,
+            "date_derniere_activite": datetime_to_drf_representation(
+                organisme.date_derniere_activite
+            ),
+            "date_creation": datetime_to_drf_representation(organisme.date_creation),
+        }
+
+    def test_refuses_non_staff(self, authenticated_client):
+        response = _post(authenticated_client, _body())
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == PERMISSION_DENIED
+        assert not OrganismeModel.objects.exists()
+        assert not AuditLogModel.objects.exists()
+
+    def test_refuses_existing_siret(self, staff_client):
+        OrganismeDjangoFactory(siret=VALID_SIRET)
+
+        response = _post(staff_client, _body())
+
+        assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json() == {
+            "code": "siret_already_exists",
+            "message": "Un organisme avec ce SIRET existe déjà.",
+        }
+        assert OrganismeModel.objects.count() == 1
+        assert not AuditLogModel.objects.exists()
+
+    def test_refuses_siret_with_invalid_checksum(self, staff_client):
+        response = _post(staff_client, _body(siret=INVALID_CHECKSUM_SIRET))
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        body = response.json()
+        assert body["code"] == "invalid"
+        assert body["fields"] == {"siret": ["SIRET invalide."]}
+        assert not OrganismeModel.objects.exists()
 
     @pytest.mark.parametrize(
-        ("exception", "expected_status", "expected_body"),
+        ("overrides", "invalid_field"),
         [
-            (
-                OrganismeSiretExisteDeja(siret),
-                status.HTTP_400_BAD_REQUEST,
-                {"error": OrganismeSiretExisteDeja(siret).message},
-            ),
-            (
-                _invalid_siret_error(),
-                status.HTTP_400_BAD_REQUEST,
-                {"error": str(_invalid_siret_error())},
-            ),
-            (
-                OperationOrganismeRefusee(),
-                status.HTTP_403_FORBIDDEN,
-                {"error": OperationOrganismeRefusee().message},
-            ),
-            (
-                Exception("unexpected"),
-                status.HTTP_500_INTERNAL_SERVER_ERROR,
-                {"error": "Unexpected error"},
-            ),
+            ({"nom": ""}, "nom"),
+            ({"siret": "123"}, "siret"),
+            ({"siret": "1" * 15}, "siret"),
+            ({"versant": "UNKNOWN"}, "versant"),
+            ({"gestion_ats": None}, "gestion_ats"),
         ],
     )
-    def test_post_returns_error_from_usecase(
-        self,
-        container,
-        authenticated_client,
-        exception,
-        expected_status,
-        expected_body,
-    ):
-        mock_usecase = MagicMock()
-        mock_usecase.execute.side_effect = exception
-        container.create_organisme_usecase.return_value = mock_usecase
-        body = {
-            "nom": fake.name(),
-            "siret": siret,
-            "versant": fake.random_choices(
-                [Verse.FPE.value, Verse.FPT.value, Verse.FPH.value]
-            ),
-            "gestion_ats": fake.boolean(),
-        }
-        response = authenticated_client.post(ORGANISME_URL, body)
+    def test_refuses_invalid_body(self, staff_client, overrides, invalid_field):
+        response = _post(staff_client, _body(**overrides))
 
-        assert response.status_code == expected_status
-        assert response.json() == expected_body
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == [invalid_field]
+        assert not OrganismeModel.objects.exists()
+
+    @pytest.mark.parametrize(
+        "missing_field", ["nom", "siret", "versant", "gestion_ats"]
+    )
+    def test_refuses_missing_field(self, staff_client, missing_field):
+        body = _body()
+        del body[missing_field]
+
+        response = _post(staff_client, body)
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == [missing_field]

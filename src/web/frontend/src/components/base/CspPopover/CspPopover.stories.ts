@@ -11,11 +11,11 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     controls: {
-      include: ['open', 'side', 'align'],
+      include: ['open', 'side', 'align', 'padding', 'collisionPadding'],
     },
     docs: {
       description: {
-        component: 'Popover générique construit sur la primitive `reka-ui`. Affiche un contenu flottant ancré à un déclencheur via le slot `trigger`. Gère le focus, la touche Échap et le clic extérieur. Le slot par défaut reçoit le contenu libre.',
+        component: 'Popover générique construit sur la primitive `reka-ui`. Affiche un contenu flottant ancré au déclencheur du slot `trigger`. Avec le slot `anchor`, le popover s\'ancre à l\'élément du slot et s\'ouvre par `v-model:open`. Gère le focus, la touche Échap et le clic extérieur. Le slot par défaut reçoit le contenu libre.',
       },
     },
     layout: 'centered',
@@ -46,7 +46,25 @@ const meta = {
         defaultValue: { summary: 'start' },
       },
     },
+    padding: {
+      control: { type: 'radio' },
+      options: ['default', 'menu'] satisfies NonNullable<CspPopoverProps['padding']>[],
+      description: 'Marge intérieure : `default` pour un contenu libre, `menu` pour une liste d\'options.',
+      table: {
+        type: { summary: 'default | menu' },
+        defaultValue: { summary: 'default' },
+      },
+    },
+    collisionPadding: {
+      control: { type: 'number' },
+      description: 'Marge en pixels que le popover garde avec les bords de l\'écran.',
+      table: {
+        type: { summary: 'number' },
+        defaultValue: { summary: '16' },
+      },
+    },
     trigger: { control: false, table: { disable: true } },
+    anchor: { control: false, table: { disable: true } },
     default: { control: false, table: { disable: true } },
     class: { control: false, table: { disable: true } },
     style: { control: false, table: { disable: true } },
@@ -58,6 +76,8 @@ const meta = {
   args: {
     side: 'bottom',
     align: 'start',
+    padding: 'default',
+    collisionPadding: 16,
   },
   render: (args: CspPopoverProps) => ({
     components: { CspPopover, CspButton },
@@ -159,6 +179,29 @@ export const Alignments: Story = {
             <p class="text-sm">Contenu libre du popover</p>
           </CspPopover>
         </div>
+      </div>
+    `,
+  }),
+}
+
+export const Anchored: Story = {
+  name: 'Ancré à un élément',
+  render: (args: CspPopoverProps) => ({
+    components: { CspPopover, CspButton },
+    setup() {
+      const { open, handleUpdateOpen } = useStoryOpenState(args)
+
+      return { args, open, handleUpdateOpen }
+    },
+    template: `
+      <div class="flex gap-4 items-center">
+        <CspButton label="Ouvrir le popover" variant="secondary" @click="handleUpdateOpen(true)" />
+        <CspPopover v-bind="args" :open="open" @update:open="handleUpdateOpen">
+          <template #anchor>
+            <span class="text-sm">Élément d'ancrage</span>
+          </template>
+          <p class="text-sm">Contenu libre du popover.</p>
+        </CspPopover>
       </div>
     `,
   }),

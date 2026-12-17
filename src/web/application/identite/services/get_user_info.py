@@ -1,0 +1,61 @@
+from typing import NamedTuple
+from uuid import UUID
+
+from application.identite.context_services.permission_service import (
+    PermissionService,
+)
+from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
+from infrastructure.django_apps.recruteur.models.recrutement import (
+    RecrutementAgentModel,
+)
+from infrastructure.django_apps.users.models import UserModel
+
+
+class OrganismeDetails(NamedTuple):
+    uuid: UUID
+    nom: str
+    authorized_actions: list[str]
+
+
+class UtilisateurDetails(NamedTuple):
+    utilisateur: UserModel
+    authorized_actions: list[str]
+    organismes: list[OrganismeDetails]
+
+
+def get_user_info(*, utilisateur: UserModel) -> UtilisateurDetails:
+    permissions = PermissionService()
+    liaisons = (
+        OrganismeAgentModel.objects.by_agent(utilisateur.username)
+        .with_organisme()
+        .order_by("organisme__nom", "organisme_id")
+    )
+    organisme_ids_responsable = {
+        liaison.recrutement.organisme_id
+        for liaison in RecrutementAgentModel.objects.organisme_as_responsable(
+            utilisateur.username
+        )
+    }
+    return UtilisateurDetails(
+        utilisateur=utilisateur,
+        authorized_actions=[
+            action.value for action in permissions.authorized_actions_user(utilisateur)
+        ],
+        organismes=[
+            OrganismeDetails(
+                uuid=liaison.organisme_id,
+                nom=liaison.organisme.nom,
+                authorized_actions=[
+                    action.value
+                    for action in permissions.authorized_actions_organisme(
+                        AgentOrganismeRole(liaison.role),
+                        utilisateur=utilisateur,
+                        organisme_id=liaison.organisme_id,
+                        organisme_ids_responsable=organisme_ids_responsable,
+                    )
+                ],
+            )
+            for liaison in liaisons
+        ],
+    )

@@ -1,7 +1,8 @@
-<script setup lang="ts" generic="TRow">
+<script setup lang="ts" generic="TRow extends RowData">
 import type {
   Column,
   Row,
+  RowData,
   SortingState,
   Updater,
 } from '@tanstack/vue-table'
@@ -9,18 +10,19 @@ import type {
   CspColumnDef,
   CspTableAlign,
   CspTableCellValue,
+  CspTableFeatures,
+  CspTableSize,
+  CspTableSort,
 } from './table'
 import {
   createColumnHelper,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
+  useTable,
 } from '@tanstack/vue-table'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
+import { CSP_TABLE_FEATURES, EMPTY_CELL_TEXT, isEmptyCellValue } from './table'
 
 const props = withDefaults(defineProps<{
   rows: TRow[]
@@ -30,8 +32,9 @@ const props = withDefaults(defineProps<{
   selectionMode?: 'none' | 'checkbox' | 'row'
   activationMode?: 'none' | 'row' | 'cell'
   selectedIds?: Set<string>
+  currentId?: string
   selectionLabel?: (row: TRow) => string
-  size?: 'sm' | 'md' | 'lg'
+  size?: CspTableSize
   pageSize?: number
   manual?: boolean
   rowCount?: number
@@ -49,19 +52,19 @@ const emit = defineEmits<{
   toggleAll: [visibleIds: string[]]
   activate: [id: string]
 }>()
-const sort = defineModel<{ id: string, desc: boolean } | null>('sort', { default: null })
+const sort = defineModel<CspTableSort | null>('sort', { default: null })
 const page = defineModel<number>('page', { default: 1 })
 
-const columnHelper = createColumnHelper<TRow>()
+const columnHelper = createColumnHelper<CspTableFeatures, TRow>()
 
 const tableColumns = computed(() =>
-  props.columns.map(col =>
+  columnHelper.columns(props.columns.map(col =>
     columnHelper.accessor((row: TRow) => col.accessor?.(row) ?? '', {
       id: col.id,
       enableSorting: col.sortable ?? false,
-      meta: { align: col.align, width: col.width, wrapHeader: col.wrapHeader, label: col.header, cellComponent: col.cellComponent },
+      meta: { align: col.align, width: col.width, minWidth: col.minWidth, wrapHeader: col.wrapHeader, hideHeader: col.hideHeader, label: col.header, cellComponent: col.cellComponent },
     }),
-  ),
+  )),
 )
 
 const sortingState = computed<SortingState>(() => (sort.value ? [sort.value] : []))
@@ -79,7 +82,8 @@ function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
     : updater
 }
 
-const table = useVueTable({
+const table = useTable<CspTableFeatures, TRow>({
+  features: CSP_TABLE_FEATURES,
   get data() {
     return props.rows
   },
@@ -95,15 +99,13 @@ const table = useVueTable({
     },
   },
   getRowId: row => props.rowKey(row),
+  autoResetPageIndex: false,
   enableMultiSort: false,
   manualSorting: props.manual,
   manualPagination: props.manual,
   get rowCount() {
     return props.manual ? props.rowCount : undefined
   },
-  getCoreRowModel: getCoreRowModel(),
-  getSortedRowModel: getSortedRowModel(),
-  getPaginationRowModel: getPaginationRowModel(),
   onSortingChange: (updater) => {
     const next = resolveUpdater(updater, sortingState.value)
     sort.value = next.length ? { id: next[0].id, desc: next[0].desc } : null
@@ -117,6 +119,35 @@ const table = useVueTable({
 const headers = computed(() => table.getHeaderGroups()[0]?.headers ?? [])
 const displayRows = computed(() => table.getRowModel().rows)
 const visibleIds = computed(() => displayRows.value.map(row => row.id))
+
+const sortedRowIds = computed(() => table.getSortedRowModel().rows.map(row => row.id))
+
+function pageOf(id: string | undefined): number | null {
+  const index = id === undefined ? -1 : sortedRowIds.value.indexOf(id)
+  return index === -1 ? null : Math.floor(index / effectivePageSize.value) + 1
+}
+
+function hasSameRows(ids: string[], previous: string[]): boolean {
+  const previousIds = new Set(previous)
+  return ids.length === previousIds.size && ids.every(id => previousIds.has(id))
+}
+
+watch([sortedRowIds, sort], ([ids, currentSort], [previousIds, previousSort]) => {
+  if (props.manual || ids.join() === previousIds.join()) {
+    return
+  }
+  const refreshed = currentSort === previousSort && hasSameRows(ids, previousIds)
+  page.value = pageOf(props.currentId) ?? (refreshed ? page.value : 1)
+})
+
+watch(() => props.currentId, (id) => {
+  const current = pageOf(id)
+  if (current !== null) {
+    page.value = current
+  }
+}, { immediate: true })
+
+defineExpose({ sortedRowIds, visibleIds })
 const hasRowSelection = computed(() => props.selectionMode === 'row')
 const hasSelectionColumn = computed(() => props.selectionMode !== 'none')
 
@@ -125,7 +156,7 @@ const hasRowActivation = computed(
 )
 const hasCellActivation = computed(() => props.activationMode === 'cell')
 
-const colspan = computed(() => table.getVisibleLeafColumns().length + (hasSelectionColumn.value ? 1 : 0))
+const colspan = computed(() => table.getAllLeafColumns().length + (hasSelectionColumn.value ? 1 : 0))
 
 const allVisibleSelected = computed(() => {
   if (!props.selectedIds || visibleIds.value.length === 0) {
@@ -169,15 +200,16 @@ function toggleRowSelection(id: string): void {
   emit('toggleRow', id)
 }
 
-function columnAlign(column: Column<TRow, unknown>): CspTableAlign | undefined {
+function columnAlign(column: Column<CspTableFeatures, TRow, unknown>): CspTableAlign | undefined {
   return column.columnDef.meta?.align
 }
 
-function columnWidth(column: Column<TRow, unknown>): string | undefined {
-  return column.columnDef.meta?.width
+function columnStyle(column: Column<CspTableFeatures, TRow, unknown>): { width?: string, minWidth?: string } {
+  const { width, minWidth } = column.columnDef.meta ?? {}
+  return { width, minWidth }
 }
 
-function columnLabel(column: Column<TRow, unknown>): string {
+function columnLabel(column: Column<CspTableFeatures, TRow, unknown>): string {
   return column.columnDef.meta?.label ?? column.id
 }
 
@@ -188,7 +220,7 @@ function alignClass(align: CspTableAlign | undefined, base: 'th' | 'td'): string
   return `csp-table__${base}--${align}`
 }
 
-function ariaSort(column: Column<TRow, unknown>): 'ascending' | 'descending' | 'none' {
+function ariaSort(column: Column<CspTableFeatures, TRow, unknown>): 'ascending' | 'descending' | 'none' {
   const direction = column.getIsSorted()
   if (direction === 'asc') {
     return 'ascending'
@@ -199,7 +231,7 @@ function ariaSort(column: Column<TRow, unknown>): 'ascending' | 'descending' | '
   return 'none'
 }
 
-function sortIconName(column: Column<TRow, unknown>): string {
+function sortIconName(column: Column<CspTableFeatures, TRow, unknown>): string {
   const direction = column.getIsSorted()
   if (direction === 'asc') {
     return 'ri:arrow-up-line'
@@ -210,22 +242,22 @@ function sortIconName(column: Column<TRow, unknown>): string {
   return 'ri:expand-up-down-line'
 }
 
-function isRowSelected(row: Row<TRow>): boolean {
+function isRowSelected(row: Row<CspTableFeatures, TRow>): boolean {
   return props.selectedIds?.has(row.id) ?? false
 }
 
-function rowSelectionLabel(row: Row<TRow>): string {
+function rowSelectionLabel(row: Row<CspTableFeatures, TRow>): string {
   return props.selectionLabel?.(row.original) ?? 'Sélectionner la ligne'
 }
 
 function formatValue(value: CspTableCellValue): string {
-  if (value === null || value === undefined || value === '') {
-    return '-'
+  if (isEmptyCellValue(value)) {
+    return EMPTY_CELL_TEXT
   }
   return String(value)
 }
 
-function onRowClick(row: Row<TRow>): void {
+function onRowClick(row: Row<CspTableFeatures, TRow>): void {
   if (hasRowSelection.value) {
     emit('toggleRow', row.id)
     return
@@ -287,7 +319,7 @@ function onActivate(id: string): void {
               class="csp-table__th"
               :class="[alignClass(columnAlign(header.column), 'th'), { 'csp-table__th--wrap': header.column.columnDef.meta?.wrapHeader }]"
               :aria-sort="header.column.getCanSort() ? ariaSort(header.column) : undefined"
-              :style="columnWidth(header.column) ? { width: columnWidth(header.column) } : undefined"
+              :style="columnStyle(header.column)"
             >
               <slot
                 :name="`header-${header.column.id}`"
@@ -311,7 +343,10 @@ function onActivate(id: string): void {
                     :size="14"
                   />
                 </button>
-                <span v-else>{{ columnLabel(header.column) }}</span>
+                <span
+                  v-else
+                  :class="{ 'sr-only': header.column.columnDef.meta?.hideHeader }"
+                >{{ columnLabel(header.column) }}</span>
               </slot>
             </th>
           </tr>
@@ -337,8 +372,10 @@ function onActivate(id: string): void {
             :class="{
               'csp-table__row--selected': isRowSelected(row),
               'csp-table__row--selectable': hasRowSelection || hasRowActivation,
+              'csp-table__row--current': row.id === currentId,
             }"
             :aria-selected="hasSelectionColumn ? isRowSelected(row) : undefined"
+            :aria-current="row.id === currentId ? 'true' : undefined"
             @click="onRowClick(row)"
           >
             <td
@@ -360,11 +397,11 @@ function onActivate(id: string): void {
             </td>
 
             <td
-              v-for="cell in row.getVisibleCells()"
+              v-for="cell in row.getAllCells()"
               :key="cell.id"
               class="csp-table__td"
               :class="alignClass(columnAlign(cell.column), 'td')"
-              :style="columnWidth(cell.column) ? { width: columnWidth(cell.column) } : undefined"
+              :style="columnStyle(cell.column)"
             >
               <slot
                 :name="`cell-${cell.column.id}`"
@@ -390,7 +427,7 @@ function onActivate(id: string): void {
     </div>
 
     <div
-      v-if="$slots.footer || pageSize"
+      v-if="$slots.footer || (pageSize && paginationContext.pageCount > 1)"
       class="csp-table__footer"
     >
       <slot
@@ -415,35 +452,21 @@ function onActivate(id: string): void {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+@use './table-sizes' as table;
+
 .csp-table-wrapper {
   width: 100%;
-  border: 1px solid var(--border-default-grey);
-  background: var(--background-default-grey);
+  border: 1px solid var(--csp-surface-border-color);
+  border-radius: var(--csp-surface-radius);
+  background: var(--csp-surface-background);
   overflow: hidden;
 
-  &.csp-table-wrapper--sm {
-    --csp-table-row-height: 2rem;
-    --csp-table-header-padding: 0.5rem 0.75rem;
-    --csp-table-footer-padding: 0.5rem 0.25rem 0.5rem 0.75rem;
-    --csp-table-cell-padding: 0.5rem 0.75rem;
-  }
-
-  &.csp-table-wrapper--md {
-    --csp-table-row-height: 3.25rem;
-    --csp-table-header-padding: 0.75rem 0.75rem;
-    --csp-table-footer-padding: 0.75rem 0.25rem 0.5rem 0.75rem;
-    --csp-table-cell-padding: 0.75rem 0.75rem;
-  }
-
-  &.csp-table-wrapper--lg {
-    --csp-table-row-height: 4rem;
-    --csp-table-header-padding: 0.75rem 1rem;
-    --csp-table-footer-padding: 0.75rem 0.25rem 0.75rem 1rem;
-    --csp-table-cell-padding: 0.75rem 1rem;
-  }
+  @include table.sizes;
 }
 
 .csp-table__scroll {
+  position: relative;
   width: 100%;
   overflow-x: auto;
 
@@ -462,13 +485,13 @@ function onActivate(id: string): void {
 
 .csp-table__head {
   background: var(--background-alt-grey);
-  border-bottom: 1px solid var(--border-default-grey);
+  border-bottom: 1px solid var(--csp-divider-color);
 }
 
 .csp-table__th {
   padding: var(--csp-table-header-padding);
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-mention-grey);
   white-space: nowrap;
 }
@@ -493,8 +516,9 @@ function onActivate(id: string): void {
   background: none;
   border: none;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: inherit;
+  text-align: inherit;
   cursor: pointer;
 
   &:hover {
@@ -519,7 +543,8 @@ function onActivate(id: string): void {
 
 .csp-table__row {
   height: var(--csp-table-row-height);
-  border-bottom: 1px solid var(--border-default-grey);
+  border-bottom: 1px solid var(--csp-divider-color);
+  transition: background-color var(--csp-motion-duration-state);
 
   &:last-child {
     border-bottom: none;
@@ -541,6 +566,11 @@ function onActivate(id: string): void {
     outline: 2px solid var(--csp-focus-ring-color);
     outline-offset: -2px;
   }
+}
+
+.csp-table__row--current {
+  outline: 2px solid var(--border-plain-info);
+  outline-offset: -2px;
 }
 
 .csp-table__row--selected {
@@ -581,23 +611,23 @@ function onActivate(id: string): void {
 }
 
 .csp-table__empty {
-  padding: 2rem 0.75rem;
+  padding: var(--csp-space-8) var(--csp-space-3);
   text-align: center;
   color: var(--text-mention-grey);
 }
 
 .csp-table__footer {
   padding: var(--csp-table-footer-padding);
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--csp-divider-color);
   background: var(--background-alt-grey);
 }
 
 .csp-table__footer-default {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--csp-space-3);
 
-  @media (min-width: 768px) {
+  @include bp.from(bp.$md) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;

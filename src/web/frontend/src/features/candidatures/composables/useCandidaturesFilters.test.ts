@@ -1,11 +1,12 @@
 import type {
   EtapeRecrutement,
-  EtapeRecrutementDetailedCandidatures,
-  PaginatedCandidatureListeList,
+  KanbanColumn,
+  RecrutementListe,
 } from '../types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, ref, shallowRef } from 'vue'
-import { useCandidaturesFilters } from './useCandidaturesFilters'
+import { nextTick, shallowRef } from 'vue'
+import { withScope } from '@/test/scope'
+import { createCandidaturesFilters } from './useCandidaturesFilters'
 
 const ETAPE_RECEPTION = 'cccccccc-0001-0001-0001-000000000001'
 const ETAPE_PRESELECTION = 'cccccccc-0001-0001-0001-000000000002'
@@ -13,16 +14,16 @@ const ETAPE_ENTRETIEN = 'cccccccc-0001-0001-0001-000000000003'
 
 function makeRecrutementEtapes(): EtapeRecrutement[] {
   return [
-    { etape_uuid: ETAPE_RECEPTION, nom: 'Réception des candidatures', categorie: 'ENTREE' },
-    { etape_uuid: ETAPE_PRESELECTION, nom: 'Présélection', categorie: 'EN_COURS' },
-    { etape_uuid: ETAPE_ENTRETIEN, nom: 'Entretien', categorie: 'EN_COURS' },
+    { uuid: ETAPE_RECEPTION, nom: 'Réception des candidatures', categorie: 'ENTREE' },
+    { uuid: ETAPE_PRESELECTION, nom: 'Présélection', categorie: 'EN_COURS' },
+    { uuid: ETAPE_ENTRETIEN, nom: 'Entretien', categorie: 'EN_COURS' },
   ]
 }
 
-function makeEtapes(): EtapeRecrutementDetailedCandidatures[] {
+function makeEtapes(): KanbanColumn[] {
   return [
     {
-      etape_uuid: ETAPE_RECEPTION,
+      uuid: ETAPE_RECEPTION,
       nom: 'Réception des candidatures',
       categorie: 'ENTREE',
       candidatures: [
@@ -30,18 +31,22 @@ function makeEtapes(): EtapeRecrutementDetailedCandidatures[] {
           uuid: 'dddddddd-0001-0001-0001-000000000001',
           date_soumission: '2025-06-10T09:15:00Z',
           date_derniere_activite: '2025-06-11T10:00:00Z',
+          unread_conversations: 0,
+          tags: [],
           candidat: { uuid: 'eeeeeeee-0001', nom: 'Dupont', prenom: 'Alice' },
         },
         {
           uuid: 'dddddddd-0001-0001-0001-000000000002',
           date_soumission: '2025-06-11T14:30:00Z',
           date_derniere_activite: '2025-06-12T09:15:00Z',
+          unread_conversations: 0,
+          tags: [],
           candidat: { uuid: 'eeeeeeee-0002', nom: 'Martin', prenom: 'Bruno' },
         },
       ],
     },
     {
-      etape_uuid: ETAPE_PRESELECTION,
+      uuid: ETAPE_PRESELECTION,
       nom: 'Présélection',
       categorie: 'EN_COURS',
       candidatures: [
@@ -49,6 +54,8 @@ function makeEtapes(): EtapeRecrutementDetailedCandidatures[] {
           uuid: 'dddddddd-0001-0001-0001-000000000005',
           date_soumission: '2025-06-08T10:00:00Z',
           date_derniere_activite: '2025-06-11T10:00:00Z',
+          unread_conversations: 0,
+          tags: [],
           candidat: { uuid: 'eeeeeeee-0005', nom: 'Bernard', prenom: 'Élise' },
         },
       ],
@@ -56,7 +63,7 @@ function makeEtapes(): EtapeRecrutementDetailedCandidatures[] {
   ]
 }
 
-function makeListe(): PaginatedCandidatureListeList {
+function makeListe(): RecrutementListe {
   return {
     count: 3,
     next: null,
@@ -66,47 +73,43 @@ function makeListe(): PaginatedCandidatureListeList {
         uuid: 'dddddddd-0001-0001-0001-000000000001',
         date_soumission: '2025-06-10T09:15:00Z',
         date_derniere_activite: '2025-06-11T10:00:00Z',
+        unread_conversations: 0,
+        tags: [],
         candidat: { uuid: 'eeeeeeee-0001', nom: 'Dupont', prenom: 'Alice' },
-        etape: { etape_uuid: ETAPE_RECEPTION, nom: 'Réception des candidatures', categorie: 'ENTREE' },
+        etape: { uuid: ETAPE_RECEPTION, nom: 'Réception des candidatures', categorie: 'ENTREE' },
       },
       {
         uuid: 'dddddddd-0001-0001-0001-000000000002',
         date_soumission: '2025-06-11T14:30:00Z',
         date_derniere_activite: '2025-06-12T09:15:00Z',
+        unread_conversations: 0,
+        tags: [],
         candidat: { uuid: 'eeeeeeee-0002', nom: 'Martin', prenom: 'Bruno' },
-        etape: { etape_uuid: ETAPE_RECEPTION, nom: 'Réception des candidatures', categorie: 'ENTREE' },
+        etape: { uuid: ETAPE_RECEPTION, nom: 'Réception des candidatures', categorie: 'ENTREE' },
       },
       {
         uuid: 'dddddddd-0001-0001-0001-000000000005',
         date_soumission: '2025-06-08T10:00:00Z',
         date_derniere_activite: '2025-06-11T10:00:00Z',
+        unread_conversations: 0,
+        tags: [],
         candidat: { uuid: 'eeeeeeee-0005', nom: 'Bernard', prenom: 'Élise' },
-        etape: { etape_uuid: ETAPE_PRESELECTION, nom: 'Présélection', categorie: 'EN_COURS' },
+        etape: { uuid: ETAPE_PRESELECTION, nom: 'Présélection', categorie: 'EN_COURS' },
       },
     ],
+    etapes: [],
   }
 }
 
 function setup() {
-  const recrutementEtapes = shallowRef(makeRecrutementEtapes())
-  const etapes = shallowRef(makeEtapes())
-  const liste = ref<PaginatedCandidatureListeList | undefined>(makeListe())
-  return {
-    etapes,
-    liste,
-    filters: useCandidaturesFilters({
-      recrutementEtapes,
-      candidatureKanban: etapes,
-      candidatureListe: liste,
-    }),
-  }
+  return { filters: withScope(() => createCandidaturesFilters(shallowRef(makeRecrutementEtapes()))) }
 }
 
 describe('useCandidaturesFilters', () => {
   it('exposes unfiltered data when no filter is active', () => {
     const { filters } = setup()
-    expect(filters.filteredEtapes.value).toHaveLength(2)
-    expect(filters.filteredCandidatures.value).toHaveLength(3)
+    expect(filters.filterEtapes(makeEtapes())).toHaveLength(2)
+    expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
     expect(filters.activeFiltersCount.value).toBe(0)
   })
 
@@ -122,11 +125,11 @@ describe('useCandidaturesFilters', () => {
   it('filters kanban columns and liste rows by etape once applied', () => {
     const { filters } = setup()
     filters.draft.etapes = [ETAPE_PRESELECTION]
-    expect(filters.filteredEtapes.value).toHaveLength(2)
+    expect(filters.filterEtapes(makeEtapes())).toHaveLength(2)
 
     filters.apply()
-    expect(filters.filteredEtapes.value.map(e => e.nom)).toEqual(['Présélection'])
-    expect(filters.filteredCandidatures.value.map(c => c.candidat.nom)).toEqual(['Bernard'])
+    expect(filters.filterEtapes(makeEtapes()).map(e => e.nom)).toEqual(['Présélection'])
+    expect(filters.filterCandidatures(makeListe().results).map(c => c.candidat.nom)).toEqual(['Bernard'])
     expect(filters.activeFiltersCount.value).toBe(1)
   })
 
@@ -135,17 +138,7 @@ describe('useCandidaturesFilters', () => {
     filters.search.value = 'martin'
     filters.flushSearch()
 
-    expect(filters.filteredCandidatures.value.map(c => c.candidat.nom)).toEqual(['Martin'])
-  })
-
-  it('falls back to an empty list when candidatureListe is undefined', () => {
-    const filters = useCandidaturesFilters({
-      recrutementEtapes: shallowRef(makeRecrutementEtapes()),
-      candidatureKanban: shallowRef(makeEtapes()),
-      candidatureListe: ref<PaginatedCandidatureListeList | undefined>(undefined),
-    })
-
-    expect(filters.filteredCandidatures.value).toEqual([])
+    expect(filters.filterCandidatures(makeListe().results).map(c => c.candidat.nom)).toEqual(['Martin'])
   })
 
   it('clears etape filter and search on reset', () => {
@@ -157,8 +150,8 @@ describe('useCandidaturesFilters', () => {
 
     filters.reset()
 
-    expect(filters.filteredEtapes.value).toHaveLength(2)
-    expect(filters.filteredCandidatures.value).toHaveLength(3)
+    expect(filters.filterEtapes(makeEtapes())).toHaveLength(2)
+    expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
     expect(filters.search.value).toBe('')
     expect(filters.canReset.value).toBe(false)
   })
@@ -172,12 +165,12 @@ describe('useCandidaturesFilters: debounced search', () => {
     const { filters } = setup()
     filters.search.value = 'alice'
     await nextTick()
-    expect(filters.filteredCandidatures.value).toHaveLength(3)
+    expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
 
     vi.advanceTimersByTime(500)
     await nextTick()
 
-    expect(filters.filteredCandidatures.value.map(c => c.candidat.nom)).toEqual(['Dupont'])
-    expect(filters.filteredEtapes.value[0]?.candidatures.map(c => c.candidat.nom)).toEqual(['Dupont'])
+    expect(filters.filterCandidatures(makeListe().results).map(c => c.candidat.nom)).toEqual(['Dupont'])
+    expect(filters.filterEtapes(makeEtapes())[0]?.candidatures.map(c => c.candidat.nom)).toEqual(['Dupont'])
   })
 })

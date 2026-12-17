@@ -1,35 +1,32 @@
-import ipaddress
-
 from django.conf import settings
 from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from rest_framework.authentication import BaseAuthentication
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, Throttled
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
+from infrastructure.authentication.rate_throttle import ClientIpIdentMixin
+from infrastructure.authentication.rejection import reject
+from infrastructure.django_apps.commons.enums import Canal
+from infrastructure.django_apps.utils.ip import get_client_ip, ip_in_networks
 
-class _IngestionApiKeyUser:
+INVALID_API_KEY_MESSAGE = "Clé d'API invalide."
+IP_NOT_ALLOWED_MESSAGE = "Adresse IP non autorisée."
+
+
+class IngestionApiKeyUser:
     is_authenticated = True
     pk = "ingestion-api-key"
 
 
-def _get_client_ip(request) -> str:
-    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "")
-
-
-def _ip_is_allowed(ip: str, allowed_ranges: list[str]) -> bool:
-    if not allowed_ranges:
-        return True
-    try:
-        client_ip = ipaddress.ip_address(ip)
-        return any(
-            client_ip in ipaddress.ip_network(cidr, strict=False)
-            for cidr in allowed_ranges
-        )
-    except ValueError:
-        return False
+def _reject(reason: str, message: str, request) -> AuthenticationFailed | Throttled:
+    # Never log the submitted key.
+    return reject(
+        request,
+        canal=Canal.APIKEY,
+        subject="Ingestion API key",
+        reason=reason,
+        message=message,
+    )
 
 
 class ApiKeyAuthentication(BaseAuthentication):
@@ -39,13 +36,13 @@ class ApiKeyAuthentication(BaseAuthentication):
             return None
         key = auth_header[len("Api-Key ") :]
         if key != settings.INGESTION_API_KEY:
-            raise AuthenticationFailed("Invalid API key.")
+            raise _reject("invalid key", INVALID_API_KEY_MESSAGE, request)
         allowed_ranges = settings.INGESTION_API_KEY_ALLOWED_IP_RANGES
-        if allowed_ranges and not _ip_is_allowed(
-            _get_client_ip(request), allowed_ranges
+        if allowed_ranges and not ip_in_networks(
+            get_client_ip(request), allowed_ranges
         ):
-            raise AuthenticationFailed("IP address not allowed.")
-        return (_IngestionApiKeyUser(), None)
+            raise _reject("IP not allowed", IP_NOT_ALLOWED_MESSAGE, request)
+        return (IngestionApiKeyUser(), None)
 
     def authenticate_header(self, request):
         # See https://www.django-rest-framework.org/api-guide/authentication/#custom-authentication
@@ -69,7 +66,7 @@ class ApiKeyRateThrottle(SimpleRateThrottle):
     scope = "api_key"
 
     def get_cache_key(self, request, view):
-        if isinstance(request.user, _IngestionApiKeyUser):
+        if isinstance(request.user, IngestionApiKeyUser):
             return self.cache_format % {
                 "scope": self.scope,
                 "ident": "ingestion-api-key",
@@ -81,13 +78,13 @@ class ApiKeyRateThrottleDaily(ApiKeyRateThrottle):
     scope = "api_key_daily"
 
 
-class NonApiKeyUserRateThrottle(UserRateThrottle):
+class NonApiKeyUserRateThrottle(ClientIpIdentMixin, UserRateThrottle):
     """
     UserRateThrottle that skips ingestion API key requests, which are rate-limited
     by ApiKeyRateThrottle / ApiKeyRateThrottleDaily instead.
     """
 
     def get_cache_key(self, request, view):
-        if isinstance(request.user, _IngestionApiKeyUser):
+        if isinstance(request.user, IngestionApiKeyUser):
             return None
         return super().get_cache_key(request, view)

@@ -1,4 +1,5 @@
 import os
+from typing import cast
 
 from config.settings.base import *  # noqa E402 F403
 
@@ -18,9 +19,25 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
+    "candidature_documents": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": "csplab-candidature-documents-test",
+            "endpoint_url": "http://localhost:9000",
+            "region_name": "us-east-1",
+            "access_key": "rustfsadmin",
+            "secret_key": "rustfsadmin",
+            "default_acl": "private",
+            "querystring_auth": False,
+            "file_overwrite": False,
+            "signature_version": "s3v4",
+            "addressing_style": "path",
+        },
+    },
 }
 
-HUEY["immediate"] = True  # noqa: F405, run synchronously
+# PBKDF2 costs ~100 ms per hash; every factory-built user pays it.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # Override third-party API endpoints
 PISTE_OAUTH_BASE_URL = "https://fake-piste-oauth.example.com"
@@ -38,8 +55,19 @@ PROCONNECT_BASE_URL = "https://fake-proconnect.example.com"
 PROCONNECT_LOGIN_FLAG = True
 PROCONNECT_LOGIN_ENABLED = True
 
+FRET_ENABLED = True
+
 INGESTION_API_KEY = "test-ingestion-api-key"
+# A None rate disables the throttle. Otherwise every test rejecting a key would
+# share one counter per worker (most send no X-Real-IP) and unrelated tests
+# would get a 429. Tests covering this throttle patch their own rate.
+_throttle_rates = cast(dict[str, str | None], REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"])  # noqa: F405
+_throttle_rates["auth_rejection"] = None
 
 SENTRY_DNS = "example.com"
 
+# Huey namespaces its Redis keys (queue, schedule, task locks) by `name`, so
+# give each pytest-xdist worker its own to keep parallel workers from
+# contending for the same locks.
 HUEY["immediate"] = False  # noqa: F405
+HUEY["name"] = f"{HUEY['name']}-{_xdist_worker}"  # noqa: F405

@@ -10,7 +10,7 @@ type ButtonProps = PrimitiveProps & {
   isIconLeft?: boolean
 } & ({
   label: string
-  icon?: never
+  icon?: string
 } | {
   icon: string
   label?: never
@@ -63,12 +63,16 @@ const isIconOnly = computed(() => Boolean(props.icon) && !props.label)
   justify-content: center;
   gap: var(--csp-btn-gap);
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.25;
   cursor: pointer;
   border: none;
+  border-radius: var(--csp-action-radius);
   text-decoration: none;
   padding: var(--csp-btn-padding-y) var(--csp-btn-padding-x);
+  transition:
+    background-color var(--csp-motion-duration-state),
+    box-shadow var(--csp-motion-duration-state);
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);
@@ -122,7 +126,7 @@ const isIconOnly = computed(() => Boolean(props.icon) && !props.label)
 .csp-btn--tertiary {
   background-color: transparent;
   color: var(--text-action-high-blue-france);
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+  box-shadow: inset 0 0 0 1px var(--csp-control-border-color);
 
   &:hover {
     background-color: var(--background-default-grey-hover);
@@ -163,7 +167,9 @@ const isIconOnly = computed(() => Boolean(props.icon) && !props.label)
 }
 
 .csp-btn--icon-only {
-  padding: var(--csp-btn-padding-y) var(--csp-btn-padding-y);
+  --csp-btn-icon-inset: var(--csp-btn-padding-y);
+
+  padding: var(--csp-btn-icon-inset);
 }
 
 .csp-btn--icon-right {

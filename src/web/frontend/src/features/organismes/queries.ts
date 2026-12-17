@@ -1,25 +1,36 @@
+import type { QueryCache } from '@pinia/colada'
+import type { OrganismesPageParams } from './types'
+import type { OrganismeParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
-import { getOrganismeAgents, getOrganismeDetail, getOrganismesList } from './api'
+import { organismeKeys } from '@/api/queryKeys'
+import { getOrganismeAgents, getOrganismesPage, searchOrganismes } from './api'
 
-export const ORGANISMES_QUERY_KEYS = {
-  root: ['organismes'] as const,
-}
-
-export const organismesListQuery = defineQueryOptions({
-  key: [...ORGANISMES_QUERY_KEYS.root, 'list'],
-  query: getOrganismesList,
+export const organismesPageQuery = defineQueryOptions((params: OrganismesPageParams) => {
+  return {
+    key: organismeKeys.listPage(params),
+    query: () => getOrganismesPage(params),
+    placeholderData: previous => previous,
+  }
 })
 
-export const organismeDetailQuery = defineQueryOptions(
-  ({ organismeUuid }: { organismeUuid: string }) => ({
-    key: [...ORGANISMES_QUERY_KEYS.root, organismeUuid, 'detail'] as const,
-    query: () => getOrganismeDetail(organismeUuid),
-  }),
-)
+export const organismesSearchQuery = defineQueryOptions((nom: string) => {
+  return {
+    key: organismeKeys.search(nom),
+    query: () => searchOrganismes(nom),
+  }
+})
 
-export const organismeAgentsQuery = defineQueryOptions(
-  ({ organismeUuid }: { organismeUuid: string }) => ({
-    key: [...ORGANISMES_QUERY_KEYS.root, organismeUuid, 'agents'] as const,
-    query: () => getOrganismeAgents(organismeUuid),
-  }),
-)
+export const organismeAgentsQuery = defineQueryOptions((params: OrganismeParams) => {
+  return {
+    key: organismeKeys.agents(params),
+    query: () => getOrganismeAgents(params),
+  }
+})
+
+export function invalidateOrganisme(queryCache: QueryCache, params: OrganismeParams) {
+  return Promise.all([
+    queryCache.invalidateQueries({ key: organismeKeys.list() }),
+    queryCache.invalidateQueries({ key: organismeKeys.detail(params) }),
+    queryCache.invalidateQueries({ key: organismeKeys.agents(params) }),
+  ])
+}

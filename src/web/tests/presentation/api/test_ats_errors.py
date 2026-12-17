@@ -1,0 +1,171 @@
+from uuid import uuid4
+
+import pytest
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
+from django.http import Http404
+from rest_framework import exceptions, status
+from rest_framework.request import Request
+from rest_framework.test import APIRequestFactory
+
+from application.recruteur.errors.application_errors_recruteur import (
+    CandidatureInaccessible,
+)
+from domain.commons.errors.organisme_errors import OrganismeNexistePas
+from domain.identite.errors.agent_errors import ProfilAgentNexistePas
+from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
+from domain.identite.errors.organisme_permission_errors import (
+    AccesOrganismeRefuse,
+    AccesRecrutementInconnu,
+    AccesRecrutementRefuse,
+    OperationOrganismeRefusee,
+    OrganismeInaccessible,
+)
+from domain.recruteur.errors.organisme_agent_errors import (
+    AgentDejaRattache,
+    AgentNonRattache,
+)
+from infrastructure.authentication.session_authentication import (
+    CsrfFailed,
+    SessionApiAuthentication,
+)
+from presentation.api.errors import ErrorCode, ats_error_for
+
+REFUSED = (403, "permission_denied", "Accès refusé.")
+ABSENT = (404, "not_found", "Ressource introuvable.")
+
+
+@pytest.mark.parametrize(
+    ("exc", "status_code", "code", "message"),
+    [
+        pytest.param(AccesOrganismeRefuse(uuid4()), *REFUSED, id="acces-organisme"),
+        pytest.param(AccesRecrutementRefuse(uuid4()), *REFUSED, id="acces-recrutement"),
+        pytest.param(AccesRecrutementInconnu(), *REFUSED, id="recrutement-inconnu"),
+        pytest.param(OperationOrganismeRefusee(), *REFUSED, id="operation-refusee"),
+        pytest.param(DjangoPermissionDenied(), *REFUSED, id="django-403"),
+        pytest.param(DjangoPermissionDenied("Non"), *REFUSED, id="django-403-text"),
+        pytest.param(exceptions.PermissionDenied("Forbidden."), *REFUSED, id="drf-403"),
+        pytest.param(CandidatureInaccessible(), *ABSENT, id="candidature"),
+        pytest.param(
+            OrganismeInaccessible(uuid4()), *ABSENT, id="organisme-inaccessible"
+        ),
+        pytest.param(OrganismeNexistePas("organisme-42"), *ABSENT, id="organisme"),
+        pytest.param(ProfilAgentNexistePas(uuid4()), *ABSENT, id="profil-agent"),
+        pytest.param(AgentNonRattache(uuid4(), uuid4()), *ABSENT, id="agent"),
+        pytest.param(Http404(), *ABSENT, id="http404"),
+        pytest.param(Http404("Recrutement 42"), *ABSENT, id="http404-text"),
+        pytest.param(exceptions.NotFound("Not found."), *ABSENT, id="drf-404"),
+        pytest.param(
+            AgentDejaRattache(uuid4(), uuid4()),
+            409,
+            "agent_already_attached",
+            "Cet agent est déjà rattaché à l'organisme.",
+            id="agent-deja-rattache",
+        ),
+        pytest.param(
+            OrganismeSiretExisteDeja("12345678901234"),
+            409,
+            "siret_already_exists",
+            "Un organisme avec ce SIRET existe déjà.",
+            id="siret-existe",
+        ),
+    ],
+)
+def test_service_errors_have_their_status_code_and_fixed_message(
+    exc, status_code, code, message
+):
+    error = ats_error_for(exc)
+
+    assert error is not None
+    assert (error.status, error.body()) == (
+        status_code,
+        {"code": code, "message": message},
+    )
+
+
+@pytest.mark.parametrize(
+    ("exc", "status_code", "code"),
+    [
+        (exceptions.NotAuthenticated(), 401, "not_authenticated"),
+        (exceptions.MethodNotAllowed("PATCH"), 405, "method_not_allowed"),
+        (CsrfFailed("CSRF Failed: token missing."), 403, "csrf_failed"),
+    ],
+)
+def test_other_errors_keep_the_text_of_the_exception(exc, status_code, code):
+    error = ats_error_for(exc)
+
+    assert error is not None
+    assert (error.status, error.code, error.message) == (status_code, code, str(exc))
+    assert error.fields is None
+    assert "fields" not in error.body()
+
+
+@pytest.mark.parametrize(
+    ("exc", "fields"),
+    [
+        pytest.param(
+            exceptions.ValidationError({"siret": ["Ce champ est obligatoire."]}),
+            {"siret": ["Ce champ est obligatoire."]},
+            id="by-field",
+        ),
+        pytest.param(
+            exceptions.ValidationError("Combinaison interdite."),
+            {"non_field_errors": ["Combinaison interdite."]},
+            id="without-field",
+        ),
+        pytest.param(
+            exceptions.ValidationError({"contact": {"email": ["Invalide."]}}),
+            {"contact.email": ["Invalide."]},
+            id="nested-field",
+        ),
+        pytest.param(
+            exceptions.ValidationError(
+                {"documents": {0: ["Le fichier soumis est vide."]}}
+            ),
+            {"documents.0": ["Le fichier soumis est vide."]},
+            id="list-child",
+        ),
+        pytest.param(
+            exceptions.ValidationError(
+                {"contact": {"non_field_errors": ["Combinaison interdite."]}}
+            ),
+            {"contact.non_field_errors": ["Combinaison interdite."]},
+            id="nested-without-field",
+        ),
+    ],
+)
+def test_validation_error_flattens_fields(exc, fields):
+    error = ats_error_for(exc)
+
+    assert error is not None
+    assert (error.status, error.code) == (status.HTTP_400_BAD_REQUEST, "invalid")
+    assert error.fields == fields
+    assert error.body()["fields"] == fields
+
+
+def test_every_drf_exception_code_is_in_the_enum():
+    drf_codes = {
+        cls.default_code
+        for cls in vars(exceptions).values()
+        if isinstance(cls, type) and issubclass(cls, exceptions.APIException)
+    }
+
+    assert drf_codes <= set(ErrorCode)
+
+
+def test_unknown_drf_code_falls_back_to_error():
+    error = ats_error_for(exceptions.APIException("Oups", code="custom"))
+
+    assert error is not None
+    assert error.code == ErrorCode.ERROR
+
+
+def test_unknown_exception_is_not_in_the_table():
+    assert ats_error_for(RuntimeError("boom")) is None
+
+
+def test_session_authentication_raises_csrf_failed_without_token():
+    factory = APIRequestFactory(enforce_csrf_checks=True)
+    request = Request(factory.post("/utilisateur/"))
+
+    with pytest.raises(CsrfFailed):
+        SessionApiAuthentication().enforce_csrf(request)

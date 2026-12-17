@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
+import { withScope } from '@/test/scope'
 import { useDebounce } from './useDebounce'
 
 describe('useDebounce', () => {
@@ -8,12 +9,12 @@ describe('useDebounce', () => {
 
   it('starts with the source value', () => {
     const source = ref('a')
-    expect(useDebounce(source, 200).value).toBe('a')
+    expect(withScope(() => useDebounce(source, 200)).value).toBe('a')
   })
 
   it('delays updates until the delay has elapsed', async () => {
     const source = ref('a')
-    const debounced = useDebounce(source, 200)
+    const debounced = withScope(() => useDebounce(source, 200))
 
     source.value = 'b'
     await nextTick()
@@ -25,7 +26,7 @@ describe('useDebounce', () => {
 
   it('only keeps the last value within the delay window', async () => {
     const source = ref('a')
-    const debounced = useDebounce(source, 200)
+    const debounced = withScope(() => useDebounce(source, 200))
 
     source.value = 'b'
     await nextTick()

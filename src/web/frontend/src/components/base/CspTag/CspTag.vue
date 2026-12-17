@@ -85,7 +85,9 @@ const root = computed(() => {
         is: Toggle,
         attrs: {
           'modelValue': pressed.value,
-          'onUpdate:modelValue': (value: boolean) => { pressed.value = value },
+          'onUpdate:modelValue': (value: boolean) => {
+            pressed.value = value
+          },
           'disabled': resolvedDisabled.value,
         },
       }
@@ -162,12 +164,13 @@ const root = computed(() => {
   align-items: center;
   gap: var(--csp-tag-gap);
   font-size: var(--csp-tag-font-size);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.25;
   padding: var(--csp-tag-padding-y) var(--csp-tag-padding-x);
   border-radius: 2rem;
   border: none;
-  background-color: var(--background-contrast-grey);
+  background-color: var(--csp-neutral-background);
+  transition: background-color var(--csp-motion-duration-state);
   color: var(--text-label-grey);
   white-space: nowrap;
   cursor: default;

@@ -1,78 +1,74 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { useQuery } from '@pinia/colada'
+import { computed, ref, useTemplateRef } from 'vue'
+import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
-import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
+import { TABLE_PAGE_SIZE } from '@/components/base/CspDataTable/table'
 import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { pluralize } from '@/utils/format'
 import { CANDIDATURE_LISTE_COLUMNS } from '../columns'
-import { useCandidatures } from '../composables/useCandidatures'
+import { useCandidatureLinkFocus } from '../composables/useCandidatureLinkFocus'
+import { provideCandidatureSequence } from '../composables/useCandidatureNavigation'
+import { useCandidaturesFilters } from '../composables/useCandidaturesFilters'
+import { publishCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
+import { candidatureListeQuery } from '../queries'
 
-const { pendingListe, filters } = useCandidatures()
-const { filteredCandidatures } = filters
+const props = defineProps<{
+  organismeUuid: string
+  recrutementUuid: string
+  candidatureUuid?: string
+}>()
+const liste = useQuery(() => candidatureListeQuery(props))
+const filters = useCandidaturesFilters()
+const filteredCandidatures = computed(() => filters.filterCandidatures(liste.data.value?.results ?? []))
+const { listeSort } = filters
 
-const showSkeleton = useMinimumPending(pendingListe)
+const showSkeleton = useMinimumPending(liste.isPending)
 
-const PAGE_SIZE = 6
+const table = useTemplateRef('table')
+provideCandidatureSequence(() => table.value?.sortedRowIds ?? [])
+useCandidatureLinkFocus()
+
 const candidatureListePage = ref(1)
-
-watch(filteredCandidatures, () => {
-  candidatureListePage.value = 1
-})
 
 const countLabel = computed(() => {
   const count = filteredCandidatures.value.length
   return `${count} ${pluralize(count, 'candidature')}`
 })
+
+publishCandidaturesToolbar(() => ({
+  count: liste.error.value ? '' : countLabel.value,
+  pending: showSkeleton.value,
+}))
 </script>
 
 <template>
-  <div
-    v-if="showSkeleton"
-    class="candidatures-liste-content"
-    role="status"
-    aria-label="Chargement des candidatures"
+  <CspAsyncSection
+    :pending="showSkeleton"
+    :error="liste.error.value"
+    loading-label="Chargement des candidatures"
+    error-title="Une erreur est survenue lors du chargement des candidatures."
   >
-    <CspSkeleton
-      class="candidatures-liste-content__count-skeleton"
-      width="8rem"
-      height="0.9375rem"
-    />
-    <CspSkeletonTable
-      :rows="PAGE_SIZE"
-      :columns="CANDIDATURE_LISTE_COLUMNS.length"
-      with-footer
-    />
-  </div>
+    <template #skeleton>
+      <CspSkeletonTable
+        :columns="CANDIDATURE_LISTE_COLUMNS.length"
+      />
+    </template>
 
-  <div
-    v-else
-    class="candidatures-liste-content"
-  >
-    <p class="candidatures-liste-content__count">
-      {{ countLabel }}
-    </p>
     <CspDataTable
+      ref="table"
+      v-model:sort="listeSort"
       v-model:page="candidatureListePage"
       :rows="filteredCandidatures"
       :columns="CANDIDATURE_LISTE_COLUMNS"
       :row-key="row => row.uuid"
-      activation-mode="cell"
+      :current-id="props.candidatureUuid"
       caption="Candidatures"
       empty-label="Aucune candidature"
-      :page-size="PAGE_SIZE"
+      :page-size="TABLE_PAGE_SIZE"
     />
-  </div>
+  </CspAsyncSection>
+
+  <router-view />
 </template>
-
-<style scoped lang="scss">
-.candidatures-liste-content__count {
-  margin: 0 0 var(--csp-space-4);
-  font-size: 0.9375rem;
-  color: var(--text-mention-grey);
-}
-
-.candidatures-liste-content__count-skeleton {
-  margin: var(--csp-space-1) 0 calc(var(--csp-space-4) + 0.15rem);
-}
-</style>

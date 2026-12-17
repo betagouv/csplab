@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import parse_qsl, urlencode
 
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -19,21 +20,36 @@ SENSITIVE_KEYS = {
 }
 
 
-def scrub_dict(d: dict) -> dict:
-    return {k: "[Filtered]" if k.lower() in SENSITIVE_KEYS else v for k, v in d.items()}
+def scrub(value: object) -> object:
+    if isinstance(value, dict):
+        return {
+            k: "[Filtered]" if k.lower() in SENSITIVE_KEYS else scrub(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [scrub(v) for v in value]
+    return value
+
+
+def scrub_query_string(query_string: str) -> str:
+    return urlencode(
+        [
+            (k, "[Filtered]" if k.lower() in SENSITIVE_KEYS else v)
+            for k, v in parse_qsl(query_string, keep_blank_values=True)
+        ]
+    )
 
 
 def strip_sentry_sensitive_data(event, hint):
     request = event.get("request", {})
     if "data" in request:
-        if isinstance(request["data"], dict):
-            request["data"] = scrub_dict(request["data"])
+        request["data"] = scrub(request["data"])
 
     if "headers" in request:
-        request["headers"] = scrub_dict(request["headers"])
+        request["headers"] = scrub(request["headers"])
 
-    if "query_string" in request:
-        pass
+    if request.get("query_string"):
+        request["query_string"] = scrub_query_string(request["query_string"])
 
     return event
 

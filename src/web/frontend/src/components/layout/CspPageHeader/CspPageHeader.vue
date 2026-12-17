@@ -2,12 +2,14 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { CspBreadcrumbItem } from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 
 const props = defineProps<{
   title?: string
+  subtitle?: string
   breadcrumb?: CspBreadcrumbItem[]
   backLink?: { to: RouteLocationRaw, label: string }
   showTitleSkeleton?: boolean
@@ -38,18 +40,16 @@ const hasBreadcrumb = computed(() => Boolean(props.breadcrumb?.length))
           v-if="backLink"
           class="csp-page-header__back-link"
         >
-          <RouterLink
-            as-child
+          <CspButton
+            class="csp-page-header__back-button"
+            :as="RouterLink"
             :to="backLink.to"
             :aria-label="backLink.label"
-          >
-            <CspButton
-              variant="tertiary-no-outline"
-              is-icon-left
-              icon="ri:arrow-left-line"
-              size="sm"
-            />
-          </RouterLink>
+            variant="tertiary-no-outline"
+            is-icon-left
+            icon="ri:arrow-left-line"
+            size="sm"
+          />
         </div>
         <div
           class="csp-page-header__hgroup"
@@ -73,7 +73,14 @@ const hasBreadcrumb = computed(() => Boolean(props.breadcrumb?.length))
             <slot
               v-else
               name="subtitle"
-            />
+            >
+              <p
+                v-if="subtitle"
+                class="csp-page-header__subtitle-text"
+              >
+                {{ subtitle }}
+              </p>
+            </slot>
           </div>
         </div>
       </div>
@@ -88,74 +95,93 @@ const hasBreadcrumb = computed(() => Boolean(props.breadcrumb?.length))
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
 .csp-page-header {
-  background: var(--background-default-grey);
+  background: var(--csp-chrome-background);
 
   --csp-page-header-back-link-size: 0;
   --csp-page-header-back-link-gap: 0;
 
   &.csp-page-header--has-back-link {
     --csp-page-header-back-link-size: 2rem;
-    --csp-page-header-back-link-gap: 0.5rem;
+    --csp-page-header-back-link-gap: var(--csp-space-2);
   }
 }
 
 .csp-page-header__top-row {
-  padding-top: 0.75rem;
-  padding-bottom: 1.25rem;
+  padding-top: var(--csp-page-header-padding-top);
+  padding-bottom: var(--csp-page-header-breadcrumb-gap);
   padding-inline: var(--csp-page-container-padding-inline);
 }
 
 .csp-page-header__breadcrumb-wrapper {
-  min-height: 1.5rem;
+  min-height: var(--csp-page-header-breadcrumb-height);
 }
 
 .csp-page-header__main-row {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--border-default-grey);
+  gap: var(--csp-space-4);
+  padding-bottom: var(--csp-page-header-padding-bottom);
+  border-bottom: 1px solid var(--csp-chrome-border-color);
   padding-inline: var(--csp-page-container-padding-inline);
 }
 
 .csp-page-header__hgroup-wrapper {
   display: flex;
   gap: var(--csp-page-header-back-link-gap);
-  margin-left: calc(calc(var(--csp-page-header-back-link-size) + var(--csp-page-header-back-link-gap)) * -1);
+
+  @include bp.from(bp.$lg) {
+    margin-left: calc(calc(var(--csp-page-header-back-link-size) + var(--csp-page-header-back-link-gap)) * -1);
+  }
 }
 
 .csp-page-header__hgroup {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--csp-page-header-subtitle-gap);
 }
 
 .csp-page-header__back-link {
-  margin-top: 0.25rem;
-  width: var(--csp-page-header-back-link-size);
+  margin-top: var(--csp-space-1);
+
+  @include bp.from(bp.$lg) {
+    width: var(--csp-page-header-back-link-size);
+  }
+}
+
+.csp-page-header__back-button {
+  @include bp.below(bp.$lg) {
+    margin-inline-start: calc(-1 * var(--csp-btn-icon-inset));
+  }
 }
 
 .csp-page-header__title {
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   font-size: 1.5rem;
-  min-height: 2.5rem;
+  min-height: var(--csp-page-header-title-height);
 }
 
 .csp-page-header__title-skeleton {
-  height: 4rem;
+  height: var(--csp-page-header-title-height);
 }
 
 .csp-page-header__subtitle {
-  min-height: 1.5rem;
+  min-height: var(--csp-page-header-subtitle-height);
+}
+
+.csp-page-header__subtitle-text {
+  margin: 0;
+  color: var(--text-mention-grey);
 }
 
 .csp-page-header__actions {
   display: flex;
   align-items: center;
   align-self: flex-start;
-  gap: 0.5rem;
+  gap: var(--csp-space-2);
   flex-shrink: 0;
 }
 </style>

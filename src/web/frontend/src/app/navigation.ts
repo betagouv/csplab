@@ -1,65 +1,67 @@
 import type { NavItem } from '@/components/layout/CspAppShell/CspAppShell.types'
-import { CANDIDATURES_TAB_ROUTE_NAMES } from '@/features/candidatures/routes'
-import { ORGANISME_TAB_ROUTE_NAMES } from '@/features/organismes/routes'
-import { RECRUTEMENTS_TAB_ROUTE_NAMES } from '@/features/recrutements/routes'
+import { HOME_BREADCRUMB_LABEL } from '@/router/breadcrumb'
+import {
+  ORGANISME_HOME_ROUTE_NAME,
+  ORGANISME_NAV_ROUTE_NAMES,
+  ORGANISME_TAB_ROUTE_NAMES,
+  ORGANISMES_ROUTE_NAME,
+  RECRUTEMENTS_TAB_ROUTE_NAMES,
+} from '@/router/names'
 
 const ORGANISMES_ITEM: NavItem = {
-  icon: 'ri:settings-3-line',
+  icon: 'ri:government-line',
   label: 'Gestion des organismes',
-  to: 'organismes',
-  match: ['organismes'],
+  to: ORGANISMES_ROUTE_NAME,
 }
 
-function recrutementsItem(organismeUuid: string): NavItem {
+function homeItem(organismeUuid: string): NavItem {
+  return {
+    icon: 'ri:home-line',
+    label: HOME_BREADCRUMB_LABEL,
+    to: ORGANISME_HOME_ROUTE_NAME,
+    params: { organismeUuid },
+  }
+}
+
+function recrutementsItem(organismeUuid: string, label: string): NavItem {
   return {
     icon: 'ri:briefcase-line',
-    label: 'Recrutements',
+    label,
     to: RECRUTEMENTS_TAB_ROUTE_NAMES.actifs,
     params: { organismeUuid },
-    match: [
-      ...Object.values(RECRUTEMENTS_TAB_ROUTE_NAMES),
-      ...Object.values(CANDIDATURES_TAB_ROUTE_NAMES),
-      'recrutement-candidatures',
-      'recrutement-etapes-recrutement',
-    ],
+    match: [ORGANISME_NAV_ROUTE_NAMES.recrutements],
   }
 }
 
 function parametresItem(organismeUuid: string): NavItem {
   return {
-    icon: 'ri:government-line',
+    icon: 'ri:settings-3-line',
     label: 'Paramètres de l\'organisme',
     to: ORGANISME_TAB_ROUTE_NAMES.membres,
     params: { organismeUuid },
-    match: Object.values(ORGANISME_TAB_ROUTE_NAMES),
+    match: [ORGANISME_NAV_ROUTE_NAMES.parametres],
   }
-}
-
-export function isNavItemActive(item: NavItem, matchedRouteNames: string[]): boolean {
-  const names = item.match ?? [item.to]
-  return matchedRouteNames.some(name => names.includes(name))
 }
 
 export function navigationFor(options: {
-  isStaff: boolean
+  canListOrganismes: boolean
   organismeUuid: string | null
-  canManageOrganisme: boolean
+  organismeActionsPending: boolean
+  canAccessOrganismeSettings: boolean
 }): NavItem[] {
-  const { isStaff, organismeUuid, canManageOrganisme } = options
+  const { canListOrganismes, organismeUuid, organismeActionsPending, canAccessOrganismeSettings } = options
 
-  const items: NavItem[] = []
-
-  if (isStaff) {
-    items.push(ORGANISMES_ITEM)
+  if (!organismeUuid) {
+    return canListOrganismes ? [ORGANISMES_ITEM] : []
   }
 
-  if (organismeUuid) {
-    items.push(recrutementsItem(organismeUuid))
-
-    if (canManageOrganisme) {
-      items.push(parametresItem(organismeUuid))
-    }
+  if (organismeActionsPending) {
+    return []
   }
 
-  return items
+  if (!canAccessOrganismeSettings) {
+    return [homeItem(organismeUuid), recrutementsItem(organismeUuid, 'Mes recrutements')]
+  }
+
+  return [homeItem(organismeUuid), recrutementsItem(organismeUuid, 'Recrutements'), parametresItem(organismeUuid)]
 }

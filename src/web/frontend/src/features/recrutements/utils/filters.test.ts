@@ -1,4 +1,4 @@
-import type { RecrutementBase } from '../types'
+import type { RecrutementBase, RecrutementsActifs } from '../types'
 import { describe, expect, it } from 'vitest'
 import {
   emptyRecrutementsFilters,
@@ -6,13 +6,15 @@ import {
   recrutementSearchableText,
 } from './filters'
 
-function makeRow(overrides: Partial<RecrutementBase> = {}): RecrutementBase {
+function makeRow(overrides: Partial<RecrutementsActifs> = {}): RecrutementsActifs {
   return {
-    offer_id: 'rec-1',
+    uuid: 'rec-1',
     intitule: 'Chargé·e de mission',
     reference_csp: 'REF-001',
+    unread_conversations: 0,
     responsables: [{ nom: 'Camille Durand' }],
-    type_contrat: 'TITULAIRE_CONTRACTUEL',
+    authorized_actions: ['get_recrutement'],
+    nature_offre: 'TITULAIRE_CONTRACTUEL',
     date_publication: '2026-07-01T12:00:00Z',
     derniere_activite: '2026-07-02T12:00:00Z',
     candidatures: null,
@@ -30,18 +32,18 @@ describe('matchesFilters', () => {
     expect(matchesFilters(makeRow(), responsableFilters)).toBe(true)
     expect(matchesFilters(makeRow({ responsables: [{ nom: 'John Doe' }] }), responsableFilters)).toBe(false)
 
-    const typeFilters = { ...emptyRecrutementsFilters(), typeContrat: 'CONTRACTUELS' as const }
+    const typeFilters = { ...emptyRecrutementsFilters(), natureOffre: 'CONTRACTUEL' as const }
     expect(matchesFilters(makeRow(), typeFilters)).toBe(false)
-    expect(matchesFilters(makeRow({ type_contrat: 'CONTRACTUELS' }), typeFilters)).toBe(true)
+    expect(matchesFilters(makeRow({ nature_offre: 'CONTRACTUEL' }), typeFilters)).toBe(true)
   })
 
   it('combines filters with a logical AND', () => {
     const filters = {
       responsable: 'Camille Durand',
-      typeContrat: 'CONTRACTUELS' as const,
+      natureOffre: 'CONTRACTUEL' as const,
     }
     expect(matchesFilters(makeRow(), filters)).toBe(false)
-    expect(matchesFilters(makeRow({ type_contrat: 'CONTRACTUELS' }), filters)).toBe(true)
+    expect(matchesFilters(makeRow({ nature_offre: 'CONTRACTUEL' }), filters)).toBe(true)
   })
 })
 
@@ -50,7 +52,9 @@ describe('recrutementSearchableText', () => {
     const fields = recrutementSearchableText(makeRow({
       intitule: 'Développeur back-end',
       reference_csp: 'REF-042',
+      unread_conversations: 0,
       responsables: [{ nom: 'Léa Martin' }],
+      authorized_actions: ['get_recrutement'],
     }))
     expect(fields).toContain('Développeur back-end')
     expect(fields).toContain('REF-042')

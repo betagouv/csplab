@@ -101,11 +101,11 @@ async def test_execute_serializes_minimal_organisme(
     assert len(body["organismes"]) == 1
     organisme = body["organismes"][0]
 
-    assert organisme["id"] == str(ORGANISME_ID)
+    assert "id" not in organisme
     assert organisme["nom"] == "Mairie de Test"
     assert organisme["versant"] == "FPT"
     assert organisme["siret"] == "26060047300342"
-    assert organisme["parent_id"] is None
+    assert organisme["parent_external_id"] is None
     assert organisme["external_id"] == "ext-minimal"
     assert organisme["referentiel"] == "FINESS"
     assert organisme["millesime"] == "2026-08-19"
@@ -136,14 +136,18 @@ async def test_execute_serializes_full_organisme(
     httpx_mock.add_response(method="POST", url=PUBLISH_URL, status_code=201)
 
     await publish_organismes_usecase.execute(
-        PublishOrganismesCommand(organismes=[FULL_ORGANISME])
+        PublishOrganismesCommand(organismes=[FULL_ORGANISME, MINIMAL_ORGANISME])
     )
 
     body = json.loads(httpx_mock.get_requests()[0].content)
-    organisme = body["organismes"][0]
+    assert [o["external_id"] for o in body["organismes"]] == [
+        "ext-minimal",
+        "060786738",
+    ]
+    organisme = body["organismes"][1]
 
     assert organisme["versant"] == "FPH"
-    assert organisme["parent_id"] == str(ORGANISME_ID)
+    assert organisme["parent_external_id"] == "ext-minimal"
     assert organisme["external_id"] == "060786738"
     assert organisme["referentiel"] == "FINESS"
     assert organisme["millesime"] == "2026-08-19"
@@ -157,6 +161,42 @@ async def test_execute_serializes_full_organisme(
         "departement": "75",
         "latitude": 48.8566,
         "longitude": 2.3522,
+    }
+
+
+@pytest.mark.asyncio
+async def test_execute_serializes_region_and_departement_as_null_abroad(
+    publish_organismes_usecase: PublishOrganismesUsecase, httpx_mock: HTTPXMock
+):
+    httpx_mock.add_response(method="POST", url=PUBLISH_URL, status_code=201)
+    organisme_abroad = Organisme.build(
+        entity_id=uuid4(),
+        nom="Lycée français de Berlin",
+        versant=Verse.FPE,
+        localisation=Localisation(
+            area=GeographicalArea.EUROPE,
+            country=Country("DEU"),
+            region=None,
+            department=None,
+        ),
+        siret=SIRET(code="26060047300342"),
+        external_id="ext-berlin",
+        referentiel="DILA",
+        millesime="2026-08-19",
+    )
+
+    await publish_organismes_usecase.execute(
+        PublishOrganismesCommand(organismes=[organisme_abroad])
+    )
+
+    body = json.loads(httpx_mock.get_requests()[0].content)
+    assert body["organismes"][0]["localisation"] == {
+        "zone_geographique": "EU",
+        "pays": "DEU",
+        "region": None,
+        "departement": None,
+        "latitude": None,
+        "longitude": None,
     }
 
 
@@ -235,3 +275,15 @@ async def test_execute_does_not_log_when_response_has_no_errors(
         )
 
     assert caplog.records == []
+
+
+@pytest.mark.asyncio
+async def test_execute_fails_when_the_parent_is_not_published(
+    publish_organismes_usecase: PublishOrganismesUsecase, httpx_mock: HTTPXMock
+):
+    with pytest.raises(ValueError, match="is not published"):
+        await publish_organismes_usecase.execute(
+            PublishOrganismesCommand(organismes=[FULL_ORGANISME])
+        )
+
+    assert httpx_mock.get_requests() == []

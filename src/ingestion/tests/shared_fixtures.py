@@ -67,7 +67,7 @@ def mock_web_publish_offer_response(httpx_mock: HTTPXMock) -> None:
     httpx_mock.add_response(
         method="POST",
         url=PUBLISH_OFFER_URL,
-        json={"created": 1, "updated": 0, "errors": []},
+        json={"creees": 1, "mises_a_jour": 0, "offres": [], "errors": []},
         status_code=201,
     )
 
@@ -97,6 +97,7 @@ def setup_talentsoft_front_in_container(
     mock_repo.upsert = AsyncMock()
     mock_repo.mark_as_cleaned = AsyncMock()
     mock_repo.mark_as_upserted = AsyncMock()
+    mock_repo.mark_as_publish_failed = AsyncMock()
     mock_repo.mark_as_archived = AsyncMock()
     container.raw_offer_repository.override(providers.Object(mock_repo))
 
@@ -231,6 +232,7 @@ def load_sources_usecase(sources_repository: SourcesRepository) -> LoadSourcesUs
             ),
         ),
         repository=sources_repository,
+        base_delay_seconds=0,
     )
 
 

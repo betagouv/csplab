@@ -1,0 +1,76 @@
+<nav class="fr-mb-6w" aria-label="Documentation de l'API">
+    <div class="fr-grid-row fr-grid-row--gutters">
+        {% if api_documentation_page != "guide" %}
+            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
+                    <div class="fr-tile__body">
+                        <div class="fr-tile__content">
+                            <p class="fr-tile__title">
+                                <a href="{% url 'pages:api_guide' %}">Guide de l'API</a>
+                            </p>
+                            <p class="fr-tile__detail">Règles métier des routes et des champs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {% if api_documentation_page != "redoc" %}
+            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
+                    <div class="fr-tile__body">
+                        <div class="fr-tile__content">
+                            <p class="fr-tile__title">
+                                <a href="{% url 'api:redoc' %}">Référence des routes</a>
+                            </p>
+                            <p class="fr-tile__detail">Routes, schémas et spécification OpenAPI</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {% if api_documentation_page != "changelog" %}
+            <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
+                    <div class="fr-tile__body">
+                        <div class="fr-tile__content">
+                            <p class="fr-tile__title">
+                                <a href="{% url 'pages:api_changelog' %}">Changelog</a>
+                            </p>
+                            <p class="fr-tile__detail">Historique complet, filtrable, et flux Atom</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+            <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
+                <div class="fr-tile__body">
+                    <div class="fr-tile__content">
+                        <p class="fr-tile__title">
+                            <a href="{{ tchap_url }}"
+                               target="_blank"
+                               rel="noopener"
+                               title="Nous contacter sur Tchap - nouvelle fenêtre">Nous contacter sur Tchap</a>
+                        </p>
+                        <p class="fr-tile__detail">Salon public CSPLab</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+            <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--vertical@lg fr-enlarge-link">
+                <div class="fr-tile__body">
+                    <div class="fr-tile__content">
+                        <p class="fr-tile__title">
+                            <a href="{{ ticket_form_url }}"
+                               target="_blank"
+                               rel="noopener"
+                               title="Créer un ticket - nouvelle fenêtre">Créer un ticket</a>
+                        </p>
+                        <p class="fr-tile__detail">Bug ou demande d'évolution</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

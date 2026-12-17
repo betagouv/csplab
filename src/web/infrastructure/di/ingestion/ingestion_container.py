@@ -3,9 +3,6 @@ from ddd.entity import Entity
 from dependency_injector import containers, providers
 from referentiel.types import IUpsertResult
 
-from application.commons.usecases.calculate_daily_stats import (
-    CalculateDailyStatsUsecase,
-)
 from application.ingestion.interfaces.load_documents_input import LoadDocumentsInput
 from application.ingestion.usecases.archive_offer_by_reference import (
     ArchiveOfferByReferenceUsecase,
@@ -14,14 +11,7 @@ from application.ingestion.usecases.clean_documents import CleanDocumentsUsecase
 from application.ingestion.usecases.get_offer_by_reference import (
     GetOfferByReferenceUsecase,
 )
-from application.ingestion.usecases.get_offers_by_source import (
-    GetOffersBySourceUsecase,
-)
-from application.ingestion.usecases.list_metiers import ListMetiersUsecase
-from application.ingestion.usecases.list_offers import ListOffersUsecase
-from application.ingestion.usecases.list_sources import ListSourcesUsecase
 from application.ingestion.usecases.load_documents import LoadDocumentsUsecase
-from application.ingestion.usecases.upsert_offers import UpsertOffersUsecase
 from application.ingestion.usecases.upsert_organismes import UpsertOrganismesUsecase
 from application.ingestion.usecases.vectorize_documents import VectorizeDocumentsUsecase
 from domain.ingestion.services.document_cleaner_interface import IDocumentCleaner
@@ -42,7 +32,6 @@ from infrastructure.repositories.identite.postgres_utilisateur_repository import
 )
 from infrastructure.repositories.ingestion import (
     postgres_document_repository,
-    postgres_source_repository,
 )
 from infrastructure.repositories.ingestion.postgres_user_source_repository import (
     PostgresUserSourceRepository,
@@ -80,10 +69,6 @@ class IngestionContainer(containers.DeclarativeContainer):
 
     document_repository = providers.Singleton(
         postgres_document_repository.PostgresDocumentRepository,
-    )
-
-    source_repository = providers.Singleton(
-        postgres_source_repository.PostgresSourceRepository,
     )
 
     user_source_repository = providers.Singleton(
@@ -151,21 +136,9 @@ class IngestionContainer(containers.DeclarativeContainer):
         repository_factory=repository_factory,
     )
 
-    list_offers_usecase = providers.Factory(
-        ListOffersUsecase,
-        offers_repository=offers_repository,
-        logger=logger_service,
-    )
-
     get_offer_by_reference_usecase = providers.Factory(
         GetOfferByReferenceUsecase,
         offers_repository=offers_repository,
-    )
-
-    list_metiers_usecase = providers.Factory(
-        ListMetiersUsecase,
-        metiers_repository=metiers_repository,
-        logger=logger_service,
     )
 
     archive_offer_by_reference_usecase = providers.Factory(
@@ -176,34 +149,8 @@ class IngestionContainer(containers.DeclarativeContainer):
         utilisateur_repository=utilisateur_repository,
     )
 
-    upsert_offers_usecase = providers.Factory(
-        UpsertOffersUsecase,
-        offers_repository=offers_repository,
-        logger=logger_service,
-        user_source_repository=user_source_repository,
-        utilisateur_repository=utilisateur_repository,
-    )
-
     upsert_organismes_usecase = providers.Factory(
         UpsertOrganismesUsecase,
         organisme_repository=organisme_repository,
         logger=logger_service,
-    )
-
-    list_sources_usecase = providers.Factory(
-        ListSourcesUsecase,
-        source_repository=source_repository,
-    )
-
-    get_offers_by_source_usecase = providers.Factory(
-        GetOffersBySourceUsecase,
-        offers_repository=offers_repository,
-        user_source_repository=user_source_repository,
-        utilisateur_repository=utilisateur_repository,
-    )
-
-    calculate_daily_stats_usecase = providers.Factory(
-        CalculateDailyStatsUsecase,
-        offer_stats_query_service=shared_container.offer_stats_query_service,
-        stat_snapshot_writer=shared_container.stat_snapshot_writer,
     )

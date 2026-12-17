@@ -3,10 +3,16 @@ import logging
 from datetime import date, timedelta
 
 from huey import crontab
-from huey.contrib.djhuey import db_periodic_task, db_task, lock_task
+from huey.contrib.djhuey import HUEY, db_periodic_task, db_task, lock_task
 
+from application.commons.services.calculate_daily_stats import (
+    calculate_daily_stats as calculate_daily_stats_service,
+)
 from application.ingestion.interfaces.load_documents_input import LoadDocumentsInput
 from application.ingestion.interfaces.load_operation_type import LoadOperationType
+from application.ingestion.services.import_emplois_reference import (
+    import_emplois_reference,
+)
 from config.logger_names import LoggerName
 from domain.ingestion.entities.document import DocumentType
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
@@ -14,21 +20,37 @@ from infrastructure.di.shared.shared_container import SharedContainer
 from infrastructure.exceptions.exceptions import TaskError
 
 API_LOG_MIN_RETENTION_DAYS = 90
+INGESTION_TASK_RETRIES = 3
+INGESTION_TASK_RETRY_DELAY_SECONDS = 10 * 60
 
 
-@db_periodic_task(crontab(day="1", hour="7"))
-def vectorize_corps():
-    vectorize_documents(DocumentType.CORPS)
+@db_periodic_task(crontab(day="1", hour="5", minute="0"))
+def ingest_corps():
+    enqueue_ingestion_from_api(DocumentType.CORPS)
 
 
-@db_periodic_task(crontab(day="1", hour="7"))
-def vectorize_metiers():
-    vectorize_documents(DocumentType.METIERS)
+@db_periodic_task(crontab(day="1", hour="5", minute="0"))
+def ingest_metiers():
+    enqueue_ingestion_from_api(DocumentType.METIERS)
 
 
-@db_periodic_task(crontab(hour="7"))
-def vectorize_concours():
-    vectorize_documents(DocumentType.CONCOURS)
+def enqueue_ingestion_from_api(document_type: DocumentType):
+    pipeline = load_documents.s(
+        {"document_type": document_type},
+        usecase_name="load_documents_usecase",
+    ).then(clean_documents, document_type)
+    if document_type == DocumentType.METIERS:
+        pipeline.then(ingest_emplois_reference)
+    HUEY.enqueue(pipeline.then(vectorize_documents, document_type))
+
+
+@db_periodic_task(crontab(hour="6", minute="0"))
+def ingest_concours():
+    HUEY.enqueue(
+        clean_documents.s(DocumentType.CONCOURS).then(
+            vectorize_documents, DocumentType.CONCOURS
+        )
+    )
 
 
 @db_periodic_task(crontab(minute="*/10"))
@@ -69,23 +91,13 @@ def vectorize_documents(document_type: DocumentType):
         ) from e
 
 
-@db_periodic_task(crontab(day="1", hour="6"))
-def clean_corps():
-    clean_documents(DocumentType.CORPS)
-
-
-@db_periodic_task(crontab(day="1", hour="6"))
-def clean_metiers():
-    clean_documents(DocumentType.METIERS)
-
-
-@db_periodic_task(crontab(hour="6"))
-def clean_concours():
-    clean_documents(DocumentType.CONCOURS)
-
-
-@db_task()
+@db_task(retries=INGESTION_TASK_RETRIES, retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS)
 def clean_documents(document_type: DocumentType):
+    with lock_task(f"clean-documents-{document_type.value}"):
+        _clean_documents(document_type)
+
+
+def _clean_documents(document_type: DocumentType):
     container = create_ingestion_container()
     logger = container.logger_service()
     usecase = container.clean_documents_usecase()
@@ -116,19 +128,21 @@ def clean_documents(document_type: DocumentType):
         ) from e
 
 
-@db_periodic_task(crontab(day="1", hour="5"))
-def load_corps():
-    kwargs = {"document_type": DocumentType.CORPS}
-    load_documents(kwargs, usecase_name="load_documents_usecase")
+@db_task(retries=INGESTION_TASK_RETRIES, retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS)
+@lock_task("ingest-emplois-reference")
+def ingest_emplois_reference():
+    result = import_emplois_reference()
+    logging.getLogger(LoggerName.INGESTION.value).info(
+        "✅ Emplois de référence imported: %d created, %d updated, %d archived, "
+        "%d metiers without emploi de référence",
+        result.created,
+        result.updated,
+        result.archived,
+        result.unlinked_metiers,
+    )
 
 
-@db_periodic_task(crontab(day="1", hour="5"))
-def load_metiers():
-    kwargs = {"document_type": DocumentType.METIERS}
-    load_documents(kwargs, usecase_name="load_documents_usecase")
-
-
-@db_task()
+@db_task(retries=INGESTION_TASK_RETRIES, retry_delay=INGESTION_TASK_RETRY_DELAY_SECONDS)
 def load_documents(kwargs, usecase_name):
     container = create_ingestion_container()
     logger = container.logger_service()
@@ -210,12 +224,10 @@ def calculate_daily_stats_periodic():
 
 @db_task()
 def calculate_daily_stats(target_date: date):
-    container = create_ingestion_container()
-    logger = container.logger_service()
-    usecase = container.calculate_daily_stats_usecase()
+    logger = logging.getLogger(LoggerName.INGESTION.value)
 
     try:
-        usecase.execute(target_date)
+        calculate_daily_stats_service(target_date)
         logger.info("✅ Daily stats calculated for %s", target_date)
     except Exception as e:
         raise TaskError(

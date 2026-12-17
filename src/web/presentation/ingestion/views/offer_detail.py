@@ -4,12 +4,13 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from application.ingestion.interfaces.get_offer_by_reference_input import (
     GetOfferByReferenceInput,
 )
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
+from presentation.api.authentication import PublicJwtOnlyMixin
+from presentation.api.errors import validation_message
 from presentation.api.serializers import GenericErrorSerializer
 from presentation.ingestion.mappers import OfferDetailOutputMapper
 from presentation.ingestion.serializers import (
@@ -30,8 +31,7 @@ from presentation.ingestion.serializers import (
         500: GenericErrorSerializer,
     },
 )
-class OfferDetailView(APIView):
-    authentication_classes = [JWTAuthentication]
+class OfferDetailView(PublicJwtOnlyMixin, APIView):
     serializer_class = FakeTsOfferDetailSerializer
 
     def __init__(self, **kwargs):
@@ -54,7 +54,7 @@ class OfferDetailView(APIView):
 
             return Response(self.serializer_class(self.mapper.to_dict(offer)).data)
         except DRFValidationError as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
+            serializer = GenericErrorSerializer({"error": validation_message(e)})
             return Response(
                 serializer.data,
                 status=status.HTTP_400_BAD_REQUEST,

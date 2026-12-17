@@ -1,3 +1,4 @@
+import logging
 from http import HTTPStatus
 from typing import Any, Dict
 from uuid import UUID
@@ -386,3 +387,65 @@ async def test_execute_ocr_invalid_success_response_structure(
 
     error_message = str(exc_info.value)
     assert "Failed to parse JSON response" in error_message
+
+
+async def test_execute_ocr_failure_logs_error_type_and_cv_id_only(
+    db,
+    httpx_mock,
+    usecase_and_repo,
+    pdf_content,
+    test_app_config,
+    initial_cv,
+    caplog,
+):
+    mock_ocr_response(
+        httpx_mock,
+        test_app_config,
+        ocr_response={"detail": "Jean Dupont jean@example.org"},
+        status_code=500,
+    )
+
+    usecase, repo = usecase_and_repo
+
+    await repo.save(initial_cv)
+
+    with caplog.at_level(logging.ERROR), pytest.raises(ExternalApiError) as exc_info:
+        await usecase.execute(initial_cv.entity_id, pdf_content)
+
+    assert "Jean Dupont" in str(exc_info.value)
+    [record] = caplog.records
+    message = record.getMessage()
+    assert "ExternalApiError" in message
+    assert str(initial_cv.entity_id) in message
+    assert "Jean Dupont" not in message
+
+
+async def test_execute_albert_failure_logs_error_type_and_cv_id_only(
+    db,
+    httpx_mock,
+    usecase_and_repo,
+    pdf_content,
+    test_app_config,
+    initial_cv,
+    caplog,
+):
+    mock_ocr_response(httpx_mock, test_app_config)
+    mock_llm_response(
+        httpx_mock,
+        test_app_config,
+        llm_response={"choices": "Jean Dupont jean@example.org"},
+    )
+
+    usecase, repo = usecase_and_repo
+
+    await repo.save(initial_cv)
+
+    with caplog.at_level(logging.ERROR), pytest.raises(ExternalApiError) as exc_info:
+        await usecase.execute(initial_cv.entity_id, pdf_content)
+
+    assert "Jean Dupont" in str(exc_info.value)
+    [record] = caplog.records
+    message = record.getMessage()
+    assert "ExternalApiError" in message
+    assert str(initial_cv.entity_id) in message
+    assert "Jean Dupont" not in message

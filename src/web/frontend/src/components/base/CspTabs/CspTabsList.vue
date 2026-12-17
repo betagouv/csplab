@@ -1,15 +1,31 @@
 <script setup lang="ts">
 import type { CspTabItem } from './CspTabs.vue'
 import { TabsList, TabsTrigger } from 'reka-ui'
+import { onMounted, useTemplateRef } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 defineProps<{
   tabs: CspTabItem[]
 }>()
+
+const list = useTemplateRef<InstanceType<typeof TabsList>>('list')
+
+onMounted(async () => {
+  await document.fonts.ready
+  const row: HTMLElement | undefined = list.value?.$el
+  const activeTab = row?.querySelector('[data-state="active"]')
+  if (!row || !activeTab) {
+    return
+  }
+  row.scrollLeft += Math.max(0, activeTab.getBoundingClientRect().right - row.getBoundingClientRect().right)
+})
 </script>
 
 <template>
-  <TabsList class="csp-tabs__list">
+  <TabsList
+    ref="list"
+    class="csp-tabs__list"
+  >
     <TabsTrigger
       v-for="tab in tabs"
       :key="tab.value"
@@ -23,36 +39,54 @@ defineProps<{
         class="csp-tabs__icon"
       />
       {{ tab.label }}
+      <template v-if="tab.indicator">
+        <span
+          class="csp-tabs__indicator"
+          aria-hidden="true"
+        />
+        <span class="sr-only">{{ tab.indicator }}</span>
+      </template>
     </TabsTrigger>
   </TabsList>
 </template>
 
 <style scoped lang="scss">
 .csp-tabs__list {
+  --csp-tabs-trigger-padding-inline: var(--csp-space-4);
+
   display: flex;
   gap: var(--csp-space-1, 0.25rem);
+  // Aligns the trigger labels with content inset by --csp-tabs-content-padding-inline
+  padding-inline: max(0px, var(--csp-tabs-content-padding-inline, 0px) - var(--csp-tabs-trigger-padding-inline));
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--csp-divider-color);
 
   &[data-orientation='vertical'] {
     flex-direction: column;
+    padding-inline: 0;
     border-bottom: none;
-    border-right: 1px solid var(--border-default-grey);
+    border-right: 1px solid var(--csp-divider-color);
   }
 }
 
 .csp-tabs__trigger {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: var(--csp-space-3) var(--csp-tabs-trigger-padding-inline);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.25;
   color: var(--text-action-high-grey);
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   cursor: pointer;
+  transition: background-color var(--csp-motion-duration-state);
 
   &:hover:not([data-disabled]) {
     background-color: var(--background-default-grey-hover);
@@ -87,6 +121,14 @@ defineProps<{
       border-right-color: var(--border-action-high-blue-france);
     }
   }
+}
+
+.csp-tabs__indicator {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--background-action-high-blue-france);
 }
 
 .csp-tabs__icon {

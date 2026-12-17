@@ -13,6 +13,14 @@ Ce répertoire contient les commandes Django pour orchestrer les use cases d'ing
 
 Utilise `LoadDocumentsUsecase` pour récupérer et persister les documents depuis l'API externe.
 
+```bash
+./bin/manage load_emplois_reference
+```
+
+Importe les emplois de référence (nomenclature INGRES `RMFP_EMPL_REF_CSP`) et relie
+chaque métier à l'emploi de référence de son `offer_family_code`. `load_metiers` le fait
+aussi, entre le nettoyage et la vectorisation des métiers.
+
 ### 2. Nettoyer les documents
 
 ```bash

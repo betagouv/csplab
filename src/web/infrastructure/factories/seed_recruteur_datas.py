@@ -1,11 +1,14 @@
 import os
 import secrets
 from datetime import UTC, datetime
+from pathlib import Path
+from typing import TypedDict
 from uuid import UUID
 
+from django.core.files.base import ContentFile
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
-from factory.django import Password
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.verse import Verse
 
@@ -17,7 +20,16 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from infrastructure.django_apps.candidate.models.document import DocumentModel
+from infrastructure.django_apps.ingestion.models.source import SourceModel
+from infrastructure.django_apps.messagerie.models import (
+    ConversationModel,
+    MessageDocumentModel,
+    MessageModel,
+)
+from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.recruteur.models.organisme import (
     OrganismeAgentModel,
     OrganismeModel,
@@ -35,6 +47,9 @@ from infrastructure.django_apps.users.models import (
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
 )
+from infrastructure.factories.candidate.document_django_factory import (
+    DocumentDjangoFactory,
+)
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.candidat_django_factory import (
     CandidatDjangoFactory,
@@ -45,6 +60,15 @@ from infrastructure.factories.identite.organisme_django_factory import (
 )
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
+)
+from infrastructure.factories.ingestion.source_django_factory import (
+    SourceDjangoFactory,
+)
+from infrastructure.factories.messagerie.conversation_django_factory import (
+    ConversationDjangoFactory,
+    ConversationLectureDjangoFactory,
+    MessageDjangoFactory,
+    MessageDocumentDjangoFactory,
 )
 from infrastructure.factories.recruteur.etapes_recrutement_factory import (
     EtapeRecrutementFactory,
@@ -69,6 +93,9 @@ _ORGANISME_UUID = UUID("00000000-0000-0000-0000-000000000000")
 _BRIANCON_UUID = UUID("00000000-0000-0000-0000-000000000001")
 _CHU_UUID = UUID("00000000-0000-0000-0000-000000000002")
 
+# The ATS accessibility and end-to-end tests rely on the agents, roles, offers
+# and candidats of this seed, named in tests/presentation/ats/seed.py.
+
 # Organismes du seed : le second sert à éprouver la bascule d'organisme,
 # le troisième reste sans recrutement pour éprouver l'état vide.
 _ORGANISMES_SPECS = [
@@ -91,6 +118,15 @@ _ORGANISMES_SPECS = [
         "siret": "26330001500017",
     },
 ]
+
+# Sources des offres du seed (toutes visibles dans /fret/, sans authentification) :
+# Marie est rattachée à la première, Marc aux deux, les autres agents à aucune.
+_SOURCE_MTE_UUID = UUID("00000000-0000-0000-0000-0000000000a1")
+_SOURCE_BRIANCON_UUID = UUID("00000000-0000-0000-0000-0000000000a2")
+_SOURCES_SPECS = {
+    _SOURCE_MTE_UUID: "seed-ministere-transition-ecologique",
+    _SOURCE_BRIANCON_UUID: "seed-commune-briancon",
+}
 
 _ALL_SEED_ORGANISME_UUIDS = [spec["entity_id"] for spec in _ORGANISMES_SPECS]
 _ALL_SEED_ORGANISME_SIRETS = [spec["siret"] for spec in _ORGANISMES_SPECS]
@@ -146,57 +182,50 @@ _OFFRES_ACTIVES_SPECS = [
     {
         "title": "Chargé de mission numérique",
         "reference": "REF-2025-001",
-        "external_id": "SEED-ACTIF-001",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2025, 6, 22, tzinfo=UTC),
     },
     {
         "title": "Responsable RH",
         "reference": "REF-2025-002",
-        "external_id": "SEED-ACTIF-002",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2025, 6, 22, tzinfo=UTC),
     },
     {
         "title": "Ingénieur infrastructure cloud",
         "reference": "REF-2025-003",
-        "external_id": "SEED-ACTIF-003",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2025, 6, 21, tzinfo=UTC),
     },
     {
         "title": "Juriste droit public",
         "reference": "REF-2025-004",
-        "external_id": "SEED-ACTIF-004",
         "verse": Verse.FPT.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2025, 6, 21, tzinfo=UTC),
     },
     {
         "title": "Chargé de communication",
         "reference": "REF-2025-005",
-        "external_id": "SEED-ACTIF-005",
         "verse": Verse.FPE.value,
-        "category": Category.B.value,
+        "categories": [Category.B.value],
         "publication_date": datetime(2025, 6, 2, tzinfo=UTC),
     },
     {
         "title": "Analyste budgétaire",
         "reference": "REF-2025-006",
-        "external_id": "SEED-ACTIF-006",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2025, 6, 1, tzinfo=UTC),
     },
     {
         "title": "Chargé de mission",
         "reference": "REF-2025-007",
-        "external_id": "SEED-ACTIF-007",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2025, 6, 1, tzinfo=UTC),
     },
 ]
@@ -205,27 +234,24 @@ _OFFRES_ARCHIVEES_SPECS = [
     {
         "title": "Directeur des systèmes d'information",
         "reference": "REF-2024-A01",
-        "external_id": "SEED-ARCHIVE-001",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2024, 12, 1, tzinfo=UTC),
         "archived_at": timezone.make_aware(datetime(2025, 3, 1)),
     },
     {
         "title": "Chef de projet transformation numérique",
         "reference": "REF-2024-A02",
-        "external_id": "SEED-ARCHIVE-002",
         "verse": Verse.FPE.value,
-        "category": Category.A.value,
+        "categories": [Category.A.value],
         "publication_date": datetime(2024, 11, 15, tzinfo=UTC),
         "archived_at": timezone.make_aware(datetime(2025, 2, 15)),
     },
     {
         "title": "Conseiller en mobilité professionnelle",
         "reference": "REF-2024-A03",
-        "external_id": "SEED-ARCHIVE-003",
         "verse": Verse.FPT.value,
-        "category": Category.B.value,
+        "categories": [Category.B.value],
         "publication_date": datetime(2024, 10, 1, tzinfo=UTC),
         "archived_at": timezone.make_aware(datetime(2025, 1, 15)),
     },
@@ -235,20 +261,160 @@ _OFFRES_BRIANCON_SPECS = [
     {
         "title": "Agent technique polyvalent",
         "reference": "REF-2025-B01",
-        "external_id": "SEED-B-ACTIF-001",
         "verse": Verse.FPT.value,
-        "category": Category.C.value,
+        "categories": [Category.C.value],
         "publication_date": datetime(2025, 5, 12, tzinfo=UTC),
     },
     {
         "title": "Responsable des services techniques",
         "reference": "REF-2025-B02",
-        "external_id": "SEED-B-ACTIF-002",
         "verse": Verse.FPT.value,
-        "category": Category.B.value,
+        "categories": [Category.B.value],
         "publication_date": datetime(2025, 5, 20, tzinfo=UTC),
     },
 ]
+
+
+# Auteur ou lecteur désignant le candidat de la candidature ; sinon prénom d'agent.
+_CANDIDAT = "candidat"
+
+
+class _ConversationSpec(TypedDict):
+    candidature: tuple[int, int]
+    objet: str
+    messages: list[tuple[str, str, bool]]
+    lectures: dict[str, int]
+
+
+# Conversations sur le recrutement de offres_actives[0] (Marie responsable, Paul
+# recruteur). "candidature" : (index dans candidats, index dans offres_actives).
+# "lectures" : index du dernier message lu par chaque lecteur ; un lecteur absent
+# n'a jamais ouvert la conversation. Thomas (candidats[1]) reste sans conversation.
+_CONVERSATIONS_SPECS: list[_ConversationSpec] = [
+    {
+        "candidature": (0, 0),
+        "objet": "Pièces justificatives",
+        "messages": [
+            (
+                "Marie",
+                (
+                    "Bonjour, pouvez-vous nous transmettre vos justificatifs de "
+                    "diplômes et d'expérience ?"
+                ),
+                False,
+            ),
+            (
+                _CANDIDAT,
+                "Bonjour, vous trouverez ci-joint l'ensemble des justificatifs.",
+                True,
+            ),
+            ("Paul", "Merci, votre dossier est complet.", False),
+        ],
+        "lectures": {"Marie": 1, "Paul": 2, _CANDIDAT: 2},
+    },
+    {
+        "candidature": (0, 0),
+        "objet": "Convocation à l'entretien",
+        "messages": [
+            (
+                "Paul",
+                (
+                    "Vous êtes convoqué(e) à un entretien le 3 octobre à 10h. "
+                    "Pouvez-vous confirmer votre présence ?"
+                ),
+                False,
+            ),
+        ],
+        "lectures": {"Paul": 0},
+    },
+    {
+        "candidature": (2, 0),
+        "objet": "Question sur le poste",
+        "messages": [
+            ("Marie", "Bonjour, avez-vous des questions sur le poste ?", False),
+            (_CANDIDAT, "Oui : le poste est-il ouvert au télétravail ?", False),
+            ("Marie", "Oui, jusqu'à deux jours par semaine.", False),
+        ],
+        "lectures": {"Marie": 2, _CANDIDAT: 2},
+    },
+]
+
+
+_SEED_CV = Path(__file__).parent / "seed_documents" / "cv.pdf"
+
+
+def _seed_cv(candidature: CandidatureModel, utilisateur: UserModel) -> None:
+    contenu = _SEED_CV.read_bytes()
+    nom_original = f"CV {utilisateur.get_full_name()}.pdf"
+    DocumentDjangoFactory(
+        candidature=candidature,
+        type_document=TypeDocument.CV.value,
+        fichier=ContentFile(contenu, name=nom_original),
+        nom_original=nom_original,
+        content_type="application/pdf",
+        taille=len(contenu),
+        depose_par=utilisateur,
+    )
+
+
+def _seed_piece_jointe(message: MessageModel, utilisateur: UserModel) -> None:
+    contenu = _SEED_CV.read_bytes()
+    nom_original = f"Justificatifs {utilisateur.get_full_name()}.pdf"
+    document = DocumentDjangoFactory(
+        candidature=message.conversation.candidature,
+        type_document=TypeDocument.PIECE_JUSTIFICATIVE.value,
+        fichier=ContentFile(contenu, name=nom_original),
+        nom_original=nom_original,
+        content_type="application/pdf",
+        taille=len(contenu),
+        depose_par=utilisateur,
+    )
+    MessageDocumentDjangoFactory(message=message, document=document)
+
+
+def _seed_conversation(
+    candidature: CandidatureModel,
+    agents: dict[str, ProfilAgentModel],
+    spec: _ConversationSpec,
+) -> None:
+    def utilisateur(nom: str) -> UserModel:
+        if nom == _CANDIDAT:
+            return candidature.candidat.utilisateur
+        return agents[nom].utilisateur
+
+    conversation = ConversationDjangoFactory.create(
+        candidature=candidature,
+        objet=spec["objet"],
+    )
+    messages = []
+    for auteur, contenu, avec_piece_jointe in spec["messages"]:
+        message = MessageDjangoFactory.create(
+            conversation=conversation,
+            auteur=utilisateur(auteur),
+            contenu=contenu,
+        )
+        if avec_piece_jointe:
+            _seed_piece_jointe(message, utilisateur(auteur))
+        messages.append(message)
+    for lecteur, dernier_lu in spec["lectures"].items():
+        ConversationLectureDjangoFactory.create(
+            conversation=conversation,
+            utilisateur=utilisateur(lecteur),
+            read_at=messages[dernier_lu].created_at,
+        )
+
+
+def delete_candidatures(candidature_ids: list[UUID]) -> None:
+    MessageDocumentModel.objects.filter(
+        message__conversation__candidature_id__in=candidature_ids
+    ).delete()
+    DocumentModel.objects.filter(candidature_id__in=candidature_ids).delete()
+    MessageModel.objects.filter(
+        conversation__candidature_id__in=candidature_ids
+    ).delete()
+    ConversationModel.objects.filter(candidature_id__in=candidature_ids).delete()
+    NoteModel.objects.filter(candidature_id__in=candidature_ids).delete()
+    CandidatureModel.objects.filter(id__in=candidature_ids).delete()
 
 
 def _delete_seed_data() -> None:
@@ -257,14 +423,21 @@ def _delete_seed_data() -> None:
             "username", flat=True
         )
     )
-    CandidatureModel.objects.filter(candidat_id__in=seed_usernames).delete()
-
     seed_offer_specs = (
         _OFFRES_ACTIVES_SPECS + _OFFRES_ARCHIVEES_SPECS + _OFFRES_BRIANCON_SPECS
     )
-    seed_offer_external_ids = [spec["external_id"] for spec in seed_offer_specs]
+    seed_offer_references = [spec["reference"] for spec in seed_offer_specs]
+
+    seed_candidature_ids = list(
+        CandidatureModel.objects.filter(
+            Q(candidat_id__in=seed_usernames)
+            | Q(etape__recrutement__offre__reference__in=seed_offer_references)
+        ).values_list("id", flat=True)
+    )
+    delete_candidatures(seed_candidature_ids)
+
     seed_offre_ids = OfferModel.objects.filter(
-        external_id__in=seed_offer_external_ids
+        reference__in=seed_offer_references
     ).values_list("id", flat=True)
     RecrutementModel.objects.filter(offre_id__in=seed_offre_ids).delete()  # type: ignore[attr-defined]
 
@@ -275,7 +448,8 @@ def _delete_seed_data() -> None:
     ProfilCandidatModel.objects.filter(utilisateur_id__in=seed_usernames).delete()
     UserModel.objects.filter(email__in=_ALL_SEED_EMAILS).delete()
 
-    OfferModel.objects.filter(external_id__in=seed_offer_external_ids).delete()
+    OfferModel.objects.filter(reference__in=seed_offer_references).delete()
+    SourceModel.objects.filter(source_id__in=_SOURCES_SPECS).delete()
     MetierModel.objects.filter(
         offer_family_code__in=_SEED_METIER_OFFER_FAMILY_CODES
     ).delete()
@@ -331,7 +505,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
                 utilisateur__first_name=spec["prenom"],
                 utilisateur__last_name=spec["nom"],
                 utilisateur__email=spec["email"],
-                utilisateur__password=Password(seed_password),
+                utilisateur__password=seed_password,
             )
             for spec in _AGENTS_SPECS
         }
@@ -341,11 +515,11 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # d'éprouver la bascule d'organisme et l'apparition des pages de paramètres.
         # David ne l'est d'aucun, pour éprouver la navigation vide et le refus d'accès.
         _ATTACHEMENTS = [
-            (_ORGANISME_UUID, "Marie", AgentOrganismeRole.RESPONSABLE),
-            (_ORGANISME_UUID, "Paul", AgentOrganismeRole.MEMBRE),
-            (_ORGANISME_UUID, "Claire", AgentOrganismeRole.MEMBRE),
-            (_ORGANISME_UUID, "Marc", AgentOrganismeRole.MEMBRE),
-            (_BRIANCON_UUID, "Marc", AgentOrganismeRole.RESPONSABLE),
+            (_ORGANISME_UUID, "Marie", AgentOrganismeRole.SUPERVISEUR),
+            (_ORGANISME_UUID, "Paul", AgentOrganismeRole.AGENT),
+            (_ORGANISME_UUID, "Claire", AgentOrganismeRole.AGENT),
+            (_ORGANISME_UUID, "Marc", AgentOrganismeRole.AGENT),
+            (_BRIANCON_UUID, "Marc", AgentOrganismeRole.SUPERVISEUR),
         ]
         for organisme_uuid, agent_prenom, role in _ATTACHEMENTS:
             OrganismeAgentDjangoFactory(
@@ -358,7 +532,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # Administrateur (staff, hors organisme)                         #
         # -------------------------------------------------------------- #
         admin = UtilisateurDjangoFactory(
-            password=Password(seed_password),
+            password=seed_password,
             is_staff=True,
             first_name=_ADMIN_SPEC["prenom"],
             last_name=_ADMIN_SPEC["nom"],
@@ -366,22 +540,41 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         )
 
         # -------------------------------------------------------------- #
+        # Sources (rattachées aux agents)                                #
+        # -------------------------------------------------------------- #
+        sources = {
+            source_id: SourceDjangoFactory(source_id=source_id, slug=slug)
+            for source_id, slug in _SOURCES_SPECS.items()
+        }
+        source_mte = sources[_SOURCE_MTE_UUID]
+        source_briancon = sources[_SOURCE_BRIANCON_UUID]
+        agents["Marie"].utilisateur.sources.add(source_mte)  # type: ignore[attr-defined]
+        agents["Marc"].utilisateur.sources.add(  # type: ignore[attr-defined]
+            source_mte, source_briancon
+        )
+
+        # -------------------------------------------------------------- #
         # Offres actives (6)                                             #
         # -------------------------------------------------------------- #
-        offres_actives = [OfferDjangoFactory(**spec) for spec in _OFFRES_ACTIVES_SPECS]
+        offres_actives = [
+            OfferDjangoFactory(source=source_mte, **spec)
+            for spec in _OFFRES_ACTIVES_SPECS
+        ]
 
         # -------------------------------------------------------------- #
         # Offres archivées (3)                                           #
         # -------------------------------------------------------------- #
         offres_archivees = [
-            OfferDjangoFactory(**spec) for spec in _OFFRES_ARCHIVEES_SPECS
+            OfferDjangoFactory(source=source_mte, **spec)
+            for spec in _OFFRES_ARCHIVEES_SPECS
         ]
 
         # -------------------------------------------------------------- #
         # Offres du second organisme                                     #
         # -------------------------------------------------------------- #
         offres_briancon = [
-            OfferDjangoFactory(**spec) for spec in _OFFRES_BRIANCON_SPECS
+            OfferDjangoFactory(source=source_briancon, **spec)
+            for spec in _OFFRES_BRIANCON_SPECS
         ]
 
         # -------------------------------------------------------------- #
@@ -392,7 +585,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
                 utilisateur__first_name=spec["prenom"],
                 utilisateur__last_name=spec["nom"],
                 utilisateur__email=spec["email"],
-                utilisateur__password=Password(seed_password),
+                utilisateur__password=seed_password,
             )
             for spec in _CANDIDATS_SPECS
         ]
@@ -478,6 +671,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
             (candidats[7], offres_actives[5], StatutCandidature.INITIAL),
         ]
 
+        candidatures = {}
         recrutements_by_offre_id = {
             r.pk: r  # type: ignore[attr-defined]
             for r in recrutements
@@ -487,11 +681,24 @@ def seed_recruteur_datas(force: bool = False) -> dict:
             etape = recrutement.etapes.get(  # type: ignore[attr-defined]
                 categorie=CategorieEtapeRecrutement.ENTREE.value
             )
-            CandidatureDjangoFactory(
+            candidature = CandidatureDjangoFactory(
                 candidat=candidat_model,
                 etape=etape,
                 statut=statut.value,
             )
+            candidatures[(candidat_model, offre_model)] = candidature
+            if statut == StatutCandidature.SOUMISE:
+                _seed_cv(candidature, candidat_model.utilisateur)  # type: ignore[arg-type]
+
+        # -------------------------------------------------------------- #
+        # Messagerie                                                     #
+        # -------------------------------------------------------------- #
+        for spec in _CONVERSATIONS_SPECS:
+            candidat_index, offre_index = spec["candidature"]
+            candidature = candidatures[
+                (candidats[candidat_index], offres_actives[offre_index])
+            ]
+            _seed_conversation(candidature, agents, spec)  # type: ignore[arg-type]
 
         return {
             "status": "seeded",
@@ -500,7 +707,9 @@ def seed_recruteur_datas(force: bool = False) -> dict:
             "nb_offres_archivees": len(offres_archivees),
             "nb_candidats": len(candidats),
             "nb_agents": len(agents),
+            "nb_sources": len(sources),
             "nb_recrutements": len(recrutements),
+            "nb_conversations": len(_CONVERSATIONS_SPECS),
             "seed_password": seed_password,
             "admin_email": admin.email,
         }

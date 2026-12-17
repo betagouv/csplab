@@ -1,88 +1,54 @@
-from unittest.mock import Mock
-from uuid import uuid4
+from unittest.mock import Mock, patch
 
 import pytest
 from faker import Faker
 
-from application.identite.usecases.create_agent import (
-    CreateAgentInput,
-    CreateAgentUsecase,
-)
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
-from domain.identite.repositories.agent_repository_interface import IAgentRepository
-from domain.identite.repositories.utilisateur_repository_interface import (
-    IUtilisateurRepository,
-)
-from domain.identite.services.organisme_permission_service import (
-    OrganismePermissionService,
-)
-from domain.identite.value_objects.organisme_action import OrganismeAction
+from application.identite.services.create_agent import create_agent
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.factories.identite.utilisateur_factory import UtilisateurFactory
-
-fake = Faker()
-
-
-@pytest.fixture(name="permission_service")
-def permission_service_fixture():
-    service = Mock(spec=OrganismePermissionService)
-    service.est_autorise.return_value = AgentOrganismeRole.RESPONSABLE
-    return service
-
-
-@pytest.fixture(name="agent_repository")
-def agent_repository_fixture():
-    repository = Mock(spec=IAgentRepository)
-    repository.get_by_email.return_value = None
-    return repository
-
-
-@pytest.fixture(name="utilisateur_repository")
-def utilisateur_repository_fixture():
-    repository = Mock(spec=IUtilisateurRepository)
-    repository.get_by_email.return_value = UtilisateurFactory.create_entity()
-    return repository
-
-
-@pytest.fixture(name="usecase")
-def usecase_fixture(permission_service, agent_repository, utilisateur_repository):
-    return CreateAgentUsecase(
-        agent_repository=agent_repository,
-        utilisateur_repository=utilisateur_repository,
-        permission_service=permission_service,
-    )
-
-
-def _input() -> CreateAgentInput:
-    return CreateAgentInput(
-        email=fake.email(),
-        organisme_id=uuid4(),
-        utilisateur=UtilisateurFactory.create_entity(),
-    )
-
-
-def test_create_agent_checks_permission(permission_service, usecase):
-    input_data = _input()
-
-    usecase.execute(input_data)
-
-    permission_service.est_autorise.assert_called_once_with(
-        action=OrganismeAction.CREATE_AGENT,
-        utilisateur=input_data.utilisateur,
-        organisme_id=input_data.organisme_id,
-    )
-
-
-@pytest.mark.parametrize(
-    "exception", [AccesOrganismeRefuse(uuid4()), OrganismeNexistePas(str(uuid4()))]
+from infrastructure.django_apps.commons.models import AuditLogModel
+from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
+from infrastructure.factories.identite.organisme_django_factory import (
+    create_organisme_with_agent,
 )
-def test_create_agent_propagates_permission_errors(
-    permission_service, agent_repository, usecase, exception
+
+fake = Faker("fr_FR")
+
+
+@pytest.fixture(name="superviseur_et_organisme")
+def superviseur_et_organisme_fixture(db):
+    agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.SUPERVISEUR)
+    return agent.utilisateur, organisme
+
+
+@patch.object(
+    ProfilAgentModel,
+    "save",
+    new=Mock(side_effect=RuntimeError("profile write failed")),
+)
+def test_rolls_back_user_when_profile_write_fails(superviseur_et_organisme):
+    superviseur, organisme = superviseur_et_organisme
+    email = fake.email()
+
+    with pytest.raises(RuntimeError):
+        create_agent(email=email, organisme_id=organisme.id, utilisateur=superviseur)
+
+    assert not UserModel.objects.filter(email=email).exists()
+    assert not AuditLogModel.objects.exists()
+
+
+@patch.object(
+    AuditLogModel,
+    "save",
+    new=Mock(side_effect=RuntimeError("audit log write failed")),
+)
+def test_rolls_back_user_and_profile_when_audit_log_write_fails(
+    superviseur_et_organisme,
 ):
-    permission_service.est_autorise.side_effect = exception
+    superviseur, organisme = superviseur_et_organisme
+    email = fake.email()
 
-    with pytest.raises(type(exception)):
-        usecase.execute(_input())
+    with pytest.raises(RuntimeError):
+        create_agent(email=email, organisme_id=organisme.id, utilisateur=superviseur)
 
-    agent_repository.get_by_email.assert_not_called()
+    assert not UserModel.objects.filter(email=email).exists()
+    assert not ProfilAgentModel.objects.filter(utilisateur__email=email).exists()

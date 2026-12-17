@@ -22,6 +22,10 @@ class AccesOrganismeRefuse(OrganismePermissionError):
         self.organisme_id = organisme_id
 
 
+class OrganismeInaccessible(AccesOrganismeRefuse):
+    pass
+
+
 class AccesRecrutementRefuse(OrganismePermissionError):
     def __init__(self, recrutement_id: UUID):
         super().__init__(f"Rôle non autorisé sur le recrutement {recrutement_id}")

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { CheckboxGroupRoot } from 'reka-ui'
+import { useId } from 'vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 
 export interface CspCheckboxGroupOption {
   value: string
@@ -25,6 +27,8 @@ withDefaults(defineProps<CspCheckboxGroupProps>(), {
   error: false,
 })
 
+const messagesId = useId()
+
 const model = defineModel<string[]>({ required: true })
 
 function updateModel(val: unknown[]): void {
@@ -36,6 +40,7 @@ function updateModel(val: unknown[]): void {
 
 <template>
   <CheckboxGroupRoot
+    :aria-describedby="messagesId"
     :model-value="model"
     as="fieldset"
     class="csp-checkbox-group"
@@ -66,21 +71,16 @@ function updateModel(val: unknown[]): void {
       />
     </div>
 
-    <p
-      v-if="error && errorMessage"
-      class="csp-checkbox-group__error"
-      role="alert"
-    >
-      <CspIcon
-        name="ri:error-warning-fill"
-        :size="14"
-      />
-      {{ errorMessage }}
-    </p>
+    <CspFieldMessages :id="messagesId">
+      <CspFieldError v-if="error && errorMessage">
+        {{ errorMessage }}
+      </CspFieldError>
+    </CspFieldMessages>
   </CheckboxGroupRoot>
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-checkbox-group {
   border: none;
   padding: 0;
@@ -89,41 +89,33 @@ function updateModel(val: unknown[]): void {
 }
 
 .csp-checkbox-group__legend {
+  @include field.legend;
+
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
-  margin-bottom: var(--csp-space-3, 0.75rem);
+  margin-bottom: var(--csp-field-legend-gap);
   padding: 0;
 }
 
 .csp-checkbox-group__items {
+  clear: both;
   display: flex;
   flex-direction: column;
-  gap: var(--csp-space-2, 0.5rem);
-}
-
-.csp-checkbox-group--disabled {
-  .csp-checkbox-group__legend {
-    color: var(--text-disabled-grey);
-  }
+  gap: var(--csp-space-2);
 }
 
 .csp-checkbox-group--error {
-  border-left: 2px solid var(--border-plain-error);
-  padding-left: 0.75rem;
+  @include field.error-bar;
 
   .csp-checkbox-group__legend {
     color: var(--text-default-error);
   }
 }
 
-.csp-checkbox-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
-  margin-top: 0.5rem;
+.csp-checkbox-group--disabled {
+  .csp-checkbox-group__legend {
+    color: var(--text-disabled-grey);
+  }
 }
 </style>

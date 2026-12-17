@@ -1,0 +1,8 @@
+# Loaded over mise.toml when MISE_ENV=portless: Vite and Storybook run behind portless.
+# --force stops the server that already holds the host, e.g. one started by an agent session.
+# --no-open: Storybook would open the browser on its own port; the address to open is the portless one.
+
+[vars]
+vite_launcher = "portless run --name vite.csplab --force"
+storybook_launcher = "portless run --name storybook.csplab --force"
+storybook_flags = "--no-open"

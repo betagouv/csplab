@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+from uuid import UUID
 
 from pydantic import HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +21,9 @@ class Settings(BaseSettings):
     # "front" credentials get an active TalentsoftFrontClient registered; "back"
     # credentials are only used to verify webhook signatures.
     talentsoft_credentials: list[TalentsoftCredential] = []
+    # Source ID for the DGAFP Talentsoft instance, used to guard imports that
+    # must only ever run against that source (e.g. organisations import).
+    talentsoft_dgafp_source_id: UUID | None = None
 
     gipcdg_api_key: str | None = None
     # https://emploi-territorial.fr/api
@@ -32,14 +37,31 @@ class Settings(BaseSettings):
         "api-lannuaire-administration/exports/csv"
     )
 
+    # https://recherche-entreprises.api.gouv.fr/docs/ - used to find a DILA
+    # organisme's SIRET when it is missing from the DILA export.
+    recherche_entreprises_api_url: HttpUrl = HttpUrl(
+        "https://recherche-entreprises.api.gouv.fr/search"
+    )
+    recherche_entreprises_rate_limit_per_second: float = 7.0
+    # Beyond this age, a cached DILA SIRET lookup is retried via the
+    # Recherche Entreprises API instead of being reused as-is.
+    dila_siret_lookup_max_age_days: int = 30
+    # Minimum name similarity for a public candidate found by name to be
+    # retained as a DILA service's SIRET.
+    dila_siret_min_score: float = 0.85
+    # Overrides the versioned mapping data/dila_sirets.csv.
+    dila_sirets_csv_path: Path | None = None
+
     web_base_url: str | None = None
     web_api_key: str | None = None
 
     database_url: str | None = None
     redis_url: str | None = None
 
+    healthcheck_token: str | None = None
+    container_version: str | None = None
+
     log_level: str = "INFO"
-    flower_port: int | None = None
 
 
 class TestSettings(Settings):

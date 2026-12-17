@@ -29,23 +29,25 @@ const activeTab = defineModel<T>('activeTab')
     <CspTabs
       v-if="tabs && tabs.length > 0"
       v-model="activeTab"
-      :fill="fill"
+      fill
     >
       <div class="csp-page-container__tabs">
         <CspTabsList :tabs="tabs" />
       </div>
-      <div
-        v-if="$slots.shared"
-        class="csp-page-container__shared"
-      >
-        <slot name="shared" />
-      </div>
       <CspTabsPanels
         :tabs="tabs"
-        :fill="fill"
+        fill
       >
         <template
-          v-for="tab in tabs"
+          v-if="$slots.tab"
+          #default
+        >
+          <div class="csp-page-container__content csp-page-container__content--with-tabs">
+            <slot name="tab" />
+          </div>
+        </template>
+        <template
+          v-for="tab in ($slots.tab ? [] : tabs)"
           #[tab.value]
           :key="tab.value"
         >
@@ -69,9 +71,23 @@ const activeTab = defineModel<T>('activeTab')
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
 .csp-page-container {
   box-sizing: border-box;
   container: page / inline-size;
+
+  @include bp.fixed-header {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+
+    :deep(.csp-tabs__content) {
+      overflow-y: auto;
+    }
+  }
 }
 
 .csp-page-container--fill {
@@ -83,8 +99,7 @@ const activeTab = defineModel<T>('activeTab')
 }
 
 .csp-page-container__tabs {
-  padding-inline: calc(var(--csp-page-container-padding-inline) - 1rem);
-  border-bottom: 1px solid var(--border-default-grey);
+  --csp-tabs-content-padding-inline: var(--csp-page-container-padding-inline);
 }
 
 .csp-page-container__content {
@@ -92,23 +107,15 @@ const activeTab = defineModel<T>('activeTab')
   padding-inline: var(--csp-page-container-padding-inline);
 }
 
-.csp-page-container__shared {
-  padding-top: var(--csp-page-content-padding-block);
-  padding-inline: var(--csp-page-container-padding-inline);
-}
-
-.csp-page-container--reading .csp-page-container__content,
-.csp-page-container--reading .csp-page-container__shared {
+.csp-page-container--reading .csp-page-container__content {
   max-width: var(--csp-page-container-reading-width);
 }
 
-.csp-page-container--wide .csp-page-container__content,
-.csp-page-container--wide .csp-page-container__shared {
+.csp-page-container--wide .csp-page-container__content {
   max-width: var(--csp-page-container-wide-width);
 }
 
-.csp-page-container--large .csp-page-container__content,
-.csp-page-container--large .csp-page-container__shared {
+.csp-page-container--large .csp-page-container__content {
   max-width: var(--csp-page-container-large-width);
 }
 

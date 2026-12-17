@@ -1,8 +1,6 @@
-import type { Edge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge'
 import type { Ref } from 'vue'
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
-import { attachClosestEdge, extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge'
-import { draggable, dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { draggable, dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 export const KANBAN_CARD_TYPE = 'kanban-card' as const
@@ -12,14 +10,12 @@ export interface KanbanCardData {
   boardId: string
   columnId: string
   cardId: string
-  cardIndex: number
 }
 
 export interface KanbanDropEvent {
   sourceColumnId: string
   targetColumnId: string
   cardId: string
-  cardIndex: number
 }
 
 interface UseDraggableKanbanCardOptions {
@@ -27,19 +23,72 @@ interface UseDraggableKanbanCardOptions {
   boardId: string
   columnId: string
   cardId: string
-  cardIndex: number
   enabled?: Ref<boolean>
+}
+
+// Share of a dropped card visible in its column from which its drop motion plays
+const VISIBLE_RATIO = 0.9
+
+// Card moved last to another column, read by the card that mounts in that column
+const lastMovedCard = ref<string | null>(null)
+
+export function markKanbanCardMoved(boardId: string, cardId: string): void {
+  lastMovedCard.value = `${boardId}/${cardId}`
 }
 
 export function useDraggableKanbanCard(options: UseDraggableKanbanCardOptions) {
   const isDragging = ref(false)
   const enabled = options.enabled ?? ref(true)
+  const cardKey = `${options.boardId}/${options.cardId}`
+  let isMoved = lastMovedCard.value === cardKey
+  if (isMoved) {
+    lastMovedCard.value = null
+  }
+  // True while the card shows its drop motion; the motion waits, on its first frame, until the card is visible
+  const isJustMoved = ref(false)
+  const isDropWaiting = ref(false)
+
+  function settleMove(): void {
+    isMoved = false
+    isJustMoved.value = false
+    isDropWaiting.value = false
+    if (lastMovedCard.value === cardKey) {
+      lastMovedCard.value = null
+    }
+  }
 
   watch(
     [options.element, enabled],
     ([element, isEnabled], _, onCleanup) => {
-      if (!element || !isEnabled)
+      if (!element || !isEnabled) {
         return
+      }
+
+      // The column scrolls to a card dropped at its end: the drop motion shows its first frame at once and plays when
+      // the card is visible. Without a drop motion, the move settles at once; a drop motion can list several
+      // animations, and the move settles when the last one ends
+      let visibility: IntersectionObserver | null = null
+      if (isMoved && getComputedStyle(element).getPropertyValue('--csp-motion-raised-drop').trim() === 'none') {
+        settleMove()
+      }
+      else if (isMoved) {
+        isJustMoved.value = true
+        isDropWaiting.value = true
+        visibility = new IntersectionObserver(([entry]) => {
+          if (entry && entry.intersectionRatio >= VISIBLE_RATIO) {
+            isDropWaiting.value = false
+            visibility?.disconnect()
+          }
+        }, { threshold: VISIBLE_RATIO })
+        visibility.observe(element)
+      }
+      const handleAnimationEnd = (event: AnimationEvent) => {
+        const isAnimating = element.getAnimations().some(animation => 'animationName' in animation && animation.playState !== 'finished')
+        if (event.target === element && !isAnimating) {
+          settleMove()
+        }
+      }
+      element.addEventListener('animationend', handleAnimationEnd)
 
       const cleanup = draggable({
         element,
@@ -48,22 +97,26 @@ export function useDraggableKanbanCard(options: UseDraggableKanbanCardOptions) {
           boardId: options.boardId,
           columnId: options.columnId,
           cardId: options.cardId,
-          cardIndex: options.cardIndex,
         }) as Record<string, unknown>,
         onDragStart: () => {
           isDragging.value = true
+          lastMovedCard.value = null
         },
         onDrop: () => {
           isDragging.value = false
         },
       })
 
-      onCleanup(cleanup)
+      onCleanup(() => {
+        cleanup()
+        visibility?.disconnect()
+        element.removeEventListener('animationend', handleAnimationEnd)
+      })
     },
     { flush: 'post', immediate: true },
   )
 
-  return { isDragging }
+  return { isDragging, isJustMoved, isDropWaiting }
 }
 
 interface UseDropTargetKanbanColumnOptions {
@@ -75,14 +128,14 @@ interface UseDropTargetKanbanColumnOptions {
 
 export function useDropTargetKanbanColumn(options: UseDropTargetKanbanColumnOptions) {
   const isDraggedOver = ref(false)
-  const closestEdge = ref<Edge | null>(null)
   const enabled = options.enabled ?? ref(true)
 
   watch(
     [options.element, enabled],
     ([element, isEnabled], _, onCleanup) => {
-      if (!element || !isEnabled)
+      if (!element || !isEnabled) {
         return
+      }
 
       const cleanup = dropTargetForElements({
         element,
@@ -90,24 +143,15 @@ export function useDropTargetKanbanColumn(options: UseDropTargetKanbanColumnOpti
           const data = source.data as unknown as KanbanCardData
           return data.type === KANBAN_CARD_TYPE && data.boardId === options.boardId
         },
-        getData: ({ input, element: dropElement }) => attachClosestEdge(
-          { columnId: options.columnId },
-          { input, element: dropElement, allowedEdges: ['top', 'bottom'] },
-        ),
-        onDragEnter: ({ self }) => {
+        getData: () => ({ columnId: options.columnId }),
+        onDragEnter: () => {
           isDraggedOver.value = true
-          closestEdge.value = extractClosestEdge(self.data)
-        },
-        onDrag: ({ self }) => {
-          closestEdge.value = extractClosestEdge(self.data)
         },
         onDragLeave: () => {
           isDraggedOver.value = false
-          closestEdge.value = null
         },
         onDrop: () => {
           isDraggedOver.value = false
-          closestEdge.value = null
         },
       })
 
@@ -116,7 +160,7 @@ export function useDropTargetKanbanColumn(options: UseDropTargetKanbanColumnOpti
     { flush: 'post', immediate: true },
   )
 
-  return { isDraggedOver, closestEdge }
+  return { isDraggedOver }
 }
 
 interface UseKanbanBoardAutoScrollOptions {
@@ -127,8 +171,9 @@ export function useKanbanBoardAutoScroll(options: UseKanbanBoardAutoScrollOption
   watch(
     options.element,
     (element, _, onCleanup) => {
-      if (!element)
+      if (!element) {
         return
+      }
 
       const cleanup = autoScrollForElements({ element })
 
@@ -154,20 +199,21 @@ export function useKanbanBoardMonitor(options: UseKanbanBoardMonitorOptions) {
       },
       onDrop: ({ source, location }) => {
         const destination = location.current.dropTargets[0]
-        if (!destination)
+        if (!destination) {
           return
+        }
 
         const sourceData = source.data as unknown as KanbanCardData
         const targetColumnId = destination.data.columnId as string
 
-        if (!targetColumnId)
+        if (!targetColumnId) {
           return
+        }
 
         options.onDrop({
           sourceColumnId: sourceData.columnId,
           targetColumnId,
           cardId: sourceData.cardId,
-          cardIndex: sourceData.cardIndex,
         })
       },
     })

@@ -3,8 +3,8 @@ import type { AgentOrganisme } from '../../types'
 import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
+import { formatAgentLabel } from '@/features/agents/format'
 import { useAgentActions } from '../../composables/useAgentActions'
-import { formatAgentName } from '../../format'
 
 defineOptions({ inheritAttrs: false })
 
@@ -12,22 +12,16 @@ const props = defineProps<{
   row: AgentOrganisme
 }>()
 
-const { requestRoleChange, requestRevocation } = useAgentActions()
+const { roleChange, revocation } = useAgentActions()
 
 const sections = computed(() => [
   {
     items: [
-      props.row.role === 'responsable'
-        ? {
-            label: 'Passer membre',
-            icon: 'ri:user-line',
-            onSelect: () => requestRoleChange(props.row, 'membre' as const),
-          }
-        : {
-            label: 'Passer responsable',
-            icon: 'ri:shield-user-line',
-            onSelect: () => requestRoleChange(props.row, 'responsable' as const),
-          },
+      {
+        label: 'Modifier les droits d\'accès',
+        icon: 'ri:shield-user-line',
+        onSelect: () => roleChange.request(props.row),
+      },
     ],
   },
   {
@@ -36,7 +30,7 @@ const sections = computed(() => [
         label: 'Révoquer',
         icon: 'ri:user-unfollow-line',
         destructive: true,
-        onSelect: () => requestRevocation(props.row),
+        onSelect: () => revocation.request(props.row),
       },
     ],
   },
@@ -55,7 +49,7 @@ const sections = computed(() => [
           icon="ri:more-2-fill"
           variant="tertiary-no-outline"
           size="sm"
-          :aria-label="`Actions pour ${formatAgentName(row)}`"
+          :aria-label="`Actions pour ${formatAgentLabel(row)}`"
         />
       </template>
     </CspDropdownMenu>

@@ -1,144 +1,144 @@
 <script setup lang="ts">
-import type { EtapeRecrutementDetailedCandidatures } from '../types'
+import type { MotifRefus } from '../types'
 import type { KanbanDropEvent } from '@/composables/dnd/useKanbanDnd'
+import { useQuery } from '@pinia/colada'
 import { computed, ref, toRef } from 'vue'
-import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
-import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
+import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspSkeletonKanban from '@/components/base/CspSkeleton/CspSkeletonKanban.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
+import { markKanbanCardMoved } from '@/composables/dnd/useKanbanDnd'
+import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
+import { can } from '@/utils/authorizedActions'
 import { pluralize } from '@/utils/format'
 import CandidaturesKanbanBoard from '../components/CandidaturesKanbanBoard.vue'
 import ChangerEtapeDrawer from '../components/ChangerEtapeDrawer.vue'
-import SelectionActionBar from '../components/SelectionActionBar.vue'
-import { useCandidatures } from '../composables/useCandidatures'
+import RefusCandidatureDialog from '../components/RefusCandidatureDialog.vue'
+import { useCandidatureLinkFocus } from '../composables/useCandidatureLinkFocus'
+import { provideCandidatureSequence } from '../composables/useCandidatureNavigation'
+import { useCandidaturesFilters } from '../composables/useCandidaturesFilters'
+import { publishCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
+import { useEtapeChangeMutation } from '../composables/useEtapeChangeMutation'
 import { useKanbanSelection } from '../composables/useKanbanSelection'
+import { useRefusCandidature } from '../composables/useRefusCandidature'
+import { candidatureListeQuery } from '../queries'
+import { groupCandidaturesByEtape } from '../utils/kanban'
+
+const props = defineProps<{
+  organismeUuid: string
+  recrutementUuid: string
+}>()
+
+const liste = useQuery(() => candidatureListeQuery(props))
+const candidatureKanban = computed(() => liste.data.value ? groupCandidaturesByEtape(liste.data.value) : [])
+
+const recrutementEtapes = computed(() => liste.data.value?.etapes ?? [])
+
+const { recrutementDetail, pending: pendingDetail } = useRecrutementDetail(() => props)
+const canChangeEtape = computed(() => can(recrutementDetail.value?.authorized_actions, 'change_etape_candidatures'))
+
+const { changeEtape } = useEtapeChangeMutation(() => props)
+
+const filters = useCandidaturesFilters()
+const filteredEtapes = computed(() => filters.filterEtapes(candidatureKanban.value))
+
+function findCandidature(uuid: string) {
+  for (const etape of candidatureKanban.value) {
+    const found = etape.candidatures.find(candidature => candidature.uuid === uuid)
+    if (found) {
+      return found
+    }
+  }
+  return null
+}
+
+provideCandidatureSequence(candidatureUuid =>
+  filteredEtapes.value
+    .find(etape => etape.candidatures.some(({ uuid }) => uuid === candidatureUuid))
+    ?.candidatures
+    .map(({ uuid }) => uuid) ?? [])
+
+useCandidatureLinkFocus()
+
+const showSkeleton = useMinimumPending(computed(() => liste.isPending.value || pendingDetail.value))
 
 const {
-  recrutementUuid,
-  recrutementEtapes,
-  candidatureKanban,
-  pendingKanban,
-  moveCandidature,
-  moveCandidaturesBatch,
-  filters,
-} = useCandidatures()
-
-const { filteredEtapes } = filters
-
-const showSkeleton = useMinimumPending(pendingKanban)
-
-const {
-  selectedByEtape,
+  selectedCandidatures,
   selectedCount,
   currentEtapeUuid,
   isColumnSelected,
   toggleColumnSelection,
   toggleCandidatureSelection,
   clearSelection,
-  hasSelection,
 } = useKanbanSelection(toRef(() => filteredEtapes.value))
 
-const boardId = computed(() => `kanban-${recrutementUuid.value}`)
+const boardId = computed(() => `kanban-${props.recrutementUuid}`)
 const isDrawerOpen = ref(false)
-const isRefusDialogOpen = ref(false)
-const drawerInitialEtapeUuid = ref<string | null>(null)
-const pendingMove = ref<KanbanDropEvent | null>(null)
+const refus = useRefusCandidature(() => props.organismeUuid, recrutementEtapes)
 
-const refusEtapeUuid = computed(() => {
-  return recrutementEtapes.value.find(e => e.categorie === 'REFUS')?.etape_uuid ?? null
-})
-
-const pendingCandidature = computed(() => {
-  const move = pendingMove.value
-  if (!move)
-    return null
-
-  const etape = candidatureKanban.value.find(e => e.etape_uuid === move.sourceColumnId)
-  return etape?.candidatures.find(c => c.uuid === move.cardId) ?? null
-})
+const canRefuseSelection = computed(() =>
+  refus.refusEtapeUuid.value !== null && currentEtapeUuid.value !== refus.refusEtapeUuid.value,
+)
 
 const sourceEtape = computed(() => {
-  if (!currentEtapeUuid.value)
+  if (!currentEtapeUuid.value) {
     return null
-  return candidatureKanban.value.find(e => e.etape_uuid === currentEtapeUuid.value) ?? null
+  }
+  return filteredEtapes.value.find(e => e.uuid === currentEtapeUuid.value) ?? null
 })
 
-const selectedCandidatureUuids = computed(() => {
-  if (!currentEtapeUuid.value)
-    return new Set<string>()
-  return selectedByEtape.value.get(currentEtapeUuid.value) ?? new Set<string>()
-})
+const selectedCandidats = computed(() =>
+  selectedCandidatures.value.map(({ candidature }) => candidature.candidat),
+)
 
-function handleMove(event: KanbanDropEvent) {
-  if (event.sourceColumnId !== event.targetColumnId && event.targetColumnId === refusEtapeUuid.value) {
-    pendingMove.value = event
-    isRefusDialogOpen.value = true
+const selectedCandidatureUuids = computed(() =>
+  new Set(selectedCandidatures.value.map(({ candidature }) => candidature.uuid)),
+)
+
+function handleMove({ sourceColumnId, targetColumnId, cardId }: KanbanDropEvent) {
+  if (sourceColumnId === targetColumnId) {
     return
   }
 
-  moveCandidature({
-    sourceColumnId: event.sourceColumnId,
-    targetColumnId: event.targetColumnId,
-    cardId: event.cardId,
-  })
-}
-
-function handleToggleColumnSelection(etape: EtapeRecrutementDetailedCandidatures): void {
-  toggleColumnSelection(etape)
+  const candidature = findCandidature(cardId)
+  if (!candidature) {
+    return
+  }
+  refus.moveOrAskRejectionReason(
+    targetColumnId,
+    [candidature.candidat],
+    (motifRefus) => {
+      markKanbanCardMoved(boardId.value, cardId)
+      void changeEtape({ etapeCibleUuid: targetColumnId, candidatureUuids: [cardId], motifRefus }, [candidature.candidat])
+    },
+  )
 }
 
 function handleOpenChangerEtape(): void {
-  drawerInitialEtapeUuid.value = null
   isDrawerOpen.value = true
 }
 
 function handleRefuser(): void {
-  drawerInitialEtapeUuid.value = refusEtapeUuid.value
-  isDrawerOpen.value = true
-}
-
-function handleConfirmRefus(): void {
-  if (!pendingMove.value)
-    return
-
-  moveCandidature({
-    sourceColumnId: pendingMove.value.sourceColumnId,
-    targetColumnId: pendingMove.value.targetColumnId,
-    cardId: pendingMove.value.cardId,
-  })
-
-  pendingMove.value = null
-  isRefusDialogOpen.value = false
-}
-
-function handleCancelRefus(): void {
-  pendingMove.value = null
-  isRefusDialogOpen.value = false
+  if (refus.refusEtapeUuid.value) {
+    handleConfirmBatchMove(refus.refusEtapeUuid.value)
+  }
 }
 
 function handleConfirmBatchMove(targetEtapeUuid: string): void {
-  const candidaturesByEtape = new Map<string, string[]>()
+  refus.moveOrAskRejectionReason(
+    targetEtapeUuid,
+    selectedCandidats.value,
+    motifRefus => applyBatchMove(targetEtapeUuid, motifRefus),
+  )
+}
 
-  for (const [etapeUuid, uuids] of selectedByEtape.value) {
-    candidaturesByEtape.set(etapeUuid, [...uuids])
+function applyBatchMove(targetEtapeUuid: string, motifRefus?: MotifRefus): void {
+  const candidatureUuids = [...selectedCandidatureUuids.value]
+  if (candidatureUuids.length > 0) {
+    void changeEtape({ etapeCibleUuid: targetEtapeUuid, candidatureUuids, motifRefus }, selectedCandidats.value)
   }
-
-  moveCandidaturesBatch({
-    candidaturesByEtape,
-    targetColumnId: targetEtapeUuid,
-  })
 
   clearSelection()
   isDrawerOpen.value = false
-}
-
-function handleDrawerClose(open: boolean): void {
-  isDrawerOpen.value = open
-}
-
-function handleToggleCandidature(candidatureUuid: string, etapeUuid: string): void {
-  toggleCandidatureSelection(candidatureUuid, etapeUuid)
 }
 
 const countLabel = computed(() => {
@@ -146,114 +146,64 @@ const countLabel = computed(() => {
   return `${count} ${pluralize(count, 'candidature')}`
 })
 
-const refusDescription = computed(() => {
-  const candidature = pendingCandidature.value
-  const candidatLabel = candidature
-    ? `${candidature.candidat.prenom} ${candidature.candidat.nom}`
-    : 'ce candidat'
+const selectionLabel = computed(() =>
+  `${selectedCount.value} ${pluralize(selectedCount.value, 'candidature sélectionnée', 'candidatures sélectionnées')}`,
+)
 
-  return `Vous êtes sur le point de refuser la candidature de ${candidatLabel}. `
-    + `Cette action n'est pas définitive, néanmoins le candidat sera informé du changement `
-    + `de statut de sa candidature.`
-})
+publishCandidaturesToolbar(() => ({
+  count: liste.error.value ? '' : countLabel.value,
+  pending: showSkeleton.value,
+  selectionCount: selectedCount.value,
+  selectionLabel: selectionLabel.value,
+  selectionActions: canChangeEtape.value
+    ? [
+        { label: 'Changer d\'étape', icon: 'ri:arrow-left-right-line', onClick: handleOpenChangerEtape },
+        ...(canRefuseSelection.value ? [{ label: 'Refuser', icon: 'ri:close-line', onClick: handleRefuser }] : []),
+      ]
+    : [],
+}))
 </script>
 
 <template>
-  <div
-    v-if="showSkeleton"
-    class="candidatures-kanban-content"
-    role="status"
-    aria-label="Chargement des candidatures"
+  <CspAsyncSection
+    fill
+    :pending="showSkeleton"
+    :error="liste.error.value"
+    loading-label="Chargement des candidatures"
+    error-title="Une erreur est survenue lors du chargement des candidatures."
   >
-    <CspSkeleton
-      class="candidatures-kanban-content__count-skeleton"
-      width="8rem"
-      height="0.9375rem"
-    />
-    <CspSkeletonKanban />
-  </div>
+    <template #skeleton>
+      <CspSkeletonKanban />
+    </template>
 
-  <div
-    v-else
-    class="candidatures-kanban-content"
-  >
-    <p
-      v-if="!hasSelection"
-      class="candidatures-kanban-content__count"
-    >
-      {{ countLabel }}
-    </p>
-    <SelectionActionBar
-      v-else
-      :selected-count="selectedCount"
-      @changer-etape="handleOpenChangerEtape"
-      @refuser="handleRefuser"
-    />
     <CandidaturesKanbanBoard
       :etapes="filteredEtapes"
       :board-id="boardId"
       :is-column-selected="isColumnSelected"
+      :can-change-etape="canChangeEtape"
       @move="handleMove"
-      @toggle-column-selection="handleToggleColumnSelection"
+      @toggle-column-selection="toggleColumnSelection"
     />
 
     <ChangerEtapeDrawer
-      :open="isDrawerOpen"
+      :open="isDrawerOpen && !refus.isOpen.value"
       :source-etape="sourceEtape"
       :selected-candidature-uuids="selectedCandidatureUuids"
       :etapes="recrutementEtapes"
-      :initial-etape-uuid="drawerInitialEtapeUuid"
-      @update:open="handleDrawerClose"
+      @update:open="isDrawerOpen = $event"
       @confirm="handleConfirmBatchMove"
-      @toggle-candidature="handleToggleCandidature"
+      @toggle-candidature="toggleCandidatureSelection"
     />
 
-    <CspDialog
-      :open="isRefusDialogOpen"
-      size="sm"
-      title="Refus de candidature"
-      @update:open="(open) => { if (!open) handleCancelRefus() }"
-    >
-      {{ refusDescription }}
+    <RefusCandidatureDialog
+      :open="refus.isOpen.value"
+      :candidats="refus.candidats.value"
+      :motifs="refus.motifs.value"
+      :motifs-unavailable="refus.motifsUnavailable.value"
+      @confirm="refus.confirm"
+      @cancel="refus.cancel"
+    />
+  </CspAsyncSection>
 
-      <template #footer>
-        <div class="refus-dialog__footer">
-          <CspButton
-            label="Annuler"
-            variant="secondary"
-            @click="handleCancelRefus"
-          />
-          <CspButton
-            label="Valider"
-            variant="primary"
-            @click="handleConfirmRefus"
-          />
-        </div>
-      </template>
-    </CspDialog>
-  </div>
+  <router-view />
 </template>
-
-<style scoped lang="scss">
-.candidatures-kanban-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-.candidatures-kanban-content__count {
-  margin: 0 0 var(--csp-space-4);
-  font-size: 0.9375rem;
-  color: var(--text-mention-grey);
-}
-
-.candidatures-kanban-content__count-skeleton {
-  margin: var(--csp-space-1) 0 calc(var(--csp-space-4) + 0.15rem);
-}
-
-.refus-dialog__footer {
-  display: flex;
-  gap: var(--csp-space-3);
-}
-</style>

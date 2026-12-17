@@ -1,6 +1,14 @@
 @import './fonts.css';
 @import './theme.css';
 
+:root {
+  color-scheme: light;
+}
+
+:root[data-fr-theme='dark'] {
+  color-scheme: dark;
+}
+
 body {
   font-family: var(--csp-font-family);
   color: var(--text-default-grey);

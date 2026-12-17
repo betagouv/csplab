@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { draggable } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
 import { ref, watch } from 'vue'
 
 export const SORTABLE_ITEM_TYPE = 'csp-sortable-item' as const
@@ -19,8 +19,9 @@ export function useDraggableElement(options: UseDraggableElementOptions) {
   watch(
     [options.element, () => options.dragHandle?.value, enabled],
     ([element, dragHandle, isEnabled], _, onCleanup) => {
-      if (!element || !isEnabled)
+      if (!element || !isEnabled) {
         return
+      }
 
       const cleanup = draggable({
         element,

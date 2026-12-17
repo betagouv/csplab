@@ -15,7 +15,7 @@ const meta = {
     },
     docs: {
       description: {
-        component: 'Primitive de dialogue générique, construite sur les primitives `reka-ui` pour la gestion du focus, de la touche Échap et de l\'accessibilité. Utilisez le slot `trigger` pour l\'élément déclencheur et le slot par défaut pour le corps du dialogue.',
+        component: 'Primitive de dialogue générique, construite sur les primitives `reka-ui` pour la gestion du focus, de la touche Échap et de l\'accessibilité. Utilisez le slot `trigger` pour l\'élément déclencheur et le slot par défaut pour le corps du dialogue. La description s\'affiche en tête du corps, et le lecteur d\'écran l\'annonce à l\'ouverture. Placez-y la phrase d\'une confirmation.',
       },
     },
   },
@@ -77,7 +77,7 @@ const meta = {
     },
     description: {
       control: { type: 'text' },
-      description: 'Texte de description (ou utilisez le slot `description`).',
+      description: 'Description affichée en tête du corps et annoncée à l\'ouverture (ou utilisez le slot `description`).',
       table: {
         type: {
           summary: 'string | null',
@@ -107,13 +107,13 @@ const meta = {
     },
     closeLabel: {
       control: { type: 'text' },
-      description: 'Label accessible du bouton de fermeture.',
+      description: 'Libellé accessible du bouton de fermeture.',
       table: {
         type: {
           summary: 'string',
         },
         defaultValue: {
-          summary: 'Close',
+          summary: 'Fermer',
         },
       },
     },
@@ -177,7 +177,7 @@ const meta = {
     modal: true,
     size: 'md',
     title: 'Titre du dialogue',
-    description: 'Description optionnelle, courte et utile.',
+    description: 'Les modifications non enregistrées seront perdues.',
     showClose: true,
     closeLabel: 'Fermer',
   },
@@ -221,18 +221,16 @@ const meta = {
         </p>
 
         <template #footer>
-          <div class="flex gap-3">
-            <CspButton
-              label="Annuler"
-              variant="secondary"
-              @click="handleUpdateOpen(false)"
-            />
-            <CspButton
-              label="Confirmer"
-              variant="primary"
-              @click="handleUpdateOpen(false)"
-            />
-          </div>
+          <CspButton
+            label="Annuler"
+            variant="secondary"
+            @click="handleUpdateOpen(false)"
+          />
+          <CspButton
+            label="Confirmer"
+            variant="primary"
+            @click="handleUpdateOpen(false)"
+          />
         </template>
       </CspDialog>
     `,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAttrs, useId } from 'vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 
 export interface CspTextareaProps {
   placeholder?: string
@@ -58,28 +59,24 @@ const attrs = useAttrs()
       :rows="props.rows"
       :disabled="props.disabled"
       :aria-invalid="error || undefined"
+      :aria-describedby="`${id}-messages`"
     />
-    <p
-      v-if="error && errorMessage"
-      class="csp-textarea-group__error"
-      role="alert"
-    >
-      <CspIcon
-        name="ri:error-warning-fill"
-        :size="14"
-      />
-      {{ errorMessage }}
-    </p>
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
+        {{ errorMessage }}
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-textarea {
   width: 100%;
   appearance: none;
 
   padding: var(--csp-textarea-padding-y) var(--csp-textarea-padding-x);
-  border-radius: 0.25rem;
+  border-radius: var(--csp-field-radius);
   background-color: var(--csp-textarea-bg);
   color: var(--csp-textarea-text);
   font-family: inherit;
@@ -95,9 +92,9 @@ const attrs = useAttrs()
 
   --csp-textarea-padding-y: 0.625em;
   --csp-textarea-padding-x: 0.875em;
-  --csp-textarea-bg: var(--background-default-grey);
+  --csp-textarea-bg: var(--csp-field-background);
   --csp-textarea-text: var(--text-default-grey);
-  --csp-textarea-border: var(--border-default-grey);
+  --csp-textarea-border: var(--csp-field-border-color);
   --csp-textarea-resize: vertical;
 
   &::placeholder {
@@ -140,30 +137,20 @@ const attrs = useAttrs()
 .csp-textarea-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
 }
 
 .csp-textarea-group__label {
+  margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
 .csp-textarea-group--error {
-  border-left: 2px solid var(--border-plain-error);
-  padding-left: 0.75rem;
+  @include field.error-bar;
 
   .csp-textarea-group__label {
     color: var(--text-default-error);
   }
-}
-
-.csp-textarea-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>

@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from 'reka-ui'
-import { computed, useAttrs, useSlots } from 'vue'
+import { useAttrs } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 
 export interface CspDialogProps {
@@ -29,7 +29,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<CspDialogProps>(), {
+withDefaults(defineProps<CspDialogProps>(), {
   open: undefined,
   defaultOpen: false,
   modal: true,
@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<CspDialogProps>(), {
   ariaLabel: undefined,
   size: 'md',
   showClose: true,
-  closeLabel: 'Close',
+  closeLabel: 'Fermer',
 })
 
 const emit = defineEmits<{
@@ -46,12 +46,6 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
-const slots = useSlots()
-
-const hasTrigger = computed(() => Boolean(slots.trigger))
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasFooter = computed(() => Boolean(slots.footer))
 </script>
 
 <template>
@@ -62,7 +56,7 @@ const hasFooter = computed(() => Boolean(slots.footer))
     @update:open="value => emit('update:open', value)"
   >
     <DialogTrigger
-      v-if="hasTrigger"
+      v-if="$slots.trigger"
       as-child
     >
       <slot name="trigger" />
@@ -71,35 +65,26 @@ const hasFooter = computed(() => Boolean(slots.footer))
     <DialogPortal>
       <DialogOverlay class="csp-dialog__overlay" />
       <DialogContent
-        v-bind="attrs"
+        v-bind="$slots.description || description ? attrs : { 'aria-describedby': undefined, ...attrs }"
         :aria-label="ariaLabel"
         class="csp-dialog"
         :class="[
           `csp-dialog--${size}`,
           {
-            'csp-dialog--has-footer': hasFooter,
+            'csp-dialog--has-footer': $slots.footer,
           },
         ]"
       >
         <header class="csp-dialog__header">
           <div class="csp-dialog__heading">
             <DialogTitle
-              v-if="hasTitle"
+              v-if="$slots.title || title"
               class="csp-dialog__title"
             >
               <slot name="title">
                 {{ title }}
               </slot>
             </DialogTitle>
-
-            <DialogDescription
-              v-if="hasDescription"
-              class="csp-dialog__description"
-            >
-              <slot name="description">
-                {{ description }}
-              </slot>
-            </DialogDescription>
           </div>
 
           <DialogClose
@@ -107,6 +92,7 @@ const hasFooter = computed(() => Boolean(slots.footer))
             as-child
           >
             <CspButton
+              class="csp-dialog__close"
               variant="tertiary-no-outline"
               size="sm"
               icon="ri:close-line"
@@ -116,11 +102,19 @@ const hasFooter = computed(() => Boolean(slots.footer))
         </header>
 
         <div class="csp-dialog__body">
+          <DialogDescription
+            v-if="$slots.description || description"
+            class="csp-dialog__description"
+          >
+            <slot name="description">
+              {{ description }}
+            </slot>
+          </DialogDescription>
           <slot />
         </div>
 
         <footer
-          v-if="hasFooter"
+          v-if="$slots.footer"
           class="csp-dialog__footer"
         >
           <slot name="footer" />
@@ -135,7 +129,15 @@ const hasFooter = computed(() => Boolean(slots.footer))
   position: fixed;
   inset: 0;
   background-color: var(--csp-overlay-scrim);
-  z-index: var(--csp-z-overlay);
+  z-index: var(--csp-z-modal);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-scrim-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-scrim-exit);
+  }
 }
 
 .csp-dialog {
@@ -151,10 +153,10 @@ const hasFooter = computed(() => Boolean(slots.footer))
   outline: none;
   background-color: var(--background-overlap-grey);
   color: var(--text-default-grey);
-  border-radius: 0.25rem;
+  border-radius: var(--csp-lifted-radius);
   box-shadow:
     inset 0 0 0 1px var(--border-default-grey),
-    var(--csp-shadow-lg);
+    var(--csp-lifted-shadow);
 
   z-index: var(--csp-z-modal);
   padding: var(--csp-space-6);
@@ -162,6 +164,14 @@ const hasFooter = computed(() => Boolean(slots.footer))
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-5);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-dialog-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-dialog-exit);
+  }
 }
 
 .csp-dialog--sm {
@@ -178,29 +188,33 @@ const hasFooter = computed(() => Boolean(slots.footer))
 
 .csp-dialog__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--csp-space-4);
 }
 
+.csp-dialog__close {
+  margin-block: calc(-1 * var(--csp-space-1));
+  margin-inline-end: calc(-1 * var(--csp-btn-icon-inset));
+}
+
 .csp-dialog__heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-1);
   min-width: 0;
 }
 
 .csp-dialog__title {
   color: var(--text-title-grey);
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   line-height: 1.25;
 }
 
 .csp-dialog__description {
-  color: var(--text-mention-grey);
-  font-size: 0.875rem;
-  line-height: 1.4;
+  margin: 0;
+
+  &:not(:last-child) {
+    margin-block-end: var(--csp-space-5);
+  }
 }
 
 .csp-dialog__body {
@@ -210,6 +224,8 @@ const hasFooter = computed(() => Boolean(slots.footer))
 
 .csp-dialog__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: var(--csp-space-3);
 }
 </style>

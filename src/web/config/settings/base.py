@@ -1,3 +1,4 @@
+import os
 import secrets
 from datetime import timedelta
 from pathlib import Path
@@ -7,6 +8,7 @@ from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
 from config.logger_names import LoggerName
+from config.settings._keys import require_min_key_length
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -39,23 +41,47 @@ env = environ.Env(
     WEB_TALLY_FORM_ID_NO_RESULTS=(str, ""),
     WEB_MATOMO_BASE_URL=(str, ""),
     WEB_MATOMO_SITE_ID=(int, 1),
-    WEB_QDRANT_URL=(str, "http://localhost:6333"),
+    WEB_QDRANT_URL=(str, ""),
     WEB_QDRANT_API_KEY=(str, ""),
     WEB_REDIS_URL=(str, "redis://localhost:6379"),
     WEB_REDIS_DB=(str, "0"),
     WEB_REDIS_CACHE_DB=(str, "2"),
     WEB_ROBOTS_INDEXING=(bool, True),
+    WEB_FRET_ENABLED=(bool, False),
+    WEB_S3_ENDPOINT_URL=(str, "http://localhost:9000"),
+    WEB_S3_REGION_NAME=(str, "us-east-1"),
+    WEB_S3_ACCESS_KEY_ID=(str, "rustfsadmin"),
+    WEB_S3_SECRET_ACCESS_KEY=(str, "rustfsadmin"),
+    WEB_S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME=(str, "csplab-candidature-documents-dev"),
+    WEB_HEALTHCHECK_TOKEN=(str, ""),
 )
 env.prefix = "WEB_"
 
 DEBUG = False
 SECRET_KEY = env.str("SECRET_KEY")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
+# Private network domain name of the web containers, used by ingestion to reach
+# web (see bin/start.sh). Injected by Scalingo only when the app is in a private
+# network: 1.web.<app-id>.<pn-id>.private-network.internal. allows
+# web.<app-id>.<pn-id>.private-network.internal only.
+# https://doc.scalingo.com/platform/networking/private/concepts
+if private_hostname := os.environ.get("SCALINGO_PRIVATE_HOSTNAME", "").rstrip("."):
+    ALLOWED_HOSTS.append("web." + private_hostname.split(".", 2)[2])
 SITE_ID = 1
+# SHA of the deployed commit, injected by Scalingo at runtime, empty locally.
+# Part of computed ETags, so a deploy that changes a response format never answers 304.
+# https://doc.scalingo.com/platform/app/environment#runtime-environment-variables
+DEPLOYED_VERSION = os.environ.get("CONTAINER_VERSION", "")
 
 # SESSIONS
 # ---------------------------------------
 SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+# RGAA 13.1 : toute limite de temps de session doit être d'au moins 20 h
+SESSION_COOKIE_AGE = 60 * 60 * 24  # 24 h depuis la dernière modification de la session
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False  # True créerait une limite non contrôlée
 CSRF_COOKIE_SECURE = True
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -91,6 +117,7 @@ INSTALLED_APPS = [
     "django.contrib.redirects",
     "rest_framework",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "django_htmx",
     "huey.contrib.djhuey",
@@ -102,12 +129,16 @@ INSTALLED_APPS = [
     "infrastructure.django_apps.ingestion",
     "infrastructure.django_apps.candidate",
     "infrastructure.django_apps.recruteur",
+    "infrastructure.django_apps.messagerie",
+    "infrastructure.django_apps.tag",
     "infrastructure.django_apps.users",
     "infrastructure.django_apps.commons",
     "presentation.ingestion",
     "presentation.candidate",
     "presentation.identite",
+    "presentation.recruteur",
     "presentation.ats",
+    "presentation.commons",
 ]
 
 MIDDLEWARE = [
@@ -125,6 +156,7 @@ MIDDLEWARE = [
     "django.contrib.redirects.middleware.RedirectFallbackMiddleware",
     "presentation.middleware.api_request_logger.ApiRequestLoggerMiddleware",
     "presentation.middleware.rate_limit_headers.RateLimitHeadersMiddleware",
+    "presentation.middleware.candidate_redirect.CandidateRedirectMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -177,7 +209,7 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = "users.UserModel"
 LOGIN_URL = "identite:login"
 LOGIN_REDIRECT_URL = "ats:ats_base"
-LOGOUT_REDIRECT_URL = "pages:home"
+LOGOUT_REDIRECT_URL = "identite:login"
 
 AUTHENTICATION_BACKENDS = [
     "infrastructure.authentication.proconnect_backend.ProconnectBackend",
@@ -208,6 +240,21 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "config.storages.ViteCompressedManifestStaticFilesStorage",
     },
+    "candidature_documents": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": env.str("S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME"),
+            "endpoint_url": env.str("S3_ENDPOINT_URL"),
+            "region_name": env.str("S3_REGION_NAME"),
+            "access_key": env.str("S3_ACCESS_KEY_ID"),
+            "secret_key": env.str("S3_SECRET_ACCESS_KEY"),
+            "default_acl": "private",
+            "querystring_auth": False,
+            "file_overwrite": False,
+            "signature_version": "s3v4",
+            "addressing_style": "path",
+        },
+    },
 }
 
 # Static files directory inside the package presentation app
@@ -219,17 +266,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SECURITY_CONTACT_EMAIL = "ops.csplab@beta.gouv.fr"
 
-# Maximum CV size in cv upload flow
+# Candidate application
 CV_MAX_SIZE_MB = 5
-
-# Polling interval for CV processing status (in seconds)
 CV_PROCESSING_POLL_INTERVAL = 2
-
-# Maximum number of opportunities returned by the matching use case
 CV_MAX_OPPORTUNITIES = 32
-
-# Number of results per page in CV results view
 CV_RESULTS_PER_PAGE = 8
+
+# Recruteur application
+ALLOWED_DOCUMENT_CONTENT_TYPES = {"application/pdf", "image/png", "image/jpeg"}
+CONVERSATION_OBJET_MAX_LENGTH = 255
+CONVERSATION_LAST_MESSAGE_CONTENT_MAX_LENGTH = 300
+MESSAGE_CONTENT_MAX_LENGTH = 10_000
+MESSAGE_MAX_DOCUMENTS = 5
+MESSAGE_DOCUMENT_MAX_SIZE_MB = 5
 
 # Logging configuration
 LOG_LEVEL = env.str("LOG_LEVEL")
@@ -293,15 +342,18 @@ MATOMO_SITE_ID = env.int("MATOMO_SITE_ID")
 # ---------------------------------------
 ROBOTS_INDEXING = env.bool("ROBOTS_INDEXING")
 
+# FRET
+# ---------------------------------------
+FRET_ENABLED = env.bool("FRET_ENABLED")
+
 # CSP
 # ---------------------------------------
 connect_src = [CSP.SELF, "*.sentry.io"]
-img_src = [CSP.SELF, "data:", "blob:", "https://cdn.redoc.ly"]
+img_src = [CSP.SELF, "data:", "blob:"]
 script_src = [CSP.SELF, CSP.NONCE, "https://tally.so"]
 style_src = [
     CSP.SELF,
     CSP.NONCE,
-    "https://fonts.googleapis.com",
     "'sha256-faU7yAF8NxuMTNEwVmBz+VcYeIoBQ2EMHW3WaVxCvnk='",  # DSFR inline style
     "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",  # Redoc inline style
     "'sha256-QMIg+bpjm3JdElJ388KYke01izlUW0UoNOeKjpMxdgc='",  # ReDoc inline style
@@ -317,7 +369,7 @@ SECURE_CSP = {
     "connect-src": connect_src,
     "img-src": img_src,
     "frame-src": [CSP.SELF, "https://tally.so"],
-    "font-src": [CSP.SELF, "https://fonts.gstatic.com/", "data:"],
+    "font-src": [CSP.SELF, "data:"],
     "script-src": script_src,
     "script-src-elem": script_src,
     "style-src": style_src,
@@ -329,29 +381,32 @@ SECURE_CSP = {
 REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "config.exception_handler.custom_exception_handler",
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
+        "infrastructure.authentication.session_authentication.SessionApiAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 100,
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "presentation.api.openapi_schema.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
+        "infrastructure.authentication.rate_throttle.ClientIpAnonRateThrottle",
         "infrastructure.authentication.api_key_authentication.NonApiKeyUserRateThrottle",
         "infrastructure.authentication.api_key_authentication.ApiKeyRateThrottle",
         "infrastructure.authentication.api_key_authentication.ApiKeyRateThrottleDaily",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/minute",
+        "documentation": "60/minute",
         "user": "120/minute",
         "api_key": "70000/hour",
         "api_key_daily": "100000/day",
+        # Rejected authentications per client IP (AuthRejectionRateThrottle):
+        # past it, a 429 is returned and nothing is recorded.
+        "auth_rejection": "10/minute",
     },
 }
 
@@ -362,13 +417,31 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "username",
     "USER_ID_CLAIM": "username",
     "UPDATE_LAST_LOGIN": True,
+    "SIGNING_KEY": env.str("JWT_SIGNING_KEY"),
 }
+require_min_key_length(SECRET_KEY=SECRET_KEY, JWT_SIGNING_KEY=SIMPLE_JWT["SIGNING_KEY"])
 
 PUBLIC_API_PREFIX = "/api/"
 
+
+CSPLAB_TCHAP_URL = (
+    "https://tchap.gouv.fr/#/room/!qhvvUVvMxxOUAAMqzi:agent.dinum.tchap.gouv.fr"
+)
+CSPLAB_TICKET_FORM_URL = (
+    "https://grist.numerique.gouv.fr/o/csplab/forms/cDzzg3ygAyX6rvPsCtaVqa/257"
+)
+
+
+def _doc_api_markdown(filename: str) -> str:
+    return (STATIC_DIR / "api" / filename).read_text().partition("\n")[2].lstrip()
+
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "CSPLab API",
-    "DESCRIPTION": "API for CSPLab",
+    "DESCRIPTION": (
+        "API publique de CSPLab : offres d'emploi de la fonction publique, "
+        "métiers, organismes et concours."
+    ),
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "PREPROCESSING_HOOKS": [
@@ -380,22 +453,89 @@ SPECTACULAR_SETTINGS = {
         "presentation.api.openapi_hooks.postprocess_add_rate_limit_headers",
         "presentation.api.openapi_hooks.postprocess_add_too_many_requests_response",
     ],
+    "ENUM_NAME_OVERRIDES": {
+        "MotifRefusEnum": (
+            "infrastructure.django_apps.recruteur.enums.motif_refus.MotifRefus"
+        ),
+    },
     "TAGS": [
-        {"name": "token", "description": "Gestion de l'authentification"},
+        # Sections de documentation sans endpoint, affichées dans le menu de Redoc.
+        # Le titre du fichier est retiré, Redoc affichant déjà x-displayName.
+        {
+            "name": "changelog",
+            "x-displayName": "Derniers changements",
+            "x-traitTag": True,
+            # Description added by PublicSchemaView from changelog_api.d/.
+        },
+        {
+            "name": "token",
+            "x-displayName": "Authentification",
+            "description": "Gestion de l'authentification",
+        },
         {
             "name": "concours",
+            "x-displayName": "Concours",
             "description": "Ingestion des concours par import de fichiers CSV",
         },
-        {"name": "offres", "description": "Offres d'emploi de la Fonction Publique"},
+        {
+            "name": "offres",
+            "x-displayName": "Offres",
+            "description": "Offres d'emploi de la Fonction Publique",
+        },
         {
             "name": "metiers",
+            "x-displayName": "Métiers",
             "description": "Métiers du Référentiel des Métiers de la Fonction Publique",
         },
         {
             "name": "fake-ts",
+            "x-displayName": "Simulation Talentsoft",
             "description": "Endpoints de simulation au format Talentsoft",
         },
+        {
+            "name": "organismes",
+            "x-displayName": "Organismes",
+            "description": "Organismes de la Fonction Publique",
+        },
+        {
+            "name": "talentsoft_organisme",
+            "x-displayName": "Organismes Talentsoft",
+            "description": "Organismes au format Talentsoft",
+        },
+        {
+            "name": "documentation",
+            "x-displayName": "Markdown, JSON et Atom",
+            "description": (
+                "Le changelog et le guide de l'API en formats bruts, pour les outils "
+                "et les assistants IA. Routes publiques, sans authentification."
+            ),
+        },
+        {
+            "name": "contact",
+            "x-displayName": "Aide et contact",
+            "x-traitTag": True,
+            "description": _doc_api_markdown("contact_api.md"),
+        },
     ],
+    # Menu groups in Redoc: a tag left out of every group is hidden.
+    "EXTENSIONS_ROOT": {
+        "x-tagGroups": [
+            {"name": "Présentation", "tags": ["changelog", "contact"]},
+            {
+                "name": "Référence des routes",
+                "tags": [
+                    "token",
+                    "offres",
+                    "metiers",
+                    "organismes",
+                    "concours",
+                    "fake-ts",
+                    "talentsoft_organisme",
+                ],
+            },
+            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
+        ]
+    },
 }
 
 _sentry_dsn = env.str("SENTRY_DSN")
@@ -431,8 +571,15 @@ HUEY = {
         "periodic": True,  # Enable crontab feature.
         "check_worker_health": True,
         "health_check_interval": 1,
+        "flush_locks": True,
+        # Accepted risk: a restarting worker also flushes a lock held by another one.
+        "extra_locks": (
+            "clean-documents-CORPS,clean-documents-GRADE,clean-documents-CONCOURS,"
+            "clean-documents-OFFERS,clean-documents-METIERS"
+        ),
     },
 }
+DEMO_AUTO_REPLY_DELAY_MINUTES = env.int("DEMO_AUTO_REPLY_DELAY_MINUTES", default=2)
 
 # API endpoints
 PISTE_OAUTH_BASE_URL = env.str("PISTE_OAUTH_BASE_URL")
@@ -452,6 +599,8 @@ OCR_API_KEY = env.str("OCR_API_KEY")
 OCR_BASE_URL = env.str("OCR_BASE_URL")
 
 OPIK_API_KEY = env.str("OPIK_API_KEY")
+
+HEALTHCHECK_TOKEN = env.str("HEALTHCHECK_TOKEN")
 
 # ProConnect (OIDC login for public-sector agents)
 PROCONNECT_CLIENT_ID = env.str("PROCONNECT_CLIENT_ID")

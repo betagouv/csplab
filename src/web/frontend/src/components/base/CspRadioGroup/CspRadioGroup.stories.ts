@@ -36,7 +36,7 @@ const meta = {
       control: { type: 'object' },
       description: 'Liste des options disponibles.',
       table: {
-        type: { summary: '{ value: string; label: string; disabled?: boolean }[]' },
+        type: { summary: '{ value: string; label: string; hint?: string; disabled?: boolean }[]' },
       },
     },
     label: {
@@ -109,8 +109,9 @@ const meta = {
       watch(
         () => args.modelValue,
         (value) => {
-          if (value !== undefined)
+          if (value !== undefined) {
             selected.value = value
+          }
         },
       )
 
@@ -141,6 +142,16 @@ export const WithDisabledOption: Story = {
   },
 }
 
+export const WithHints: Story = {
+  args: {
+    options: [
+      { value: 'option-1', label: 'Option 1', hint: 'Accès en lecture aux éléments partagés de l\'espace.' },
+      { value: 'option-2', label: 'Option 2', hint: 'Accès en lecture et en écriture à tous les éléments partagés de l\'espace, paramètres compris.' },
+      { value: 'option-3', label: 'Option 3', hint: 'Aucun accès aux éléments partagés de l\'espace.' },
+    ],
+  },
+}
+
 export const GroupDisabled: Story = {
   args: {
     disabled: true,
@@ -157,8 +168,9 @@ export const NoLabel: Story = {
       watch(
         () => args.modelValue,
         (value) => {
-          if (value !== undefined)
+          if (value !== undefined) {
             selected.value = value
+          }
         },
       )
 

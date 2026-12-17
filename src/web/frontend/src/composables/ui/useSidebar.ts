@@ -1,44 +1,25 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import { computed, inject, onMounted, onUnmounted, provide, ref, watch } from 'vue'
+import { below } from '@/styles/breakpoints'
+import { useMediaQuery } from './useMediaQuery'
 
 export const SIDEBAR_STORAGE_KEY = 'csp_sidebar_state'
 export const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
-export const SIDEBAR_WIDTH = '15rem'
+export const SIDEBAR_WIDTH = '16rem'
 export const SIDEBAR_WIDTH_COLLAPSED = '4rem'
-export const SIDEBAR_BREAKPOINT = 768
 
 export interface SidebarContext {
   state: ComputedRef<'expanded' | 'collapsed'>
   isExpanded: Ref<boolean>
   isMobile: Ref<boolean>
   isMobileOpen: Ref<boolean>
+  showLabels: ComputedRef<boolean>
   setExpanded: (value: boolean) => void
   setMobileOpen: (value: boolean) => void
   toggle: () => void
 }
 
 export const SIDEBAR_INJECTION_KEY = Symbol('sidebar') as InjectionKey<SidebarContext>
-
-function useMediaQuery(breakpoint: number) {
-  const matches = ref(false)
-
-  function updateMatch() {
-    if (typeof window !== 'undefined') {
-      matches.value = window.innerWidth <= breakpoint
-    }
-  }
-
-  onMounted(() => {
-    updateMatch()
-    window.addEventListener('resize', updateMatch)
-  })
-
-  onUnmounted(() => {
-    window.removeEventListener('resize', updateMatch)
-  })
-
-  return matches
-}
 
 export function provideSidebar(options: {
   defaultExpanded?: boolean
@@ -52,12 +33,14 @@ export function provideSidebar(options: {
     : defaultExpanded
 
   const isExpanded = ref(initialExpanded)
-  const isMobile = useMediaQuery(SIDEBAR_BREAKPOINT)
+  const isMobile = useMediaQuery(below('lg'))
   const isMobileOpen = ref(false)
 
   const state = computed<'expanded' | 'collapsed'>(() =>
     isExpanded.value ? 'expanded' : 'collapsed',
   )
+
+  const showLabels = computed(() => isExpanded.value || isMobile.value)
 
   function setExpanded(value: boolean) {
     isExpanded.value = value
@@ -108,6 +91,7 @@ export function provideSidebar(options: {
     isExpanded,
     isMobile,
     isMobileOpen,
+    showLabels,
     setExpanded,
     setMobileOpen,
     toggle,
@@ -119,7 +103,7 @@ export function provideSidebar(options: {
 }
 
 export function useSidebar(): SidebarContext {
-  const context = inject(SIDEBAR_INJECTION_KEY)
+  const context = inject(SIDEBAR_INJECTION_KEY, null)
 
   if (!context) {
     throw new Error('useSidebar must be used within a CspSidebar provider')

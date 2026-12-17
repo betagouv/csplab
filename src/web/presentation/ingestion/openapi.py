@@ -1,24 +1,5 @@
 from drf_spectacular.utils import OpenApiExample
 
-_EXAMPLE_INVALID_TOKEN = OpenApiExample(
-    "Error - invalid token",
-    summary="Token JWT invalide ou expiré",
-    description="Le token dans le header `Authorization` est invalide ou expiré.",
-    value={
-        "detail": "Le jeton fourni n'est pas valide.",
-        "code": "token_not_valid",
-        "messages": [
-            {
-                "token_class": "AccessToken",
-                "token_type": "access",
-                "message": "Token is invalid or expired",
-            }
-        ],
-    },
-    response_only=True,
-    status_codes=["401"],
-)
-
 _EXAMPLE_SERVER_ERROR = OpenApiExample(
     "Error - unexpected server error",
     summary="Erreur serveur inattendue",
@@ -35,10 +16,6 @@ Cette API est à l'usage exclusif des personnes autorisées.
 
 L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
 utilisateur.
-
-# Limitations
-
-L'interrogation de cette API est limitée à 120 appels par minute et par utilisateur.
 """
 
 CONCOURS_UPLOAD_DESCRIPTION = (
@@ -59,9 +36,9 @@ CONCOURS_UPLOAD_DESCRIPTION = (
     "**Codes de retour :**\n"
     "- `201 Created` — au moins une ligne valide a été traitée avec succès\n"
     "- `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide\n"
-    "- `401 Unauthorized` — token JWT manquant ou invalide\n"
+    "- `401 Unauthorized` — clé d'API manquante ou invalide, ou jeton JWT\n"
     "- `500 Internal Server Error` — erreur inattendue côté serveur\n\n"
-    "**Authentification :** Token JWT requis."
+    "**Authentification :** clé d'API uniquement, route réservée à CSPLab."
 )
 
 CONCOURS_UPLOAD_EXAMPLES = [
@@ -172,7 +149,6 @@ CONCOURS_UPLOAD_EXAMPLES = [
         response_only=True,
         status_codes=["400"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -184,7 +160,7 @@ Cette API retourne, paginée, la liste complète des offres d'emploi rattachées
 à la source identifiée par son `uuid`.
 
 L'accès à une source non autorisée pour l'utilisateur authentifié renvoie une
-erreur `401`.
+erreur `403`.
 
 """
     + _API_COMMON_FOOTER
@@ -220,7 +196,7 @@ ARCHIVE_OFFER_EXAMPLES = [
         "Success",
         summary="Offre archivée avec succès",
         description="L'offre correspondant à la référence a été archivée.",
-        value={"status": "ok"},
+        value={"statut": "ok"},
         response_only=True,
         status_codes=["200"],
     ),
@@ -236,27 +212,9 @@ ARCHIVE_OFFER_EXAMPLES = [
         "Error - not found",
         summary="Offre introuvable",
         description="Aucune offre ne correspond à la référence fournie.",
-        value={"detail": "Not found."},
+        value={"detail": "Offre introuvable."},
         response_only=True,
         status_codes=["404"],
-    ),
-    OpenApiExample(
-        "Error - invalid token",
-        summary="Token JWT invalide ou expiré",
-        description="Le token dans le header `Authorization` est invalide ou expiré.",
-        value={
-            "detail": "Le jeton fourni n'est pas valide.",
-            "code": "token_not_valid",
-            "messages": [
-                {
-                    "token_class": "AccessToken",
-                    "token_type": "access",
-                    "message": "Token is invalid or expired",
-                }
-            ],
-        },
-        response_only=True,
-        status_codes=["401"],
     ),
 ]
 
@@ -268,20 +226,20 @@ Cette API retourne la liste des offres correspondant à une recherche selon les
 critères suivants :
 
 - `actif` — candidature active / archivée
-- `categorie` — une ou plusieurs catégories (ex. `A,B`)
+- `categorie` — une ou plusieurs catégories (ex. `A,B`) ; une offre est
+  retournée si l'une de ses catégories en fait partie
 - `versant` — un ou plusieurs versants (ex. `FPE,FPT`)
-- `type_contrat` — un ou plusieurs types de contrat (ex. `TITULAIRE_CONTRACTUEL`)
+- `nature_offre` — une ou plusieurs natures d'offre (ex. `TITULAIRE_CONTRACTUEL`)
 - `niveau_experience` — un ou plusieurs niveaux d'expérience (ex. `DEBUTANT,EXPERT`)
 - `region` — un ou plusieurs codes région (ex. `11,84`)
 - `departement` — un ou plusieurs codes département (ex. `75,69`)
 - `pays` — un ou plusieurs codes pays alpha-3 (ex. `FRA,BEL`)
 - `zone` — une ou plusieurs zones géographiques (ex. `EUROPE,ASIE`)
 - `domaine` — un ou plusieurs codes de domaine fonctionnel (ex. `NUM,ACH`)
-- `organisme` — un ou plusieurs noms d'organisme (nom exact). Répéter le
-  paramètre pour filtrer sur plusieurs organismes (ex.
-  `?organisme=Foo&organisme=Bar`), ne pas séparer les valeurs par une
-  virgule, le nom d'un organisme pouvant en contenir une.
-- `date_publication` — nombre de jours négatif pour ne retourner que les
+- `organisation` — un ou plusieurs codes d'organisme Talentsoft (`entityCode`),
+  en incluant tous leurs organismes descendants. Répéter le paramètre pour
+  filtrer sur plusieurs organismes (ex. `?organisation=ORG1&organisation=ORG2`).
+- `debut_publication` — nombre de jours négatif pour ne retourner que les
   offres publiées au cours des N derniers jours (ex. `-7`)
 - filtre géographique par rayon autour d'un point, les trois paramètres
   doivent être fournis ensemble :
@@ -295,9 +253,72 @@ critères suivants :
 Les filtres à valeurs multiples acceptent une liste de valeurs séparées par une
 virgule. Une valeur invalide pour l'un de ces filtres renvoie une erreur `400`.
 
+L'en-tête `X-Fields` choisit les champs renvoyés pour chaque offre. Sans
+`X-Fields`, les textes longs (`titre_long`, `mission`, `profil`, `employeur`,
+`complements`, `conditions_exercice`, `descriptif_service`), `url_candidature`,
+`criteres`, `date_creation` et `date_mise_a_jour` ne sont pas renvoyés, et
+`conditions` ne contient que les salaires. `contacts` et `email_candidature` ne
+sont jamais renvoyés par cette route.
+
 """
     + _API_COMMON_FOOTER
 )
+
+LIST_OFFERS_X_FIELDS_DESCRIPTION = (
+    "Champs à renvoyer pour chaque offre, séparés par une virgule. Les accolades "
+    "choisissent les sous-champs de `localisation`, `profession`, `criteres` et "
+    "`conditions`, et `*` renvoie tous les champs. Exemple : "
+    "`reference,titre,localisation{departement,pays},criteres{experience}`. "
+    "Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, "
+    "`organisation_siret`, `versant`, `categories`, `nature_offre`, "
+    "`type_contrat`, `vacance_poste`, `profession`, `url_offre`, `localisation`, "
+    "`debut_publication`, `fin_publication`, `debut_contrat`, `fin_candidature`, "
+    "`debut_vacance_poste`, `date_archivage` et "
+    "`conditions{salaire_titulaire,salaire_contractuel}`. "
+    "Un champ inconnu ou non exposé "
+    "renvoie une erreur `400`."
+)
+
+_LIST_OFFERS_EXAMPLE_OFFER = {
+    "reference": "2026-999999",
+    "source_id": "12345678-1234-4234-b234-123456789abc",
+    "titre": "Responsable de la Division des Affaires Financières H/F",
+    "organisation": "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)",
+    "organisation_siret": "13001911300011",
+    "versant": "FPE",
+    "categories": ["A"],
+    "nature_offre": "TITULAIRE_CONTRACTUEL",
+    "type_contrat": "CDD ou CDI",
+    "vacance_poste": "1",
+    "profession": {
+        "referentiel": "RMFPv2",
+        "domaine": "FIN",
+        "metier": "FIN001",
+        "metier_libelle": "Responsable budgétaire",
+    },
+    "url_offre": "https://test.com/offre-emploi/2026-999999/",
+    "localisation": [
+        {
+            "zone_geographique": "EU",
+            "pays": "FRA",
+            "region": "11",
+            "departement": "91",
+            "localisation_label": "Palaiseau",
+            "latitude": 48.7144,
+            "longitude": 2.2463,
+        }
+    ],
+    "debut_publication": "2026-04-17T14:44:49.873000+00:00",
+    "fin_publication": "2026-06-17T00:00:00+00:00",
+    "debut_contrat": "2026-09-01T00:00:00+00:00",
+    "fin_candidature": "2026-06-01T00:00:00+00:00",
+    "debut_vacance_poste": "2026-09-01T00:00:00+00:00",
+    "date_archivage": None,
+    "conditions": {
+        "salaire_titulaire": "Selon grille indiciaire",
+        "salaire_contractuel": "Entre 3 000 et 3 500 € bruts mensuels",
+    },
+}
 
 LIST_OFFERS_EXAMPLES = [
     OpenApiExample(
@@ -306,20 +327,7 @@ LIST_OFFERS_EXAMPLES = [
         description=(
             "Les offres d'emploi sans date d'archivage sont retournées paginées"
         ),
-        value={
-            "external_id": "Versant_FPE-2026-999999",
-            "reference": "2026-999999",
-            "source_id": "12345678-1234-4234-b234-123456789abc",
-            "title": "Responsable de la Division des Affaires Financières H/F",
-            "organization": (
-                "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)"
-            ),
-            "contract_type": "TITULAIRE_CONTRACTUEL",
-            "category": "A",
-            "publication_date": "2026-04-17T14:44:49.873000+00:00",
-            "offer_url": "https://test.com/offre-emploi/2026-999999/",
-            "archived_at": None,
-        },
+        value=_LIST_OFFERS_EXAMPLE_OFFER,
         response_only=True,
         status_codes=["200"],
     ),
@@ -329,24 +337,27 @@ LIST_OFFERS_EXAMPLES = [
         description=(
             "Les offres d'emploi avec une date d'archivage sont retournées paginées"
         ),
+        value=_LIST_OFFERS_EXAMPLE_OFFER
+        | {"date_archivage": "2026-05-17T12:42:42.873000+00:00"},
+        response_only=True,
+        status_codes=["200"],
+    ),
+    OpenApiExample(
+        "Success - X-Fields",
+        summary="Champs choisis avec X-Fields",
+        description=(
+            "Réponse à `X-Fields: reference,titre,localisation{departement},"
+            "criteres{experience}`"
+        ),
         value={
-            "external_id": "Versant_FPE-2026-999999",
             "reference": "2026-999999",
-            "source_id": "12345678-1234-4234-b234-123456789abc",
-            "title": "Responsable de la Division des Affaires Financières H/F",
-            "organization": (
-                "Ecole Nationale Supérieure de Techniques Avancées (ENSTA)"
-            ),
-            "contract_type": "TITULAIRE_CONTRACTUEL",
-            "category": "A",
-            "publication_date": "2026-04-17T14:44:49.873000+00:00",
-            "offer_url": "https://test.com/offre-emploi/2026-999999/",
-            "archived_at": "2026-05-17T12:42:42.873000+00:00",
+            "titre": "Responsable de la Division des Affaires Financières H/F",
+            "localisation": [{"departement": "91"}],
+            "criteres": {"experience": "CONFIRME"},
         },
         response_only=True,
         status_codes=["200"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -354,8 +365,16 @@ LIST_METIERS_DESCRIPTION = (
     """
 # API de consultation des métiers de la Fonction Publique
 
-Cette API retourne la liste paginée des métiers. Les métiers peuvent être filtrés
-selon leur code de domaine fonctionnel (`domaine`).
+Cette API retourne la liste paginée des métiers, triée par `code_emploi_csp`
+puis par identifiant : l'ordre ne change pas d'un appel à l'autre. Les métiers
+peuvent être filtrés selon leur domaine fonctionnel (`domaine`), leur code
+(`code_emploi_csp`), leur statut (`actif`) et leur versant (`versant`). Sans
+filtre, tous les métiers sont renvoyés, actifs ou archivés.
+
+Le champ `code_emploi_csp` d'un métier est la valeur à renseigner dans
+`profession.metier` de l'API d'ingestion d'offres, et `referentiel` celle de
+`profession.referentiel`. Ce code vient du RMFP (« Code CSP ») : plusieurs
+métiers peuvent partager le même code.
 
 """
     + _API_COMMON_FOOTER
@@ -390,16 +409,20 @@ LIST_METIERS_EXAMPLES = [
                 ),
             ],
             "conditions_particulieres": [],
-            "offer_family_code": "ERAMT001",
+            "code_emploi_csp": "ERAMT001",
+            "libelle_emploi_csp": "Cheffe / Chef de projet politique de la ville",
+            "actif": True,
+            "referentiel": "RMFPv2",
         },
         response_only=True,
         status_codes=["200"],
     ),
     OpenApiExample(
         "Success - filtered",
-        summary="Liste des métiers correspondants à un code domaine fonctionnel",
+        summary="Liste des métiers filtrés",
         description=(
-            "Les métiers possédant ce code domaine fonctionnel sont retournés paginés"
+            "Les métiers correspondant à tous les filtres sont retournés paginés "
+            "(ex. `?domaine=AGR,ENV&versant=FPE&actif=true`)"
         ),
         value={
             "libelle": "Personne ressource en santé et protection animales",
@@ -423,7 +446,13 @@ LIST_METIERS_EXAMPLES = [
                 ),
             ],
             "conditions_particulieres": ["Déplacements nationaux et internationaux"],
-            "offer_family_code": "ERAGR001",
+            "code_emploi_csp": "ERAGR001",
+            "libelle_emploi_csp": (
+                "Chargée / Chargé de la sécurité sanitaire de l'alimentation, "
+                "de la santé des végétaux et du bien-être animal"
+            ),
+            "actif": True,
+            "referentiel": "RMFPv2",
         },
         response_only=True,
         status_codes=["200"],
@@ -436,7 +465,69 @@ LIST_METIERS_EXAMPLES = [
         response_only=True,
         status_codes=["400"],
     ),
-    _EXAMPLE_INVALID_TOKEN,
+    _EXAMPLE_SERVER_ERROR,
+]
+
+LIST_ORGANISMES_DESCRIPTION = (
+    """
+# API de consultation des organismes de la Fonction Publique
+
+Cette API retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
+GIPCDG et DILA). Les organismes supprimés ne sont pas renvoyés. La liste est triée
+par `nom`, puis par `id`.
+
+Filtres disponibles :
+
+- `versant` — une ou plusieurs valeurs séparées par une virgule (ex. `FPE,FPT`).
+- `siret` — SIRET exact, sur 14 caractères.
+- `nom` — recherche partielle sur le nom, insensible à la casse et aux accents.
+- `departement` — code du département de l'organisme (ex. `75`, `2A`, `971`).
+- `referentiel` — référentiel source : `FINESS`, `GIPCDG` ou `DILA`.
+
+Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le bloc
+`organisation` de l'API d'ingestion d'offres.
+
+Une page au-delà de la dernière renvoie une erreur 404.
+
+"""
+    + _API_COMMON_FOOTER
+)
+
+LIST_ORGANISMES_EXAMPLES = [
+    OpenApiExample(
+        "Success",
+        summary="Liste des organismes",
+        description="Les organismes sont retournés paginés.",
+        value={
+            "id": "3f1c2a4e-8b7d-4c9a-9e2f-1a2b3c4d5e6f",
+            "nom": "Centre hospitalier de Bastia",
+            "versant": "FPH",
+            "siret": "26200017900016",
+            "parent_id": None,
+            "referentiel": "FINESS",
+            "external_id": "2B0000020",
+            "millesime": "2026-10",
+            "localisation": {
+                "zone_geographique": "EU",
+                "pays": "FRA",
+                "region": "94",
+                "departement": "2B",
+            },
+        },
+        response_only=True,
+        status_codes=["200"],
+    ),
+    OpenApiExample(
+        "Error - invalid filter",
+        summary="Filtre invalide",
+        description="Un des filtres passés en paramètre est incorrect.",
+        value={
+            "error": "versant : Valeurs de versant invalides : FPX. "
+            "Valeurs autorisées : FPE, FPH, FPT."
+        },
+        response_only=True,
+        status_codes=["400"],
+    ),
     _EXAMPLE_SERVER_ERROR,
 ]
 
@@ -450,6 +541,39 @@ via un payload JSON.
 `identification.source`.
 - Une offre existante est mise à jour, une offre inconnue est créée.
 
+# Référence générée automatiquement
+
+Si vous n'avez pas de référence pour une offre, envoyez `"auto"` dans \
+`identification.reference`. CSPLab génère alors une référence au format \
+`CSP-AAAA-NNNNNN` (année, puis numéro séquentiel), par exemple \
+`CSP-2026-000042`. La séquence est commune à toutes les sources et repart de 1 \
+chaque année.
+
+La réponse liste dans `offres` chaque offre créée ou mise à jour, avec son `index` \
+dans le payload, sa `reference` finale et son `statut` (`creee` ou `mise_a_jour`). \
+L'`index` permet de retrouver la référence générée pour chaque offre envoyée en \
+`"auto"`.
+
+Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
+
+**Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour \
+l'offre ensuite, conservez la référence renvoyée et envoyez-la à la place de \
+`"auto"`. Sinon, chaque envoi crée un doublon.
+
+Le format `CSP-AAAA-NNNNNN` est réservé aux références générées par CSPLab. Une \
+référence à ce format n'est acceptée que pour mettre à jour une offre existante \
+de la source. Sinon, l'offre est rejetée dans `errors`.
+
+# Organisme de l'offre
+
+Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se \
+retrouvent avec `GET /api/v1/organismes` (filtres `nom` et `siret`).
+
+# Consulter les offres transmises
+
+Sur l'environnement de démonstration uniquement, les offres transmises peuvent être \
+consultées dans l'interface « Fret » : https://demo.csplab.incubateur.net/fret
+
 # Permissions
 
 L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque \
@@ -457,7 +581,34 @@ utilisateur.
 
 # Limitations
 
-L'interrogation de cette API est limitée à 120 appels par minute et par utilisateur.
-
 Le nombre d'offres transmises par appel à l'API est limité à 100.
 """
+
+UPSERT_OFFERS_EXAMPLES = [
+    OpenApiExample(
+        "Success",
+        summary="Offres créées ou mises à jour",
+        description=(
+            "Trois offres envoyées : la première avec une référence existante, la "
+            'deuxième rejetée, la troisième avec `"auto"`. La référence générée '
+            "pour la troisième se retrouve grâce à son `index` (2)."
+        ),
+        value={
+            "creees": 1,
+            "mises_a_jour": 1,
+            "offres": [
+                {"index": 0, "reference": "REF-001", "statut": "mise_a_jour"},
+                {"index": 2, "reference": "CSP-2026-000042", "statut": "creee"},
+            ],
+            "errors": [
+                {
+                    "index": 1,
+                    "offre": {"reference": "auto", "versant": "FPE"},
+                    "error": {"titre": ["Ce champ ne peut être nul."]},
+                }
+            ],
+        },
+        response_only=True,
+        status_codes=["201"],
+    ),
+]

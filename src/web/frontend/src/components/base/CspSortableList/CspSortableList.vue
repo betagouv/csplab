@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T">
 import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index'
 import { announce } from '@atlaskit/pragmatic-drag-and-drop-live-region'
-import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
-import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder'
+import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'
+import { reorder } from '@atlaskit/pragmatic-drag-and-drop/utils/reorder'
 import { onMounted, useId } from 'vue'
 import { SORTABLE_ITEM_TYPE } from '@/composables/dnd/useDraggableElement'
 import CspSortableListItem from './CspSortableListItem.vue'
@@ -15,11 +15,13 @@ interface Props {
   getItemVariant?: (item: T, index: number) => 'default' | 'alt'
   disabled?: boolean
   showPosition?: boolean
+  handlePlacement?: 'inline' | 'gutter'
 }
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   showPosition: false,
+  handlePlacement: 'inline',
 })
 
 const emit = defineEmits<{
@@ -29,8 +31,9 @@ const emit = defineEmits<{
 const listId = useId()
 
 function isDraggable(item: T, index: number) {
-  if (props.disabled)
+  if (props.disabled) {
     return false
+  }
   return props.isItemDraggable?.(item, index) ?? true
 }
 
@@ -45,45 +48,56 @@ function getLabel(item: T): string {
 function isReorderValid(newItems: T[]): boolean {
   for (let i = 0; i < props.items.length; i++) {
     const original = props.items[i]
-    if (isDraggable(original, i))
+    if (isDraggable(original, i)) {
       continue
-    if (props.getItemKey(newItems[i]) !== props.getItemKey(original))
+    }
+    if (props.getItemKey(newItems[i]) !== props.getItemKey(original)) {
       return false
+    }
   }
   return true
 }
 
 function tryReorder(fromIndex: number, toIndex: number) {
-  if (props.disabled)
+  if (props.disabled) {
     return
-  if (fromIndex === toIndex)
+  }
+  if (fromIndex === toIndex) {
     return
-  if (toIndex < 0 || toIndex >= props.items.length)
+  }
+  if (toIndex < 0 || toIndex >= props.items.length) {
     return
-  if (!isDraggable(props.items[fromIndex], fromIndex))
+  }
+  if (!isDraggable(props.items[fromIndex], fromIndex)) {
     return
+  }
 
   const newItems = reorder({ list: props.items, startIndex: fromIndex, finishIndex: toIndex })
-  if (!isReorderValid(newItems))
+  if (!isReorderValid(newItems)) {
     return
+  }
 
   emit('reorder', newItems)
   announce(`${getLabel(props.items[fromIndex])} déplacé`)
 }
 
 function canMoveUp(index: number): boolean {
-  if (index <= 0)
+  if (index <= 0) {
     return false
-  if (!isDraggable(props.items[index], index))
+  }
+  if (!isDraggable(props.items[index], index)) {
     return false
+  }
   return isDraggable(props.items[index - 1], index - 1)
 }
 
 function canMoveDown(index: number): boolean {
-  if (index >= props.items.length - 1)
+  if (index >= props.items.length - 1) {
     return false
-  if (!isDraggable(props.items[index], index))
+  }
+  if (!isDraggable(props.items[index], index)) {
     return false
+  }
   return isDraggable(props.items[index + 1], index + 1)
 }
 
@@ -99,18 +113,21 @@ onMounted(() => {
   return monitorForElements({
     canMonitor: ({ source }) => source.data.type === SORTABLE_ITEM_TYPE && source.data.listId === listId,
     onDrop: ({ source, location }) => {
-      if (props.disabled)
+      if (props.disabled) {
         return
+      }
 
       const destination = location.current.dropTargets[0]
-      if (!destination)
+      if (!destination) {
         return
+      }
 
       const startIndex = source.data.index
       const indexOfTarget = destination.data.index
 
-      if (typeof startIndex !== 'number' || typeof indexOfTarget !== 'number')
+      if (typeof startIndex !== 'number' || typeof indexOfTarget !== 'number') {
         return
+      }
 
       const closestEdgeOfTarget: 'top' | 'bottom' = indexOfTarget > startIndex ? 'bottom' : 'top'
 
@@ -128,7 +145,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="csp-sortable-list">
+  <div
+    class="csp-sortable-list"
+    :class="`csp-sortable-list--handle-${handlePlacement}`"
+  >
     <div
       v-if="$slots.header"
       class="csp-sortable-list__header"
@@ -170,15 +190,28 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
+.csp-sortable-list {
+  --sortable-list-handle-size: 1rem;
+  --sortable-list-handle-gap: var(--csp-space-3);
+}
+
+.csp-sortable-list--handle-gutter {
+  @include bp.from(bp.$lg) {
+    margin-left: calc(-1 * (var(--sortable-list-handle-size) + var(--sortable-list-handle-gap)));
+  }
+}
+
 .csp-sortable-list__header {
   display: flex;
   align-items: center;
-  gap: var(--csp-space-3);
+  gap: var(--sortable-list-handle-gap);
 }
 
 .csp-sortable-list__header-handle-spacer {
   flex-shrink: 0;
-  width: 1rem;
+  width: var(--sortable-list-handle-size);
 }
 
 .csp-sortable-list__header-content {
@@ -188,7 +221,7 @@ onMounted(() => {
   gap: var(--csp-space-3);
   padding: var(--csp-space-2) var(--csp-space-4);
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 

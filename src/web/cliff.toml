@@ -18,10 +18,13 @@ body = """
 {% else -%}
     ## [Unreleased]
 {% endif -%}
-{% for group, commits in commits | group_by(attribute="group") %}
-    ### {{ group | upper_first }}
-    {% for commit in commits %}
-        - {{ commit.message | split(pat="\n") | first | upper_first | trim }}\
+{% for scope, scope_commits in commits | group_by(attribute="scope") %}
+    ### {{ scope | upper_first }}
+    {% for group, group_commits in scope_commits | group_by(attribute="group") %}
+        #### {{ group | upper_first }}
+        {% for commit in group_commits %}
+            - {{ commit.message | split(pat="\n") | first | upper_first | trim }}\
+        {% endfor %}
     {% endfor %}
 {% endfor %}\n
 """
@@ -39,7 +42,7 @@ postprocessors = [
 [git]
 # Parse commits according to the conventional commits specification.
 # See https://www.conventionalcommits.org
-conventional_commits = false
+conventional_commits = true
 # Exclude commits that do not match the conventional commits specification.
 filter_unconventional = false
 # Require all commits to be conventional.
@@ -57,16 +60,30 @@ commit_preprocessors = [
     #{ pattern = '.*', replace_command = 'typos --write-changes -' },
 ]
 # Prevent commits that are breaking from being excluded by commit parsers.
-protect_breaking_commits = false
+protect_breaking_commits = true
 # An array of regex based parsers for extracting data from the commit message.
 # Assigns commits to groups.
 # Optionally sets the commit's scope and can decide to exclude commits from further processing.
+#
+# NOTE: the `<!-- N -->` prefix in each group name is the sort key used by the
+# changelog template. It must be IDENTICAL for parsers matching the same logical
+# category (e.g. refactor and perf), otherwise they would render as separate sections.
+#
+# NOTE: the template groups by scope first (level 3), then by group (level 4). A commit
+# without a scope would break `group_by`, so every grouping parser sets
+# `default_scope = "other"`.
+#
+# Only unreleased commits are parsed: previous releases are frozen in CHANGELOG.md
+# (the workflow uses `--prepend`), so no legacy (Gitmoji / PR label) parsing is needed.
 commit_parsers = [
-  { field = "github.pr_labels", pattern = "breaking", group = "<!-- 0 --> Breaking Changes" },
-  { field = "github.pr_labels", pattern = "added", group = "<!-- 1 --> Added" },
-  { field = "github.pr_labels", pattern = "modified", group = "<!-- 2 --> Modified" },
-  { field = "github.pr_labels", pattern = "removed", group = "<!-- 3 --> Removed" },
-  { field = "github.pr_labels", pattern = "bugfix", group = "<!-- 4 --> Fixed" },
+  { message = "^.+!:", group = "<!-- 0 --> Breaking Changes", default_scope = "other" },
+  { body = ".*BREAKING CHANGE", group = "<!-- 0 --> Breaking Changes", default_scope = "other" },
+  { message = "^feat", group = "<!-- 1 --> Added", default_scope = "other" },
+  { message = "^refactor", group = "<!-- 2 --> Modified", default_scope = "other" },
+  { message = "^perf", group = "<!-- 2 --> Modified", default_scope = "other" },
+  { message = "^fix", group = "<!-- 3 --> Fixed", default_scope = "other" },
+  { message = "^docs", group = "<!-- 4 --> Documentation", default_scope = "other" },
+  { message = "^style|^test|^build|^ci|^chore|^revert", skip = true },
 ]
 # Exclude commits that are not matched by any commit parser.
 filter_commits = false
@@ -86,6 +103,7 @@ sort_commits = "oldest"
 # Process submodules commits
 recurse_submodules = false
 
-[remote.github]
-owner = "betagouv"
-repo = "csplab"
+[bump]
+# Below 1.0.0 a breaking change bumps the minor version, not the major one.
+features_always_bump_minor = true
+breaking_always_bump_major = false

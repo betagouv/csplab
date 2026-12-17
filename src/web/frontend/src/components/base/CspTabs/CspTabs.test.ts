@@ -1,6 +1,7 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { render, screen, within } from '@testing-library/vue'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, onMounted } from 'vue'
+import { setupUser } from '@/test/render'
 import CspTabs from './CspTabs.vue'
 import CspTabsList from './CspTabsList.vue'
 import CspTabsPanels from './CspTabsPanels.vue'
@@ -18,47 +19,75 @@ const TABS = [
   { value: 'b', label: 'Onglet B' },
 ]
 
-describe('cspTabs: monolithic usage', () => {
-  it('renders the tab list and forwards the active panel slot', () => {
-    const wrapper = mount(CspTabs, {
+describe('cspTabs', () => {
+  it('renders one tab per item and the active panel', () => {
+    render(CspTabs, {
       props: { tabs: TABS, defaultValue: 'a' },
-      slots: {
-        a: () => 'Contenu A',
-        b: () => 'Contenu B',
-      },
+      slots: { a: () => 'Contenu A', b: () => 'Contenu B' },
       global,
     })
 
-    const triggers = wrapper.findAll('.csp-tabs__trigger')
-    expect(triggers).toHaveLength(2)
-    expect(triggers[0].text()).toBe('Onglet A')
-    expect(wrapper.text()).toContain('Contenu A')
+    expect(screen.getAllByRole('tab').map(tab => tab.textContent?.trim())).toEqual(['Onglet A', 'Onglet B'])
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Contenu A')
   })
-})
 
-describe('cspTabs: composed usage (list and panels in separate regions)', () => {
-  it('shares active state between a detached list and panels', () => {
-    const wrapper = mount(
+  it('scrolls the row to the active tab on mount', async () => {
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return { right: this.getAttribute('data-state') === 'active' ? 300 : 200 } as DOMRect
+    })
+    render(CspTabs, { props: { tabs: TABS, defaultValue: 'b' }, global })
+
+    await vi.waitFor(() => expect(screen.getByRole('tablist').scrollLeft).toBe(100))
+    rect.mockRestore()
+  })
+
+  it('shares the active tab between a detached list and panels', () => {
+    render(
       defineComponent({
-        components: { CspTabs, CspTabsList, CspTabsPanels },
         setup() {
           return () =>
             h(CspTabs, { defaultValue: 'a' }, () => [
               h('header', [h(CspTabsList, { tabs: TABS })]),
-              h('main', [
-                h(CspTabsPanels, { tabs: TABS }, {
-                  a: () => 'Contenu A',
-                  b: () => 'Contenu B',
-                }),
-              ]),
+              h('main', [h(CspTabsPanels, { tabs: TABS }, { a: () => 'Contenu A', b: () => 'Contenu B' })]),
             ])
         },
       }),
       { global },
     )
 
-    expect(wrapper.find('header .csp-tabs__list').exists()).toBe(true)
-    expect(wrapper.find('main .csp-tabs__panels').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Contenu A')
+    const header = within(screen.getByRole('banner'))
+    const main = within(screen.getByRole('main'))
+    expect(header.getByRole('tab', { name: 'Onglet A', selected: true })).toBeInTheDocument()
+    expect(main.getByRole('tabpanel')).toHaveTextContent('Contenu A')
+  })
+
+  it('keeps a shared panel mounted and controlled by the selected tab', async () => {
+    let mounts = 0
+    const SharedContent = defineComponent({
+      setup() {
+        onMounted(() => {
+          mounts++
+        })
+        return () => 'Contenu partagé'
+      },
+    })
+    const user = setupUser()
+    render(
+      defineComponent({
+        setup() {
+          return () =>
+            h(CspTabs, { defaultValue: 'a' }, () => [
+              h(CspTabsList, { tabs: TABS }),
+              h(CspTabsPanels, { tabs: TABS }, { default: () => h(SharedContent) }),
+            ])
+        },
+      }),
+      { global },
+    )
+
+    await user.click(screen.getByRole('tab', { name: 'Onglet B' }))
+
+    expect(screen.getByRole('tab', { name: 'Onglet B', selected: true })).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
+    expect(mounts).toBe(1)
   })
 })

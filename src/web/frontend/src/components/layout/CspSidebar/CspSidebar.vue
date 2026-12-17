@@ -4,15 +4,11 @@ import {
   DialogOverlay,
   DialogPortal,
   DialogRoot,
+  DialogTitle,
 } from 'reka-ui'
-import { computed, useSlots } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_COLLAPSED, useSidebar } from '@/composables/ui/useSidebar'
-
-const slots = useSlots()
-const hasLogo = computed(() => Boolean(slots.logo))
-const hasFooter = computed(() => Boolean(slots.footer))
 
 const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = useSidebar()
 </script>
@@ -27,14 +23,17 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
       <DialogOverlay class="csp-sidebar-overlay" />
       <DialogContent
         class="csp-sidebar csp-sidebar--mobile"
-        :aria-label="$attrs['aria-label'] ?? 'Menu de navigation'"
+        :aria-describedby="undefined"
         :style="{
           '--sidebar-width': SIDEBAR_WIDTH,
         }"
       >
+        <DialogTitle class="sr-only">
+          Menu de navigation
+        </DialogTitle>
         <header class="csp-sidebar__header">
           <div
-            v-if="hasLogo"
+            v-if="$slots.logo"
             class="csp-sidebar__brand"
           >
             <slot name="logo" />
@@ -49,12 +48,16 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
           />
         </header>
 
+        <div class="csp-sidebar__context">
+          <slot name="context" />
+        </div>
+
         <nav class="csp-sidebar__nav">
           <slot />
         </nav>
 
         <div
-          v-if="hasFooter"
+          v-if="$slots.footer"
           class="csp-sidebar__footer"
         >
           <slot name="footer" />
@@ -76,7 +79,7 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   >
     <div class="csp-sidebar__header">
       <div
-        v-if="hasLogo && isExpanded"
+        v-if="$slots.logo && isExpanded"
         class="csp-sidebar__brand"
       >
         <slot name="logo" />
@@ -95,12 +98,16 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
       </button>
     </div>
 
+    <div class="csp-sidebar__context">
+      <slot name="context" />
+    </div>
+
     <div class="csp-sidebar__nav">
       <slot />
     </div>
 
     <div
-      v-if="hasFooter"
+      v-if="$slots.footer"
       class="csp-sidebar__footer"
     >
       <slot name="footer" />
@@ -114,54 +121,85 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   inset: 0;
   background-color: var(--csp-overlay-scrim);
   z-index: var(--csp-z-overlay);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-scrim-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-scrim-exit);
+  }
 }
 
 .csp-sidebar {
-  --sidebar-inset-x: 0.5rem;
   --sidebar-item-size: 2.5rem;
-  --sidebar-padding-x: 0.5rem;
+  --sidebar-item-padding-inline: var(--csp-space-2);
+  --sidebar-leading-size: 2rem;
+  --sidebar-leading-gap: var(--csp-space-2);
 
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: var(--sidebar-width-collapsed);
   height: 100%;
-  padding: 0.75rem var(--sidebar-padding-x);
-  background: var(--background-alt-grey);
+  background: var(--csp-nav-background);
   overflow: hidden;
 
   &--expanded {
     width: var(--sidebar-width);
-    --sidebar-padding-x: 0.75rem;
   }
 
   &--mobile {
+    --csp-drawer-offset: -100%;
+
     position: fixed;
     inset-block: 0;
     left: 0;
     width: var(--sidebar-width);
     max-width: calc(100vw - 3rem);
     z-index: var(--csp-z-modal);
-    box-shadow: var(--csp-shadow-lg);
-    --sidebar-padding-x: 0.75rem;
+    box-shadow: var(--csp-lifted-shadow);
+
+    &[data-state='open'] {
+      animation: var(--csp-motion-drawer-enter);
+    }
+
+    &[data-state='closed'] {
+      animation: var(--csp-motion-drawer-exit);
+    }
   }
 }
 
 .csp-sidebar__header {
   position: relative;
+  box-sizing: content-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-shrink: 0;
-  min-height: 2rem;
-  padding-bottom: 2rem;
+  height: var(--csp-page-header-breadcrumb-height);
+  padding-top: var(--csp-page-header-padding-top);
+  padding-bottom: var(--csp-page-header-breadcrumb-gap);
+  padding-inline: var(--csp-sidebar-padding);
+}
+
+.csp-sidebar__context {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--csp-sidebar-padding);
+  padding-bottom: 0;
+  border-top: 1px solid var(--csp-divider-color);
+
+  .csp-sidebar--expanded &,
+  .csp-sidebar--mobile & {
+    align-items: stretch;
+  }
 }
 
 .csp-sidebar__brand {
   flex: 1;
   min-width: 0;
-  padding-left: var(--sidebar-inset-x);
-  padding-right: 0.5rem;
+  padding-inline: var(--sidebar-item-padding-inline);
   overflow: hidden;
 }
 
@@ -174,10 +212,11 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 0.375rem;
+  border-radius: var(--csp-nav-radius);
   background: transparent;
   color: var(--text-mention-grey);
   cursor: pointer;
+  transition: background-color var(--csp-motion-duration-state);
 
   .csp-sidebar:not(.csp-sidebar--expanded) & {
     margin-inline: auto;
@@ -189,8 +228,8 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   }
 
   &:focus-visible {
-    outline: 2px solid var(--csp-focus-ring-color);
-    outline-offset: 2px;
+    outline: var(--focus-ring);
+    outline-offset: var(--csp-focus-ring-offset);
   }
 }
 
@@ -202,10 +241,10 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
   flex: 1;
-  min-width: 0;
+  gap: var(--csp-space-2);
   min-height: 0;
+  padding: var(--csp-space-2) var(--csp-sidebar-padding);
   overflow-x: hidden;
   overflow-y: auto;
 
@@ -216,16 +255,12 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
 }
 
 .csp-sidebar__footer {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-  width: calc(100% + 2 * var(--sidebar-padding-x));
-  margin-top: 0.75rem;
-  margin-inline: calc(-1 * var(--sidebar-padding-x));
-  padding: 0.75rem var(--sidebar-padding-x) 0;
-  border-top: 1px solid var(--border-default-grey);
+  padding: var(--csp-sidebar-padding);
+  border-top: 1px solid var(--csp-divider-color);
 
   .csp-sidebar--expanded &,
   .csp-sidebar--mobile & {

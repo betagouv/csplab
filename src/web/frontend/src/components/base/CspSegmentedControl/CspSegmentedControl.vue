@@ -79,13 +79,13 @@ const groupName = props.name ?? useId()
   padding: 0;
   border: 0;
   --csp-segmented-font-size: 1rem;
-  --csp-segmented-padding: 0.5rem 1rem;
+  --csp-segmented-padding: var(--csp-space-2) var(--csp-space-4);
   --csp-segmented-icon-size: 1.5rem;
 }
 
 .csp-segmented--sm {
   --csp-segmented-font-size: 0.875rem;
-  --csp-segmented-padding: 0.25rem 0.75rem;
+  --csp-segmented-padding: var(--csp-space-1) var(--csp-space-3);
   --csp-segmented-icon-size: 1.25rem;
 }
 
@@ -116,8 +116,8 @@ const groupName = props.name ?? useId()
 
 .csp-segmented__elements {
   display: flex;
-  border-radius: 0.25rem;
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+  border-radius: var(--csp-field-radius);
+  box-shadow: inset 0 0 0 1px var(--csp-control-border-color);
 }
 
 .csp-segmented__element {
@@ -139,12 +139,12 @@ const groupName = props.name ?? useId()
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--csp-space-2);
   width: 100%;
   padding: var(--csp-segmented-padding);
-  border-radius: 0.25rem;
+  border-radius: var(--csp-field-radius);
   font-size: var(--csp-segmented-font-size);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.5rem;
   color: var(--text-action-high-grey);
   white-space: nowrap;
@@ -153,9 +153,10 @@ const groupName = props.name ?? useId()
 
 .csp-segmented__element label::before {
   content: '';
+  transition: background-color var(--csp-motion-duration-state);
   position: absolute;
-  inset: 0.25rem;
-  border-radius: 0.25rem;
+  inset: var(--csp-space-1);
+  border-radius: var(--csp-field-radius);
   z-index: -1;
 }
 

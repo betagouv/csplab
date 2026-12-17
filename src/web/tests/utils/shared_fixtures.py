@@ -28,48 +28,12 @@ from application.candidate.usecases.match_cv_to_opportunities import (
     MatchCVToOpportunitiesUsecase,
 )
 from application.candidate.usecases.process_uploaded_cv import ProcessUploadedCVUsecase
-from application.commons.usecases.calculate_daily_stats import (
-    CalculateDailyStatsUsecase,
-)
-from application.identite.usecases.create_agent import CreateAgentUsecase
-from application.identite.usecases.create_organisme import CreateOrganismeUsecase
-from application.identite.usecases.get_organisme import GetOrganismeUsecase
 from application.ingestion.usecases.clean_documents import CleanDocumentsUsecase
-from application.ingestion.usecases.get_offers_by_source import (
-    GetOffersBySourceUsecase,
-)
-from application.ingestion.usecases.list_offers import ListOffersUsecase
-from application.ingestion.usecases.list_sources import ListSourcesUsecase
 from application.ingestion.usecases.load_documents import LoadDocumentsUsecase
-from application.ingestion.usecases.upsert_offers import UpsertOffersUsecase
 from application.ingestion.usecases.vectorize_documents import VectorizeDocumentsUsecase
-from application.recruteur.usecases.get_organisme_recruteur import (
-    GetOrganismeRecruteurUsecase,
-)
-from application.recruteur.usecases.initialize_organisme_steps import (
-    InitializeOrganismeStepsUsecase,
-)
-from application.recruteur.usecases.update_organisme_steps import (
-    UpdateOrganismeStepsUsecase,
-)
 from config.app_config import AppConfig
 from domain.candidate.repositories.cv_metadata_repository_interface import (
     ICVMetadataRepository,
-)
-from domain.commons.services.audit_log_writer import AuditLogWriter
-from domain.commons.services.offer_stats_query_service_interface import (
-    IOfferStatsQueryService,
-)
-from domain.commons.services.stat_snapshot_writer_interface import IStatSnapshotWriter
-from domain.identite.repositories.agent_repository_interface import IAgentRepository
-from domain.identite.repositories.organisme_repository_interface import (
-    IOrganismeRepository,
-)
-from domain.identite.repositories.utilisateur_repository_interface import (
-    IUtilisateurRepository,
-)
-from domain.identite.services.organisme_permission_service import (
-    OrganismePermissionService,
 )
 from domain.ingestion.entities.document import DocumentType
 from domain.ingestion.exceptions.document_error import UnsupportedDocumentTypeError
@@ -79,20 +43,7 @@ from domain.ingestion.repositories.document_repository_interface import (
 from domain.ingestion.repositories.ingestion_offers_repository_interface import (
     IIngestionOffersRepository,
 )
-from domain.ingestion.repositories.source_repository_interface import ISourceRepository
-from domain.ingestion.repositories.user_source_repository_interface import (
-    IUserSourceRepository,
-)
 from domain.ingestion.repositories.vector_repository_interface import IVectorRepository
-from domain.recruteur.repositories.organisme_agent_repository_interface import (
-    IOrganismeAgentRepository,
-)
-from domain.recruteur.repositories.organisme_repository_interface import (
-    IOrganismeRecruteurRepository,
-)
-from domain.recruteur.repositories.recrutement_agent_repository_interface import (
-    IRecrutementAgentRepository,
-)
 from infrastructure.di.ingestion.ingestion_container import IngestionContainer
 from infrastructure.di.shared.shared_container import SharedContainer
 from infrastructure.factories.identite.utilisateur_django_factory import (
@@ -134,6 +85,12 @@ def test_user_fixture(db):
 
 @pytest.fixture(name="authenticated_client")
 def authenticated_client_fixture(api_client, test_user):
+    api_client.force_login(test_user)
+    return api_client
+
+
+@pytest.fixture(name="jwt_client")
+def jwt_client_fixture(api_client, test_user):
     refresh = RefreshToken.for_user(test_user)
     token = str(refresh.access_token)
     api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
@@ -395,71 +352,6 @@ def vectorize_documents_usecase():
 
 
 @pytest.fixture
-def list_offers_usecase():
-    logger = MagicMock()
-    offers_repo = cast(
-        IOffersRepository, create_interface_aware_mock(IOffersRepository)
-    )
-
-    return ListOffersUsecase(
-        offers_repository=offers_repo,
-        logger=logger,
-    )
-
-
-@pytest.fixture
-def upsert_offers_usecase():
-    logger = MagicMock()
-    offers_repo = cast(
-        IIngestionOffersRepository,
-        create_interface_aware_mock(IIngestionOffersRepository),
-    )
-    user_source_repo = cast(
-        IUserSourceRepository, create_interface_aware_mock(IUserSourceRepository)
-    )
-    utilisateur_repo = cast(
-        IUtilisateurRepository, create_interface_aware_mock(IUtilisateurRepository)
-    )
-
-    return UpsertOffersUsecase(
-        offers_repository=offers_repo,
-        logger=logger,
-        user_source_repository=user_source_repo,
-        utilisateur_repository=utilisateur_repo,
-    )
-
-
-@pytest.fixture
-def get_offers_by_source_usecase():
-    offers_repo = cast(
-        IOffersRepository, create_interface_aware_mock(IOffersRepository)
-    )
-    user_source_repo = cast(
-        IUserSourceRepository, create_interface_aware_mock(IUserSourceRepository)
-    )
-    utilisateur_repo = cast(
-        IUtilisateurRepository, create_interface_aware_mock(IUtilisateurRepository)
-    )
-
-    return GetOffersBySourceUsecase(
-        offers_repository=offers_repo,
-        user_source_repository=user_source_repo,
-        utilisateur_repository=utilisateur_repo,
-    )
-
-
-@pytest.fixture
-def list_sources_usecase():
-    source_repo = cast(
-        ISourceRepository, create_interface_aware_mock(ISourceRepository)
-    )
-
-    return ListSourcesUsecase(
-        source_repository=source_repo,
-    )
-
-
-@pytest.fixture
 def get_opportunity_details_usecase():
     logger = MagicMock()
     offers_repository = cast(
@@ -477,101 +369,4 @@ def get_opportunity_details_usecase():
         offers_repository=offers_repository,
         concours_repository=concours_repository,
         metiers_repository=metiers_repository,
-    )
-
-
-@pytest.fixture
-def create_agent_usecase():
-    agent_repository = cast(
-        IAgentRepository, create_interface_aware_mock(IAgentRepository)
-    )
-    utilisateur_repository = cast(
-        IUtilisateurRepository, create_interface_aware_mock(IUtilisateurRepository)
-    )
-    permission_service = OrganismePermissionService(
-        organisme_recruteur_repository=Mock(spec=IOrganismeRecruteurRepository),
-        organisme_agent_repository=Mock(spec=IOrganismeAgentRepository),
-        recrutement_agent_repository=Mock(spec=IRecrutementAgentRepository),
-    )
-    return CreateAgentUsecase(
-        agent_repository=agent_repository,
-        utilisateur_repository=utilisateur_repository,
-        permission_service=permission_service,
-    )
-
-
-@pytest.fixture
-def create_organisme_usecase():
-    organisme_repository = cast(
-        IOrganismeRepository, create_interface_aware_mock(IOrganismeRepository)
-    )
-    permission_service = OrganismePermissionService(
-        organisme_recruteur_repository=Mock(spec=IOrganismeRecruteurRepository),
-        organisme_agent_repository=Mock(spec=IOrganismeAgentRepository),
-        recrutement_agent_repository=Mock(spec=IRecrutementAgentRepository),
-    )
-    return CreateOrganismeUsecase(
-        organisme_repository=organisme_repository,
-        permission_service=permission_service,
-    )
-
-
-@pytest.fixture
-def get_organisme_usecase():
-    return GetOrganismeUsecase(
-        organisme_repository=Mock(spec=IOrganismeRepository),
-        permission_service=MagicMock(spec=OrganismePermissionService),
-    )
-
-
-@pytest.fixture
-def get_organisme_recruteur_usecase():
-    organisme_recruteur_repository = cast(
-        IOrganismeRecruteurRepository,
-        create_interface_aware_mock(IOrganismeRecruteurRepository),
-    )
-    return GetOrganismeRecruteurUsecase(
-        organisme_recruteur_repository=organisme_recruteur_repository,
-        organisme_permission_service=MagicMock(spec=OrganismePermissionService),
-    )
-
-
-@pytest.fixture
-def initialize_organisme_steps_usecase():
-    repository = cast(
-        IOrganismeRecruteurRepository,
-        create_interface_aware_mock(IOrganismeRecruteurRepository),
-    )
-    return InitializeOrganismeStepsUsecase(
-        organisme_recruteur_repository=repository,
-        organisme_permission_service=MagicMock(spec=OrganismePermissionService),
-    )
-
-
-@pytest.fixture
-def calculate_daily_stats_usecase():
-    offer_stats_query_service = cast(
-        IOfferStatsQueryService,
-        create_interface_aware_mock(IOfferStatsQueryService),
-    )
-    stat_snapshot_writer = cast(
-        IStatSnapshotWriter,
-        create_interface_aware_mock(IStatSnapshotWriter),
-    )
-    return CalculateDailyStatsUsecase(
-        offer_stats_query_service=offer_stats_query_service,
-        stat_snapshot_writer=stat_snapshot_writer,
-    )
-
-
-@pytest.fixture
-def update_organisme_steps_usecase():
-    organisme_recruteur_repo = cast(
-        IOrganismeRecruteurRepository,
-        create_interface_aware_mock(IOrganismeRecruteurRepository),
-    )
-    return UpdateOrganismeStepsUsecase(
-        organisme_recruteur_repository=organisme_recruteur_repo,
-        audit_log_writer=MagicMock(spec=AuditLogWriter),
-        organisme_permission_service=MagicMock(spec=OrganismePermissionService),
     )

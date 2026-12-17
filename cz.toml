@@ -1,0 +1,61 @@
+[tool.commitizen]
+name = "cz_customize"
+
+[tool.commitizen.customize]
+message_template = "{{change_type}}({{scope}}): {{subject}}{% if body %}\n\n{{body}}{% endif %}{% if footer %}\n\n{{footer}}{% endif %}"
+example = "feat(recruteur): ajoute une nouvelle fonctionnalité"
+schema = "<type>(<scope>): <subject>"
+# The scope list is duplicated in the "scope" question below: keep both in sync.
+schema_pattern = "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\\((recruteur|candidatures|messages|identite|ingestion|referentiel|ocr|notebook|design-system|tooling|release)\\)!?: [A-zÀ-ú].{1,75}(\\n\\n[\\s\\S]*)?$"
+
+[[tool.commitizen.customize.questions]]
+type = "list"
+name = "change_type"
+message = "Choisir le type de changement :"
+choices = [
+    {value = "feat", name = "feat: ajoute une fonctionnalité"},
+    {value = "fix", name = "fix: corrige un bug"},
+    {value = "docs", name = "docs: ajoute ou met à jour la documentation"},
+    {value = "style", name = "style: met en forme le code, sans changer son comportement"},
+    {value = "refactor", name = "refactor: restructure le code"},
+    {value = "perf", name = "perf: améliore les performances"},
+    {value = "test", name = "test: ajoute ou met à jour des tests"},
+    {value = "build", name = "build: modifie le build ou les dépendances"},
+    {value = "ci", name = "ci: modifie la CI"},
+    {value = "chore", name = "chore: autres changements (configuration, fichiers…)"},
+    {value = "revert", name = "revert: annule un commit précédent"}
+]
+
+# Same list as schema_pattern above.
+[[tool.commitizen.customize.questions]]
+type = "list"
+name = "scope"
+message = "Choisir le scope :"
+choices = [
+    {value = "recruteur", name = "recruteur: ATS, gestion des candidatures comprise"},
+    {value = "candidatures", name = "candidatures: site grand public et espace candidat"},
+    {value = "messages", name = "messages: messagerie"},
+    {value = "identite", name = "identite: authentification et comptes"},
+    {value = "ingestion", name = "ingestion: service d'ingestion"},
+    {value = "referentiel", name = "referentiel: données de référence"},
+    {value = "ocr", name = "ocr: service OCR"},
+    {value = "notebook", name = "notebook: notebooks d'analyse"},
+    {value = "design-system", name = "design-system: composants d'interface communs à plusieurs domaines"},
+    {value = "tooling", name = "tooling: outillage de développement et CI"},
+    {value = "release", name = "release: versions et changelog"}
+]
+
+[[tool.commitizen.customize.questions]]
+type = "input"
+name = "subject"
+message = "Sujet (au présent, en minuscules, sans point final) :"
+
+[[tool.commitizen.customize.questions]]
+type = "input"
+name = "body"
+message = "Corps (facultatif, explique pourquoi) :"
+
+[[tool.commitizen.customize.questions]]
+type = "input"
+name = "footer"
+message = "Pied (facultatif, changement cassant, issues) :"

@@ -1,44 +1,58 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string = string">
 import type { CspRadioSize } from '@/components/base/CspRadio/CspRadio.vue'
 import { RadioGroupRoot } from 'reka-ui'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import { useId } from 'vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 import CspRadio from '@/components/base/CspRadio/CspRadio.vue'
 
-export interface CspRadioGroupOption {
-  value: string
+export interface CspRadioGroupOption<V extends string = string> {
+  value: V
   label: string
+  hint?: string
   disabled?: boolean
 }
 
-export interface CspRadioGroupProps {
-  options: CspRadioGroupOption[]
+export interface CspRadioGroupProps<V extends string = string> {
+  options: CspRadioGroupOption<V>[]
   label?: string
   name?: string
   disabled?: boolean
   size?: CspRadioSize
   error?: boolean
   errorMessage?: string
+  columns?: number
 }
 
-withDefaults(defineProps<CspRadioGroupProps>(), {
+const props = withDefaults(defineProps<CspRadioGroupProps<NoInfer<T>>>(), {
   label: undefined,
   name: undefined,
   disabled: false,
   size: 'md',
   error: false,
   errorMessage: undefined,
+  columns: 1,
 })
 
-const model = defineModel<string>({ required: true })
+defineSlots<{
+  option?: (props: { option: CspRadioGroupOption<T> }) => unknown
+}>()
+
+const messagesId = useId()
+
+const model = defineModel<T>({ required: true })
 
 function updateModel(val: unknown): void {
-  if (typeof val === 'string')
-    model.value = val
+  const option = props.options.find(({ value }) => value === val)
+  if (option) {
+    model.value = option.value
+  }
 }
 </script>
 
 <template>
   <RadioGroupRoot
+    :aria-describedby="messagesId"
     :model-value="model"
     as="fieldset"
     class="csp-radio-group"
@@ -55,33 +69,40 @@ function updateModel(val: unknown): void {
       {{ label }}
     </legend>
 
-    <div class="csp-radio-group__items">
+    <div
+      class="csp-radio-group__items"
+      :class="{ 'csp-radio-group__items--grid': columns > 1 }"
+      :style="columns > 1 ? { '--csp-radio-group-columns': columns } : undefined"
+    >
       <CspRadio
         v-for="option in options"
         :key="option.value"
         :value="option.value"
         :label="option.label"
+        :hint="option.hint"
         :disabled="disabled || option.disabled"
         :size="size"
         :error="error"
-      />
+      >
+        <slot
+          name="option"
+          :option="option"
+        >
+          {{ option.label }}
+        </slot>
+      </CspRadio>
     </div>
 
-    <p
-      v-if="error && errorMessage"
-      class="csp-radio-group__error"
-      role="alert"
-    >
-      <CspIcon
-        name="ri:error-warning-fill"
-        :size="14"
-      />
-      {{ errorMessage }}
-    </p>
+    <CspFieldMessages :id="messagesId">
+      <CspFieldError v-if="error && errorMessage">
+        {{ errorMessage }}
+      </CspFieldError>
+    </CspFieldMessages>
   </RadioGroupRoot>
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-radio-group {
   border: none;
   padding: 0;
@@ -90,41 +111,39 @@ function updateModel(val: unknown): void {
 }
 
 .csp-radio-group__legend {
+  @include field.legend;
+
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
-  margin-bottom: var(--csp-space-3, 0.75rem);
+  margin-bottom: var(--csp-field-legend-gap);
   padding: 0;
 }
 
 .csp-radio-group__items {
+  clear: both;
   display: flex;
   flex-direction: column;
-  gap: var(--csp-space-2, 0.5rem);
+  gap: var(--csp-space-2);
 }
 
-.csp-radio-group--disabled {
-  .csp-radio-group__legend {
-    color: var(--text-disabled-grey);
-  }
+.csp-radio-group__items--grid {
+  display: grid;
+  grid-template-columns: repeat(var(--csp-radio-group-columns), minmax(0, 1fr));
+  gap: var(--csp-space-3) var(--csp-space-4);
 }
 
 .csp-radio-group--error {
-  border-left: 4px solid var(--border-plain-error);
-  padding-left: 1rem;
+  @include field.error-bar;
 
   .csp-radio-group__legend {
     color: var(--text-default-error);
   }
 }
 
-.csp-radio-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
-  margin-top: 0.5rem;
+.csp-radio-group--disabled {
+  .csp-radio-group__legend {
+    color: var(--text-disabled-grey);
+  }
 }
 </style>

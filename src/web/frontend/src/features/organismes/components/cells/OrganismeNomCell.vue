@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OrganismesList } from '../../types'
+import { ORGANISME_TAB_ROUTE_NAMES } from '@/router/names'
 
 defineOptions({ inheritAttrs: false })
 
@@ -11,7 +12,7 @@ defineProps<{
 <template>
   <RouterLink
     class="organisme-nom-cell"
-    :to="{ name: 'organisme', params: { organismeUuid: row.organisme_uuid } }"
+    :to="{ name: ORGANISME_TAB_ROUTE_NAMES.membres, params: { organismeUuid: row.uuid } }"
   >
     {{ row.nom }}
   </RouterLink>
@@ -19,7 +20,7 @@ defineProps<{
 
 <style scoped lang="scss">
 .organisme-nom-cell {
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-title-grey);
   text-decoration: none;
 

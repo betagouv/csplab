@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CspDropdownMenuProps } from '@/components/base/CspDropdownMenu/CspDropdownMenu.types'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -9,24 +10,14 @@ import {
 } from 'reka-ui'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
-withDefaults(defineProps<{
-  sections: {
-    items: {
-      label: string
-      icon?: string
-      disabled?: boolean
-      destructive?: boolean
-      onSelect?: () => void
-    }[]
-  }[]
-  align?: 'start' | 'center' | 'end'
-  side?: 'top' | 'right' | 'bottom' | 'left'
-  sideOffset?: number
-  sideFlip?: boolean
-}>(), {
+withDefaults(defineProps<CspDropdownMenuProps>(), {
   align: 'start',
   side: 'top',
 })
+
+const emit = defineEmits<{
+  closeAutoFocus: [event: Event]
+}>()
 
 const open = defineModel<boolean | undefined>('open')
 </script>
@@ -47,6 +38,7 @@ const open = defineModel<boolean | undefined>('open')
         :side="side"
         :side-offset="sideOffset"
         :side-flip="sideFlip"
+        @close-auto-focus="event => emit('closeAutoFocus', event)"
       >
         <template
           v-for="(section, sectionIndex) in sections"
@@ -79,41 +71,37 @@ const open = defineModel<boolean | undefined>('open')
 </template>
 
 <style lang="scss">
+@use '@/styles/menu';
+
 .csp-dropdown {
   min-width: 10rem;
   background-color: var(--background-overlap-grey);
+  border-radius: var(--csp-overlap-radius);
   box-shadow:
     inset 0 0 0 1px var(--border-default-grey),
-    var(--csp-shadow-lg);
-  padding: 0.25rem;
+    var(--csp-overlap-shadow);
+  padding: var(--csp-menu-padding);
   z-index: var(--csp-z-dropdown);
   outline: none;
+  transform-origin: var(--reka-popper-transform-origin);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-overlap-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-overlap-exit);
+  }
 }
 
 .csp-dropdown__separator {
-  height: 1px;
-  background-color: var(--border-default-grey);
-  margin: 0.25rem 0;
+  @include menu.separator;
 }
 
 .csp-dropdown__item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
-  outline: none;
-  color: var(--text-default-grey);
-  user-select: none;
-
-  &[data-highlighted] {
-    background-color: var(--background-default-grey-hover);
-  }
+  @include menu.item;
 
   &[data-disabled] {
-    cursor: not-allowed;
-    color: var(--text-disabled-grey);
-
     .csp-dropdown__item-icon {
       color: var(--text-disabled-grey);
     }

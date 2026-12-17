@@ -35,12 +35,20 @@ def postprocess_add_rate_limit_headers(result, **kwargs):
     for name, spec in _RATE_LIMIT_HEADERS.items():
         components_headers.setdefault(name, dict(spec))
 
-    for path in result.get("paths", {}).values():
-        for operation in path.values():
-            for response in operation.get("responses", {}).values():
-                headers = response.setdefault("headers", {})
-                for name, ref in _RATE_LIMIT_HEADER_REFS.items():
-                    headers.setdefault(name, dict(ref))
+    responses = [
+        *result["components"].get("responses", {}).values(),
+        *(
+            response
+            for path in result.get("paths", {}).values()
+            for operation in path.values()
+            for response in operation.get("responses", {}).values()
+            if "$ref" not in response
+        ),
+    ]
+    for response in responses:
+        headers = response.setdefault("headers", {})
+        for name, ref in _RATE_LIMIT_HEADER_REFS.items():
+            headers.setdefault(name, dict(ref))
     return result
 
 

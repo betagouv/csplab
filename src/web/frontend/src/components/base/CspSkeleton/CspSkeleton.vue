@@ -2,18 +2,21 @@
 export interface CspSkeletonProps {
   width?: string
   height?: string
+  variant?: 'block' | 'text'
 }
 
 withDefaults(defineProps<CspSkeletonProps>(), {
   width: '100%',
   height: '1rem',
+  variant: 'block',
 })
 </script>
 
 <template>
   <span
     class="csp-skeleton"
-    :style="{ width, height }"
+    :class="{ 'csp-skeleton--text': variant === 'text' }"
+    :style="{ width, height: variant === 'block' ? height : undefined }"
     aria-hidden="true"
   />
 </template>
@@ -22,9 +25,15 @@ withDefaults(defineProps<CspSkeletonProps>(), {
 .csp-skeleton {
   display: block;
   max-width: 100%;
-  border-radius: 0.25rem;
+  border-radius: var(--csp-action-radius);
   background: var(--background-alt-grey);
   animation: csp-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* The box keeps the parent's line height; scaleY only thins the painted bar */
+.csp-skeleton--text {
+  height: 1lh;
+  transform: scaleY(0.6);
 }
 
 @keyframes csp-skeleton-pulse {

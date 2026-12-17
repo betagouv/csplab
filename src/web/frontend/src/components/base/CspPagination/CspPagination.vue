@@ -130,6 +130,8 @@ const page = defineModel<number>('page', { required: true })
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
 .csp-pagination {
   display: flex;
   align-items: center;
@@ -155,10 +157,12 @@ const page = defineModel<number>('page', { required: true })
   height: 2rem;
   padding: 0 var(--csp-space-1);
   border: none;
+  border-radius: var(--csp-action-radius);
   background: none;
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   cursor: pointer;
+  transition: background-color var(--csp-motion-duration-state);
 
   &:hover:not(:disabled) {
     background: var(--background-default-grey-hover);
@@ -215,7 +219,7 @@ const page = defineModel<number>('page', { required: true })
   display: none;
 }
 
-@media (width >= 62em) {
+@include bp.from(bp.$lg) {
   .csp-pagination__label--lg {
     display: inline;
   }

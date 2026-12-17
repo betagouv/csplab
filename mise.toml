@@ -1,6 +1,6 @@
-# Task naming and layout: docs/mise.md. Personal overrides go to mise.local.toml.
+# Task naming and layout: docs/guides/mise.md. Personal overrides go to mise.local.toml.
 
-min_version = "2026.8.14"
+min_version = "2026.10.25"
 monorepo_root = true
 redactions = ["*SECRET*", "*_KEY", "*PASSWORD*", "*TOKEN*", "*CREDENTIALS*", "DATABASE_URL", "*_DATABASE_URL"]
 
@@ -14,13 +14,16 @@ config_roots = [
   "libs/ddd",
   "libs/referentiel",
   "libs/scaleway_secrets",
-  "dev",
 ]
 
 [tools]
 node = "24"
-uv = "0.9"
+uv = "0.13"
 scaleway-cli = "2"
+"pipx:commitizen" = "4"
+hk = "2"
+yq = "4"
+"aqua:jackchuka/mdschema" = "0.16"
 
 [settings]
 # corepack shims let pnpm resolve its version from packageManager (single source of truth)
@@ -51,7 +54,7 @@ Everyday commands (mise tasks --all for the full list):
   mise run web:db:reset                 fresh web database
   mise run onboard                      first-time machine setup
 
-Tasks run from anywhere; docs/mise.md explains naming and aliases.
+Tasks run from anywhere; docs/guides/mise.md explains naming and aliases.
 EOF
 """
 
@@ -61,11 +64,21 @@ depends = ["//...:install"]
 
 [tasks.lint]
 description = "Lint the whole repo in parallel"
-depends = ["//...:lint", "//...:typecheck"]
+depends = ["//...:lint", "//...:typecheck", "lint:files"]
 
 [tasks."lint:fix"]
 description = "Lint the whole repo with autofix"
 depends = ["//...:lint:fix"]
+# after the subproject fixers, which rewrite some of the same files
+depends_post = ["lint:files:fix"]
+
+[tasks."lint:files"]
+description = "Check every file with the steps declared in hk.pkl"
+run = "hk check --all"
+
+[tasks."lint:files:fix"]
+description = "Fix every file with the steps declared in hk.pkl"
+run = "hk fix --all"
 
 [tasks.test]
 description = "Run every test suite (e2e excluded)"
@@ -86,33 +99,55 @@ description = "ATS dev stack: Django + Vite HMR"
 depends = ["//src/web:dev", "//src/web/frontend:dev"]
 
 [tasks."docker:up"]
-description = "Check the docker daemon is reachable"
+description = "Check the docker daemon is reachable and the compose plugin is available"
 hide = true
-run = "docker info >/dev/null 2>&1 || { echo 'Docker unreachable, start your engine (Colima, Docker Desktop, OrbStack…)'; exit 1; }"
+run = """
+docker info >/dev/null 2>&1 || { echo 'Docker unreachable, start your engine (Colima, Docker Desktop, OrbStack…)'; exit 1; }
+docker compose version >/dev/null 2>&1 || { echo 'Docker Compose unavailable, install the compose plugin: https://docs.docker.com/compose/install/'; exit 1; }
+"""
 
 [tasks."services:postgres"]
 description = "Start postgres"
 depends = ["docker:up"]
-run = "set -a && . env.d/postgresql && docker compose up -d --wait --remove-orphans postgresql"
+run = "bin/compose-up postgresql env.d/postgresql"
 
 [tasks."services:redis"]
 description = "Start redis"
 depends = ["docker:up"]
-run = "set -a && . env.d/redis && docker compose up -d --wait --remove-orphans redis"
+run = "bin/compose-up redis env.d/redis"
 
 [tasks."services:qdrant"]
 description = "Start qdrant (vector search)"
 depends = ["docker:up"]
-run = "docker compose up -d --wait --remove-orphans qdrant"
+run = "bin/compose-up qdrant"
+
+[tasks."services:rustfs"]
+description = "Start RustFS (S3-compatible object storage)"
+depends = ["docker:up"]
+run = "bin/compose-up rustfs env.d/rustfs"
 
 [tasks.services]
 description = "Start all docker services"
-depends = ["services:postgres", "services:redis", "services:qdrant"]
+depends = ["services:postgres", "services:redis", "services:qdrant", "services:rustfs"]
+
+[task_templates."review-app"]
+tools = { scalingo-cli = "1", gh = "2", gum = "0.17" }
+
+[task_templates."review-app".env]
+SCALINGO_REGION = "osc-fr1"
+REVIEW_APP_PARENT = "csplab-web-demo"
+PR_NUMBER = "{% if get_env(name='PR_NUMBER', default='') %}{{ get_env(name='PR_NUMBER') }}{% else %}{{ exec(command='gh pr view --json number --jq .number') }}{% endif %}"
+SCALINGO_APP = "{{ env.REVIEW_APP_PARENT }}-pr{{ env.PR_NUMBER }}"
+REVIEW_APP_URL = "https://{{ env.SCALINGO_APP }}.{{ env.SCALINGO_REGION }}.scalingo.io"
+
+[tasks."review-app"]
+description = "Create, deploy and seed the Scalingo review app of the current branch's PR (PR_NUMBER=<n> for another PR)"
+run = [{ task = "review-app:create" }, { task = "review-app:deploy" }, { task = "review-app:seed" }]
 
 [tasks.setup]
 description = "Create missing env files from the examples (never overwrites)"
 run = """
-for f in web ocr notebook ingestion postgresql redis; do cp -n env.d/$f-example env.d/$f || true; done
+for example in env.d/*-example; do cp -n "$example" "${example%-example}" || true; done
 echo "Env files in place (existing files untouched)."
 """
 
@@ -120,24 +155,28 @@ echo "Env files in place (existing files untouched)."
 description = "Reset env files from the examples (overwrites)"
 confirm = { message = "Overwrite your env.d/* files with the examples?", default = "no" }
 run = """
-for f in web ocr notebook ingestion postgresql redis; do cp env.d/$f-example env.d/$f; done
+for example in env.d/*-example; do cp "$example" "${example%-example}"; done
 echo "Env files reset from the examples."
 """
 
 [tasks.git-hooks]
-description = "Install the git hooks (pre-commit, commit-msg)"
+description = "Install the git hooks declared in hk.pkl"
+# git also runs the scripts left in the hooks directory, after the hooks hk declares in .git/config
 run = """
-mkdir -p .pre-commit-cache
-cp bin/git-pre-commit-hook .git/hooks/pre-commit
-cp bin/git-commit-msg-hook .git/hooks/commit-msg
+hooks=$(git rev-parse --git-path hooks)
+rm -f "$hooks/pre-commit" "$hooks/commit-msg"
+hk install --mise
 """
 
 [tasks.bootstrap]
-description = "Prepare the full dev environment (services, dependencies, migrations, superuser)"
+description = "Prepare the full dev environment (services, dependencies, styles, git hooks, migrations, superuser)"
 depends = [
   "services",
+  "git-hooks",
   "install",
+  "//src/web:build:styles",
   "//src/web:qdrant:init",
+  "//src/web:s3:init",
   "//src/web:superuser",
   "//src/web:install:playwright",
   "//src/ingestion:migrate",
@@ -146,8 +185,8 @@ depends = [
 ]
 
 [tasks.onboard]
-description = "First-time setup: env files, git hooks, then full bootstrap"
-depends = ["setup", "git-hooks"]
+description = "First-time setup: env files, then full bootstrap"
+depends = ["setup"]
 # fresh mise invocation so the env files setup just created are loaded
 run = "mise run bootstrap"
 
@@ -157,7 +196,6 @@ confirm = { message = "Reset env.d/* AND remove docker volumes (local databases 
 # single confirm here: the inner destructive tasks are pre-confirmed via MISE_YES
 run = [
   "MISE_YES=1 mise run setup:force",
-  "mise run git-hooks",
   "MISE_YES=1 mise run bootstrap:reset",
 ]
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
+import { computed, useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspCardProps {
@@ -21,22 +21,17 @@ const props = withDefaults(defineProps<CspCardProps>(), {
   description: null,
 })
 
-const slots = useSlots()
-
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasHeader = computed(() => hasTitle.value || hasDescription.value)
-const hasStart = computed(() => Boolean(slots.start))
-const hasBody = computed(() => Boolean(slots.default))
-const hasEnd = computed(() => Boolean(slots.end))
-const hasFooter = computed(() => Boolean(slots.footer))
 const isLink = computed(() => Boolean(props.href))
+const titleId = useId()
+const NAMED_ROOTS = ['article', 'section']
+const isNamedRoot = computed(() => NAMED_ROOTS.includes(props.as))
 </script>
 
 <template>
   <component
     :is="as"
     class="csp-card"
+    :aria-labelledby="isNamedRoot && ($slots.title || title) ? titleId : undefined"
     :class="[
       `csp-card--${variant}`,
       `csp-card--${size}`,
@@ -46,19 +41,20 @@ const isLink = computed(() => Boolean(props.href))
     ]"
   >
     <div
-      v-if="hasStart"
+      v-if="$slots.start"
       class="csp-card__start"
     >
       <slot name="start" />
     </div>
 
     <header
-      v-if="hasHeader"
+      v-if="$slots.title || title || $slots.description || description"
       class="csp-card__header"
     >
       <component
         :is="titleAs"
-        v-if="hasTitle"
+        v-if="$slots.title || title"
+        :id="titleId"
         class="csp-card__title"
       >
         <a
@@ -77,7 +73,7 @@ const isLink = computed(() => Boolean(props.href))
       </component>
 
       <p
-        v-if="hasDescription"
+        v-if="$slots.description || description"
         class="csp-card__description"
       >
         <slot name="description">
@@ -87,21 +83,21 @@ const isLink = computed(() => Boolean(props.href))
     </header>
 
     <div
-      v-if="hasBody"
+      v-if="$slots.default"
       class="csp-card__body"
     >
       <slot />
     </div>
 
     <div
-      v-if="hasEnd"
+      v-if="$slots.end"
       class="csp-card__end"
     >
       <slot name="end" />
     </div>
 
     <footer
-      v-if="hasFooter"
+      v-if="$slots.footer"
       class="csp-card__footer"
     >
       <slot name="footer" />
@@ -124,15 +120,16 @@ const isLink = computed(() => Boolean(props.href))
   gap: var(--csp-card-gap);
 
   background-color: var(--csp-card-bg);
+  transition: background-color var(--csp-motion-duration-state);
   color: var(--csp-card-text);
   border-radius: var(--csp-card-radius);
   padding: var(--csp-card-padding);
   box-shadow: inset 0 0 0 1px var(--csp-card-border);
 
-  --csp-card-bg: var(--background-default-grey);
+  --csp-card-bg: var(--csp-surface-background);
   --csp-card-text: var(--text-default-grey);
-  --csp-card-border: var(--border-default-grey);
-  --csp-card-radius: 0.25rem;
+  --csp-card-border: var(--csp-surface-border-color);
+  --csp-card-radius: var(--csp-surface-radius);
   --csp-card-gap: var(--csp-space-4);
   --csp-card-padding: var(--csp-space-4);
   --csp-card-title-size: 1.125rem;
@@ -175,7 +172,7 @@ const isLink = computed(() => Boolean(props.href))
   margin: 0;
   color: var(--text-title-grey);
   font-size: var(--csp-card-title-size);
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   line-height: 1.25;
 }
 

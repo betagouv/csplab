@@ -21,7 +21,7 @@ const meta = {
     },
     docs: {
       description: {
-        component: 'Champ de recherche avec autocomplétion, construit sur la primitive `reka-ui` Combobox (pattern ARIA combobox : focus conservé dans le champ, navigation par `aria-activedescendant`, annonce du nombre de résultats via une région de statut). Le filtrage est à la charge de l\'appelant (`searchTerm` en v-model). Une option d\'action facultative (`actionLabel`) s\'affiche en fin de liste et émet `action` sans sélectionner de valeur.',
+        component: 'Champ de recherche avec autocomplétion, construit sur la primitive `reka-ui` Combobox (pattern ARIA combobox : focus conservé dans le champ, navigation par `aria-activedescendant`, annonce du nombre de résultats via une région de statut). La liste s\'ouvre dès la prise de focus, sans attendre de saisie. Le filtrage est à la charge de l\'appelant (`searchTerm` en v-model). Une option d\'action facultative (`actionLabel`) s\'affiche en fin de liste et émet `action` sans sélectionner de valeur.',
       },
     },
   },
@@ -38,7 +38,7 @@ const meta = {
     },
     hint: {
       control: { type: 'text' },
-      description: 'Texte d\'aide sous le libellé, relié au champ par `aria-describedby`.',
+      description: 'Texte d\'aide sous le libellé, dont il fait partie et qui le porte dans le nom accessible.',
       table: { type: { summary: 'string' } },
     },
     actionLabel: {
@@ -66,8 +66,9 @@ function renderCombobox(args: Partial<CspComboboxProps>) {
       const searchTerm = ref('')
       const filtered = computed(() => {
         const term = searchTerm.value.trim().toLowerCase()
-        if (!term)
+        if (!term) {
           return DEMO_OPTIONS
+        }
         return DEMO_OPTIONS.filter(o => o.label.toLowerCase().includes(term))
       })
       return { args, model, searchTerm, filtered }

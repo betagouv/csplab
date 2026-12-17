@@ -3,7 +3,6 @@ from uuid import UUID
 
 from referentiel.entities.offer import Offer
 from referentiel.repositories.offers_repository_interface import IOffersRepository
-from referentiel.types import IUpsertResult
 
 
 class IArchiveError(TypedDict):
@@ -20,8 +19,6 @@ class IArchiveResult(TypedDict):
 
 
 class IIngestionOffersRepository(IOffersRepository, Protocol):
-    def upsert_batch(self, offers_list: List[Offer]) -> IUpsertResult: ...
-
     def get_pending_processing(self, limit: int = 1000) -> List[Offer]: ...
 
     def mark_as_processed(self, offers_list: List[Offer]) -> int: ...

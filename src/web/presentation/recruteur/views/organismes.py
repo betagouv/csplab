@@ -1,30 +1,24 @@
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from pydantic import ValidationError
-from referentiel.value_objects.siret import SIRET
 from referentiel.value_objects.verse import Verse
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
-from application.identite.usecases.create_organisme import CreateOrganismeCommand
-from application.identite.usecases.list_organismes import ListOrganismesCommand
-from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
-from domain.identite.errors.organisme_permission_errors import (
-    OperationOrganismeRefusee,
+from application.recruteur.services.create_organisme import create_organisme
+from application.recruteur.services.list_organismes import (
+    list_organismes,
+    with_authorized_actions,
 )
-from infrastructure.di.identite.identite_factory import create_identite_container
-from presentation.api.serializers import (
-    GenericErrorSerializer,
-    generic_response_format,
-)
-from presentation.recruteur.mappers import (
-    OrganismeMapper,
-    UtilisateurMapper,
-)
+from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
+from presentation.api.serializers import ApiErrorSerializer
+from presentation.commons.conditional_get import ConditionalGetMixin
+from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.recruteur.serializers import (
     CreateOrganismeSerializer,
+    ListOrganismesFiltersSerializer,
     OrganismeDetailSerializer,
     OrganismesListSerializer,
 )
@@ -34,90 +28,45 @@ from presentation.recruteur.serializers import (
     get=extend_schema(
         summary="Lister les organismes",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            200: OrganismesListSerializer(many=True),
-        },
+        parameters=[ListOrganismesFiltersSerializer],
+        responses={200: OrganismesListSerializer(many=True)},
     ),
     post=extend_schema(
         summary="Créer un organisme",
         tags=["recruteur"],
         request=CreateOrganismeSerializer,
-        responses={
-            **generic_response_format,
-            200: OrganismeDetailSerializer,
-            400: GenericErrorSerializer,
-        },
+        responses={201: OrganismeDetailSerializer, 409: ApiErrorSerializer},
     ),
 )
-class OrganismesView(APIView):
-    permission_classes = [IsAuthenticated]
-    serializer_class = OrganismeDetailSerializer
+class OrganismesView(ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, ListAPIView):
+    serializer_class = OrganismesListSerializer
+    pagination_class = TaillePageNumberPagination
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.container = create_identite_container()
-        self.user_mapper = UtilisateurMapper()
+    def get_queryset(self) -> QuerySet[OrganismeModel]:
+        filters = ListOrganismesFiltersSerializer(data=self.request.query_params)
+        filters.is_valid(raise_exception=True)
+        return list_organismes(utilisateur=self.request.user, **filters.validated_data)
 
-    def get(self, request: Request) -> Response:
-        try:
-            usecase = self.container.list_organismes_usecase()
-            organisme_read_models = usecase.execute(
-                ListOrganismesCommand(
-                    utilisateur=self.user_mapper.to_domain(request),
-                )
-            )
-            organismes_dto = [
-                OrganismeMapper().from_application(organisme)
-                for organisme in organisme_read_models
-            ]
-            return Response(OrganismesListSerializer(organismes_dto, many=True).data)
-        except OperationOrganismeRefusee as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_403_FORBIDDEN)
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+    def paginate_queryset(self, queryset: QuerySet[OrganismeModel]) -> list | None:
+        page = super().paginate_queryset(queryset)
+        return (
+            None
+            if page is None
+            else with_authorized_actions(page, utilisateur=self.request.user)
+        )
 
     def post(self, request: Request) -> Response:
         serializer = CreateOrganismeSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
-        try:
-            usecase = self.container.create_organisme_usecase()
-            command = CreateOrganismeCommand(
-                name=serializer.validated_data["nom"],
-                verse=Verse(serializer.validated_data["versant"]),
-                localisation=None,
-                siret=SIRET(code=serializer.validated_data["siret"]),
-                parent_id=None,
-                utilisateur=self.user_mapper.to_domain(request),
-            )
-            organisme = usecase.execute(command)
-            organisme_dto = {
-                "organisme_uuid": organisme.entity_id,
-                "nom": organisme.nom,
-                "versant": organisme.versant.value,
-                "siret": organisme.siret.code,
-                "gestion_ats": organisme.gestion_ats,
-                "date_creation": organisme.date_creation,
-                "date_derniere_activite": organisme.date_derniere_activite,
-            }
-            return Response(
-                OrganismeDetailSerializer(organisme_dto).data,
-                status=status.HTTP_201_CREATED,
-            )
-        except (OrganismeSiretExisteDeja, ValidationError) as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_400_BAD_REQUEST)
-        except OperationOrganismeRefusee as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_403_FORBIDDEN)
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        organisme = create_organisme(
+            nom=serializer.validated_data["nom"],
+            versant=Verse(serializer.validated_data["versant"]),
+            siret=serializer.validated_data["siret"],
+            gestion_ats=serializer.validated_data["gestion_ats"],
+            utilisateur=request.user,
+        )
+        return Response(
+            OrganismeDetailSerializer(organisme).data,
+            status=status.HTTP_201_CREATED,
+        )

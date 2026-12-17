@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
+import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 export interface CspCalloutProps {
   variant?: 'default' | 'info' | 'success' | 'warning' | 'error'
   title?: string | null
+  titleAs?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
   description?: string | null
   icon?: string | null
   showIcon?: boolean
@@ -13,16 +14,11 @@ export interface CspCalloutProps {
 const props = withDefaults(defineProps<CspCalloutProps>(), {
   variant: 'default',
   title: null,
+  titleAs: 'h4',
   description: null,
   icon: null,
   showIcon: true,
 })
-
-const slots = useSlots()
-
-const hasTitle = computed(() => Boolean(slots.title) || Boolean(props.title))
-const hasDescription = computed(() => Boolean(slots.description) || Boolean(props.description))
-const hasBody = computed(() => Boolean(slots.default))
 
 const iconByVariant: Record<NonNullable<CspCalloutProps['variant']>, string> = {
   default: 'ri:information-line',
@@ -51,17 +47,18 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
     </div>
 
     <div class="csp-callout__content">
-      <h4
-        v-if="hasTitle"
+      <component
+        :is="titleAs"
+        v-if="$slots.title || title"
         class="csp-callout__title"
       >
         <slot name="title">
           {{ title }}
         </slot>
-      </h4>
+      </component>
 
       <p
-        v-if="hasDescription"
+        v-if="$slots.description || description"
         class="csp-callout__description"
       >
         <slot name="description">
@@ -70,7 +67,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
       </p>
 
       <div
-        v-if="hasBody"
+        v-if="$slots.default"
         class="csp-callout__body"
       >
         <slot />
@@ -97,6 +94,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
   background-color: var(--csp-callout-bg);
   border: 1px solid var(--csp-callout-border);
   border-left: none;
+  border-radius: var(--csp-surface-radius);
   color: var(--csp-callout-text);
 
   &::before {
@@ -106,6 +104,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
     left: 0;
     bottom: -1px;
     width: 4px;
+    border-radius: var(--csp-surface-radius) 0 0 var(--csp-surface-radius);
     background-color: var(--csp-callout-accent);
   }
 }
@@ -130,7 +129,7 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.35;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--csp-callout-title);
 }
 

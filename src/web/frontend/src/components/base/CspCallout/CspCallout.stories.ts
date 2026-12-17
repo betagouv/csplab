@@ -9,7 +9,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     controls: {
-      include: ['variant', 'title', 'description', 'icon', 'showIcon'],
+      include: ['variant', 'title', 'titleAs', 'description', 'icon', 'showIcon'],
     },
     docs: {
       description: {
@@ -33,6 +33,15 @@ const meta = {
       table: {
         type: { summary: 'string | null' },
         defaultValue: { summary: 'null' },
+      },
+    },
+    titleAs: {
+      control: { type: 'radio' },
+      options: ['h2', 'h3', 'h4', 'h5', 'h6'] satisfies NonNullable<CspCalloutProps['titleAs']>[],
+      description: 'Niveau de titre rendu (accessibilité).',
+      table: {
+        type: { summary: 'h2 | h3 | h4 | h5 | h6' },
+        defaultValue: { summary: 'h4' },
       },
     },
     description: {

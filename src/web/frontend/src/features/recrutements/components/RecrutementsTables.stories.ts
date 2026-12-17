@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
+import { RECRUTEMENTS_ACTIFS, RECRUTEMENTS_ARCHIVES } from '@/test/fixtures/recrutements'
 import { RECRUTEMENTS_ACTIFS_COLUMNS, RECRUTEMENTS_ARCHIVES_COLUMNS } from '../columns'
-import { RECRUTEMENTS_ACTIFS, RECRUTEMENTS_ARCHIVES } from '../mock'
 
 const meta = {
   title: 'Compositions/ATS/Recrutements',
@@ -34,25 +34,18 @@ export const EnCours: Story = {
         v-model:page="page"
         :rows="rows"
         :columns="columns"
-        :row-key="row => row.offer_id"
+        :row-key="row => row.uuid"
         activation-mode="cell"
         caption="Recrutements en cours"
         empty-label="Aucun recrutement en cours"
         :page-size="10"
-      >
-        <template #header-candidatures="{ label }">
-          <div class="flex flex-col gap-0.5">
-            <span>{{ label }}</span>
-            <span class="text-xs font-normal text-(--text-mention-grey)"># • À traiter • En cours</span>
-          </div>
-        </template>
-      </CspDataTable>
+      />
     `,
   }),
 }
 
 export const Archivees: Story = {
-  name: 'Offres archivées',
+  name: 'Recrutements terminés',
   render: () => ({
     components: { CspDataTable },
     setup() {
@@ -64,10 +57,10 @@ export const Archivees: Story = {
         v-model:page="page"
         :rows="rows"
         :columns="columns"
-        :row-key="row => row.offer_id"
+        :row-key="row => row.uuid"
         activation-mode="cell"
-        caption="Offres archivées"
-        empty-label="Aucune offre archivée"
+        caption="Recrutements terminés"
+        empty-label="Aucun recrutement terminé"
         :page-size="10"
       />
     `,
@@ -85,7 +78,7 @@ export const EtatVide: Story = {
       <CspDataTable
         :rows="[]"
         :columns="columns"
-        :row-key="row => row.offer_id"
+        :row-key="row => row.uuid"
         caption="Recrutements en cours"
         empty-label="Aucun recrutement en cours"
         :page-size="10"

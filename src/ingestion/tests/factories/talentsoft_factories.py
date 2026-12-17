@@ -7,10 +7,11 @@ from infrastructure.external_gateways.dtos.talentsoft_dtos import (
     TalentsoftCodedObject,
     TalentsoftCustomCodeTable,
     TalentsoftCustomFields,
-    TalentsoftDescriptionCustomFields,
     TalentsoftDetailOffer,
+    TalentsoftDynamicField,
     TalentsoftGeolocation,
     TalentsoftLink,
+    TalentsoftMultiLocation,
     TalentsoftOffer,
     TalentsoftOffersResponse,
     TalentsoftOrganisation,
@@ -111,12 +112,16 @@ class TalentsoftOfferFactory(ModelFactory[TalentsoftOffer]):
         ]
 
     @classmethod
+    def locations(cls) -> List[TalentsoftMultiLocation]:
+        return []
+
+    @classmethod
     def customFields(cls) -> TalentsoftCustomFields:
         value = _fake.random_element(
             elements=["CAT-AEF", "CAT-ESD", "CAT-ES", "CAT-A", "CAT-B", "CAT-C"]
         )
         return TalentsoftCustomFieldsFactory.build(
-            description=TalentsoftDescriptionCustomFieldsFactory.build(
+            description=TalentsoftDynamicFieldFactory.build(
                 customCodeTable1=TalentsoftCustomCodeTableFactory.build(
                     clientCode=value
                 )
@@ -164,11 +169,12 @@ class TalentsoftCustomFieldsFactory(ModelFactory[TalentsoftCustomFields]):
     __faker__ = _fake
 
 
-class TalentsoftDescriptionCustomFieldsFactory(
-    ModelFactory[TalentsoftDescriptionCustomFields]
-):
-    __model__ = TalentsoftDescriptionCustomFields
+class TalentsoftDynamicFieldFactory(ModelFactory[TalentsoftDynamicField]):
+    __model__ = TalentsoftDynamicField
     __faker__ = _fake
+    __set_as_default_factory_for_type__ = True
+
+    customCodeTable3 = None
 
 
 class TalentsoftCustomCodeTableFactory(ModelFactory[TalentsoftCustomCodeTable]):
@@ -266,6 +272,10 @@ class TalentsoftDetailOfferFactory(ModelFactory[TalentsoftDetailOffer]):
     @classmethod
     def _links(cls) -> List[TalentsoftLink]:
         return TalentsoftLinkFactory.batch(size=1)
+
+    @classmethod
+    def locations(cls) -> List[TalentsoftMultiLocation]:
+        return []
 
     @classmethod
     def organisation(cls) -> TalentsoftOrganisation:

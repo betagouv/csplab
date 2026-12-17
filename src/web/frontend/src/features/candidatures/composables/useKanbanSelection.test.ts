@@ -1,4 +1,4 @@
-import type { EtapeRecrutementDetailedCandidatures } from '../types'
+import type { KanbanColumn } from '../types'
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { useKanbanSelection } from './useKanbanSelection'
@@ -14,6 +14,8 @@ const CANDIDATURE_1 = {
   uuid: CANDIDATURE_1_UUID,
   date_soumission: '2025-06-10T09:15:00Z',
   date_derniere_activite: '2025-06-11T10:00:00Z',
+  unread_conversations: 0,
+  tags: [],
   candidat: { uuid: 'dddddddd-0001-0001-0001-000000000001', nom: 'Dupont', prenom: 'Alice' },
 }
 
@@ -21,6 +23,8 @@ const CANDIDATURE_2 = {
   uuid: CANDIDATURE_2_UUID,
   date_soumission: '2025-06-11T14:30:00Z',
   date_derniere_activite: '2025-06-12T09:15:00Z',
+  unread_conversations: 0,
+  tags: [],
   candidat: { uuid: 'dddddddd-0001-0001-0001-000000000002', nom: 'Martin', prenom: 'Bruno' },
 }
 
@@ -28,19 +32,21 @@ const CANDIDATURE_3 = {
   uuid: CANDIDATURE_3_UUID,
   date_soumission: '2025-06-08T10:00:00Z',
   date_derniere_activite: '2025-06-11T10:00:00Z',
+  unread_conversations: 0,
+  tags: [],
   candidat: { uuid: 'dddddddd-0001-0001-0001-000000000003', nom: 'Bernard', prenom: 'Élise' },
 }
 
-function createEtapes(): EtapeRecrutementDetailedCandidatures[] {
+function createEtapes(): KanbanColumn[] {
   return [
     {
-      etape_uuid: ETAPE_1_UUID,
+      uuid: ETAPE_1_UUID,
       nom: 'À traiter',
       categorie: 'ENTREE',
       candidatures: [CANDIDATURE_1, CANDIDATURE_2],
     },
     {
-      etape_uuid: ETAPE_2_UUID,
+      uuid: ETAPE_2_UUID,
       nom: 'Entretien',
       categorie: 'EN_COURS',
       candidatures: [CANDIDATURE_3],
@@ -52,10 +58,9 @@ describe('useKanbanSelection', () => {
   describe('initial state', () => {
     it('starts with empty selection', () => {
       const etapes = ref(createEtapes())
-      const { selectedCount, hasSelection, currentEtapeUuid } = useKanbanSelection(etapes)
+      const { selectedCount, currentEtapeUuid } = useKanbanSelection(etapes)
 
       expect(selectedCount.value).toBe(0)
-      expect(hasSelection.value).toBe(false)
       expect(currentEtapeUuid.value).toBeNull()
     })
   })
@@ -95,6 +100,47 @@ describe('useKanbanSelection', () => {
 
       toggleColumnSelection(etapes.value[0]!)
       expect(selectedCount.value).toBe(2)
+      expect(isColumnSelected(ETAPE_1_UUID)).toBe(true)
+    })
+
+    it('selects and deselects the candidatures of the etape, keeping selected ones missing from it', () => {
+      const etapes = ref(createEtapes())
+      const { toggleColumnSelection, toggleCandidatureSelection, selectedCount } = useKanbanSelection(etapes)
+      const hideCandidature2 = () => {
+        etapes.value = createEtapes().map(etape => ({ ...etape, candidatures: etape.candidatures.filter(({ uuid }) => uuid !== CANDIDATURE_2_UUID) }))
+      }
+
+      toggleCandidatureSelection(CANDIDATURE_2_UUID, ETAPE_1_UUID)
+      hideCandidature2()
+      toggleColumnSelection(etapes.value[0]!)
+      etapes.value = createEtapes()
+      expect(selectedCount.value).toBe(2)
+
+      hideCandidature2()
+      toggleColumnSelection(etapes.value[0]!)
+      etapes.value = createEtapes()
+      expect(selectedCount.value).toBe(1)
+    })
+
+    it('replaces the selection of another column', () => {
+      const etapes = ref(createEtapes())
+      const { toggleColumnSelection, isColumnSelected, currentEtapeUuid } = useKanbanSelection(etapes)
+
+      toggleColumnSelection(etapes.value[0]!)
+      toggleColumnSelection(etapes.value[1]!)
+
+      expect(isColumnSelected(ETAPE_1_UUID)).toBe(false)
+      expect(isColumnSelected(ETAPE_2_UUID)).toBe(true)
+      expect(currentEtapeUuid.value).toBe(ETAPE_2_UUID)
+    })
+
+    it('keeps the selection when toggling an empty column', () => {
+      const etapes = ref(createEtapes())
+      const { toggleColumnSelection, isColumnSelected } = useKanbanSelection(etapes)
+
+      toggleColumnSelection(etapes.value[0]!)
+      toggleColumnSelection({ ...etapes.value[1]!, candidatures: [] })
+
       expect(isColumnSelected(ETAPE_1_UUID)).toBe(true)
     })
   })
@@ -170,6 +216,17 @@ describe('useKanbanSelection', () => {
       expect(isColumnSelected(ETAPE_1_UUID)).toBe(true)
     })
 
+    it('returns true when every candidature of the etape is selected, ignoring selected ones missing from it', () => {
+      const etapes = ref(createEtapes())
+      const { toggleCandidatureSelection, isColumnSelected } = useKanbanSelection(etapes)
+
+      toggleCandidatureSelection(CANDIDATURE_1_UUID, ETAPE_1_UUID)
+      toggleCandidatureSelection(CANDIDATURE_2_UUID, ETAPE_1_UUID)
+      etapes.value = etapes.value.map(etape => ({ ...etape, candidatures: etape.candidatures.filter(({ uuid }) => uuid !== CANDIDATURE_2_UUID) }))
+
+      expect(isColumnSelected(ETAPE_1_UUID)).toBe(true)
+    })
+
     it('returns false for unknown etape', () => {
       const etapes = ref(createEtapes())
       const { isColumnSelected } = useKanbanSelection(etapes)
@@ -237,7 +294,7 @@ describe('useKanbanSelection', () => {
   describe('clearSelection', () => {
     it('clears all selections', () => {
       const etapes = ref(createEtapes())
-      const { toggleColumnSelection, clearSelection, selectedCount, hasSelection } = useKanbanSelection(etapes)
+      const { toggleColumnSelection, clearSelection, selectedCount } = useKanbanSelection(etapes)
 
       toggleColumnSelection(etapes.value[0]!)
       expect(selectedCount.value).toBe(2)
@@ -245,25 +302,6 @@ describe('useKanbanSelection', () => {
       clearSelection()
 
       expect(selectedCount.value).toBe(0)
-      expect(hasSelection.value).toBe(false)
-    })
-  })
-
-  describe('hasSelection', () => {
-    it('returns false when no selection', () => {
-      const etapes = ref(createEtapes())
-      const { hasSelection } = useKanbanSelection(etapes)
-
-      expect(hasSelection.value).toBe(false)
-    })
-
-    it('returns true when there is a selection', () => {
-      const etapes = ref(createEtapes())
-      const { toggleCandidatureSelection, hasSelection } = useKanbanSelection(etapes)
-
-      toggleCandidatureSelection(CANDIDATURE_1_UUID, ETAPE_1_UUID)
-
-      expect(hasSelection.value).toBe(true)
     })
   })
 })

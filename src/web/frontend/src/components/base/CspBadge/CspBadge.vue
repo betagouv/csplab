@@ -78,8 +78,8 @@ const resolvedIcon = computed(() => {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  border-radius: 0.25rem;
-  font-weight: bold;
+  border-radius: var(--csp-badge-radius);
+  font-weight: var(--csp-font-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 
@@ -87,7 +87,7 @@ const resolvedIcon = computed(() => {
   padding: var(--badge-padding-y) var(--badge-padding-x);
   gap: var(--badge-gap);
 
-  --badge-default-bg: var(--background-contrast-grey);
+  --badge-default-bg: var(--csp-neutral-background);
   --badge-default-text: var(--text-default-grey);
   --badge-soft-bg: var(--background-alt-grey);
   --badge-soft-text: var(--text-mention-grey);

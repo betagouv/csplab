@@ -2,6 +2,19 @@ export function pluralize(count: number, singular: string, plural?: string): str
   return count > 1 ? (plural ?? `${singular}s`) : singular
 }
 
+interface PersonName {
+  prenom: string
+  nom: string
+}
+
+export function formatPersonName({ prenom, nom }: PersonName): string {
+  return `${prenom} ${nom}`.trim()
+}
+
+export function quote(text: string): string {
+  return `«\u00A0${text}\u00A0»`
+}
+
 export function getInitials(name?: string | null): string | null {
   name = (name ?? '').trim()
 
@@ -28,4 +41,14 @@ export function getInitials(name?: string | null): string | null {
   const last = parts.at(-1)?.[0] ?? ''
 
   return `${first}${last}`.toUpperCase()
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1000) {
+    return `${bytes} o`
+  }
+  if (bytes < 1_000_000) {
+    return `${Math.round(bytes / 1000)} ko`
+  }
+  return `${(bytes / 1_000_000).toFixed(1).replace('.', ',')} Mo`
 }

@@ -2,23 +2,25 @@
 import type { NavItem } from './CspAppShell.types'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { isNavItemActive } from '@/app/navigation'
 import CspSidebar from '@/components/layout/CspSidebar/CspSidebar.vue'
 import CspSidebarItem from '@/components/layout/CspSidebar/CspSidebarItem.vue'
 import CspSidebarLogo from '@/components/layout/CspSidebar/CspSidebarLogo.vue'
-import CspSidebarOrganisme from '@/components/layout/CspSidebar/CspSidebarOrganisme.vue'
 import CspSidebarProvider from '@/components/layout/CspSidebar/CspSidebarProvider.vue'
 import CspSidebarTrigger from '@/components/layout/CspSidebar/CspSidebarTrigger.vue'
 import CspSidebarUser from '@/components/layout/CspSidebar/CspSidebarUser.vue'
-import { useCurrentUser } from '@/stores/currentUser'
+import { isNavItemActive } from './navItem'
 
 const props = defineProps<{
   navigation: NavItem[]
+  userName: string
+}>()
+
+const emit = defineEmits<{
+  logout: []
 }>()
 
 const route = useRoute()
 const router = useRouter()
-const { user, displayName } = useCurrentUser()
 
 const navItems = computed(() => {
   return props.navigation.filter((item) => {
@@ -40,17 +42,16 @@ function isItemActive(item: NavItem): boolean {
 
 <template>
   <div class="csp-app-shell">
-    <CspSidebarProvider
-      v-if="user"
-      default-expanded
-    >
+    <CspSidebarProvider default-expanded>
       <aside class="csp-app-shell__sidebar">
         <CspSidebar>
           <template #logo>
             <CspSidebarLogo />
           </template>
 
-          <CspSidebarOrganisme />
+          <template #context>
+            <slot name="context" />
+          </template>
 
           <CspSidebarItem
             v-for="item in navItems"
@@ -62,13 +63,16 @@ function isItemActive(item: NavItem): boolean {
           />
 
           <template #footer>
-            <CspSidebarUser :name="displayName" />
+            <CspSidebarUser
+              :name="userName"
+              @logout="emit('logout')"
+            />
           </template>
         </CspSidebar>
       </aside>
       <div class="csp-app-shell__content">
         <header class="csp-app-shell__header">
-          <CspSidebarTrigger />
+          <CspSidebarTrigger class="csp-app-shell__trigger" />
         </header>
         <div class="csp-app-shell__main">
           <slot />
@@ -79,19 +83,29 @@ function isItemActive(item: NavItem): boolean {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
 .csp-app-shell {
   display: flex;
   min-height: 100vh;
+
+  @include bp.fixed-header {
+    height: 100dvh;
+    min-height: 0;
+  }
 }
 
 .csp-app-shell__sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   flex-shrink: 0;
-  min-height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  background: var(--background-alt-grey);
+  background: var(--csp-nav-background);
   border-right: 1px solid var(--border-default-grey);
 
-  @media (width <= 768px) {
+  @include bp.below(bp.$lg) {
     display: none;
   }
 }
@@ -101,20 +115,25 @@ function isItemActive(item: NavItem): boolean {
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
 }
 
 .csp-app-shell__header {
   display: none;
   align-items: center;
-  gap: 0.5rem;
   flex-shrink: 0;
-  padding: 0.75rem 1rem;
-  background: var(--background-default-grey);
-  border-bottom: 1px solid var(--border-default-grey);
+  padding-block: var(--csp-space-3);
+  padding-inline: var(--csp-page-container-padding-inline);
+  background: var(--csp-chrome-background);
+  border-bottom: 1px solid var(--csp-chrome-border-color);
 
-  @media (width <= 768px) {
+  @include bp.below(bp.$lg) {
     display: flex;
   }
+}
+
+.csp-app-shell__trigger {
+  margin-inline-start: calc(-1 * var(--csp-btn-icon-inset));
 }
 
 .csp-app-shell__main {

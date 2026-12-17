@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string = string">
 import {
   SelectContent,
   SelectItem,
@@ -13,36 +13,38 @@ import {
   SelectViewport,
 } from 'reka-ui'
 import { useId } from 'vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
-export interface CspSelectOption {
-  value: string
+export interface CspSelectOption<V extends string = string> {
+  value: V
   label: string
   disabled?: boolean
 }
 
 withDefaults(defineProps<{
-  options: {
-    value: string
-    label: string
-    disabled?: boolean
-  }[]
+  options: CspSelectOption<NoInfer<T>>[]
   placeholder?: string
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
   error?: boolean
   errorMessage?: string
   id?: string
-  label?: string
+  label: string
+  hint?: string
+  required?: boolean
 }>(), {
   placeholder: 'Sélectionner…',
   size: 'md',
   disabled: false,
   error: false,
   id: () => useId(),
+  hint: undefined,
+  required: false,
 })
 
-const model = defineModel<string>()
+const model = defineModel<T>()
 </script>
 
 <template>
@@ -51,16 +53,22 @@ const model = defineModel<string>()
     :class="{ 'csp-select-group--error': error }"
   >
     <label
-      v-if="label"
       class="csp-select-group__label"
       :for="id"
     >
       {{ label }}
+      <span
+        v-if="hint"
+        class="csp-select-group__hint"
+      >
+        {{ hint }}
+      </span>
     </label>
 
     <SelectRoot
       v-model="model"
       :disabled="disabled"
+      :required="required"
     >
       <SelectTrigger
         :id="id"
@@ -70,6 +78,7 @@ const model = defineModel<string>()
           { 'csp-select--error': error },
         ]"
         :aria-invalid="error || undefined"
+        :aria-describedby="`${id}-messages`"
       >
         <SelectValue :placeholder="placeholder" />
         <CspIcon
@@ -110,21 +119,17 @@ const model = defineModel<string>()
       </SelectPortal>
     </SelectRoot>
 
-    <p
-      v-if="error && errorMessage"
-      class="csp-select-group__error"
-      role="alert"
-    >
-      <CspIcon
-        name="ri:error-warning-fill"
-        :size="14"
-      />
-      {{ errorMessage }}
-    </p>
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
+        {{ errorMessage }}
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
+
 .csp-select {
   display: flex;
   width: 100%;
@@ -132,12 +137,11 @@ const model = defineModel<string>()
   justify-content: space-between;
   gap: 0.5rem;
   appearance: none;
-  background-color: var(--background-default-grey);
+  background-color: var(--csp-field-background);
   color: var(--text-default-grey);
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+  box-shadow: inset 0 0 0 1px var(--csp-field-border-color);
   border: none;
-  border-radius: 0.25rem;
-  font-size: var(--csp-select-font-size);
+  border-radius: var(--csp-field-radius);
   line-height: 1.25;
   padding: var(--csp-select-padding-y) var(--csp-select-padding-x);
   cursor: pointer;
@@ -190,7 +194,7 @@ const model = defineModel<string>()
   height: 1.125em;
   color: var(--text-mention-grey);
 
-  [data-state='open'] & {
+  .csp-select[data-state='open'] & {
     transform: rotate(180deg);
   }
 }
@@ -198,82 +202,81 @@ const model = defineModel<string>()
 .csp-select-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
 }
 
 .csp-select-group__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-field-hint-gap);
+  margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
+.csp-select-group__hint {
+  font-size: 0.75rem;
+  font-weight: var(--csp-font-weight-regular);
+  color: var(--text-mention-grey);
+}
+
 .csp-select-group--error {
-  border-left: 2px solid var(--border-plain-error);
-  padding-left: 0.75rem;
+  @include field.error-bar;
 
   .csp-select-group__label {
     color: var(--text-default-error);
   }
 }
+</style>
 
-.csp-select-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
-}
+<style lang="scss">
+@use '@/styles/menu';
 
-:deep(.csp-select-content) {
+.csp-select-content {
   width: var(--reka-select-trigger-width);
   max-height: var(--reka-select-content-available-height);
   background-color: var(--background-overlap-grey);
-  border-radius: 0.25rem;
+  border-radius: var(--csp-overlap-radius);
   box-shadow:
     inset 0 0 0 1px var(--border-default-grey),
-    var(--csp-shadow-md);
+    var(--csp-overlap-shadow);
   overflow: hidden;
   z-index: var(--csp-z-dropdown);
+  transform-origin: var(--reka-popper-transform-origin);
+
+  &[data-state='open'] {
+    animation: var(--csp-motion-overlap-enter);
+  }
+
+  &[data-state='closed'] {
+    animation: var(--csp-motion-overlap-exit);
+  }
 }
 
-:deep(.csp-select-content__viewport) {
-  padding: 0.25rem;
+.csp-select-content__viewport {
+  padding: var(--csp-menu-padding);
 }
 
-:deep(.csp-select-content__item) {
-  display: flex;
-  align-items: center;
+.csp-select-content__item {
+  @include menu.item;
+
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   line-height: 1.25;
-  border-radius: 0.125rem;
-  cursor: pointer;
-  outline: none;
-  color: var(--text-default-grey);
-  user-select: none;
-
-  &[data-highlighted] {
-    background-color: var(--background-default-grey-hover);
-    color: var(--text-action-high-blue-france);
-  }
 
   &[data-disabled] {
     pointer-events: none;
-    color: var(--text-disabled-grey);
   }
 }
 
-:deep(.csp-select-content__item-indicator) {
+.csp-select-content__item-indicator {
   display: flex;
   align-items: center;
   color: var(--text-action-high-blue-france);
   font-size: 1rem;
 }
 
-:deep(.csp-select-content__scroll-btn) {
+.csp-select-content__scroll-btn {
   display: flex;
   align-items: center;
   justify-content: center;

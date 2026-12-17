@@ -42,7 +42,9 @@ class ProcessUploadedCVUsecase:
         try:
             extracted_text = await self.ocr.extract_text(pdf_content)
         except Exception as e:
-            self.logger.error("Text extraction failed: %s", str(e))
+            self.logger.error(
+                "Text extraction failed for CV %s: %s", cv_uuid, type(e).__name__
+            )
             cv_metadata.status = CVStatus.FAILED
             cv_metadata.updated_at = datetime.now(timezone.utc)
             await self.async_cv_metadata_repository.save(cv_metadata)
@@ -51,7 +53,9 @@ class ProcessUploadedCVUsecase:
         try:
             formatted_text = await self.text_formatter.format_text(extracted_text)
         except Exception as e:
-            self.logger.error("Text formatting failed: %s", str(e))
+            self.logger.error(
+                "Text formatting failed for CV %s: %s", cv_uuid, type(e).__name__
+            )
             cv_metadata.status = CVStatus.FAILED
             cv_metadata.updated_at = datetime.now(timezone.utc)
             await self.async_cv_metadata_repository.save(cv_metadata)

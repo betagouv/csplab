@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { argv, exit } from 'node:process'
 
 const SRC = new URL('../src', import.meta.url).pathname
-const RI_DIR = dirname(createRequire(import.meta.url).resolve('@iconify-icons/ri/package.json'))
+const require = createRequire(import.meta.url)
 const CUSTOM = join(SRC, 'app/icons.custom.ts')
 const TARGET = join(SRC, 'app/icons.generated.ts')
 const ICON_PATTERN = /\bri:[a-z0-9]+(?:-[a-z0-9]+)*\b/g
@@ -13,8 +13,9 @@ const CHECK = argv.includes('--check')
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
-    if (statSync(path).isDirectory())
+    if (statSync(path).isDirectory()) {
       return walk(path)
+    }
     return /\.(?:vue|ts)$/.test(name) ? [path] : []
   })
 }
@@ -25,28 +26,42 @@ const custom = new Set(
 
 const used = new Map()
 for (const file of walk(SRC)) {
-  if (file === TARGET || file === CUSTOM)
+  if (file === TARGET || file === CUSTOM) {
     continue
+  }
   for (const match of readFileSync(file, 'utf8').matchAll(ICON_PATTERN)) {
-    if (!used.has(match[0]))
+    if (!used.has(match[0])) {
       used.set(match[0], [])
+    }
     used.get(match[0]).push(file.replace(`${SRC}/`, ''))
+  }
+}
+
+function isRemixIcon(name) {
+  try {
+    require.resolve(`@iconify-icons/ri/${name.slice(3)}`)
+    return true
+  }
+  catch {
+    return false
   }
 }
 
 const names = [...used.keys()].filter(name => !custom.has(name)).sort()
 
-const unknown = names.filter(name => !existsSync(join(RI_DIR, `${name.slice(3)}.js`)))
+const unknown = names.filter(name => !isRemixIcon(name))
 if (unknown.length > 0) {
   console.error(`✗ ${unknown.length} icon(s) not found in @iconify-icons/ri (typo? or add to icons.custom.ts):`)
-  for (const name of unknown)
+  for (const name of unknown) {
     console.error(`  ${name}  (${[...new Set(used.get(name))].slice(0, 3).join(', ')})`)
+  }
   exit(1)
 }
 
 const unusedCustom = [...custom].filter(name => !used.has(name))
-if (unusedCustom.length > 0)
+if (unusedCustom.length > 0) {
   console.warn(`ℹ ${unusedCustom.length} custom icon(s) unused: ${unusedCustom.join(', ')}`)
+}
 
 function importName(name) {
   return `ri${name.slice(3).replace(/(?:^|-)([a-z0-9])/g, (_, c) => c.toUpperCase())}`

@@ -1,6 +1,6 @@
 services:
   postgresql:
-    image: pgvector/pgvector:pg16
+    image: postgres:18
     container_name: csp_postgresql
     env_file:
       - env.d/postgresql
@@ -15,7 +15,7 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres18_data:/var/lib/postgresql
       - ./infra/postgres:/docker-entrypoint-initdb.d
     healthcheck:
       test:
@@ -28,7 +28,7 @@ services:
       retries: 5
 
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.20
     restart: always
     container_name: csp_qdrant
     ports:
@@ -42,18 +42,42 @@ services:
       - qdrant_data:/qdrant/storage
 
   redis:
-    image: redis
+    image: redis:8
     container_name: csp_redis
     restart: unless-stopped
+    # settings/test.py alloue une base Redis par worker pytest-xdist ; 16 ne suffisent plus
+    command: ["redis-server", "--databases", "64"]
     env_file:
       - env.d/redis
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
 
+  rustfs:
+    image: rustfs/rustfs:1.0.5
+    container_name: csp_rustfs
+    env_file:
+      - env.d/rustfs
+    environment:
+      - RUSTFS_ADDRESS=0.0.0.0:9000
+      - RUSTFS_CONSOLE_ADDRESS=0.0.0.0:9001
+      - RUSTFS_CONSOLE_ENABLE=true
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
-  postgres_data:
+  postgres18_data:
     driver: local
   qdrant_data:
+    driver: local
+  rustfs_data:
     driver: local
 
 configs:

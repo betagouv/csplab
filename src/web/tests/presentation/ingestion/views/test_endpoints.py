@@ -44,7 +44,7 @@ class TestSchemaEndpoint:
     @pytest.mark.parametrize(
         "name, expected_in_schema",
         [
-            ("api:health_huey", False),
+            ("api:health", False),
             ("ingestion:concours_upload", True),
             ("ingestion:offers_list", True),
         ],
@@ -54,3 +54,17 @@ class TestSchemaEndpoint:
         schema = yaml.safe_load(schema_path.read_text())
         paths = schema.get("paths", {})
         assert (reverse(name) in paths) == expected_in_schema
+
+    def test_schema_every_tag_is_in_one_redoc_menu_group(self):
+        schema_path = Path("presentation/static/api/schema.yaml")
+        schema = yaml.safe_load(schema_path.read_text())
+        declared_tags = [tag["name"] for tag in schema["tags"]]
+        grouped_tags = [tag for group in schema["x-tagGroups"] for tag in group["tags"]]
+        endpoint_tags = {
+            tag
+            for path_item in schema["paths"].values()
+            for operation in path_item.values()
+            for tag in operation.get("tags", [])
+        }
+        assert endpoint_tags - set(declared_tags) == set()
+        assert sorted(grouped_tags) == sorted(declared_tags)

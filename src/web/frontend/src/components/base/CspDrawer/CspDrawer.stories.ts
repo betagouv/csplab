@@ -12,11 +12,11 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     controls: {
-      include: ['open', 'defaultOpen', 'modal', 'side', 'size', 'title', 'description', 'ariaLabel', 'showClose', 'closeLabel'],
+      include: ['open', 'defaultOpen', 'modal', 'overlay', 'side', 'size', 'title', 'description', 'ariaLabel', 'showClose', 'closeLabel'],
     },
     docs: {
       description: {
-        component: 'Tiroir générique (panneau latéral)',
+        component: 'Tiroir générique (panneau latéral). Expose `--csp-drawer-body-gap`, l\'espacement vertical entre les blocs du contenu, que le conteneur placé dans le slot par défaut applique avec `gap`. Un formulaire placé dans le slot par défaut met ses boutons dans `CspDrawerFooter`, qui les affiche dans le pied ; le bouton de soumission porte alors `form` avec l\'id du formulaire.',
       },
     },
   },
@@ -45,6 +45,18 @@ const meta = {
     modal: {
       control: { type: 'boolean' },
       description: 'Si vrai, capture le focus et désactive les interactions extérieures.',
+      table: {
+        type: {
+          summary: 'boolean',
+        },
+        defaultValue: {
+          summary: 'true',
+        },
+      },
+    },
+    overlay: {
+      control: { type: 'boolean' },
+      description: 'Si faux, n\'affiche pas le fond assombri derrière le tiroir. Utile quand une autre modale peut s\'ouvrir par-dessus.',
       table: {
         type: {
           summary: 'boolean',
@@ -189,6 +201,7 @@ const meta = {
   args: {
     defaultOpen: false,
     modal: true,
+    overlay: true,
     side: 'right',
     size: 'md',
     title: 'Titre du tiroir',
@@ -238,14 +251,12 @@ const meta = {
         <div class="h-48" />
 
         <template #footer>
-          <div class="flex gap-3">
-            <DialogClose as-child>
-              <CspButton
-                label="Fermer"
-                variant="secondary"
-              />
-            </DialogClose>
-          </div>
+          <DialogClose as-child>
+            <CspButton
+              label="Fermer"
+              variant="secondary"
+            />
+          </DialogClose>
         </template>
       </CspDrawer>
     `,
@@ -317,6 +328,75 @@ export const Sizes: Story = {
           <p class="text-sm">Size: <strong>{{ s }}</strong></p>
         </CspDrawer>
       </div>
+    `,
+  }),
+}
+
+export const WithStart: Story = {
+  name: 'Avec une action en tête',
+  args: {
+    showClose: false,
+  },
+  render: args => ({
+    components: { CspDrawer, CspButton, DialogClose },
+    setup() {
+      return { args }
+    },
+    template: `
+      <CspDrawer v-bind="args">
+        <template #trigger>
+          <CspButton
+            label="Ouvrir le tiroir"
+            variant="primary"
+          />
+        </template>
+
+        <template #start>
+          <DialogClose as-child>
+            <CspButton
+              variant="tertiary-no-outline"
+              size="sm"
+              icon="ri:arrow-left-line"
+              aria-label="Revenir"
+            />
+          </DialogClose>
+        </template>
+
+        <p class="text-sm">
+          Le slot start place une action avant le titre, par exemple un retour qui remplace le bouton de fermeture.
+        </p>
+      </CspDrawer>
+    `,
+  }),
+}
+
+export const WithEnd: Story = {
+  name: 'Avec des actions en fin d’en-tête',
+  render: args => ({
+    components: { CspDrawer, CspButton },
+    setup() {
+      return { args }
+    },
+    template: `
+      <CspDrawer v-bind="args">
+        <template #trigger>
+          <CspButton
+            label="Ouvrir le tiroir"
+            variant="primary"
+          />
+        </template>
+
+        <template #end>
+          <CspButton
+            label="Action principale"
+            size="sm"
+          />
+        </template>
+
+        <p class="text-sm">
+          Le slot end place des actions à droite du titre, avant le bouton de fermeture.
+        </p>
+      </CspDrawer>
     `,
   }),
 }

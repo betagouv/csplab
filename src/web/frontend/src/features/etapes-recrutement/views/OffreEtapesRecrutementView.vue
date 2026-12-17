@@ -1,62 +1,73 @@
 <script setup lang="ts">
 import type { CspBreadcrumbItem } from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
-import { useQuery, useQueryCache } from '@pinia/colada'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { isHttpStatus } from '@/api/errors'
 import CspPageContainer from '@/components/layout/CspPageContainer/CspPageContainer.vue'
 import CspPageHeader from '@/components/layout/CspPageHeader/CspPageHeader.vue'
-import { peekRecrutementIntitule, recrutementDetailQuery } from '@/features/recrutements/queries'
-import { recrutementsListLocation } from '@/features/recrutements/routes'
-import EtapesRecrutementList from '../components/EtapesRecrutementList.vue'
+import { useMinimumPending } from '@/composables/async/useMinimumPending'
+import { useDocumentTitle } from '@/composables/ui/useDocumentTitle'
+import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
+import { homeBreadcrumbItem, recrutementsBreadcrumbItem } from '@/router/breadcrumb'
+import { CANDIDATURES_LAYOUT_ROUTE_NAMES } from '@/router/names'
+import { can } from '@/utils/authorizedActions'
+import ForbiddenView from '@/views/ForbiddenView.vue'
+import EtapesRecrutementSection from '../components/EtapesRecrutementSection.vue'
 import { ETAPES_TEXTS_OFFRE } from '../constants/etape-recrutement'
 
-const route = useRoute()
-const recrutementUuid = route.params.recrutementUuid as string
-const organismeUuid = route.params.organismeUuid as string
+const props = defineProps<{
+  organismeUuid: string
+  recrutementUuid: string
+}>()
 
-const queryCache = useQueryCache()
+const { recrutementDetail, intitule, pending, error } = useRecrutementDetail(() => props)
+const showTitleSkeleton = useMinimumPending(pending)
 
-const { data: recrutementDetail } = useQuery(() => ({
-  ...recrutementDetailQuery({
-    organismeUuid,
-    recrutementUuid,
-  }),
-}))
-
-const intitule = computed<string | null>(() => {
-  if (recrutementDetail.value?.intitule) {
-    return recrutementDetail.value.intitule
-  }
-  return peekRecrutementIntitule(queryCache, organismeUuid, recrutementUuid)
-})
-
-const recrutementsListLink = computed(() =>
-  recrutementsListLocation(organismeUuid, recrutementDetail.value?.archive),
+const forbidden = computed(() =>
+  isHttpStatus(error.value, 403)
+  || (Boolean(recrutementDetail.value) && !can(recrutementDetail.value?.authorized_actions, 'update_recrutement_etapes')),
 )
 
 const candidaturesRoute = computed(() => ({
-  name: 'recrutement-candidatures-kanban',
-  params: { organismeUuid, recrutementUuid },
+  name: CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban,
+  params: { organismeUuid: props.organismeUuid, recrutementUuid: props.recrutementUuid },
 }))
 
+const ETAPES_LABEL = 'Étapes de recrutement'
+
+useDocumentTitle(ETAPES_LABEL, intitule)
+
 const breadcrumb = computed<CspBreadcrumbItem[]>(() => [
-  { label: 'Accueil', to: { name: 'home' } },
-  { label: 'Recrutements', to: recrutementsListLink.value },
+  homeBreadcrumbItem(props.organismeUuid),
+  recrutementsBreadcrumbItem(props.organismeUuid, recrutementDetail.value?.archive),
   ...(intitule.value ? [{ label: intitule.value, to: candidaturesRoute.value }] : []),
-  { label: 'Étapes de recrutement' },
+  { label: ETAPES_LABEL },
 ])
 </script>
 
 <template>
-  <CspPageHeader
-    :breadcrumb="breadcrumb"
-    title="Personnaliser les étapes de recrutement de l'offre"
-    :back-link="{ to: candidaturesRoute, label: 'Retour à l’offre' }"
-  />
-  <CspPageContainer width="reading">
-    <EtapesRecrutementList
-      :params="{ type: 'offre', organismeUuid, recrutementUuid }"
-      :texts="ETAPES_TEXTS_OFFRE"
+  <ForbiddenView v-if="forbidden" />
+  <template v-else>
+    <CspPageHeader
+      :breadcrumb="breadcrumb"
+      title="Personnaliser les étapes de ce recrutement"
+      :back-link="{ to: candidaturesRoute, label: 'Retour au recrutement' }"
+      :show-title-skeleton="showTitleSkeleton"
     />
-  </CspPageContainer>
+    <span
+      v-if="pending"
+      class="sr-only"
+      role="status"
+    >
+      Chargement du recrutement
+    </span>
+    <CspPageContainer
+      v-else
+      width="reading"
+    >
+      <EtapesRecrutementSection
+        :params="{ type: 'offre', organismeUuid, recrutementUuid }"
+        :texts="ETAPES_TEXTS_OFFRE"
+      />
+    </CspPageContainer>
+  </template>
 </template>

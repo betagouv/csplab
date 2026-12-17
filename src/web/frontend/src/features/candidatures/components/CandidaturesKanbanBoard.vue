@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import type { EtapeRecrutementDetailedCandidatures } from '../types'
+import type { KanbanColumn } from '../types'
 import type { KanbanDropEvent } from '@/composables/dnd/useKanbanDnd'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useKanbanBoardAutoScroll, useKanbanBoardMonitor } from '@/composables/dnd/useKanbanDnd'
+import { etapesReceivingCandidatures } from '../utils/kanban'
 import CandidatureKanbanColumn from './CandidatureKanbanColumn.vue'
 
 const props = defineProps<{
-  etapes: EtapeRecrutementDetailedCandidatures[]
+  etapes: KanbanColumn[]
   boardId: string
   isColumnSelected: (etapeUuid: string) => boolean
+  canChangeEtape: boolean
 }>()
 
 const emit = defineEmits<{
   move: [event: KanbanDropEvent]
-  toggleColumnSelection: [etape: EtapeRecrutementDetailedCandidatures]
+  toggleColumnSelection: [etape: KanbanColumn]
 }>()
 
 const boardRef = ref<HTMLElement | null>(null)
@@ -28,6 +30,23 @@ useKanbanBoardMonitor({
 })
 
 useKanbanBoardAutoScroll({ element: boardRef })
+
+const columns = new Map<string, InstanceType<typeof CandidatureKanbanColumn>>()
+
+function setColumn(etapeUuid: string, column: unknown): void {
+  if (column) {
+    columns.set(etapeUuid, column as InstanceType<typeof CandidatureKanbanColumn>)
+  }
+  else {
+    columns.delete(etapeUuid)
+  }
+}
+
+watch(() => props.etapes, (etapes, previousEtapes) => {
+  for (const etapeUuid of etapesReceivingCandidatures(previousEtapes, etapes)) {
+    columns.get(etapeUuid)?.scrollToEnd()
+  }
+}, { flush: 'post' })
 </script>
 
 <template>
@@ -37,10 +56,12 @@ useKanbanBoardAutoScroll({ element: boardRef })
   >
     <CandidatureKanbanColumn
       v-for="etape in etapes"
-      :key="etape.etape_uuid"
+      :key="etape.uuid"
+      :ref="column => setColumn(etape.uuid, column)"
       :etape="etape"
       :board-id="boardId"
-      :is-selected="isColumnSelected(etape.etape_uuid)"
+      :is-selected="isColumnSelected(etape.uuid)"
+      :can-change-etape="canChangeEtape"
       @toggle-selection="emit('toggleColumnSelection', $event)"
     />
   </div>
@@ -50,9 +71,9 @@ useKanbanBoardAutoScroll({ element: boardRef })
 .candidatures-kanban-board {
   display: flex;
   flex: 1;
-  gap: var(--csp-space-3);
+  gap: var(--csp-kanban-gap);
   overflow-x: auto;
-  padding-bottom: var(--csp-space-2);
+  padding-bottom: var(--csp-kanban-padding-bottom);
   min-height: 0;
 }
 </style>

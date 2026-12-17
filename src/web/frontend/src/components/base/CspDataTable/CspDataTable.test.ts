@@ -1,7 +1,8 @@
 import type { CspColumnDef } from './table'
-import { mount } from '@vue/test-utils'
+import { render, screen, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { setupUser } from '@/test/render'
 import CspDataTable from './CspDataTable.vue'
 
 interface Row {
@@ -40,7 +41,6 @@ const CspCheckboxStub = defineComponent({
   setup(props, { emit }) {
     return () => h('button', {
       'type': 'button',
-      'class': 'stub-checkbox',
       'data-checked': String(props.modelValue),
       'data-indeterminate': String(props.indeterminate),
       'aria-label': props.label,
@@ -51,170 +51,178 @@ const CspCheckboxStub = defineComponent({
 
 const global = { stubs: { CspIcon: CspIconStub, CspCheckbox: CspCheckboxStub } }
 
-function mountTable(props: Record<string, unknown> = {}, options: Record<string, unknown> = {}) {
-  return mount(CspDataTable<Row>, {
-    props: {
-      rows: ROWS,
-      columns: COLUMNS,
-      rowKey: (r: Row) => r.id,
-      caption: 'Tableau',
-      ...props,
-    },
+function renderTable(props: Record<string, unknown> = {}, options: Record<string, unknown> = {}) {
+  const view = render(CspDataTable<Row>, {
+    props: { rows: ROWS, columns: COLUMNS, rowKey: (r: Row) => r.id, caption: 'Tableau', ...props },
     global,
     ...options,
   })
+  const bodyRows = () => within(screen.getAllByRole('rowgroup')[1]!).getAllByRole('row')
+  const cellsOf = (row: HTMLElement) => within(row).getAllByRole('cell')
+  return { ...view, bodyRows, cellsOf }
 }
 
 describe('cspDataTable: rendering', () => {
   it('renders one header per column and one row per item', () => {
-    const wrapper = mountTable()
-    expect(wrapper.findAll('.csp-table__head .csp-table__th')).toHaveLength(COLUMNS.length)
-    expect(wrapper.findAll('.csp-table__body .csp-table__row')).toHaveLength(ROWS.length)
+    const { bodyRows } = renderTable()
+    expect(screen.getAllByRole('columnheader')).toHaveLength(COLUMNS.length)
+    expect(bodyRows()).toHaveLength(ROWS.length)
+  })
+
+  it('keeps a hidden header in the accessibility tree', () => {
+    renderTable({ columns: [...COLUMNS, { id: 'actions', header: 'Actions', hideHeader: true }] })
+    const header = screen.getByRole('columnheader', { name: 'Actions' })
+    expect(within(header).getByText('Actions')).toHaveClass('sr-only')
   })
 
   it('renders the accessor value by default and a dash for empty values', () => {
-    const wrapper = mountTable({ rows: [{ id: '1', name: 'Alpha', city: '', count: 0 }] })
-    const cells = wrapper.findAll('.csp-table__body .csp-table__td')
-    expect(cells[0].text()).toBe('Alpha')
-    expect(cells[1].text()).toBe('-')
-    expect(cells[2].text()).toBe('0')
+    const { bodyRows, cellsOf } = renderTable({ rows: [{ id: '1', name: 'Alpha', city: '', count: 0 }] })
+    expect(cellsOf(bodyRows()[0]!).map(cell => cell.textContent)).toEqual(['Alpha', '-', '0'])
   })
 
   it('lets a cell slot override the default rendering', () => {
-    const wrapper = mountTable({}, {
+    renderTable({}, {
       slots: {
-        'cell-name': (slotProps: { value: unknown }) =>
-          h('span', { class: 'custom-cell' }, `X-${String(slotProps.value)}`),
+        'cell-name': (slotProps: { value: unknown }) => h('span', `X-${String(slotProps.value)}`),
       },
     })
-    const custom = wrapper.findAll('.custom-cell')
-    expect(custom).toHaveLength(ROWS.length)
-    expect(custom[0].text()).toBe('X-Alpha')
+    expect(screen.getAllByText(/^X-/).map(cell => cell.textContent)).toEqual(['X-Alpha', 'X-Bravo', 'X-Charlie'])
   })
 })
 
 describe('cspDataTable: empty state', () => {
   it('shows the empty label spanning every column when there are no rows', () => {
-    const wrapper = mountTable({ rows: [], emptyLabel: 'Rien à afficher' })
-    const empty = wrapper.find('.csp-table__empty')
-    expect(empty.exists()).toBe(true)
-    expect(empty.text()).toBe('Rien à afficher')
-    expect(empty.attributes('colspan')).toBe(String(COLUMNS.length))
+    renderTable({ rows: [], emptyLabel: 'Rien à afficher' })
+    expect(screen.getByRole('cell', { name: 'Rien à afficher' })).toHaveAttribute('colspan', String(COLUMNS.length))
+  })
+})
+
+describe('cspDataTable: current row', () => {
+  it('marks only the row matching currentId as current', () => {
+    const { bodyRows } = renderTable({ currentId: '2' })
+    expect(bodyRows().map(row => row.getAttribute('aria-current'))).toEqual([null, 'true', null])
   })
 })
 
 describe('cspDataTable: sorting', () => {
   it('renders a sort control only for sortable columns', () => {
-    const wrapper = mountTable()
-    expect(wrapper.findAll('.csp-table__sort')).toHaveLength(2)
+    renderTable()
+    expect(screen.getByRole('button', { name: 'Nom' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Total' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ville' })).not.toBeInTheDocument()
   })
 
   it('sorts rows when a sortable header is clicked (asc then desc)', async () => {
-    const wrapper = mountTable()
-    const nameHeader = wrapper.findAll('.csp-table__head .csp-table__th')[0]
+    const user = setupUser()
+    const { bodyRows, cellsOf } = renderTable()
 
-    await wrapper.findAll('.csp-table__sort')[0].trigger('click')
-    expect(nameHeader.attributes('aria-sort')).toBe('ascending')
+    await user.click(screen.getByRole('button', { name: 'Nom' }))
+    expect(screen.getByRole('columnheader', { name: 'Nom' })).toHaveAttribute('aria-sort', 'ascending')
 
-    await wrapper.findAll('.csp-table__sort')[0].trigger('click')
-    expect(nameHeader.attributes('aria-sort')).toBe('descending')
-    expect(wrapper.findAll('.csp-table__body tr:first-child .csp-table__td')[0].text()).toBe('Charlie')
+    await user.click(screen.getByRole('button', { name: 'Nom' }))
+    expect(screen.getByRole('columnheader', { name: 'Nom' })).toHaveAttribute('aria-sort', 'descending')
+    expect(cellsOf(bodyRows()[0]!)[0]).toHaveTextContent('Charlie')
   })
 
   it('maps the sort model to aria-sort', () => {
-    const wrapper = mountTable({ sort: { id: 'name', desc: false } })
-    const headers = wrapper.findAll('.csp-table__head .csp-table__th')
-    expect(headers[0].attributes('aria-sort')).toBe('ascending')
-    expect(headers[1].attributes('aria-sort')).toBeUndefined()
-    expect(headers[2].attributes('aria-sort')).toBe('none')
+    renderTable({ sort: { id: 'name', desc: false } })
+    expect(screen.getByRole('columnheader', { name: 'Nom' })).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('columnheader', { name: 'Ville' })).not.toHaveAttribute('aria-sort')
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toHaveAttribute('aria-sort', 'none')
   })
 })
 
 describe('cspDataTable: selection rendering', () => {
   it('renders a checkbox per row plus a header checkbox whenever a selection column is shown', () => {
-    const checkbox = mountTable({ selectionMode: 'checkbox', selectedIds: new Set<string>() })
-    expect(checkbox.findAll('.stub-checkbox')).toHaveLength(ROWS.length + 1)
+    const { unmount } = renderTable({ selectionMode: 'checkbox', selectedIds: new Set<string>() })
+    expect(screen.getAllByRole('button', { name: /sélectionner/i })).toHaveLength(ROWS.length + 1)
+    unmount()
 
-    const row = mountTable({ selectionMode: 'row', selectedIds: new Set<string>() })
-    expect(row.findAll('.stub-checkbox')).toHaveLength(ROWS.length + 1)
+    renderTable({ selectionMode: 'row', selectedIds: new Set<string>() })
+    expect(screen.getAllByRole('button', { name: /sélectionner/i })).toHaveLength(ROWS.length + 1)
   })
 
   it('reflects all/indeterminate state on the header checkbox', () => {
-    const all = mountTable({ selectionMode: 'checkbox', selectedIds: new Set(['1', '2', '3']) })
-    expect(all.find('.csp-table__head .stub-checkbox').attributes('data-checked')).toBe('true')
+    const { unmount } = renderTable({ selectionMode: 'checkbox', selectedIds: new Set(['1', '2', '3']) })
+    expect(screen.getByRole('button', { name: 'Tout sélectionner' })).toHaveAttribute('data-checked', 'true')
+    unmount()
 
-    const partial = mountTable({ selectionMode: 'checkbox', selectedIds: new Set(['1']) })
-    const header = partial.find('.csp-table__head .stub-checkbox')
-    expect(header.attributes('data-checked')).toBe('false')
-    expect(header.attributes('data-indeterminate')).toBe('true')
+    renderTable({ selectionMode: 'checkbox', selectedIds: new Set(['1']) })
+    const header = screen.getByRole('button', { name: 'Tout sélectionner' })
+    expect(header).toHaveAttribute('data-checked', 'false')
+    expect(header).toHaveAttribute('data-indeterminate', 'true')
   })
 
   it('emits toggleAll with the visible ids from the header checkbox', async () => {
-    const wrapper = mountTable({ selectionMode: 'checkbox', selectedIds: new Set<string>() })
-    await wrapper.find('.csp-table__head .stub-checkbox').trigger('click')
-    expect(wrapper.emitted('toggleAll')?.[0]).toEqual([['1', '2', '3']])
+    const user = setupUser()
+    const { emitted } = renderTable({ selectionMode: 'checkbox', selectedIds: new Set<string>() })
+
+    await user.click(screen.getByRole('button', { name: 'Tout sélectionner' }))
+
+    expect(emitted().toggleAll?.[0]).toEqual([['1', '2', '3']])
   })
 })
 
 describe('cspDataTable: selection modes', () => {
   it('checkbox mode: only the select cell toggles, not the rest of the row', async () => {
-    const wrapper = mountTable({ selectionMode: 'checkbox', selectedIds: new Set<string>() })
+    const user = setupUser()
+    const { bodyRows, cellsOf, emitted } = renderTable({ selectionMode: 'checkbox', selectedIds: new Set<string>() })
 
-    await wrapper.find('.csp-table__body .csp-table__row').trigger('click')
-    expect(wrapper.emitted('toggleRow')).toBeUndefined()
+    await user.click(cellsOf(bodyRows()[0]!)[1]!)
+    expect(emitted().toggleRow).toBeUndefined()
 
-    await wrapper.find('.csp-table__body .csp-table__select').trigger('click')
-    expect(wrapper.emitted('toggleRow')?.[0]).toEqual(['1'])
+    await user.click(cellsOf(bodyRows()[0]!)[0]!)
+    expect(emitted().toggleRow?.[0]).toEqual(['1'])
   })
 
   it('row mode: clicking anywhere on the row toggles and reflects aria-selected', async () => {
-    const wrapper = mountTable({ selectionMode: 'row', selectedIds: new Set(['1']) })
-    const firstRow = wrapper.find('.csp-table__body .csp-table__row')
+    const user = setupUser()
+    const { bodyRows, cellsOf, emitted } = renderTable({ selectionMode: 'row', selectedIds: new Set(['1']) })
 
-    expect(firstRow.attributes('aria-selected')).toBe('true')
+    expect(bodyRows()[0]).toHaveAttribute('aria-selected', 'true')
 
-    await firstRow.trigger('click')
-    expect(wrapper.emitted('toggleRow')?.[0]).toEqual(['1'])
+    await user.click(cellsOf(bodyRows()[0]!)[2]!)
+    expect(emitted().toggleRow?.[0]).toEqual(['1'])
   })
 
-  it('none mode: clicking a row never toggles', async () => {
-    const wrapper = mountTable({ selectionMode: 'none', selectedIds: new Set<string>() })
-    await wrapper.find('.csp-table__body .csp-table__row').trigger('click')
-    expect(wrapper.emitted('toggleRow')).toBeUndefined()
+  it('none modes: a row click neither toggles nor activates', async () => {
+    const user = setupUser()
+    const { bodyRows, cellsOf, emitted } = renderTable({ selectionMode: 'none', activationMode: 'none', selectedIds: new Set<string>() })
+
+    await user.click(cellsOf(bodyRows()[0]!)[0]!)
+    expect(emitted().toggleRow).toBeUndefined()
+    expect(emitted().activate).toBeUndefined()
   })
 })
 
 describe('cspDataTable: activation', () => {
-  it('none mode: clicking a row never activates', async () => {
-    const wrapper = mountTable({ activationMode: 'none' })
-    await wrapper.find('.csp-table__body .csp-table__row').trigger('click')
-    expect(wrapper.emitted('activate')).toBeUndefined()
-  })
-
   it('row mode: clicking anywhere on the row activates with its id', async () => {
-    const wrapper = mountTable({ activationMode: 'row' })
-    await wrapper.find('.csp-table__body .csp-table__row').trigger('click')
-    expect(wrapper.emitted('activate')?.[0]).toEqual(['1'])
+    const user = setupUser()
+    const { bodyRows, cellsOf, emitted } = renderTable({ activationMode: 'row' })
+
+    await user.click(cellsOf(bodyRows()[0]!)[1]!)
+    expect(emitted().activate?.[0]).toEqual(['1'])
   })
 
   it('cell mode: only the slot target activates, not a plain row click', async () => {
-    const wrapper = mountTable({ activationMode: 'cell' }, {
+    const user = setupUser()
+    const { bodyRows, cellsOf, emitted } = renderTable({ activationMode: 'cell' }, {
       slots: {
         'cell-name': (slotProps: { value: unknown, activate?: () => void }) =>
-          h('button', { class: 'cell-open', onClick: slotProps.activate }, String(slotProps.value)),
+          h('button', { onClick: slotProps.activate }, `Ouvrir ${String(slotProps.value)}`),
       },
     })
 
-    await wrapper.find('.csp-table__body .csp-table__row').trigger('click')
-    expect(wrapper.emitted('activate')).toBeUndefined()
+    await user.click(cellsOf(bodyRows()[0]!)[1]!)
+    expect(emitted().activate).toBeUndefined()
 
-    await wrapper.find('.cell-open').trigger('click')
-    expect(wrapper.emitted('activate')?.[0]).toEqual(['1'])
+    await user.click(screen.getAllByRole('button', { name: 'Ouvrir Alpha' })[0]!)
+    expect(emitted().activate?.[0]).toEqual(['1'])
   })
 
   it('does not pass an activate helper to cell slots outside cell mode', () => {
     const received: Array<(() => void) | undefined> = []
-    mountTable({ activationMode: 'row' }, {
+    renderTable({ activationMode: 'row' }, {
       slots: {
         'cell-name': (slotProps: { activate?: () => void }) => {
           received.push(slotProps.activate)
@@ -226,23 +234,66 @@ describe('cspDataTable: activation', () => {
   })
 
   it('row activation is ignored while the row is selectable', async () => {
-    const wrapper = mountTable({
+    const user = setupUser()
+    const { bodyRows, cellsOf, emitted } = renderTable({
       selectionMode: 'row',
       activationMode: 'row',
       selectedIds: new Set<string>(),
     })
-    await wrapper.find('.csp-table__body .csp-table__row').trigger('click')
-    expect(wrapper.emitted('activate')).toBeUndefined()
-    expect(wrapper.emitted('toggleRow')?.[0]).toEqual(['1'])
+
+    await user.click(cellsOf(bodyRows()[0]!)[1]!)
+    expect(emitted().activate).toBeUndefined()
+    expect(emitted().toggleRow?.[0]).toEqual(['1'])
   })
 })
 
 describe('cspDataTable: pagination', () => {
   it('renders only the rows of the current page', async () => {
-    const wrapper = mountTable({ pageSize: 2, page: 1 })
-    expect(wrapper.findAll('.csp-table__body .csp-table__row')).toHaveLength(2)
+    const { bodyRows, rerender } = renderTable({ pageSize: 2, page: 1 })
+    expect(bodyRows()).toHaveLength(2)
 
-    await wrapper.setProps({ page: 2 })
-    expect(wrapper.findAll('.csp-table__body .csp-table__row')).toHaveLength(1)
+    await rerender({ page: 2 })
+    expect(bodyRows()).toHaveLength(1)
+  })
+
+  it('hides the pagination when every row fits on one page', async () => {
+    const { rerender } = renderTable({ pageSize: 2, page: 1 })
+    expect(screen.getByRole('navigation')).toBeInTheDocument()
+
+    await rerender({ pageSize: ROWS.length })
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('returns to the first page when the rows change', async () => {
+    const { emitted, rerender } = renderTable({ pageSize: 2, page: 2 })
+
+    await rerender({ rows: ROWS.slice(1) })
+    expect(emitted('update:page')?.at(-1)).toEqual([1])
+  })
+
+  it('keeps its page when the same rows come back in another order', async () => {
+    const { emitted, rerender } = renderTable({ pageSize: 2, page: 2 })
+
+    await rerender({ rows: [ROWS[2]!, ROWS[0]!, ROWS[1]!] })
+    expect(emitted('update:page')).toBeUndefined()
+  })
+
+  it('returns to the first page when the sort changes', async () => {
+    const { emitted, rerender } = renderTable({ pageSize: 2, page: 2 })
+
+    await rerender({ sort: { id: 'name', desc: true } })
+    expect(emitted('update:page')?.at(-1)).toEqual([1])
+  })
+
+  it('shows the page of the current row', async () => {
+    const { emitted } = renderTable({ pageSize: 2, page: 1, currentId: '3' })
+    expect(emitted('update:page')?.at(-1)).toEqual([2])
+  })
+
+  it('follows the current row to its page when the rows change', async () => {
+    const { emitted, rerender } = renderTable({ pageSize: 2, page: 1, currentId: '3', rows: [ROWS[2]!, ROWS[0]!, ROWS[1]!] })
+
+    await rerender({ rows: ROWS })
+    expect(emitted('update:page')?.at(-1)).toEqual([2])
   })
 })

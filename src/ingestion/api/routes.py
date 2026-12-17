@@ -2,14 +2,11 @@ import json
 import logging
 from typing import cast
 
-import httpx
 from dependency_injector.wiring import Provide, inject
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import Response
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import ValidationError
 from referentiel.entities.source import Source
 
-from api.config import get_settings
 from api.talentsoft import verify_talentsoft_signature
 from application.tasks.process_webhook import (
     archive_offer_webhook,
@@ -27,36 +24,12 @@ logger = logging.getLogger(__name__)
 public_router = APIRouter()
 
 _OK = {"status": "ok"}
+_LOGGED_BODY_MAX_LENGTH = 1_000
 
 
 @public_router.get("/health")
 def health():
     return {"status": "healthy"}
-
-
-@public_router.api_route(
-    "/flower/{path:path}",
-    methods=["GET", "POST", "DELETE", "PUT", "PATCH", "HEAD", "OPTIONS"],
-)
-async def flower_proxy(path: str, request: Request):
-    flower_port = get_settings().flower_port
-    if not flower_port:
-        raise HTTPException(status_code=503, detail="Flower is not configured")
-    url = f"http://localhost:{flower_port}/flower/{path}"
-    if request.url.query:
-        url = f"{url}?{request.url.query}"
-    async with httpx.AsyncClient() as client:
-        proxied = await client.request(
-            method=request.method,
-            url=url,
-            headers={k: v for k, v in request.headers.items() if k.lower() != "host"},
-            content=await request.body(),
-        )
-    return Response(
-        content=proxied.content,
-        status_code=proxied.status_code,
-        headers=dict(proxied.headers),
-    )
 
 
 @public_router.post(
@@ -74,7 +47,7 @@ async def talentsoft_webhook(
     body = await request.body()
     logger.debug(
         "Received TalentSoft webhook body",
-        extra={"body": body.decode(), "client_id": client_id},
+        extra={"body": _truncate(body), "client_id": client_id},
     )
     if not body:
         return _OK
@@ -127,6 +100,13 @@ def _parse_payload(body: bytes, client_id: str) -> WebhookEvent | None:
     except ValidationError:
         logger.warning(
             "Unrecognised TalentSoft webhook payload, ignoring",
-            extra={"body": body.decode(), "client_id": client_id},
+            extra={"body": _truncate(body), "client_id": client_id},
         )
         return None
+
+
+def _truncate(body: bytes) -> str:
+    text = body.decode(errors="replace")
+    if len(text) <= _LOGGED_BODY_MAX_LENGTH:
+        return text
+    return f"{text[:_LOGGED_BODY_MAX_LENGTH]}… ({len(text)} chars)"

@@ -58,10 +58,12 @@ const showTopIndicator = computed(() => isDraggedOver.value && isSourceAfterMe.v
 const showBottomIndicator = computed(() => isDraggedOver.value && isSourceBeforeMe.value)
 
 const closestEdge = computed(() => {
-  if (showTopIndicator.value)
+  if (showTopIndicator.value) {
     return 'top'
-  if (showBottomIndicator.value)
+  }
+  if (showBottomIndicator.value) {
     return 'bottom'
+  }
   return null
 })
 
@@ -78,6 +80,7 @@ function setHandleRef(element: Element | null) {
       `csp-sortable-list-item--${variant}`,
       {
         'csp-sortable-list-item--dragging': isDragging,
+        'csp-sortable-list-item--static': !isDraggable,
         'csp-sortable-list-item--drag-over': isDraggedOver,
       },
     ]"
@@ -131,15 +134,24 @@ function setHandleRef(element: Element | null) {
 
 <style scoped lang="scss">
 .csp-sortable-list-item {
+  --sortable-list-item-shadow: var(--csp-raised-shadow);
+
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--csp-space-3);
+  gap: var(--sortable-list-handle-gap);
   list-style: none;
 }
 
+/* the handle is the part one grabs: hovering the handle gives the whole item the hover shadow */
+.csp-sortable-list-item:where(:has(.csp-sortable-list-item__handle:hover)) {
+  --sortable-list-item-shadow: var(--csp-raised-shadow-hover);
+}
+
 .csp-sortable-list-item--dragging {
-  opacity: 0.5;
+  --sortable-list-item-shadow: var(--csp-raised-shadow-drag);
+
+  opacity: var(--csp-raised-opacity-drag);
 }
 
 .csp-sortable-list-item__handle,
@@ -148,7 +160,7 @@ function setHandleRef(element: Element | null) {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 1rem;
+  width: var(--sortable-list-handle-size);
 }
 
 .csp-sortable-list-item__handle {
@@ -166,11 +178,18 @@ function setHandleRef(element: Element | null) {
   align-items: center;
   gap: var(--csp-space-3);
   padding: var(--csp-space-3) var(--csp-space-4);
-  border-radius: 0.25rem;
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
-  background-color: var(--background-default-grey);
+  border-radius: var(--csp-raised-radius);
+  box-shadow:
+    var(--sortable-list-item-shadow),
+    inset 0 0 0 1px var(--csp-raised-border-color);
+  transition: box-shadow var(--csp-motion-duration-state);
+  background-color: var(--csp-raised-background);
   color: var(--text-default-grey);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
+}
+
+.csp-sortable-list-item--static {
+  --sortable-list-item-shadow: 0 0 transparent;
 }
 
 .csp-sortable-list-item--alt .csp-sortable-list-item__content {
@@ -182,7 +201,7 @@ function setHandleRef(element: Element | null) {
   width: 3rem;
   text-align: center;
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 

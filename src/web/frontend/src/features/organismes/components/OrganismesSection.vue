@@ -1,58 +1,45 @@
 <script setup lang="ts">
-import type { CreateOrganismePayload, UpdateOrganismePayload } from '../types'
-import { computed, ref, useTemplateRef, watch } from 'vue'
-import { ValidationError } from '@/api/errors'
+import type { CreateOrganismePayload, SiretRejection, UpdateOrganismePayload } from '../types'
+import { computed, ref } from 'vue'
+import { errorText, hasErrorCode, HttpError } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
-import CspInput from '@/components/base/CspInput/CspInput.vue'
+import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
+import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
-import { useTextSearch } from '@/composables/data/useTextSearch'
 import { useToast } from '@/composables/ui/useToast'
 import { pluralize } from '@/utils/format'
 import { ORGANISMES_LIST_COLUMNS } from '../columns'
-import { useOrganismeEdition } from '../composables/useOrganismeEdition'
+import { provideOrganismeEdition } from '../composables/useOrganismeEdition'
 import { useOrganismes } from '../composables/useOrganismes'
-import OrganismeFormDrawer from './OrganismeFormDrawer.vue'
+import { ORGANISMES_PAGE_SIZE } from '../constants/organisme'
+import OrganismeForm from './OrganismeForm.vue'
 
-const PAGE_SIZE = 8
-
-const { organismesList, pending, error, create, creating, update, updating } = useOrganismes()
-const { editedOrganisme, closeEdition } = useOrganismeEdition()
+const { page, search, organismes, count, pending, error, create, creating, update, updating } = useOrganismes()
+const edition = provideOrganismeEdition()
 
 const showSkeleton = useMinimumPending(pending)
 
-const page = ref(1)
 const creationOpen = ref(false)
+const siretRejection = ref<SiretRejection | null>(null)
 
 const drawerOpen = computed({
-  get: () => creationOpen.value || editedOrganisme.value !== null,
+  get: () => creationOpen.value || edition.requested !== null,
   set: (value) => {
     if (!value) {
       creationOpen.value = false
-      closeEdition()
+      siretRejection.value = null
+      edition.clear()
     }
   },
 })
 
 const saving = computed(() => creating.value || updating.value)
 
-const formDrawer = useTemplateRef('formDrawer')
-
-const rows = computed(() => organismesList.value ?? [])
-
-const { search, filtered } = useTextSearch(rows, row => [row.nom, row.siret, row.gestionnaire])
-
-watch(filtered, () => {
-  page.value = 1
-})
-
-const countLabel = computed(() => {
-  const count = filtered.value.length
-  return `${count} ${pluralize(count, 'organisme')}`
-})
+const countLabel = computed(() => (error.value ? '' : `${count.value} ${pluralize(count.value, 'organisme')}`))
 
 const { addToast } = useToast()
 
@@ -63,40 +50,58 @@ async function handleCreate(payload: CreateOrganismePayload): Promise<void> {
     drawerOpen.value = false
   }
   catch (submitError) {
-    if (submitError instanceof ValidationError) {
-      formDrawer.value?.setSiretError('Ce SIRET est déjà utilisé ou n\'est pas valide.')
+    const message = siretRejectionMessage(submitError)
+    if (message) {
+      siretRejection.value = { siret: payload.siret, message }
       return
     }
-    addToast({ variant: 'error', title: 'La création de l\'organisme a échoué' })
+    addToast({ variant: 'error', title: 'La création de l\'organisme a échoué', description: errorText(submitError) })
   }
 }
 
+function siretRejectionMessage(submitError: unknown): string | undefined {
+  if (hasErrorCode(submitError, 'siret_already_exists')) {
+    return errorText(submitError)
+  }
+  return submitError instanceof HttpError ? submitError.fields.siret?.[0] : undefined
+}
+
 async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
-  if (!editedOrganisme.value)
+  if (!edition.requested) {
     return
+  }
   try {
-    await update({ organismeUuid: editedOrganisme.value.organisme_uuid, payload })
+    await update({ organismeUuid: edition.requested.uuid, payload })
     addToast({ variant: 'success', title: 'Organisme modifié' })
     drawerOpen.value = false
   }
-  catch {
-    addToast({ variant: 'error', title: 'La modification de l\'organisme a échoué' })
+  catch (updateError) {
+    addToast({ variant: 'error', title: 'La modification de l\'organisme a échoué', description: errorText(updateError) })
   }
 }
 </script>
 
 <template>
   <section class="organismes-section">
-    <div class="organismes-section__intro">
-      <h2 class="organismes-section__title">
-        Gestion des organismes
-      </h2>
-      <p class="organismes-section__description">
-        Les organismes permettent d'organiser les recrutements. Chaque organisme
-        dispose de ses propres utilisateurs, offres et paramètres.
-      </p>
-    </div>
-
+    <CspTableToolbar
+      :count="countLabel"
+      :pending="showSkeleton"
+      :bordered="false"
+    >
+      <CspSearchBar
+        v-model="search"
+        mode="live"
+        label="Rechercher un organisme, un siret"
+        hide-label
+        placeholder="Rechercher un organisme, un siret"
+      />
+      <CspButton
+        label="Ajouter un organisme"
+        icon="ri:add-line"
+        is-icon-left
+        @click="creationOpen = true"
+      />
+    </CspTableToolbar>
     <CspAsyncSection
       :pending="showSkeleton"
       :error="error"
@@ -105,68 +110,36 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
     >
       <template #skeleton>
         <CspSkeletonTable
-          :rows="PAGE_SIZE"
           :columns="ORGANISMES_LIST_COLUMNS.length"
-          with-footer
         />
       </template>
 
-      <CspTableToolbar :count="countLabel">
-        <CspInput
-          v-model="search"
-          type="search"
-          aria-label="Rechercher un organisme, un siret"
-          placeholder="Rechercher un organisme, un siret"
-          class="organismes-section__search"
-        />
-        <CspButton
-          label="Ajouter un organisme"
-          icon="ri:add-line"
-          is-icon-left
-          @click="creationOpen = true"
-        />
-      </CspTableToolbar>
       <CspDataTable
         v-model:page="page"
-        :rows="filtered"
+        :rows="organismes"
+        manual
+        :row-count="count"
         :columns="ORGANISMES_LIST_COLUMNS"
-        :row-key="row => row.organisme_uuid"
+        :row-key="row => row.uuid"
         caption="Organismes"
         empty-label="Aucun organisme"
-        :page-size="PAGE_SIZE"
+        :page-size="ORGANISMES_PAGE_SIZE"
       />
     </CspAsyncSection>
 
-    <OrganismeFormDrawer
-      ref="formDrawer"
+    <CspDrawer
       v-model:open="drawerOpen"
-      :organisme="editedOrganisme"
-      :saving="saving"
-      @create="handleCreate"
-      @update="handleUpdate"
-    />
+      :title="edition.requested ? 'Modifier l\'organisme' : 'Ajouter un organisme'"
+      size="md"
+    >
+      <OrganismeForm
+        :organisme="edition.requested"
+        :saving="saving"
+        :siret-rejection="siretRejection"
+        @create="handleCreate"
+        @update="handleUpdate"
+        @cancel="drawerOpen = false"
+      />
+    </CspDrawer>
   </section>
 </template>
-
-<style scoped lang="scss">
-.organismes-section__intro {
-  margin-bottom: var(--csp-space-5);
-}
-
-.organismes-section__title {
-  font-weight: 600;
-  margin: 0 0 var(--csp-space-2);
-  font-size: 1.125rem;
-}
-
-.organismes-section__description {
-  margin: 0;
-  color: var(--text-mention-grey);
-  font-size: 0.875rem;
-  max-width: 65ch;
-}
-
-.organismes-section__search {
-  min-width: 20rem;
-}
-</style>

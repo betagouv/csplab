@@ -12,7 +12,6 @@ from infrastructure.django_apps.recruteur.models.organisme import (
 from infrastructure.factories.identite.agent_django_factory import (
     AgentDjangoFactory,
 )
-from infrastructure.mappers.organisme_recruteur_mapper import OrganismeRecruteurMapper
 
 _fake = Faker("fr_FR")
 
@@ -41,7 +40,14 @@ class OrganismeDjangoFactory(DjangoModelFactory):
     def etapes(self, create, extracted, **kwargs):
         if not create or extracted is None:
             return
-        self.etapes = OrganismeRecruteurMapper().from_domain(extracted)
+        self.etapes = [
+            {
+                "entity_id": str(etape.entity_id),
+                "categorie": etape.categorie.value,
+                "nom": etape.nom,
+            }
+            for etape in extracted
+        ]
         self.save(update_fields=["etapes"])
 
 
@@ -52,7 +58,7 @@ class OrganismeAgentDjangoFactory(DjangoModelFactory):
     id = factory.LazyFunction(uuid4)
     organisme = factory.SubFactory(OrganismeDjangoFactory)
     agent = factory.SubFactory(AgentDjangoFactory)
-    role = AgentOrganismeRole.MEMBRE.value
+    role = AgentOrganismeRole.AGENT.value
 
 
 def create_organisme_with_agent(
@@ -61,12 +67,8 @@ def create_organisme_with_agent(
     intitule_poste=None,
     **organisme_kwargs,
 ):
-    """Replaces the old OrganismeFactory.create_model_with_agent().
-
-    Built on the `with_agent` trait, but returns (agent, organisme) since
-    every call site needs both. Unlike the old factory, the agent is
-    always linked to the organisme (no silent unlinked-agent case
-    depending on whether role was passed).
+    """Built on the `with_agent` trait, but returns (agent, organisme) since
+    every call site needs both. The agent is always linked to the organisme.
     """
     agent_overrides = {}
     if utilisateur is not None:
@@ -76,7 +78,7 @@ def create_organisme_with_agent(
 
     organisme = OrganismeDjangoFactory(
         with_agent=True,
-        agent_liaison__role=(role or AgentOrganismeRole.MEMBRE).value,
+        agent_liaison__role=(role or AgentOrganismeRole.AGENT).value,
         **agent_overrides,
         **organisme_kwargs,
     )

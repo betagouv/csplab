@@ -12,7 +12,7 @@ from infrastructure.django_apps.utils.models import BaseDatedModel
 class SourceModel(BaseDatedModel):
     id = models.UUIDField(primary_key=True, default=uuid4)
     source_id = models.UUIDField(unique=True, default=uuid4)
-    slug = models.SlugField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True)
     type = models.CharField(
         max_length=50, choices=[(st.value, st.value) for st in SourceType]
     )
@@ -42,19 +42,6 @@ class SourceModel(BaseDatedModel):
             client_id_back=self.client_id_back,
             base_url_front=self.base_url_front,
             base_url_back=self.base_url_back,
-        )
-
-    @classmethod
-    def from_entity(cls, source: Source) -> "SourceModel":
-        return cls(
-            id=source.id,
-            source_id=source.source_id,
-            slug=source.slug,
-            type=source.type.value,
-            client_id_front=source.client_id_front,
-            client_id_back=source.client_id_back,
-            base_url_front=source.base_url_front,
-            base_url_back=source.base_url_back,
         )
 
     def __str__(self) -> str:

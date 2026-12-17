@@ -1,9 +1,9 @@
 import type { ComputedRef, Ref } from 'vue'
-import type { Candidature, EtapeRecrutementDetailedCandidatures } from '../types'
+import type { KanbanCard, KanbanColumn } from '../types'
 import { computed, ref } from 'vue'
 
 export interface SelectedCandidature {
-  candidature: Candidature
+  candidature: KanbanCard
   etapeUuid: string
 }
 
@@ -13,14 +13,17 @@ export interface KanbanSelectionContext {
   selectedCount: ComputedRef<number>
   currentEtapeUuid: ComputedRef<string | null>
   isColumnSelected: (etapeUuid: string) => boolean
-  toggleColumnSelection: (etape: EtapeRecrutementDetailedCandidatures) => void
+  toggleColumnSelection: (etape: KanbanColumn) => void
   toggleCandidatureSelection: (candidatureUuid: string, etapeUuid: string) => void
   clearSelection: () => void
-  hasSelection: ComputedRef<boolean>
+}
+
+function isFullySelected(etape: KanbanColumn, selected: Set<string> | undefined): boolean {
+  return etape.candidatures.length > 0 && etape.candidatures.every(({ uuid }) => selected?.has(uuid))
 }
 
 export function useKanbanSelection(
-  etapes: Ref<EtapeRecrutementDetailedCandidatures[]>,
+  etapes: Ref<KanbanColumn[]>,
 ): KanbanSelectionContext {
   const selectedByEtape = ref<Map<string, Set<string>>>(new Map())
 
@@ -28,9 +31,10 @@ export function useKanbanSelection(
     const result: SelectedCandidature[] = []
 
     for (const [etapeUuid, candidatureUuids] of selectedByEtape.value) {
-      const etape = etapes.value.find(e => e.etape_uuid === etapeUuid)
-      if (!etape)
+      const etape = etapes.value.find(e => e.uuid === etapeUuid)
+      if (!etape) {
         continue
+      }
 
       for (const uuid of candidatureUuids) {
         const candidature = etape.candidatures.find(c => c.uuid === uuid)
@@ -45,8 +49,6 @@ export function useKanbanSelection(
 
   const selectedCount = computed(() => selectedCandidatures.value.length)
 
-  const hasSelection = computed(() => selectedCount.value > 0)
-
   const currentEtapeUuid = computed<string | null>(() => {
     const etapeUuids = new Set(selectedCandidatures.value.map(s => s.etapeUuid))
     if (etapeUuids.size === 1) {
@@ -56,33 +58,27 @@ export function useKanbanSelection(
   })
 
   function isColumnSelected(etapeUuid: string): boolean {
-    const selected = selectedByEtape.value.get(etapeUuid)
-    if (!selected || selected.size === 0)
-      return false
-
-    const etape = etapes.value.find(e => e.etape_uuid === etapeUuid)
-    if (!etape)
-      return false
-
-    return selected.size === etape.candidatures.length && etape.candidatures.length > 0
+    const etape = etapes.value.find(e => e.uuid === etapeUuid)
+    return !!etape && isFullySelected(etape, selectedByEtape.value.get(etapeUuid))
   }
 
-  function toggleColumnSelection(etape: EtapeRecrutementDetailedCandidatures): void {
-    const etapeUuid = etape.etape_uuid
-    const currentSelection = selectedByEtape.value.get(etapeUuid)
-    const isCurrentlySelected = currentSelection && currentSelection.size === etape.candidatures.length
+  function toggleColumnSelection(etape: KanbanColumn): void {
+    const selected = new Set(selectedByEtape.value.get(etape.uuid))
+    const shownUuids = etape.candidatures.map(({ uuid }) => uuid)
+    if (shownUuids.length === 0) {
+      return
+    }
 
-    const newMap = new Map(selectedByEtape.value)
-
-    if (isCurrentlySelected) {
-      newMap.delete(etapeUuid)
+    if (isFullySelected(etape, selected)) {
+      shownUuids.forEach(uuid => selected.delete(uuid))
     }
     else {
-      const newSet = new Set(etape.candidatures.map(c => c.uuid))
-      newMap.set(etapeUuid, newSet)
+      shownUuids.forEach(uuid => selected.add(uuid))
     }
 
-    selectedByEtape.value = newMap
+    selectedByEtape.value = selected.size === 0
+      ? new Map()
+      : new Map([[etape.uuid, selected]])
   }
 
   function toggleCandidatureSelection(candidatureUuid: string, etapeUuid: string): void {
@@ -125,6 +121,5 @@ export function useKanbanSelection(
     toggleColumnSelection,
     toggleCandidatureSelection,
     clearSelection,
-    hasSelection,
   }
 }

@@ -5,6 +5,9 @@ from faker import Faker
 
 fake = Faker("fr_FR")
 
+# SIRET sent by default: tests posting a payload create the matching organisme.
+PAYLOAD_SIRET = "13002526500013"
+
 
 def fake_datetime(future: bool = True) -> str:
     if future:
@@ -32,23 +35,25 @@ class PayloadOfferFactory:
             "identification": {},
             "titre": fake.text(max_nb_chars=150),
             "titre_long": fake.text(max_nb_chars=1500),
-            "organisation": {"nom": fake.company(), "siret": ""},
+            "organisation": {"nom": fake.company(), "siret": PAYLOAD_SIRET},
             "url_offre": None,
-            "url_candidature": None,
+            "url_candidature": fake.url(),
             "profession": {
                 "domaine": "NUM",
                 "metier": "ERNUM001",
                 "referentiel": "RMFPv2",
             },
-            "categories": [],
-            "type_contrat": "TITULAIRE_CONTRACTUEL",
-            "forme_contrat": [],
-            "vacance_poste": "",
+            "categories": ["A"],
+            "nature_offre": "TITULAIRE_CONTRACTUEL",
+            "type_contrat": None,
+            "vacance_poste": None,
             "description": {
                 "mission": fake.text(max_nb_chars=3000),
                 "profil": fake.text(max_nb_chars=3000),
                 "employeur": fake.text(max_nb_chars=1500),
                 "complements": "",
+                "conditions_exercice": "",
+                "descriptif_service": "",
             },
             "localisation": None,
             "criteres": None,

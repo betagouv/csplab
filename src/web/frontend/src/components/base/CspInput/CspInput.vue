@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs, useId } from 'vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspFieldError from '@/components/base/CspFieldMessages/CspFieldError.vue'
+import CspFieldMessages from '@/components/base/CspFieldMessages/CspFieldMessages.vue'
 
 export interface CspInputProps {
   type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'
@@ -12,6 +13,7 @@ export interface CspInputProps {
   id?: string
   name?: string
   label?: string
+  hint?: string
 }
 
 defineOptions({
@@ -40,7 +42,7 @@ const inputAttrs = computed(() => {
   <div
     class="csp-input-group"
     :class="[attrs.class, { 'csp-input-group--error': error }]"
-    :style="(attrs.style as string)"
+    :style="attrs.style"
   >
     <label
       v-if="label"
@@ -48,6 +50,12 @@ const inputAttrs = computed(() => {
       :for="id"
     >
       {{ label }}
+      <span
+        v-if="hint"
+        class="csp-input-group__hint"
+      >
+        {{ hint }}
+      </span>
     </label>
     <input
       v-bind="inputAttrs"
@@ -58,6 +66,7 @@ const inputAttrs = computed(() => {
       :placeholder="placeholder"
       :disabled="disabled"
       :aria-invalid="error || undefined"
+      :aria-describedby="`${id}-messages`"
       class="csp-input"
       :class="[
         `csp-input--${size}`,
@@ -66,21 +75,16 @@ const inputAttrs = computed(() => {
         },
       ]"
     >
-    <p
-      v-if="error && errorMessage"
-      class="csp-input-group__error"
-      role="alert"
-    >
-      <CspIcon
-        name="ri:error-warning-fill"
-        :size="14"
-      />
-      {{ errorMessage }}
-    </p>
+    <CspFieldMessages :id="`${id}-messages`">
+      <CspFieldError v-if="error && errorMessage">
+        {{ errorMessage }}
+      </CspFieldError>
+    </CspFieldMessages>
   </div>
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-input {
   width: 100%;
   appearance: none;
@@ -88,15 +92,14 @@ const inputAttrs = computed(() => {
   color: var(--csp-input-text);
   box-shadow: inset 0 0 0 1px var(--csp-input-border);
   border: none;
-  border-radius: 0.25rem;
+  border-radius: var(--csp-field-radius);
 
-  font-size: var(--csp-input-font-size);
   line-height: 1.25;
   padding: var(--csp-input-padding-y) var(--csp-input-padding-x);
 
-  --csp-input-bg: var(--background-default-grey);
+  --csp-input-bg: var(--csp-field-background);
   --csp-input-text: var(--text-default-grey);
-  --csp-input-border: var(--border-default-grey);
+  --csp-input-border: var(--csp-field-border-color);
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);
@@ -143,30 +146,29 @@ const inputAttrs = computed(() => {
 .csp-input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
 }
 
 .csp-input-group__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-field-hint-gap);
+  margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
+.csp-input-group__hint {
+  font-size: 0.75rem;
+  font-weight: var(--csp-font-weight-regular);
+  color: var(--text-mention-grey);
+}
+
 .csp-input-group--error {
-  border-left: 2px solid var(--border-plain-error);
-  padding-left: 0.75rem;
+  @include field.error-bar;
 
   .csp-input-group__label {
     color: var(--text-default-error);
   }
-}
-
-.csp-input-group__error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--text-default-error);
-  font-size: 0.75rem;
-  margin: 0;
 }
 </style>

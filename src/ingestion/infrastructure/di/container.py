@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 import httpx
 from dependency_injector import containers, providers
@@ -13,9 +14,18 @@ from application.usecases.clean_raw_offer import CleanRawOfferUsecase
 from application.usecases.clean_raw_organismes import CleanRawOrganismesUsecase
 from application.usecases.import_offers import ImportOffersUsecase
 from application.usecases.import_organismes import ImportOrganismesUsecase
+from application.usecases.load_metiers_multi_domaines import (
+    LoadMetiersMultiDomainesUsecase,
+)
 from application.usecases.load_sources import LoadSourcesUsecase
+from application.usecases.prepare_talentsoft_organisations import (
+    PrepareTalentsoftOrganisationsUsecase,
+)
 from application.usecases.publish_offer import PublishOfferUsecase
 from application.usecases.publish_organismes import PublishOrganismesUsecase
+from application.usecases.publish_talentsoft_organisations import (
+    PublishTalentsoftOrganisationsUsecase,
+)
 from application.usecases.save_raw_offer import SaveRawOfferUsecase
 from application.usecases.save_webhook import SaveWebhookUsecase
 from domain.gateways.archive_gateway import IArchiveGateway
@@ -24,6 +34,9 @@ from domain.gateways.organisme_gateway import IOrganismeGateway
 from domain.gateways.organismes_cleaner import IOrganismesCleaner
 from domain.gateways.publish_offer_gateway import IPublishOfferGateway
 from domain.gateways.publish_organismes_gateway import IPublishOrganismesGateway
+from domain.gateways.publish_talentsoft_organismes_gateway import (
+    IPublishTalentsoftOrganismesGateway,
+)
 from domain.gateways.sources_gateway import ISourcesGateway
 from domain.repositories.raw_offer_repository import IRawOfferRepository
 from domain.repositories.raw_organisme_repository import IRawOrganismeRepository
@@ -44,11 +57,15 @@ from infrastructure.external_gateways.finess_organisme_gateway import (
 from infrastructure.external_gateways.gipcdg_organisme_gateway import (
     GipcdgOrganismeGateway,
 )
+from infrastructure.external_gateways.recherche_entreprises_gateway import (
+    RechercheEntreprisesGateway,
+)
 from infrastructure.external_gateways.talentsoft_client import (
     TalentsoftConfig,
     TalentsoftFrontClient,
 )
 from infrastructure.external_gateways.web_archive_gateway import WebArchiveGateway
+from infrastructure.external_gateways.web_metiers_gateway import WebMetiersGateway
 from infrastructure.external_gateways.web_offers_by_source_gateway import (
     WebOffersBySourceGateway,
 )
@@ -57,6 +74,9 @@ from infrastructure.external_gateways.web_publish_offer_gateway import (
 )
 from infrastructure.external_gateways.web_publish_organismes_gateway import (
     WebPublishOrganismesGateway,
+)
+from infrastructure.external_gateways.web_publish_talentsoft_organismes_gateway import (
+    WebPublishTalentsoftOrganismesGateway,
 )
 from infrastructure.external_gateways.web_sources_gateway import WebSourcesGateway
 from infrastructure.gateways.offers_cleaner import OffersCleaner
@@ -91,6 +111,22 @@ def _build_credentials_store(
     return store
 
 
+def _build_organismes_cleaner(
+    dila_siret_lookup_max_age_days: int, dila_sirets_csv_path: Path | None
+) -> OrganismesCleaner:
+    if dila_sirets_csv_path is None:
+        return OrganismesCleaner(
+            dila_siret_lookup_max_age_days=dila_siret_lookup_max_age_days
+        )
+    return OrganismesCleaner(
+        dila_siret_lookup_max_age_days=dila_siret_lookup_max_age_days,
+        dila_sirets_csv_path=dila_sirets_csv_path,
+    )
+
+
+_WEB_HTTP_TIMEOUT_SECONDS = 5.0
+
+
 def _make_db_engine(database_url: str | None) -> Engine:
     if not database_url:
         raise ValueError("DATABASE_URL is required")
@@ -104,7 +140,9 @@ class Container(containers.DeclarativeContainer):
 
     config = providers.Configuration()
 
-    http_client = providers.Factory(httpx.AsyncClient)
+    http_client = providers.Factory(
+        httpx.AsyncClient, timeout=_WEB_HTTP_TIMEOUT_SECONDS
+    )
 
     web_gateway_credentials = providers.Singleton(
         WebGatewayCredentials,
@@ -115,6 +153,8 @@ class Container(containers.DeclarativeContainer):
     sources_repository: providers.Provider[ISourcesRepository] = providers.Singleton(
         SourcesRepository
     )
+
+    metiers_multi_domaines: providers.Provider[set[str]] = providers.Singleton(set)
 
     credentials_store = providers.Singleton(
         _build_credentials_store,
@@ -181,8 +221,16 @@ class Container(containers.DeclarativeContainer):
         )
     )
 
+    siret_lookup_gateway = providers.Singleton(
+        RechercheEntreprisesGateway,
+        search_url=config.recherche_entreprises_api_url,
+        max_calls_per_second=config.recherche_entreprises_rate_limit_per_second,
+    )
+
     organismes_cleaner: providers.Provider[IOrganismesCleaner] = providers.Singleton(
-        OrganismesCleaner
+        _build_organismes_cleaner,
+        dila_siret_lookup_max_age_days=config.dila_siret_lookup_max_age_days,
+        dila_sirets_csv_path=config.dila_sirets_csv_path,
     )
 
     clean_raw_organismes_usecase: providers.Provider[CleanRawOrganismesUsecase] = (
@@ -190,6 +238,8 @@ class Container(containers.DeclarativeContainer):
             CleanRawOrganismesUsecase,
             organismes_cleaner=organismes_cleaner,
             raw_organisme_repository=raw_organisme_repository,
+            siret_lookup_gateway=siret_lookup_gateway,
+            dila_siret_min_score=config.dila_siret_min_score,
         )
     )
 
@@ -261,6 +311,14 @@ class Container(containers.DeclarativeContainer):
         repository=sources_repository,
     )
 
+    load_metiers_multi_domaines_usecase = providers.Factory(
+        LoadMetiersMultiDomainesUsecase,
+        metiers_gateway=providers.Factory(
+            WebMetiersGateway, client=http_client, credentials=web_gateway_credentials
+        ),
+        metiers_multi_domaines=metiers_multi_domaines,
+    )
+
     offers_cleaner = providers.Singleton(
         OffersCleaner,
         sources_repository=sources_repository,
@@ -275,6 +333,7 @@ class Container(containers.DeclarativeContainer):
         WebPublishOfferGateway,
         client=http_client,
         credentials=web_gateway_credentials,
+        metiers_multi_domaines=metiers_multi_domaines,
     )
 
     publish_offer_usecase: providers.Provider[PublishOfferUsecase] = providers.Factory(
@@ -304,6 +363,30 @@ class Container(containers.DeclarativeContainer):
         dispatch_process_webhook=dispatch_save_raw_offer_webhook,
     )
 
+    prepare_talentsoft_organisations_usecase: providers.Provider[
+        PrepareTalentsoftOrganisationsUsecase
+    ] = providers.Factory(
+        PrepareTalentsoftOrganisationsUsecase,
+        sources_repository=sources_repository,
+        talentsoft_client_repository=talentsoft_client_repository,
+        dgafp_source_id=config.talentsoft_dgafp_source_id,
+    )
+
+    publish_talentsoft_organismes_gateway: providers.Provider[
+        IPublishTalentsoftOrganismesGateway
+    ] = providers.Factory(
+        WebPublishTalentsoftOrganismesGateway,
+        client=http_client,
+        credentials=web_gateway_credentials,
+    )
+
+    publish_talentsoft_organisations_usecase: providers.Provider[
+        PublishTalentsoftOrganisationsUsecase
+    ] = providers.Factory(
+        PublishTalentsoftOrganisationsUsecase,
+        publish_talentsoft_organismes_gateway=publish_talentsoft_organismes_gateway,
+    )
+
 
 def import_organismes_usecase_for(
     container: Container, referentiel: OrganismeReferentiel
@@ -327,10 +410,25 @@ def create_container() -> Container:
         str(settings.gipcdg_collectivites_api_url)
     )
     container.config.dila_export_url.from_value(str(settings.dila_export_url))
+    container.config.recherche_entreprises_api_url.from_value(
+        str(settings.recherche_entreprises_api_url)
+    )
+    container.config.recherche_entreprises_rate_limit_per_second.from_value(
+        settings.recherche_entreprises_rate_limit_per_second
+    )
+    container.config.dila_siret_lookup_max_age_days.from_value(
+        settings.dila_siret_lookup_max_age_days
+    )
+    container.config.dila_siret_min_score.from_value(settings.dila_siret_min_score)
+    container.config.dila_sirets_csv_path.from_value(settings.dila_sirets_csv_path)
+    container.config.talentsoft_dgafp_source_id.from_value(
+        settings.talentsoft_dgafp_source_id
+    )
 
-    _logger = logging.getLogger(__name__)
     register_talentsoft_front_clients(
-        container, settings.talentsoft_credentials, _logger
+        container,
+        settings.talentsoft_credentials,
+        logging.getLogger(TalentsoftFrontClient.__module__),
     )
     return container
 

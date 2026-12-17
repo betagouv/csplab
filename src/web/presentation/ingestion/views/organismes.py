@@ -1,26 +1,64 @@
-from drf_spectacular.utils import extend_schema, inline_serializer
+import logging
+
+from django.http import Http404
+from drf_spectacular.utils import extend_schema, extend_schema_view, inline_serializer
 from rest_framework import serializers, status
+from rest_framework.exceptions import APIException
+from rest_framework.exceptions import ValidationError as DRFValidationError
+from rest_framework.generics import ListAPIView
 from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from application.ingestion.interfaces.supprimer_organismes_input import (
+    OrganismeDeleteData,
+    SupprimerOrganismesInput,
+)
 from application.ingestion.interfaces.upsert_organismes_input import (
     UpsertOrganismesInput,
 )
-from infrastructure.authentication.api_key_authentication import (
-    ApiKeyAuthentication,
+from application.ingestion.services.list_public_organismes import (
+    list_public_organismes,
 )
+from application.ingestion.usecases.supprimer_organismes import (
+    SupprimerOrganismesUsecase,
+)
+from config.logger_names import LoggerName
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
-from presentation.api.serializers import GenericErrorSerializer
+from infrastructure.repositories.identite.postgres_organisme_repository import (
+    PostgresOrganismeRepository,
+)
+from presentation.api.authentication import (
+    PublicApiKeyOnlyMixin,
+    PublicJwtReadApiKeyWriteMixin,
+)
+from presentation.api.errors import validation_message
+from presentation.api.serializers import (
+    DetailErrorSerializer,
+    GenericErrorSerializer,
+)
+from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.ingestion.mappers import OrganismeInputMapper
+from presentation.ingestion.openapi import (
+    LIST_ORGANISMES_DESCRIPTION,
+    LIST_ORGANISMES_EXAMPLES,
+)
 from presentation.ingestion.serializers import (
+    ListOrganismesFiltersSerializer,
+    OrganismePublicSerializer,
     OrganismeUpsertInputSerializer,
+    SupprimerOrganismesRequestSerializer,
+    SupprimerOrganismesResponseSerializer,
     UpsertOrganismesRequestSerializer,
 )
 
+logger = logging.getLogger(LoggerName.INGESTION.value)
+
+
 UPSERT_ORGANISMES_DESCRIPTION = (
     "Créer ou mettre à jour, entre 1 et 100 organismes à la fois, via un payload "
-    "JSON. L'upsert se base sur le couple (référentiel, external_id)."
+    "JSON. L'upsert se base sur le couple (référentiel, external_id). "
+    "L'identifiant d'un organisme créé est attribué par CSPLab."
 )
 
 
@@ -56,18 +94,15 @@ UPSERT_ORGANISMES_DESCRIPTION = (
             },
         ),
         400: GenericErrorSerializer,
-        401: GenericErrorSerializer,
         500: GenericErrorSerializer,
     },
 )
-class OrganismesUpsertView(APIView):
-    authentication_classes = [ApiKeyAuthentication]
+class OrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
     parser_classes = [JSONParser]
     serializer_class = UpsertOrganismesRequestSerializer
 
     def post(self, request):
         container = create_ingestion_container()
-        logger = container.logger_service()
 
         serializer = UpsertOrganismesRequestSerializer(data=request.data)
         if not serializer.is_valid():
@@ -111,10 +146,109 @@ class OrganismesUpsertView(APIView):
         try:
             usecase = container.upsert_organismes_usecase()
             result = usecase.execute(UpsertOrganismesInput(organismes=valid_organismes))
-            result["errors"].extend(errors)
-            return Response(result, status=status.HTTP_201_CREATED)
-        except Exception as e:
-            logger.error("OrganismesUpsertView: unexpected error %s", str(e))
+            upsert_errors = [
+                {
+                    "entity_id": str(error["entity_id"])
+                    if error["entity_id"] is not None
+                    else None,
+                    "error": error["error"],
+                }
+                for error in result["errors"]
+            ]
+            return Response(
+                {
+                    "created": result["created"],
+                    "updated": result["updated"],
+                    "errors": upsert_errors + errors,
+                },
+                status=status.HTTP_201_CREATED,
+            )
+        except Exception:
+            logger.exception("OrganismesUpsertView: unexpected error")
+            return Response(
+                {"error": "Unexpected error"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+SUPPRIMER_ORGANISMES_DESCRIPTION = (
+    "Supprimer (soft-delete), entre 1 et 100 organismes à la fois, via un payload "
+    "JSON. La suppression se base sur le couple (référentiel, external_id)."
+)
+
+
+@extend_schema_view(
+    get=extend_schema(
+        summary="Liste des organismes",
+        description=LIST_ORGANISMES_DESCRIPTION,
+        examples=LIST_ORGANISMES_EXAMPLES,
+        tags=["organismes"],
+        parameters=[ListOrganismesFiltersSerializer],
+        responses={
+            200: OrganismePublicSerializer(many=True),
+            400: GenericErrorSerializer,
+            404: DetailErrorSerializer,
+            500: GenericErrorSerializer,
+        },
+    ),
+    put=extend_schema(
+        summary="Supprimer des organismes",
+        description=SUPPRIMER_ORGANISMES_DESCRIPTION,
+        tags=["organismes"],
+        request=SupprimerOrganismesRequestSerializer,
+        responses={
+            200: SupprimerOrganismesResponseSerializer,
+            400: GenericErrorSerializer,
+            500: GenericErrorSerializer,
+        },
+    ),
+)
+class OrganismesView(PublicJwtReadApiKeyWriteMixin, ListAPIView):
+    parser_classes = [JSONParser]
+    serializer_class = OrganismePublicSerializer
+    pagination_class = TaillePageNumberPagination
+
+    def get_queryset(self):
+        filters = ListOrganismesFiltersSerializer(data=self.request.query_params)
+        filters.is_valid(raise_exception=True)
+        return list_public_organismes(**filters.validated_data)
+
+    def handle_exception(self, exc: Exception) -> Response:
+        if isinstance(exc, DRFValidationError) and self.request.method == "GET":
+            return Response(
+                GenericErrorSerializer({"error": validation_message(exc)}).data,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if isinstance(exc, (APIException, Http404)):
+            return super().handle_exception(exc)
+        logger.error("OrganismesView: unexpected error", exc_info=exc)
+        return Response(
+            GenericErrorSerializer({"error": "Unexpected error"}).data,
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    def put(self, request):
+        serializer = SupprimerOrganismesRequestSerializer(data=request.data)
+        if not serializer.is_valid():
+            logger.warning("OrganismesView: validation errors %s", serializer.errors)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        organismes = [
+            OrganismeDeleteData(
+                referentiel=organisme["referentiel"],
+                external_id=organisme["external_id"],
+            )
+            for organisme in serializer.validated_data["organismes"]
+        ]
+
+        try:
+            usecase = SupprimerOrganismesUsecase(
+                organisme_repository=PostgresOrganismeRepository(),
+            )
+            result = usecase.execute(SupprimerOrganismesInput(organismes=organismes))
+            return Response(result, status=status.HTTP_200_OK)
+        except Exception:
+            logger.exception("OrganismesView: unexpected error")
             return Response(
                 {"error": "Unexpected error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

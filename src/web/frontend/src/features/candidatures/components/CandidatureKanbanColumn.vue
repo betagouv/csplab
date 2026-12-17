@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { EtapeRecrutementDetailedCandidatures } from '../types'
-import { computed, nextTick, ref, watch } from 'vue'
+import type { KanbanColumn } from '../types'
+import { computed, ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import { useDropTargetKanbanColumn } from '@/composables/dnd/useKanbanDnd'
@@ -8,13 +8,14 @@ import { CATEGORIE_CONFIG } from '@/features/etapes-recrutement/constants/etape-
 import CandidatureKanbanCard from './CandidatureKanbanCard.vue'
 
 const props = defineProps<{
-  etape: EtapeRecrutementDetailedCandidatures
+  etape: KanbanColumn
   boardId: string
   isSelected?: boolean
+  canChangeEtape: boolean
 }>()
 
 const emit = defineEmits<{
-  toggleSelection: [etape: EtapeRecrutementDetailedCandidatures]
+  toggleSelection: [etape: KanbanColumn]
 }>()
 
 const categorieConfig = computed(() => CATEGORIE_CONFIG[props.etape.categorie])
@@ -25,18 +26,16 @@ const cardsRef = ref<HTMLElement | null>(null)
 const { isDraggedOver } = useDropTargetKanbanColumn({
   element: columnRef,
   boardId: props.boardId,
-  columnId: props.etape.etape_uuid,
+  columnId: props.etape.uuid,
 })
 
-watch(isDraggedOver, async (isOver, wasOver) => {
-  if (wasOver && !isOver && cardsRef.value) {
-    await nextTick()
-    cardsRef.value.scrollTo({
-      top: cardsRef.value.scrollHeight,
-      behavior: 'smooth',
-    })
+function scrollToEnd(): void {
+  if (cardsRef.value) {
+    cardsRef.value.scrollTop = cardsRef.value.scrollHeight
   }
-})
+}
+
+defineExpose({ scrollToEnd })
 
 function handleCheckboxChange(): void {
   emit('toggleSelection', props.etape)
@@ -55,6 +54,7 @@ function handleCheckboxChange(): void {
     <header class="candidature-kanban-column__header">
       <h2 class="candidature-kanban-column__title">
         <CspCheckbox
+          v-if="canChangeEtape"
           :model-value="isSelected"
           class="candidature-kanban-column__select"
           variant="checkbox-only"
@@ -76,15 +76,15 @@ function handleCheckboxChange(): void {
       class="candidature-kanban-column__cards"
     >
       <li
-        v-for="(candidature, index) in etape.candidatures"
+        v-for="candidature in etape.candidatures"
         :key="candidature.uuid"
         class="candidature-kanban-column__card-item"
       >
         <CandidatureKanbanCard
           :candidature="candidature"
           :board-id="boardId"
-          :column-id="etape.etape_uuid"
-          :card-index="index"
+          :column-id="etape.uuid"
+          :can-change-etape="canChangeEtape"
         />
       </li>
     </ul>
@@ -108,15 +108,16 @@ function handleCheckboxChange(): void {
   position: relative;
   display: flex;
   flex-direction: column;
-  flex: 0 0 18.75rem;
-  min-width: 18.75rem;
-  gap: var(--csp-space-3);
+  flex: 0 0 var(--csp-kanban-column-width);
+  min-width: var(--csp-kanban-column-width);
+  gap: var(--csp-kanban-column-gap);
   min-height: 12rem;
   max-height: 100%;
-  padding: var(--csp-space-3);
-  background-color: var(--background-alt-grey);
-  box-shadow: inset 0 0 0 1px var(--border-default-grey);
-  border-top: 3px solid var(--border-default-grey);
+  padding: var(--csp-kanban-column-padding);
+  background-color: var(--csp-region-background);
+  box-shadow: inset 0 0 0 1px var(--csp-region-border-color);
+  border-radius: var(--csp-kanban-column-radius);
+  border-top: var(--csp-kanban-column-accent-width) solid var(--csp-kanban-column-accent-color);
 }
 
 .candidature-kanban-column--en-cours {
@@ -136,7 +137,7 @@ function handleCheckboxChange(): void {
 }
 
 .candidature-kanban-column__header {
-  padding: 0 var(--csp-space-1);
+  padding: 0 var(--csp-kanban-column-header-padding-inline);
 }
 
 .candidature-kanban-column__title {
@@ -145,7 +146,7 @@ function handleCheckboxChange(): void {
   gap: var(--csp-space-2);
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   line-height: 1.3;
   color: var(--text-title-grey);
 }
@@ -171,12 +172,16 @@ function handleCheckboxChange(): void {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--csp-space-3);
+  gap: var(--csp-kanban-column-gap);
   margin: 0;
   padding: 0;
   list-style: none;
   overflow-y: auto;
   min-height: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 }
 
 .candidature-kanban-column__card-item {
@@ -189,7 +194,7 @@ function handleCheckboxChange(): void {
   gap: var(--csp-space-2);
   margin-top: auto;
   padding: var(--csp-space-3) var(--csp-space-1) 0;
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--csp-divider-color);
 }
 
 .candidature-kanban-column__hint-label {

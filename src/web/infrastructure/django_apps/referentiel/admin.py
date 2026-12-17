@@ -1,45 +1,86 @@
 from django.contrib import admin
+from referentiel.value_objects.category import Category
 
 from infrastructure.django_apps.referentiel.models.concours import ConcoursModel
 from infrastructure.django_apps.referentiel.models.corps import CorpsModel
+from infrastructure.django_apps.referentiel.models.emploi_reference import (
+    EmploiReferenceModel,
+)
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
-from infrastructure.django_apps.utils.admin import ReadOnlyAdminMixin
+from infrastructure.django_apps.referentiel.models.offer_localisation import (
+    OfferLocalisationModel,
+)
+from infrastructure.django_apps.utils.admin import (
+    ReadOnlyAdminMixin,
+    ReadOnlyInlineMixin,
+)
+
+
+class OfferCategoryFilter(admin.SimpleListFilter):
+    title = "catégorie"
+    parameter_name = "category"
+
+    def lookups(self, request, model_admin):
+        return Category.choices
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(categories__contains=[self.value()])
+        return queryset
+
+
+class OfferLocalisationInline(ReadOnlyInlineMixin, admin.TabularInline):
+    model = OfferLocalisationModel
+    fields = (
+        "position",
+        "area",
+        "country",
+        "region",
+        "department",
+        "label",
+        "latitude",
+        "longitude",
+    )
+    extra = 0
 
 
 @admin.register(OfferModel)
 class OfferAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
+    inlines = (OfferLocalisationInline,)
     list_display = (
-        "external_id",
+        "reference",
         "code_emploi_csp",
         "verse",
         "title",
-        "category",
-        "contract_type",
-        "region",
-        "department",
+        "categories_display",
+        "offer_nature",
         "beginning_date",
         "processed_at",
         "archived_at",
     )
     list_filter = (
         "verse",
-        "category",
-        "contract_type",
-        "region",
+        OfferCategoryFilter,
+        "offer_nature",
+        ("localisations__region", admin.AllValuesFieldListFilter),
         "created_at",
         "updated_at",
         "processed_at",
         "archived_at",
     )
     search_fields = (
-        "external_id",
+        "reference",
         "title",
         "profile",
         "mission",
         "organization",
         "code_emploi_csp",
     )
+
+    @admin.display(description="Catégories")
+    def categories_display(self, obj: OfferModel) -> str:
+        return ", ".join(obj.categories)
 
 
 @admin.register(CorpsModel)
@@ -125,9 +166,11 @@ class MetierAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "libelle_long",
         "domaine_fonctionnel_code",
         "offer_family_code",
+        "emploi_reference",
         "processed_at",
         "archived_at",
     )
+    list_select_related = ("emploi_reference",)
     list_filter = (
         "domaine_fonctionnel_code",
         "offer_family_code",
@@ -141,3 +184,16 @@ class MetierAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "domaine_fonctionnel_code",
         "offer_family_code",
     )
+
+
+@admin.register(EmploiReferenceModel)
+class EmploiReferenceAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "code",
+        "label",
+        "functional_area_code",
+        "job_family_referential",
+        "archived_at",
+    )
+    list_filter = ("job_family_referential", "functional_area_code", "archived_at")
+    search_fields = ("code", "label")
