@@ -64,7 +64,11 @@ def measure(output: Path) -> None:
 
 
 def compare(
-    base_file: Path, head_file: Path, threshold_mb: float, accepted_by: Optional[str]
+    base_file: Path,
+    head_file: Path,
+    threshold_mb: float,
+    head_sha: str,
+    accepted_by: Optional[str],
 ) -> int:
     base = json.loads(base_file.read_text())
     head = json.loads(head_file.read_text())
@@ -104,8 +108,8 @@ def compare(
             "",
             (
                 "Si la hausse est justifiée, ou si la mesure se trompe : postez un "
-                "commentaire commençant par `/memoire-acceptee` avec la raison, puis "
-                "relancez ce job (docs/guides/memoire_web.md)."
+                f"commentaire commençant par `/memoire-acceptee {head_sha[:7]}` avec "
+                "la raison, puis relancez ce job (docs/guides/memoire_web.md)."
             ),
         ]
     sys.stdout.write("\n".join(lines) + "\n")
@@ -122,6 +126,7 @@ def main() -> int:
     compare_parser.add_argument("base", type=Path)
     compare_parser.add_argument("head", type=Path)
     compare_parser.add_argument("--threshold-mb", type=float, required=True)
+    compare_parser.add_argument("--head-sha", required=True)
     compare_parser.add_argument("--accepted-by")
     args = parser.parse_args()
 
@@ -131,7 +136,9 @@ def main() -> int:
     if args.command == "measure":
         measure(args.output)
         return 0
-    return compare(args.base, args.head, args.threshold_mb, args.accepted_by)
+    return compare(
+        args.base, args.head, args.threshold_mb, args.head_sha, args.accepted_by
+    )
 
 
 if __name__ == "__main__":
