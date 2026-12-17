@@ -1,5 +1,7 @@
 import type { ActivityEventName } from '../types'
 
+export const ACTIVITIES_PAGE_SIZE = 50
+
 const CANDIDATURE_ETAPE_ICON = 'ri:arrow-left-right-line'
 const MESSAGE_ICON = 'ri:message-2-line'
 const NOTE_ICON = 'ri:draft-line'

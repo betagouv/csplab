@@ -29,7 +29,7 @@ const FEATURE_DEPENDENCIES = {
   'candidatures': ['activities', 'recrutements', 'etapes-recrutement', 'messages', 'tags'],
   'etapes-recrutement': ['recrutements'],
   'organismes': ['agents'],
-  'recrutements': ['agents', 'messages'],
+  'recrutements': ['activities', 'agents', 'messages'],
   'equipe-recrutement': ['agents', 'recrutements', 'tags'],
 }
 

@@ -2,11 +2,13 @@ import type { QueryCache } from '@pinia/colada'
 import type {
   PaginatedRecrutementsActifsResponse,
   PaginatedRecrutementsArchivesResponse,
+  RecrutementActivitiesParams,
 } from './types'
 import type { OrganismeParams, RecrutementParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { organismeKeys, recrutementKeys } from '@/api/queryKeys'
 import {
+  getRecrutementActivities,
   getRecrutementDetail,
   getRecrutementsActifs,
   getRecrutementsArchives,
@@ -16,6 +18,14 @@ export const recrutementDetailQuery = defineQueryOptions((params: RecrutementPar
   return {
     key: recrutementKeys.detail(params),
     query: () => getRecrutementDetail(params),
+  }
+})
+
+export const recrutementActivitiesQuery = defineQueryOptions((params: RecrutementActivitiesParams) => {
+  return {
+    key: recrutementKeys.activitiesPage(params),
+    query: () => getRecrutementActivities(params),
+    placeholderData: previous => previous,
   }
 })
 
