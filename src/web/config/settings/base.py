@@ -58,6 +58,7 @@ env = environ.Env(
     WEB_DEFAULT_FROM_EMAIL=(str, "CSPLab <notifications@csplab.incubateur.net>"),
     WEB_SCALEWAY_TEM_SECRET_KEY=(str, ""),
     WEB_SCALEWAY_TEM_PROJECT_ID=(str, ""),
+    WEB_EMAIL_RECIPIENT_ALLOWED_DOMAINS=(list, []),
 )
 env.prefix = "WEB_"
 
@@ -145,6 +146,7 @@ INSTALLED_APPS = [
     "presentation.recruteur",
     "presentation.ats",
     "presentation.commons",
+    "presentation.notifications",
 ]
 
 MIDDLEWARE = [
@@ -332,6 +334,11 @@ LOGGING = {
             "propagate": False,
         },
         LoggerName.RECRUTEUR.value: {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        LoggerName.NOTIFICATIONS.value: {
             "handlers": ["console"],
             "level": LOG_LEVEL,
             "propagate": False,
@@ -614,7 +621,9 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
 ANYMAIL = {
     "SCALEWAY_SECRET_KEY": env.str("SCALEWAY_TEM_SECRET_KEY"),
     "SCALEWAY_PROJECT_ID": env.str("SCALEWAY_TEM_PROJECT_ID"),
+    "REQUESTS_TIMEOUT": 10,
 }
+EMAIL_RECIPIENT_ALLOWED_DOMAINS = env.list("EMAIL_RECIPIENT_ALLOWED_DOMAINS")
 
 # ProConnect (OIDC login for public-sector agents)
 PROCONNECT_CLIENT_ID = env.str("PROCONNECT_CLIENT_ID")
