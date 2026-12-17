@@ -22,7 +22,7 @@ def no_heartbeat():
 
 
 def test_worker_fails_without_heartbeat(db):
-    assert check_health()["worker"] is False
+    assert check_health().results["worker"] is False
 
 
 def test_worker_fails_with_a_stale_heartbeat(db):
@@ -32,7 +32,7 @@ def test_worker_fails_with_a_stale_heartbeat(db):
         timeout=None,
     )
 
-    assert check_health()["worker"] is False
+    assert check_health().results["worker"] is False
 
 
 def test_s3_fails_when_the_bucket_is_missing(db):
@@ -40,14 +40,14 @@ def test_s3_fails_when_the_bucket_is_missing(db):
     storages["candidature_documents"]["OPTIONS"]["bucket_name"] = "missing-bucket"
 
     with override_settings(STORAGES=storages):
-        assert check_health()["s3"] is False
+        assert check_health().results["s3"] is False
 
 
 def test_redis_fails_when_ping_raises(db):
     with patch(
         "huey.contrib.djhuey.HUEY.storage.conn.ping", side_effect=ConnectionError
     ):
-        assert check_health()["redis"] is False
+        assert check_health().results["redis"] is False
 
 
 def test_database_fails_when_the_query_raises(db):
@@ -55,7 +55,7 @@ def test_database_fails_when_the_query_raises(db):
         "django.db.connection.cursor",
         side_effect=ConnectionError,
     ):
-        assert check_health()["database"] is False
+        assert check_health().results["database"] is False
 
 
 def disk_with_free_ratio(ratio):
@@ -68,9 +68,9 @@ def disk_with_free_ratio(ratio):
 
 def test_disk_passes_with_enough_free_space(db):
     with disk_with_free_ratio(DISK_MIN_FREE_RATIO):
-        assert check_health()["disk"] is True
+        assert check_health().results["disk"] is True
 
 
 def test_disk_fails_when_free_space_is_low(db):
     with disk_with_free_ratio(DISK_MIN_FREE_RATIO / 2):
-        assert check_health()["disk"] is False
+        assert check_health().results["disk"] is False

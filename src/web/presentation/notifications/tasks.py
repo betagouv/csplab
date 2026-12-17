@@ -1,6 +1,7 @@
 from huey import crontab
 from huey.contrib.djhuey import db_periodic_task, lock_task
 
+from application.notifications.services.check_email_health import record_tem_health
 from application.notifications.services.deliver_email import (
     requeue_stale_pending_emails,
 )
@@ -37,3 +38,9 @@ def sync_email_blocklists_periodic():
 @lock_task("purge-expired-email-records")
 def purge_expired_email_records_periodic():
     purge_expired_email_records()
+
+
+@db_periodic_task(crontab(minute="*/15"))
+@lock_task("record-tem-health")
+def record_tem_health_periodic():
+    record_tem_health()
