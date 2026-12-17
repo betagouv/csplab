@@ -1,0 +1,70 @@
+from uuid import uuid4
+
+import pytest
+
+from application.notifications.services.handle_tem_event import handle_tem_event
+from infrastructure.django_apps.notifications.sent_email_status import (
+    SentEmailStatus,
+)
+from infrastructure.factories.notifications.sent_email_django_factory import (
+    SentEmailDjangoFactory,
+)
+
+
+def _event(sent_email, event_type: str, **overrides) -> dict:
+    return {
+        "id": str(uuid4()),
+        "type": event_type,
+        "email_id": str(sent_email.scaleway_email_id),
+        "created_at": "2099-01-01T00:00:00Z",
+        **overrides,
+    }
+
+
+@pytest.mark.parametrize(
+    ("event_type", "expected"),
+    [
+        ("email_deferred", SentEmailStatus.DEFERRED),
+        ("email_delivered", SentEmailStatus.DELIVERED),
+        ("email_dropped", SentEmailStatus.DROPPED),
+        ("email_mailbox_not_found", SentEmailStatus.MAILBOX_NOT_FOUND),
+        ("email_spam", SentEmailStatus.SPAM),
+        ("email_blocklisted", SentEmailStatus.BLOCKLISTED),
+    ],
+)
+def test_maps_tem_events_to_statuses(db, event_type, expected):
+    sent_email = SentEmailDjangoFactory(queued=True)
+
+    handle_tem_event(_event(sent_email, event_type))
+
+    sent_email.refresh_from_db()
+    assert sent_email.status == expected
+
+
+def test_applies_a_redelivered_event_once(db):
+    sent_email = SentEmailDjangoFactory(queued=True)
+    event = _event(sent_email, "email_delivered")
+
+    handle_tem_event(event)
+    handle_tem_event(event)
+
+    sent_email.refresh_from_db()
+    assert len(sent_email.status_history) == 1
+
+
+def test_ignores_an_event_for_an_unknown_email(db):
+    sent_email = SentEmailDjangoFactory(queued=True)
+
+    handle_tem_event(_event(sent_email, "email_delivered", email_id=str(uuid4())))
+
+    sent_email.refresh_from_db()
+    assert sent_email.status == SentEmailStatus.QUEUED
+
+
+def test_ignores_blocklist_created_events(db):
+    sent_email = SentEmailDjangoFactory(queued=True)
+
+    handle_tem_event(_event(sent_email, "blocklist_created", email_id=None))
+
+    sent_email.refresh_from_db()
+    assert sent_email.status_history == []
