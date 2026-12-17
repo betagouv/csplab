@@ -2421,6 +2421,7 @@ FULL_OFFER = PayloadOfferFactory.create(
         "competences_requises": "Rigueur",
         "specialisations": ["Droit public"],
         "documents_requis": ["CV"],
+        "documents_optionnels": ["PORTFOLIO"],
         "langues": [{"iso_code": "EN", "niveau": "B2"}],
     },
     conditions={
@@ -2539,6 +2540,11 @@ OPTIONAL_FIELDS: list[tuple[tuple, Callable[[OfferModel], Any], Any]] = [
     (("criteres", "competences_requises"), _criterion("competences_requises"), None),
     (("criteres", "specialisations"), _criterion("specialisations"), []),
     (("criteres", "documents_requis"), _criterion("documents_requis"), []),
+    (
+        ("criteres", "documents_optionnels"),
+        _criterion("documents_optionnels"),
+        [],
+    ),
     (("criteres", "langues"), _criterion("langues"), []),
     (("conditions",), lambda offer: offer.conditions, None),
     (("conditions", "salaire_titulaire"), _condition("salaire_titulaire"), None),
