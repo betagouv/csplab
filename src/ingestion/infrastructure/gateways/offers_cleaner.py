@@ -45,6 +45,7 @@ from domain.repositories.sources_repository import ISourcesRepository
 from domain.value_objects.contact import Contact, ContactRole
 from domain.value_objects.email import extract_emails
 from infrastructure.exceptions.exceptions import (
+    TalentsoftOfferNotPublished,
     TalentsoftOfferWithMisfiledStateDiploma,
     TalentsoftOfferWithSeveralLocations,
 )
@@ -68,6 +69,8 @@ logger = logging.getLogger(__name__)
 _LEGIFRANCE_URL = re.compile(r"https?://((?:www\.)?legifrance\.gouv\.fr/\S+)")
 
 WORKING_TIME_QUOTA_TYPE = "Quotité de temps de travail"
+
+NOT_PUBLISHED_CONTRACT_TYPE = "NE_PAS_PUBLIER"
 
 # Abroad, the area cannot be deduced from a department: it is read from
 # geographicalLocation[0].
@@ -337,7 +340,20 @@ class OffersCleaner:
                 f"RawOffer {raw_offer.reference} has no organisation, cannot resolve "
                 "talentsoft_organisme_entity_code"
             )
+        self._reject_not_published_contract_type(talentsoft_offer, transcoder)
         return self._map_talentsoft_to_offer(talentsoft_offer, raw_offer, transcoder)
+
+    def _reject_not_published_contract_type(
+        self,
+        talentsoft_offer: TalentsoftDetailOffer,
+        transcoder: Optional[SourceTranscoder],
+    ) -> None:
+        if transcoder is None or talentsoft_offer.contractType is None:
+            return
+        client_code = talentsoft_offer.contractType.clientCode
+        translated = transcoder.translate("types_de_contrat", client_code.upper())
+        if translated == NOT_PUBLISHED_CONTRACT_TYPE:
+            raise TalentsoftOfferNotPublished(talentsoft_offer.reference, client_code)
 
     def _resolve_transcoder(self, source_id: str) -> Optional[SourceTranscoder]:
         source = self._sources_repository.get_by_source_id(UUID(source_id))

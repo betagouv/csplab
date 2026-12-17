@@ -95,3 +95,17 @@ class TalentsoftOfferWithMisfiledStateDiploma(InfrastructureError):
                 "client_code": client_code,
             },
         )
+
+
+class TalentsoftOfferNotPublished(InfrastructureError):
+    def __init__(self, reference: str, contract_type: str):
+        self.reference = reference
+        self.contract_type = contract_type
+        super().__init__(
+            f"Offer {reference} is not published: contract type {contract_type} "
+            "is excluded by the source",
+            details={"reference": reference, "contract_type": contract_type},
+        )
+
+    def __reduce__(self):
+        return type(self), (self.reference, self.contract_type)

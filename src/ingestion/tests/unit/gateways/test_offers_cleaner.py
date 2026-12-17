@@ -24,6 +24,7 @@ from referentiel.value_objects.verse import Verse
 from domain.entities.raw_offer import RawOffer
 from domain.value_objects.contact import Contact, ContactRole
 from infrastructure.exceptions.exceptions import (
+    TalentsoftOfferNotPublished,
     TalentsoftOfferWithMisfiledStateDiploma,
     TalentsoftOfferWithSeveralLocations,
 )
@@ -35,7 +36,11 @@ from infrastructure.external_gateways.dtos.talentsoft_dtos import (
     TalentsoftLanguage,
     TalentsoftMultiLocation,
 )
-from infrastructure.gateways.offers_cleaner import OffersCleaner, state_diploma
+from infrastructure.gateways.offers_cleaner import (
+    NOT_PUBLISHED_CONTRACT_TYPE,
+    OffersCleaner,
+    state_diploma,
+)
 from infrastructure.gateways.transcoding import SourceTranscoder
 from infrastructure.sources_repository import SourcesRepository
 from tests.factories.domain_factories import SourceFactory
@@ -1054,6 +1059,27 @@ def test_clean_raises_when_offer_nature_csv_maps_to_unknown_code(
 
     with pytest.raises(ValueError, match="NOT_A_REAL_CONTRACT_TYPE"):
         cleaner.clean(raw_offer)
+
+
+def test_clean_rejects_a_contract_type_not_published_by_the_source(
+    sources_repository,
+):
+    cleaner = OffersCleaner(
+        sources_repository=sources_repository,
+        transcoders_by_slug={
+            "ars": SourceTranscoder(
+                tables={"types_de_contrat": {"STA": NOT_PUBLISHED_CONTRACT_TYPE}}
+            )
+        },
+    )
+    raw_offer = _make_raw_offer(
+        contractType=TalentsoftCodedObjectFactory.build(clientCode="sta")
+    )
+
+    with pytest.raises(TalentsoftOfferNotPublished) as excinfo:
+        cleaner.clean(raw_offer)
+
+    assert excinfo.value.contract_type == "sta"
 
 
 @pytest.mark.parametrize(
