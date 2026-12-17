@@ -3,7 +3,7 @@ import shutil
 import tempfile
 import time
 from collections.abc import Callable
-from typing import cast
+from typing import NamedTuple, cast
 
 import boto3
 from botocore.config import Config
@@ -12,6 +12,7 @@ from django.core.cache import cache
 from django.db import connection
 from huey.contrib.djhuey import HUEY
 
+from application.notifications.services.check_email_health import email_problems
 from config.logger_names import LoggerName
 
 logger = logging.getLogger(LoggerName.WEB.value)
@@ -22,12 +23,25 @@ S3_TIMEOUT_SECONDS = 3
 DISK_MIN_FREE_RATIO = 0.1
 
 
-class StaleWorkerHeartbeatError(Exception):
+class HealthCheckError(Exception):
     pass
 
 
-class LowDiskSpaceError(Exception):
+class StaleWorkerHeartbeatError(HealthCheckError):
     pass
+
+
+class LowDiskSpaceError(HealthCheckError):
+    pass
+
+
+class EmailDeliveryError(HealthCheckError):
+    pass
+
+
+class HealthReport(NamedTuple):
+    results: dict[str, bool]
+    details: dict[str, str]
 
 
 def record_worker_heartbeat() -> None:
@@ -80,22 +94,30 @@ def _check_disk() -> None:
         raise LowDiskSpaceError(f"{usage.free} bytes free out of {usage.total}")
 
 
+def _check_emails() -> None:
+    if problems := email_problems():
+        raise EmailDeliveryError(", ".join(problems))
+
+
 CHECKS: dict[str, Callable[[], None]] = {
     "database": _check_database,
     "redis": _check_redis,
     "s3": _check_s3,
     "worker": _check_worker,
     "disk": _check_disk,
+    "emails": _check_emails,
 }
 
 
-def check_health() -> dict[str, bool]:
-    results = {}
+def check_health() -> HealthReport:
+    report = HealthReport(results={}, details={})
     for name, check in CHECKS.items():
         try:
             check()
-            results[name] = True
-        except Exception:
+            report.results[name] = True
+        except Exception as error:
             logger.exception("Health check %s failed", name)
-            results[name] = False
-    return results
+            report.results[name] = False
+            if isinstance(error, HealthCheckError):
+                report.details[name] = str(error)
+    return report

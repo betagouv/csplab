@@ -73,6 +73,14 @@ class SentEmailQuerySet(models.QuerySet):
     def created_before(self, moment: datetime) -> "SentEmailQuerySet":
         return self.filter(created_at__lt=moment)
 
+    def created_since(self, moment: datetime) -> "SentEmailQuerySet":
+        return self.filter(created_at__gte=moment)
+
+    def with_status_since(
+        self, statuses: list[SentEmailStatus], moment: datetime
+    ) -> "SentEmailQuerySet":
+        return self.filter(status__in=statuses, status_updated_at__gte=moment)
+
     def pending_since_before(self, moment: datetime) -> "SentEmailQuerySet":
         return self.filter(status=SentEmailStatus.PENDING, created_at__lt=moment)
 
