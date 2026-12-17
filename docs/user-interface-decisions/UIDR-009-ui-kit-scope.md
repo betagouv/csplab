@@ -4,20 +4,20 @@ date: 2026-12-17
 decision-makers:
   - Lucas Poulain
   - Sofian Thibaut
-amends: UIDR-001
+supersedes: UIDR-001
 ---
 
 # UIDR-009 : Limiter la grille du Storybook au kit d'interface
 
 ## Contexte et problème
 
-Quels composants la grille de l'[UIDR-001](UIDR-001-composition-levels.md) classe-t-elle dans le Storybook de `main` ?
+Selon quelle grille classer les composants dans le Storybook de `main` ?
 
 Le kit d'interface, dans `components/`, emploie un vocabulaire générique afin de pouvoir servir à d'autres interfaces que l'ATS. Les vues montées par le routeur sont testées avec le serveur simulé ([ADR-012](../architecture-decisions/ADR-012-frontend-testing-strategy.md)), tandis qu'une maquette de vue ou de parcours évolue à chaque itération de design.
 
 ## Décision
 
-La grille de l'UIDR-001 couvre les fondations et les composants du kit, en trois niveaux : Fondations, Éléments et Compositions. Les vues et les parcours restent hors du Storybook de `main`.
+Le Storybook de `main` classe les fondations et les composants du kit en trois niveaux : Fondations, Éléments et Compositions. Les vues et les parcours restent hors du Storybook de `main`.
 
 Les composants du kit étant génériques, le classement repose sur le seul niveau de composition, sans axe de portée. Un composant qui emploie le vocabulaire de l'ATS reste dans sa feature, hors du Storybook de `main`.
 
@@ -27,7 +27,7 @@ Les maquettes de vues et de parcours sont publiées depuis des branches de proto
 
 ## Options considérées
 
-1. Garder la grille de l'UIDR-001 entière : le Storybook de `main` inclurait les composants de feature et les écrans, qu'il faudrait maintenir à chaque évolution de l'ATS.
+1. Garder la grille de l'[UIDR-001](UIDR-001-composition-levels.md) entière : le Storybook de `main` inclurait les composants de feature et les écrans, qu'il faudrait maintenir à chaque évolution de l'ATS.
 2. Montrer aussi les vues et les parcours dans le Storybook de `main` : chaque maquette de parcours demanderait des données simulées et une mise à jour à chaque changement de l'API.
 3. Maintenir deux Storybook dans le dépôt (un pour le kit, un pour les maquettes de vues et de parcours, réunis par composition) : cela double la configuration et la publication.
 4. Limiter le Storybook de `main` au kit et placer les maquettes dans des branches de prototype. C'est l'option retenue.

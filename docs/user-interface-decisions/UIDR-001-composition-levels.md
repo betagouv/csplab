@@ -4,7 +4,7 @@ date: 2026-12-17
 decision-makers:
   - Lucas Poulain
   - Sofian Thibaut
-amended-by: UIDR-009
+superseded-by: UIDR-009
 ---
 
 # UIDR-001 : Niveaux de composition et portée des composants
