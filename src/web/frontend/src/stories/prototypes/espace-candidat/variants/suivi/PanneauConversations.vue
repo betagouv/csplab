@@ -83,6 +83,7 @@ function annulerNouvelle() {
         <div class="panneau__liste-entete">
           <span>Conversations ({{ opportunite.conversations.length }})</span>
           <CspButton
+            v-if="opportunite.entretien"
             variant="tertiary-no-outline"
             size="sm"
             icon="ri:mail-add-line"

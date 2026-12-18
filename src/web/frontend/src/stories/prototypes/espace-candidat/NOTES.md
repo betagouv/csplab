@@ -3,7 +3,7 @@
 Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
-Décisions actées : les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Décisions actées : le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
 Options ouvertes : aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
@@ -39,8 +39,10 @@ Choix faits ici, à valider :
 - Candidat nommé Jean Dapel partout (les maquettes mélangent Jean Dapel et Camille Dupont).
   Tailles de fichier réalistes (1,1 Mo au lieu de 11 Mo).
 - Le menu « … » d'une conversation dans le panneau n'est pas monté : son contenu n'est pas défini.
-- Ouverture d'une conversation par le candidat permise à tout moment. La spec propose de la
-  réserver à partir de l'entretien : à trancher.
+- Ouverture d'une conversation par le candidat : Alice préfère la limiter (18 décembre). Comme le
+  propose la spec, seulement à partir de l'étape d'entretien (`entretien` dans les données ; seule
+  la candidature à la Préfecture de la Gironde y est). Avant, ni « Nouveau message » ni bouton
+  « Envoyer un message » sur une candidature sans conversation. Répondre reste toujours possible.
 - Pas d'échec d'envoi ni de « Réessayer » (montés dans le prototype mobile de septembre).
 
 ## Date sur les cartes, panneau « Filtres » retiré (18 décembre 2026)

@@ -54,7 +54,7 @@ const emit = defineEmits<{
           Conversations
         </h2>
         <CspButton
-          v-if="opportunite.conversations.length"
+          v-if="opportunite.entretien && opportunite.conversations.length"
           variant="tertiary-no-outline"
           size="sm"
           icon="ri:mail-add-line"
@@ -77,6 +77,7 @@ const emit = defineEmits<{
           Vous retrouverez ici les messages échangés avec le recruteur concernant votre candidature.
         </p>
         <CspButton
+          v-if="opportunite.entretien"
           class="detail__ecrire"
           variant="secondary"
           size="sm"

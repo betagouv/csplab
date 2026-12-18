@@ -52,6 +52,9 @@ export interface Opportunite {
   conversations: Conversation[]
   deposeeLe?: Date
   pieces?: Piece[]
+  // Le candidat peut ouvrir lui-même une conversation seulement une fois à l'étape d'entretien
+  // (décision d'Alice, 18/12/2026). Il ne voit pas cette étape : seul le bouton apparaît.
+  entretien?: boolean
   // Offre : date de sauvegarde. Candidature : dernière activité au sens de la spec (dépôt, changement
   // de statut, message reçu ou envoyé, retrait).
   derniereActivite: Date
@@ -101,6 +104,7 @@ const opportunitesDepart: Opportunite[] = [
     organisme: 'Préfecture de la Gironde',
     statut: 'en_cours_examen',
     deposeeLe: d(11, 28),
+    entretien: true,
     pieces: [{ nom: 'CV', taille: '1,1 Mo' }, { nom: 'Lettre de motivation', taille: '0,4 Mo' }],
     conversations: [
       {
