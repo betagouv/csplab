@@ -1,6 +1,7 @@
 # Proto « Filtres sur les candidatures »
 
-Périmètre actif : panneau « Filtres » et affichage des filtres actifs, dans `./filtres/` sur la branche dédiée `proto/filtres-candidatures` (extrait de `proto/creation-offre`, tag `archive/proto-creation-offre-2026-12-17`).
+Statut : Validé pour le dev
+Périmètre actif : panneau « Filtres » et affichage des filtres actifs.
 Passe en cours : Aucune
 Décisions actées : étapes, étiquettes, conversations non lues et date de candidature dans le panneau ; filtres actifs en tags sous la barre, bouton « Filtres » sans nombre ; tags gris ; étiquettes en liste déroulante avec recherche dans le panneau (Alice, 17/12/2026).
 Options ouvertes : aucune.
