@@ -88,9 +88,9 @@ export const Palette: Story = {
       return { colors: PALETTE_COLORS, sizes: ['sm', 'md'] }
     },
     template: `
-      <div class="flex flex-col gap-4">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-4);">
         <template v-for="size in sizes" :key="size">
-          <div v-for="bordered in [true, false]" :key="String(bordered)" class="flex flex-row gap-2 flex-wrap">
+          <div v-for="bordered in [true, false]" :key="String(bordered)" style="display: flex; gap: var(--csp-space-2); flex-wrap: wrap;">
             <CspLabel v-for="color in colors" :key="color" :label="color" :color="color" :size="size" :bordered="bordered" />
           </div>
         </template>

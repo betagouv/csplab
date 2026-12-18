@@ -216,7 +216,7 @@ const meta = {
           />
         </template>
 
-        <p class="text-sm">
+        <p style="font-size: var(--csp-font-size-sm);">
           Contenu de démonstration. Appuyez sur Échap ou cliquez à l'extérieur pour fermer.
         </p>
 
@@ -256,7 +256,7 @@ export const Sizes: Story = {
       return { args, sizes }
     },
     template: `
-      <div class="flex flex-row gap-6 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-6); flex-wrap: wrap;">
         <CspDialog
           v-for="s in sizes"
           :key="s"
@@ -270,7 +270,7 @@ export const Sizes: Story = {
             />
           </template>
 
-          <p class="text-sm">
+          <p style="font-size: var(--csp-font-size-sm);">
             Taille : <strong>{{ s }}</strong>
           </p>
         </CspDialog>

@@ -109,8 +109,8 @@ export const Sizes: Story = {
       return { sizes: [12, 16, 20, 24, 32] }
     },
     template: `
-      <div class="flex gap-12 items-end">
-        <div v-for="s in sizes" :key="s" class="flex flex-col items-center gap-2">
+      <div style="display: flex; gap: var(--csp-space-12); align-items: flex-end;">
+        <div v-for="s in sizes" :key="s" style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2);">
           <CspIcon name="ri:add-line" :size="s" />
           <span>{{ s }}px</span>
         </div>
@@ -135,8 +135,8 @@ export const Colors: Story = {
       }
     },
     template: `
-      <div class="flex gap-12 items-end">
-        <div v-for="c in colors" :key="c.label" class="flex flex-col items-center gap-2">
+      <div style="display: flex; gap: var(--csp-space-12); align-items: flex-end;">
+        <div v-for="c in colors" :key="c.label" style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2);">
           <CspIcon name="ri:add-line" :size="24" :style="{ color: c.value }" />
           <span :style="{ color: c.value }">{{ c.label }}</span>
         </div>
@@ -173,15 +173,15 @@ export const Sample: Story = {
       return { icons: SAMPLE_ICONS }
     },
     template: `
-      <div class="grid grid-cols-5 gap-4">
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--csp-space-4);">
         <div
           v-for="icon in icons"
           :key="icon"
-          class="flex flex-col items-center gap-2 p-3 rounded"
+          style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2); padding: var(--csp-space-3);"
           :style="{ border: '1px solid var(--border-default-grey)' }"
         >
           <CspIcon :name="icon" :size="24" />
-          <code class="text-xs">{{ icon }}</code>
+          <code style="font-size: var(--csp-font-size-xs);">{{ icon }}</code>
         </div>
       </div>
     `,

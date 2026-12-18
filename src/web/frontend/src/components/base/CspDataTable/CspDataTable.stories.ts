@@ -102,17 +102,17 @@ function createStateGalleryRender(demos: StateDemo[]) {
       }
     },
     template: `
-      <div class="grid max-w-6xl gap-6">
+      <div style="display: grid; max-width: 72rem; gap: var(--csp-space-6);">
         <section
           v-for="demo in demos"
           :key="demo.name"
-          class="grid gap-3"
+          style="display: grid; gap: var(--csp-space-3);"
         >
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="m-0 text-sm font-medium text-(--text-title-grey)">{{ demo.name }}</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--csp-space-3);">
+            <p style="margin: 0; font-size: var(--csp-font-size-sm); font-weight: var(--csp-font-weight-medium); color: var(--text-title-grey);">{{ demo.name }}</p>
             <p
               v-if="demo.selectionMode !== 'none'"
-              class="m-0 text-sm text-(--text-mention-grey)"
+              style="margin: 0; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);"
             >
               {{ demo.count }} sélectionnée(s)
             </p>
@@ -205,8 +205,8 @@ const meta = {
       }
     },
     template: `
-      <div class="flex max-w-6xl flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-4 text-sm text-(--text-mention-grey)">
+      <div style="display: flex; max-width: 72rem; flex-direction: column; gap: var(--csp-space-3);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--csp-space-4); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">
           <span>{{ count }} sélectionnée(s)</span>
         </div>
 
@@ -230,8 +230,8 @@ const meta = {
             <strong>{{ value }}</strong>
           </template>
           <template #footer="pg">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <p class="m-0 text-sm text-(--text-mention-grey)">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--csp-space-3);">
+              <p style="margin: 0; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">
                 Affichage de {{ pg.range.from }} à {{ pg.range.to }} sur {{ pg.total }} éléments
               </p>
               <CspPagination
@@ -267,13 +267,13 @@ export const Sizes: Story = {
       }
     },
     template: `
-      <div class="grid max-w-6xl gap-6">
+      <div style="display: grid; max-width: 72rem; gap: var(--csp-space-6);">
         <section
           v-for="s in sizes"
           :key="s"
-          class="grid gap-3"
+          style="display: grid; gap: var(--csp-space-3);"
         >
-          <p class="m-0 text-sm font-medium text-(--text-title-grey)">{{ s }}</p>
+          <p style="margin: 0; font-size: var(--csp-font-size-sm); font-weight: var(--csp-font-weight-medium); color: var(--text-title-grey);">{{ s }}</p>
           <CspDataTable
             :rows="rows"
             :columns="columns"
@@ -288,8 +288,8 @@ export const Sizes: Story = {
               <strong>{{ value }}</strong>
             </template>
             <template #footer="pg">
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p class="m-0 text-sm text-(--text-mention-grey)">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--csp-space-3);">
+                <p style="margin: 0; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">
                   Affichage de {{ pg.range.from }} à {{ pg.range.to }} sur {{ pg.total }} éléments
                 </p>
                 <CspPagination
@@ -331,7 +331,7 @@ export const Overflow: Story = {
       return { columns: WIDE_COLUMNS, rows: SHORT_ROWS }
     },
     template: `
-      <div class="max-w-md">
+      <div style="max-width: 28rem;">
         <CspDataTable
           :rows="rows"
           :columns="columns"
@@ -409,13 +409,13 @@ export const ActivationModes: Story = {
       return { columns: COLUMNS, rows: DEMO_ROWS.slice(0, 5), lastActivated, onActivate }
     },
     template: `
-      <div class="grid max-w-6xl gap-6">
-        <p class="m-0 text-sm text-(--text-mention-grey)">
+      <div style="display: grid; max-width: 72rem; gap: var(--csp-space-6);">
+        <p style="margin: 0; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">
           Dernière ligne activée : <strong>{{ lastActivated ?? '—' }}</strong>
         </p>
 
-        <section class="grid gap-3">
-          <p class="m-0 text-sm font-medium text-(--text-title-grey)">
+        <section style="display: grid; gap: var(--csp-space-3);">
+          <p style="margin: 0; font-size: var(--csp-font-size-sm); font-weight: var(--csp-font-weight-medium); color: var(--text-title-grey);">
             Activation par ligne (clic n’importe où sur la ligne)
           </p>
           <CspDataTable
@@ -432,8 +432,8 @@ export const ActivationModes: Story = {
           </CspDataTable>
         </section>
 
-        <section class="grid gap-3">
-          <p class="m-0 text-sm font-medium text-(--text-title-grey)">
+        <section style="display: grid; gap: var(--csp-space-3);">
+          <p style="margin: 0; font-size: var(--csp-font-size-sm); font-weight: var(--csp-font-weight-medium); color: var(--text-title-grey);">
             Activation par cellule (seul le libellé est cliquable)
           </p>
           <CspDataTable
@@ -447,7 +447,7 @@ export const ActivationModes: Story = {
             <template #cell-libelle="{ value, activate }">
               <button
                 type="button"
-                class="cursor-pointer border-0 bg-transparent p-0 font-medium text-(--text-action-high-blue-france) underline"
+                style="cursor: pointer; border-width: 0; background: transparent; padding: 0; font-weight: var(--csp-font-weight-medium); color: var(--text-action-high-blue-france); text-decoration: underline; border-color: var(--border-default-grey);"
                 @click.stop="activate"
               >{{ value }}</button>
             </template>

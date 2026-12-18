@@ -50,9 +50,9 @@ export const Widths: Story = {
       return { args, widths }
     },
     template: `
-      <div class="flex flex-col">
+      <div style="display: flex; flex-direction: column;">
         <CspPageContainer v-for="width in widths" :key="width" v-bind="args" :width="width">
-          <div class="border border-dashed border-(--border-default-grey) p-4">
+          <div style="border-width: 1px; border-style: dashed; border-color: var(--border-default-grey); padding: var(--csp-space-4);">
             Contenu du conteneur (largeur : {{ width }})
           </div>
         </CspPageContainer>

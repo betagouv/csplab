@@ -114,13 +114,13 @@ export const Sizes: Story = {
     template: `
       <RadioGroupRoot
         v-model="selected"
-        class="flex flex-row gap-12"
+        style="display: flex; gap: var(--csp-space-12);"
       >
       <div
         v-for="size in sizes"
         :key="size"
       >
-        <div class="h-12 flex items-center">
+        <div style="height: 3rem; display: flex; align-items: center;">
             <CspRadio
               :value="'option-' + size"
               :label="'Option ' + size.toUpperCase()"

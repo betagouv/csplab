@@ -154,10 +154,10 @@ const meta = {
       return { args, value, onUpdate, textareaId: TEXTAREA_ID }
     },
     template: `
-      <div class="w-96">
+      <div style="width: 24rem;">
         <label
           :for="textareaId"
-          class="block mb-2 text-sm font-medium"
+          style="display: block; margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); font-weight: var(--csp-font-weight-medium);"
         >
           Message
         </label>
@@ -186,13 +186,13 @@ export const States: Story = {
       return { args }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xl">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-8); max-width: 36rem;">
         <div>
-          <p class="mb-2">Par défaut</p>
+          <p style="margin-bottom: var(--csp-space-2);">Par défaut</p>
           <CspTextarea v-bind="args" placeholder="Tapez votre message…" />
         </div>
         <div>
-          <p class="mb-2">Désactivé</p>
+          <p style="margin-bottom: var(--csp-space-2);">Désactivé</p>
           <CspTextarea v-bind="args" :disabled="true" placeholder="Désactivé" />
         </div>
       </div>
@@ -207,12 +207,12 @@ export const Resizes: Story = {
       return { args, resizes: RESIZES }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xl">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-8); max-width: 36rem;">
         <div
           v-for="r in resizes"
           :key="r"
         >
-          <p class="mb-2">Redimensionnement : {{ r }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">Redimensionnement : {{ r }}</p>
           <CspTextarea
             v-bind="args"
             :resize="r"
@@ -233,12 +233,12 @@ export const Rows: Story = {
       return { args, rowsVariants }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xl">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-8); max-width: 36rem;">
         <div
           v-for="r in rowsVariants"
           :key="r"
         >
-          <p class="mb-2">Lignes (rows) : {{ r }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">Lignes (rows) : {{ r }}</p>
           <CspTextarea
             v-bind="args"
             :rows="r"
@@ -273,7 +273,7 @@ export const WithError: Story = {
       return { args, value }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspTextarea
           v-bind="args"
           :model-value="value"

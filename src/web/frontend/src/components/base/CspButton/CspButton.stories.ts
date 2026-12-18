@@ -170,12 +170,12 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-row gap-12">
+      <div style="display: flex; gap: var(--csp-space-12);">
         <div
           v-for="v in variants"
           :key="v"
         >
-          <p class="mb-2">{{ v }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">{{ v }}</p>
           <CspButton
             v-bind="args"
             :variant="v"
@@ -194,12 +194,12 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-row gap-12">
+      <div style="display: flex; gap: var(--csp-space-12);">
         <div
           v-for="s in sizes"
           :key="s"
         >
-          <p class="mb-2">{{ s }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">{{ s }}</p>
           <CspButton
             v-bind="args"
             :size="s"
@@ -248,18 +248,18 @@ export const Icons: Story = {
       return { args, iconVariants, sizes: SIZES }
     },
     template: `
-      <div class="flex flex-col gap-12">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-12);">
         <div
           v-for="s in sizes"
           :key="s"
         >
           <p>{{ s }}</p>
-          <div class="flex flex-row gap-12">
+          <div style="display: flex; gap: var(--csp-space-12);">
             <div
               v-for="v in iconVariants"
               :key="v.description"
             >
-              <p class="mb-2">{{ v.description }}</p>
+              <p style="margin-bottom: var(--csp-space-2);">{{ v.description }}</p>
               <CspButton
                 v-bind="{ ...args, ...v.props }"
                 :size="s"
@@ -279,13 +279,13 @@ export const States: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-3">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-3);">
         <div
           v-for="v in variants"
           :key="v"
-          class="flex gap-3 items-center"
+          style="display: flex; gap: var(--csp-space-3); align-items: center;"
         >
-          <p class="w-24">{{ v }}</p>
+          <p style="width: 6rem;">{{ v }}</p>
           <CspButton
             v-bind="args"
             :variant="v"

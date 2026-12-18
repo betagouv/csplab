@@ -133,7 +133,7 @@ const meta = {
       return { args, value }
     },
     template: `
-      <div class="max-w-xs">
+      <div style="max-width: 20rem;">
         <CspSelect v-bind="args" v-model="value" />
       </div>
     `,
@@ -157,9 +157,9 @@ export const Sizes: Story = {
       return { args, sizes: SIZES, options: DEMO_OPTIONS }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xs">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6); max-width: 20rem;">
         <div v-for="s in sizes" :key="s">
-          <p class="mb-2 text-xs text-text-mention-grey">{{ s }}</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-xs); color: var(--text-mention-grey);">{{ s }}</p>
           <CspSelect v-bind="args" :size="s" :options="options" />
         </div>
       </div>
@@ -176,21 +176,21 @@ export const States: Story = {
       return { options: DEMO_OPTIONS }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xs">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-8); max-width: 20rem;">
         <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Par défaut</p>
+          <p style="font-size: var(--csp-font-size-xs); margin-bottom: var(--csp-space-4); color: var(--text-mention-grey);">Par défaut</p>
           <CspSelect label="Libellé sélecteur" :options="options" placeholder="Sélectionner…" />
         </div>
         <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Sélecteur avec valeur sélectionnée</p>
+          <p style="font-size: var(--csp-font-size-xs); margin-bottom: var(--csp-space-4); color: var(--text-mention-grey);">Sélecteur avec valeur sélectionnée</p>
           <CspSelect label="Libellé sélecteur" :options="options" model-value="option-1" />
         </div>
         <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Désactivé</p>
+          <p style="font-size: var(--csp-font-size-xs); margin-bottom: var(--csp-space-4); color: var(--text-mention-grey);">Désactivé</p>
           <CspSelect label="Libellé sélecteur" :options="options" placeholder="Désactivé" :disabled="true" />
         </div>
         <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Obligatoire, avec aide</p>
+          <p style="font-size: var(--csp-font-size-xs); margin-bottom: var(--csp-space-4); color: var(--text-mention-grey);">Obligatoire, avec aide</p>
           <CspSelect
             label="Libellé sélecteur"
             hint="Texte d'aide du sélecteur."
@@ -200,7 +200,7 @@ export const States: Story = {
           />
         </div>
         <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Erreur</p>
+          <p style="font-size: var(--csp-font-size-xs); margin-bottom: var(--csp-space-4); color: var(--text-mention-grey);">Erreur</p>
           <CspSelect
             label="Libellé sélecteur"
             :options="options"
