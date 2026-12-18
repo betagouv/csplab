@@ -189,7 +189,7 @@ export const Sides: Story = {
       return { sides, args }
     },
     template: `
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--csp-space-4); justify-items: center;">
+      <div style="display: grid; width: min(40rem, 100vw - 2rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--csp-space-4); justify-items: center;">
         <div v-for="s in sides" :key="s.value" style="padding: var(--csp-space-8);">
           <CspDropdownMenu
             v-bind="args"
@@ -221,7 +221,7 @@ export const Alignments: Story = {
       return { alignments, args }
     },
     template: `
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--csp-space-4); justify-items: center;">
+      <div style="display: grid; width: min(52rem, 100vw - 2rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--csp-space-4); justify-items: center;">
         <div v-for="a in alignments" :key="a.value" style="padding: var(--csp-space-8);">
           <CspDropdownMenu
             v-bind="args"

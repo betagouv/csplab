@@ -173,7 +173,7 @@ export const Espacements: Story = {
             >
               <code style="width: 13rem; font-size: var(--csp-font-size-xs); color: var(--text-mention-grey);">{{ t }}</code>
               <div
-                style="height: 1.25rem; background: var(--background-action-high-blue-france); border-radius: 0.25rem;"
+                style="height: 1.25rem; background: var(--background-action-high-blue-france);"
                 :style="{ width: 'var(' + t + ')' }"
               />
             </div>

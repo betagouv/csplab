@@ -177,7 +177,7 @@ export const Sample: Story = {
         <div
           v-for="icon in icons"
           :key="icon"
-          style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2); padding: var(--csp-space-3); border-radius: 0.25rem;"
+          style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2); padding: var(--csp-space-3);"
           :style="{ border: '1px solid var(--border-default-grey)' }"
         >
           <CspIcon :name="icon" :size="24" />
