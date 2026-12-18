@@ -90,6 +90,7 @@
     opacity: 1;
   }
 
+  /* Safari before 17 crashes on color-mix() with currentcolor (tailwindlabs/tailwindcss#17194) */
   @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
     ::placeholder {
       color: color-mix(in oklab, currentcolor 50%, transparent);

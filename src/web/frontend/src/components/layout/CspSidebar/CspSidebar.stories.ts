@@ -108,7 +108,7 @@ const sidebarTemplate = `
             Contenu
           </h1>
           <p style="color: var(--text-mention-grey); margin: 0 0 1rem;">
-            Utilisez <kbd style="padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: var(--background-contrast-grey); font-family: monospace; font-size: 0.75rem;">Ctrl+B</kbd> pour toggle la sidebar.
+            Utilisez <kbd style="padding: 0.125rem 0.375rem; background: var(--background-contrast-grey); font-family: monospace; font-size: 0.75rem;">Ctrl+B</kbd> pour toggle la sidebar.
           </p>
           <p style="color: var(--text-mention-grey); margin: 0;">
             En mode collapsed, survolez les icônes pour voir les tooltips.
@@ -230,7 +230,7 @@ export const WithRouterLinks: Story = {
             <div style="padding: 2rem;">
               <p style="color: var(--text-mention-grey); margin: 0;">
                 Cliquez une entrée pour naviguer. Route active :
-                <code style="padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: var(--background-contrast-grey); font-family: monospace;">{{ route.path }}</code>
+                <code style="padding: 0.125rem 0.375rem; background: var(--background-contrast-grey); font-family: monospace;">{{ route.path }}</code>
               </p>
             </div>
           </div>

@@ -67,7 +67,7 @@ export const Couleurs: Story = {
           <h3 style="font-size: var(--csp-font-size-xl); margin-bottom: var(--csp-space-2);">
             {{ g.name }}
           </h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); column-gap: var(--csp-space-12); row-gap: var(--csp-space-8); border-width: 1px; border-color: var(--border-default-grey); padding: var(--csp-space-6);">
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); column-gap: var(--csp-space-12); row-gap: var(--csp-space-8); border-width: 1px; border-color: var(--border-default-grey); padding: var(--csp-space-6);">
             <div
               v-for="t in g.tokens"
               :key="t"
@@ -135,7 +135,7 @@ export const Palette: Story = {
   render: () => ({
     setup: () => ({ colors: PALETTE_COLORS, roles: PALETTE_ROLES }),
     template: `
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); column-gap: var(--csp-space-8); row-gap: var(--csp-space-6);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); column-gap: var(--csp-space-8); row-gap: var(--csp-space-6);">
         <div
           v-for="color in colors"
           :key="color"
