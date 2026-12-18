@@ -3,7 +3,7 @@
 Statut : À arbitrer
 Périmètre actif : création manuelle d'offres sans autorisation (lot de janvier) et exploration UX du circuit d'autorisation.
 Passe en cours : aucune.
-Décisions actées : cadre de champ commun (`ChampSimple`), barre d'erreur dans la marge (PR #2924 fusionnée sur `main`), mise en page DSFR en trois zones, barre d'actions fixe en bas, compétences sur une colonne avec `CspSegmentedControl`, texte d'aide du champ « Adresse » à l'étape 4 (retour Alice sur #2972, critère 4 de #2961), verrouillage des sept champs autorisés une fois l'accord donné (point PO du 17/12/2026).
+Décisions actées : cadre de champ commun (`ChampSimple`), barre d'erreur dans la marge (PR #2924 fusionnée sur `main`), mise en page DSFR en trois zones, barre d'actions fixe en bas, compétences sur une colonne avec `CspSegmentedControl`, texte d'aide du champ « Adresse » à l'étape 4 (retour Alice sur #2972, critère 4 de #2961), verrouillage des sept champs autorisés une fois l'accord donné (point PO du 17/12/2026), en-tête d'offre sur une ligne avec badge et `CspMetaList`, indicateurs de navigation dans la barre d'onglets, et titres en gras par défaut dans `index.css` (18/12/2026).
 Options ouvertes : suivi latéral des étapes, champs courts (colonne unique ou paires), libellés avec enregistrement automatique, encadrement des sections de lecture, fenêtre des champs obligatoires (#2940), entrée valideur (`Autorisations` en barre latérale, onglet ou filtre), références du poste sur place, signalement sobre des champs verrouillés.
 
 ## Manques design system relevés
@@ -53,4 +53,4 @@ Sujets hors création d'offres extraits sur leurs branches dédiées depuis `ori
 
 ## Données de démo
 
-Clé de session `csplab-proto-offre-autorisation-v12`. Offres : `OFF-2026-0151` brouillon incomplet, `OFF-2026-0145` socle rempli, `OFF-2026-0148` en attente (demandée par Camille), `OFF-2026-0160` en attente (demandée par Julien, validée par Paul), `OFF-2026-0153` correction demandée par le budget, `OFF-2026-0158` autorisée et complète, `OFF-2026-0159` autorisée à compléter, `OFF-2026-0140` refusée.
+Clé de session `csplab-proto-offre-autorisation-v12`. Offres : `OFF-2026-0151` brouillon incomplet, `OFF-2026-0145` demande prête à envoyer, `OFF-2026-0148` en attente (demandée par Camille), `OFF-2026-0160` en attente (demandée par Julien, validée par Paul), `OFF-2026-0153` correction demandée par le budget, `OFF-2026-0158` autorisée et complète, `OFF-2026-0159` autorisée à compléter, `OFF-2026-0140` refusée.

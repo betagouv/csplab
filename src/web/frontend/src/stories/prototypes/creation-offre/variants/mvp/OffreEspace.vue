@@ -11,7 +11,6 @@ import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
-import LienInfo from '../../shared/LienInfo.vue'
 import { champsObligatoires } from './aide'
 import ApercuCandidat from './ApercuCandidat.vue'
 import BlocEtape from './BlocEtape.vue'
@@ -27,10 +26,9 @@ import OngletAutorisation from './OngletAutorisation.vue'
 import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, aValiderParMoi, CANAUX_DIFFUSION, compte, dateLongue, db, heure, journal, joursRestants, le, leComplet, noterModification, peutCreer, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche } from './store'
+import { aujourdhui, aValiderParMoi, CANAUX_DIFFUSION, compte, dateLongue, db, journal, joursRestants, le, leComplet, noterModification, peutCreer, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche } from './store'
 import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, statutHorsLigne, televersee } from './suivi'
 import SuiviAutorisation from './SuiviAutorisation.vue'
-import '../../shared/entete.scss'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
 // des champs qui restent à remplir, puis des onglets (revue UI, 27/11/2026) : les trois parties de la création
@@ -51,10 +49,22 @@ const sectionFraming = inject(SECTION_FRAMING, ref<SectionFraming>('dividers'))
 const champs = computed(() => champsObligatoires(o.value))
 const etat = computed(() => {
   if (o.value.etat === 'brouillon') {
-    const label = withAuthorization.value
-      ? etatPreparation(o.value)
-      : (champs.value.some(c => !c.ok) ? 'Brouillon' : 'Prête à publier')
-    return { label, type: 'new' as const }
+    if (!withAuthorization.value) {
+      return champs.value.some(c => !c.ok)
+        ? { label: 'Brouillon', type: 'info' as const }
+        : { label: 'Prête à publier', type: 'new' as const }
+    }
+    const label = etatPreparation(o.value)
+    if (o.value.validationEtat === 'validee') {
+      return { label, type: 'success' as const }
+    }
+    if (o.value.validationEtat === 'refusee') {
+      return { label, type: 'error' as const }
+    }
+    if (o.value.correction) {
+      return { label, type: 'warning' as const }
+    }
+    return { label, type: o.value.validationEtat === 'en_attente' ? 'new' as const : 'info' as const }
   }
   return o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]
 })
@@ -88,34 +98,18 @@ const enLigne = computed(() => o.value.etat === 'publiee' || o.value.etat === 'r
 // Offre téléversée ou « Diffuser uniquement » : pas de recrutement dans l'ATS (revue UI, 27/11/2026).
 const avecRecrutement = computed(() => enLigne.value && o.value.modeCandidature === 'ats')
 
-const enregistre = ref(heure())
-watch(() => JSON.stringify(o.value), () => {
-  sauvegarder()
-  enregistre.value = heure()
-})
+watch(() => JSON.stringify(o.value), sauvegarder)
 
-const nature = computed(() => (o.value.ouvertA.length === 2 ? 'Fonctionnaires et contractuels' : o.value.ouvertA[0] === 'contractuel' ? 'Contractuels' : o.value.ouvertA[0] === 'titulaire' ? 'Fonctionnaires' : ''))
-const televersement = computed(() => {
-  if (o.value.origineContenu !== 'televersement') {
-    return ''
-  }
-  // Versée automatiquement par API, sans auteur ; le fichier est dans l'Activité, pas ici (Alice, 01/12/2026).
-  // « Candidatures gérées hors ATS » sur cette ligne, avec l'origine (Alice, 01/12/2026).
-  return `Téléversée automatiquement ${le(o.value.creeLe)} · Candidatures gérées hors ATS`
-})
 const meta = computed(() => [
+  { srLabel: 'Référence', label: o.value.id },
   { icon: 'ri:map-pin-2-line', srLabel: 'Lieu', label: o.value.lieu ? `${o.value.lieu}${o.value.sansLieuFixe ? ' · Poste itinérant' : ''}` : 'Lieu à préciser' },
   ...(o.value.categorie ? [{ icon: 'ri:price-tag-3-line', srLabel: 'Catégorie', label: `Catégorie ${o.value.categorie}` }] : []),
-  ...(nature.value ? [{ icon: 'ri:user-line', srLabel: 'Nature de l\'emploi', label: nature.value }] : []),
-  ...(o.value.nbPostes ? [{ icon: 'ri:group-line', srLabel: 'Postes', label: `${o.value.nbPostes} poste${Number(o.value.nbPostes) > 1 ? 's' : ''}` }] : []),
-  // « Jusqu'au… » : le badge juste au-dessus dit déjà « En ligne » (tenir sur une ligne, Alice, 03/12/2026).
-  o.value.etat === 'publiee'
-    ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `Jusqu'au ${dateLongue(o.value.dateFin)}` }
+  ...(o.value.etat === 'publiee'
+    ? [{ icon: 'ri:calendar-line', srLabel: 'Publication', label: `Jusqu'au ${dateLongue(o.value.dateFin)}` }]
     : o.value.etat === 'retiree'
-      ? { icon: 'ri:calendar-line', srLabel: 'Publication', label: `${publicationTerminee(o.value) ? 'Terminée' : 'En pause'} ${le(dateHorsLigne(o.value))}` }
-      : { icon: 'ri:calendar-line', srLabel: 'Création', label: `Créée ${le(o.value.creeLe)}` },
-  // Origine d'une offre téléversée, sur sa page plutôt que dans les listes (retour PO, 01/12/2026).
-  ...(televersement.value ? [{ icon: 'ri:upload-2-line', srLabel: 'Origine', label: televersement.value }] : []),
+      ? [{ icon: 'ri:calendar-line', srLabel: 'Publication', label: `${publicationTerminee(o.value) ? 'Terminée' : 'En pause'} ${le(dateHorsLigne(o.value))}` }]
+      : []),
+  ...(o.value.origineContenu === 'televersement' ? [{ icon: 'ri:upload-2-line', srLabel: 'Origine', label: 'Offre téléversée' }] : []),
 ])
 
 // --- Champs obligatoires qui restent à remplir : avancement par étape à gauche, pour une offre en préparation ---
@@ -154,10 +148,17 @@ const onglets = computed<CspTabItem<Onglet>[]>(() => [
   // Offre téléversée : ni formulaire de candidature ni multidiffusion (Alice, 01/12/2026).
   ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').flatMap(g => [
     { value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone },
-    ...(withAuthorization.value && g.id === 'annonce' && o.value.etat === 'brouillon' ? [{ value: 'autorisation' as const, label: 'Autorisation de recrutement', icon: 'ri:shield-check-line' }] : []),
+    ...(withAuthorization.value && g.id === 'annonce' && o.value.etat === 'brouillon'
+      ? [{
+          value: 'autorisation' as const,
+          label: 'Autorisation de recrutement',
+          icon: 'ri:shield-check-line',
+          indicator: o.value.validationEtat === 'en_attente' || Boolean(o.value.correction) ? rappelAutorisation.value : undefined,
+        }]
+      : []),
   ]),
   // Onglet « Recrutement » pour une offre qui en a un (retour PO, 01/12/2026, piste à tester).
-  ...(avecRecrutement.value ? [{ value: 'recrutement' as const, label: 'Recrutement', icon: 'ri:team-line' }] : []),
+  ...(avecRecrutement.value ? [{ value: 'recrutement' as const, label: `Recrutement (${candidatures(o.value).total})`, icon: 'ri:team-line' }] : []),
   { value: 'activite', label: 'Historique d\'activité', icon: 'ri:history-line' },
 ])
 const groupeActif = computed(() => GROUPES.find(g => g.id === onglet.value))
@@ -298,36 +299,15 @@ function confirmerRetrait() {
     :onglets="onglets"
   >
     <template #meta>
-      <!-- Ligne 1 : statut et référence ; ligne 2 : informations et lien vers le recrutement (Alice, 03/12/2026) -->
-      <div class="meta infos-entete">
-        <div class="meta__ligne">
+      <div class="meta">
+        <span class="meta__statut">
           <CspBadge
             :label="etat.label"
             :type="etat.type"
             size="sm"
           />
-          <span class="meta__ref">{{ o.id }}</span>
-          <span class="meta__ref">Enregistré à {{ enregistre }}</span>
-          <span
-            v-if="o.origineContenu !== 'televersement' && enLigne && !avecRecrutement"
-            class="meta__ref"
-          >Candidatures gérées hors ATS</span>
-        </div>
-        <div class="meta__ligne">
-          <CspMetaList :items="meta" />
-          <LienInfo
-            v-if="withAuthorization && o.etat === 'brouillon'"
-            icon="ri:shield-check-line"
-            :label="rappelAutorisation"
-            @click="onglet = 'autorisation'"
-          />
-          <LienInfo
-            v-if="avecRecrutement"
-            icon="ri:briefcase-line"
-            :label="`${candidatures(o).total} candidature${candidatures(o).total > 1 ? 's' : ''}`"
-            @click="onglet = 'recrutement'"
-          />
-        </div>
+        </span>
+        <CspMetaList :items="meta" />
       </div>
     </template>
     <template #actions>
@@ -569,38 +549,14 @@ function confirmerRetrait() {
 
 .meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-1);
-}
-
-.meta__ligne {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--csp-space-1) var(--csp-space-3);
+  gap: var(--csp-space-2) var(--csp-space-4);
 }
 
-.meta__ref {
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--text-mention-grey);
-}
-
-.meta :deep(.badge) {
-  align-self: center;
-}
-
-// La liste se fond dans la ligne : le lien vers le recrutement suit ses éléments.
-.meta :deep(.csp-meta-list) {
-  display: contents;
-}
-
-.meta :deep(.csp-meta-list__item) {
-  &::before,
-  &::after {
-    content: none;
-    display: none;
-  }
+.meta__statut {
+  display: inline-flex;
+  align-items: center;
 }
 
 .fond {
