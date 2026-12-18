@@ -8,7 +8,10 @@ from django.db import transaction
 from django.utils import timezone
 from referentiel.value_objects.localisation import Localisation
 
-from application.ingestion.services.offer_references import format_reference
+from application.ingestion.services.offer_references import (
+    AUTO_REFERENCE,
+    format_reference,
+)
 from domain.ingestion.exceptions.source_authorization_error import (
     SourceAuthorizationError,
 )
@@ -26,7 +29,6 @@ from infrastructure.django_apps.users.models import UserModel
 
 logger = logging.getLogger(__name__)
 
-AUTO_REFERENCE = "auto"
 TIMEZONE = ZoneInfo("Europe/Paris")
 
 UPDATE_FIELDS = [

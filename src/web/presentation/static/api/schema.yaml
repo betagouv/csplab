@@ -3908,6 +3908,8 @@ paths:
 
         Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
 
+        Une référence ne peut figurer qu'une fois dans le payload : si plusieurs offres valides portent la même référence, elles sont toutes rejetées dans `errors`, et les autres offres sont traitées. `"auto"` n'est pas concerné.
+
         **Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour l'offre ensuite, conservez la référence renvoyée et envoyez-la à la place de `"auto"`. Sinon, chaque envoi crée un doublon.
 
         Le format `CSP-AAAA-NNNNNN` est réservé aux références générées par CSPLab. Une référence à ce format n'est acceptée que pour mettre à jour une offre existante de la source. Sinon, l'offre est rejetée dans `errors`.
