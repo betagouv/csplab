@@ -7,9 +7,8 @@ const CANDIDATURE_ETAPE_ICON = 'ri:arrow-left-right-line'
 const MESSAGE_ICON = 'ri:message-2-line'
 const NOTE_ICON = 'ri:draft-line'
 const TAG_ICON = 'ri:bookmark-line'
-const ADDED_ICON = 'ri:add-line'
-const EDITED_ICON = 'ri:edit-line'
-const REMOVED_ICON = 'ri:delete-bin-line'
+const TEAM_ICON = 'ri:group-line'
+const SETTINGS_ICON = 'ri:settings-3-line'
 
 export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtapeModifiee: CANDIDATURE_ETAPE_ICON,
@@ -26,18 +25,18 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtiquetteRetiree: TAG_ICON,
   NoteEtiquettePosee: TAG_ICON,
   NoteEtiquetteRetiree: TAG_ICON,
-  AgentRecrutementAjoute: 'ri:user-add-line',
-  AgentRecrutementReintegre: 'ri:user-add-line',
-  AgentRecrutementModifie: EDITED_ICON,
-  AgentRecrutementRoleModifie: EDITED_ICON,
-  AgentRecrutementRevoque: REMOVED_ICON,
-  AgentRecrutementEtiquettePosee: ADDED_ICON,
-  AgentRecrutementEtiquetteRetiree: REMOVED_ICON,
-  EtapeAjoutee: ADDED_ICON,
-  EtapeSupprimee: REMOVED_ICON,
-  EtapeReordonnee: 'ri:arrow-up-down-line',
-  EtapeRenommee: EDITED_ICON,
-  RecrutementEtapesReinitialisees: 'ri:restart-line',
+  AgentRecrutementAjoute: TEAM_ICON,
+  AgentRecrutementReintegre: TEAM_ICON,
+  AgentRecrutementModifie: TEAM_ICON,
+  AgentRecrutementRoleModifie: TEAM_ICON,
+  AgentRecrutementRevoque: TEAM_ICON,
+  AgentRecrutementEtiquettePosee: TAG_ICON,
+  AgentRecrutementEtiquetteRetiree: TAG_ICON,
+  EtapeAjoutee: SETTINGS_ICON,
+  EtapeSupprimee: SETTINGS_ICON,
+  EtapeReordonnee: SETTINGS_ICON,
+  EtapeRenommee: SETTINGS_ICON,
+  RecrutementEtapesReinitialisees: SETTINGS_ICON,
 }
 
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
