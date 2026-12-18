@@ -1,7 +1,7 @@
 import type { Activity } from '../types'
 import type { ActivityContext } from './activityPhrase'
 import { describe, expect, it } from 'vitest'
-import { ACTIVITE, CANDIDATURE_ALICE } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
 import { CONVERSATION_UUID } from '@/test/fixtures/messages'
 import { activityPhrase } from './activityPhrase'
 
@@ -83,6 +83,12 @@ describe('activityPhrase', () => {
       expect(phrase({ event_name: 'AgentRecrutementRevoque' }, 'recrutement')).toBe('a retiré un membre de l\'équipe')
     })
 
+    it('leads an etape to the process of its recrutement, even once deleted', () => {
+      const etapeDeleted: Partial<Activity> = { event_name: 'EtapeSupprimee', object_type: 'recrutement', object_id: RECRUTEMENT_UUID, details: { name: 'Test technique' } }
+
+      expect(link(etapeDeleted, 'recrutement')).toEqual({ target: 'recrutementEtapes', recrutementUuid: RECRUTEMENT_UUID })
+    })
+
     it('quotes the former and new names of a renamed etape', () => {
       expect(phrase({ event_name: 'EtapeRenommee', details: { name: 'Entretien RH', old_name: 'Entretien' } }, 'recrutement'))
         .toBe('a renommé l\'étape «\u00A0[Entretien]\u00A0» en «\u00A0[Entretien RH]\u00A0»')
@@ -93,6 +99,20 @@ describe('activityPhrase', () => {
     it('elides the preposition before a former role starting with a vowel', () => {
       expect(phrase({ event_name: 'AgentOrganismeRoleModifie', membre_prenom: 'Alice', membre_nom: 'Solhiac', details: { role: 'superviseur', old_role: 'agent' } }, 'organisme'))
         .toBe('a passé [Alice Solhiac] d\'Agent à Superviseur')
+    })
+
+    it('leads an etape of the organisme to its etapes, unless deleted', () => {
+      const etape: Partial<Activity> = { object_type: 'organisme', details: { name: 'Contrôle financier' } }
+
+      expect(link({ ...etape, event_name: 'EtapeAjoutee' }, 'organisme')).toEqual({ target: 'organismeEtapes' })
+      expect(link({ ...etape, event_name: 'EtapeSupprimee' }, 'organisme')).toBeUndefined()
+    })
+
+    it('leads a tag to the tags of the organisme, unless deleted', () => {
+      const tag: Partial<Activity> = { object_type: 'organisme', details: { name: 'Expert' } }
+
+      expect(link({ ...tag, event_name: 'TagCree' }, 'organisme')).toEqual({ target: 'organismeTags' })
+      expect(link({ ...tag, event_name: 'TagSupprime' }, 'organisme')).toBeUndefined()
     })
 
     it('says a tag was renamed and recoloured at once', () => {

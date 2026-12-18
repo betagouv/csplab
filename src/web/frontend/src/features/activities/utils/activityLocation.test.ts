@@ -14,7 +14,7 @@ const ORGANISME = `/organismes/${ORGANISME_UUID}`
 const CANDIDATURE = `${ORGANISME}/recrutements/${RECRUTEMENT_UUID}/candidatures/${CANDIDATURE_UUID}`
 const LISTE_CANDIDATURE = `${ORGANISME}/recrutements/${RECRUTEMENT_UUID}/liste/candidatures/${CANDIDATURE_UUID}`
 
-const RECRUTEMENT_SCOPE: ActivityLinkScope = { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID }
+const RECRUTEMENT_SCOPE: ActivityLinkScope = { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID, canCustomizeRecrutementEtapes: true }
 
 function path(link: ActivityLink, scope: ActivityLinkScope): string | undefined {
   const location = activityLocation(link, scope)
@@ -37,6 +37,12 @@ describe('activityLocation', () => {
     const link: ActivityLink = { target: 'documents', candidatureUuid: CANDIDATURE_UUID }
 
     expect(path(link, { ...RECRUTEMENT_SCOPE, candidaturesLayout: 'liste' })).toBe(`${LISTE_CANDIDATURE}/documents`)
+  })
+
+  it('leads nowhere for the etapes of a recrutement the user cannot customize', () => {
+    const link: ActivityLink = { target: 'recrutementEtapes', recrutementUuid: RECRUTEMENT_UUID }
+
+    expect(path(link, { ...RECRUTEMENT_SCOPE, canCustomizeRecrutementEtapes: false })).toBeUndefined()
   })
 
   it('leads nowhere for a candidature outside a recrutement', () => {

@@ -50,6 +50,25 @@ function conversationLink(activity: Activity, conversationUuid: string | undefin
     : undefined
 }
 
+function etapesLink(activity: Activity): ActivityLink | undefined {
+  switch (activity.object_type) {
+    case 'recrutement':
+      return { target: 'recrutementEtapes', recrutementUuid: activity.object_id }
+    case 'organisme':
+      return { target: 'organismeEtapes' }
+    default:
+      return undefined
+  }
+}
+
+function recrutementEtapesLink(activity: Activity): ActivityLink | undefined {
+  return activity.object_type === 'recrutement' ? etapesLink(activity) : undefined
+}
+
+function tagsLink(activity: Activity): ActivityLink | undefined {
+  return activity.object_type === 'organisme' ? { target: 'organismeTags' } : undefined
+}
+
 function of(parts: Parts): Parts {
   return [text(preposition(parts[0]?.text ?? '')), ...parts]
 }
@@ -70,8 +89,8 @@ function roleLabel(role: string): string {
   return ROLE_LABELS[role] ?? role
 }
 
-function quoted(name: string): Parts {
-  return [text('« '), strong(name), text(' »')]
+function quoted(name: string, link?: ActivityLink): Parts {
+  return [text('« '), linked(name, link), text(' »')]
 }
 
 function aboutCandidat(activity: Activity, context: ActivityContext, link: 'à' | 'sur' | 'avec' | 'de'): Parts {
@@ -86,9 +105,9 @@ function causeParts(activity: Activity): Parts {
   return cause ? [text(` — ${CAUSE_LABELS[cause]}`)] : []
 }
 
-function tagChange(verb: string, activity: Activity, complement: Parts): Parts {
+function tagChange(verb: string, activity: Activity, complement: Parts, link?: ActivityLink): Parts {
   const { name } = activity.details
-  const tag = name ? [text(`${verb} l'étiquette `), strong(name)] : [text(`${verb} une étiquette`)]
+  const tag = name ? [text(`${verb} l'étiquette `), linked(name, link)] : [text(`${verb} une étiquette`)]
   return [...tag, ...complement, ...causeParts(activity)]
 }
 
@@ -111,15 +130,18 @@ function noteShared(activity: Activity, context: ActivityContext): Parts {
   return [text('a partagé une note'), ...aboutCandidat(activity, context, 'sur'), text(' avec l\'équipe')]
 }
 
-function etape(verb: string): PhraseBuilder {
-  return ({ details: { name } }) => name ? [text(`${verb} l'étape `), ...quoted(name)] : [text(`${verb} une étape`)]
+function etape(verb: string, link: (activity: Activity) => ActivityLink | undefined = etapesLink): PhraseBuilder {
+  return activity => activity.details.name
+    ? [text(`${verb} l'étape `), ...quoted(activity.details.name, link(activity))]
+    : [text(`${verb} une étape`)]
 }
 
-function etapeRenamed({ details: { name, old_name: oldName } }: Activity): Parts {
+function etapeRenamed(activity: Activity): Parts {
+  const { name, old_name: oldName } = activity.details
   if (!name || !oldName) {
     return [text('a renommé une étape')]
   }
-  return [text('a renommé l\'étape '), ...quoted(oldName), text(' en '), ...quoted(name)]
+  return [text('a renommé l\'étape '), ...quoted(oldName), text(' en '), ...quoted(name, etapesLink(activity))]
 }
 
 function membreWithRole(verb: string): PhraseBuilder {
@@ -140,17 +162,19 @@ function membreRoleChange(activity: Activity): Parts {
   return [text('a passé '), ...membre(activity), text(` ${preposition(roleLabel(oldRole))}${roleLabel(oldRole)} à ${roleLabel(role)}`)]
 }
 
-function tagUpdated({ details: { name, old_name: oldName, old_color: oldColor } }: Activity): Parts {
+function tagUpdated(activity: Activity): Parts {
+  const { name, old_name: oldName, old_color: oldColor } = activity.details
   if (!name) {
     return [text('a modifié une étiquette')]
   }
+  const tag = linked(name, tagsLink(activity))
   if (oldName) {
-    return [text('a renommé l\'étiquette '), strong(oldName), text(' en '), strong(name), ...(oldColor ? [text(' et changé sa couleur')] : [])]
+    return [text('a renommé l\'étiquette '), strong(oldName), text(' en '), tag, ...(oldColor ? [text(' et changé sa couleur')] : [])]
   }
   if (oldColor) {
-    return [text('a changé la couleur de l\'étiquette '), strong(name)]
+    return [text('a changé la couleur de l\'étiquette '), tag]
   }
-  return [text('a modifié l\'étiquette '), strong(name)]
+  return [text('a modifié l\'étiquette '), tag]
 }
 
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
@@ -188,20 +212,20 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   AgentRecrutementEtiquettePosee: activity => tagChange('a attribué', activity, [text(' à '), ...membre(activity)]),
   AgentRecrutementEtiquetteRetiree: activity => tagChange('a retiré', activity, [text(' '), ...of(membre(activity))]),
   EtapeAjoutee: etape('a ajouté'),
-  EtapeSupprimee: etape('a supprimé'),
+  EtapeSupprimee: etape('a supprimé', recrutementEtapesLink),
   EtapeReordonnee: etape('a déplacé'),
   EtapeRenommee: etapeRenamed,
-  RecrutementEtapesReinitialisees: () => [text('a réinitialisé le processus du recrutement')],
+  RecrutementEtapesReinitialisees: activity => [text('a réinitialisé le '), linked('processus', etapesLink(activity)), text(' du recrutement')],
   OrganismeCree: () => [text('a créé l\'organisme')],
   OrganismeModifie: () => [text('a modifié l\'organisme')],
-  OrganismeEtapesInitialises: () => [text('a initialisé les étapes de recrutement')],
+  OrganismeEtapesInitialises: activity => [text('a initialisé les '), linked('étapes de recrutement', etapesLink(activity))],
   AgentOrganismeRoleAttache: (activity) => {
     const { role } = activity.details
     return [text('a ajouté '), ...membre(activity), text(' à l\'organisme'), ...(role ? [text(` comme ${roleLabel(role)}`)] : [])]
   },
   AgentOrganismeRoleModifie: membreRoleChange,
   AgentOrganismeRoleRevoque: activity => [text('a révoqué '), ...membre(activity)],
-  TagCree: activity => tagChange('a créé', activity, []),
+  TagCree: activity => tagChange('a créé', activity, [], tagsLink(activity)),
   TagModifie: tagUpdated,
   TagSupprime: activity => tagChange('a supprimé', activity, []),
 }
