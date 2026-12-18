@@ -1,23 +1,24 @@
 import type { ActivityEventName } from '../types'
 
-const ADDED_ICON = 'ri:add-line'
-const EDITED_ICON = 'ri:edit-line'
-const REMOVED_ICON = 'ri:delete-bin-line'
+const CANDIDATURE_ETAPE_ICON = 'ri:arrow-left-right-line'
+const MESSAGE_ICON = 'ri:message-2-line'
+const NOTE_ICON = 'ri:draft-line'
+const TAG_ICON = 'ri:bookmark-line'
 
 export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
-  CandidatureEtapeModifiee: 'ri:arrow-left-right-line',
-  MotifRefusModifie: EDITED_ICON,
-  ConversationCreee: 'ri:chat-new-line',
-  MessageCree: 'ri:message-2-line',
-  NoteAjoutee: ADDED_ICON,
-  NoteEditee: EDITED_ICON,
-  NoteSupprimee: REMOVED_ICON,
-  NotePartagee: 'ri:team-line',
-  DocumentAjoute: ADDED_ICON,
-  CandidatureEtiquettePosee: ADDED_ICON,
-  CandidatureEtiquetteRetiree: REMOVED_ICON,
-  NoteEtiquettePosee: ADDED_ICON,
-  NoteEtiquetteRetiree: REMOVED_ICON,
+  CandidatureEtapeModifiee: CANDIDATURE_ETAPE_ICON,
+  MotifRefusModifie: CANDIDATURE_ETAPE_ICON,
+  ConversationCreee: MESSAGE_ICON,
+  MessageCree: MESSAGE_ICON,
+  NoteAjoutee: NOTE_ICON,
+  NoteEditee: NOTE_ICON,
+  NoteSupprimee: NOTE_ICON,
+  NotePartagee: NOTE_ICON,
+  DocumentAjoute: NOTE_ICON,
+  CandidatureEtiquettePosee: TAG_ICON,
+  CandidatureEtiquetteRetiree: TAG_ICON,
+  NoteEtiquettePosee: TAG_ICON,
+  NoteEtiquetteRetiree: TAG_ICON,
 }
 
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
