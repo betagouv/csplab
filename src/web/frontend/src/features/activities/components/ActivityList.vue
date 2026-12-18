@@ -186,7 +186,7 @@ function author(activity: Activity): string {
 
 .activity-list__link {
   font-weight: var(--csp-font-weight-bold);
-  color: inherit;
+  color: var(--text-action-high-blue-france);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 
