@@ -2,11 +2,34 @@
 
 Périmètre actif : suivi des candidatures et messages, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`). Liste montée ; détail et conversations à venir.
 Passe en cours : Aucune
-Décisions actées : reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Décisions actées : pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
 Options ouvertes : aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Date sur les cartes, panneau « Filtres » retiré (18 décembre 2026)
+
+Décisions d'Alice sur les deux points ouverts :
+
+- Chaque carte affiche sa date : « Dernière activité : hier » pour une candidature, « Sauvegardée :
+  aujourd'hui » pour une offre. La dernière activité suit la spec « espace candidat » : dépôt,
+  changement de statut candidat, message reçu ou envoyé, retrait. « Aujourd'hui » est figé au
+  17 décembre 2026 (`MAINTENANT_SUIVI`).
+- Le tri s'appelle « Dernière activité » (par défaut) ou « Conversations non lues ».
+- Plus de bouton ni de panneau « Filtres ». Seul l'encart filtre la vue ; l'étiquette « Vue
+  filtrée » permet de revenir à toute la liste.
+
+Écarts entre la spec « espace candidat » (PDF partagé par Alice le 18 décembre) et les maquettes
+Figma de novembre, suivies ici. À trancher :
+
+- Liste : la spec veut les candidatures seules, les « Terminées » repliées en bas ; les maquettes
+  ont les offres sauvegardées et des onglets d'états.
+- Statuts : la spec dit Reçue, En cours d'examen, Non retenue, Retenue, Offre close, Désistement ;
+  les maquettes disent Envoyée, Proposition d'embauche, Retirée.
+- Menu du bas : la spec n'en veut pas ; les maquettes en ont un.
+- Le candidat qui ouvre lui-même une conversation : « à trancher » dans la spec, peut-être
+  seulement à partir de l'entretien.
 
 ## Onglets, encart, tri et filtres dans la liste (17 décembre 2026)
 

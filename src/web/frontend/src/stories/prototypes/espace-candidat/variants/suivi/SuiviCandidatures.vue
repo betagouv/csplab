@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import type { CategorieId } from '../../data/suiviMock'
+import type { CategorieId, Opportunite } from '../../data/suiviMock'
 import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
 import { computed, ref } from 'vue'
 import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspCheckbox from '@/components/base/CspCheckbox/CspCheckbox.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
-import CspFiltersDrawer from '@/components/base/CspFiltersDrawer/CspFiltersDrawer.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
 import CspTabsList from '@/components/base/CspTabs/CspTabsList.vue'
@@ -34,29 +32,13 @@ const onglet = ref<CategorieId>('toutes')
 
 type Tri = 'recentes' | 'non_lues'
 const TRIS: { value: Tri, label: string }[] = [
-  { value: 'recentes', label: 'Les plus récentes' },
+  { value: 'recentes', label: 'Dernière activité' },
   { value: 'non_lues', label: 'Conversations non lues' },
 ]
 const tri = ref<Tri>('recentes')
 
-const filtresOuverts = ref(false)
-const nonLuesChoisi = ref(false)
+// Le seul filtre vient de l'encart : il n'y a plus de panneau « Filtres » (Alice, 18/12/2026).
 const nonLuesSeulement = ref(false)
-
-function ouvrirFiltres() {
-  nonLuesChoisi.value = nonLuesSeulement.value
-  filtresOuverts.value = true
-}
-
-function appliquerFiltres() {
-  nonLuesSeulement.value = nonLuesChoisi.value
-  filtresOuverts.value = false
-}
-
-function reinitialiserFiltres() {
-  nonLuesChoisi.value = false
-  appliquerFiltres()
-}
 
 const totalNonLues = dansCategorie('toutes').reduce((total, o) => total + o.conversationsNonLues, 0)
 
@@ -65,12 +47,12 @@ function voirNonLues() {
   nonLuesSeulement.value = true
 }
 
-// Les données sont déjà rangées de la plus récente à la plus ancienne.
+const parDate = (a: Opportunite, b: Opportunite) => b.derniereActivite.getTime() - a.derniereActivite.getTime()
+const nonLue = (o: Opportunite) => Number(o.conversationsNonLues > 0)
+
 const resultats = computed(() => {
   const liste = dansCategorie(onglet.value).filter(o => !nonLuesSeulement.value || o.conversationsNonLues > 0)
-  return tri.value === 'non_lues'
-    ? liste.sort((a, b) => Number(b.conversationsNonLues > 0) - Number(a.conversationsNonLues > 0))
-    : liste
+  return liste.sort((a, b) => tri.value === 'non_lues' ? nonLue(b) - nonLue(a) || parDate(a, b) : parDate(a, b))
 })
 
 const total = computed(() => `${resultats.value.length} ${resultats.value.length > 1 ? 'opportunités' : 'opportunité'}`)
@@ -130,14 +112,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
                 size="sm"
                 :options="TRIS"
               />
-              <CspButton
-                variant="tertiary"
-                size="sm"
-                icon="ri:filter-line"
-                is-icon-left
-                :label="nonLuesSeulement ? 'Filtres (1)' : 'Filtres'"
-                @click="ouvrirFiltres"
-              />
             </div>
 
             <div
@@ -150,7 +124,7 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
                 size="sm"
                 label="Conversations non lues"
                 dismiss-label="Retirer le filtre Conversations non lues"
-                @dismiss="reinitialiserFiltres"
+                @dismiss="nonLuesSeulement = false"
               />
             </div>
 
@@ -170,18 +144,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
     </main>
 
     <MenuBasMobile />
-
-    <CspFiltersDrawer
-      v-model:open="filtresOuverts"
-      :can-reset="nonLuesChoisi || nonLuesSeulement"
-      @apply="appliquerFiltres"
-      @reset="reinitialiserFiltres"
-    >
-      <CspCheckbox
-        v-model="nonLuesChoisi"
-        label="Avec une conversation non lue"
-      />
-    </CspFiltersDrawer>
   </div>
 </template>
 

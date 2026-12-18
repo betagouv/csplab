@@ -2,6 +2,11 @@
 // sont ceux des maquettes ; les cartes que les maquettes comptent sans les montrer (une envoyée,
 // trois archivées) viennent de espaceMock.ts.
 
+// « Maintenant » figé pour que « aujourd'hui » et « hier » ne bougent pas d'un jour à l'autre.
+export const MAINTENANT_SUIVI = new Date(2026, 11, 17, 10, 30)
+
+const d = (mois: number, jour: number) => new Date(2026, mois - 1, jour, 9, 0)
+
 export type StatutSuivi
   = | 'sauvegardee'
     | 'envoyee'
@@ -17,6 +22,9 @@ export interface Opportunite {
   organisme: string
   statut: StatutSuivi
   conversationsNonLues: number
+  // Offre : date de sauvegarde. Candidature : dernière activité au sens de la spec (dépôt, changement
+  // de statut, message reçu ou envoyé, retrait).
+  derniereActivite: Date
 }
 
 export type CategorieId = 'toutes' | 'sauvegardees' | 'envoyees' | 'en_cours_examen' | 'proposition' | 'archivees'
@@ -55,6 +63,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Université de Bordeaux',
     statut: 'sauvegardee',
     conversationsNonLues: 0,
+    derniereActivite: d(12, 17),
   },
   {
     id: 'instructeur-gironde',
@@ -62,6 +71,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Préfecture de la Gironde',
     statut: 'en_cours_examen',
     conversationsNonLues: 1,
+    derniereActivite: d(12, 16),
   },
   {
     id: 'instructeur-bordeaux',
@@ -69,6 +79,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Université de Bordeaux',
     statut: 'en_cours_examen',
     conversationsNonLues: 0,
+    derniereActivite: d(12, 12),
   },
   {
     id: 'chef-projet-si',
@@ -76,6 +87,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Direction interministérielle du numérique',
     statut: 'en_cours_examen',
     conversationsNonLues: 1,
+    derniereActivite: d(12, 9),
   },
   {
     id: 'rh',
@@ -83,6 +95,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Conseil départemental du Rhône',
     statut: 'envoyee',
     conversationsNonLues: 0,
+    derniereActivite: d(12, 2),
   },
   {
     id: 'paie',
@@ -90,6 +103,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Centre hospitalier de Valence',
     statut: 'non_retenue',
     conversationsNonLues: 0,
+    derniereActivite: d(11, 28),
   },
   {
     id: 'communication',
@@ -97,6 +111,7 @@ export const opportunites: Opportunite[] = [
     organisme: 'Ville de Nantes',
     statut: 'offre_close',
     conversationsNonLues: 0,
+    derniereActivite: d(11, 20),
   },
   {
     id: 'analyste',
@@ -104,5 +119,6 @@ export const opportunites: Opportunite[] = [
     organisme: 'Insee',
     statut: 'retiree',
     conversationsNonLues: 0,
+    derniereActivite: d(11, 5),
   },
 ]

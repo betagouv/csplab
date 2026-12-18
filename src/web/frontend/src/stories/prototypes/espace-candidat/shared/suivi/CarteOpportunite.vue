@@ -4,7 +4,8 @@ import { computed, ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
-import { statutSuiviMeta } from '../../data/suiviMock'
+import { formaterActivite } from '../../data/format'
+import { MAINTENANT_SUIVI, statutSuiviMeta } from '../../data/suiviMock'
 
 const props = defineProps<{
   opportunite: Opportunite
@@ -15,6 +16,7 @@ const statut = computed(() =>
 )
 const nonLues = computed(() => props.opportunite.conversationsNonLues)
 const sauvegardee = ref(true)
+const quand = computed(() => formaterActivite(props.opportunite.derniereActivite, MAINTENANT_SUIVI))
 </script>
 
 <template>
@@ -25,6 +27,7 @@ const sauvegardee = ref(true)
     <div class="carte__textes">
       <span class="carte__intitule">{{ opportunite.intitule }}</span>
       <span class="carte__organisme">{{ opportunite.organisme }}</span>
+      <span class="carte__date">Sauvegardée : {{ quand }}</span>
     </div>
     <div class="carte__actions">
       <CspButton
@@ -51,12 +54,14 @@ const sauvegardee = ref(true)
       <span class="carte__textes">
         <span class="carte__organisme">{{ opportunite.organisme }}</span>
         <span class="carte__intitule">{{ opportunite.intitule }}</span>
-        <CspBadge
-          class="carte__statut"
-          :label="statut.label"
-          :type="statut.ton"
-          :with-icon="false"
-        />
+        <span class="carte__statut">
+          <CspBadge
+            :label="statut.label"
+            :type="statut.ton"
+            :with-icon="false"
+          />
+          <span class="carte__date">Dernière activité : {{ quand }}</span>
+        </span>
       </span>
       <CspIcon
         name="ri:arrow-right-s-line"
@@ -78,6 +83,8 @@ const sauvegardee = ref(true)
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
 .carte {
   width: 100%;
   padding: var(--csp-space-4) var(--csp-space-3);
@@ -135,7 +142,25 @@ const sauvegardee = ref(true)
 }
 
 .carte__statut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--csp-space-1) var(--csp-space-3);
   margin: var(--csp-space-3) 0 0;
+}
+
+// Téléphone : la date toujours sous l'étiquette, quelle que soit sa longueur.
+@include bp.below(bp.$md) {
+  .carte__statut {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.carte__date {
+  font-size: var(--csp-font-size-xs);
+  line-height: 1.25rem;
+  color: var(--text-mention-grey);
 }
 
 .carte__actions {
