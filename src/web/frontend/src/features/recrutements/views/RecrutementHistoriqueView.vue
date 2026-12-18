@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import ActivityHistorySection from '@/features/activities/components/ActivityHistorySection.vue'
+import { can } from '@/utils/authorizedActions'
 import { useRecrutementActivities } from '../composables/useRecrutementActivities'
+import { useRecrutementDetail } from '../composables/useRecrutementDetail'
 
 const props = defineProps<{
   organismeUuid: string
@@ -8,6 +11,14 @@ const props = defineProps<{
 }>()
 
 const { page, activities, count, pending, error } = useRecrutementActivities(() => props)
+
+const { recrutementDetail } = useRecrutementDetail(() => props)
+
+const scope = computed(() => ({
+  organismeUuid: props.organismeUuid,
+  recrutementUuid: props.recrutementUuid,
+  canCustomizeRecrutementEtapes: can(recrutementDetail.value?.authorized_actions, 'update_recrutement_etapes'),
+}))
 </script>
 
 <template>
@@ -17,7 +28,7 @@ const { page, activities, count, pending, error } = useRecrutementActivities(() 
     description="Assurer la traçabilité des modifications, des accès et des opérations réalisées par l'équipe de recrutement."
     empty-title="Aucune activité sur ce recrutement."
     context="recrutement"
-    :scope="{ organismeUuid, recrutementUuid }"
+    :scope="scope"
     :activities="activities"
     :count="count"
     :pending="pending"

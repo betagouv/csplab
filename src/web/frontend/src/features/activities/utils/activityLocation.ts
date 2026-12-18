@@ -14,17 +14,20 @@ export interface ActivityLinkScope {
   organismeUuid: string
   recrutementUuid?: string
   candidaturesLayout?: CandidaturesLayoutName
+  canCustomizeRecrutementEtapes?: boolean
 }
 
 export function activityLocation(link: ActivityLink, scope: ActivityLinkScope): RouteLocationRaw | undefined {
-  const { organismeUuid, recrutementUuid, candidaturesLayout = 'kanban' } = scope
+  const { organismeUuid, recrutementUuid, candidaturesLayout = 'kanban', canCustomizeRecrutementEtapes = false } = scope
   switch (link.target) {
     case 'organismeEtapes':
       return { name: ORGANISME_TAB_ROUTE_NAMES.etapes, params: { organismeUuid } }
     case 'organismeTags':
       return { name: ORGANISME_TAB_ROUTE_NAMES.tags, params: { organismeUuid } }
     case 'recrutementEtapes':
-      return { name: RECRUTEMENT_ETAPES_ROUTE_NAME, params: { organismeUuid, recrutementUuid: link.recrutementUuid } }
+      return canCustomizeRecrutementEtapes
+        ? { name: RECRUTEMENT_ETAPES_ROUTE_NAME, params: { organismeUuid, recrutementUuid: link.recrutementUuid } }
+        : undefined
   }
   if (!recrutementUuid) {
     return undefined

@@ -1,7 +1,7 @@
 import type { Activity } from '../types'
 import type { ActivityContext } from './activityPhrase'
 import { describe, expect, it } from 'vitest'
-import { ACTIVITE, CANDIDATURE_ALICE } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
 import { CONVERSATION_UUID } from '@/test/fixtures/messages'
 import { activityPhrase } from './activityPhrase'
 
@@ -164,7 +164,7 @@ describe('activityPhrase', () => {
       ['EtapeAjoutee', { name: 'Test' }, 'a ajouté l\'étape «\u00A0[Test]\u00A0»'],
       ['EtapeSupprimee', { name: 'Test' }, 'a supprimé l\'étape «\u00A0[Test]\u00A0»'],
       ['EtapeReordonnee', { name: 'Test' }, 'a déplacé l\'étape «\u00A0[Test]\u00A0»'],
-      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le processus du recrutement'],
+      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le [processus] du recrutement'],
     ] as const)('describes %s', (event_name, details, expected) => {
       expect(phrase({ event_name, details, membre_prenom: 'Abbu', membre_nom: 'Daï' }, 'recrutement')).toBe(expected)
     })
@@ -180,6 +180,12 @@ describe('activityPhrase', () => {
       expect(phrase({ event_name: 'AgentRecrutementRevoque' }, 'recrutement')).toBe('a retiré un membre de l\'équipe')
     })
 
+    it('leads an etape to the process of its recrutement, even once deleted', () => {
+      const etapeDeleted: Partial<Activity> = { event_name: 'EtapeSupprimee', object_type: 'recrutement', object_id: RECRUTEMENT_UUID, details: { name: 'Test technique' } }
+
+      expect(link(etapeDeleted, 'recrutement')).toEqual({ target: 'recrutementEtapes', recrutementUuid: RECRUTEMENT_UUID })
+    })
+
     it('quotes the former and new names of a renamed etape', () => {
       expect(phrase({ event_name: 'EtapeRenommee', details: { name: 'Entretien RH', old_name: 'Entretien' } }, 'recrutement'))
         .toBe('a renommé l\'étape «\u00A0[Entretien]\u00A0» en «\u00A0[Entretien RH]\u00A0»')
@@ -189,7 +195,7 @@ describe('activityPhrase', () => {
   describe('in the organisme history', () => {
     it.each([
       ['OrganismeModifie', {}, 'a modifié l\'organisme'],
-      ['OrganismeEtapesInitialises', {}, 'a initialisé les étapes de recrutement'],
+      ['OrganismeEtapesInitialises', {}, 'a initialisé les [étapes de recrutement]'],
       ['AgentOrganismeRoleAttache', { role: 'agent' }, 'a ajouté [Alice Solhiac] à l\'organisme comme Agent'],
       ['AgentOrganismeRoleRevoque', {}, 'a révoqué [Alice Solhiac]'],
       ['TagModifie', { name: 'Expert senior', old_name: 'Expert' }, 'a renommé l\'étiquette [Expert] en [Expert senior]'],
@@ -213,6 +219,20 @@ describe('activityPhrase', () => {
     it('gives the category of a tag created', () => {
       expect(phrase({ event_name: 'TagCree', details: { name: 'Expert', category: 'candidature' } }, 'organisme'))
         .toBe('a créé l\'étiquette [Expert] (Candidature)')
+    })
+
+    it('leads an etape of the organisme to its etapes, unless deleted', () => {
+      const etape: Partial<Activity> = { object_type: 'organisme', details: { name: 'Contrôle financier' } }
+
+      expect(link({ ...etape, event_name: 'EtapeAjoutee' }, 'organisme')).toEqual({ target: 'organismeEtapes' })
+      expect(link({ ...etape, event_name: 'EtapeSupprimee' }, 'organisme')).toBeUndefined()
+    })
+
+    it('leads a tag to the tags of the organisme, unless deleted', () => {
+      const tag: Partial<Activity> = { object_type: 'organisme', details: { name: 'Expert' } }
+
+      expect(link({ ...tag, event_name: 'TagCree' }, 'organisme')).toEqual({ target: 'organismeTags' })
+      expect(link({ ...tag, event_name: 'TagSupprime' }, 'organisme')).toBeUndefined()
     })
 
     it('says a tag was renamed and recoloured at once', () => {
