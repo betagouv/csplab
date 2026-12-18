@@ -16,7 +16,7 @@ Synthèse de la présentation du 17/12/2026 (Hex `1797517785246-18841`) et de la
 - L'autorisation est une contrainte ajoutée au cycle de vie de l'offre (un seul formulaire), paramétrable au niveau de l'organisme avec des valideurs nominatifs.
 - Fréquence attendue : quelques demandes par jour dans un organisme mature (SPM), jusqu'à une dizaine par jour dans un ministère à services déconcentrés.
 - Une fois l'autorisation accordée (y compris offre en ligne), les 7 champs soumis à autorisation restent verrouillés (`champsVerrouilles`).
-- Trois axes montés dans `Prototypes/Offres avec autorisation/Compositions` (`CompositionsAutorisation.stories.ts`) et exposés dans `OffresAvecAutorisation.stories.ts` :
+- Trois axes montés dans `Prototypes/Offre (avec autorisation)/Compositions` (`CompositionsAutorisation.stories.ts`) et paramétrables dans `Prototypes/Offre (avec autorisation)/Écrans` (`OffresAvecAutorisation.stories.ts`) :
   1. Entrée valideur (`validatorEntry`) : vue dédiée « Autorisations » dans la barre latérale (`AutorisationsListe.vue`, onglets `À traiter` / `Traitées`, colonne `Références poste`), onglet « À autoriser » dans « Mes offres d'emploi », ou filtre rapide « À autoriser par moi » dans « En préparation ».
   2. Poste de décision du valideur (`validatorWorkspace`) : saisie des 3 références réservées au valideur (`Code poste`, `Groupe RIFSEEP`, `Cycle de travail`) directement dans l'onglet Autorisation sous les champs examinés (`integrated`), face au lien de renvoi vers l'onglet Annonce (`linked`). Angles droits DSFR restaurés sur les cadres d'`OngletAutorisation.vue`.
   3. Lisibilité des champs verrouillés côté rédacteur (`authorizationMark` + `placement`) : bandeau unique et icône cadenas discrète sans pastille répétée (`lock-only`), étape dédiée « Le recrutement à autoriser » (`en_tete`), ou mention grise par champ (`mention`).
@@ -35,10 +35,11 @@ Sujets hors création d'offres extraits sur leurs branches dédiées depuis `ori
 
 ## Stories exposées dans ce dossier
 
-- `Prototypes/Offre (sans autorisation)/Compositions` (`prototypes-offre-compositions`) : briques isolées manipulables via Controls Storybook (`EtapesFormulaire`, `NiveauxCompetences`, `LargeursChamps`, `BarreActionsAutosave`, `SectionLectureOffre`, `LieuxExercice`).
-- `Prototypes/Offre (sans autorisation)/Écrans` (`prototypes-offre-ecrans`) : parcours sans autorisation assemblé (`ListeOffres`, `FormulaireBrouillon`, `FormulaireEnvironnement`, `FormulaireMode`, `ApercuPublication`, `PageOffre`).
-- `Prototypes/Offres sans autorisation (MVP)` (`prototypes-offre-mvp`) : ensemble des identifiants de stories référencés par les User Stories #2929 à #3014, branchés sur le code harmonisé (`withAuthorization = false`).
-- `Prototypes/Offres avec autorisation` (`prototypes-offre-autorisation`) : parcours avec circuit d'autorisation (`withAuthorization = true`), côtés demandeur et valideur (`Paul Martin`), incluant les retours PO du 16/12/2026.
+- `Prototypes/Offre (sans autorisation)/Compositions` (`prototypes-offre-compositions`) : 6 briques isolées manipulables via Controls Storybook (`EtapesFormulaire`, `NiveauxCompetences`, `LargeursChamps`, `BarreActionsAutosave`, `SectionLectureOffre`, `LieuxExercice`).
+- `Prototypes/Offre (sans autorisation)/Écrans` (`prototypes-offre-ecrans`) : 6 écrans assemblés du parcours sans autorisation (`ListeOffres`, `FormulaireBrouillon`, `FormulaireEnvironnement`, `FormulaireMode`, `ApercuPublication`, `PageOffre`).
+- `Prototypes/Offre (sans autorisation)/Référence US (liens issues)` (`prototypes-offre-mvp`) : 15 stories conservées pour la compatibilité des liens directs dans les issues GitHub ouvertes (#2455, #2929 à #3029), branchées sur le code harmonisé (`withAuthorization = false`).
+- `Prototypes/Offre (avec autorisation)/Compositions` (`prototypes-offre-autorisation-compositions`) : 3 pistes isolées manipulables via Controls Storybook (`EntreeValideur`, `PosteDecisionValideur`, `SocleVerrouilleRedacteur`).
+- `Prototypes/Offre (avec autorisation)/Écrans` (`prototypes-offre-autorisation`) : 10 écrans assemblés du parcours avec circuit d'autorisation, côtés demandeur et valideur (`Paul Martin`), variantes commutables dans Controls.
 
 ## Retours PO sur le parcours avec autorisation (16/12/2026)
 

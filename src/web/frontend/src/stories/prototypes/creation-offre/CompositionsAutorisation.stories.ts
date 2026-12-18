@@ -24,7 +24,7 @@ function findOffer(id: string): Offre {
 }
 
 const meta = {
-  title: 'Prototypes/Offres avec autorisation/Compositions',
+  title: 'Prototypes/Offre (avec autorisation)/Compositions',
   id: 'prototypes-offre-autorisation-compositions',
   parameters: {
     layout: 'padded',

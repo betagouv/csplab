@@ -1,6 +1,7 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import type { PlacementSocle } from './variants/mvp/etapes'
-import type { ApprovalPlacement, AuthorizationMark, ValidatorEntry, ValidatorWorkspace } from './variants/mvp/nav'
+import type { ApprovalPlacement, AuthorizationMark, Ecran, ValidatorEntry, ValidatorWorkspace } from './variants/mvp/nav'
+import { computed } from 'vue'
 import AtsApp from './variants/mvp/AtsApp.vue'
 
 interface StoryArgs {
@@ -12,15 +13,13 @@ interface StoryArgs {
 }
 
 const meta = {
-  title: 'Prototypes/Offres avec autorisation',
+  title: 'Prototypes/Offre (avec autorisation)/Écrans',
   id: 'prototypes-offre-autorisation',
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'Organisme avec un circuit d\'autorisation : Bureau recrutement et Bureau budget, en parallèle. Stories 1 à 9 : '
-          + 'Camille Moreau, qui rédige les offres et valide aussi pour le Bureau recrutement. Stories « Valideur » : Paul '
-          + 'Martin (Bureau budget), qui valide les demandes. Hypothèses et décisions : NOTES.md.',
+        component: 'Parcours assemblé avec circuit d\'autorisation (Bureau recrutement et Bureau budget en parallèle). Les variantes d\'exploration (entrée valideur, saisie des références sur place, signalement des champs verrouillés) se basculent depuis les Controls Storybook.',
       },
     },
   },
@@ -85,9 +84,9 @@ const meta = {
     },
   },
   args: {
-    validatorEntry: 'tab' as ValidatorEntry,
-    validatorWorkspace: 'linked' as ValidatorWorkspace,
-    authorizationMark: 'mention' as AuthorizationMark,
+    validatorEntry: 'sidebar' as ValidatorEntry,
+    validatorWorkspace: 'integrated' as ValidatorWorkspace,
+    authorizationMark: 'lock-only' as AuthorizationMark,
     placement: 'sur_place' as PlacementSocle,
     approvalPlacement: 'sidebar' as ApprovalPlacement,
   },
@@ -98,42 +97,30 @@ type Story = StoryObj<StoryArgs>
 
 const VALIDEUR = 'Paul Martin'
 
-function story(depart: Record<string, unknown>, connecte?: string): Story['render'] {
+function story(depart: Ecran | ((args: StoryArgs) => Ecran), connecte?: string): Story['render'] {
   return (args: StoryArgs) => ({
     components: { AtsApp },
-    setup: () => ({ args, depart, connecte }),
-    template: '<AtsApp :depart="depart" :connecte="connecte" :validator-entry="args.validatorEntry" :validator-workspace="args.validatorWorkspace" :placement="args.placement" :authorization-mark="args.authorizationMark" :approval-placement="args.approvalPlacement" />',
+    setup() {
+      const initialScreen = computed(() => (typeof depart === 'function' ? depart(args) : depart))
+      return { args, initialScreen, connecte }
+    },
+    template: '<AtsApp :key="args.validatorEntry" :depart="initialScreen" :connecte="connecte" :validator-entry="args.validatorEntry" :validator-workspace="args.validatorWorkspace" :placement="args.placement" :authorization-mark="args.authorizationMark" :approval-placement="args.approvalPlacement" />',
   })
 }
 
 export const MesOffres: Story = { name: '1. Mes offres d\'emploi', render: story({ nom: 'offres' }) }
-export const Creer: Story = { name: '2. Créer une offre', render: story({ nom: 'creation' }) }
-export const Brouillon: Story = { name: '3. Brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
-export const DemandePossible: Story = { name: '4. Prête pour la demande d\'autorisation', render: story({ nom: 'offre', id: 'OFF-2026-0145', section: 'autorisation' }) }
-export const EnAttente: Story = { name: '5. En attente d\'autorisation', render: story({ nom: 'offre', id: 'OFF-2026-0148' }) }
-export const Correction: Story = { name: '6. Correction demandée', render: story({ nom: 'offre', id: 'OFF-2026-0153' }) }
-export const AutoriseeACompleter: Story = { name: '7. Autorisée, à compléter avant de publier', render: story({ nom: 'offre', id: 'OFF-2026-0159' }) }
-export const Autorisee: Story = { name: '8. Autorisée, prête à publier', render: story({ nom: 'offre', id: 'OFF-2026-0158' }) }
-export const Refusee: Story = { name: '9. Refusée', render: story({ nom: 'offre', id: 'OFF-2026-0140' }) }
-export const ValideurListe: Story = { name: 'Valideur 1. Mes demandes à autoriser (onglet)', render: story({ nom: 'offres' }, VALIDEUR) }
-export const ValideurVueDediee: Story = {
-  name: 'Valideur 1 bis. File dédiée « Autorisations » (barre latérale)',
-  args: { validatorEntry: 'sidebar', validatorWorkspace: 'integrated', authorizationMark: 'lock-only' },
-  render: story({ nom: 'autorisations' }, VALIDEUR),
+export const Brouillon: Story = { name: '2. Formulaire : brouillon à compléter', render: story({ nom: 'rediger', id: 'OFF-2026-0151' }) }
+export const DemandePossible: Story = { name: '3. Demande prête à envoyer', render: story({ nom: 'offre', id: 'OFF-2026-0145', section: 'autorisation' }) }
+export const EnAttente: Story = { name: '4. En attente d\'autorisation (demandeur)', render: story({ nom: 'offre', id: 'OFF-2026-0148' }) }
+export const Correction: Story = { name: '5. Correction demandée', render: story({ nom: 'offre', id: 'OFF-2026-0153' }) }
+export const AutoriseeACompleter: Story = { name: '6. Autorisée, à compléter avant de publier', render: story({ nom: 'rediger', id: 'OFF-2026-0159' }) }
+export const Autorisee: Story = { name: '7. Autorisée, prête à publier', render: story({ nom: 'offre', id: 'OFF-2026-0158' }) }
+export const Refusee: Story = { name: '8. Refusée', render: story({ nom: 'offre', id: 'OFF-2026-0140' }) }
+export const ValideurListe: Story = {
+  name: '9. Valideur : file des demandes à autoriser',
+  render: story(args => (args.validatorEntry === 'sidebar' ? { nom: 'autorisations' } : { nom: 'offres' }), VALIDEUR),
 }
-export const ValideurFiltrePreparation: Story = {
-  name: 'Valideur 1 ter. Filtre dans « En préparation »',
-  args: { validatorEntry: 'filter', validatorWorkspace: 'integrated', authorizationMark: 'lock-only' },
-  render: story({ nom: 'offres' }, VALIDEUR),
-}
-export const Valideur: Story = { name: 'Valideur 2. Vérifier une demande (renvoi Annonce)', render: story({ nom: 'offre', id: 'OFF-2026-0160' }, VALIDEUR) }
-export const ValideurPosteIntegre: Story = {
-  name: 'Valideur 2 bis. Vérifier et renseigner les références sur place',
-  args: { validatorEntry: 'sidebar', validatorWorkspace: 'integrated', authorizationMark: 'lock-only' },
+export const Valideur: Story = {
+  name: '10. Valideur : examiner une demande et décider',
   render: story({ nom: 'offre', id: 'OFF-2026-0160', section: 'autorisation' }, VALIDEUR),
-}
-export const SocleVerrouilleSobre: Story = {
-  name: '7 bis. Autorisée (champs verrouillés sans badges répétés)',
-  args: { authorizationMark: 'lock-only', placement: 'sur_place' },
-  render: story({ nom: 'rediger', id: 'OFF-2026-0159' }),
 }
