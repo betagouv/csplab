@@ -34,8 +34,8 @@ describe('activityPhrase', () => {
       .toBe('a ajouté l\'étiquette [Expert] à une note')
   })
 
-  it('has no phrase for an event outside the candidature', () => {
-    expect(phrase({ event_name: 'OrganismeCree' })).toBeUndefined()
+  it('has no phrase for an event shown in no history', () => {
+    expect(phrase({ event_name: 'ProfilAgentCree' })).toBeUndefined()
   })
 
   describe('in the recrutement history', () => {
@@ -71,6 +71,23 @@ describe('activityPhrase', () => {
     it('quotes the former and new names of a renamed etape', () => {
       expect(phrase({ event_name: 'EtapeRenommee', details: { name: 'Entretien RH', old_name: 'Entretien' } }, 'recrutement'))
         .toBe('a renommé l\'étape «\u00A0[Entretien]\u00A0» en «\u00A0[Entretien RH]\u00A0»')
+    })
+  })
+
+  describe('in the organisme history', () => {
+    it('elides the preposition before a former role starting with a vowel', () => {
+      expect(phrase({ event_name: 'AgentOrganismeRoleModifie', membre_prenom: 'Alice', membre_nom: 'Solhiac', details: { role: 'superviseur', old_role: 'agent' } }, 'organisme'))
+        .toBe('a passé [Alice Solhiac] d\'Agent à Superviseur')
+    })
+
+    it('says a tag was renamed and recoloured at once', () => {
+      expect(phrase({ event_name: 'TagModifie', details: { name: 'Expert senior', old_name: 'Expert', old_color: 'bleu' } }, 'organisme'))
+        .toBe('a renommé l\'étiquette [Expert] en [Expert senior] et changé sa couleur')
+    })
+
+    it('says only the colour of a tag changed', () => {
+      expect(phrase({ event_name: 'TagModifie', details: { name: 'Expert', old_color: 'bleu' } }, 'organisme'))
+        .toBe('a changé la couleur de l\'étiquette [Expert]')
     })
   })
 })

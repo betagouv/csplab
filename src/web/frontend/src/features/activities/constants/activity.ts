@@ -9,6 +9,7 @@ const NOTE_ICON = 'ri:draft-line'
 const TAG_ICON = 'ri:bookmark-line'
 const TEAM_ICON = 'ri:group-line'
 const SETTINGS_ICON = 'ri:settings-3-line'
+const ORGANISME_ICON = 'ri:government-line'
 
 export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtapeModifiee: CANDIDATURE_ETAPE_ICON,
@@ -36,6 +37,15 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   EtapeReordonnee: SETTINGS_ICON,
   EtapeRenommee: SETTINGS_ICON,
   RecrutementEtapesReinitialisees: SETTINGS_ICON,
+  OrganismeCree: ORGANISME_ICON,
+  OrganismeModifie: ORGANISME_ICON,
+  OrganismeEtapesInitialises: SETTINGS_ICON,
+  AgentOrganismeRoleAttache: TEAM_ICON,
+  AgentOrganismeRoleModifie: TEAM_ICON,
+  AgentOrganismeRoleRevoque: TEAM_ICON,
+  TagCree: TAG_ICON,
+  TagModifie: TAG_ICON,
+  TagSupprime: TAG_ICON,
 }
 
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'

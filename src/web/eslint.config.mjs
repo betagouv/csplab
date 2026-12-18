@@ -28,7 +28,7 @@ const csplabRules = { rules: { 'no-api-module-mock': noApiModuleMock, 'no-raw-st
 const FEATURE_DEPENDENCIES = {
   'candidatures': ['activities', 'recrutements', 'etapes-recrutement', 'messages', 'tags'],
   'etapes-recrutement': ['recrutements'],
-  'organismes': ['agents'],
+  'organismes': ['activities', 'agents'],
   'recrutements': ['activities', 'agents', 'messages'],
   'equipe-recrutement': ['agents', 'recrutements', 'tags'],
 }

@@ -18,6 +18,7 @@ describe('organisme scoped routes', () => {
     [`/organismes/${ORGANISME_UUID}/accueil`, 'organisme-home'],
     [`/organismes/${ORGANISME_UUID}/etapes`, 'organisme-etapes'],
     [`/organismes/${ORGANISME_UUID}/etiquettes`, 'organisme-tags'],
+    [`/organismes/${ORGANISME_UUID}/historique`, 'organisme-historique'],
     [`/organismes/${ORGANISME_UUID}/recrutements`, 'recrutements'],
     [`/organismes/${ORGANISME_UUID}/recrutements/archives`, 'recrutements-archives'],
     [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}`, 'recrutement-candidatures-kanban'],
