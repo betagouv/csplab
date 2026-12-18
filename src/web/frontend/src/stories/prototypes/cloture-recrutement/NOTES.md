@@ -1,9 +1,10 @@
 # Proto « Clôture d'un recrutement »
 
-Périmètre actif : parcours de clôture et de réouverture d'un recrutement (ticket betagouv/csplab#2455), isolé sur sa propre branche `proto/cloture-recrutement` depuis `proto/creation-offre` (tag `archive/proto-creation-offre-2026-12-17`).
+Statut : À arbitrer
+Périmètre actif : parcours de clôture et de réouverture d'un recrutement.
 Passe en cours : aucune.
 Décisions actées : archivage systématique de l'offre à la clôture, refus des candidatures en cours lorsqu'un candidat est retenu, bandeau et fenêtre de bilan.
-Options ouvertes : réouverture d'un recrutement clos (point 1 du ticket #2455).
+Options ouvertes : réouverture d'un recrutement clos.
 
 Ticket betagouv/csplab#2455. Le cœur du sujet : `vraie-app/ClotureRecrutement.vue` (écrans) et `vraie-app/cloture.ts` (règles).
 
