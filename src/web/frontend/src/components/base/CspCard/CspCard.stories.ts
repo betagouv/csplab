@@ -104,7 +104,7 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCard v-bind="args">
           <p>Contenu principal de la carte, placé dans le slot par défaut.</p>
 
@@ -133,7 +133,7 @@ export const TitleAndDescription: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCard v-bind="args" />
       </div>
     `,
@@ -152,7 +152,7 @@ export const WithLink: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCard v-bind="args">
           <p>La carte entière est cliquable : titre bleu et flèche signalent l'interactivité.</p>
         </CspCard>
@@ -168,7 +168,7 @@ export const WithStartAndEnd: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCard v-bind="args">
           <template #start>
             <!-- Placeholder : remplacer par de futurs CspTag / CspBadge -->
@@ -207,7 +207,7 @@ export const Composition: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCard v-bind="args" :title="null" :description="null">
           <template #title>
             Titre via slot
@@ -234,7 +234,7 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xl">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6); max-width: 36rem;">
         <CspCard
           v-for="v in variants"
           :key="v"
@@ -255,7 +255,7 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xl">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6); max-width: 36rem;">
         <CspCard
           v-for="s in sizes"
           :key="s"

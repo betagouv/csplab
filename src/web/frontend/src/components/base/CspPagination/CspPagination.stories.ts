@@ -23,13 +23,13 @@ function createGalleryRender(demos: PaginationDemo[]) {
       }
     },
     template: `
-      <div class="flex flex-col gap-12 py-4">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-12); padding-block: var(--csp-space-4);">
         <section
           v-for="demo in demos"
           :key="demo.name"
-          class="flex flex-col gap-2"
+          style="display: flex; flex-direction: column; gap: var(--csp-space-2);"
         >
-          <p class="text-sm text-(--text-mention-grey)">{{ demo.name }}</p>
+          <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">{{ demo.name }}</p>
           <CspPagination
             v-model:page="demo.page"
             :page-count="demo.pageCount"

@@ -181,7 +181,7 @@ const meta = {
       return { args, value, handleUpdate }
     },
     template: `
-      <div class="w-96">
+      <div style="width: 24rem;">
         <CspInput
           v-bind="args"
           :model-value="value"
@@ -214,13 +214,13 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-6">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6);">
         <div
           v-for="s in sizes"
           :key="s"
-          class="w-96"
+          style="width: 24rem;"
         >
-          <p class="mb-2">{{ s }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">{{ s }}</p>
           <CspInput
             v-bind="args"
             :size="s"
@@ -239,13 +239,13 @@ export const Types: Story = {
       return { types: TYPES, args }
     },
     template: `
-      <div class="flex flex-col gap-6">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6);">
         <div
           v-for="t in types"
           :key="t"
-          class="w-96"
+          style="width: 24rem;"
         >
-          <p class="mb-2">{{ t }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">{{ t }}</p>
           <CspInput
             v-bind="args"
             :type="t"
@@ -279,7 +279,7 @@ export const WithError: Story = {
       return { args, value }
     },
     template: `
-      <div class="w-96">
+      <div style="width: 24rem;">
         <CspInput
           v-bind="args"
           :model-value="value"

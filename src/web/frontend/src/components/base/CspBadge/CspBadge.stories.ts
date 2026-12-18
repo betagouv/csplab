@@ -175,12 +175,12 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-12); flex-wrap: wrap;">
       <div
         v-for="v in variants"
         :key="v"
       >
-        <p class="mb-2">{{ v }}</p>
+        <p style="margin-bottom: var(--csp-space-2);">{{ v }}</p>
         <CspBadge
           v-bind="args"
           :variant="v"
@@ -199,12 +199,12 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-12); flex-wrap: wrap;">
         <div
           v-for="s in sizes"
           :key="s"
         >
-          <p class="mb-2">{{ s }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">{{ s }}</p>
           <CspBadge
             v-bind="args"
             :size="s"
@@ -223,12 +223,12 @@ export const CustomIcon: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-12); flex-wrap: wrap;">
         <div
           v-for="s in sizes"
           :key="s"
         >
-          <p class="mb-2">{{ s }}</p>
+          <p style="margin-bottom: var(--csp-space-2);">{{ s }}</p>
           <CspBadge
             v-bind="args"
             :size="s"
@@ -248,13 +248,13 @@ export const CustomColor: Story = {
       return { variants: VARIANTS, sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-12">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-12);">
         <div
           v-for="v in variants"
           :key="v"
         >
-          <p class="mb-2">{{ v }}</p>
-          <div class="flex gap-8 flex-wrap">
+          <p style="margin-bottom: var(--csp-space-2);">{{ v }}</p>
+          <div style="display: flex; gap: var(--csp-space-8); flex-wrap: wrap;">
             <CspBadge
               v-for="s in sizes"
               :key="s"
@@ -278,13 +278,13 @@ export const WithType: Story = {
       return { variants: VARIANTS, types: TYPES, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-12); flex-wrap: wrap;">
         <div
           v-for="v in variants"
           :key="v"
         >
-          <p class="mb-2">{{ v }}</p>
-          <div class="flex gap-8 flex-wrap">
+          <p style="margin-bottom: var(--csp-space-2);">{{ v }}</p>
+          <div style="display: flex; gap: var(--csp-space-8); flex-wrap: wrap;">
             <CspBadge
               v-for="t in types"
               :key="t"

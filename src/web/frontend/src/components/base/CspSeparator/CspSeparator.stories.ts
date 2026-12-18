@@ -140,9 +140,9 @@ export const Horizontal: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-8 w-full max-w-md">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-8); width: 100%; max-width: 28rem;">
         <div v-for="v in variants" :key="v">
-          <p class="mb-2 text-sm text-grey-600">{{ v }}</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">{{ v }}</p>
           <CspSeparator v-bind="args" :variant="v" orientation="horizontal" />
         </div>
       </div>
@@ -157,10 +157,10 @@ export const Vertical: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex gap-8 h-24">
-        <div v-for="v in variants" :key="v" class="flex flex-col items-center">
-          <p class="mb-2 text-sm text-grey-600">{{ v }}</p>
-          <CspSeparator v-bind="args" :variant="v" orientation="vertical" class="h-full" />
+      <div style="display: flex; gap: var(--csp-space-8); height: 6rem;">
+        <div v-for="v in variants" :key="v" style="display: flex; flex-direction: column; align-items: center;">
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">{{ v }}</p>
+          <CspSeparator v-bind="args" :variant="v" orientation="vertical" style="height: 100%;" />
         </div>
       </div>
     `,
@@ -174,9 +174,9 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-8 w-full max-w-md">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-8); width: 100%; max-width: 28rem;">
         <div v-for="s in sizes" :key="s">
-          <p class="mb-2 text-sm text-grey-600">{{ s }}</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">{{ s }}</p>
           <CspSeparator v-bind="args" :size="s" orientation="horizontal" />
         </div>
       </div>
@@ -188,20 +188,20 @@ export const InContext: Story = {
   render: () => ({
     components: { CspSeparator },
     template: `
-      <div class="w-full max-w-md">
-        <div class="p-4">
-          <h3 class="font-semibold mb-2">Section 1</h3>
-          <p class="text-sm text-grey-600">Contenu de la première section.</p>
+      <div style="width: 100%; max-width: 28rem;">
+        <div style="padding: var(--csp-space-4);">
+          <h3 style="margin-bottom: var(--csp-space-2);">Section 1</h3>
+          <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Contenu de la première section.</p>
         </div>
         <CspSeparator />
-        <div class="p-4">
-          <h3 class="font-semibold mb-2">Section 2</h3>
-          <p class="text-sm text-grey-600">Contenu de la deuxième section.</p>
+        <div style="padding: var(--csp-space-4);">
+          <h3 style="margin-bottom: var(--csp-space-2);">Section 2</h3>
+          <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Contenu de la deuxième section.</p>
         </div>
         <CspSeparator variant="subtle" />
-        <div class="p-4">
-          <h3 class="font-semibold mb-2">Section 3</h3>
-          <p class="text-sm text-grey-600">Contenu de la troisième section.</p>
+        <div style="padding: var(--csp-space-4);">
+          <h3 style="margin-bottom: var(--csp-space-2);">Section 3</h3>
+          <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Contenu de la troisième section.</p>
         </div>
       </div>
     `,
@@ -212,12 +212,12 @@ export const VerticalInContext: Story = {
   render: () => ({
     components: { CspSeparator },
     template: `
-      <div class="flex items-center gap-4 h-8">
-        <span class="text-sm">Élément 1</span>
-        <CspSeparator orientation="vertical" class="h-full" />
-        <span class="text-sm">Élément 2</span>
-        <CspSeparator orientation="vertical" variant="subtle" class="h-full" />
-        <span class="text-sm">Élément 3</span>
+      <div style="display: flex; align-items: center; gap: var(--csp-space-4); height: 2rem;">
+        <span style="font-size: var(--csp-font-size-sm);">Élément 1</span>
+        <CspSeparator orientation="vertical" style="height: 100%;" />
+        <span style="font-size: var(--csp-font-size-sm);">Élément 2</span>
+        <CspSeparator orientation="vertical" variant="subtle" style="height: 100%;" />
+        <span style="font-size: var(--csp-font-size-sm);">Élément 3</span>
       </div>
     `,
   }),

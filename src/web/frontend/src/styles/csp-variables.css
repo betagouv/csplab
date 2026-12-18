@@ -173,7 +173,7 @@
     var(--csp-region-radius) var(--csp-region-radius);
   --csp-kanban-column-header-padding-inline: var(--csp-space-1);
 
-  @variant xxl {
+  @media (width >= 100em) {
     --csp-page-container-padding-inline: clamp(1.5rem, 1rem + 2.5vw, 4rem);
     --csp-page-container-wide-width: 120rem;
     --csp-page-container-large-width: 140rem;

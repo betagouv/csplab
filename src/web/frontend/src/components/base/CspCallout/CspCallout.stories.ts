@@ -89,7 +89,7 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCallout v-bind="args" />
       </div>
     `,
@@ -122,7 +122,7 @@ export const WithRichContent: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <div style="max-width: 36rem;">
         <CspCallout v-bind="args">
           <ul>
             <li>Premier élément de la liste</li>
@@ -142,7 +142,7 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-4 max-w-xl">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-4); max-width: 36rem;">
         <CspCallout
           v-for="v in variants"
           :key="v"

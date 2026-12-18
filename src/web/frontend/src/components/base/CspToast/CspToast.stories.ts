@@ -231,7 +231,7 @@ export const Variants: Story = {
     },
     template: `
       <CspToastProvider>
-        <div class="flex flex-wrap gap-3">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--csp-space-3);">
           <CspButton
             v-for="variant in variants"
             :key="variant"
@@ -277,7 +277,7 @@ export const MultipleToasts: Story = {
     },
     template: `
       <CspToastProvider :duration="4000">
-        <div class="flex flex-wrap gap-3">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--csp-space-3);">
           <CspButton label="Info" variant="secondary" @click="addToast('info')" />
           <CspButton label="Success" variant="secondary" @click="addToast('success')" />
           <CspButton label="Warning" variant="secondary" @click="addToast('warning')" />

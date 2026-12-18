@@ -97,7 +97,7 @@ const meta = {
           />
         </template>
 
-        <p class="text-sm">Contenu libre du popover.</p>
+        <p style="font-size: var(--csp-font-size-sm);">Contenu libre du popover.</p>
       </CspPopover>
     `,
   }),
@@ -125,8 +125,8 @@ export const Sides: Story = {
       return { args, sides }
     },
     template: `
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 justify-items-center">
-        <div v-for="s in sides" :key="s.value" class="p-8">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--csp-space-4); justify-items: center;">
+        <div v-for="s in sides" :key="s.value" style="padding: var(--csp-space-8);">
           <CspPopover
             v-bind="args"
             :side="s.value"
@@ -140,7 +140,7 @@ export const Sides: Story = {
               />
             </template>
 
-            <p class="text-sm">Contenu libre du popover</p>
+            <p style="font-size: var(--csp-font-size-sm);">Contenu libre du popover</p>
           </CspPopover>
         </div>
       </div>
@@ -162,8 +162,8 @@ export const Alignments: Story = {
       return { args, alignments }
     },
     template: `
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 justify-items-center">
-        <div v-for="a in alignments" :key="a.value" class="p-8">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--csp-space-4); justify-items: center;">
+        <div v-for="a in alignments" :key="a.value" style="padding: var(--csp-space-8);">
           <CspPopover
             v-bind="args"
             :align="a.value"
@@ -176,7 +176,7 @@ export const Alignments: Story = {
                 :is-icon-left="true"
               />
             </template>
-            <p class="text-sm">Contenu libre du popover</p>
+            <p style="font-size: var(--csp-font-size-sm);">Contenu libre du popover</p>
           </CspPopover>
         </div>
       </div>
@@ -194,13 +194,13 @@ export const Anchored: Story = {
       return { args, open, handleUpdateOpen }
     },
     template: `
-      <div class="flex gap-4 items-center">
+      <div style="display: flex; gap: var(--csp-space-4); align-items: center;">
         <CspButton label="Ouvrir le popover" variant="secondary" @click="handleUpdateOpen(true)" />
         <CspPopover v-bind="args" :open="open" @update:open="handleUpdateOpen">
           <template #anchor>
-            <span class="text-sm">Élément d'ancrage</span>
+            <span style="font-size: var(--csp-font-size-sm);">Élément d'ancrage</span>
           </template>
-          <p class="text-sm">Contenu libre du popover.</p>
+          <p style="font-size: var(--csp-font-size-sm);">Contenu libre du popover.</p>
         </CspPopover>
       </div>
     `,

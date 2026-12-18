@@ -184,7 +184,7 @@ const meta = {
       }
     },
     template: `
-      <div class="h-12 flex items-center">
+      <div style="height: 3rem; display: flex; align-items: center;">
         <CspCheckbox
           :variant="args.variant"
           :label="args.label"
@@ -249,7 +249,7 @@ export const States: Story = {
       return { checked, unchecked }
     },
     template: `
-      <div class="flex flex-col gap-4">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-4);">
         <CspCheckbox v-model="unchecked" label="Non coché" />
         <CspCheckbox v-model="checked" label="Coché" />
         <CspCheckbox :model-value="false" :indeterminate="true" label="Indéterminé" />
@@ -275,17 +275,17 @@ export const Sizes: Story = {
       return { a, b, c }
     },
     template: `
-      <div class="flex flex-row gap-12">
-        <div class="flex flex-col gap-2">
-          <span class="text-xs text-text-mention-grey">sm</span>
+      <div style="display: flex; gap: var(--csp-space-12);">
+        <div style="display: flex; flex-direction: column; gap: var(--csp-space-2);">
+          <span style="font-size: var(--csp-font-size-xs); color: var(--text-mention-grey);">sm</span>
           <CspCheckbox v-model="a" label="Option" size="sm" />
         </div>
-        <div class="flex flex-col gap-2">
-          <span class="text-xs text-text-mention-grey">md</span>
+        <div style="display: flex; flex-direction: column; gap: var(--csp-space-2);">
+          <span style="font-size: var(--csp-font-size-xs); color: var(--text-mention-grey);">md</span>
           <CspCheckbox v-model="b" label="Option" size="md" />
         </div>
-        <div class="flex flex-col gap-2">
-          <span class="text-xs text-text-mention-grey">lg</span>
+        <div style="display: flex; flex-direction: column; gap: var(--csp-space-2);">
+          <span style="font-size: var(--csp-font-size-xs); color: var(--text-mention-grey);">lg</span>
           <CspCheckbox v-model="c" label="Option" size="lg" />
         </div>
       </div>

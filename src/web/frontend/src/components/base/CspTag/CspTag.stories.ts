@@ -147,23 +147,23 @@ export const Variants: Story = {
       return { pressed, dismissed }
     },
     template: `
-      <div class="flex flex-col gap-6">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6);">
         <div>
-          <p class="mb-2 text-sm text-text-mention-grey">static (étiquette)</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">static (étiquette)</p>
           <CspTag label="Catégorie" variant="static" />
         </div>
         <div>
-          <p class="mb-2 text-sm text-text-mention-grey">clickable (lien)</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">clickable (lien)</p>
           <CspTag label="Voir tout" variant="clickable" href="#" />
         </div>
         <div>
-          <p class="mb-2 text-sm text-text-mention-grey">selectable (filtre à bascule / {{ pressed ? 'actif' : 'inactif' }})</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">selectable (filtre à bascule / {{ pressed ? 'actif' : 'inactif' }})</p>
           <CspTag label="Filtre A" variant="selectable" v-model:pressed="pressed" />
         </div>
         <div>
-          <p class="mb-2 text-sm text-text-mention-grey">dismissible : filtre actif à retirer</p>
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">dismissible : filtre actif à retirer</p>
           <CspTag v-if="!dismissed" label="Filtre actif" variant="dismissible" @dismiss="dismissed = true" />
-          <span v-else class="text-sm text-text-mention-grey italic">retiré</span>
+          <span v-else style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey); font-style: italic;">retiré</span>
         </div>
       </div>
     `,
@@ -176,7 +176,7 @@ export const WithIcon: Story = {
   render: () => ({
     components: { CspTag },
     template: `
-      <div class="flex flex-row gap-4 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-4); flex-wrap: wrap;">
         <CspTag label="Étiquette" variant="static" icon="ri:bookmark-line" />
         <CspTag label="Lien" variant="clickable" icon="ri:external-link-line" href="#" />
         <CspTag label="Filtre" variant="selectable" icon="ri:filter-line" />
@@ -194,10 +194,10 @@ export const Sizes: Story = {
       return { sizes: SIZES }
     },
     template: `
-      <div class="flex flex-col gap-6">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6);">
         <div v-for="s in sizes" :key="s">
-          <p class="mb-2 text-sm text-text-mention-grey">{{ s }}</p>
-          <div class="flex flex-row gap-3 flex-wrap">
+          <p style="margin-bottom: var(--csp-space-2); font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">{{ s }}</p>
+          <div style="display: flex; gap: var(--csp-space-3); flex-wrap: wrap;">
             <CspTag :label="'Étiquette ' + s" :size="s" variant="static" />
             <CspTag :label="'Lien ' + s" :size="s" variant="clickable" href="#" />
             <CspTag :label="'Filtre ' + s" :size="s" variant="selectable" />
@@ -222,9 +222,9 @@ export const Selectable: Story = {
       return { a, b, c }
     },
     template: `
-      <div class="flex flex-col gap-3">
-        <p class="text-sm text-text-mention-grey">Tags <code>selectable</code> autonomes : chacun son <code>v-model:pressed</code>.</p>
-        <div class="flex flex-row gap-2 flex-wrap">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-3);">
+        <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Tags <code>selectable</code> autonomes : chacun son <code>v-model:pressed</code>.</p>
+        <div style="display: flex; gap: var(--csp-space-2); flex-wrap: wrap;">
           <CspTag label="Design" variant="selectable" v-model:pressed="a" />
           <CspTag label="Développement" variant="selectable" v-model:pressed="b" />
           <CspTag label="Produit" variant="selectable" v-model:pressed="c" />
@@ -251,10 +251,10 @@ export const SelectableGroup: Story = {
       return { single, multiple, domains }
     },
     template: `
-    <p class="text-sm mb-2 text-text-mention-grey">(navigable avec les flèches directionnelles)</p>
-      <div class="flex flex-col gap-6">
-        <div class="flex flex-col gap-2">
-          <p class="text-sm text-text-mention-grey">Groupe multiple</p>
+    <p style="font-size: var(--csp-font-size-sm); margin-bottom: var(--csp-space-2); color: var(--text-mention-grey);">(navigable avec les flèches directionnelles)</p>
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-6);">
+        <div style="display: flex; flex-direction: column; gap: var(--csp-space-2);">
+          <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Groupe multiple</p>
           <CspTagGroup v-model="multiple" type="multiple">
             <CspTag
               v-for="d in domains"
@@ -265,8 +265,8 @@ export const SelectableGroup: Story = {
             />
           </CspTagGroup>
         </div>
-        <div class="flex flex-col gap-2">
-          <p class="text-sm text-text-mention-grey">Groupe single</p>
+        <div style="display: flex; flex-direction: column; gap: var(--csp-space-2);">
+          <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Groupe single</p>
           <CspTagGroup v-model="single" type="single">
             <CspTag
               v-for="d in domains"
@@ -292,9 +292,9 @@ export const Dismissible: Story = {
       return { active }
     },
     template: `
-      <div class="flex flex-col gap-3">
-        <p class="text-sm text-text-mention-grey">Filtres actifs :</p>
-        <div class="flex flex-row gap-2 flex-wrap">
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-3);">
+        <p style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Filtres actifs :</p>
+        <div style="display: flex; gap: var(--csp-space-2); flex-wrap: wrap;">
           <CspTag
             v-for="label in active"
             :key="label"
@@ -302,7 +302,7 @@ export const Dismissible: Story = {
             variant="dismissible"
             @dismiss="active = active.filter(l => l !== label)"
           />
-          <span v-if="active.length === 0" class="text-sm text-text-mention-grey italic">Aucun filtre actif</span>
+          <span v-if="active.length === 0" style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey); font-style: italic;">Aucun filtre actif</span>
         </div>
       </div>
     `,
@@ -315,16 +315,16 @@ export const States: Story = {
   render: () => ({
     components: { CspTag },
     template: `
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-row gap-3 flex-wrap items-center">
-          <p class="w-28 text-sm text-text-mention-grey">Normal</p>
+      <div style="display: flex; flex-direction: column; gap: var(--csp-space-4);">
+        <div style="display: flex; gap: var(--csp-space-3); flex-wrap: wrap; align-items: center;">
+          <p style="width: 7rem; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Normal</p>
           <CspTag label="Clickable" variant="clickable" href="#" />
           <CspTag label="Sélectionnable" variant="selectable" />
           <CspTag label="Sélectionné" variant="selectable" :pressed="true" />
           <CspTag label="Actif" variant="dismissible" />
         </div>
-        <div class="flex flex-row gap-3 flex-wrap items-center">
-          <p class="w-28 text-sm text-text-mention-grey">Désactivé</p>
+        <div style="display: flex; gap: var(--csp-space-3); flex-wrap: wrap; align-items: center;">
+          <p style="width: 7rem; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">Désactivé</p>
           <CspTag label="Clickable" variant="clickable" :disabled="true" />
           <CspTag label="Sélectionnable" variant="selectable" :disabled="true" />
           <CspTag label="Sélectionné" variant="selectable" :pressed="true" :disabled="true" />

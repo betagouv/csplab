@@ -196,7 +196,7 @@ export const Sizes: Story = {
       return { sizes, selected }
     },
     template: `
-      <div class="flex flex-row gap-12">
+      <div style="display: flex; gap: var(--csp-space-12);">
         <CspRadioGroup
           v-for="size in sizes"
           :key="size"

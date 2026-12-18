@@ -147,7 +147,7 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="flex justify-center p-16">
+      <div style="display: flex; justify-content: center; padding: var(--csp-space-16);">
         <CspTooltip v-bind="args">
           <CspButton label="Survolez-moi" />
         </CspTooltip>
@@ -171,11 +171,11 @@ export const Positions: Story = {
       return { sides: SIDES, args }
     },
     template: `
-      <div class="flex flex-wrap gap-12 justify-center p-16">
+      <div style="display: flex; flex-wrap: wrap; gap: var(--csp-space-12); justify-content: center; padding: var(--csp-space-16);">
         <div
           v-for="side in sides"
           :key="side"
-          class="flex flex-col items-center gap-2"
+          style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2);"
         >
           <CspTooltip
             v-bind="args"
@@ -203,11 +203,11 @@ export const Alignments: Story = {
       return { aligns: ALIGNS, args }
     },
     template: `
-      <div class="flex flex-wrap gap-12 justify-center p-16">
+      <div style="display: flex; flex-wrap: wrap; gap: var(--csp-space-12); justify-content: center; padding: var(--csp-space-16);">
         <div
           v-for="align in aligns"
           :key="align"
-          class="flex flex-col items-center gap-2"
+          style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2);"
         >
           <CspTooltip
             v-bind="args"
@@ -252,13 +252,13 @@ export const Delays: Story = {
       }
     },
     template: `
-      <div class="flex flex-wrap gap-12 justify-center p-16">
+      <div style="display: flex; flex-wrap: wrap; gap: var(--csp-space-12); justify-content: center; padding: var(--csp-space-16);">
         <div
           v-for="delay in delays"
           :key="delay"
-          class="flex flex-col items-center gap-2"
+          style="display: flex; flex-direction: column; align-items: center; gap: var(--csp-space-2);"
         >
-          <p class="text-sm">{{ delay }} ms</p>
+          <p style="font-size: var(--csp-font-size-sm);">{{ delay }} ms</p>
           <CspTooltip
             v-bind="args"
             :delay-duration="delay"

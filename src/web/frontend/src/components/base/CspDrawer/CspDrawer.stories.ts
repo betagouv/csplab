@@ -244,11 +244,11 @@ const meta = {
           />
         </template>
 
-        <p class="text-sm">
+        <p style="font-size: var(--csp-font-size-sm);">
           Contenu principal du tiroir, placé dans le slot par défaut
         </p>
 
-        <div class="h-48" />
+        <div style="height: 12rem;" />
 
         <template #footer>
           <DialogClose as-child>
@@ -282,7 +282,7 @@ export const Sides: Story = {
       return { args, sides }
     },
     template: `
-      <div class="flex gap-6 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-6); flex-wrap: wrap;">
         <CspDrawer
           v-for="s in sides"
           :key="s"
@@ -296,7 +296,7 @@ export const Sides: Story = {
             />
           </template>
 
-          <p class="text-sm">Side: <strong>{{ s }}</strong></p>
+          <p style="font-size: var(--csp-font-size-sm);">Side: <strong>{{ s }}</strong></p>
         </CspDrawer>
       </div>
     `,
@@ -311,7 +311,7 @@ export const Sizes: Story = {
       return { args, sizes }
     },
     template: `
-      <div class="flex gap-6 flex-wrap">
+      <div style="display: flex; gap: var(--csp-space-6); flex-wrap: wrap;">
         <CspDrawer
           v-for="s in sizes"
           :key="s"
@@ -325,7 +325,7 @@ export const Sizes: Story = {
             />
           </template>
 
-          <p class="text-sm">Size: <strong>{{ s }}</strong></p>
+          <p style="font-size: var(--csp-font-size-sm);">Size: <strong>{{ s }}</strong></p>
         </CspDrawer>
       </div>
     `,
@@ -362,7 +362,7 @@ export const WithStart: Story = {
           </DialogClose>
         </template>
 
-        <p class="text-sm">
+        <p style="font-size: var(--csp-font-size-sm);">
           Le slot start place une action avant le titre, par exemple un retour qui remplace le bouton de fermeture.
         </p>
       </CspDrawer>
@@ -393,7 +393,7 @@ export const WithEnd: Story = {
           />
         </template>
 
-        <p class="text-sm">
+        <p style="font-size: var(--csp-font-size-sm);">
           Le slot end place des actions à droite du titre, avant le bouton de fermeture.
         </p>
       </CspDrawer>
