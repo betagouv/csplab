@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from config import api_docs
 from config.logger_names import LoggerName
+from config.settings._database import database_config
 from config.settings._keys import require_min_key_length
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -190,7 +191,12 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
-DATABASES = {"default": env.db("DATABASE_URL")}
+DATABASES = {
+    "default": database_config(
+        env.db("DATABASE_URL"),
+        on_scalingo=bool(os.environ.get("SCALINGO_APPLICATION_ID")),
+    )
+}
 
 
 # Password validation
