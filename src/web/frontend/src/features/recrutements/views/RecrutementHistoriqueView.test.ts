@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { ACTIVITE, ORGANISME_UUID, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE, ORGANISME_UUID, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
+import { CONVERSATION_UUID } from '@/test/fixtures/messages'
 import { recrutementActivities } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
@@ -18,5 +19,16 @@ describe('recrutementHistoriqueView', () => {
 
     expect(requested).toHaveBeenNthCalledWith(1, '1', '50')
     await vi.waitFor(() => expect(requested).toHaveBeenLastCalledWith('2', '50'))
+  })
+
+  it('opens the conversation of a message in the panel of its candidature', async () => {
+    const message = { ...ACTIVITE, event_name: 'MessageCree', details: { type: 'message', related_type: 'conversation', related_id: CONVERSATION_UUID } } as const
+    server.use(recrutementActivities([message], 1))
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+
+    expect(await screen.findByRole('link', { name: 'message' })).toHaveAttribute(
+      'href',
+      `/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION_UUID}`,
+    )
   })
 })
