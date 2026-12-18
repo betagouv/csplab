@@ -1,9 +1,14 @@
 import type { ActivityEventName } from '../types'
+import type { components } from '@/types/api'
+
+export const ACTIVITIES_PAGE_SIZE = 50
 
 const CANDIDATURE_ETAPE_ICON = 'ri:arrow-left-right-line'
 const MESSAGE_ICON = 'ri:message-2-line'
 const NOTE_ICON = 'ri:draft-line'
 const TAG_ICON = 'ri:bookmark-line'
+const TEAM_ICON = 'ri:group-line'
+const SETTINGS_ICON = 'ri:settings-3-line'
 
 export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtapeModifiee: CANDIDATURE_ETAPE_ICON,
@@ -19,8 +24,30 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   CandidatureEtiquetteRetiree: TAG_ICON,
   NoteEtiquettePosee: TAG_ICON,
   NoteEtiquetteRetiree: TAG_ICON,
+  AgentRecrutementAjoute: TEAM_ICON,
+  AgentRecrutementReintegre: TEAM_ICON,
+  AgentRecrutementModifie: TEAM_ICON,
+  AgentRecrutementRoleModifie: TEAM_ICON,
+  AgentRecrutementRevoque: TEAM_ICON,
+  AgentRecrutementEtiquettePosee: TAG_ICON,
+  AgentRecrutementEtiquetteRetiree: TAG_ICON,
+  EtapeAjoutee: SETTINGS_ICON,
+  EtapeSupprimee: SETTINGS_ICON,
+  EtapeReordonnee: SETTINGS_ICON,
+  EtapeRenommee: SETTINGS_ICON,
+  RecrutementEtapesReinitialisees: SETTINGS_ICON,
 }
 
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
 
 export const DEFAULT_ACTIVITY_PHRASE = 'a effectué une action'
+
+type Role = components['schemas']['RecrutementRoleEnum'] | components['schemas']['RoleEnum']
+
+export const ROLE_LABELS: Partial<Record<string, string>> = {
+  responsable: 'Responsable',
+  recruteur: 'Recruteur',
+  contributeur: 'Contributeur',
+  superviseur: 'Superviseur',
+  agent: 'Agent',
+} satisfies Record<Role, string>

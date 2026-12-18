@@ -74,7 +74,7 @@ class TestAtsAccessibility:
         [
             ("", "link", CANDIDAT_NAME),
             ("/liste", "table", "Candidatures"),
-            ("/activites", "text", "Activités et tâches (à venir)"),
+            ("/historique", "heading", "Toutes les activités de ce recrutement"),
             ("/equipe", "table", "Équipe de recrutement"),
             ("/etapes-recrutement", "button", "Ajouter une étape"),
         ],

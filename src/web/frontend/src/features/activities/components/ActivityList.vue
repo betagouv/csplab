@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Activity } from '../types'
-import type { ActivityPhrasePart } from '../utils/activityPhrase'
+import type { ActivityContext, ActivityPhrasePart } from '../utils/activityPhrase'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
@@ -10,8 +10,9 @@ import { formatPersonName } from '@/utils/format'
 import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE } from '../constants/activity'
 import { activityPhrase } from '../utils/activityPhrase'
 
-defineProps<{
+const props = defineProps<{
   activities: Activity[]
+  context: ActivityContext
   pending: boolean
   error: unknown
   skeletonCount: number
@@ -19,7 +20,7 @@ defineProps<{
 }>()
 
 function phrase(activity: Activity): ActivityPhrasePart[] {
-  return activityPhrase(activity) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
+  return activityPhrase(activity, props.context) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
 }
 
 function icon(activity: Activity): string {
