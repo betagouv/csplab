@@ -7,9 +7,9 @@ liens:
   - https://github.com/betagouv/csplab/issues/3005
 ---
 
-`POST /api/v1/offres/creer_modifier` : quand plusieurs offres valides d'un même envoi
-portent la même `identification.reference`, elles sont toutes rejetées dans `errors`,
-chacune avec son `index`. Les autres offres de l'envoi sont
+`POST /api/v1/offres/creer_modifier` : quand plusieurs offres d'un même envoi portent
+la même `identification.reference`, elles sont toutes rejetées dans `errors`, chacune
+avec son `index`, y compris celles qui sont valides. Les autres offres de l'envoi sont
 créées ou mises à jour. Jusqu'ici, deux nouvelles offres de même référence faisaient
 échouer tout l'envoi en `500`, sans rien enregistrer, et deux offres existantes de même
 référence étaient toutes deux appliquées, la dernière l'emportant.

@@ -1670,10 +1670,14 @@ def test_duplicated_existing_reference_is_not_updated(
     assert OfferModel.objects.get(reference="REF-001").title == "Titre d'origine"
 
 
-def test_duplicated_reference_of_an_invalid_offer_does_not_reject_the_valid_one(
+def test_duplicated_reference_of_an_invalid_offer_rejects_the_valid_one(
     authenticated_client_with_source,
 ):
-    invalid = {**MINIMAL_VALID_OFFER, "titre": None}
+    invalid = {
+        **MINIMAL_VALID_OFFER,
+        "identification": {"reference": " REF-001 ", "versant": "FPT"},
+        "titre": None,
+    }
 
     response = authenticated_client_with_source.post(
         URL,
@@ -1683,9 +1687,14 @@ def test_duplicated_reference_of_an_invalid_offer_does_not_reject_the_valid_one(
 
     assert response.status_code == status.HTTP_201_CREATED
     body = response.json()
-    assert body["offres"] == [{"index": 1, "reference": "REF-001", "statut": "creee"}]
-    assert [error["index"] for error in body["errors"]] == [0]
+    assert body["offres"] == []
     assert "titre" in body["errors"][0]["error"]
+    assert body["errors"][1] == {
+        "index": 1,
+        "offre": MINIMAL_VALID_OFFER["identification"],
+        "error": {"reference": [DUPLICATED_REFERENCE]},
+    }
+    assert not OfferModel.objects.exists()
 
 
 def test_unexpected_error_on_one_offer_is_logged_without_its_message(

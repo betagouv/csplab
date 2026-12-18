@@ -394,9 +394,9 @@ des offres **rejetées** avec le détail de l'erreur. Une offre rejetée n'empê
 autres d'être traitées.
 
 > **Règle métier :** une référence ne peut figurer qu'une fois dans un même envoi. Si
-> plusieurs offres valides portent la même `identification.reference`, **toutes** sont
-> rejetées dans `errors`, chacune avec son `index`, et aucune n'est créée ni mise à
-> jour. Les autres offres de l'envoi sont traitées. `"auto"` peut figurer
+> plusieurs offres portent la même `identification.reference`, **toutes** sont rejetées
+> dans `errors`, chacune avec son `index`, même celles qui sont valides par ailleurs :
+> aucune n'est créée ni mise à jour. Les autres offres de l'envoi sont traitées. `"auto"` peut figurer
 > plusieurs fois : chaque offre reçoit sa propre référence.
 
 | Champ | Signification |

@@ -377,7 +377,15 @@ class OffersUpsertView(PublicApiMixin, APIView):
                 )
 
         try:
-            result = upsert_offers(source_id, valid_offers, request.user)
+            sent_references = [
+                identification["reference"].strip()
+                for offer_data in request.data["offres"]
+                if isinstance(identification := offer_data.get("identification"), dict)
+                and isinstance(identification.get("reference"), str)
+            ]
+            result = upsert_offers(
+                source_id, valid_offers, request.user, sent_references
+            )
             offres = []
             for index, outcome in zip(valid_indexes, result["offres"], strict=True):
                 if outcome["statut"] in REJECTED_REFERENCE_ERRORS:

@@ -556,7 +556,8 @@ L'`index` permet de retrouver la référence générée pour chaque offre envoy�
 Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
 
 Une référence ne peut figurer qu'une fois dans le payload : si plusieurs offres \
-valides portent la même référence, elles sont toutes rejetées dans `errors`, et \
+portent la même référence, elles sont toutes rejetées dans `errors`, même celles qui \
+sont valides, et \
 les autres offres sont traitées. `"auto"` n'est pas concerné.
 
 **Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour \

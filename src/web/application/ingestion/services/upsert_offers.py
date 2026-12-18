@@ -81,6 +81,7 @@ def upsert_offers(
     source_id: UUID,
     pending_offers: list[PendingOffer],
     user: UserModel | IngestionApiKeyUser,
+    sent_references: list[str] | None = None,
 ) -> dict:
     if (
         not isinstance(user, IngestionApiKeyUser)
@@ -92,7 +93,9 @@ def upsert_offers(
 
     references = [pending.offer.reference for pending in pending_offers]
     rejected = dict.fromkeys(
-        duplicated_references(ref for ref in references if ref != AUTO_REFERENCE),
+        duplicated_references(
+            ref for ref in sent_references or references if ref != AUTO_REFERENCE
+        ),
         "duplicated",
     )
     rejected |= dict.fromkeys(
