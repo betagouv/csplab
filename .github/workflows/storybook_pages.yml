@@ -16,6 +16,7 @@ on:
       - "docs/user-interface-decisions/**"
       - ".github/workflows/storybook_pages.yml"
       - ".github/actions/**"
+      - ".github/scripts/**"
   delete:
     branches-ignore:
       - main
@@ -29,6 +30,7 @@ on:
         type: choice
         options:
           - branch-preview
+          - prototypes-index
           - main
 
 permissions:
@@ -212,6 +214,8 @@ jobs:
   cleanup-branch-preview:
     if: github.event_name == 'delete' && github.event.ref_type == 'branch'
     runs-on: ubuntu-latest
+    outputs:
+      cleaned: ${{ steps.remove.outputs.cleaned }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -225,6 +229,7 @@ jobs:
           SANITIZED=$(echo "$BRANCH_NAME" | sed 's/[^a-zA-Z0-9._-]/-/g' | sed 's/--*/-/g' | sed 's/^-//' | sed 's/-$//' | cut -c1-50)
           echo "name=$SANITIZED" >> $GITHUB_OUTPUT
       - name: Remove branch preview folder
+        id: remove
         env:
           COMMIT_MESSAGE: "🔥(storybook) cleanup branch preview '${{ steps.branch.outputs.name }}'"
         run: |
@@ -233,14 +238,79 @@ jobs:
           FOLDER="storybook/branch/${{ steps.branch.outputs.name }}"
           if [ ! -d "$FOLDER" ]; then
             echo "Folder $FOLDER does not exist, nothing to clean"
+            echo "cleaned=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git rm -rf "$FOLDER"
-          git diff --cached --quiet && exit 0
+          if git diff --cached --quiet; then
+            echo "cleaned=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git commit -m "$COMMIT_MESSAGE"
           for attempt in 1 2 3; do
-            if git push origin HEAD:gh-pages; then exit 0; fi
+            if git push origin HEAD:gh-pages; then
+              echo "cleaned=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             git pull --rebase origin gh-pages
           done
           echo "Could not push gh-pages cleanup after 3 attempts" >&2
           exit 1
+
+  test-prototypes-index:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Run prototypes index generator tests
+        run: node --test .github/scripts/storybook-prototypes-index.test.mjs
+
+  deploy-prototypes-index:
+    needs: [deploy-branch-preview, cleanup-branch-preview]
+    if: >-
+      !cancelled() && (
+        (github.event_name == 'workflow_dispatch' && inputs.deploy_type == 'prototypes-index') ||
+        needs.deploy-branch-preview.result == 'success' ||
+        (needs.cleanup-branch-preview.result == 'success' && needs.cleanup-branch-preview.outputs.cleaned == 'true')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+      - name: Resolve GitHub Pages base path
+        id: pages
+        uses: ./.github/actions/resolve-pages-base
+      - name: Fetch gh-pages and prototype branch tips
+        run: |
+          git fetch --no-tags --depth=1 origin \
+            gh-pages:refs/remotes/origin/gh-pages \
+            'refs/heads/proto/*:refs/remotes/origin/proto/*'
+      - name: Run prototypes index generator tests
+        run: node --test .github/scripts/storybook-prototypes-index.test.mjs
+      - name: Generate prototypes index page
+        env:
+          OUT_DIR: ${{ runner.temp }}/prototypes-index
+          PAGES_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          node .github/scripts/storybook-prototypes-index.mjs \
+            --out "$OUT_DIR" \
+            --pages-url "$PAGES_URL" \
+            --repo-slug "$REPO_SLUG" \
+            --fonts-dir src/web/presentation/static/fonts
+      - name: Deploy prototypes index
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+        with:
+          branch: gh-pages
+          folder: ${{ runner.temp }}/prototypes-index
+          target-folder: storybook/prototypes
+          force: false
+          commit-message: "🚀(storybook) update prototypes index"
+      - name: Print prototypes index URL
+        run: |
+          echo "## 📋 Prototypes index" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base }}/storybook/prototypes/" >> "$GITHUB_STEP_SUMMARY"
