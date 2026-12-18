@@ -1,5 +1,11 @@
 # Proto « Gabarit courriels »
 
+Statut : À arbitrer
+Périmètre actif : gabarit compact des cinq courriels de l'ATS.
+Passe en cours : aucune.
+Décisions actées : variante B compacte (bloc-marque sur une ligne, sans devise), écriture neutre.
+Options ouvertes : validation du bloc-marque, titres du bandeau et textes d'aperçu.
+
 Ticket [2382](https://github.com/betagouv/csplab/issues/2382), avec les textes des tickets 2383 à 2387.
 
 ## Variante retenue
