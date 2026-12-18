@@ -174,7 +174,7 @@ describe('candidaturePanelView', () => {
     await user.type(suivi.getByRole('textbox', { name: 'Ajouter une note' }), 'À rappeler')
     await user.click(suivi.getByRole('button', { name: 'Enregistrer la note' }))
 
-    expect(await suivi.findByText('Note ajoutée')).toBeInTheDocument()
+    expect(await suivi.findByRole('listitem')).toHaveTextContent('Marie Dupont a ajouté une note')
   })
 
   it('loads the next candidature of the column ahead and moves to it from the bottom bar', async () => {
