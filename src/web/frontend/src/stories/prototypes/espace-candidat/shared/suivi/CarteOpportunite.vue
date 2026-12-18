@@ -5,16 +5,17 @@ import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { formaterActivite } from '../../data/format'
-import { MAINTENANT_SUIVI, statutSuiviMeta } from '../../data/suiviMock'
+import { MAINTENANT_SUIVI, nbNonLues, statutSuiviMeta } from '../../data/suiviMock'
 
 const props = defineProps<{
   opportunite: Opportunite
 }>()
 
+const emit = defineEmits<{ ouvrir: [] }>()
 const statut = computed(() =>
   props.opportunite.statut === 'sauvegardee' ? null : statutSuiviMeta[props.opportunite.statut],
 )
-const nonLues = computed(() => props.opportunite.conversationsNonLues)
+const nonLues = computed(() => nbNonLues(props.opportunite))
 const sauvegardee = ref(true)
 const quand = computed(() => formaterActivite(props.opportunite.derniereActivite, MAINTENANT_SUIVI))
 </script>
@@ -49,6 +50,7 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
     v-else
     type="button"
     class="carte carte--candidature"
+    @click="emit('ouvrir')"
   >
     <span class="carte__principal">
       <span class="carte__textes">

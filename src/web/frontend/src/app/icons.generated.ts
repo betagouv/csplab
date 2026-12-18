@@ -47,6 +47,7 @@ import riFileAddLine from '@iconify-icons/ri/file-add-line'
 import riFileCopyLine from '@iconify-icons/ri/file-copy-line'
 import riFileList3Line from '@iconify-icons/ri/file-list-3-line'
 import riFileListLine from '@iconify-icons/ri/file-list-line'
+import riFilePdf2Fill from '@iconify-icons/ri/file-pdf-2-fill'
 import riFileTextFill from '@iconify-icons/ri/file-text-fill'
 import riFileTextLine from '@iconify-icons/ri/file-text-line'
 import riFileUploadLine from '@iconify-icons/ri/file-upload-line'
@@ -101,6 +102,7 @@ import riSave3Line from '@iconify-icons/ri/save-3-line'
 import riSearchLine from '@iconify-icons/ri/search-line'
 import riSendPlane2Line from '@iconify-icons/ri/send-plane-2-line'
 import riSendPlaneFill from '@iconify-icons/ri/send-plane-fill'
+import riSendPlaneLine from '@iconify-icons/ri/send-plane-line'
 import riSettings3Line from '@iconify-icons/ri/settings-3-line'
 import riShieldUserFill from '@iconify-icons/ri/shield-user-fill'
 import riShieldUserLine from '@iconify-icons/ri/shield-user-line'
@@ -166,6 +168,7 @@ addIcon('ri:file-add-line', riFileAddLine)
 addIcon('ri:file-copy-line', riFileCopyLine)
 addIcon('ri:file-list-3-line', riFileList3Line)
 addIcon('ri:file-list-line', riFileListLine)
+addIcon('ri:file-pdf-2-fill', riFilePdf2Fill)
 addIcon('ri:file-text-fill', riFileTextFill)
 addIcon('ri:file-text-line', riFileTextLine)
 addIcon('ri:file-upload-line', riFileUploadLine)
@@ -220,6 +223,7 @@ addIcon('ri:save-3-line', riSave3Line)
 addIcon('ri:search-line', riSearchLine)
 addIcon('ri:send-plane-2-line', riSendPlane2Line)
 addIcon('ri:send-plane-fill', riSendPlaneFill)
+addIcon('ri:send-plane-line', riSendPlaneLine)
 addIcon('ri:settings-3-line', riSettings3Line)
 addIcon('ri:shield-user-fill', riShieldUserFill)
 addIcon('ri:shield-user-line', riShieldUserLine)

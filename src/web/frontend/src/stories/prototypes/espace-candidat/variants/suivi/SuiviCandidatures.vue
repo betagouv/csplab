@@ -10,11 +10,11 @@ import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
 import CspTabsList from '@/components/base/CspTabs/CspTabsList.vue'
 import CspTabsPanels from '@/components/base/CspTabs/CspTabsPanels.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
-import { categories, opportunites } from '../../data/suiviMock'
+import { categories, nbNonLues, opportunites } from '../../data/suiviMock'
 import CarteOpportunite from '../../shared/suivi/CarteOpportunite.vue'
 import EncartConversations from '../../shared/suivi/EncartConversations.vue'
-import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
-import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
+
+const emit = defineEmits<{ ouvrir: [id: string] }>()
 
 const TITRE = 'Suivi des opportunités'
 
@@ -24,10 +24,10 @@ function dansCategorie(id: CategorieId) {
 }
 
 // Les compteurs des onglets restent les totaux, même quand la vue est filtrée, comme dans « Mes offres d'emploi ».
-const onglets: CspTabItem<CategorieId>[] = categories.map(c => ({
+const onglets = computed<CspTabItem<CategorieId>[]>(() => categories.map(c => ({
   value: c.id,
   label: `${c.label} (${dansCategorie(c.id).length})`,
-}))
+})))
 const onglet = ref<CategorieId>('toutes')
 
 type Tri = 'recentes' | 'non_lues'
@@ -40,7 +40,7 @@ const tri = ref<Tri>('recentes')
 // Le seul filtre vient de l'encart : il n'y a plus de panneau « Filtres » (Alice, 18/12/2026).
 const nonLuesSeulement = ref(false)
 
-const totalNonLues = dansCategorie('toutes').reduce((total, o) => total + o.conversationsNonLues, 0)
+const totalNonLues = computed(() => dansCategorie('toutes').reduce((total, o) => total + nbNonLues(o), 0))
 
 function voirNonLues() {
   onglet.value = 'toutes'
@@ -48,10 +48,10 @@ function voirNonLues() {
 }
 
 const parDate = (a: Opportunite, b: Opportunite) => b.derniereActivite.getTime() - a.derniereActivite.getTime()
-const nonLue = (o: Opportunite) => Number(o.conversationsNonLues > 0)
+const nonLue = (o: Opportunite) => Number(nbNonLues(o) > 0)
 
 const resultats = computed(() => {
-  const liste = dansCategorie(onglet.value).filter(o => !nonLuesSeulement.value || o.conversationsNonLues > 0)
+  const liste = dansCategorie(onglet.value).filter(o => !nonLuesSeulement.value || nbNonLues(o) > 0)
   return liste.sort((a, b) => tri.value === 'non_lues' ? nonLue(b) - nonLue(a) || parDate(a, b) : parDate(a, b))
 })
 
@@ -60,105 +60,90 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 
 <template>
   <div class="suivi">
-    <EnTeteCandidat />
-
-    <main class="suivi__contenu">
-      <CspBreadcrumb
-        class="suivi__fil"
-        :items="[{ label: 'Accueil', to: '/' }, { label: TITRE }]"
+    <CspBreadcrumb
+      class="suivi__fil"
+      :items="[{ label: 'Accueil', to: '/' }, { label: TITRE }]"
+    />
+    <div class="suivi__titre-ligne">
+      <h1 class="suivi__titre">
+        {{ TITRE }}
+      </h1>
+      <CspButton
+        class="suivi__trouver"
+        variant="tertiary"
+        size="lg"
+        label="Trouver une offre"
       />
-      <div class="suivi__titre-ligne">
-        <h1 class="suivi__titre">
-          {{ TITRE }}
-        </h1>
-        <CspButton
-          class="suivi__trouver"
-          variant="tertiary"
-          size="lg"
-          label="Trouver une offre"
-        />
-      </div>
-      <p class="suivi__intro">
-        Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs.
-      </p>
+    </div>
+    <p class="suivi__intro">
+      Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs.
+    </p>
 
-      <EncartConversations
-        class="suivi__encart"
-        :total="totalNonLues"
-        @choisir="voirNonLues"
+    <EncartConversations
+      class="suivi__encart"
+      :total="totalNonLues"
+      @choisir="voirNonLues"
+    />
+
+    <CspTabs
+      v-model="onglet"
+      class="suivi__onglets"
+    >
+      <CspTabsList
+        class="suivi__liste-onglets"
+        :tabs="onglets"
       />
-
-      <CspTabs
-        v-model="onglet"
-        class="suivi__onglets"
-      >
-        <CspTabsList
-          class="suivi__liste-onglets"
-          :tabs="onglets"
-        />
-        <CspTabsPanels :tabs="onglets">
-          <div class="suivi__resultats">
-            <div class="suivi__outils">
-              <p
-                class="suivi__total"
-                aria-live="polite"
-              >
-                {{ total }}
-              </p>
-              <CspSelect
-                v-model="tri"
-                class="suivi__tri"
-                label="Trier par"
-                size="sm"
-                :options="TRIS"
-              />
-            </div>
-
-            <div
-              v-if="nonLuesSeulement"
-              class="suivi__vue-filtree"
+      <CspTabsPanels :tabs="onglets">
+        <div class="suivi__resultats">
+          <div class="suivi__outils">
+            <p
+              class="suivi__total"
+              aria-live="polite"
             >
-              <span class="suivi__vue-filtree-label">Vue filtrée :</span>
-              <CspTag
-                variant="dismissible"
-                size="sm"
-                label="Conversations non lues"
-                dismiss-label="Retirer le filtre Conversations non lues"
-                @dismiss="nonLuesSeulement = false"
-              />
-            </div>
-
-            <CspEmptyState
-              v-if="resultats.length === 0"
-              icon="ri:briefcase-line"
-              :title="nonLuesSeulement ? 'Aucune conversation non lue dans cet onglet' : 'Rien à afficher ici pour le moment'"
-            />
-            <CarteOpportunite
-              v-for="opportunite in resultats"
-              :key="opportunite.id"
-              :opportunite="opportunite"
+              {{ total }}
+            </p>
+            <CspSelect
+              v-model="tri"
+              class="suivi__tri"
+              label="Trier par"
+              size="sm"
+              :options="TRIS"
             />
           </div>
-        </CspTabsPanels>
-      </CspTabs>
-    </main>
 
-    <MenuBasMobile />
+          <div
+            v-if="nonLuesSeulement"
+            class="suivi__vue-filtree"
+          >
+            <span class="suivi__vue-filtree-label">Vue filtrée :</span>
+            <CspTag
+              variant="dismissible"
+              size="sm"
+              label="Conversations non lues"
+              dismiss-label="Retirer le filtre Conversations non lues"
+              @dismiss="nonLuesSeulement = false"
+            />
+          </div>
+
+          <CspEmptyState
+            v-if="resultats.length === 0"
+            icon="ri:briefcase-line"
+            :title="nonLuesSeulement ? 'Aucune conversation non lue dans cet onglet' : 'Rien à afficher ici pour le moment'"
+          />
+          <CarteOpportunite
+            v-for="opportunite in resultats"
+            :key="opportunite.id"
+            :opportunite="opportunite"
+            @ouvrir="emit('ouvrir', opportunite.id)"
+          />
+        </div>
+      </CspTabsPanels>
+    </CspTabs>
   </div>
 </template>
 
 <style scoped lang="scss">
 @use '@/styles/breakpoints' as bp;
-
-.suivi {
-  min-height: 100vh;
-  background-color: var(--background-default-grey);
-}
-
-.suivi__contenu {
-  // Le bas laisse la dernière carte défiler au-dessus du menu flottant.
-  padding: var(--csp-space-4) var(--csp-space-4) 7rem;
-}
 
 .suivi .suivi__fil {
   font-size: var(--csp-font-size-xs);
@@ -254,12 +239,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 }
 
 @include bp.from(bp.$md) {
-  .suivi__contenu {
-    max-width: 79rem;
-    margin: 0 auto;
-    padding: var(--csp-space-6) var(--csp-space-8);
-  }
-
   .suivi__titre-ligne {
     margin-top: var(--csp-space-1);
   }

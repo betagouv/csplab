@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import SuiviCandidatures from './variants/suivi/SuiviCandidatures.vue'
+import EspaceSuivi from './variants/suivi/EspaceSuivi.vue'
 
 const meta = {
   title: 'Prototypes/Espace candidat/Écrans',
-  component: SuiviCandidatures,
+  component: EspaceSuivi,
   parameters: {
     layout: 'fullscreen',
     viewport: {
@@ -13,11 +13,15 @@ const meta = {
     },
     docs: {
       description: {
-        component: 'Espace candidat repris des maquettes Figma, sur ordinateur et téléphone. Voir NOTES.md.',
+        component: 'Espace candidat repris des maquettes Figma, sur ordinateur et téléphone : liste, candidature, conversations. Données fictives, remises à zéro à chaque ouverture. Voir NOTES.md.',
       },
     },
   },
-} satisfies Meta<typeof SuiviCandidatures>
+  argTypes: {
+    candidature: { control: false },
+    conversation: { control: false },
+  },
+} satisfies Meta<typeof EspaceSuivi>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -30,5 +34,38 @@ export const Suivi: Story = {
 
 export const SuiviTelephone: Story = {
   name: 'Suivi des opportunités (téléphone)',
+  globals: telephone,
+}
+
+export const Candidature: Story = {
+  name: 'Candidature avec conversations',
+  args: { candidature: 'instructeur-gironde' },
+}
+
+export const CandidatureTelephone: Story = {
+  name: 'Candidature avec conversations (téléphone)',
+  args: { candidature: 'instructeur-gironde' },
+  globals: telephone,
+}
+
+export const CandidatureSansConversation: Story = {
+  name: 'Candidature sans conversation',
+  args: { candidature: 'instructeur-bordeaux' },
+}
+
+export const CandidatureSansConversationTelephone: Story = {
+  name: 'Candidature sans conversation (téléphone)',
+  args: { candidature: 'instructeur-bordeaux' },
+  globals: telephone,
+}
+
+export const Conversation: Story = {
+  name: 'Conversation non lue',
+  args: { candidature: 'instructeur-gironde', conversation: 'entretien' },
+}
+
+export const ConversationTelephone: Story = {
+  name: 'Conversation non lue (téléphone)',
+  args: { candidature: 'instructeur-gironde', conversation: 'entretien' },
   globals: telephone,
 }

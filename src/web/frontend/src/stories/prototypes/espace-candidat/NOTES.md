@@ -1,13 +1,47 @@
 # Notes — Prototype espace candidat
 
 Statut : En exploration
-Périmètre actif : suivi des candidatures et messages, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`). Liste montée ; détail et conversations à venir.
+Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
 Décisions actées : les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
 Options ouvertes : aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Page d'une candidature et conversations (18 décembre 2026)
+
+D'après les maquettes Figma `83:3034` et `87:4043` (candidature avec et sans conversation),
+`183:8739` (panneau des conversations), `15:254`, `87:3983` et `102:2506` (téléphone).
+
+- `variants/suivi/EspaceSuivi.vue` enchaîne les écrans : liste, puis candidature, puis
+  conversations. Les cartes de la liste s'ouvrent.
+- Page d'une candidature (`DetailCandidature.vue`) : état en trois étapes (Envoyée, En cours
+  d'examen, Finalisée), conversations, pièces déposées, lien vers l'offre.
+- Ordinateur : les conversations s'ouvrent dans un panneau large (`PanneauConversations.vue`,
+  `CspDrawer` en taille `full`), la liste à gauche, le fil à droite. Téléphone : une page par
+  conversation (`PageConversation.vue`), la zone de réponse fixée en bas.
+- Ouvrir une conversation la marque comme lue : l'encart, les cartes et la page suivent. Un message
+  envoyé met à jour la dernière activité, et la candidature remonte en tête de liste.
+- Rédaction (`shared/suivi/RedactionMessage.vue`), en réponse à la question de Marion (« ça
+  ressemble à quoi quand on rédige ? ») : champ « Votre message », « Joindre un fichier » (PDF, DOC,
+  DOCX, ODT, JPG, PNG), Annuler, Envoyer. Pas de statut de lecture des messages du candidat.
+- Le candidat peut ouvrir une conversation (commentaire d'Alice du 12 novembre, de Marion du
+  13 novembre) : « Nouveau message » sur la page, icône dans le panneau, bouton « Envoyer un
+  message » quand il n'y a encore aucune conversation. Un objet puis le message.
+
+Choix faits ici, à valider :
+
+- En-tête : celui de la liste partout. La maquette du détail a un en-tête réduit au nom du
+  candidat, sans menu du site.
+- Fil d'Ariane « Suivi des opportunités » (la maquette dit « Mes candidatures »). Section
+  « Offre d'emploi » (maquette sans message) plutôt que « Toutes les informations ».
+- Candidat nommé Jean Dapel partout (les maquettes mélangent Jean Dapel et Camille Dupont).
+  Tailles de fichier réalistes (1,1 Mo au lieu de 11 Mo).
+- Le menu « … » d'une conversation dans le panneau n'est pas monté : son contenu n'est pas défini.
+- Ouverture d'une conversation par le candidat permise à tout moment. La spec propose de la
+  réserver à partir de l'entretien : à trancher.
+- Pas d'échec d'envoi ni de « Réessayer » (montés dans le prototype mobile de septembre).
 
 ## Date sur les cartes, panneau « Filtres » retiré (18 décembre 2026)
 
