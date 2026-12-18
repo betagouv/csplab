@@ -9,7 +9,7 @@ liens:
 
 `POST /api/v1/offres/creer_modifier` : quand plusieurs offres valides d'un même envoi
 portent la même `identification.reference`, elles sont toutes rejetées dans `errors`,
-avec un message qui donne l'`index` de chacune. Les autres offres de l'envoi sont
+chacune avec son `index`. Les autres offres de l'envoi sont
 créées ou mises à jour. Jusqu'ici, deux nouvelles offres de même référence faisaient
 échouer tout l'envoi en `500`, sans rien enregistrer, et deux offres existantes de même
 référence étaient toutes deux appliquées, la dernière l'emportant.

@@ -185,15 +185,39 @@ def test_database_error_rolls_back_the_whole_batch():
     with pytest.raises(IntegrityError):
         upsert_offers(
             source.source_id,
-            [
-                _pending(source, "REF-1"),
-                _pending(source, "REF-2"),
-                _pending(source, "REF-1"),
-            ],
+            [_pending(source, "REF-1"), _pending(source, "REF-2", categories=[])],
             user=IngestionApiKeyUser(),
         )
 
     assert not OfferModel.objects.exists()
+
+
+def test_rejects_duplicated_and_unknown_generated_references():
+    existing = OfferDjangoFactory(reference="REF-1", title="Titre d'origine")
+    source = existing.source
+
+    result = upsert_offers(
+        source.source_id,
+        [
+            _pending(source, "REF-1"),
+            _pending(source, "CSP-2026-999999"),
+            _pending(source, "REF-2"),
+            _pending(source, "REF-1"),
+        ],
+        user=IngestionApiKeyUser(),
+    )
+
+    assert result == {
+        "created": 1,
+        "updated": 0,
+        "offres": [
+            {"reference": "REF-1", "statut": "duplicated"},
+            {"reference": "CSP-2026-999999", "statut": "unknown_generated"},
+            {"reference": "REF-2", "statut": "created"},
+            {"reference": "REF-1", "statut": "duplicated"},
+        ],
+    }
+    assert OfferModel.objects.get(reference="REF-1").title == "Titre d'origine"
 
 
 def test_user_without_the_source_is_refused(test_user):

@@ -1604,10 +1604,11 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
     assert len(_upserted_offers()) == 1
 
 
-def test_database_error_returns_500(authenticated_client_with_source):
-    with patch(
-        "presentation.ingestion.views.offers.upsert_offers",
-        side_effect=DatabaseError("détail interne"),
+def test_database_error_returns_500_and_saves_nothing(
+    authenticated_client_with_source,
+):
+    with patch.object(
+        OfferModel.objects, "bulk_create", side_effect=DatabaseError("détail interne")
     ):
         response = authenticated_client_with_source.post(
             URL,
@@ -1617,6 +1618,7 @@ def test_database_error_returns_500(authenticated_client_with_source):
 
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert response.json() == {"error": "Unexpected error"}
+    assert not OfferModel.objects.exists()
 
 
 def test_duplicated_reference_is_rejected_and_others_saved(
@@ -1638,12 +1640,11 @@ def test_duplicated_reference_is_rejected_and_others_saved(
     assert response.status_code == status.HTTP_201_CREATED
     body = response.json()
     assert body["offres"] == [{"index": 1, "reference": "REF-002", "statut": "creee"}]
-    message = DUPLICATED_REFERENCE.format(indexes="0, 2")
     assert body["errors"] == [
         {
             "index": index,
             "offre": MINIMAL_VALID_OFFER["identification"],
-            "error": {"reference": [message]},
+            "error": {"reference": [DUPLICATED_REFERENCE]},
         }
         for index in (0, 2)
     ]

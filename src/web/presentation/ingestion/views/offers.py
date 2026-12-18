@@ -22,10 +22,6 @@ from application.ingestion.interfaces.archive_offer_by_reference_input import (
 )
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
 from application.ingestion.services.list_offers import list_offers
-from application.ingestion.services.offer_references import (
-    duplicated_references,
-    unknown_generated_references,
-)
 from application.ingestion.services.offres_par_source import list_source_offers
 from application.ingestion.services.upsert_offers import upsert_offers
 from config.logger_names import LoggerName
@@ -76,12 +72,16 @@ UNKNOWN_GENERATED_REFERENCE = (
     "une offre."
 )
 DUPLICATED_REFERENCE = (
-    "Cette référence figure plusieurs fois dans l'envoi (index {indexes}) : aucune "
-    "de ces offres n'a été enregistrée. Envoyez chaque référence une seule fois."
+    "Cette référence figure plusieurs fois dans l'envoi : aucune de ces offres n'a "
+    "été enregistrée. Envoyez chaque référence une seule fois."
 )
 UNREADABLE_OFFER = "Erreur inattendue : l'offre n'a pas été enregistrée."
 
 STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
+REJECTED_REFERENCE_ERRORS = {
+    "duplicated": DUPLICATED_REFERENCE,
+    "unknown_generated": UNKNOWN_GENERATED_REFERENCE,
+}
 
 LIST_OFFERS_DEFAULT_FIELDS = (
     "reference,source_id,titre,organisation,organisation_siret,versant,categories,"
@@ -376,45 +376,27 @@ class OffersUpsertView(PublicApiMixin, APIView):
                     }
                 )
 
-        references = [pending.offer.reference for pending in valid_offers]
-        duplicated = duplicated_references(references)
-        unknown = unknown_generated_references(source_id, set(references) - duplicated)
-        rejected = dict.fromkeys(unknown, UNKNOWN_GENERATED_REFERENCE)
-        for reference in duplicated:
-            duplicate_indexes = ", ".join(
-                str(index)
-                for index, pending in zip(valid_indexes, valid_offers, strict=True)
-                if pending.offer.reference == reference
-            )
-            rejected[reference] = DUPLICATED_REFERENCE.format(indexes=duplicate_indexes)
-        if rejected:
-            kept = []
-            for index, pending in zip(valid_indexes, valid_offers, strict=True):
-                if pending.offer.reference in rejected:
+        try:
+            result = upsert_offers(source_id, valid_offers, request.user)
+            offres = []
+            for index, outcome in zip(valid_indexes, result["offres"], strict=True):
+                if outcome["statut"] in REJECTED_REFERENCE_ERRORS:
+                    message = REJECTED_REFERENCE_ERRORS[outcome["statut"]]
                     errors.append(
                         {
                             "index": index,
                             "offre": request.data["offres"][index]["identification"],
-                            "error": {"reference": [rejected[pending.offer.reference]]},
+                            "error": {"reference": [message]},
                         }
                     )
-                else:
-                    kept.append((index, pending))
-            valid_indexes = [index for index, _ in kept]
-            valid_offers = [pending for _, pending in kept]
-
-        try:
-            result = upsert_offers(source_id, valid_offers, request.user)
-            offres = [
-                {
-                    "index": index,
-                    "reference": offer_status["reference"],
-                    "statut": STATUTS_OFFRE[offer_status["statut"]],
-                }
-                for index, offer_status in zip(
-                    valid_indexes, result["offres"], strict=True
+                    continue
+                offres.append(
+                    {
+                        "index": index,
+                        "reference": outcome["reference"],
+                        "statut": STATUTS_OFFRE[outcome["statut"]],
+                    }
                 )
-            ]
             return Response(
                 {
                     "creees": result["created"],
