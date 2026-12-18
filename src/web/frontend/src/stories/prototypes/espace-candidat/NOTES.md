@@ -1,5 +1,6 @@
 # Notes — Prototype espace candidat
 
+Statut : En exploration
 Périmètre actif : suivi des candidatures et messages, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`). Liste montée ; détail et conversations à venir.
 Passe en cours : Aucune
 Décisions actées : reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
