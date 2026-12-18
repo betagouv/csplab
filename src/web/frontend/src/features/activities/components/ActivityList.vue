@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router'
 import type { Activity } from '../types'
+import type { ActivityLinkScope } from '../utils/activityLocation'
 import type { ActivityContext, ActivityPhrasePart } from '../utils/activityPhrase'
+import { RouterLink } from 'vue-router'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
@@ -8,19 +11,26 @@ import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { formatElapsedTime } from '@/utils/date'
 import { formatPersonName } from '@/utils/format'
 import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE } from '../constants/activity'
+import { activityLocation } from '../utils/activityLocation'
 import { activityPhrase } from '../utils/activityPhrase'
 
 const props = defineProps<{
   activities: Activity[]
   context: ActivityContext
+  scope: ActivityLinkScope
   pending: boolean
   error: unknown
   skeletonCount: number
   emptyTitle: string
 }>()
 
-function phrase(activity: Activity): ActivityPhrasePart[] {
-  return activityPhrase(activity, props.context) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
+interface DisplayedPart extends ActivityPhrasePart {
+  to?: RouteLocationRaw
+}
+
+function phrase(activity: Activity): DisplayedPart[] {
+  const parts = activityPhrase(activity, props.context) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
+  return parts.map(part => ({ ...part, to: part.link && activityLocation(part.link, props.scope) }))
 }
 
 function icon(activity: Activity): string {
@@ -92,13 +102,24 @@ function author(activity: Activity): string {
               v-if="author(activity)"
               class="activity-list__author"
             >{{ `${author(activity)} ` }}</span>
-            <component
-              :is="part.strong ? 'strong' : 'span'"
+            <template
               v-for="(part, index) in phrase(activity)"
               :key="index"
             >
-              {{ part.text }}
-            </component>
+              <RouterLink
+                v-if="part.to"
+                :to="part.to"
+                class="activity-list__link"
+              >
+                {{ part.text }}
+              </RouterLink>
+              <component
+                :is="part.strong ? 'strong' : 'span'"
+                v-else
+              >
+                {{ part.text }}
+              </component>
+            </template>
           </p>
           <time
             :datetime="activity.occurred_at"
@@ -161,6 +182,22 @@ function author(activity: Activity): string {
 
 .activity-list__author {
   color: var(--text-mention-grey);
+}
+
+.activity-list__link {
+  font-weight: var(--csp-font-weight-bold);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--csp-focus-ring-offset);
+  }
 }
 
 .activity-list__time {

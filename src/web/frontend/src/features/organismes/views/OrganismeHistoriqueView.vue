@@ -16,6 +16,7 @@ const { page, activities, count, pending, error } = useOrganismeActivities(() =>
     description="Retrouvez les actions effectuées dans l'ATS pour assurer la traçabilité des modifications, des accès et des opérations réalisées par les utilisateurs."
     empty-title="Aucune activité sur cet organisme."
     context="organisme"
+    :scope="{ organismeUuid }"
     :activities="activities"
     :count="count"
     :pending="pending"

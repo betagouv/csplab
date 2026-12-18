@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Activity } from '../types'
+import type { ActivityLinkScope } from '../utils/activityLocation'
 import type { ActivityContext } from '../utils/activityPhrase'
 import { computed } from 'vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
@@ -13,6 +14,7 @@ const props = defineProps<{
   description: string
   emptyTitle: string
   context: ActivityContext
+  scope: ActivityLinkScope
   activities: Activity[]
   count: number
   pending: boolean
@@ -51,6 +53,7 @@ const pageCount = computed(() => Math.ceil(props.count / ACTIVITIES_PAGE_SIZE))
       :skeleton-count="5"
       :empty-title="emptyTitle"
       :context="context"
+      :scope="scope"
     />
     <CspPagination
       v-if="pageCount > 1"

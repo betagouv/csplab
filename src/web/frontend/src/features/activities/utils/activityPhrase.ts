@@ -1,10 +1,12 @@
 import type { Activity, ActivityEventName } from '../types'
+import type { ActivityLink } from './activityLocation'
 import { formatPersonName } from '@/utils/format'
 import { ROLE_LABELS } from '../constants/activity'
 
 export interface ActivityPhrasePart {
   text: string
   strong?: boolean
+  link?: ActivityLink
 }
 
 export type ActivityContext = 'candidature' | 'recrutement' | 'organisme'
