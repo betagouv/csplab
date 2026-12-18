@@ -70,7 +70,7 @@ const reste = computed(() => champsObligatoires(o.value).filter(c => !c.ok).map(
     v-else-if="o.validationEtat === 'validee'"
     variant="success"
     :title="`Recrutement autorisé ${leComplet(o.validationObtenueLe)}`"
-    :description="reste.length ? `Avant de publier, il reste à remplir : ${reste.join(', ')}.` : 'L\'annonce est complète : vous pouvez publier l\'offre.'"
+    :description="reste.length ? `Les champs autorisés sont verrouillés. Avant de publier, il reste à remplir : ${reste.join(', ')}.` : 'Les champs autorisés sont verrouillés ; vous pouvez modifier le reste de l\'annonce ou publier l\'offre.'"
   />
   <CspCallout
     v-else-if="o.validationEtat === 'refusee'"

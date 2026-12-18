@@ -12,7 +12,7 @@ import { compte, repondre, sauvegarder, SOCLE } from './store'
 
 // Réponse d'un valideur (doc PO, section 4) : autoriser, demander une correction ou refuser. Une correction se fait champ
 // par champ, chacun avec son commentaire (Alice, 16/12/2026).
-const props = defineProps<{ offre: Offre }>()
+const props = withDefaults(defineProps<{ offre: Offre, inlineReferences?: boolean }>(), { inlineReferences: false })
 const emit = defineEmits<{ references: [] }>()
 const { notifier } = useNav()
 const o = computed(() => props.offre)
@@ -81,14 +81,19 @@ function confirmer() {
 <template>
   <div class="reponse">
     <p class="aide">
-      {{ references === 3 ? 'Références du poste remplies.' : `Références du poste à remplir par les valideurs : ${references} / 3 (code poste, groupe RIFSEEP, cycle de travail).` }}
-      <button
-        type="button"
-        class="lien"
-        @click="emit('references')"
-      >
-        {{ references === 3 ? 'Les revoir' : 'Les remplir' }}
-      </button>
+      <template v-if="inlineReferences">
+        {{ references === 3 ? 'Références du poste renseignées (3 / 3).' : `Références du poste : ${references} / 3 renseignées.` }}
+      </template>
+      <template v-else>
+        {{ references === 3 ? 'Références du poste remplies.' : `Références du poste à remplir par les valideurs : ${references} / 3 (code poste, groupe RIFSEEP, cycle de travail).` }}
+        <button
+          type="button"
+          class="lien"
+          @click="emit('references')"
+        >
+          {{ references === 3 ? 'Les revoir' : 'Les remplir' }}
+        </button>
+      </template>
     </p>
     <div class="actions">
       <CspButton

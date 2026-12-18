@@ -16,15 +16,23 @@ const visible = computed(() => placementSocle.valeur === 'sur_place' && AUTHORIZ
 
 <template>
   <span
-    v-if="verrouille"
+    v-if="verrouille && authorizationMark === 'lock-only'"
+    class="socle socle--verrou-discret"
+    title="Champ verrouillé par le circuit d'autorisation"
+  ><CspIcon
+    name="ri:lock-line"
+    :size="13"
+  /><span class="sr-only">Verrouillé</span></span>
+  <span
+    v-else-if="verrouille"
     class="socle socle--verrou"
-    title="Les valideurs examinent cette information : elle ne change pas pendant l'attente"
+    title="Champ verrouillé par le circuit d'autorisation"
   ><CspIcon
     name="ri:lock-line"
     :size="12"
   /> Verrouillé</span>
   <span
-    v-else-if="visible && authorizationMark !== 'none'"
+    v-else-if="visible && authorizationMark !== 'none' && authorizationMark !== 'lock-only'"
     class="socle"
     :class="`socle--${authorizationMark}`"
     title="Nécessaire pour demander l'autorisation de recrutement"
@@ -55,6 +63,11 @@ const visible = computed(() => placementSocle.valeur === 'sur_place' && AUTHORIZ
   &--verrou {
     padding: 0 var(--csp-space-1);
     background: var(--background-contrast-grey);
+    color: var(--text-mention-grey);
+  }
+
+  &--verrou-discret {
+    margin-left: var(--csp-space-1);
     color: var(--text-mention-grey);
   }
 }

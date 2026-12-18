@@ -789,6 +789,45 @@ function offresMvp(fiches: Fiche[]): Offre[] {
         { date: 'Aujourd\'hui, 08:15', texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: 'Julien Lefèvre' },
       ],
     },
+    // Demandes supplémentaires en attente pour tester le traitement par lot côté valideur (point PO du 17/12/2026)
+    {
+      ...base('OFF-2026-0161', 'FP-DOC-2026-002', 'Chargé·e de mission transition écologique'),
+      motifRecrutement: 'Création de poste',
+      service: 'Direction Énergie et climat',
+      lieu: 'Toulouse (31)',
+      creePar: 'Claire Bernard',
+      equipe: [{ nom: 'Claire Bernard', role: 'Responsable' }],
+      codePoste: 'DREAL-OCC-ECO-0118',
+      validationEtat: 'en_attente',
+      validationDemandeeLe: `${dateLongue(J(-1))} à 17:05`,
+      validations: [ok(GR(), 'Camille Moreau', -1), GB()],
+      creeLe: dateLongue(J(-3)),
+      modifieLe: `${dateLongue(J(-1))} à 17:05`,
+      historique: [
+        { date: dateLongue(J(-3)), texte: 'Offre créée (formulaire vide)', par: 'Claire Bernard' },
+        { date: `${dateLongue(J(-1))} à 17:05`, texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: 'Claire Bernard' },
+        { date: `${dateLongue(J(-1))} à 18:10`, texte: 'Autorisation accordée par Camille Moreau (Bureau recrutement)', par: 'Camille Moreau' },
+      ],
+    },
+    {
+      ...base('OFF-2026-0162', 'FP-SG-2026-007', 'Technicien·ne systèmes et réseaux'),
+      ...demande,
+      agentRemplace: 'Lucie Giraud',
+      motifDepart: 'Mobilité interne',
+      service: 'Service Numérique',
+      lieu: 'Montpellier (34)',
+      creePar: 'Nicolas Roux',
+      equipe: [{ nom: 'Nicolas Roux', role: 'Responsable' }],
+      validationEtat: 'en_attente',
+      validationDemandeeLe: 'Aujourd\'hui, 09:40',
+      validations: [GR(), GB()],
+      creeLe: dateLongue(J(-1)),
+      modifieLe: 'Aujourd\'hui, 09:40',
+      historique: [
+        { date: dateLongue(J(-1)), texte: 'Offre créée (formulaire vide)', par: 'Nicolas Roux' },
+        { date: 'Aujourd\'hui, 09:40', texte: 'Autorisation demandée (Bureau recrutement, Bureau budget)', par: 'Nicolas Roux' },
+      ],
+    },
     // Correction demandée par le bureau budget ; l'accord du bureau recrutement reste acquis
     {
       ...base('OFF-2026-0153', 'FP-SG-2023-010', 'Chargé·e d\'accueil — site de Sète'),
@@ -1415,6 +1454,21 @@ export function restaurerSocle(o: Offre) {
       (o as unknown as Record<string, string>)[c.cle] = brut
     }
   }
+}
+
+export function estValideurOrganisme(nom = compte.nom): boolean {
+  return db.organisme.validationActive && db.organisme.groupes.some(g => g.valideurs.includes(nom))
+}
+
+export function decisionValideur(o: Offre, nom = compte.nom): { decision: 'accord' | 'refus' | 'correction', le?: string, nomGroupe: string } | null {
+  const v = (o.validations ?? []).find(x => x.valideurs.includes(nom) && x.decision !== 'attente')
+  if (v && (v.decision === 'accord' || v.decision === 'refus')) {
+    return { decision: v.decision, le: v.le, nomGroupe: v.nom }
+  }
+  if (o.correction && o.correction.par === nom) {
+    return { decision: 'correction', le: o.correction.le, nomGroupe: o.correction.nom }
+  }
+  return null
 }
 
 /**

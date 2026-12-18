@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { PartieOffre } from './etapes'
+import type { ValidatorWorkspace } from './nav'
 import type { Offre } from './store'
-import { computed } from 'vue'
+import { computed, inject, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import ChampsDemande from './ChampsDemande.vue'
 import { useDemande } from './demande'
 import { dupliquer } from './dupliquer'
+import FormAutorisation from './FormAutorisation.vue'
 import ListeCorrections from './ListeCorrections.vue'
-import { useNav } from './nav'
+import { useNav, VALIDATOR_WORKSPACE } from './nav'
 import ReponseValideur from './ReponseValideur.vue'
 import { aValiderParMoi, compte, leComplet, peutCreer, retirerDemande, sauvegarder } from './store'
 import SuiviDemande from './SuiviDemande.vue'
@@ -19,6 +21,7 @@ import SuiviDemande from './SuiviDemande.vue'
 const props = defineProps<{ offre: Offre }>()
 const emit = defineEmits<{ aller: [partie: PartieOffre, label: string], references: [], completer: [] }>()
 const { aller, notifier } = useNav()
+const validatorWorkspace = inject(VALIDATOR_WORKSPACE, ref<ValidatorWorkspace>('linked'))
 const o = computed(() => props.offre)
 const { aDemander, aCorriger, complet, restants, libelleEnvoi, etatEnvoi, envoyer } = useDemande(o)
 const etat = computed(() => o.value.validationEtat)
@@ -110,11 +113,22 @@ function retirer() {
     </CspCallout>
 
     <div class="colonnes">
-      <div class="cadre">
-        <ChampsDemande
-          :offre="o"
-          @aller="(p, l) => emit('aller', p, l)"
-        />
+      <div class="principal">
+        <div class="cadre">
+          <ChampsDemande
+            :offre="o"
+            @aller="(p, l) => emit('aller', p, l)"
+          />
+        </div>
+        <div
+          v-if="aMoi && validatorWorkspace === 'integrated'"
+          class="cadre"
+        >
+          <FormAutorisation
+            :offre="o"
+            seulement-references
+          />
+        </div>
       </div>
       <!-- L'action en haut à droite, visible sans faire défiler la liste (Alice, 16/12/2026) -->
       <div class="cote">
@@ -148,6 +162,7 @@ function retirer() {
           </h3>
           <ReponseValideur
             :offre="o"
+            :inline-references="validatorWorkspace === 'integrated'"
             @references="emit('references')"
           />
         </div>
@@ -205,10 +220,17 @@ function retirer() {
   }
 }
 
+.principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-5);
+  min-width: 0;
+}
+
 .cadre {
   padding: var(--csp-space-5) var(--csp-space-6);
   border: 1px solid var(--border-default-grey);
-  border-radius: 0.75rem;
+  border-radius: var(--csp-surface-radius);
   background: var(--background-default-grey);
 }
 

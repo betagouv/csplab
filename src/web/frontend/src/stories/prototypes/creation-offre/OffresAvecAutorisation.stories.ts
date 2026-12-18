@@ -1,10 +1,14 @@
 import type { StoryObj } from '@storybook/vue3-vite'
-import type { ApprovalPlacement, AuthorizationMark } from './variants/mvp/nav'
+import type { PlacementSocle } from './variants/mvp/etapes'
+import type { ApprovalPlacement, AuthorizationMark, ValidatorEntry, ValidatorWorkspace } from './variants/mvp/nav'
 import AtsApp from './variants/mvp/AtsApp.vue'
 
 interface StoryArgs {
   authorizationMark: AuthorizationMark
   approvalPlacement: ApprovalPlacement
+  validatorEntry: ValidatorEntry
+  validatorWorkspace: ValidatorWorkspace
+  placement: PlacementSocle
 }
 
 const meta = {
@@ -21,17 +25,52 @@ const meta = {
     },
   },
   argTypes: {
+    validatorEntry: {
+      name: 'Entrée côté valideur',
+      control: {
+        type: 'inline-radio' as const,
+        labels: {
+          sidebar: 'Vue dédiée « Autorisations »',
+          tab: 'Onglet « À autoriser »',
+          filter: 'Filtre dans « En préparation »',
+        },
+      },
+      options: ['sidebar', 'tab', 'filter'] satisfies ValidatorEntry[],
+    },
+    validatorWorkspace: {
+      name: 'Poste de décision (valideur)',
+      control: {
+        type: 'inline-radio' as const,
+        labels: {
+          integrated: 'Références du poste sur place',
+          linked: 'Lien vers l\'onglet Annonce',
+        },
+      },
+      options: ['integrated', 'linked'] satisfies ValidatorWorkspace[],
+    },
     authorizationMark: {
       name: 'Marque des champs d\'autorisation',
       control: {
         type: 'inline-radio' as const,
         labels: {
-          mention: 'Icône et mention grise',
-          icon: 'Icône seule et légende',
-          badge: 'Pastille bleue initiale',
+          'lock-only': 'Sobre (cadenas seul si verrouillé)',
+          'mention': 'Icône et mention grise',
+          'icon': 'Icône seule et légende',
+          'badge': 'Pastille bleue initiale',
         },
       },
-      options: ['mention', 'icon', 'badge'] satisfies AuthorizationMark[],
+      options: ['lock-only', 'mention', 'icon', 'badge'] satisfies AuthorizationMark[],
+    },
+    placement: {
+      name: 'Placement des champs d\'autorisation dans le formulaire',
+      control: {
+        type: 'inline-radio' as const,
+        labels: {
+          sur_place: 'Dans les étapes de l\'annonce',
+          en_tete: 'Étape dédiée « Le recrutement à autoriser »',
+        },
+      },
+      options: ['sur_place', 'en_tete'] satisfies PlacementSocle[],
     },
     approvalPlacement: {
       name: 'Suivi d\'autorisation (page offre)',
@@ -46,7 +85,10 @@ const meta = {
     },
   },
   args: {
+    validatorEntry: 'tab' as ValidatorEntry,
+    validatorWorkspace: 'linked' as ValidatorWorkspace,
     authorizationMark: 'mention' as AuthorizationMark,
+    placement: 'sur_place' as PlacementSocle,
     approvalPlacement: 'sidebar' as ApprovalPlacement,
   },
 }
@@ -60,7 +102,7 @@ function story(depart: Record<string, unknown>, connecte?: string): Story['rende
   return (args: StoryArgs) => ({
     components: { AtsApp },
     setup: () => ({ args, depart, connecte }),
-    template: '<AtsApp :depart="depart" :connecte="connecte" :authorization-mark="args.authorizationMark" :approval-placement="args.approvalPlacement" />',
+    template: '<AtsApp :depart="depart" :connecte="connecte" :validator-entry="args.validatorEntry" :validator-workspace="args.validatorWorkspace" :placement="args.placement" :authorization-mark="args.authorizationMark" :approval-placement="args.approvalPlacement" />',
   })
 }
 
@@ -73,5 +115,25 @@ export const Correction: Story = { name: '6. Correction demandée', render: stor
 export const AutoriseeACompleter: Story = { name: '7. Autorisée, à compléter avant de publier', render: story({ nom: 'offre', id: 'OFF-2026-0159' }) }
 export const Autorisee: Story = { name: '8. Autorisée, prête à publier', render: story({ nom: 'offre', id: 'OFF-2026-0158' }) }
 export const Refusee: Story = { name: '9. Refusée', render: story({ nom: 'offre', id: 'OFF-2026-0140' }) }
-export const ValideurListe: Story = { name: 'Valideur 1. Mes demandes à autoriser', render: story({ nom: 'offres' }, VALIDEUR) }
-export const Valideur: Story = { name: 'Valideur 2. Vérifier une demande', render: story({ nom: 'offre', id: 'OFF-2026-0160' }, VALIDEUR) }
+export const ValideurListe: Story = { name: 'Valideur 1. Mes demandes à autoriser (onglet)', render: story({ nom: 'offres' }, VALIDEUR) }
+export const ValideurVueDediee: Story = {
+  name: 'Valideur 1 bis. File dédiée « Autorisations » (barre latérale)',
+  args: { validatorEntry: 'sidebar', validatorWorkspace: 'integrated', authorizationMark: 'lock-only' },
+  render: story({ nom: 'autorisations' }, VALIDEUR),
+}
+export const ValideurFiltrePreparation: Story = {
+  name: 'Valideur 1 ter. Filtre dans « En préparation »',
+  args: { validatorEntry: 'filter', validatorWorkspace: 'integrated', authorizationMark: 'lock-only' },
+  render: story({ nom: 'offres' }, VALIDEUR),
+}
+export const Valideur: Story = { name: 'Valideur 2. Vérifier une demande (renvoi Annonce)', render: story({ nom: 'offre', id: 'OFF-2026-0160' }, VALIDEUR) }
+export const ValideurPosteIntegre: Story = {
+  name: 'Valideur 2 bis. Vérifier et renseigner les références sur place',
+  args: { validatorEntry: 'sidebar', validatorWorkspace: 'integrated', authorizationMark: 'lock-only' },
+  render: story({ nom: 'offre', id: 'OFF-2026-0160', section: 'autorisation' }, VALIDEUR),
+}
+export const SocleVerrouilleSobre: Story = {
+  name: '7 bis. Autorisée (champs verrouillés sans badges répétés)',
+  args: { authorizationMark: 'lock-only', placement: 'sur_place' },
+  render: story({ nom: 'rediger', id: 'OFF-2026-0159' }),
+}

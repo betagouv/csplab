@@ -219,8 +219,21 @@ export const CLE_VERROUS: InjectionKey<Ref<Set<string>>> = Symbol('champsVerroui
 export function useVerrous(): Ref<Set<string>> {
   return inject(CLE_VERROUS, ref(new Set<string>()))
 }
+export function raisonVerrouSocle(o: Offre): 'en_attente' | 'validee' | null {
+  if (!db.organisme.validationActive) {
+    return null
+  }
+  if (o.validationEtat === 'validee' && o.etat !== 'archivee') {
+    return 'validee'
+  }
+  if (o.etat === 'brouillon' && o.validationEtat === 'en_attente' && !aValiderParMoi(o)) {
+    return 'en_attente'
+  }
+  return null
+}
+
 export function champsVerrouilles(o: Offre): Set<string> {
-  return new Set(db.organisme.validationActive && o.etat === 'brouillon' && o.validationEtat === 'en_attente' && !aValiderParMoi(o)
+  return new Set(raisonVerrouSocle(o)
     ? [...AUTHORIZATION_FIELDS.map(c => c.label), 'Famille (référentiel RMFP+)', 'Agent remplacé ou renouvelé', 'Motif de départ']
     : [])
 }

@@ -5,6 +5,7 @@ import { inject } from 'vue'
 
 export type Ecran
   = | { nom: 'offres', filtre?: string }
+    | { nom: 'autorisations', onglet?: 'a_traiter' | 'traitees' }
     | { nom: 'creation', mode?: 'manuel' | 'duplication', offreId?: string }
     | { nom: 'rediger', id: string, etape?: number, demande?: boolean }
     | { nom: 'offre', id: string, section?: string }
@@ -21,8 +22,10 @@ export interface Nav {
   flash: Ref<string | null>
 }
 
-export type AuthorizationMark = 'mention' | 'icon' | 'badge' | 'none'
+export type AuthorizationMark = 'mention' | 'icon' | 'badge' | 'lock-only' | 'none'
 export type ApprovalPlacement = 'sidebar' | 'top'
+export type ValidatorEntry = 'sidebar' | 'tab' | 'filter'
+export type ValidatorWorkspace = 'integrated' | 'linked'
 export type SectionFraming = 'cards' | 'dividers'
 export type SaveLabelsMode = 'autosave' | 'explicit-save'
 export type StepperVariant = 'compact-numbered' | 'compact-stacked' | 'alice-2ter' | 'compact-unnumbered' | 'detailed'
@@ -34,6 +37,8 @@ export const AFFICHAGE_COMPETENCES: InjectionKey<'colonnes' | 'tags'> = Symbol('
 export const NAV_ALLEGEE: InjectionKey<boolean> = Symbol('nav-allegee')
 export const AUTHORIZATION_MARK: InjectionKey<Ref<AuthorizationMark>> = Symbol('authorization-mark')
 export const APPROVAL_PLACEMENT: InjectionKey<Ref<ApprovalPlacement>> = Symbol('approval-placement')
+export const VALIDATOR_ENTRY: InjectionKey<Ref<ValidatorEntry>> = Symbol('validator-entry')
+export const VALIDATOR_WORKSPACE: InjectionKey<Ref<ValidatorWorkspace>> = Symbol('validator-workspace')
 export const WITH_AUTHORIZATION: InjectionKey<Ref<boolean>> = Symbol('with-authorization')
 export const SECTION_FRAMING: InjectionKey<Ref<SectionFraming>> = Symbol('section-framing')
 export const SAVE_LABELS: InjectionKey<Ref<SaveLabelsMode>> = Symbol('save-labels')

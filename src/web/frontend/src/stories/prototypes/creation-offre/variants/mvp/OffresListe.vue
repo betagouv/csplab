@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { CarteAFaire } from './AFaire.vue'
+import type { ValidatorEntry } from './nav'
 import type { Offre } from './store'
 import type { CategorieOffre } from './suivi'
 import type { CspColumnDef } from '@/components/base/CspDataTable/table'
 import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import CspFiltersDrawer from '@/components/base/CspFiltersDrawer/CspFiltersDrawer.vue'
@@ -29,7 +30,7 @@ import IntituleCell from './cellules/IntituleCell.vue'
 import MiseEnLigneCell from './cellules/MiseEnLigneCell.vue'
 import ResponsablesCell from './cellules/ResponsablesCell.vue'
 import StatutLigneCell from './cellules/StatutLigneCell.vue'
-import { useNav } from './nav'
+import { useNav, VALIDATOR_ENTRY } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, aValiderParMoi, compte, dateTri, db, joursRestants, peutCreer, plusJours } from './store'
@@ -45,10 +46,11 @@ const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id
 // Onglets par statut (voir plus bas).
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
 type Onglet = CategorieOffre | 'a_autoriser'
-const ongletDe = (o: Offre): Onglet => (db.organisme.validationActive && aValiderParMoi(o) ? 'a_autoriser' : categorieOffre(o))
+const validatorEntry = inject(VALIDATOR_ENTRY, ref<ValidatorEntry>('tab'))
+const ongletDe = (o: Offre): Onglet => (validatorEntry.value === 'tab' && db.organisme.validationActive && aValiderParMoi(o) ? 'a_autoriser' : categorieOffre(o))
 const valideur = computed(() => db.organisme.validationActive && db.organisme.groupes.some(g => g.valideurs.includes(compte.nom)))
 const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'hors_ligne', en_pause: 'hors_ligne', archivee: 'archivee' }
-const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || (valideur.value && !peutCreer() ? 'a_autoriser' : 'en_ligne'))
+const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || (valideur.value && !peutCreer() ? (validatorEntry.value === 'tab' ? 'a_autoriser' : 'brouillon') : 'en_ligne'))
 
 // --- Filtres (retour PO, L3), dans un tiroir et appliqués au clic, comme sur les autres listes ---
 // Adaptés aux colonnes de chaque onglet (retour PO, 27/11/2026) : partout Date de publication, Fin de publication,
@@ -74,12 +76,15 @@ const OPTIONS_LIEU = computed(() => options('Tous les lieux', offres.value.flatM
 // Filtre « Statut » : les statuts, avec les deux sous-statuts d'une offre en préparation.
 // Avec autorisation (Alice, 11/12/2026) : les états de la demande d'autorisation s'ajoutent aux sous-statuts.
 const STATUTS_PREPARATION = computed(() => (db.organisme.validationActive
-  ? ['Brouillon', 'Correction demandée', 'En attente d\'autorisation', 'Autorisée', 'Prête à publier', 'Refusée']
+  ? [...(validatorEntry.value === 'filter' && valideur.value ? ['À autoriser par moi'] : []), 'Brouillon', 'Correction demandée', 'En attente d\'autorisation', 'Autorisée', 'Prête à publier', 'Refusée']
   : ['Brouillon', 'Prête à publier']))
 const OPTIONS_STATUT = computed(() => [{ value: TOUS, label: 'Tous les statuts' }, ...STATUTS_PREPARATION.value.map(v => ({ value: v, label: v }))])
-function statutFiltre(o: Offre): string {
+function correspondStatut(o: Offre, filtre: string): boolean {
+  if (filtre === 'À autoriser par moi') {
+    return aValiderParMoi(o)
+  }
   const c = categorieOffre(o)
-  return c === 'brouillon' ? etatPreparation(o) : c
+  return (c === 'brouillon' ? etatPreparation(o) : c) === filtre
 }
 // Filtre « Date de publication » : publiée depuis moins de 7 ou 30 jours, ou depuis plus longtemps.
 const OPTIONS_PUBLICATION = [
@@ -139,7 +144,7 @@ const filtrees = computed(() => trouvees.value.filter((o) => {
   const f = filtres.applied
   return (!actif('responsable') || responsables(o).includes(f.responsable))
     && (!actif('lieu') || o.lieu.split(',').map(l => l.trim()).includes(f.lieu))
-    && (!actif('statut') || statutFiltre(o) === f.statut)
+    && (!actif('statut') || correspondStatut(o, f.statut))
     && (!actif('publication') || publicationFiltre(o, f.publication))
     && (!actif('fin') || finFiltre(o, f.fin))
 }))
@@ -154,7 +159,7 @@ const parPhase = computed(() => {
   return m
 })
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
-  ...(valideur.value ? [{ value: 'a_autoriser' as const, label: `À autoriser (${parPhase.value.get('a_autoriser') ?? 0})` }] : []),
+  ...(valideur.value && validatorEntry.value === 'tab' ? [{ value: 'a_autoriser' as const, label: `À autoriser (${parPhase.value.get('a_autoriser') ?? 0})` }] : []),
   ...PHASES.map(p => ({ value: p.id, label: `${p.label} (${parPhase.value.get(p.id) ?? 0})` })),
 ])
 
@@ -175,12 +180,26 @@ const offresAFaire = computed(() => {
 })
 const ONGLET_ACTION: Record<CarteAFaire, Onglet> = { autoriser: 'a_autoriser', prolonger: 'en_ligne', publier: 'brouillon' }
 function choisirAction(t: CarteAFaire) {
+  if (t === 'autoriser' && validatorEntry.value === 'sidebar') {
+    aller({ nom: 'autorisations' })
+    return
+  }
   filtres.syncDraft()
-  filtres.draft.statut = t === 'publier' ? 'Prête à publier' : TOUS
+  filtres.draft.statut = t === 'publier'
+    ? 'Prête à publier'
+    : t === 'autoriser' && validatorEntry.value === 'filter'
+      ? 'À autoriser par moi'
+      : TOUS
   filtres.draft.fin = t === 'prolonger' ? '7' : TOUS
   filtres.draft.publication = TOUS
   filtres.apply()
-  onglet.value = ONGLET_ACTION[t]
+  onglet.value = t === 'autoriser' && validatorEntry.value === 'filter' ? 'brouillon' : ONGLET_ACTION[t]
+}
+const nbAAutoriserParMoi = computed(() => offres.value.filter(o => aValiderParMoi(o)).length)
+function basculerFiltreAutoriser() {
+  filtres.syncDraft()
+  filtres.draft.statut = filtres.applied.statut === 'À autoriser par moi' ? TOUS : 'À autoriser par moi'
+  filtres.apply()
 }
 
 const lignes = computed(() => {
@@ -272,6 +291,14 @@ const page = ref(1)
           hide-label
           placeholder="Intitulé, lieu, référence"
           class="recherche"
+        />
+        <CspButton
+          v-if="validatorEntry === 'filter' && valideur && onglet === 'brouillon' && nbAAutoriserParMoi"
+          :label="`À autoriser par moi (${nbAAutoriserParMoi})`"
+          :variant="filtres.applied.statut === 'À autoriser par moi' ? 'primary' : 'secondary'"
+          icon="ri:shield-check-line"
+          is-icon-left
+          @click="basculerFiltreAutoriser"
         />
         <CspButton
           :label="nbFiltres ? `Filtres (${nbFiltres})` : 'Filtres'"
