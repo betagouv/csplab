@@ -17,6 +17,7 @@ const { page, activities, count, pending, error } = useRecrutementActivities(() 
     description="Assurer la traçabilité des modifications, des accès et des opérations réalisées par l'équipe de recrutement."
     empty-title="Aucune activité sur ce recrutement."
     context="recrutement"
+    :scope="{ organismeUuid, recrutementUuid }"
     :activities="activities"
     :count="count"
     :pending="pending"

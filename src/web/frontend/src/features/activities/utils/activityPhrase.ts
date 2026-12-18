@@ -1,4 +1,5 @@
 import type { Activity, ActivityEventName } from '../types'
+import type { ActivityLink } from './activityLocation'
 import { TAG_CATEGORY_TEXTS } from '@/features/tags/constants/tag'
 import { formatPersonName, prepositionOf, quote } from '@/utils/format'
 import { ROLE_LABELS } from '../constants/activity'
@@ -6,6 +7,7 @@ import { ROLE_LABELS } from '../constants/activity'
 export interface ActivityPhrasePart {
   text: string
   strong?: boolean
+  link?: ActivityLink
 }
 
 export type ActivityContext = 'candidature' | 'recrutement' | 'organisme'
