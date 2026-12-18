@@ -1,11 +1,16 @@
 import type { Activity } from '../types'
 import type { ActivityContext } from './activityPhrase'
 import { describe, expect, it } from 'vitest'
-import { ACTIVITE } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE } from '@/test/fixtures/candidatures'
+import { CONVERSATION_UUID } from '@/test/fixtures/messages'
 import { activityPhrase } from './activityPhrase'
 
 function phrase(activity: Partial<Activity>, context: ActivityContext = 'candidature'): string | undefined {
   return activityPhrase({ ...ACTIVITE, ...activity }, context)?.map(part => part.strong ? `[${part.text}]` : part.text).join('')
+}
+
+function link(activity: Partial<Activity>, context: ActivityContext = 'candidature') {
+  return activityPhrase({ ...ACTIVITE, ...activity }, context)?.find(part => part.link)?.link
 }
 
 describe('activityPhrase', () => {
@@ -32,6 +37,16 @@ describe('activityPhrase', () => {
   it('places the tag of a note on the note', () => {
     expect(phrase({ event_name: 'NoteEtiquettePosee', details: { name: 'Expert' } }))
       .toBe('a ajouté l\'étiquette [Expert] à une note')
+  })
+
+  it('leads a message to its conversation', () => {
+    expect(link({ event_name: 'MessageCree', details: { type: 'message', related_type: 'conversation', related_id: CONVERSATION_UUID } }))
+      .toEqual({ target: 'conversation', candidatureUuid: CANDIDATURE_ALICE, conversationUuid: CONVERSATION_UUID })
+  })
+
+  it('links the motif de refus to the candidature only from another history', () => {
+    expect(link({ event_name: 'MotifRefusModifie' })).toBeUndefined()
+    expect(link({ event_name: 'MotifRefusModifie' }, 'recrutement')).toEqual({ target: 'candidature', candidatureUuid: CANDIDATURE_ALICE })
   })
 
   it('has no phrase for an event shown in no history', () => {

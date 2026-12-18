@@ -36,6 +36,20 @@ function text(value: string): ActivityPhrasePart {
   return { text: value }
 }
 
+function linked(value: string, link: ActivityLink | undefined): ActivityPhrasePart {
+  return link ? { text: value, strong: true, link } : strong(value)
+}
+
+function candidatureLink(activity: Activity, target: 'candidature' | 'documents'): ActivityLink | undefined {
+  return activity.object_type === 'candidature' ? { target, candidatureUuid: activity.object_id } : undefined
+}
+
+function conversationLink(activity: Activity, conversationUuid: string | undefined): ActivityLink | undefined {
+  return activity.object_type === 'candidature' && conversationUuid
+    ? { target: 'conversation', candidatureUuid: activity.object_id, conversationUuid }
+    : undefined
+}
+
 function of(parts: Parts): Parts {
   return [text(preposition(parts[0]?.text ?? '')), ...parts]
 }
@@ -141,16 +155,25 @@ function tagUpdated({ details: { name, old_name: oldName, old_color: oldColor } 
 
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
-  MotifRefusModifie: (activity, context) => [text('a modifié le motif de refus'), ...aboutCandidat(activity, context, 'de')],
-  ConversationCreee: (activity, context) => context === 'candidature'
-    ? [text('a ouvert le fil de discussion')]
-    : [text('a ouvert un fil de discussion'), ...aboutCandidat(activity, context, 'avec')],
-  MessageCree: (activity, context) => [text('a envoyé un message'), ...aboutCandidat(activity, context, 'à')],
+  MotifRefusModifie: (activity, context) => context === 'candidature'
+    ? [text('a modifié le '), strong('motif de refus')]
+    : [text('a modifié le '), linked('motif de refus', candidatureLink(activity, 'candidature')), ...aboutCandidat(activity, context, 'de')],
+  ConversationCreee: (activity, context) => {
+    const fil = linked('fil de discussion', conversationLink(activity, activity.details.id))
+    return context === 'candidature'
+      ? [text('a ouvert le '), fil]
+      : [text('a ouvert un '), fil, ...aboutCandidat(activity, context, 'avec')]
+  },
+  MessageCree: (activity, context) => {
+    const { related_type, related_id } = activity.details
+    const conversation = related_type === 'conversation' ? related_id : undefined
+    return [text('a envoyé un '), linked('message', conversationLink(activity, conversation)), ...aboutCandidat(activity, context, 'à')]
+  },
   NoteAjoutee: noteChange('a ajouté'),
   NoteEditee: noteChange('a modifié'),
   NoteSupprimee: noteChange('a supprimé'),
   NotePartagee: noteShared,
-  DocumentAjoute: (activity, context) => [text('a ajouté un document'), ...aboutCandidat(activity, context, 'à')],
+  DocumentAjoute: (activity, context) => [text('a ajouté un '), linked('document', candidatureLink(activity, 'documents')), ...aboutCandidat(activity, context, 'à')],
   CandidatureEtiquettePosee: (activity, context) => tagChange('a ajouté', activity, aboutCandidat(activity, context, 'à')),
   CandidatureEtiquetteRetiree: (activity, context) => tagChange('a retiré', activity, aboutCandidat(activity, context, 'de')),
   NoteEtiquettePosee: (activity, context) =>
