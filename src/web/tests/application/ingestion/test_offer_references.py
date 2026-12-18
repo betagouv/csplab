@@ -63,7 +63,6 @@ def test_no_query_without_generated_reference(db, django_assert_num_queries):
         (["REF-001", "REF-002"], set()),
         (["REF-001", "REF-002", "REF-001", "REF-001"], {"REF-001"}),
         (["REF-001", "ref-001"], set()),
-        (["auto", "auto"], set()),
         ([], set()),
     ],
 )

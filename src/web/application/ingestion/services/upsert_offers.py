@@ -9,7 +9,6 @@ from django.utils import timezone
 from referentiel.value_objects.localisation import Localisation
 
 from application.ingestion.services.offer_references import (
-    AUTO_REFERENCE,
     duplicated_references,
     format_reference,
     unknown_generated_references,
@@ -31,6 +30,7 @@ from infrastructure.django_apps.users.models import UserModel
 
 logger = logging.getLogger(__name__)
 
+AUTO_REFERENCE = "auto"
 TIMEZONE = ZoneInfo("Europe/Paris")
 
 UPDATE_FIELDS = [
@@ -91,7 +91,10 @@ def upsert_offers(
         return {"created": 0, "updated": 0, "offres": []}
 
     references = [pending.offer.reference for pending in pending_offers]
-    rejected = dict.fromkeys(duplicated_references(references), "duplicated")
+    rejected = dict.fromkeys(
+        duplicated_references(ref for ref in references if ref != AUTO_REFERENCE),
+        "duplicated",
+    )
     rejected |= dict.fromkeys(
         unknown_generated_references(source_id, set(references) - rejected.keys()),
         "unknown_generated",
