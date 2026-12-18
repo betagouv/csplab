@@ -61,12 +61,16 @@ function of(parts: Parts): Parts {
   return [text(prepositionOf(parts[0]?.text ?? '')), ...parts]
 }
 
-function named(name: string, fallback: string): Parts {
-  return name ? [strong(name)] : [text(fallback)]
+function named(name: string, fallback: string, link?: ActivityLink): Parts {
+  return name ? [linked(name, link)] : [text(fallback)]
+}
+
+function candidatName(activity: Activity, link?: ActivityLink): Parts {
+  return named(formatPersonName({ prenom: activity.candidat_prenom, nom: activity.candidat_nom }), 'un candidat', link)
 }
 
 function candidat(activity: Activity): Parts {
-  return named(formatPersonName({ prenom: activity.candidat_prenom, nom: activity.candidat_nom }), 'un candidat')
+  return candidatName(activity, candidatureLink(activity, 'candidature'))
 }
 
 function membre(activity: Activity): Parts {
@@ -81,11 +85,11 @@ function quoted(name: string, link?: ActivityLink): Parts {
   return [text('«\u00A0'), linked(name, link), text('\u00A0»')]
 }
 
-function aboutCandidat(activity: Activity, context: ActivityContext, link: 'à' | 'sur' | 'avec' | 'de'): Parts {
+function aboutCandidat(activity: Activity, context: ActivityContext, link: 'à' | 'sur' | 'avec' | 'de', name: Parts = candidat(activity)): Parts {
   if (context === 'candidature') {
     return []
   }
-  return link === 'de' ? [text(' '), ...of(candidat(activity))] : [text(` ${link} `), ...candidat(activity)]
+  return link === 'de' ? [text(' '), ...of(name)] : [text(` ${link} `), ...name]
 }
 
 function inConversation({ conversation_subject: subject }: Activity): Parts {
@@ -179,7 +183,7 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
   MotifRefusModifie: (activity, context) => {
     const link = context === 'candidature' ? undefined : candidatureLink(activity, 'candidature')
-    return [text('a modifié le '), linked('motif de refus', link), ...aboutCandidat(activity, context, 'de')]
+    return [text('a modifié le '), linked('motif de refus', link), ...aboutCandidat(activity, context, 'de', candidatName(activity))]
   },
   ConversationCreee: (activity, context) => {
     const { conversation_subject: subject } = activity

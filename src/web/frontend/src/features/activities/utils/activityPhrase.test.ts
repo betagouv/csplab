@@ -108,6 +108,18 @@ describe('activityPhrase', () => {
   })
 
   describe('in the recrutement history', () => {
+    it('leads the candidat to their candidature', () => {
+      const parts = activityPhrase({ ...ACTIVITE, event_name: 'CandidatureEtiquettePosee', details: { name: 'Expert' } }, 'recrutement')
+
+      expect(parts?.find(part => part.text === 'Alice Dupont')?.link).toEqual({ target: 'candidature', candidatureUuid: CANDIDATURE_ALICE })
+    })
+
+    it('links the candidature once when the motif de refus already leads to it', () => {
+      const parts = activityPhrase({ ...ACTIVITE, event_name: 'MotifRefusModifie' }, 'recrutement')
+
+      expect(parts?.filter(part => part.link).map(part => part.text)).toEqual(['motif de refus'])
+    })
+
     it('names the candidat moved from one etape to another', () => {
       expect(phrase({ event_name: 'CandidatureEtapeModifiee', details: { name: 'Entretien', old_name: 'Pré-qualification' } }, 'recrutement'))
         .toBe('a déplacé [Alice Dupont] de [Pré-qualification] vers [Entretien]')
