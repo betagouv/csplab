@@ -3,7 +3,7 @@
 Statut : En exploration
 Périmètre actif : suivi des candidatures et messages, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`). Liste montée ; détail et conversations à venir.
 Passe en cours : Aucune
-Décisions actées : pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Décisions actées : les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
 Options ouvertes : aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
@@ -22,7 +22,7 @@ Décisions d'Alice sur les deux points ouverts :
   filtrée » permet de revenir à toute la liste.
 
 Écarts entre la spec « espace candidat » (PDF partagé par Alice le 18 décembre) et les maquettes
-Figma de novembre, suivies ici. À trancher :
+Figma de novembre. Alice tranche le 18 décembre : les maquettes font foi. Reste ouvert le dernier point.
 
 - Liste : la spec veut les candidatures seules, les « Terminées » repliées en bas ; les maquettes
   ont les offres sauvegardées et des onglets d'états.
