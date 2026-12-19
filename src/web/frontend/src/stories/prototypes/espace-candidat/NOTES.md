@@ -28,8 +28,12 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
   informations personnelles en lecture seule (nom, prénom, courriel) issues de FranceConnect, à
   droite un encart « En savoir plus sur FranceConnect ». Pas d'équivalent de « Mes organismes ».
   Le cas d'une connexion par adresse et mot de passe (informations modifiables) reste à voir.
-- La page offre est celle de septembre (mise en page de l'époque) : elle sert seulement de point
-  de départ public.
+- Déconnecté, le proto complet part de l'accueil de Choisir le service public
+  (`variants/suivi/PageAccueilPublic.vue`, demande d'Alice) : accroche, recherche d'offres,
+  actualités, encart étudiants, d'après l'accueil en ligne ; les photos sont remplacées par des
+  aplats. « Rechercher » mène à la page offre (pas de liste de résultats dans le proto).
+- La page offre est celle de septembre (mise en page de l'époque). Son fil d'Ariane est
+  « Offres › intitulé de l'offre » (demande d'Alice) ; « Offres » ramène à l'accueil.
 
 ## Page d'une candidature en onglets, comme l'ATS (19 décembre 2026)
 

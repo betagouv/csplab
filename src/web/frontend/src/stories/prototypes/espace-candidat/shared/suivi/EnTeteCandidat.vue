@@ -141,7 +141,7 @@ const entrees = [
           <button
             type="button"
             class="en-tete__entree en-tete__entree--active"
-            aria-label="Accueil : suivi des opportunités"
+            :aria-label="props.connecte ? 'Accueil : suivi des opportunités' : 'Accueil'"
             @click="emit('accueil')"
           >
             <CspIcon name="ri:home-4-fill" />

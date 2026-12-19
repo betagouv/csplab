@@ -10,6 +10,7 @@ import PageConnexionMobile from '../mobile/PageConnexionMobile.vue'
 import PageOffre from '../offre/PageOffre.vue'
 import DetailCandidature from './DetailCandidature.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
+import PageAccueilPublic from './PageAccueilPublic.vue'
 import PageConversation from './PageConversation.vue'
 import PageProfil from './PageProfil.vue'
 import PanneauCandidature from './PanneauCandidature.vue'
@@ -44,10 +45,19 @@ const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
 
 // Page Profil, ouverte depuis le menu du compte.
 const profil = ref(false)
+// Déconnecté : l'accueil de Choisir le service public, puis la page offre (Alice, 19/12/2026).
+const pagePublique = ref<'accueil' | 'offre'>('accueil')
+
+async function allerPublique(page: 'accueil' | 'offre') {
+  pagePublique.value = page
+  await nextTick()
+  window.scrollTo({ top: 0 })
+}
 
 async function changerSession(etat: Session) {
   session.value = etat
   profil.value = false
+  pagePublique.value = 'accueil'
   candidatureId.value = ''
   conversationId.value = ''
   await nextTick()
@@ -114,9 +124,14 @@ async function aller(candidature: string, conversation = '') {
       v-if="session !== 'connecte'"
       class="espace__public"
     >
+      <PageAccueilPublic
+        v-if="session === 'deconnecte' && pagePublique === 'accueil'"
+        @rechercher="allerPublique('offre')"
+      />
       <PageOffre
-        v-if="session === 'deconnecte'"
+        v-else-if="session === 'deconnecte'"
         sans-en-tete
+        @offres="allerPublique('accueil')"
       />
       <PageConnexionMobile
         v-else

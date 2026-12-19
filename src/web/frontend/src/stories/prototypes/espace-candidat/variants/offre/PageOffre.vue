@@ -10,8 +10,10 @@ import CandidateHeader from '../../shared/CandidateHeader.vue'
 // `sansEnTete` : la page est affichée sous l'en-tête du site (parcours global du suivi).
 defineProps<{ sansEnTete?: boolean }>()
 
+// Fil d'Ariane « Offres › intitulé » (Alice, 19/12/2026) ; « Offres » émet `offres`.
 defineEmits<{
   postuler: []
+  offres: []
 }>()
 
 const offre = offrePrincipale
@@ -27,13 +29,30 @@ const offre = offrePrincipale
     <main class="page-offre__main">
       <div class="page-offre__layout">
         <div class="page-offre__content">
-          <p class="page-offre__breadcrumb">
-            <CspIcon
-              name="ri:arrow-left-line"
-              :size="16"
-            />
-            Toutes les offres
-          </p>
+          <nav
+            class="page-offre__breadcrumb"
+            aria-label="Fil d’Ariane"
+          >
+            <ol>
+              <li>
+                <button
+                  type="button"
+                  @click="$emit('offres')"
+                >
+                  Offres
+                </button>
+              </li>
+              <li aria-hidden="true">
+                <CspIcon
+                  name="ri:arrow-right-s-line"
+                  :size="16"
+                />
+              </li>
+              <li aria-current="page">
+                {{ offre.intitule }}
+              </li>
+            </ol>
+          </nav>
 
           <div class="page-offre__header">
             <CspBadge
@@ -213,12 +232,43 @@ const offre = offrePrincipale
 }
 
 .page-offre__breadcrumb {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--csp-space-1);
   margin: 0 0 var(--csp-space-6);
   font-size: 0.8125rem;
   color: var(--text-mention-grey);
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--csp-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  button {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--csp-focus-ring-offset);
+    }
+  }
+
+  [aria-current] {
+    color: var(--text-default-grey);
+  }
 }
 
 .page-offre__header {
