@@ -324,14 +324,17 @@ export function ouvrirConversation(o: Opportunite, envoi: Envoi): Conversation {
 
 // Page en onglets (projection « comme l'ATS », 19/12/2026) : contenu de l'offre et documents.
 
+// Contenu repris de l'aperçu candidat du proto création d'offre (`ApercuCandidat.vue` de
+// proto/creation-offre) : présentation, missions, profil et compétences, conditions.
 export interface DetailOffre {
-  localisation: string
-  contrat: string
-  remuneration: string
-  description: string
+  lieu: string
+  dateLimite: string
+  presentation: string
   missions: string[]
-  profil: string[]
-  infos: { label: string, valeur: string }[]
+  profil: string
+  criteres: string
+  competences: { nom: string, niveau: string }[]
+  conditions: string[]
   lien: string
 }
 
@@ -343,26 +346,28 @@ const villes: Record<string, string> = {
 // Contenu générique : seule la structure de l'offre importe pour la projection.
 export function detailOffre(o: Opportunite): DetailOffre {
   return {
-    localisation: villes[o.organisme] ?? 'Paris (75)',
-    contrat: 'Titulaire ou contractuel',
-    remuneration: 'Selon grille indiciaire et expérience',
-    description: `Au sein de ${o.organisme}, vous rejoignez une équipe de six agents chargée d’instruire les demandes des usagers et de les accompagner tout au long de leurs démarches.`,
+    lieu: villes[o.organisme] ?? 'Paris (75)',
+    dateLimite: '15 décembre 2026',
+    presentation: `Au sein de ${o.organisme}, vous rejoignez une équipe de six agents chargée d’instruire les demandes des usagers et de les accompagner tout au long de leurs démarches.`,
     missions: [
       'Instruire les dossiers dans le respect des délais et de la réglementation',
       'Accueillir et renseigner les usagers par téléphone et par courriel',
       'Rédiger les courriers et les actes administratifs',
       'Participer à l’amélioration des procédures du service',
     ],
-    profil: [
-      'Connaissance de l’environnement administratif',
-      'Rigueur et sens de l’organisation',
-      'Qualités relationnelles et goût du service public',
+    profil: 'Vous appréciez le travail en équipe et le contact avec les usagers. Rigoureux et organisé, vous savez prioriser vos dossiers.',
+    criteres: 'Première expérience souhaitée · Bac · Pas de diplôme d’État requis',
+    competences: [
+      { nom: 'Connaissance de l’environnement administratif', niveau: 'maîtrise' },
+      { nom: 'Rédaction administrative', niveau: 'pratique' },
+      { nom: 'Sens du service public', niveau: 'maîtrise' },
     ],
-    infos: [
-      { label: 'Prise de poste', valeur: '1er février 2027' },
-      { label: 'Temps de travail', valeur: 'Temps plein' },
-      { label: 'Télétravail', valeur: 'Jusqu’à 2 jours par semaine' },
-      { label: 'Référence', valeur: 'CSP-2026-1184' },
+    conditions: [
+      'Poste de catégorie B ouvert aux fonctionnaires et contractuels · temps complet',
+      'Date de prise de poste : à partir du 1er février 2027',
+      'Télétravail : oui',
+      'Rémunération des fonctionnaires : selon grille indiciaire',
+      'Rémunération des contractuels : selon expérience (CDD de 3 ans)',
     ],
     lien: 'https://choisirleservicepublic.gouv.fr/',
   }

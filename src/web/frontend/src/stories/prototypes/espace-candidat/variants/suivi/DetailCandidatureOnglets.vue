@@ -220,6 +220,11 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
 
 .onglets__etat {
   margin-bottom: var(--csp-space-6);
+
+  // L'indicateur d'étape prend toute la largeur de l'onglet (demande d'Alice, 19/12/2026).
+  :deep(.etat) {
+    max-width: none;
+  }
 }
 
 .onglets__messagerie {

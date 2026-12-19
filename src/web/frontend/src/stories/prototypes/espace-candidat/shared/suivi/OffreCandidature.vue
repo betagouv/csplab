@@ -1,43 +1,33 @@
 <script setup lang="ts">
 import type { Opportunite } from '../../data/suiviMock'
+import type { CspMetaItem } from '@/components/base/CspMeta/types'
 import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
+import CspSeparator from '@/components/base/CspSeparator/CspSeparator.vue'
 import { detailOffre } from '../../data/suiviMock'
 
-// Onglet Offre : l'offre telle qu'elle est publiée sur Choisir le service public (mêmes rubriques
-// que variants/offre/PageOffre.vue), avec le lien vers l'annonce en ligne.
+// Onglet Offre (demande d'Alice, 19/12/2026) : titre, métadonnées, lien vers l'offre publiée,
+// séparateur, puis « Détail de l'offre » avec les rubriques de l'aperçu candidat du proto
+// création d'offre. Sans « Pour candidater » ni bouton « Je candidate » : la candidature est faite.
 const props = defineProps<{ opportunite: Opportunite }>()
 const offre = computed(() => detailOffre(props.opportunite))
+const meta = computed<CspMetaItem[]>(() => [
+  { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
+  { label: offre.value.lieu, icon: 'ri:map-pin-line', srLabel: 'Lieu' },
+  { label: `Date limite de candidature : ${offre.value.dateLimite}`, icon: 'ri:calendar-line', srLabel: 'Date limite' },
+])
 </script>
 
 <template>
   <article class="offre">
-    <div class="offre__entete">
-      <ul class="offre__meta">
-        <li>
-          <CspIcon
-            name="ri:map-pin-line"
-            :size="16"
-          />
-          {{ offre.localisation }}
-        </li>
-        <li>
-          <CspIcon
-            name="ri:briefcase-line"
-            :size="16"
-          />
-          {{ offre.contrat }}
-        </li>
-        <li>
-          <CspIcon
-            name="ri:money-euro-circle-line"
-            :size="16"
-          />
-          {{ offre.remuneration }}
-        </li>
-      </ul>
+    <header class="offre__entete">
+      <h2 class="offre__titre">
+        {{ opportunite.intitule }}
+      </h2>
+      <CspMetaList :items="meta" />
       <CspButton
+        class="offre__lien"
         as="a"
         :href="offre.lien"
         target="_blank"
@@ -47,131 +37,121 @@ const offre = computed(() => detailOffre(props.opportunite))
         icon="ri:external-link-line"
         label="Voir l’offre sur Choisir le service public"
       />
+    </header>
+
+    <CspSeparator />
+
+    <div class="offre__detail">
+      <h2 class="offre__sous-titre">
+        Détail de l’offre
+      </h2>
+
+      <p class="offre__intro">
+        {{ offre.presentation }}
+      </p>
+
+      <section>
+        <h3>Vos missions</h3>
+        <ul>
+          <li
+            v-for="mission in offre.missions"
+            :key="mission"
+          >
+            {{ mission }}
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Votre profil</h3>
+        <p>{{ offre.profil }}</p>
+        <p>{{ offre.criteres }}</p>
+        <p class="offre__petit-titre">
+          Compétences
+        </p>
+        <ul>
+          <li
+            v-for="c in offre.competences"
+            :key="c.nom"
+          >
+            {{ c.nom }} — {{ c.niveau }}
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Conditions</h3>
+        <p
+          v-for="condition in offre.conditions"
+          :key="condition"
+        >
+          {{ condition }}
+        </p>
+      </section>
     </div>
-
-    <section class="offre__section">
-      <h2>Description du poste</h2>
-      <p>{{ offre.description }}</p>
-    </section>
-
-    <section class="offre__section">
-      <h2>Vos missions</h2>
-      <ul class="offre__liste">
-        <li
-          v-for="mission in offre.missions"
-          :key="mission"
-        >
-          {{ mission }}
-        </li>
-      </ul>
-    </section>
-
-    <section class="offre__section">
-      <h2>Profil recherché</h2>
-      <ul class="offre__liste">
-        <li
-          v-for="profil in offre.profil"
-          :key="profil"
-        >
-          {{ profil }}
-        </li>
-      </ul>
-    </section>
-
-    <section class="offre__section">
-      <h2>Informations pratiques</h2>
-      <dl class="offre__infos">
-        <div
-          v-for="info in offre.infos"
-          :key="info.label"
-        >
-          <dt>{{ info.label }}</dt>
-          <dd>{{ info.valeur }}</dd>
-        </div>
-      </dl>
-    </section>
   </article>
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/breakpoints' as bp;
-
 .offre {
-  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-6);
 }
 
 .offre__entete {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--csp-space-3);
-  padding-bottom: var(--csp-space-6);
-  margin-bottom: var(--csp-space-6);
-  border-bottom: 1px solid var(--border-default-grey);
 }
 
-.offre__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-2) var(--csp-space-4);
+.offre__titre {
   margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--csp-space-1);
-    font-size: var(--csp-font-size-sm);
-    color: var(--text-mention-grey);
-  }
+  font-size: var(--csp-font-size-xl);
+  font-weight: var(--csp-font-weight-bold);
+  line-height: var(--csp-line-height-tight);
+  color: var(--text-title-grey);
 }
 
-.offre__section {
-  margin-bottom: var(--csp-space-6);
+.offre__lien {
+  align-self: flex-start;
+}
 
-  h2 {
-    margin: 0 0 var(--csp-space-3);
-    font-size: 1.125rem;
+.offre__detail {
+  max-width: 48rem;
+  line-height: var(--csp-line-height-relaxed);
+
+  h3 {
+    margin: var(--csp-space-5) 0 var(--csp-space-2);
+    font-size: var(--csp-font-size-md);
     font-weight: var(--csp-font-weight-bold);
     color: var(--text-title-grey);
   }
 
-  p {
-    margin: 0;
-    line-height: 1.6;
+  p,
+  ul {
+    margin: 0 0 var(--csp-space-2);
+  }
+
+  ul {
+    padding-left: var(--csp-space-6);
+    list-style: disc;
   }
 }
 
-.offre__liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-2);
-  margin: 0;
-  padding-left: 1.25rem;
-  line-height: 1.5;
+.offre__sous-titre {
+  margin: 0 0 var(--csp-space-4);
+  font-size: var(--csp-font-size-lg);
+  font-weight: var(--csp-font-weight-bold);
+  color: var(--text-title-grey);
 }
 
-.offre__infos {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--csp-space-4);
-  margin: 0;
+.offre__intro {
+  font-size: var(--csp-font-size-md);
+}
 
-  @include bp.from(bp.$md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  dt {
-    margin: 0 0 0.125rem;
-    font-size: var(--csp-font-size-xs);
-    color: var(--text-mention-grey);
-  }
-
-  dd {
-    margin: 0;
-    font-weight: var(--csp-font-weight-medium);
-  }
+.offre__petit-titre {
+  font-size: var(--csp-font-size-sm);
+  font-weight: var(--csp-font-weight-bold);
 }
 </style>

@@ -35,8 +35,13 @@ Prop `miseEnPage: 'onglets'` sur `EspaceSuivi.vue`, composant `variants/suivi/De
   panneau ». Sur téléphone, elle reste en pleine page.
 - La messagerie en deux colonnes est sortie du panneau « Mes conversations » dans
   `shared/suivi/MessagerieCandidature.vue`, partagée par les deux projections.
-- L'état en trois étapes (`EtatCandidature.vue`) est en haut de l'onglet Offre, au-dessus de l'offre
-  (demande d'Alice, 19 décembre).
+- Onglet Offre, dans l'ordre demandé par Alice (19 décembre) : indicateur d'étape
+  (`EtatCandidature.vue`, toute la largeur), titre de l'offre, métadonnées (employeur, lieu, date
+  limite), lien vers l'offre, séparateur, « Détail de l'offre ». Le détail reprend les rubriques de
+  l'aperçu candidat du proto création d'offre (`ApercuCandidat.vue` de `proto/creation-offre`) :
+  présentation, Vos missions, Votre profil et compétences avec leur niveau, Conditions. « Pour
+  candidater » et « Je candidate » sont retirés puisque la candidature est faite. Le titre et
+  l'employeur se répètent avec l'en-tête du panneau : à revoir si ça gêne.
 
 ## Page d'une candidature et conversations (18 décembre 2026)
 
