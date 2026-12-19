@@ -23,6 +23,7 @@ const meta = {
     miseEnPage: { control: false },
     onglet: { control: false },
     connecte: { control: false },
+    formatCandidature: { control: 'inline-radio', options: ['page', 'panneau', 'modale'] },
   },
 } satisfies Meta<typeof EspaceSuivi>
 
@@ -36,7 +37,18 @@ const telephone = { viewport: { value: 'telephone', isRotated: false } }
 // avec la candidature en panneau. Connecté, le bouton devient le nom du candidat avec un menu.
 export const ProtoComplet: Story = {
   name: 'Proto complet',
-  args: { connecte: false, miseEnPage: 'onglets' },
+  args: { connecte: false, miseEnPage: 'onglets', formatCandidature: 'page' },
+}
+
+// Format de la candidature au clic sur « Postuler » (Alice, 19/12/2026) : à comparer.
+export const ProtoCompletPostulerPanneau: Story = {
+  name: 'Proto complet — postuler en panneau',
+  args: { connecte: false, miseEnPage: 'onglets', formatCandidature: 'panneau' },
+}
+
+export const ProtoCompletPostulerModale: Story = {
+  name: 'Proto complet — postuler en modale',
+  args: { connecte: false, miseEnPage: 'onglets', formatCandidature: 'modale' },
 }
 
 export const ProtoCompletTelephone: Story = {

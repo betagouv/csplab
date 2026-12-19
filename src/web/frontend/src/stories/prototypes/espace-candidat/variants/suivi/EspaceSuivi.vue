@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { Opportunite } from '../../data/suiviMock'
+import type { FormatCandidature } from './CandidatureOffre.vue'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { ajouterCandidatureEnvoyee, CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
-import CandidatureUnique from '../candidature-unique/CandidatureUnique.vue'
 import PageConnexionMobile from '../mobile/PageConnexionMobile.vue'
 import PageOffre from '../offre/PageOffre.vue'
+import CandidatureOffre from './CandidatureOffre.vue'
 import DetailCandidature from './DetailCandidature.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageAccueilPublic from './PageAccueilPublic.vue'
@@ -30,7 +31,9 @@ const props = withDefaults(defineProps<{
   // Parcours global (demande d'Alice, 19/12/2026) : `connecte: false` démarre déconnecté sur une
   // offre ; « Mon espace candidat » mène à la connexion, puis au suivi.
   connecte?: boolean
-}>(), { connecte: true })
+  // Format de la candidature depuis l'offre (pleine page, panneau ou modale), en question.
+  formatCandidature?: FormatCandidature
+}>(), { connecte: true, formatCandidature: 'page' })
 
 reinitialiserSuivi()
 
@@ -46,12 +49,14 @@ const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
 
 // Page Profil, ouverte depuis le menu du compte.
 const profil = ref(false)
-// Déconnecté : l'accueil de Choisir le service public, puis la page offre (Alice, 19/12/2026).
-// « Postuler » ouvre la candidature en une seule modalité (CandidatureUnique), puis revient à l'offre.
+// Pages du site : l'accueil de Choisir le service public (déconnecté), l'offre et sa candidature
+// (Alice, 19/12/2026). `null` : l'espace candidat, connecté. « Postuler » connecte par
+// FranceConnect au début de la candidature ; à la fermeture de la confirmation, retour à l'offre.
 type PagePublique = 'accueil' | 'offre' | 'candidature'
-const pagePublique = ref<PagePublique>('accueil')
+const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? null : 'accueil')
 
 async function allerPublique(page: PagePublique) {
+  profil.value = false
   pagePublique.value = page
   await nextTick()
   window.scrollTo({ top: 0 })
@@ -60,7 +65,7 @@ async function allerPublique(page: PagePublique) {
 async function changerSession(etat: Session) {
   session.value = etat
   profil.value = false
-  pagePublique.value = 'accueil'
+  pagePublique.value = etat === 'deconnecte' ? 'accueil' : null
   candidatureId.value = ''
   conversationId.value = ''
   await nextTick()
@@ -88,10 +93,17 @@ const panneauCandidature = computed({
     }
   },
 })
+// Sur téléphone, la candidature est toujours en pleine page.
+const candidatureEnPage = computed(() => props.formatCandidature === 'page' || !ordinateur.value)
 const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite.value && conversationId.value))
 
+async function allerEspace(candidature = '') {
+  pagePublique.value = null
+  await aller(candidature)
+}
+
 async function ouvrirProfil() {
-  await aller('')
+  await allerEspace()
   profil.value = true
   await nextTick()
   window.scrollTo({ top: 0 })
@@ -117,39 +129,43 @@ async function aller(candidature: string, conversation = '') {
     <EnTeteCandidat
       :connecte="session === 'connecte'"
       :nom="CANDIDAT"
-      :actif="session === 'deconnecte' && pagePublique !== 'accueil' ? 'offres' : 'accueil'"
-      @offres="session === 'deconnecte' && allerPublique('offre')"
-      @accueil="session === 'connecte' ? aller('') : changerSession('deconnecte')"
+      :actif="pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
+      @offres="allerPublique('offre')"
+      @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
       @espace="changerSession('connexion')"
       @profil="ouvrirProfil"
       @deconnexion="changerSession('deconnecte')"
     />
 
     <main
-      v-if="session !== 'connecte'"
+      v-if="session === 'connexion' || pagePublique"
       class="espace__public"
     >
-      <PageAccueilPublic
-        v-if="session === 'deconnecte' && pagePublique === 'accueil'"
-        @rechercher="allerPublique('offre')"
-      />
-      <PageOffre
-        v-else-if="session === 'deconnecte' && pagePublique === 'offre'"
-        sans-en-tete
-        @offres="allerPublique('accueil')"
-        @postuler="allerPublique('candidature')"
-      />
-      <CandidatureUnique
-        v-else-if="session === 'deconnecte'"
-        sans-en-tete
-        @envoyee="ajouterCandidatureEnvoyee"
-        @fermer="allerPublique('offre')"
-      />
       <PageConnexionMobile
-        v-else
+        v-if="session === 'connexion'"
         sans-marque
         @connecter="changerSession('connecte')"
       />
+      <PageAccueilPublic
+        v-else-if="pagePublique === 'accueil'"
+        @rechercher="allerPublique('offre')"
+      />
+      <template v-else>
+        <PageOffre
+          v-if="pagePublique === 'offre' || !candidatureEnPage"
+          sans-en-tete
+          @offres="allerPublique('accueil')"
+          @postuler="allerPublique('candidature')"
+        />
+        <CandidatureOffre
+          v-if="pagePublique === 'candidature'"
+          :format="formatCandidature"
+          :connecte="session === 'connecte'"
+          @connecter="session = 'connecte'"
+          @envoyee="ajouterCandidatureEnvoyee"
+          @fermer="allerPublique('offre')"
+        />
+      </template>
     </main>
 
     <main
@@ -191,7 +207,7 @@ async function aller(candidature: string, conversation = '') {
       />
     </main>
 
-    <MenuBasMobile v-if="session === 'connecte' && !pageConversation" />
+    <MenuBasMobile v-if="session === 'connecte' && !pagePublique && !pageConversation" />
 
     <PanneauCandidature
       v-if="opportunite && enPanneau"

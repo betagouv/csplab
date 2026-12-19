@@ -4,7 +4,7 @@ Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
 Décisions actées : onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
-Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
+Options ouvertes : format de la candidature depuis l'offre, pleine page, panneau ou modale (`formatCandidature: 'page' | 'panneau' | 'modale'`, stories « Proto complet », « … postuler en panneau », « … postuler en modale » ; toujours en pleine page sur téléphone) ; page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
@@ -38,6 +38,13 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
   l'accueil (demande d'Alice). « Postuler » ouvre la candidature en une seule modalité
   (`variants/candidature-unique/CandidatureUnique.vue`, sous l'en-tête du site grâce à
   `sansEnTete`) ; fermer la pop-in « Candidature envoyée » ramène à l'offre.
+- « Postuler » suit l'ordre demandé par Alice (19 décembre) : connexion FranceConnect, documents
+  (CV obligatoire, lettre facultative), questions toutes obligatoires, récapitulatif et bouton
+  « Postuler » (`shared/suivi/FormulaireCandidature.vue`, cadre dans
+  `variants/suivi/CandidatureOffre.vue`). FranceConnect connecte aussi à l'espace candidat : déjà
+  connecté, le formulaire s'ouvre sur les documents. Après la confirmation, retour à l'offre,
+  connecté. Ce parcours remplace `CandidatureUnique` dans le proto complet (les anciennes stories
+  de candidature restent inchangées).
 - La candidature envoyée rejoint le suivi (demande d'Alice) : `ajouterCandidatureEnvoyee` dans
   `data/suiviMock.ts` l'ajoute en tête, statut « Envoyée », dernière activité aujourd'hui, avec le
   CV (et la lettre si elle est jointe). Son onglet Offre reprend le contenu de la page offre.
