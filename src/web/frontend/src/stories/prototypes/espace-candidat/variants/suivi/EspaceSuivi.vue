@@ -22,6 +22,7 @@ const props = defineProps<{
   // 'sections' : page d'après les maquettes ; 'onglets' : projection en onglets comme l'ATS.
   miseEnPage?: 'sections' | 'onglets'
   onglet?: OngletCandidature
+  indicateur?: 'carte' | 'dsfr'
 }>()
 
 reinitialiserSuivi()
@@ -89,6 +90,7 @@ async function aller(candidature: string, conversation = '') {
         v-model:onglet="ongletCourant"
         :opportunite="opportunite"
         :conversation="conversation"
+        :indicateur="indicateur"
         @retour="aller('')"
         @ouvrir-conversation="id => conversationId = id"
         @nouvelle-conversation="conversationId = 'nouvelle'"
@@ -114,6 +116,7 @@ async function aller(candidature: string, conversation = '') {
       v-model:onglet="ongletCourant"
       :opportunite="opportunite"
       :conversation="conversation"
+      :indicateur="indicateur"
     />
 
     <PanneauConversations

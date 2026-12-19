@@ -22,6 +22,7 @@ const meta = {
     conversation: { control: false },
     miseEnPage: { control: false },
     onglet: { control: false },
+    indicateur: { control: false },
   },
 } satisfies Meta<typeof EspaceSuivi>
 
@@ -82,6 +83,18 @@ export const SuiviPanneau: Story = {
 export const CandidatureOnglets: Story = {
   name: 'Candidature en onglets — Offre',
   args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },
+}
+
+// Test : « Indicateur d'étapes » du DSFR à la place de la carte d'état.
+export const CandidatureOngletsDsfr: Story = {
+  name: 'Candidature en onglets — Offre (indicateur DSFR)',
+  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre', indicateur: 'dsfr' },
+}
+
+export const CandidatureOngletsDsfrTelephone: Story = {
+  name: 'Candidature en onglets — Offre (indicateur DSFR, téléphone)',
+  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre', indicateur: 'dsfr' },
+  globals: { viewport: { value: 'telephone', isRotated: false } },
 }
 
 export const CandidatureOngletsDocuments: Story = {

@@ -4,7 +4,7 @@ Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
 Décisions actées : l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
-Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
+Options ouvertes : indicateur d'étape de l'onglet Offre, carte du prototype ou « Indicateur d'étapes » du DSFR (`indicateur: 'carte' | 'dsfr'`, stories « … (indicateur DSFR) ») ; page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
@@ -36,6 +36,11 @@ Prop `miseEnPage: 'onglets'` sur `EspaceSuivi.vue`, composant `variants/suivi/De
 - Indicateur d'étapes : aucun composant `Csp*` ne le couvre (le DSFR en a un, « Indicateur
   d'étapes »). `shared/suivi/EtatCandidature.vue` est propre au prototype, comme
   `shared/CandidatureStepper.vue` pour le dépôt : manque `CspStepper` déjà relevé plus bas.
+- Test de l'« Indicateur d'étapes » du DSFR (demande d'Alice, 19 décembre) :
+  `shared/suivi/IndicateurEtapesDsfr.vue`, prop `indicateur: 'dsfr'`. « Étape 2 sur 3 », nom de
+  l'étape, barre en trois segments, « Étape suivante : … ». La feuille de style DSFR n'est pas
+  installée dans le dépôt (seuls ses jetons le sont) : le rendu de `fr-stepper` est reproduit avec
+  ces jetons. La date de dépôt n'y figure pas ; elle reste dans l'en-tête.
 - La messagerie en deux colonnes est sortie du panneau « Mes conversations » dans
   `shared/suivi/MessagerieCandidature.vue`, partagée par les deux projections.
 - Onglet Offre, dans l'ordre demandé par Alice (19 décembre) : indicateur d'étape
