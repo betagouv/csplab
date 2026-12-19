@@ -73,6 +73,12 @@ export const ConversationTelephone: Story = {
 }
 
 // Projection « comme les pages de l'ATS » : titre, badge et métadonnées, onglets Offre, Documents, Messages.
+// Sur ordinateur, elle s'ouvre dans un panneau par-dessus le suivi des opportunités.
+export const SuiviPanneau: Story = {
+  name: 'Suivi — candidature en panneau',
+  args: { miseEnPage: 'onglets' },
+}
+
 export const CandidatureOnglets: Story = {
   name: 'Candidature en onglets — Offre',
   args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },

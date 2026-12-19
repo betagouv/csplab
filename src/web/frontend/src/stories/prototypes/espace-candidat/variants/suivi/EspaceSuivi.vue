@@ -9,6 +9,7 @@ import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
 import DetailCandidature from './DetailCandidature.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageConversation from './PageConversation.vue'
+import PanneauCandidature from './PanneauCandidature.vue'
 import PanneauConversations from './PanneauConversations.vue'
 import SuiviCandidatures from './SuiviCandidatures.vue'
 
@@ -42,6 +43,17 @@ const panneauOuvert = computed({
     }
   },
 })
+// Version en onglets sur ordinateur : la candidature s'ouvre dans un panneau sur la liste.
+const enPanneau = computed(() => props.miseEnPage === 'onglets' && ordinateur.value)
+const panneauCandidature = computed({
+  get: () => enPanneau.value && Boolean(opportunite.value),
+  set: (ouvert) => {
+    if (!ouvert) {
+      candidatureId.value = ''
+      conversationId.value = ''
+    }
+  },
+})
 const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite.value && conversationId.value))
 
 async function aller(candidature: string, conversation = '') {
@@ -50,6 +62,9 @@ async function aller(candidature: string, conversation = '') {
   }
   candidatureId.value = candidature
   conversationId.value = conversation
+  if (enPanneau.value) {
+    return
+  }
   await nextTick()
   window.scrollTo({ top: 0 })
 }
@@ -69,7 +84,7 @@ async function aller(candidature: string, conversation = '') {
         @ouverte="id => conversationId = id"
       />
       <DetailCandidatureOnglets
-        v-else-if="opportunite && miseEnPage === 'onglets'"
+        v-else-if="opportunite && miseEnPage === 'onglets' && !enPanneau"
         :key="opportunite.id"
         v-model:onglet="ongletCourant"
         :opportunite="opportunite"
@@ -79,7 +94,7 @@ async function aller(candidature: string, conversation = '') {
         @nouvelle-conversation="conversationId = 'nouvelle'"
       />
       <DetailCandidature
-        v-else-if="opportunite"
+        v-else-if="opportunite && miseEnPage !== 'onglets'"
         :opportunite="opportunite"
         @retour="aller('')"
         @ouvrir-conversation="id => conversationId = id"
@@ -92,6 +107,14 @@ async function aller(candidature: string, conversation = '') {
     </main>
 
     <MenuBasMobile v-if="!pageConversation" />
+
+    <PanneauCandidature
+      v-if="opportunite && enPanneau"
+      v-model:open="panneauCandidature"
+      v-model:onglet="ongletCourant"
+      :opportunite="opportunite"
+      :conversation="conversation"
+    />
 
     <PanneauConversations
       v-if="opportunite"

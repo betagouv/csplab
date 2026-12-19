@@ -27,6 +27,8 @@ export type OngletCandidature = 'offre' | 'documents' | 'messages'
 const props = defineProps<{
   opportunite: Opportunite & { statut: Exclude<StatutSuivi, 'sauvegardee'> }
   conversation?: string
+  // Dans le panneau ouvert sur la liste, l'en-tête est porté par le panneau.
+  enPanneau?: boolean
 }>()
 const emit = defineEmits<{
   retour: []
@@ -62,35 +64,40 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
 </script>
 
 <template>
-  <div class="onglets">
-    <CspBreadcrumb
-      class="onglets__fil"
-      :items="[{ label: 'Accueil', to: '/' }, { label: 'Suivi des opportunités', to: '/suivi' }, { label: opportunite.intitule }]"
-    />
-    <button
-      type="button"
-      class="onglets__retour"
-      @click="emit('retour')"
-    >
-      <CspIcon
-        name="ri:arrow-left-line"
-        :size="16"
+  <div
+    class="onglets"
+    :class="{ 'onglets--panneau': enPanneau }"
+  >
+    <template v-if="!enPanneau">
+      <CspBreadcrumb
+        class="onglets__fil"
+        :items="[{ label: 'Accueil', to: '/' }, { label: 'Suivi des opportunités', to: '/suivi' }, { label: opportunite.intitule }]"
       />
-      Retour à mes candidatures
-    </button>
-
-    <header class="onglets__entete">
-      <h1 class="onglets__titre">
-        {{ opportunite.intitule }}
-      </h1>
-      <div class="onglets__sous-titre">
-        <CspBadge
-          :label="statut.label"
-          :type="statut.ton"
+      <button
+        type="button"
+        class="onglets__retour"
+        @click="emit('retour')"
+      >
+        <CspIcon
+          name="ri:arrow-left-line"
+          :size="16"
         />
-        <CspMetaList :items="meta" />
-      </div>
-    </header>
+        Retour à mes candidatures
+      </button>
+
+      <header class="onglets__entete">
+        <h1 class="onglets__titre">
+          {{ opportunite.intitule }}
+        </h1>
+        <div class="onglets__sous-titre">
+          <CspBadge
+            :label="statut.label"
+            :type="statut.ton"
+          />
+          <CspMetaList :items="meta" />
+        </div>
+      </header>
+    </template>
 
     <CspTabs
       v-model="onglet"
@@ -217,6 +224,10 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
 
 .onglets__messagerie {
   height: min(40rem, calc(100vh - 14rem));
+}
+
+.onglets--panneau .onglets__messagerie {
+  height: calc(100vh - 15rem);
 }
 
 .onglets__conversations {

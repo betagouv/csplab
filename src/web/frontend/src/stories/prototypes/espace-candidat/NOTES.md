@@ -28,6 +28,11 @@ Prop `miseEnPage: 'onglets'` sur `EspaceSuivi.vue`, composant `variants/suivi/De
   tant qu'aucune n'est ouverte. Sur téléphone, la liste des conversations, qui s'ouvrent en pleine
   page ; le retour ramène sur l'onglet Messages. Pastille sur l'onglet tant qu'une conversation est
   non lue, comme dans l'ATS.
+- Sur ordinateur, cette version s'ouvre dans un panneau par-dessus le suivi des opportunités
+  (demande d'Alice, 19 décembre), comme le panneau de candidature de l'ATS : titre, badge et
+  métadonnées dans l'en-tête du panneau, mêmes largeurs que l'ATS (`PanneauCandidature.vue`). La
+  liste reste derrière et se met à jour (conversations lues, encart). Story « Suivi — candidature en
+  panneau ». Sur téléphone, elle reste en pleine page.
 - La messagerie en deux colonnes est sortie du panneau « Mes conversations » dans
   `shared/suivi/MessagerieCandidature.vue`, partagée par les deux projections.
 - L'état en trois étapes (`EtatCandidature.vue`) est en haut de l'onglet Offre, au-dessus de l'offre
