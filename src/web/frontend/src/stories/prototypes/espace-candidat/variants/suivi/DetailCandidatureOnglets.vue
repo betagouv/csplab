@@ -71,7 +71,7 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
     <template v-if="!enPanneau">
       <CspBreadcrumb
         class="onglets__fil"
-        :items="[{ label: 'Accueil', to: '/' }, { label: 'Suivi des opportunités', to: '/suivi' }, { label: opportunite.intitule }]"
+        :items="[{ label: 'Suivi des opportunités', to: '/' }, { label: opportunite.intitule }]"
       />
       <button
         type="button"

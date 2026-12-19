@@ -72,7 +72,7 @@ async function aller(candidature: string, conversation = '') {
 
 <template>
   <div class="espace">
-    <EnTeteCandidat />
+    <EnTeteCandidat @accueil="aller('')" />
 
     <main class="espace__contenu">
       <PageConversation

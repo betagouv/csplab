@@ -2,7 +2,6 @@
 import type { CategorieId, Opportunite } from '../../data/suiviMock'
 import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
 import { computed, ref } from 'vue'
-import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
@@ -60,10 +59,7 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 
 <template>
   <div class="suivi">
-    <CspBreadcrumb
-      class="suivi__fil"
-      :items="[{ label: 'Accueil', to: '/' }, { label: TITRE }]"
-    />
+    <!-- Le suivi des opportunités est l'accueil de l'espace candidat : pas de fil d'Ariane (Alice, 19/12/2026). -->
     <div class="suivi__titre-ligne">
       <h1 class="suivi__titre">
         {{ TITRE }}
@@ -144,11 +140,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 
 <style scoped lang="scss">
 @use '@/styles/breakpoints' as bp;
-
-.suivi .suivi__fil {
-  font-size: var(--csp-font-size-xs);
-  line-height: 1.25rem;
-}
 
 .suivi__titre-ligne {
   display: flex;

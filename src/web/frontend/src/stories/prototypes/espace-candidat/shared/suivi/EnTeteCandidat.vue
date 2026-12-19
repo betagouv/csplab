@@ -6,6 +6,9 @@ import logoChoisir from '../../assets/choisir-le-service-public.svg'
 import devise from '../../assets/devise.svg'
 import marianne from '../../assets/marianne.svg'
 
+// L'accueil de l'espace candidat est le suivi des opportunités (Alice, 19/12/2026).
+const emit = defineEmits<{ accueil: [] }>()
+
 const entrees = [
   { label: 'Offres', depliant: false },
   { label: 'Découvrir le service public', depliant: true },
@@ -86,7 +89,8 @@ const entrees = [
           <button
             type="button"
             class="en-tete__entree en-tete__entree--active"
-            aria-label="Accueil de mon espace"
+            aria-label="Accueil : suivi des opportunités"
+            @click="emit('accueil')"
           >
             <CspIcon name="ri:home-4-fill" />
           </button>

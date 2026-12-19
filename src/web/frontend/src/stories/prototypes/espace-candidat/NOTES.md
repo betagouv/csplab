@@ -3,7 +3,7 @@
 Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
-Décisions actées : en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Décisions actées : l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
 Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
@@ -68,7 +68,8 @@ Choix faits ici, à valider :
 
 - En-tête : celui de la liste partout. La maquette du détail a un en-tête réduit au nom du
   candidat, sans menu du site.
-- Fil d'Ariane « Suivi des opportunités » (la maquette dit « Mes candidatures »). Section
+- Fil d'Ariane « Suivi des opportunités › intitulé » : le suivi est l'accueil (Alice, 19 décembre ; la
+  maquette dit « Mes candidatures »). Section
   « Offre d'emploi » (maquette sans message) plutôt que « Toutes les informations ».
 - Candidat nommé Jean Dapel partout (les maquettes mélangent Jean Dapel et Camille Dupont).
   Tailles de fichier réalistes (1,1 Mo au lieu de 11 Mo).

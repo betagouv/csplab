@@ -19,7 +19,7 @@ const emit = defineEmits<{
   <div class="detail">
     <CspBreadcrumb
       class="detail__fil"
-      :items="[{ label: 'Accueil', to: '/' }, { label: 'Suivi des opportunités', to: '/suivi' }, { label: opportunite.intitule }]"
+      :items="[{ label: 'Suivi des opportunités', to: '/' }, { label: opportunite.intitule }]"
     />
     <button
       type="button"
