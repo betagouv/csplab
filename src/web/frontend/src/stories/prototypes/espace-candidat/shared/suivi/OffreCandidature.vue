@@ -7,9 +7,9 @@ import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import CspSeparator from '@/components/base/CspSeparator/CspSeparator.vue'
 import { detailOffre } from '../../data/suiviMock'
 
-// Onglet Offre (demande d'Alice, 19/12/2026) : titre, métadonnées, lien vers l'offre publiée,
-// séparateur, puis « Détail de l'offre » avec les rubriques de l'aperçu candidat du proto
-// création d'offre. Sans « Pour candidater » ni bouton « Je candidate » : la candidature est faite.
+// Onglet Offre (demande d'Alice, 19/12/2026) : titre « Détail de l'offre » avec le lien vers
+// l'offre publiée à droite, métadonnées, séparateur, puis les rubriques de l'aperçu candidat du
+// proto création d'offre. Sans « Pour candidater » ni bouton « Je candidate » : la candidature est faite.
 const props = defineProps<{ opportunite: Opportunite }>()
 const offre = computed(() => detailOffre(props.opportunite))
 const meta = computed<CspMetaItem[]>(() => [
@@ -22,31 +22,27 @@ const meta = computed<CspMetaItem[]>(() => [
 <template>
   <article class="offre">
     <header class="offre__entete">
-      <!-- « Offre » plutôt que l'intitulé, déjà dans l'en-tête (Alice, 19/12/2026). -->
-      <h2 class="offre__titre">
-        Offre
-      </h2>
+      <div class="offre__ligne-titre">
+        <h2 class="offre__titre">
+          Détail de l’offre
+        </h2>
+        <CspButton
+          as="a"
+          :href="offre.lien"
+          target="_blank"
+          rel="noopener"
+          variant="tertiary"
+          size="sm"
+          icon="ri:external-link-line"
+          label="Voir l’offre sur Choisir le service public"
+        />
+      </div>
       <CspMetaList :items="meta" />
-      <CspButton
-        class="offre__lien"
-        as="a"
-        :href="offre.lien"
-        target="_blank"
-        rel="noopener"
-        variant="tertiary"
-        size="sm"
-        icon="ri:external-link-line"
-        label="Voir l’offre sur Choisir le service public"
-      />
     </header>
 
     <CspSeparator />
 
     <div class="offre__detail">
-      <h2 class="offre__sous-titre">
-        Détail de l’offre
-      </h2>
-
       <p class="offre__intro">
         {{ offre.presentation }}
       </p>
@@ -114,8 +110,12 @@ const meta = computed<CspMetaItem[]>(() => [
   color: var(--text-title-grey);
 }
 
-.offre__lien {
-  align-self: flex-start;
+.offre__ligne-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--csp-space-2) var(--csp-space-4);
 }
 
 .offre__detail {
@@ -140,14 +140,8 @@ const meta = computed<CspMetaItem[]>(() => [
   }
 }
 
-.offre__sous-titre {
-  margin: 0 0 var(--csp-space-4);
-  font-size: var(--csp-font-size-lg);
-  font-weight: var(--csp-font-weight-bold);
-  color: var(--text-title-grey);
-}
-
 .offre__intro {
+  margin-top: 0;
   font-size: var(--csp-font-size-md);
 }
 

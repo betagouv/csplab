@@ -33,12 +33,15 @@ Prop `miseEnPage: 'onglets'` sur `EspaceSuivi.vue`, composant `variants/suivi/De
   métadonnées dans l'en-tête du panneau, mêmes largeurs que l'ATS (`PanneauCandidature.vue`). La
   liste reste derrière et se met à jour (conversations lues, encart). Story « Suivi — candidature en
   panneau ». Sur téléphone, elle reste en pleine page.
+- Indicateur d'étapes : aucun composant `Csp*` ne le couvre (le DSFR en a un, « Indicateur
+  d'étapes »). `shared/suivi/EtatCandidature.vue` est propre au prototype, comme
+  `shared/CandidatureStepper.vue` pour le dépôt : manque `CspStepper` déjà relevé plus bas.
 - La messagerie en deux colonnes est sortie du panneau « Mes conversations » dans
   `shared/suivi/MessagerieCandidature.vue`, partagée par les deux projections.
 - Onglet Offre, dans l'ordre demandé par Alice (19 décembre) : indicateur d'étape
-  (`EtatCandidature.vue`, toute la largeur), titre « Offre » (l'intitulé est déjà dans l'en-tête), métadonnées (employeur, lieu, date
-  limite), lien vers l'offre, séparateur, « Détail de l'offre ». Le détail reprend les rubriques de
-  l'aperçu candidat du proto création d'offre (`ApercuCandidat.vue` de `proto/creation-offre`) :
+  (`EtatCandidature.vue`, toute la largeur), titre « Détail de l'offre » avec le lien vers l'offre
+  aligné à droite, métadonnées (employeur, lieu, date limite), séparateur, puis le contenu de
+  l'offre. Il reprend les rubriques de l'aperçu candidat du proto création d'offre (`ApercuCandidat.vue` de `proto/creation-offre`) :
   présentation, Vos missions, Votre profil et compétences avec leur niveau, Conditions. « Pour
   candidater » et « Je candidate » sont retirés puisque la candidature est faite. L'employeur se
   répète avec l'en-tête du panneau.
