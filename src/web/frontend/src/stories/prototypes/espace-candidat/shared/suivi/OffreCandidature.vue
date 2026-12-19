@@ -22,8 +22,9 @@ const meta = computed<CspMetaItem[]>(() => [
 <template>
   <article class="offre">
     <header class="offre__entete">
+      <!-- « Offre » plutôt que l'intitulé, déjà dans l'en-tête (Alice, 19/12/2026). -->
       <h2 class="offre__titre">
-        {{ opportunite.intitule }}
+        Offre
       </h2>
       <CspMetaList :items="meta" />
       <CspButton

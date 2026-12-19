@@ -36,12 +36,12 @@ Prop `miseEnPage: 'onglets'` sur `EspaceSuivi.vue`, composant `variants/suivi/De
 - La messagerie en deux colonnes est sortie du panneau « Mes conversations » dans
   `shared/suivi/MessagerieCandidature.vue`, partagée par les deux projections.
 - Onglet Offre, dans l'ordre demandé par Alice (19 décembre) : indicateur d'étape
-  (`EtatCandidature.vue`, toute la largeur), titre de l'offre, métadonnées (employeur, lieu, date
+  (`EtatCandidature.vue`, toute la largeur), titre « Offre » (l'intitulé est déjà dans l'en-tête), métadonnées (employeur, lieu, date
   limite), lien vers l'offre, séparateur, « Détail de l'offre ». Le détail reprend les rubriques de
   l'aperçu candidat du proto création d'offre (`ApercuCandidat.vue` de `proto/creation-offre`) :
   présentation, Vos missions, Votre profil et compétences avec leur niveau, Conditions. « Pour
-  candidater » et « Je candidate » sont retirés puisque la candidature est faite. Le titre et
-  l'employeur se répètent avec l'en-tête du panneau : à revoir si ça gêne.
+  candidater » et « Je candidate » sont retirés puisque la candidature est faite. L'employeur se
+  répète avec l'en-tête du panneau.
 
 ## Page d'une candidature et conversations (18 décembre 2026)
 
