@@ -321,3 +321,74 @@ export function ouvrirConversation(o: Opportunite, envoi: Envoi): Conversation {
   repondre(o, o.conversations[0]!, envoi)
   return o.conversations[0]!
 }
+
+// Page en onglets (projection « comme l'ATS », 19/12/2026) : contenu de l'offre et documents.
+
+export interface DetailOffre {
+  localisation: string
+  contrat: string
+  remuneration: string
+  description: string
+  missions: string[]
+  profil: string[]
+  infos: { label: string, valeur: string }[]
+  lien: string
+}
+
+const villes: Record<string, string> = {
+  'Préfecture de la Gironde': 'Bordeaux (33)',
+  'Université de Bordeaux': 'Talence (33)',
+}
+
+// Contenu générique : seule la structure de l'offre importe pour la projection.
+export function detailOffre(o: Opportunite): DetailOffre {
+  return {
+    localisation: villes[o.organisme] ?? 'Paris (75)',
+    contrat: 'Titulaire ou contractuel',
+    remuneration: 'Selon grille indiciaire et expérience',
+    description: `Au sein de ${o.organisme}, vous rejoignez une équipe de six agents chargée d’instruire les demandes des usagers et de les accompagner tout au long de leurs démarches.`,
+    missions: [
+      'Instruire les dossiers dans le respect des délais et de la réglementation',
+      'Accueillir et renseigner les usagers par téléphone et par courriel',
+      'Rédiger les courriers et les actes administratifs',
+      'Participer à l’amélioration des procédures du service',
+    ],
+    profil: [
+      'Connaissance de l’environnement administratif',
+      'Rigueur et sens de l’organisation',
+      'Qualités relationnelles et goût du service public',
+    ],
+    infos: [
+      { label: 'Prise de poste', valeur: '1er février 2027' },
+      { label: 'Temps de travail', valeur: 'Temps plein' },
+      { label: 'Télétravail', valeur: 'Jusqu’à 2 jours par semaine' },
+      { label: 'Référence', valeur: 'CSP-2026-1184' },
+    ],
+    lien: 'https://choisirleservicepublic.gouv.fr/',
+  }
+}
+
+export interface DocumentEnvoye {
+  nom: string
+  conversation: Conversation
+  message: Message
+}
+
+// Pièces jointes envoyées par le candidat dans ses messages, de la plus récente à la plus ancienne.
+export function documentsEnvoyes(o: Opportunite): DocumentEnvoye[] {
+  return o.conversations
+    .flatMap(conversation => conversation.messages
+      .filter(message => message.auteur === CANDIDAT)
+      .flatMap(message => (message.pieces ?? []).map(nom => ({ nom, conversation, message }))))
+    .sort((a, b) => b.message.envoyeLe.getTime() - a.message.envoyeLe.getTime())
+}
+
+export function remplacerPiece(document: DocumentEnvoye, nouveauNom: string) {
+  const pieces = document.message.pieces ?? []
+  pieces.splice(pieces.indexOf(document.nom), 1, nouveauNom)
+}
+
+export function supprimerPiece(document: DocumentEnvoye) {
+  const pieces = document.message.pieces ?? []
+  pieces.splice(pieces.indexOf(document.nom), 1)
+}

@@ -20,6 +20,8 @@ const meta = {
   argTypes: {
     candidature: { control: false },
     conversation: { control: false },
+    miseEnPage: { control: false },
+    onglet: { control: false },
   },
 } satisfies Meta<typeof EspaceSuivi>
 
@@ -68,4 +70,26 @@ export const ConversationTelephone: Story = {
   name: 'Conversation non lue (téléphone)',
   args: { candidature: 'instructeur-gironde', conversation: 'entretien' },
   globals: telephone,
+}
+
+// Projection « comme les pages de l'ATS » : titre, badge et métadonnées, onglets Offre, Documents, Messages.
+export const CandidatureOnglets: Story = {
+  name: 'Candidature en onglets — Offre',
+  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },
+}
+
+export const CandidatureOngletsDocuments: Story = {
+  name: 'Candidature en onglets — Documents',
+  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'documents' },
+}
+
+export const CandidatureOngletsMessages: Story = {
+  name: 'Candidature en onglets — Messages',
+  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'messages' },
+}
+
+export const CandidatureOngletsTelephone: Story = {
+  name: 'Candidature en onglets (téléphone)',
+  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },
+  globals: { viewport: { value: 'telephone', isRotated: false } },
 }

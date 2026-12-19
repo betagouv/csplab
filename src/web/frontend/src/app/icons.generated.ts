@@ -54,6 +54,7 @@ import riFileUploadLine from '@iconify-icons/ri/file-upload-line'
 import riFilter3Line from '@iconify-icons/ri/filter-3-line'
 import riFilterLine from '@iconify-icons/ri/filter-line'
 import riFlashlightFill from '@iconify-icons/ri/flashlight-fill'
+import riFolderLine from '@iconify-icons/ri/folder-line'
 import riFolderOpenLine from '@iconify-icons/ri/folder-open-line'
 import riFullscreenLine from '@iconify-icons/ri/fullscreen-line'
 import riGovernmentFill from '@iconify-icons/ri/government-fill'
@@ -175,6 +176,7 @@ addIcon('ri:file-upload-line', riFileUploadLine)
 addIcon('ri:filter-3-line', riFilter3Line)
 addIcon('ri:filter-line', riFilterLine)
 addIcon('ri:flashlight-fill', riFlashlightFill)
+addIcon('ri:folder-line', riFolderLine)
 addIcon('ri:folder-open-line', riFolderOpenLine)
 addIcon('ri:fullscreen-line', riFullscreenLine)
 addIcon('ri:government-fill', riGovernmentFill)

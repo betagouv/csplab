@@ -4,10 +4,33 @@ Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
 Décisions actées : le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
-Options ouvertes : aucune.
+Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Page d'une candidature en onglets, comme l'ATS (19 décembre 2026)
+
+Demande d'Alice : une autre projection de la page, avec la même structure que les pages de l'ATS.
+Prop `miseEnPage: 'onglets'` sur `EspaceSuivi.vue`, composant `variants/suivi/DetailCandidatureOnglets.vue`.
+
+- En-tête : titre (intitulé), puis badge de statut et métadonnées (`CspMetaList` : employeur, date
+  de candidature). Fil d'Ariane sur ordinateur, « Retour à mes candidatures ».
+- Onglet Offre (`shared/suivi/OffreCandidature.vue`) : l'offre avec les rubriques de la page offre
+  (description, missions, profil, informations pratiques) et le lien « Voir l'offre sur Choisir le
+  service public ». Contenu générique (`detailOffre` dans `suiviMock.ts`).
+- Onglet Documents (`shared/suivi/DocumentsCandidature.vue`) : les pièces de la candidature, puis
+  celles envoyées dans les messages, avec Voir, Remplacer et Supprimer (confirmation). Remplacer ou
+  supprimer change aussi la pièce dans la conversation. Les pièces de la candidature restent en
+  lecture seule : à confirmer.
+- Onglet Messages : sur ordinateur, la messagerie en deux colonnes de l'onglet Messages du panneau
+  de candidature de l'ATS (`CandidatureMessagesView.vue`), avec « Sélectionnez une conversation »
+  tant qu'aucune n'est ouverte. Sur téléphone, la liste des conversations, qui s'ouvrent en pleine
+  page ; le retour ramène sur l'onglet Messages. Pastille sur l'onglet tant qu'une conversation est
+  non lue, comme dans l'ATS.
+- La messagerie en deux colonnes est sortie du panneau « Mes conversations » dans
+  `shared/suivi/MessagerieCandidature.vue`, partagée par les deux projections.
+- L'état en trois étapes n'apparaît pas dans cette projection : le badge le remplace.
 
 ## Page d'une candidature et conversations (18 décembre 2026)
 

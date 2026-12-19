@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { Opportunite } from '../../data/suiviMock'
+import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { opportunites, reinitialiserSuivi } from '../../data/suiviMock'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
 import DetailCandidature from './DetailCandidature.vue'
+import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageConversation from './PageConversation.vue'
 import PanneauConversations from './PanneauConversations.vue'
 import SuiviCandidatures from './SuiviCandidatures.vue'
@@ -16,6 +18,9 @@ const props = defineProps<{
   candidature?: string
   // Identifiant d'une conversation, ou 'nouvelle' pour écrire un nouveau message.
   conversation?: string
+  // 'sections' : page d'après les maquettes ; 'onglets' : projection en onglets comme l'ATS.
+  miseEnPage?: 'sections' | 'onglets'
+  onglet?: OngletCandidature
 }>()
 
 reinitialiserSuivi()
@@ -24,11 +29,13 @@ const ordinateur = useMediaQuery('(width >= 48em)')
 
 const candidatureId = ref(props.candidature ?? '')
 const conversationId = ref(props.conversation ?? '')
+// Onglet ouvert, gardé au retour d'une conversation sur téléphone.
+const ongletCourant = ref<OngletCandidature>(props.onglet ?? 'offre')
 const opportunite = computed(() => opportunites.find(o => o.id === candidatureId.value) as
   (Opportunite & { statut: Exclude<Opportunite['statut'], 'sauvegardee'> }) | undefined)
 
 const panneauOuvert = computed({
-  get: () => ordinateur.value && Boolean(opportunite.value && conversationId.value),
+  get: () => props.miseEnPage !== 'onglets' && ordinateur.value && Boolean(opportunite.value && conversationId.value),
   set: (ouvert) => {
     if (!ouvert) {
       conversationId.value = ''
@@ -38,6 +45,9 @@ const panneauOuvert = computed({
 const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite.value && conversationId.value))
 
 async function aller(candidature: string, conversation = '') {
+  if (candidature !== candidatureId.value) {
+    ongletCourant.value = 'offre'
+  }
   candidatureId.value = candidature
   conversationId.value = conversation
   await nextTick()
@@ -57,6 +67,16 @@ async function aller(candidature: string, conversation = '') {
         :conversation-id="conversationId"
         @retour="aller(candidatureId)"
         @ouverte="id => conversationId = id"
+      />
+      <DetailCandidatureOnglets
+        v-else-if="opportunite && miseEnPage === 'onglets'"
+        :key="opportunite.id"
+        v-model:onglet="ongletCourant"
+        :opportunite="opportunite"
+        :conversation="conversation"
+        @retour="aller('')"
+        @ouvrir-conversation="id => conversationId = id"
+        @nouvelle-conversation="conversationId = 'nouvelle'"
       />
       <DetailCandidature
         v-else-if="opportunite"
