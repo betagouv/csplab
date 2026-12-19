@@ -14,6 +14,7 @@ import { formaterDateLongue } from '../../data/format'
 import { nbNonLues, statutSuiviMeta } from '../../data/suiviMock'
 import ApercuConversation from '../../shared/suivi/ApercuConversation.vue'
 import DocumentsCandidature from '../../shared/suivi/DocumentsCandidature.vue'
+import EtatCandidature from '../../shared/suivi/EtatCandidature.vue'
 import MessagerieCandidature from '../../shared/suivi/MessagerieCandidature.vue'
 import OffreCandidature from '../../shared/suivi/OffreCandidature.vue'
 
@@ -97,6 +98,15 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
       class="onglets__onglets"
     >
       <template #offre>
+        <section
+          class="onglets__etat"
+          aria-label="État de la candidature"
+        >
+          <EtatCandidature
+            :statut="opportunite.statut"
+            :deposee-le="opportunite.deposeeLe"
+          />
+        </section>
         <OffreCandidature :opportunite="opportunite" />
       </template>
       <template #documents>
@@ -199,6 +209,10 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
 
 .onglets__onglets :deep(.csp-tabs__panels) {
   padding-top: var(--csp-space-6);
+}
+
+.onglets__etat {
+  margin-bottom: var(--csp-space-6);
 }
 
 .onglets__messagerie {
