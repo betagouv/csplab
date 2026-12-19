@@ -18,7 +18,7 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
   (`variants/offre/PageOffre.vue` sans son ancien en-tête). « Mon espace candidat » ouvre la
   connexion (`variants/mobile/PageConnexionMobile.vue` sans la marque CSPLab), FranceConnect ou
   adresse et mot de passe ; la connexion mène au suivi des opportunités, avec la candidature en
-  panneau. Stories « Parcours global — connexion » (ordinateur et téléphone).
+  panneau. Stories « Proto complet » (ordinateur et téléphone), en tête de `Prototypes/Espace candidat/Écrans` : le lien unique du parcours, à ouvrir en plein écran (demande d'Alice, 19 décembre).
 - `shared/suivi/EnTeteCandidat.vue` : connecté, « Jean Dapel » et un chevron ouvrent un
   `CspDropdownMenu` (Profil, Se déconnecter). Sur téléphone, le même menu en haut à droite ;
   déconnecté, un bouton « Espace candidat ».

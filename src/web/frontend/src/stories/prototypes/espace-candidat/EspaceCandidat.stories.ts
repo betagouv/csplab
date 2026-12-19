@@ -31,15 +31,16 @@ type Story = StoryObj<typeof meta>
 
 const telephone = { viewport: { value: 'telephone', isRotated: false } }
 
-// Parcours global : déconnecté sur une offre, « Mon espace candidat », connexion, puis le suivi
+// Proto complet de l'espace candidat (demande d'Alice, 19/12/2026), à ouvrir en plein écran.
+// Parcours : déconnecté sur une offre, « Mon espace candidat », connexion, puis le suivi
 // avec la candidature en panneau. Connecté, le bouton devient le nom du candidat avec un menu.
-export const ParcoursGlobal: Story = {
-  name: 'Parcours global — connexion',
+export const ProtoComplet: Story = {
+  name: 'Proto complet',
   args: { connecte: false, miseEnPage: 'onglets' },
 }
 
-export const ParcoursGlobalTelephone: Story = {
-  name: 'Parcours global — connexion (téléphone)',
+export const ProtoCompletTelephone: Story = {
+  name: 'Proto complet (téléphone)',
   args: { connecte: false, miseEnPage: 'onglets' },
   globals: { viewport: { value: 'telephone', isRotated: false } },
 }
