@@ -11,13 +11,14 @@ import PageOffre from '../offre/PageOffre.vue'
 import DetailCandidature from './DetailCandidature.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageConversation from './PageConversation.vue'
+import PageProfil from './PageProfil.vue'
 import PanneauCandidature from './PanneauCandidature.vue'
 import PanneauConversations from './PanneauConversations.vue'
 import SuiviCandidatures from './SuiviCandidatures.vue'
 
 // Parcours du suivi : liste → candidature → conversations. Sur ordinateur, les conversations
 // s'ouvrent dans un panneau par-dessus la candidature ; sur téléphone, en pleine page.
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   candidature?: string
   // Identifiant d'une conversation, ou 'nouvelle' pour écrire un nouveau message.
   conversation?: string
@@ -27,7 +28,7 @@ const props = defineProps<{
   // Parcours global (demande d'Alice, 19/12/2026) : `connecte: false` démarre déconnecté sur une
   // offre ; « Mon espace candidat » mène à la connexion, puis au suivi.
   connecte?: boolean
-}>()
+}>(), { connecte: true })
 
 reinitialiserSuivi()
 
@@ -39,10 +40,14 @@ const conversationId = ref(props.conversation ?? '')
 const ongletCourant = ref<OngletCandidature>(props.onglet ?? 'offre')
 
 type Session = 'deconnecte' | 'connexion' | 'connecte'
-const session = ref<Session>(props.connecte === false ? 'deconnecte' : 'connecte')
+const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
+
+// Page Profil, ouverte depuis le menu du compte.
+const profil = ref(false)
 
 async function changerSession(etat: Session) {
   session.value = etat
+  profil.value = false
   candidatureId.value = ''
   conversationId.value = ''
   await nextTick()
@@ -72,7 +77,15 @@ const panneauCandidature = computed({
 })
 const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite.value && conversationId.value))
 
+async function ouvrirProfil() {
+  await aller('')
+  profil.value = true
+  await nextTick()
+  window.scrollTo({ top: 0 })
+}
+
 async function aller(candidature: string, conversation = '') {
+  profil.value = false
   if (candidature !== candidatureId.value) {
     ongletCourant.value = 'offre'
   }
@@ -93,6 +106,7 @@ async function aller(candidature: string, conversation = '') {
       :nom="CANDIDAT"
       @accueil="session === 'connecte' ? aller('') : changerSession('deconnecte')"
       @espace="changerSession('connexion')"
+      @profil="ouvrirProfil"
       @deconnexion="changerSession('deconnecte')"
     />
 
@@ -115,8 +129,12 @@ async function aller(candidature: string, conversation = '') {
       v-else
       class="espace__contenu"
     >
+      <PageProfil
+        v-if="profil"
+        @retour="aller('')"
+      />
       <PageConversation
-        v-if="opportunite && pageConversation"
+        v-else-if="opportunite && pageConversation"
         :key="conversationId"
         :opportunite="opportunite"
         :conversation-id="conversationId"

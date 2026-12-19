@@ -22,8 +22,12 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
 - `shared/suivi/EnTeteCandidat.vue` : connecté, « Jean Dapel » et un chevron ouvrent un
   `CspDropdownMenu` (Profil, Se déconnecter). Sur téléphone, le même menu en haut à droite ;
   déconnecté, un bouton « Espace candidat ».
-- « Se déconnecter » ramène à la page offre, déconnecté. « Profil » n'ouvre encore rien : la page
-  n'est pas montée.
+- « Se déconnecter » ramène à la page offre, déconnecté.
+- « Profil » ouvre `variants/suivi/PageProfil.vue`, simple, sur le modèle de « Mon profil » de
+  l'ATS (capture d'Alice) : fil d'Ariane, « Mon profil » et sa description, à gauche les
+  informations personnelles en lecture seule (nom, prénom, courriel) issues de FranceConnect, à
+  droite un encart « En savoir plus sur FranceConnect ». Pas d'équivalent de « Mes organismes ».
+  Le cas d'une connexion par adresse et mot de passe (informations modifiables) reste à voir.
 - La page offre est celle de septembre (mise en page de l'époque) : elle sert seulement de point
   de départ public.
 
