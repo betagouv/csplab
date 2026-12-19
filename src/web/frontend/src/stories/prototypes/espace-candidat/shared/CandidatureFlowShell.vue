@@ -9,6 +9,8 @@ withDefaults(defineProps<{
   isLastContentStep?: boolean
   nextDisabled?: boolean
   showAccountHint?: boolean
+  // Affiché sous l'en-tête du site (proto complet de l'espace candidat).
+  sansEnTete?: boolean
 }>(), {
   isLastContentStep: false,
   nextDisabled: false,
@@ -24,6 +26,7 @@ defineEmits<{
 <template>
   <div class="flow-shell">
     <CandidateHeader
+      v-if="!sansEnTete"
       variant="public"
       :show-account-hint="showAccountHint"
     />

@@ -34,6 +34,10 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
   aplats. « Rechercher » mène à la page offre (pas de liste de résultats dans le proto).
 - La page offre est celle de septembre (mise en page de l'époque). Son fil d'Ariane est
   « Offres › intitulé de l'offre » (demande d'Alice) ; « Offres » ramène à l'accueil.
+- Sur l'offre et la candidature, l'entrée « Offres » du menu principal est en surbrillance, pas
+  l'accueil (demande d'Alice). « Postuler » ouvre la candidature en une seule modalité
+  (`variants/candidature-unique/CandidatureUnique.vue`, sous l'en-tête du site grâce à
+  `sansEnTete`) ; fermer la pop-in « Candidature envoyée » ramène à l'offre.
 
 ## Page d'une candidature en onglets, comme l'ATS (19 décembre 2026)
 

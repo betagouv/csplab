@@ -10,8 +10,9 @@ import marianne from '../../assets/marianne.svg'
 // L'accueil de l'espace candidat est le suivi des opportunités (Alice, 19/12/2026).
 // Déconnecté : « Mon espace candidat » mène à la connexion. Connecté : le nom du candidat, avec un
 // menu Profil et Se déconnecter (demande d'Alice, 19/12/2026).
-const props = defineProps<{ connecte?: boolean, nom?: string }>()
-const emit = defineEmits<{ accueil: [], espace: [], profil: [], deconnexion: [] }>()
+// `actif` : entrée du menu principal en surbrillance (« Offres » sur l'offre, Alice 19/12/2026).
+const props = withDefaults(defineProps<{ connecte?: boolean, nom?: string, actif?: 'accueil' | 'offres' }>(), { actif: 'accueil' })
+const emit = defineEmits<{ accueil: [], offres: [], espace: [], profil: [], deconnexion: [] }>()
 
 const menuCompte = [{
   items: [
@@ -140,7 +141,9 @@ const entrees = [
         <li>
           <button
             type="button"
-            class="en-tete__entree en-tete__entree--active"
+            class="en-tete__entree"
+            :class="{ 'en-tete__entree--active': props.actif === 'accueil' }"
+            :aria-current="props.actif === 'accueil' ? 'page' : undefined"
             :aria-label="props.connecte ? 'Accueil : suivi des opportunités' : 'Accueil'"
             @click="emit('accueil')"
           >
@@ -154,6 +157,9 @@ const entrees = [
           <button
             type="button"
             class="en-tete__entree"
+            :class="{ 'en-tete__entree--active': props.actif === 'offres' && entree.label === 'Offres' }"
+            :aria-current="props.actif === 'offres' && entree.label === 'Offres' ? 'page' : undefined"
+            @click="entree.label === 'Offres' && emit('offres')"
           >
             {{ entree.label }}
             <CspIcon

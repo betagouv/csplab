@@ -6,6 +6,7 @@ import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
+import CandidatureUnique from '../candidature-unique/CandidatureUnique.vue'
 import PageConnexionMobile from '../mobile/PageConnexionMobile.vue'
 import PageOffre from '../offre/PageOffre.vue'
 import DetailCandidature from './DetailCandidature.vue'
@@ -46,9 +47,11 @@ const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
 // Page Profil, ouverte depuis le menu du compte.
 const profil = ref(false)
 // Déconnecté : l'accueil de Choisir le service public, puis la page offre (Alice, 19/12/2026).
-const pagePublique = ref<'accueil' | 'offre'>('accueil')
+// « Postuler » ouvre la candidature en une seule modalité (CandidatureUnique), puis revient à l'offre.
+type PagePublique = 'accueil' | 'offre' | 'candidature'
+const pagePublique = ref<PagePublique>('accueil')
 
-async function allerPublique(page: 'accueil' | 'offre') {
+async function allerPublique(page: PagePublique) {
   pagePublique.value = page
   await nextTick()
   window.scrollTo({ top: 0 })
@@ -114,6 +117,8 @@ async function aller(candidature: string, conversation = '') {
     <EnTeteCandidat
       :connecte="session === 'connecte'"
       :nom="CANDIDAT"
+      :actif="session === 'deconnecte' && pagePublique !== 'accueil' ? 'offres' : 'accueil'"
+      @offres="session === 'deconnecte' && allerPublique('offre')"
       @accueil="session === 'connecte' ? aller('') : changerSession('deconnecte')"
       @espace="changerSession('connexion')"
       @profil="ouvrirProfil"
@@ -129,9 +134,15 @@ async function aller(candidature: string, conversation = '') {
         @rechercher="allerPublique('offre')"
       />
       <PageOffre
-        v-else-if="session === 'deconnecte'"
+        v-else-if="session === 'deconnecte' && pagePublique === 'offre'"
         sans-en-tete
         @offres="allerPublique('accueil')"
+        @postuler="allerPublique('candidature')"
+      />
+      <CandidatureUnique
+        v-else-if="session === 'deconnecte'"
+        sans-en-tete
+        @fermer="allerPublique('offre')"
       />
       <PageConnexionMobile
         v-else

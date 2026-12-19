@@ -10,6 +10,10 @@ import CandidatureFlowShell from '../../shared/CandidatureFlowShell.vue'
 import FileDropzone from '../../shared/FileDropzone.vue'
 import QuestionsQualification from '../../shared/QuestionsQualification.vue'
 
+// `sansEnTete` et `fermer` : candidature ouverte depuis le proto complet de l'espace candidat.
+defineProps<{ sansEnTete?: boolean }>()
+const emit = defineEmits<{ fermer: [] }>()
+
 const offre = offrePrincipale
 const steps = ['Informations', 'Pièces jointes', 'Questions', 'Récapitulatif']
 const currentIndex = ref(0)
@@ -40,6 +44,13 @@ function next() {
   currentIndex.value += 1
 }
 
+function changerSucces(ouvert: boolean) {
+  succesOuvert.value = ouvert
+  if (!ouvert) {
+    emit('fermer')
+  }
+}
+
 function back() {
   currentIndex.value -= 1
 }
@@ -47,6 +58,7 @@ function back() {
 
 <template>
   <CandidatureFlowShell
+    :sans-en-tete="sansEnTete"
     :steps="steps"
     :current-index="currentIndex"
     :is-last-content-step="isLastContentStep"
@@ -149,7 +161,7 @@ function back() {
     size="sm"
     title="Candidature envoyée"
     close-label="Fermer"
-    @update:open="(value) => succesOuvert = value"
+    @update:open="changerSucces"
   >
     <div class="succes-popin">
       <span class="succes-popin__icon">
@@ -168,7 +180,7 @@ function back() {
       <CspButton
         variant="primary"
         label="Fermer"
-        @click="succesOuvert = false"
+        @click="changerSucces(false)"
       />
     </template>
   </CspDialog>
