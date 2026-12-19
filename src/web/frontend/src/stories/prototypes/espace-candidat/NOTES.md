@@ -45,6 +45,8 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
   connecté, le formulaire s'ouvre sur les documents. Après la confirmation, retour à l'offre,
   connecté. Ce parcours remplace `CandidatureUnique` dans le proto complet (les anciennes stories
   de candidature restent inchangées).
+- Format panneau : même largeur que le panneau de candidature du suivi (largeurs de l'ATS),
+  demande d'Alice ; c'est cette option qui est partagée à Marion.
 - La candidature envoyée rejoint le suivi (demande d'Alice) : `ajouterCandidatureEnvoyee` dans
   `data/suiviMock.ts` l'ajoute en tête, statut « Envoyée », dernière activité aujourd'hui, avec le
   CV (et la lettre si elle est jointe). Son onglet Offre reprend le contenu de la page offre.

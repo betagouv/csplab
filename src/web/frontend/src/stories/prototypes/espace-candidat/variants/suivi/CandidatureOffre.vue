@@ -9,7 +9,8 @@ import { offrePrincipale } from '../../data/candidatMock'
 import FormulaireCandidature from '../../shared/suivi/FormulaireCandidature.vue'
 
 // Format de la candidature, en question (Alice, 19/12/2026) : pleine page, panneau ou modale
-// sur l'offre. Sur téléphone, toujours en pleine page.
+// sur l'offre. Sur téléphone, toujours en pleine page. Le panneau a la largeur du panneau de
+// candidature du suivi (classe globale de PanneauCandidature.vue, demande d'Alice 19/12/2026).
 export type FormatCandidature = 'page' | 'panneau' | 'modale'
 
 const props = defineProps<{ format: FormatCandidature, connecte?: boolean }>()
@@ -75,7 +76,8 @@ function surEnvoi(pieces: { nom: string, taille: string }[]) {
   <CspDrawer
     v-else-if="formatEffectif === 'panneau'"
     v-model:open="ouvert"
-    size="md"
+    class="panneau-candidature"
+    size="xl"
     title="Postuler"
     :description="`${offre.intitule} — ${offre.organisme}`"
     close-label="Fermer la candidature"
