@@ -7,6 +7,9 @@ import CspSeparator from '@/components/base/CspSeparator/CspSeparator.vue'
 import { offrePrincipale } from '../../data/candidatMock'
 import CandidateHeader from '../../shared/CandidateHeader.vue'
 
+// `sansEnTete` : la page est affichée sous l'en-tête du site (parcours global du suivi).
+defineProps<{ sansEnTete?: boolean }>()
+
 defineEmits<{
   postuler: []
 }>()
@@ -16,7 +19,10 @@ const offre = offrePrincipale
 
 <template>
   <div class="page-offre">
-    <CandidateHeader variant="public" />
+    <CandidateHeader
+      v-if="!sansEnTete"
+      variant="public"
+    />
 
     <main class="page-offre__main">
       <div class="page-offre__layout">

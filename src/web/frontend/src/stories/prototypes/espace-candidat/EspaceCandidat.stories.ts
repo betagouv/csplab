@@ -22,7 +22,7 @@ const meta = {
     conversation: { control: false },
     miseEnPage: { control: false },
     onglet: { control: false },
-    indicateur: { control: false },
+    connecte: { control: false },
   },
 } satisfies Meta<typeof EspaceSuivi>
 
@@ -30,6 +30,19 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const telephone = { viewport: { value: 'telephone', isRotated: false } }
+
+// Parcours global : déconnecté sur une offre, « Mon espace candidat », connexion, puis le suivi
+// avec la candidature en panneau. Connecté, le bouton devient le nom du candidat avec un menu.
+export const ParcoursGlobal: Story = {
+  name: 'Parcours global — connexion',
+  args: { connecte: false, miseEnPage: 'onglets' },
+}
+
+export const ParcoursGlobalTelephone: Story = {
+  name: 'Parcours global — connexion (téléphone)',
+  args: { connecte: false, miseEnPage: 'onglets' },
+  globals: { viewport: { value: 'telephone', isRotated: false } },
+}
 
 export const Suivi: Story = {
   name: 'Suivi des opportunités',
@@ -83,18 +96,6 @@ export const SuiviPanneau: Story = {
 export const CandidatureOnglets: Story = {
   name: 'Candidature en onglets — Offre',
   args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },
-}
-
-// Test : « Indicateur d'étapes » du DSFR à la place de la carte d'état.
-export const CandidatureOngletsDsfr: Story = {
-  name: 'Candidature en onglets — Offre (indicateur DSFR)',
-  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre', indicateur: 'dsfr' },
-}
-
-export const CandidatureOngletsDsfrTelephone: Story = {
-  name: 'Candidature en onglets — Offre (indicateur DSFR, téléphone)',
-  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre', indicateur: 'dsfr' },
-  globals: { viewport: { value: 'telephone', isRotated: false } },
 }
 
 export const CandidatureOngletsDocuments: Story = {

@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import logoChoisir from '../../assets/choisir-le-service-public.svg'
 import devise from '../../assets/devise.svg'
 import marianne from '../../assets/marianne.svg'
 
 // L'accueil de l'espace candidat est le suivi des opportunités (Alice, 19/12/2026).
-const emit = defineEmits<{ accueil: [] }>()
+// Déconnecté : « Mon espace candidat » mène à la connexion. Connecté : le nom du candidat, avec un
+// menu Profil et Se déconnecter (demande d'Alice, 19/12/2026).
+const props = defineProps<{ connecte?: boolean, nom?: string }>()
+const emit = defineEmits<{ accueil: [], espace: [], profil: [], deconnexion: [] }>()
+
+const menuCompte = [{
+  items: [
+    { label: 'Profil', icon: 'ri:user-line', onSelect: () => emit('profil') },
+    { label: 'Se déconnecter', icon: 'ri:logout-box-r-line', onSelect: () => emit('deconnexion') },
+  ],
+}]
 
 const entrees = [
   { label: 'Offres', depliant: false },
@@ -21,8 +32,32 @@ const entrees = [
 <template>
   <header class="en-tete">
     <div class="en-tete__mobile">
-      <span class="en-tete__mobile-titre">CSPLab</span>
-      <span class="en-tete__mobile-sous-titre">Espace candidat</span>
+      <div class="en-tete__mobile-marque">
+        <span class="en-tete__mobile-titre">CSPLab</span>
+        <span class="en-tete__mobile-sous-titre">Espace candidat</span>
+      </div>
+      <CspDropdownMenu
+        v-if="props.connecte"
+        :sections="menuCompte"
+        side="bottom"
+        align="end"
+      >
+        <template #trigger>
+          <CspButton
+            variant="tertiary-no-outline"
+            size="sm"
+            icon="ri:arrow-down-s-line"
+            :label="nom"
+          />
+        </template>
+      </CspDropdownMenu>
+      <CspButton
+        v-else
+        variant="secondary"
+        size="sm"
+        label="Espace candidat"
+        @click="emit('espace')"
+      />
     </div>
 
     <div class="en-tete__bandeau">
@@ -72,10 +107,27 @@ const entrees = [
           icon="ri:question-line"
           is-icon-left
         />
+        <CspDropdownMenu
+          v-if="props.connecte"
+          :sections="menuCompte"
+          side="bottom"
+          align="end"
+        >
+          <template #trigger>
+            <CspButton
+              variant="secondary"
+              size="sm"
+              icon="ri:arrow-down-s-line"
+              :label="nom"
+            />
+          </template>
+        </CspDropdownMenu>
         <CspButton
+          v-else
           variant="secondary"
           size="sm"
           label="Mon espace candidat"
+          @click="emit('espace')"
         />
       </div>
     </div>
@@ -124,10 +176,17 @@ const entrees = [
 
 .en-tete__mobile {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--csp-space-3);
   padding: var(--csp-space-3) var(--csp-space-4);
   border-bottom: 1px solid var(--border-default-grey);
   font-weight: var(--csp-font-weight-bold);
+}
+
+.en-tete__mobile-marque {
+  display: flex;
+  flex-direction: column;
 }
 
 .en-tete__mobile-titre {

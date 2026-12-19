@@ -8,19 +8,21 @@ import { etatCandidature } from '../../data/suiviMock'
 // la structure et le rendu du composant DSFR sont reproduits ici avec ces jetons.
 const props = defineProps<{ statut: Exclude<StatutSuivi, 'sauvegardee'> }>()
 
+// Retenu par Alice (19/12/2026) avec un fin contour, « État de la candidature » à la place de
+// « Étape 2 sur 3 », et sans « Étape suivante ».
 const etat = computed(() => etatCandidature(props.statut))
-const suivante = computed(() => etat.value.etapes[etat.value.etape + 1])
 </script>
 
 <template>
   <div class="stepper">
     <h2 class="stepper__titre">
-      <span class="stepper__etat">Étape {{ etat.etape + 1 }} sur {{ etat.etapes.length }}</span>
+      <span class="stepper__etat">État de la candidature</span>
       {{ etat.etapes[etat.etape] }}
     </h2>
     <div
       class="stepper__etapes"
-      aria-hidden="true"
+      role="img"
+      :aria-label="`Étape ${etat.etape + 1} sur ${etat.etapes.length}`"
     >
       <span
         v-for="(nom, index) in etat.etapes"
@@ -29,12 +31,6 @@ const suivante = computed(() => etat.value.etapes[etat.value.etape + 1])
         :class="{ 'stepper__etape--faite': index <= etat.etape }"
       />
     </div>
-    <p
-      v-if="suivante"
-      class="stepper__details"
-    >
-      <strong>Étape suivante :</strong> {{ suivante }}
-    </p>
   </div>
 </template>
 
@@ -43,6 +39,8 @@ const suivante = computed(() => etat.value.etapes[etat.value.etape + 1])
 .stepper {
   display: flex;
   flex-direction: column;
+  padding: var(--csp-space-4);
+  border: 1px solid var(--border-default-grey);
 }
 
 .stepper__titre {
@@ -66,7 +64,6 @@ const suivante = computed(() => etat.value.etapes[etat.value.etape + 1])
 .stepper__etapes {
   display: flex;
   gap: var(--csp-space-2);
-  margin-bottom: var(--csp-space-3);
 }
 
 .stepper__etape {
@@ -76,17 +73,6 @@ const suivante = computed(() => etat.value.etapes[etat.value.etape + 1])
 
   &--faite {
     background-color: var(--background-active-blue-france);
-  }
-}
-
-.stepper__details {
-  margin: 0;
-  font-size: var(--csp-font-size-xs);
-  line-height: 1.25rem;
-  color: var(--text-mention-grey);
-
-  strong {
-    font-weight: var(--csp-font-weight-bold);
   }
 }
 </style>

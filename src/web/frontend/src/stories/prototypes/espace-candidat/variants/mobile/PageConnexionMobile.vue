@@ -11,6 +11,8 @@ defineProps<{
   messageContexte?: string
   // Confirmation après une déconnexion.
   noticeDeconnexion?: string
+  // Sous l'en-tête du site (parcours global du suivi) : sans la marque CSPLab en haut.
+  sansMarque?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -39,7 +41,10 @@ function envoyerLien() {
 <template>
   <div class="connexion">
     <div class="connexion__contenu">
-      <div class="connexion__marque">
+      <div
+        v-if="!sansMarque"
+        class="connexion__marque"
+      >
         <span class="connexion__logo">CSPLab</span>
         <span class="connexion__sous-logo">Espace candidat</span>
       </div>

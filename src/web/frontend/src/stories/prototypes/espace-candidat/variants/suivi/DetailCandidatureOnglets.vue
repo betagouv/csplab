@@ -14,7 +14,6 @@ import { formaterDateLongue } from '../../data/format'
 import { nbNonLues, statutSuiviMeta } from '../../data/suiviMock'
 import ApercuConversation from '../../shared/suivi/ApercuConversation.vue'
 import DocumentsCandidature from '../../shared/suivi/DocumentsCandidature.vue'
-import EtatCandidature from '../../shared/suivi/EtatCandidature.vue'
 import IndicateurEtapesDsfr from '../../shared/suivi/IndicateurEtapesDsfr.vue'
 import MessagerieCandidature from '../../shared/suivi/MessagerieCandidature.vue'
 import OffreCandidature from '../../shared/suivi/OffreCandidature.vue'
@@ -30,8 +29,6 @@ const props = defineProps<{
   conversation?: string
   // Dans le panneau ouvert sur la liste, l'en-tête est porté par le panneau.
   enPanneau?: boolean
-  // Indicateur d'étape de l'onglet Offre : carte du prototype ou « Indicateur d'étapes » du DSFR.
-  indicateur?: 'carte' | 'dsfr'
 }>()
 const emit = defineEmits<{
   retour: []
@@ -112,15 +109,7 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
           class="onglets__etat"
           aria-label="État de la candidature"
         >
-          <IndicateurEtapesDsfr
-            v-if="indicateur === 'dsfr'"
-            :statut="opportunite.statut"
-          />
-          <EtatCandidature
-            v-else
-            :statut="opportunite.statut"
-            :deposee-le="opportunite.deposeeLe"
-          />
+          <IndicateurEtapesDsfr :statut="opportunite.statut" />
         </section>
         <OffreCandidature :opportunite="opportunite" />
       </template>
@@ -228,11 +217,6 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
 
 .onglets__etat {
   margin-bottom: var(--csp-space-6);
-
-  // L'indicateur d'étape prend toute la largeur de l'onglet (demande d'Alice, 19/12/2026).
-  :deep(.etat) {
-    max-width: none;
-  }
 }
 
 .onglets__messagerie {

@@ -3,9 +3,11 @@ import type { Opportunite } from '../../data/suiviMock'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
-import { opportunites, reinitialiserSuivi } from '../../data/suiviMock'
+import { CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
+import PageConnexionMobile from '../mobile/PageConnexionMobile.vue'
+import PageOffre from '../offre/PageOffre.vue'
 import DetailCandidature from './DetailCandidature.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageConversation from './PageConversation.vue'
@@ -22,7 +24,9 @@ const props = defineProps<{
   // 'sections' : page d'après les maquettes ; 'onglets' : projection en onglets comme l'ATS.
   miseEnPage?: 'sections' | 'onglets'
   onglet?: OngletCandidature
-  indicateur?: 'carte' | 'dsfr'
+  // Parcours global (demande d'Alice, 19/12/2026) : `connecte: false` démarre déconnecté sur une
+  // offre ; « Mon espace candidat » mène à la connexion, puis au suivi.
+  connecte?: boolean
 }>()
 
 reinitialiserSuivi()
@@ -33,6 +37,17 @@ const candidatureId = ref(props.candidature ?? '')
 const conversationId = ref(props.conversation ?? '')
 // Onglet ouvert, gardé au retour d'une conversation sur téléphone.
 const ongletCourant = ref<OngletCandidature>(props.onglet ?? 'offre')
+
+type Session = 'deconnecte' | 'connexion' | 'connecte'
+const session = ref<Session>(props.connecte === false ? 'deconnecte' : 'connecte')
+
+async function changerSession(etat: Session) {
+  session.value = etat
+  candidatureId.value = ''
+  conversationId.value = ''
+  await nextTick()
+  window.scrollTo({ top: 0 })
+}
 const opportunite = computed(() => opportunites.find(o => o.id === candidatureId.value) as
   (Opportunite & { statut: Exclude<Opportunite['statut'], 'sauvegardee'> }) | undefined)
 
@@ -73,9 +88,33 @@ async function aller(candidature: string, conversation = '') {
 
 <template>
   <div class="espace">
-    <EnTeteCandidat @accueil="aller('')" />
+    <EnTeteCandidat
+      :connecte="session === 'connecte'"
+      :nom="CANDIDAT"
+      @accueil="session === 'connecte' ? aller('') : changerSession('deconnecte')"
+      @espace="changerSession('connexion')"
+      @deconnexion="changerSession('deconnecte')"
+    />
 
-    <main class="espace__contenu">
+    <main
+      v-if="session !== 'connecte'"
+      class="espace__public"
+    >
+      <PageOffre
+        v-if="session === 'deconnecte'"
+        sans-en-tete
+      />
+      <PageConnexionMobile
+        v-else
+        sans-marque
+        @connecter="changerSession('connecte')"
+      />
+    </main>
+
+    <main
+      v-else
+      class="espace__contenu"
+    >
       <PageConversation
         v-if="opportunite && pageConversation"
         :key="conversationId"
@@ -90,7 +129,6 @@ async function aller(candidature: string, conversation = '') {
         v-model:onglet="ongletCourant"
         :opportunite="opportunite"
         :conversation="conversation"
-        :indicateur="indicateur"
         @retour="aller('')"
         @ouvrir-conversation="id => conversationId = id"
         @nouvelle-conversation="conversationId = 'nouvelle'"
@@ -108,7 +146,7 @@ async function aller(candidature: string, conversation = '') {
       />
     </main>
 
-    <MenuBasMobile v-if="!pageConversation" />
+    <MenuBasMobile v-if="session === 'connecte' && !pageConversation" />
 
     <PanneauCandidature
       v-if="opportunite && enPanneau"
@@ -116,7 +154,6 @@ async function aller(candidature: string, conversation = '') {
       v-model:onglet="ongletCourant"
       :opportunite="opportunite"
       :conversation="conversation"
-      :indicateur="indicateur"
     />
 
     <PanneauConversations

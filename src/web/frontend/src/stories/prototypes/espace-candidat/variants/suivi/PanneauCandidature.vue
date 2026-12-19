@@ -16,7 +16,6 @@ import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 const props = defineProps<{
   opportunite: Opportunite & { statut: Exclude<StatutSuivi, 'sauvegardee'> }
   conversation?: string
-  indicateur?: 'carte' | 'dsfr'
 }>()
 const ouvert = defineModel<boolean>('open', { required: true })
 const onglet = defineModel<OngletCandidature>('onglet', { default: 'offre' })
@@ -56,7 +55,6 @@ const meta = computed<CspMetaItem[]>(() => [
       v-model:onglet="onglet"
       :opportunite="opportunite"
       :conversation="conversation"
-      :indicateur="indicateur"
       en-panneau
     />
   </CspDrawer>
