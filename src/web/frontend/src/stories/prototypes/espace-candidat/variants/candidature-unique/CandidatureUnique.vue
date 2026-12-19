@@ -12,7 +12,7 @@ import QuestionsQualification from '../../shared/QuestionsQualification.vue'
 
 // `sansEnTete` et `fermer` : candidature ouverte depuis le proto complet de l'espace candidat.
 defineProps<{ sansEnTete?: boolean }>()
-const emit = defineEmits<{ fermer: [] }>()
+const emit = defineEmits<{ fermer: [], envoyee: [pieces: { nom: string, taille: string }[]] }>()
 
 const offre = offrePrincipale
 const steps = ['Informations', 'Pièces jointes', 'Questions', 'Récapitulatif']
@@ -38,6 +38,10 @@ const nextDisabled = computed(() => {
 
 function next() {
   if (isLastContentStep.value) {
+    emit('envoyee', [
+      { nom: 'CV', taille: '0,8 Mo' },
+      ...(lettreFileName.value ? [{ nom: 'Lettre de motivation', taille: '0,3 Mo' }] : []),
+    ])
     succesOuvert.value = true
     return
   }

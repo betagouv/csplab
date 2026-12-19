@@ -3,7 +3,7 @@ import type { Opportunite } from '../../data/suiviMock'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
-import { CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
+import { ajouterCandidatureEnvoyee, CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
 import CandidatureUnique from '../candidature-unique/CandidatureUnique.vue'
@@ -142,6 +142,7 @@ async function aller(candidature: string, conversation = '') {
       <CandidatureUnique
         v-else-if="session === 'deconnecte'"
         sans-en-tete
+        @envoyee="ajouterCandidatureEnvoyee"
         @fermer="allerPublique('offre')"
       />
       <PageConnexionMobile

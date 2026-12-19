@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { offrePrincipale } from './candidatMock'
 
 // Données du suivi repris des maquettes Figma « Espace candidat ». Les intitulés et les compteurs
 // sont ceux des maquettes ; les cartes que les maquettes comptent sans les montrer (une envoyée,
@@ -268,6 +269,25 @@ export function reinitialiserSuivi() {
   opportunites.splice(0, opportunites.length, ...structuredClone(opportunitesDepart))
 }
 
+// Candidature envoyée depuis le proto complet (Postuler sur l'offre) : elle apparaît dans le suivi,
+// envoyée « aujourd'hui », en tête de liste (demande d'Alice, 19/12/2026).
+export function ajouterCandidatureEnvoyee(pieces: Piece[]) {
+  const existante = opportunites.findIndex(o => o.id === offrePrincipale.id)
+  if (existante !== -1) {
+    opportunites.splice(existante, 1)
+  }
+  opportunites.unshift({
+    id: offrePrincipale.id,
+    intitule: offrePrincipale.intitule,
+    organisme: offrePrincipale.organisme,
+    statut: 'envoyee',
+    deposeeLe: MAINTENANT_SUIVI,
+    pieces,
+    conversations: [],
+    derniereActivite: MAINTENANT_SUIVI,
+  })
+}
+
 export function nbNonLues(o: Opportunite) {
   return o.conversations.filter(c => c.nonLue).length
 }
@@ -345,6 +365,21 @@ const villes: Record<string, string> = {
 
 // Contenu générique : seule la structure de l'offre importe pour la projection.
 export function detailOffre(o: Opportunite): DetailOffre {
+  // L'offre du proto complet garde le contenu de sa page offre.
+  if (o.id === offrePrincipale.id) {
+    return {
+      ...detailGenerique(o),
+      lieu: offrePrincipale.localisation,
+      dateLimite: offrePrincipale.dateLimiteCandidature,
+      presentation: offrePrincipale.description,
+      missions: offrePrincipale.missions,
+      profil: offrePrincipale.profilRecherche.join(' · '),
+    }
+  }
+  return detailGenerique(o)
+}
+
+function detailGenerique(o: Opportunite): DetailOffre {
   return {
     lieu: villes[o.organisme] ?? 'Paris (75)',
     dateLimite: '15 décembre 2026',

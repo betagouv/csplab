@@ -38,6 +38,9 @@ le bouton devient « Nom Prénom » avec un chevron et un menu Profil, Se décon
   l'accueil (demande d'Alice). « Postuler » ouvre la candidature en une seule modalité
   (`variants/candidature-unique/CandidatureUnique.vue`, sous l'en-tête du site grâce à
   `sansEnTete`) ; fermer la pop-in « Candidature envoyée » ramène à l'offre.
+- La candidature envoyée rejoint le suivi (demande d'Alice) : `ajouterCandidatureEnvoyee` dans
+  `data/suiviMock.ts` l'ajoute en tête, statut « Envoyée », dernière activité aujourd'hui, avec le
+  CV (et la lettre si elle est jointe). Son onglet Offre reprend le contenu de la page offre.
 
 ## Page d'une candidature en onglets, comme l'ATS (19 décembre 2026)
 
