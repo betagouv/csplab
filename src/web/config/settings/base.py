@@ -435,10 +435,10 @@ def _doc_api_markdown(filename: str) -> str:
 
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "CSPLab API",
+    "TITLE": "API CSPLab",
     "DESCRIPTION": (
-        "API publique de CSPLab : offres d'emploi de la fonction publique, "
-        "métiers, organismes et concours."
+        "API publique de CSPLab : offres d'emploi de la fonction publique et des "
+        "établissements publics, métiers, organismes et concours."
     ),
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -469,37 +469,42 @@ SPECTACULAR_SETTINGS = {
         {
             "name": "token",
             "x-displayName": "Authentification",
-            "description": "Gestion de l'authentification",
+            "description": _doc_api_markdown("authentification_api.md"),
         },
         {
             "name": "concours",
             "x-displayName": "Concours",
-            "description": "Ingestion des concours par import de fichiers CSV",
+            "description": "Import des concours à partir de fichiers CSV.",
         },
         {
             "name": "offres",
             "x-displayName": "Offres",
-            "description": "Offres d'emploi de la Fonction Publique",
+            "description": (
+                "Offres d'emploi de la fonction publique et des établissements publics."
+            ),
         },
         {
             "name": "metiers",
             "x-displayName": "Métiers",
-            "description": "Métiers du Référentiel des Métiers de la Fonction Publique",
+            "description": "Métiers du répertoire des métiers de la fonction publique.",
         },
         {
             "name": "fake-ts",
             "x-displayName": "Simulation Talentsoft",
-            "description": "Endpoints de simulation au format Talentsoft",
+            "description": "Routes qui simulent l'API Talentsoft.",
         },
         {
             "name": "organismes",
             "x-displayName": "Organismes",
-            "description": "Organismes de la Fonction Publique",
+            "description": (
+                "Organismes publics employeurs, issus des référentiels FINESS, GIPCDG "
+                "et DILA."
+            ),
         },
         {
             "name": "talentsoft_organisme",
             "x-displayName": "Organismes Talentsoft",
-            "description": "Organismes au format Talentsoft",
+            "description": "Organismes au format Talentsoft.",
         },
         {
             "name": "documentation",
