@@ -34,7 +34,13 @@ def sample_pdf_content():
 async def test_health_endpoint(test_client):
     response = test_client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy"}
+    assert response.json() == {"status": "healthy", "commit": None}
+
+
+def test_health_endpoint_returns_the_deployed_commit(monkeypatch, test_client):
+    monkeypatch.setenv("CONTAINER_VERSION", "9c287bfa3")
+
+    assert test_client.get("/health").json()["commit"] == "9c287bfa3"
 
 
 @pytest.mark.asyncio
