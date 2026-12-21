@@ -13,6 +13,8 @@ defineProps<{
   noticeDeconnexion?: string
   // Sous l'en-tête du site (parcours global du suivi) : sans la marque CSPLab en haut.
   sansMarque?: boolean
+  // Proto complet (Alice, 21/12/2026) : FranceConnect est obligatoire pour postuler.
+  fcObligatoire?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -115,7 +117,12 @@ function envoyerLien() {
         </form>
 
         <p class="connexion__note">
-          Pas besoin d'espace candidat pour postuler : il sert uniquement à suivre vos candidatures.
+          <template v-if="fcObligatoire">
+            La connexion avec FranceConnect est obligatoire pour postuler. Votre espace candidat vous permet ensuite de suivre vos candidatures.
+          </template>
+          <template v-else>
+            Pas besoin d'espace candidat pour postuler : il sert uniquement à suivre vos candidatures.
+          </template>
         </p>
       </template>
 

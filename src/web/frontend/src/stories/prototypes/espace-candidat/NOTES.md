@@ -3,7 +3,7 @@
 Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
-Décisions actées : candidature depuis l'offre en modale (pleine page sur téléphone), étapes Coordonnées, Documents, Questions, Récapitulatif avec l'indicateur d'étapes DSFR standard ; bouton « Postuler » à trois états selon l'offre (plateforme, site tiers, mail) ; suivi avec la candidature en panneau uniquement, cartes à deux zones de clic ; onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Décisions actées : connexion FranceConnect obligatoire pour postuler ; candidature depuis l'offre en modale (pleine page sur téléphone), étapes Coordonnées, Documents, Questions, Récapitulatif avec l'indicateur d'étapes DSFR standard ; bouton « Postuler » à trois états selon l'offre (plateforme, site tiers, mail) ; suivi avec la candidature en panneau uniquement, cartes à deux zones de clic ; onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
 Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
@@ -26,11 +26,16 @@ Demandes d'Alice :
   localisation facultative, préremplis et modifiables) « Suivant » ; Documents « Suivant » ;
   Questions obligatoires « Vérifier » ; Récapitulatif « Postuler ».
 - Suivi : seule la version avec la candidature en panneau est gardée (`miseEnPage` vaut
-  `'onglets'` par défaut, stories de la version « sections » retirées ; ses composants restent
-  dans le dossier sans être affichés). Cartes de candidature à deux zones de clic : le haut ouvre
+  `'onglets'` par défaut, stories de la version « sections » retirées ; ses composants ont ensuite
+  été retirés). Cartes de candidature à deux zones de clic : le haut ouvre
   le panneau sur l'onglet Offre, « N conversations non lues » sur l'onglet Messages.
-- À noter : la mention « Pas besoin de créer un compte pour candidater » sous « Postuler » est
-  gardée telle quelle, alors que la candidature passe maintenant par FranceConnect.
+- FranceConnect est obligatoire pour postuler (Alice) : sous « Postuler », « La connexion avec
+  FranceConnect est obligatoire pour candidater » ; même mention sur la page de connexion du
+  proto complet (`fcObligatoire` sur `PageConnexionMobile.vue`).
+- Ménage (21 décembre) : retrait du code de la version « sections » (`DetailCandidature.vue`,
+  `PanneauConversations.vue`, `EtatCandidature.vue`, prop `miseEnPage`). Les formats pleine page
+  et panneau de la candidature étaient déjà retirés. Les itérations de septembre (stories
+  « Espace candidat mobile » et « desktop, itération précédente ») restent dans Storybook.
 
 ## Parcours global : connexion et menu du compte (19 décembre 2026)
 

@@ -10,13 +10,11 @@ import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
 import PageConnexionMobile from '../mobile/PageConnexionMobile.vue'
 import PageOffre from '../offre/PageOffre.vue'
 import CandidatureOffre from './CandidatureOffre.vue'
-import DetailCandidature from './DetailCandidature.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageAccueilPublic from './PageAccueilPublic.vue'
 import PageConversation from './PageConversation.vue'
 import PageProfil from './PageProfil.vue'
 import PanneauCandidature from './PanneauCandidature.vue'
-import PanneauConversations from './PanneauConversations.vue'
 import SuiviCandidatures from './SuiviCandidatures.vue'
 
 // Parcours du suivi : liste → candidature → conversations. Sur ordinateur, les conversations
@@ -25,8 +23,6 @@ const props = withDefaults(defineProps<{
   candidature?: string
   // Identifiant d'une conversation, ou 'nouvelle' pour écrire un nouveau message.
   conversation?: string
-  // 'sections' : page d'après les maquettes ; 'onglets' : projection en onglets comme l'ATS.
-  miseEnPage?: 'sections' | 'onglets'
   onglet?: OngletCandidature
   // Parcours global (demande d'Alice, 19/12/2026) : `connecte: false` démarre déconnecté sur une
   // offre ; « Mon espace candidat » mène à la connexion, puis au suivi.
@@ -35,7 +31,7 @@ const props = withDefaults(defineProps<{
   modeCandidature?: ModeCandidature
   // Déconnecté, page de départ : l'accueil du site ou directement l'offre.
   depart?: 'accueil' | 'offre'
-}>(), { connecte: true, miseEnPage: 'onglets', modeCandidature: 'plateforme', depart: 'accueil' })
+}>(), { connecte: true, modeCandidature: 'plateforme', depart: 'accueil' })
 
 reinitialiserSuivi()
 
@@ -76,16 +72,8 @@ async function changerSession(etat: Session) {
 const opportunite = computed(() => opportunites.find(o => o.id === candidatureId.value) as
   (Opportunite & { statut: Exclude<Opportunite['statut'], 'sauvegardee'> }) | undefined)
 
-const panneauOuvert = computed({
-  get: () => props.miseEnPage !== 'onglets' && ordinateur.value && Boolean(opportunite.value && conversationId.value),
-  set: (ouvert) => {
-    if (!ouvert) {
-      conversationId.value = ''
-    }
-  },
-})
 // Version en onglets sur ordinateur : la candidature s'ouvre dans un panneau sur la liste.
-const enPanneau = computed(() => props.miseEnPage === 'onglets' && ordinateur.value)
+const enPanneau = computed(() => ordinateur.value)
 const panneauCandidature = computed({
   get: () => enPanneau.value && Boolean(opportunite.value),
   set: (ouvert) => {
@@ -149,6 +137,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
       <PageConnexionMobile
         v-if="session === 'connexion'"
         sans-marque
+        fc-obligatoire
         @connecter="changerSession('connecte')"
       />
       <PageAccueilPublic
@@ -190,18 +179,11 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         @ouverte="id => conversationId = id"
       />
       <DetailCandidatureOnglets
-        v-else-if="opportunite && miseEnPage === 'onglets' && !enPanneau"
+        v-else-if="opportunite && !enPanneau"
         :key="opportunite.id"
         v-model:onglet="ongletCourant"
         :opportunite="opportunite"
         :conversation="conversation"
-        @retour="aller('')"
-        @ouvrir-conversation="id => conversationId = id"
-        @nouvelle-conversation="conversationId = 'nouvelle'"
-      />
-      <DetailCandidature
-        v-else-if="opportunite && miseEnPage !== 'onglets'"
-        :opportunite="opportunite"
         @retour="aller('')"
         @ouvrir-conversation="id => conversationId = id"
         @nouvelle-conversation="conversationId = 'nouvelle'"
@@ -220,13 +202,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
       v-model:onglet="ongletCourant"
       :opportunite="opportunite"
       :conversation="conversation"
-    />
-
-    <PanneauConversations
-      v-if="opportunite"
-      v-model:open="panneauOuvert"
-      v-model:selection="conversationId"
-      :opportunite="opportunite"
     />
   </div>
 </template>

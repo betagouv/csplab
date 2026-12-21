@@ -20,7 +20,6 @@ const meta = {
   argTypes: {
     candidature: { control: false },
     conversation: { control: false },
-    miseEnPage: { control: false },
     onglet: { control: false },
     connecte: { control: false },
     depart: { control: false },

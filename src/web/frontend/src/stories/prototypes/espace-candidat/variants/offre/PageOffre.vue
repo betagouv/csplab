@@ -203,7 +203,7 @@ const offre = offrePrincipale
               />
 
               <p class="page-offre__no-account">
-                Pas besoin de créer un compte pour candidater.
+                La connexion avec FranceConnect est obligatoire pour candidater.
               </p>
             </template>
 
