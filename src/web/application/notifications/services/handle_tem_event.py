@@ -5,7 +5,7 @@ from typing import Any
 from django.db import transaction
 
 from application.notifications.services.sync_email_blocklists import (
-    sync_email_blocklists,
+    sync_email_blocklists_task,
 )
 from config.logger_names import LoggerName
 from infrastructure.django_apps.notifications.models import (
@@ -23,7 +23,7 @@ logger = logging.getLogger(LoggerName.NOTIFICATIONS.value)
 
 def handle_tem_event(event: dict[str, Any]) -> None:
     if event.get("type") == "blocklist_created":
-        sync_email_blocklists()
+        sync_email_blocklists_task()
         return
     status = TEM_EVENT_STATUSES.get(event.get("type", ""))
     if status is None or not event.get("email_id"):

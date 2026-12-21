@@ -2,6 +2,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.db import transaction
+from huey.contrib.djhuey import db_task
 
 from infrastructure.django_apps.notifications.models import (
     BlocklistReason,
@@ -33,3 +34,8 @@ def sync_email_blocklists() -> None:
         EmailBlocklistEntryModel.objects.from_scaleway().exclude(
             scaleway_blocklist_id__in=seen_ids
         ).delete()
+
+
+@db_task(retries=3, retry_delay=60)
+def sync_email_blocklists_task():
+    sync_email_blocklists()
