@@ -21,23 +21,24 @@ const open = defineModel<boolean>('open', { required: true })
   >
     <div class="csp-filters-drawer">
       <slot />
-
-      <div class="csp-filters-drawer__actions">
-        <CspButton
-          label="Appliquer les filtres"
-          variant="primary"
-          @click="emit('apply')"
-        />
-        <CspButton
-          label="Réinitialiser"
-          variant="tertiary"
-          icon="ri:refresh-line"
-          is-icon-left
-          :disabled="!canReset"
-          @click="emit('reset')"
-        />
-      </div>
     </div>
+
+    <template #footer>
+      <CspButton
+        class="csp-filters-drawer__action"
+        label="Réinitialiser"
+        variant="tertiary"
+        icon="ri:refresh-line"
+        is-icon-left
+        :disabled="!canReset"
+        @click="emit('reset')"
+      />
+      <CspButton
+        class="csp-filters-drawer__action"
+        label="Appliquer les filtres"
+        @click="emit('apply')"
+      />
+    </template>
   </CspDrawer>
 </template>
 
@@ -48,14 +49,7 @@ const open = defineModel<boolean>('open', { required: true })
   gap: var(--csp-drawer-body-gap);
 }
 
-.csp-filters-drawer__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-3);
-
-  &:deep(button) {
-    /* @todo We should not do this but have a CspButtonGroup component instead */
-    flex: 1;
-  }
+.csp-filters-drawer__action {
+  flex: 1;
 }
 </style>
