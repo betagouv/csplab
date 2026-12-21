@@ -1,6 +1,7 @@
 import base64
 import binascii
-from datetime import datetime, timedelta
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ ROOT_CERTIFICATE_PATH = Path(__file__).with_name("scaleway_sns_root.pem")
 MAX_MESSAGE_AGE = timedelta(hours=1)
 MAX_CHAIN_LENGTH = 4
 DOWNLOAD_TIMEOUT_SECONDS = 5
+FAILED_DOWNLOAD_RETRY_DELAY = timedelta(minutes=5)
+MAX_CACHED_CERTIFICATE_URLS = 16
 
 SIGNED_KEYS = {
     "Notification": (
@@ -54,17 +57,22 @@ def string_to_sign(message: dict[str, Any]) -> bytes:
 def verify_sns_message(
     message: dict[str, Any], *, expected_topic_arn: str, now: datetime
 ) -> None:
-    if message.get("Type") not in SIGNED_KEYS:
+    if not isinstance(message.get("Type"), str) or message["Type"] not in SIGNED_KEYS:
         raise InvalidSnsMessage("unsupported type")
     if message.get("SignatureVersion") != "1":
         raise InvalidSnsMessage("unsupported signature version")
     if message.get("TopicArn") != expected_topic_arn:
         raise InvalidSnsMessage("unexpected topic")
+    string_keys = (*SIGNED_KEYS[message["Type"]], "Signature", "SigningCertURL")
+    if any(not isinstance(message.get(key, ""), str) for key in string_keys):
+        raise InvalidSnsMessage("malformed message")
     try:
         sent_at = datetime.fromisoformat(message["Timestamp"])
         signature = base64.b64decode(message["Signature"], validate=True)
     except (KeyError, ValueError, binascii.Error) as error:
         raise InvalidSnsMessage("malformed message") from error
+    if sent_at.tzinfo is None:
+        raise InvalidSnsMessage("malformed message")
     if not now - MAX_MESSAGE_AGE <= sent_at <= now + MAX_MESSAGE_AGE:
         raise InvalidSnsMessage("stale message")
 
@@ -83,13 +91,50 @@ def verify_sns_message(
         raise InvalidSnsMessage("invalid signature") from error
 
 
-@cache
+@dataclass(frozen=True)
+class _CertificateChain:
+    certificates: list[x509.Certificate]
+    error: str | None
+    fetched_at: datetime
+
+
+_certificate_chains: dict[str, _CertificateChain] = {}
+
+
 def signing_certificate(url: str) -> x509.Certificate:
-    if not url.startswith(SIGNING_CERT_URL_PREFIX) or ".." in url:
+    if (
+        not url.startswith(SIGNING_CERT_URL_PREFIX)
+        or ".." in url
+        or any(character in url for character in "?#")
+    ):
         raise InvalidSnsMessage("unexpected certificate URL")
-    leaf, *intermediates = _load_certificates(url)
-    _check_chain(leaf, intermediates + trust_chain(), root_certificate())
-    return leaf
+    now = datetime.now(UTC)
+    chain = _certificate_chains.get(url)
+    if chain is None or (
+        chain.error and now - chain.fetched_at > FAILED_DOWNLOAD_RETRY_DELAY
+    ):
+        chain = _fetch_chain(url, now)
+        if len(_certificate_chains) >= MAX_CACHED_CERTIFICATE_URLS:
+            _certificate_chains.clear()
+        _certificate_chains[url] = chain
+    if chain.error:
+        raise InvalidSnsMessage(chain.error)
+    _check_validity(chain.certificates, now)
+    return chain.certificates[0]
+
+
+def clear_certificate_cache() -> None:
+    _certificate_chains.clear()
+    trust_chain.cache_clear()
+
+
+def _fetch_chain(url: str, now: datetime) -> _CertificateChain:
+    try:
+        leaf, *intermediates = _load_certificates(url)
+        path = _check_chain(leaf, intermediates + trust_chain(), root_certificate())
+    except InvalidSnsMessage as error:
+        return _CertificateChain([], str(error), now)
+    return _CertificateChain(path, None, now)
 
 
 @cache
@@ -129,22 +174,25 @@ def _is_ca(certificate: x509.Certificate) -> bool:
     return constraints.value.ca
 
 
+def _check_validity(certificates: list[x509.Certificate], now: datetime) -> None:
+    for certificate in certificates:
+        if not (
+            certificate.not_valid_before_utc <= now <= certificate.not_valid_after_utc
+        ):
+            raise InvalidSnsMessage("expired certificate")
+
+
 def _check_chain(
     leaf: x509.Certificate,
     intermediates: list[x509.Certificate],
     root: x509.Certificate,
-) -> None:
-    now = datetime.now().astimezone()
+) -> list[x509.Certificate]:
+    path = [leaf]
     certificate = leaf
     for _ in range(MAX_CHAIN_LENGTH):
-        if (
-            not certificate.not_valid_before_utc
-            <= now
-            <= certificate.not_valid_after_utc
-        ):
-            raise InvalidSnsMessage("expired certificate")
         if _is_issued_by(certificate, root):
-            return
+            _check_validity([*path, root], datetime.now(UTC))
+            return path
         issuer = next(
             (
                 candidate
@@ -156,4 +204,5 @@ def _check_chain(
         if issuer is None:
             break
         certificate = issuer
+        path.append(certificate)
     raise InvalidSnsMessage("untrusted certificate")

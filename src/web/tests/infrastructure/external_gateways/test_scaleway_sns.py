@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import pytest
+import time_machine
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
@@ -69,19 +70,21 @@ def certificates(pki):
             pki["intermediate"].certificate,
         ],
     }
-    scaleway_sns.signing_certificate.cache_clear()
-    scaleway_sns.trust_chain.cache_clear()
+
+    def load(url):
+        if url not in served:
+            raise InvalidSnsMessage("certificate unavailable")
+        return served[url]
+
+    scaleway_sns.clear_certificate_cache()
     with (
-        patch.object(
-            scaleway_sns, "_load_certificates", side_effect=lambda url: served[url]
-        ),
+        patch.object(scaleway_sns, "_load_certificates", side_effect=load) as loader,
         patch.object(
             scaleway_sns, "root_certificate", return_value=pki["root"].certificate
         ),
     ):
-        yield served
-    scaleway_sns.signing_certificate.cache_clear()
-    scaleway_sns.trust_chain.cache_clear()
+        yield served, loader
+    scaleway_sns.clear_certificate_cache()
 
 
 def _signed(message: dict, key: rsa.RSAPrivateKey) -> dict:
@@ -139,8 +142,65 @@ def test_rejects_a_tampered_message(pki, certificates):
         verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
 
 
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"Signature": None},
+        {"Signature": ""},
+        {"Signature": 42},
+        {"Timestamp": 1734426000},
+        {"Timestamp": "2026-12-17T08:59:30"},
+        {"Message": {"type": "email_delivered"}},
+        {"SigningCertURL": ["https://example.com"]},
+        {"Type": ["Notification"]},
+    ],
+)
+def test_rejects_a_malformed_message(pki, certificates, overrides):
+    message = {**_signed(_notification(), pki["leaf"].key), **overrides}
+    message = {key: value for key, value in message.items() if value is not None}
+
+    with pytest.raises(InvalidSnsMessage):
+        verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+
+def test_does_not_download_again_a_certificate_that_failed(pki, certificates):
+    _, loader = certificates
+    url = f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}unknown.crt"
+    message = _signed(_notification(SigningCertURL=url), pki["leaf"].key)
+
+    for _ in range(2):
+        with pytest.raises(InvalidSnsMessage, match="certificate unavailable"):
+            verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+    assert loader.call_count == 1
+
+
+def test_downloads_again_a_failed_certificate_after_a_delay(pki, certificates):
+    served, loader = certificates
+    url = f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}sns_certificate_2.crt"
+    message = _signed(_notification(SigningCertURL=url), pki["leaf"].key)
+    with pytest.raises(InvalidSnsMessage):
+        verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+    served[url] = [pki["leaf"].certificate]
+
+    with time_machine.travel(datetime.now(UTC) + timedelta(minutes=6)):
+        verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+
+def test_rejects_a_cached_certificate_once_expired(pki, certificates):
+    message = _signed(_notification(), pki["leaf"].key)
+    verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+    with (
+        time_machine.travel(datetime.now(UTC) + timedelta(days=31)),
+        pytest.raises(InvalidSnsMessage, match="expired certificate"),
+    ):
+        verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+
 def test_rejects_a_certificate_outside_the_trust_chain(pki, certificates):
-    certificates[CERT_URL] = [pki["rogue_leaf"].certificate]
+    served, _ = certificates
+    served[CERT_URL] = [pki["rogue_leaf"].certificate]
     message = _signed(_notification(), pki["rogue_leaf"].key)
 
     with pytest.raises(InvalidSnsMessage, match="untrusted certificate"):
@@ -153,6 +213,8 @@ def test_rejects_a_certificate_outside_the_trust_chain(pki, certificates):
         "https://attacker.example/fr-par/sns/sns_certificate_1.crt",
         "http://messaging.s3.fr-par.scw.cloud/fr-par/sns/sns_certificate_1.crt",
         f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}../other/certificate.crt",
+        f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}sns_certificate_1.crt?v=2",
+        f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}sns_certificate_1.crt#v2",
     ],
 )
 def test_rejects_a_certificate_url_outside_scaleway(pki, certificates, url):
