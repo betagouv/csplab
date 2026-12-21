@@ -894,6 +894,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
     candidat_nom = serializers.CharField()
     membre_prenom = serializers.CharField()
     membre_nom = serializers.CharField()
+    document_nom = serializers.CharField()
+    conversation_objet = serializers.CharField()
     details = AuditLogDetailsSerializer()
 
     class Meta:
@@ -902,6 +904,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "utilisateur_id",
             "utilisateur_prenom",
             "utilisateur_nom",
+            "actor_type",
             "occurred_at",
             "event_name",
             "object_type",
@@ -911,6 +914,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "candidat_nom",
             "membre_prenom",
             "membre_nom",
+            "document_nom",
+            "conversation_objet",
         ]
 
 

@@ -13,11 +13,17 @@ from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
     create_recrutement_and_candidature_for_agent,
 )
+from infrastructure.factories.candidate.document_django_factory import (
+    DocumentDjangoFactory,
+)
 from infrastructure.factories.commons.audit_log_django_factory import (
     AuditLogDjangoFactory,
 )
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
+)
+from infrastructure.factories.messagerie.conversation_django_factory import (
+    ConversationDjangoFactory,
 )
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
@@ -47,11 +53,11 @@ def _url(organisme_uuid, recrutement_uuid, candidature_uuid):
     )
 
 
-def _log(candidature, *, actor=None, **kwargs):
+def _log(candidature, *, actor=None, action=AuditAction.NOTE_ADDED, **kwargs):
     return AuditLogDjangoFactory(
         object_type=ObjectType.CANDIDATURE,
         object_id=candidature.id,
-        action=AuditAction.NOTE_ADDED,
+        action=action,
         actor_id=actor.username if actor else uuid4(),
         **kwargs,
     )
@@ -171,15 +177,94 @@ class TestCandidatureLogsView:
             "Durand",
         )
         assert connu["utilisateur_id"] == str(agent.username)
+        assert connu["actor_type"] == "agent"
         assert (candidat["utilisateur_prenom"], candidat["utilisateur_nom"]) == (
             "Nadia",
             "Haddad",
         )
+        assert candidat["actor_type"] == "candidat"
         assert (inconnu["utilisateur_prenom"], inconnu["utilisateur_nom"]) == ("", "")
         assert {
             (log["candidat_prenom"], log["candidat_nom"])
             for log in (connu, candidat, inconnu)
         } == {("Nadia", "Haddad")}
+
+    def test_exposes_the_file_name_of_an_added_document(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        document = DocumentDjangoFactory(candidature=candidature, nom_original="cv.pdf")
+        _log(
+            candidature,
+            action=AuditAction.DOCUMENT_ADDED,
+            details={
+                "type": "document",
+                "id": str(document.id),
+                "related_type": "message",
+                "related_id": str(uuid4()),
+            },
+        )
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        (log,) = response.json()["results"]
+        assert (log["document_nom"], log["conversation_objet"]) == ("cv.pdf", "")
+
+    def test_exposes_the_subject_of_the_conversation_of_a_message(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        conversation = ConversationDjangoFactory(
+            candidature=candidature, objet="Entretien du 3 janvier"
+        )
+        _log(
+            candidature,
+            action=AuditAction.MESSAGE_CREATED,
+            details={
+                "type": "message",
+                "id": str(uuid4()),
+                "related_type": "conversation",
+                "related_id": str(conversation.id),
+            },
+        )
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        (log,) = response.json()["results"]
+        assert (log["document_nom"], log["conversation_objet"]) == (
+            "",
+            "Entretien du 3 janvier",
+        )
+
+    def test_exposes_the_subject_of_a_created_conversation(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        conversation = ConversationDjangoFactory(
+            candidature=candidature, objet="Pièces manquantes"
+        )
+        _log(
+            candidature,
+            action=AuditAction.CONVERSATION_CREATED,
+            details={"type": "conversation", "id": str(conversation.id)},
+        )
+
+        response = authenticated_client.get(
+            _url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        (log,) = response.json()["results"]
+        assert log["conversation_objet"] == "Pièces manquantes"
 
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
