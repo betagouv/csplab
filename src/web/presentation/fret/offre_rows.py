@@ -148,7 +148,10 @@ def _date(value: Any) -> str:
 
 
 def _language_name(iso_code: str) -> str:
-    language = pycountry.languages.get(alpha_2=str(iso_code).lower())
+    code = str(iso_code).lower()
+    language = pycountry.languages.get(alpha_2=code) or pycountry.languages.get(
+        alpha_3=code
+    )
     return _fr_language_names(language.name) if language else str(iso_code)
 
 

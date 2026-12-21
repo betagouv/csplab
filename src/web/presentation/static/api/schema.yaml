@@ -6601,8 +6601,10 @@ components:
         iso_code:
           type: string
           description: Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`),
-            enregistré en majuscules (`en` devient `EN`).
-          maxLength: 2
+            ou `FSL` (ISO 639-3) pour la langue des signes française, qui n'a pas
+            de code ISO 639-1. Enregistré en majuscules (`en` devient `EN`, `fsl`
+            devient `FSL`).
+          maxLength: 3
         niveau:
           allOf:
           - $ref: '#/components/schemas/NiveauEnum'
