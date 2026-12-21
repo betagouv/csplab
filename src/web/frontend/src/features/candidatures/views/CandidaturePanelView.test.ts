@@ -224,6 +224,7 @@ describe('candidaturePanelView', () => {
     await user.type(await within(panel).findByRole('textbox', { name: /Sujet de la conversation/ }), 'Convocation')
     await user.type(within(panel).getByRole('textbox', { name: 'Écrivez votre message' }), 'Bonjour')
     await user.click(within(panel).getByRole('button', { name: 'Envoyer' }))
+    expect(await within(panel).findByRole('region', { name: 'Fil de discussion' })).toBeInTheDocument()
     await user.click(within(panel).getByRole('tab', { name: 'Candidature' }))
 
     const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
@@ -233,7 +234,7 @@ describe('candidaturePanelView', () => {
   it('refreshes the latest activities once a reply is sent to the candidat', async () => {
     server.use(reply(REPLY, () => server.use(candidatureActivites([ACTIVITE]))))
     const user = setupUser()
-    const { panel } = await renderPanel([`${KANBAN_PATH}/liste/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION.uuid}`])
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION.uuid}`])
     await within(panel).findByText('La candidature n\'a aucune activité')
 
     await user.type(await within(panel).findByRole('textbox', { name: 'Écrivez votre message' }), REPLY.content)
@@ -565,7 +566,7 @@ describe('candidaturePanelView', () => {
 
   it('reopens on the candidature tab when moving to the next candidature', async () => {
     const user = setupUser()
-    const { router } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages`])
+    const { router } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION.uuid}`])
     const navigation = within(await screen.findByRole('navigation', { name: 'Navigation entre les candidatures de l\'étape' }))
 
     await user.click(navigation.getByRole('button', { name: 'Suivant' }))
