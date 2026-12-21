@@ -263,7 +263,7 @@ const ariane = computed<CspBreadcrumbItem[]>(() => [
   padding: var(--csp-space-3) var(--csp-space-4);
   border: 1px solid var(--border-default-grey);
   background: var(--background-default-grey);
-  box-shadow: var(--csp-shadow-md);
+  box-shadow: var(--csp-lifted-shadow);
   font-size: var(--csp-font-size-sm);
 }
 </style>

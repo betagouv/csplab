@@ -146,13 +146,13 @@ const enErreur = computed(() => Boolean(props.erreur) || Boolean(aCorriger.value
   padding-inline-start: var(--csp-space-3);
 
   > .champ__saisie {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
 
-.champ__label {
+  .champ__label {
     color: var(--text-default-error);
   }
 
@@ -168,8 +168,8 @@ const enErreur = computed(() => Boolean(props.erreur) || Boolean(aCorriger.value
     box-shadow: inset 0 0 0 1px var(--border-plain-error);
   }
 
-  :deep(.csp-combobox) {
-    --csp-field-border-color: var(--border-plain-error);
+  :deep(.csp-combobox__input) {
+    box-shadow: inset 0 0 0 1px var(--border-plain-error);
   }
 
   :deep(.csp-radio__control) {

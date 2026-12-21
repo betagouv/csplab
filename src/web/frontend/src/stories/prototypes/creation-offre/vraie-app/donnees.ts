@@ -6,11 +6,13 @@ import type { Offre } from '../variants/mvp/store'
 import type { Utilisateur } from '@/api/utilisateur'
 import type { components } from '@/types/api'
 import { RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatures'
+import { personneDe } from '../shared/personnes'
 import { compte, dateTri, db, UTILISATEUR } from '../variants/mvp/store'
 import { referenceCsp } from '../variants/mvp/suivi'
 import { candidaturesDe, ETAPES } from './candidatures'
 import { roleDe } from './roles'
 
+type AgentSummary = components['schemas']['AgentSummary']
 type RecrutementsActifs = components['schemas']['RecrutementsActifs']
 type RecrutementsArchives = components['schemas']['RecrutementsArchives']
 type RecrutementDetail = components['schemas']['RecrutementDetail']
@@ -98,13 +100,30 @@ function nature(o: Offre): RecrutementsActifs['nature_offre'] {
   return o.ouvertA.includes('Titulaires') && o.ouvertA.some(x => x.startsWith('Contractuel')) ? 'TITULAIRE_CONTRACTUEL' : 'CONTRACTUEL'
 }
 
+// Responsables nommés dans les offres du proto, sans être membres de l'organisme : un identifiant par personne.
+const horsOrganisme = new Map<string, string>()
+
+/** Le proto désigne un responsable par son nom, ou par son courriel tant que l'invitation est en attente. */
+function responsableDe(texte: string): AgentSummary {
+  const membre = agentsOrganisme().find(a => `${a.prenom} ${a.nom}` === texte)
+  if (membre) {
+    return { uuid: membre.uuid, prenom: membre.prenom, nom: membre.nom, email: membre.email, pending: false }
+  }
+  const uuid = horsOrganisme.get(texte) ?? `a9e0e000-0000-4000-a000-${String(horsOrganisme.size + 1).padStart(12, '0')}`
+  horsOrganisme.set(texte, uuid)
+  const personne = personneDe(texte)
+  return personne.compte
+    ? { uuid, prenom: personne.prenom, nom: personne.nom, email: courrielDe(personne.prenom, personne.nom), pending: false }
+    : { uuid, prenom: '', nom: '', email: personne.email, pending: true }
+}
+
 function commun(o: Offre) {
   return {
     uuid: uuidDe(o.id),
     intitule: o.titre,
     reference_csp: referenceCsp(o),
     unread_conversations: 0,
-    responsables: (o.responsables?.length ? o.responsables : [UTILISATEUR]).map(nom => ({ nom })),
+    responsables: (o.responsables?.length ? o.responsables : [UTILISATEUR]).map(responsableDe),
     authorized_actions: ['get_recrutement'] as RecrutementsActifs['authorized_actions'],
     nature_offre: nature(o),
   }
@@ -205,7 +224,8 @@ export function agentsOrganisme(): AgentOrganisme[] {
       organisme_id: ORGANISME_UUID,
       nom,
       prenom,
-      email: `${sansAccents(prenom)}.${sansAccents(nom)}@developpement-durable.gouv.fr`.toLowerCase(),
+      email: courrielDe(prenom, nom),
+      pending: false,
       poste: POSTES[i % POSTES.length],
       role: rolesModifies.get(`a9e0e000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`)
         ?? (i === 0 ? 'superviseur' : roleDe('agent', db.organisme.agents.find(a => a.nom === n) ?? { creer: false, publier: false })),
@@ -254,6 +274,7 @@ export function ajouterAgent(agentId: string, role: string): AgentOrganisme | un
     nom: agent.nom,
     prenom: agent.prenom,
     email: agent.email,
+    pending: false,
     poste: agent.intitule_poste,
     role,
     date_derniere_activite: null,
@@ -265,6 +286,10 @@ export function ajouterAgent(agentId: string, role: string): AgentOrganisme | un
 
 function majuscule(mot: string): string {
   return mot.split('-').map(m => m.charAt(0).toUpperCase() + m.slice(1)).join('-')
+}
+
+function courrielDe(prenom: string, nom: string): string {
+  return `${sansAccents(prenom)}.${sansAccents(nom)}@developpement-durable.gouv.fr`.toLowerCase()
 }
 
 function sansAccents(t: string): string {

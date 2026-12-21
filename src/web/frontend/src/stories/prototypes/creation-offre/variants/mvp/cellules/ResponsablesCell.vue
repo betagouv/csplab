@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Offre } from '../store'
 import { computed } from 'vue'
-import { personneDe } from '../../../shared/personnes'
 import ListePersonnes from '../../../shared/ListePersonnes.vue'
+import { personneDe } from '../../../shared/personnes'
 import { responsables } from '../suivi'
 
 // Colonne « Responsable » : mêmes règles que les superviseurs (Alice, 01/12/2026) : une ligne par personne, compte

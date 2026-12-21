@@ -69,7 +69,6 @@ import riListOrdered from '@iconify-icons/ri/list-ordered'
 import riListUnordered from '@iconify-icons/ri/list-unordered'
 import riLoader4Line from '@iconify-icons/ri/loader-4-line'
 import riLockLine from '@iconify-icons/ri/lock-line'
-import riLockUnlockLine from '@iconify-icons/ri/lock-unlock-line'
 import riLoginBoxLine from '@iconify-icons/ri/login-box-line'
 import riLogoutBoxRLine from '@iconify-icons/ri/logout-box-r-line'
 import riMailAddLine from '@iconify-icons/ri/mail-add-line'
@@ -184,7 +183,6 @@ addIcon('ri:list-ordered', riListOrdered)
 addIcon('ri:list-unordered', riListUnordered)
 addIcon('ri:loader-4-line', riLoader4Line)
 addIcon('ri:lock-line', riLockLine)
-addIcon('ri:lock-unlock-line', riLockUnlockLine)
 addIcon('ri:login-box-line', riLoginBoxLine)
 addIcon('ri:logout-box-r-line', riLogoutBoxRLine)
 addIcon('ri:mail-add-line', riMailAddLine)

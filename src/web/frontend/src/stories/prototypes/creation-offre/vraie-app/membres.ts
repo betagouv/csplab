@@ -18,7 +18,7 @@ const equipes = new Map<string, Membre[]>()
 
 function membreDe(uuid: string, role: Membre['recrutement_role']): Membre | undefined {
   const a = agentsOrganisme().find(x => x.uuid === uuid)
-  return a && { uuid: a.uuid, nom: a.nom, prenom: a.prenom, poste: a.poste, email: a.email, recrutement_role: role, tags: [], authorized_actions: MEMBRE_EQUIPE.authorized_actions }
+  return a && { uuid: a.uuid, nom: a.nom, prenom: a.prenom, poste: a.poste, email: a.email, pending: a.pending, recrutement_role: role, tags: [], authorized_actions: MEMBRE_EQUIPE.authorized_actions }
 }
 
 export function equipeDe(recrutement: string): Membre[] {
