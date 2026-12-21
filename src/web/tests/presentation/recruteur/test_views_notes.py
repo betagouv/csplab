@@ -827,9 +827,7 @@ class TestCandidatureNoteDetailView:
         assert NoteModel.objects.get(id=note.id).est_privee is False
         assert _note_events(candidature.id, note.id) == ["NotePartagee"]
 
-    def test_patch_keeps_a_team_note_for_me_and_logs_an_edit(
-        self, authenticated_client, test_user
-    ):
+    def test_patch_makes_a_team_note_personal(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
@@ -844,7 +842,7 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteRenduePersonnelle"]
 
     def test_patch_team_note_staying_shared_logs_an_edit(
         self, authenticated_client, test_user
@@ -938,9 +936,7 @@ class TestCandidatureNoteVisibiliteView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
-    def test_keeps_a_team_note_for_me_and_logs_an_edit(
-        self, authenticated_client, test_user
-    ):
+    def test_makes_a_team_note_personal(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
@@ -955,7 +951,7 @@ class TestCandidatureNoteVisibiliteView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteRenduePersonnelle"]
 
     def test_shares_a_private_note(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (

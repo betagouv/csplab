@@ -58,7 +58,7 @@ def update_note_visibility(
             actor_type=ActorType.AGENT,
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
-            action=AuditAction.NOTE_EDITED
+            action=AuditAction.NOTE_UNSHARED
             if note.est_privee
             else AuditAction.NOTE_SHARED,
             details={"type": AuditDetailType.NOTE, "id": note.id},
