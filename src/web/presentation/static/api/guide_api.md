@@ -124,7 +124,8 @@ d'authentification : jeton JWT, clé d'API ou sans authentification.
 
 - Chaque réponse d'une route limitée porte les en-têtes `X-RateLimit-Limit`,
   `X-RateLimit-Remaining` et `X-RateLimit-Reset` de la limite la plus proche d'être
-  atteinte.
+  atteinte, sauf quand l'en-tête `Authorization` porte un jeton ou une clé d'API
+  invalides : ce `401` n'a pas ces en-têtes.
 - Au-delà, l'API renvoie `429 Trop de requêtes`, avec l'en-tête `Retry-After` : le
   nombre de secondes à attendre avant de réessayer.
 - Les authentifications refusées sont aussi limitées, par adresse IP.

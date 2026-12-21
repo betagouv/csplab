@@ -52,7 +52,9 @@ section « Limites d'appels » de chaque route donne ses plafonds et ce qui est 
 par compte, par clé d'API ou par adresse IP.
 
 - Chaque réponse porte les en-têtes `X-RateLimit-Limit`, `X-RateLimit-Remaining` et
-  `X-RateLimit-Reset` de la limite la plus proche d'être atteinte.
+  `X-RateLimit-Reset` de la limite la plus proche d'être atteinte, sauf quand l'en-tête
+  `Authorization` porte un jeton ou une clé d'API invalides : ce `401` n'a pas ces
+  en-têtes.
 - Au-delà d'une limite, l'API renvoie `429` avec l'en-tête `Retry-After` : le nombre de
   secondes à attendre avant de réessayer. Respectez ce délai plutôt que de réessayer en
   boucle.
