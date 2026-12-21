@@ -13,6 +13,7 @@ from django.utils.safestring import SafeString, mark_safe
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.contract_kind import ContractKind
 from referentiel.value_objects.experience_level import ExperienceLevel
+from referentiel.value_objects.language import FRENCH_SIGN_LANGUAGE_CODE
 from referentiel.value_objects.offer_conditions import (
     Management,
     OpenToMilitary,
@@ -149,8 +150,10 @@ def _date(value: Any) -> str:
 
 def _language_name(iso_code: str) -> str:
     code = str(iso_code).lower()
-    language = pycountry.languages.get(alpha_2=code) or pycountry.languages.get(
-        alpha_3=code
+    language = (
+        pycountry.languages.get(alpha_3=code)
+        if code == FRENCH_SIGN_LANGUAGE_CODE.lower()
+        else pycountry.languages.get(alpha_2=code)
     )
     return _fr_language_names(language.name) if language else str(iso_code)
 
