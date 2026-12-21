@@ -16,11 +16,15 @@ updates:
       # follows the Node version of mise.toml
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # package.json only allows their patches
+      # package.json only allows its patches
       - dependency-name: reka-ui
         update-types: ["version-update:semver-minor"]
+      # vue-tsc and typescript-eslint need the JS API that TypeScript 7 removes
       - dependency-name: typescript
-        update-types: ["version-update:semver-minor"]
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # version 2 requires Vite DevTools
+      - dependency-name: "@pinia/colada-devtools"
+        update-types: ["version-update:semver-major"]
     groups:
       security:
         applies-to: security-updates
