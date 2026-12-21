@@ -10,6 +10,7 @@ export function useCandidatureTags(candidature: MaybeRefOrGetter<CandidaturePara
 
   function invalidate(): void {
     void queryCache.invalidateQueries({ key: candidatureKeys.detail(toValue(candidature)) })
+    void queryCache.invalidateQueries({ key: candidatureKeys.activites(toValue(candidature)) })
     void queryCache.invalidateQueries({ key: recrutementKeys.liste(toValue(candidature)) })
   }
 

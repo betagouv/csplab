@@ -51,5 +51,7 @@ export const candidatureActivitesQuery = defineQueryOptions((params: ActivitesPa
   return {
     key: candidatureKeys.activitesList(params),
     query: () => getCandidatureActivites(params),
+    // other people add lines too, which no mutation here can invalidate
+    staleTime: 0,
   }
 })
