@@ -12,3 +12,9 @@
 /src/web/config/settings/ @betagouv/csplab-ops
 /src/ingestion/api/config.py @betagouv/csplab-ops
 /src/ocr/api/config.py @betagouv/csplab-ops
+
+/src/*/bin/ @betagouv/csplab-ops
+/libs/scaleway_secrets/ @betagouv/csplab-ops
+
+mise*.toml @betagouv/csplab-ops
+mise*.lock @betagouv/csplab-ops
