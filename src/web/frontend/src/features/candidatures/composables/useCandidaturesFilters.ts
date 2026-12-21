@@ -45,14 +45,13 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
   }
 
   function filterEtapes(etapes: KanbanColumn[]): KanbanColumn[] {
-    return etapes
-      .filter(etape => matchesEtape(etape.uuid, applied))
-      .map(etape => ({
-        ...etape,
-        candidatures: etape.candidatures.filter(
-          candidature => matchesSearch(candidature.candidat, appliedSearch.value),
-        ),
-      }))
+    return etapes.map(etape => ({
+      ...etape,
+      candidatures: etape.candidatures.filter(candidature =>
+        matchesEtape(etape.uuid, applied)
+        && matchesSearch(candidature.candidat, appliedSearch.value),
+      ),
+    }))
   }
 
   function filterCandidatures(rows: CandidatureListe[]): CandidatureListe[] {
@@ -60,6 +59,10 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
       matchesEtape(row.etape.uuid, applied)
       && matchesSearch(row.candidat, appliedSearch.value),
     )
+  }
+
+  function hasNoMatch(rows: CandidatureListe[]): boolean {
+    return rows.length > 0 && filterCandidatures(rows).length === 0
   }
 
   const etapeOptions = computed<CspCheckboxGroupOption[]>(() =>
@@ -86,6 +89,7 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
     flushSearch,
     filterEtapes,
     filterCandidatures,
+    hasNoMatch,
     etapeOptions,
     activeFiltersCount,
     listeSort,

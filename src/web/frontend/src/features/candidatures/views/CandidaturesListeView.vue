@@ -8,6 +8,7 @@ import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { pluralize } from '@/utils/format'
 import { CANDIDATURE_LISTE_COLUMNS } from '../columns'
+import CandidaturesNoMatch from '../components/CandidaturesNoMatch.vue'
 import { useCandidatureLinkFocus } from '../composables/useCandidatureLinkFocus'
 import { provideCandidatureSequence } from '../composables/useCandidatureNavigation'
 import { useCandidaturesFilters } from '../composables/useCandidaturesFilters'
@@ -22,6 +23,7 @@ const props = defineProps<{
 const liste = useQuery(() => candidatureListeQuery(props))
 const filters = useCandidaturesFilters()
 const filteredCandidatures = computed(() => filters.filterCandidatures(liste.data.value?.results ?? []))
+const hasNoMatch = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []))
 const { listeSort } = filters
 
 const showSkeleton = useMinimumPending(liste.isPending)
@@ -67,8 +69,21 @@ publishCandidaturesToolbar(() => ({
       caption="Candidatures"
       empty-label="Aucune candidature"
       :page-size="TABLE_PAGE_SIZE"
-    />
+    >
+      <template
+        v-if="hasNoMatch"
+        #empty
+      >
+        <CandidaturesNoMatch class="candidatures-liste-view__no-match" />
+      </template>
+    </CspDataTable>
   </CspAsyncSection>
 
   <router-view />
 </template>
+
+<style scoped lang="scss">
+.candidatures-liste-view__no-match {
+  justify-content: center;
+}
+</style>

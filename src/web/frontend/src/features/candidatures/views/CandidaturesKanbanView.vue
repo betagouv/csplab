@@ -11,6 +11,7 @@ import { useRecrutementDetail } from '@/features/recrutements/composables/useRec
 import { can } from '@/utils/authorizedActions'
 import { pluralize } from '@/utils/format'
 import CandidaturesKanbanBoard from '../components/CandidaturesKanbanBoard.vue'
+import CandidaturesNoMatch from '../components/CandidaturesNoMatch.vue'
 import ChangerEtapeDrawer from '../components/ChangerEtapeDrawer.vue'
 import RefusCandidatureDialog from '../components/RefusCandidatureDialog.vue'
 import { useCandidatureLinkFocus } from '../composables/useCandidatureLinkFocus'
@@ -141,10 +142,9 @@ function applyBatchMove(targetEtapeUuid: string, motifRefus?: MotifRefus): void 
   isDrawerOpen.value = false
 }
 
-const countLabel = computed(() => {
-  const count = filteredEtapes.value.reduce((sum, etape) => sum + etape.candidatures.length, 0)
-  return `${count} ${pluralize(count, 'candidature')}`
-})
+const filteredCount = computed(() => filteredEtapes.value.reduce((sum, etape) => sum + etape.candidatures.length, 0))
+const countLabel = computed(() => `${filteredCount.value} ${pluralize(filteredCount.value, 'candidature')}`)
+const hasNoMatch = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []))
 
 const selectionLabel = computed(() =>
   `${selectedCount.value} ${pluralize(selectedCount.value, 'candidature sélectionnée', 'candidatures sélectionnées')}`,
@@ -175,6 +175,11 @@ publishCandidaturesToolbar(() => ({
     <template #skeleton>
       <CspSkeletonKanban />
     </template>
+
+    <CandidaturesNoMatch
+      v-if="hasNoMatch"
+      class="candidatures-kanban-view__no-match"
+    />
 
     <CandidaturesKanbanBoard
       :etapes="filteredEtapes"
@@ -207,3 +212,9 @@ publishCandidaturesToolbar(() => ({
 
   <router-view />
 </template>
+
+<style scoped lang="scss">
+.candidatures-kanban-view__no-match {
+  margin-bottom: var(--csp-space-3);
+}
+</style>

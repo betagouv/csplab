@@ -99,6 +99,31 @@ describe('candidaturesListeView', () => {
     expect(table.getByRole('link', { name: 'Bruno Martin' })).toBeInTheDocument()
   })
 
+  it('offers in the table to reset the filters when no candidature matches', async () => {
+    const user = setupUser()
+    const { table } = await renderListe()
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un candidat' }), 'Zoé{Enter}')
+
+    expect(await table.findByText('Aucune candidature ne correspond à vos filtres.')).toBeInTheDocument()
+    expect(status).toHaveTextContent('Aucune candidature ne correspond à vos filtres.')
+    expect(table.queryByText('Aucune candidature')).not.toBeInTheDocument()
+    await user.click(table.getByRole('button', { name: 'Réinitialiser les filtres' }))
+
+    expect(await table.findByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus()
+  })
+
+  it('keeps the plain empty text when the recrutement has no candidature', async () => {
+    server.use(listeOf([]))
+    await renderWithApp(RouterView, { route: LISTE_PATH })
+
+    expect(await screen.findByText('Aucune candidature')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réinitialiser les filtres' })).not.toBeInTheDocument()
+  })
+
   it('offers in the filters the stages of the list', async () => {
     const etapeAjoutee = { uuid: 'eeeeeeee-0001-0001-0001-000000000009', nom: 'Visite', categorie: 'EN_COURS' as const, motif_refus_required: false }
     server.use(candidatureListe({ ...CANDIDATURE_LISTE, etapes: [...CANDIDATURE_LISTE.etapes, etapeAjoutee] }))

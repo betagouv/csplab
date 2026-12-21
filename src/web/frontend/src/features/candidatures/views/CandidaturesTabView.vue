@@ -7,6 +7,7 @@ import { useRecrutementDetail } from '@/features/recrutements/composables/useRec
 import CandidaturesToolbar from '../components/CandidaturesToolbar.vue'
 import { provideCandidaturesFilters } from '../composables/useCandidaturesFilters'
 import { provideCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
+import { NO_MATCH_LABEL } from '../constants/candidature'
 import { candidatureListeQuery } from '../queries'
 
 const props = defineProps<{
@@ -17,8 +18,10 @@ const props = defineProps<{
 const { recrutementDetail, pending: pendingDetail, error } = useRecrutementDetail(() => props)
 const liste = useQuery(() => candidatureListeQuery(props))
 
-provideCandidaturesFilters(() => liste.data.value?.etapes ?? [])
+const filters = provideCandidaturesFilters(() => liste.data.value?.etapes ?? [])
 provideCandidaturesToolbar()
+
+const noMatchStatus = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []) ? NO_MATCH_LABEL : '')
 
 const loadFailed = computed(() => !pendingDetail.value && Boolean(error.value))
 
@@ -45,6 +48,12 @@ const isNotFound = computed(() =>
       :organisme-uuid="organismeUuid"
       :recrutement-uuid="recrutementUuid"
     />
+    <p
+      role="status"
+      class="sr-only"
+    >
+      {{ noMatchStatus }}
+    </p>
     <router-view />
   </template>
 </template>
