@@ -94,6 +94,38 @@ def test_updates_the_sent_email_from_a_delivered_event(client, db):
     assert sent_email.status_history[-1]["response_message"] == "2.0.0 Ok"
 
 
+def test_a_late_intermediate_event_does_not_move_the_status_back(client, db):
+    sent_email = SentEmailDjangoFactory(queued=True)
+
+    def event(event_id, event_type, created_at):
+        return {
+            "id": event_id,
+            "type": event_type,
+            "email_id": str(sent_email.scaleway_email_id),
+            "created_at": created_at,
+        }
+
+    _post(
+        client,
+        _notification(event("event-2", "email_deferred", "2099-01-01T00:05:00Z")),
+    )
+    response = _post(
+        client,
+        _notification(
+            event("event-1", "email_queued", "2099-01-01T00:00:00Z"),
+            MessageId="message-2",
+        ),
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    sent_email.refresh_from_db()
+    assert sent_email.status == SentEmailStatus.DEFERRED
+    assert [entry["event_id"] for entry in sent_email.status_history][-2:] == [
+        "event-2",
+        "event-1",
+    ]
+
+
 def test_rejects_a_tampered_message(client, db):
     message = _notification({"type": "email_delivered"})
     message["Message"] = json.dumps({"type": "email_spam"})
