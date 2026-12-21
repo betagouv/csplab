@@ -1,3 +1,5 @@
+> Itérations de septembre retirées le 21 décembre 2026 : voir l'étiquette `archive/proto-espace-candidat-2026-12-21`. Les sections datées plus bas peuvent citer des fichiers qui n'existent plus.
+
 # Notes — Prototype espace candidat
 
 Statut : En exploration
@@ -35,7 +37,9 @@ Demandes d'Alice :
 - Ménage (21 décembre) : retrait du code de la version « sections » (`DetailCandidature.vue`,
   `PanneauConversations.vue`, `EtatCandidature.vue`, prop `miseEnPage`). Les formats pleine page
   et panneau de la candidature étaient déjà retirés. Les itérations de septembre (stories
-  « Espace candidat mobile » et « desktop, itération précédente ») restent dans Storybook.
+  « Espace candidat mobile » et « desktop, itération précédente ») et leurs composants sont
+  ensuite retirés à la demande d'Alice ; elles restent consultables à l'étiquette git
+  `archive/proto-espace-candidat-2026-12-21`.
 
 ## Parcours global : connexion et menu du compte (19 décembre 2026)
 
