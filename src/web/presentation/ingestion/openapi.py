@@ -8,13 +8,11 @@ _API_DOCS_DIR = Path(__file__).resolve().parent.parent / "static" / "api"
 
 
 def _api_doc_markdown(filename: str) -> str:
-    # Redoc already shows x-displayName: drop the file's title.
     doc = api_docs.read_api_doc(_API_DOCS_DIR / filename)
     return doc.partition("\n")[2].lstrip()
 
 
-# Redoc texts live here, not in config/settings/: CODEOWNERS requires an ops
-# review on settings, which a documentation change does not need.
+# Outside config/settings/ so documentation changes skip the ops CODEOWNERS review.
 REDOC_SETTINGS = {
     "TITLE": "API CSPLab",
     "DESCRIPTION": (

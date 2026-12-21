@@ -431,7 +431,6 @@ CSPLAB_TICKET_FORM_URL = api_docs.CSPLAB_TICKET_FORM_URL
 
 
 SPECTACULAR_SETTINGS = {
-    # Title, description and tags: see presentation/ingestion/openapi.py.
     **REDOC_SETTINGS,
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
