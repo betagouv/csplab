@@ -782,8 +782,8 @@ export interface components {
             candidat_nom: string;
             membre_prenom: string;
             membre_nom: string;
-            document_nom: string;
-            conversation_objet: string;
+            document_name: string;
+            conversation_subject: string;
         };
         AuditLogDetails: {
             type?: components["schemas"]["AuditDetailTypeEnum"];

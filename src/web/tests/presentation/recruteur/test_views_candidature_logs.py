@@ -212,7 +212,7 @@ class TestCandidatureLogsView:
         )
 
         (log,) = response.json()["results"]
-        assert (log["document_nom"], log["conversation_objet"]) == ("cv.pdf", "")
+        assert (log["document_name"], log["conversation_subject"]) == ("cv.pdf", "")
 
     def test_exposes_the_subject_of_the_conversation_of_a_message(
         self, authenticated_client, test_user
@@ -239,7 +239,7 @@ class TestCandidatureLogsView:
         )
 
         (log,) = response.json()["results"]
-        assert (log["document_nom"], log["conversation_objet"]) == (
+        assert (log["document_name"], log["conversation_subject"]) == (
             "",
             "Entretien du 3 janvier",
         )
@@ -264,7 +264,7 @@ class TestCandidatureLogsView:
         )
 
         (log,) = response.json()["results"]
-        assert log["conversation_objet"] == "Pièces manquantes"
+        assert log["conversation_subject"] == "Pièces manquantes"
 
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (

@@ -6818,17 +6818,17 @@ components:
           type: string
         membre_nom:
           type: string
-        document_nom:
+        document_name:
           type: string
-        conversation_objet:
+        conversation_subject:
           type: string
       required:
       - actor_type
       - candidat_nom
       - candidat_prenom
-      - conversation_objet
+      - conversation_subject
       - details
-      - document_nom
+      - document_name
       - event_name
       - membre_nom
       - membre_prenom

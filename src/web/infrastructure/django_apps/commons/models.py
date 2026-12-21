@@ -128,7 +128,7 @@ class AuditLogQuerySet(models.QuerySet):
     def with_document_names(self) -> "AuditLogQuerySet":
         document = DocumentModel.objects.filter(id=self._details_uuid("id"))
         return self.annotate(
-            document_nom=Coalesce(
+            document_name=Coalesce(
                 Case(
                     When(
                         details__type=AuditDetailType.DOCUMENT,
@@ -140,7 +140,7 @@ class AuditLogQuerySet(models.QuerySet):
             )
         )
 
-    def with_conversation_objets(self) -> "AuditLogQuerySet":
+    def with_conversation_subjects(self) -> "AuditLogQuerySet":
         conversation_by_id = ConversationModel.objects.filter(
             id=self._details_uuid("id")
         )
@@ -148,7 +148,7 @@ class AuditLogQuerySet(models.QuerySet):
             id=self._details_uuid("related_id")
         )
         return self.annotate(
-            conversation_objet=Coalesce(
+            conversation_subject=Coalesce(
                 Case(
                     When(
                         details__type=AuditDetailType.CONVERSATION,
