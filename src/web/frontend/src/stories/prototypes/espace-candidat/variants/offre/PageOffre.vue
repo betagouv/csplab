@@ -185,15 +185,6 @@ const offre = offrePrincipale
             </template>
 
             <template v-if="modeCandidature === 'plateforme'">
-              <p class="page-offre__cta-hint">
-                <CspIcon
-                  name="ri:information-line"
-                  :size="16"
-                />
-                « Postuler » vous mène directement à la candidature, dans cet outil.
-                Vous ne quittez pas ce site.
-              </p>
-
               <CspButton
                 variant="primary"
                 size="lg"
