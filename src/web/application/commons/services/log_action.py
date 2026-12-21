@@ -29,7 +29,7 @@ class AuditLogDetails(TypedDict, total=False):
     old_name: str
     old_color: str
     cause: AuditDetailCause
-    est_privee: bool
+    is_private: bool
 
 
 def log_action(

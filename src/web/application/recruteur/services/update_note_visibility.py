@@ -64,7 +64,7 @@ def update_note_visibility(
             details={
                 "type": AuditDetailType.NOTE,
                 "id": note.id,
-                "est_privee": note.est_privee,
+                "is_private": note.est_privee,
             },
         )
     return note

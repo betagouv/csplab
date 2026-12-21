@@ -502,7 +502,7 @@ class TestCandidatureNotesView:
         assert _note_events(candidature.id, note_id) == ["NoteAjoutee"]
         assert _note_actors(candidature.id, note_id) == [(test_user.username, "agent")]
         assert _note_details(candidature.id, note_id) == [
-            {"type": "note", "id": note_id, "est_privee": est_privee}
+            {"type": "note", "id": note_id, "is_private": est_privee}
         ]
 
     def test_ignores_notes_of_other_candidatures(self, authenticated_client, test_user):
@@ -801,7 +801,7 @@ class TestCandidatureNoteDetailView:
         assert _note_events(candidature.id, note.id) == ["NoteSupprimee"]
         assert _note_actors(candidature.id, note.id) == [(test_user.username, "agent")]
         assert _note_details(candidature.id, note.id) == [
-            {"type": "note", "id": str(note.id), "est_privee": est_privee}
+            {"type": "note", "id": str(note.id), "is_private": est_privee}
         ]
 
     def test_patch_without_est_privee_keeps_note_private(
@@ -825,7 +825,7 @@ class TestCandidatureNoteDetailView:
         assert NoteModel.objects.get(id=note.id).est_privee is True
         assert _note_events(candidature.id, note.id) == ["NoteEditee"]
         assert _note_details(candidature.id, note.id) == [
-            {"type": "note", "id": str(note.id), "est_privee": True}
+            {"type": "note", "id": str(note.id), "is_private": True}
         ]
         assert _note_actors(candidature.id, note.id) == [(test_user.username, "agent")]
 
@@ -848,7 +848,7 @@ class TestCandidatureNoteDetailView:
         assert NoteModel.objects.get(id=note.id).est_privee is False
         assert _note_events(candidature.id, note.id) == ["NotePartagee"]
         assert _note_details(candidature.id, note.id) == [
-            {"type": "note", "id": str(note.id), "est_privee": False}
+            {"type": "note", "id": str(note.id), "is_private": False}
         ]
 
     def test_patch_makes_a_team_note_personal(self, authenticated_client, test_user):
@@ -868,7 +868,7 @@ class TestCandidatureNoteDetailView:
         assert NoteModel.objects.get(id=note.id).est_privee is True
         assert _note_events(candidature.id, note.id) == ["NoteRenduePersonnelle"]
         assert _note_details(candidature.id, note.id) == [
-            {"type": "note", "id": str(note.id), "est_privee": True}
+            {"type": "note", "id": str(note.id), "is_private": True}
         ]
 
     def test_patch_team_note_staying_shared_logs_an_edit(
@@ -980,7 +980,7 @@ class TestCandidatureNoteVisibiliteView:
         assert NoteModel.objects.get(id=note.id).est_privee is True
         assert _note_events(candidature.id, note.id) == ["NoteRenduePersonnelle"]
         assert _note_details(candidature.id, note.id) == [
-            {"type": "note", "id": str(note.id), "est_privee": True}
+            {"type": "note", "id": str(note.id), "is_private": True}
         ]
 
     def test_shares_a_private_note(self, authenticated_client, test_user):
@@ -1002,7 +1002,7 @@ class TestCandidatureNoteVisibiliteView:
         assert NoteModel.objects.get(id=note.id).est_privee is False
         assert _note_events(candidature.id, note.id) == ["NotePartagee"]
         assert _note_details(candidature.id, note.id) == [
-            {"type": "note", "id": str(note.id), "est_privee": False}
+            {"type": "note", "id": str(note.id), "is_private": False}
         ]
 
     @pytest.mark.parametrize("est_privee", [True, False])
