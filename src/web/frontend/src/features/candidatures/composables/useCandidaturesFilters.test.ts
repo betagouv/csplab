@@ -110,7 +110,7 @@ describe('useCandidaturesFilters', () => {
     const { filters } = setup()
     expect(filters.filterEtapes(makeEtapes())).toHaveLength(2)
     expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
-    expect(filters.activeFiltersCount.value).toBe(0)
+    expect(filters.activeFilters.value).toEqual([])
   })
 
   it('builds etape options from the recrutement etapes', () => {
@@ -133,7 +133,7 @@ describe('useCandidaturesFilters', () => {
       ['Présélection', 1],
     ])
     expect(filters.filterCandidatures(makeListe().results).map(c => c.candidat.nom)).toEqual(['Bernard'])
-    expect(filters.activeFiltersCount.value).toBe(1)
+    expect(filters.activeFilters.value).toHaveLength(1)
   })
 
   it('flushes search immediately without waiting for the debounce', () => {

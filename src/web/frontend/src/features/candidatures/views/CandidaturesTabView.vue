@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspErrorState from '@/components/base/CspErrorState/CspErrorState.vue'
 import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
+import CandidaturesActiveFilters from '../components/CandidaturesActiveFilters.vue'
 import CandidaturesToolbar from '../components/CandidaturesToolbar.vue'
 import { provideCandidaturesFilters } from '../composables/useCandidaturesFilters'
 import { provideCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
@@ -21,7 +22,7 @@ const liste = useQuery(() => candidatureListeQuery(props))
 const filters = provideCandidaturesFilters(() => liste.data.value?.etapes ?? [])
 provideCandidaturesToolbar()
 
-const noMatchStatus = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []) ? NO_MATCH_LABEL : '')
+const hasNoMatch = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []))
 
 const loadFailed = computed(() => !pendingDetail.value && Boolean(error.value))
 
@@ -48,11 +49,12 @@ const isNotFound = computed(() =>
       :organisme-uuid="organismeUuid"
       :recrutement-uuid="recrutementUuid"
     />
+    <CandidaturesActiveFilters :show-reset="!hasNoMatch" />
     <p
       role="status"
       class="sr-only"
     >
-      {{ noMatchStatus }}
+      {{ hasNoMatch ? NO_MATCH_LABEL : '' }}
     </p>
     <router-view />
   </template>
