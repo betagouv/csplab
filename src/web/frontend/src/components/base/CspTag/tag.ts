@@ -2,6 +2,8 @@ export type CspTagSize = 'sm' | 'md' | 'lg'
 
 export type CspTagVariant = 'static' | 'clickable' | 'selectable' | 'dismissible'
 
+export type CspTagTone = 'accent' | 'neutral'
+
 export type CspTagRootKind = 'p' | 'a' | 'button' | 'toggle' | 'toggle-group-item'
 
 export interface ResolveTagRootInput {

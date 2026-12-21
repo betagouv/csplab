@@ -1,5 +1,5 @@
 import type { StoryObj } from '@storybook/vue3-vite'
-import type { CspTagSize, CspTagVariant } from '@/components/base/CspTag/tag'
+import type { CspTagSize, CspTagTone, CspTagVariant } from '@/components/base/CspTag/tag'
 import { ref } from 'vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
 import CspTagGroup from '@/components/base/CspTag/CspTagGroup.vue'
@@ -13,6 +13,7 @@ interface CspTagProps {
   disabled?: boolean
   href?: string
   value?: string | number
+  tone?: CspTagTone
   dismissLabel?: string
 }
 
@@ -22,7 +23,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     controls: {
-      include: ['label', 'variant', 'size', 'icon', 'pressed', 'disabled', 'href', 'value', 'dismissLabel'],
+      include: ['label', 'variant', 'size', 'icon', 'pressed', 'disabled', 'href', 'value', 'tone', 'dismissLabel'],
     },
     docs: {
       description: {
@@ -90,6 +91,12 @@ Construit sur les primitives [reka-ui](https://reka-ui.com) :
       control: { type: 'text' },
       description: 'Identifiant d\'un tag `selectable` au sein d\'un `CspTagGroup`.',
       table: { type: { summary: 'string | number' } },
+    },
+    tone: {
+      control: { type: 'radio' },
+      options: ['accent', 'neutral'] satisfies CspTagTone[],
+      description: 'Couleur du tag supprimable (`dismissible`) : bleue avec `accent`, grise avec `neutral`.',
+      table: { type: { summary: 'accent | neutral' }, defaultValue: { summary: 'accent' } },
     },
     dismissLabel: {
       control: { type: 'text' },
@@ -326,6 +333,7 @@ export const States: Story = {
             <CspTag label="Sélectionnable" variant="selectable" />
             <CspTag label="Sélectionné" variant="selectable" :pressed="true" />
             <CspTag label="Actif" variant="dismissible" />
+            <CspTag label="Actif, ton neutre" variant="dismissible" tone="neutral" />
           </StoryExamples>
         </StoryExample>
         <StoryExample label="Désactivé">
