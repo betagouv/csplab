@@ -1,6 +1,11 @@
 from sqlalchemy import make_url
 
-from infrastructure.database import SCALINGO_DATABASE_CA, sync_database_url
+from api.config import settings
+from infrastructure.database import (
+    SCALINGO_DATABASE_CA,
+    alembic_config,
+    sync_database_url,
+)
 
 SCALINGO_URL = "postgres://user:p%40ss@db.example.com:30954/app?sslmode=prefer"
 
@@ -31,3 +36,11 @@ def test_scalingo_keeps_credentials_host_and_database():
         30954,
         "app",
     )
+
+
+def test_alembic_config_keeps_the_percent_encoded_scalingo_url(monkeypatch):
+    monkeypatch.setattr(settings, "scalingo_application_id", "app-id")
+
+    url = alembic_config(SCALINGO_URL).get_main_option("sqlalchemy.url")
+
+    assert url == sync_database_url(SCALINGO_URL, on_scalingo=True)

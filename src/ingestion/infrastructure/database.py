@@ -31,7 +31,13 @@ def make_engine(database_url: str) -> Engine:
     return create_engine(_sync_url(database_url))
 
 
-def run_migrations(database_url: str) -> None:
+def alembic_config(database_url: str) -> Config:
     alembic_cfg = Config(str(_ALEMBIC_INI))
-    alembic_cfg.set_main_option("sqlalchemy.url", _sync_url(database_url))
-    command.upgrade(alembic_cfg, "head")
+    alembic_cfg.set_main_option(
+        "sqlalchemy.url", _sync_url(database_url).replace("%", "%%")
+    )
+    return alembic_cfg
+
+
+def run_migrations(database_url: str) -> None:
+    command.upgrade(alembic_config(database_url), "head")
