@@ -84,6 +84,9 @@ class SentEmailQuerySet(models.QuerySet):
     ) -> "SentEmailQuerySet":
         return self.filter(status__in=statuses, status_updated_at__gte=moment)
 
+    def excluding_reason(self, reason: str) -> "SentEmailQuerySet":
+        return self.exclude(status_history__contains=[{"reason": reason}])
+
     def pending_since_before(self, moment: datetime) -> "SentEmailQuerySet":
         return self.filter(status=SentEmailStatus.PENDING, created_at__lt=moment)
 

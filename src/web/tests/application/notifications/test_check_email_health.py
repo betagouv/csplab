@@ -43,7 +43,10 @@ def api(tem_api):
         SCALEWAY_TEM_DOMAIN_ID=DOMAIN_ID, SCALEWAY_TEM_WEBHOOK_ID=WEBHOOK_ID
     ):
         tem_api.get_domain.return_value = SimpleNamespace(
-            status="checked", reputation=SimpleNamespace(status="excellent")
+            status="checked",
+            reputation=SimpleNamespace(
+                status="excellent", score=90, previous_score=None
+            ),
         )
         tem_api.get_domain_last_status.return_value = SimpleNamespace(
             spf_record=_record(),
@@ -64,7 +67,8 @@ def test_no_problem_when_everything_is_fine(db, api):
 
 def test_reports_scaleway_problems(db, api):
     api.get_domain.return_value = SimpleNamespace(
-        status="locked", reputation=SimpleNamespace(status="bad")
+        status="locked",
+        reputation=SimpleNamespace(status="bad", score=40, previous_score=45),
     )
     api.get_domain_last_status.return_value.dkim_record = _record("invalid")
     api.list_webhook_events.return_value = SimpleNamespace(
@@ -79,6 +83,18 @@ def test_reports_scaleway_problems(db, api):
         "dkim_record invalid",
         "webhook events failed",
     ]
+
+
+@pytest.mark.parametrize(
+    ("previous_score", "expected"),
+    [(95, []), (101, ["reputation score 101 -> 90"])],
+)
+def test_reports_a_reputation_score_drop(db, api, previous_score, expected):
+    api.get_domain.return_value.reputation.previous_score = previous_score
+
+    record_tem_health()
+
+    assert email_problems() == expected
 
 
 def test_ignores_webhook_failures_already_reported(db, api):
@@ -120,6 +136,18 @@ def test_reports_too_many_failures(db):
     assert email_problems() == ["too many failures"]
 
 
+def test_ignores_failures_of_recipients_outside_allowed_domains(db):
+    SentEmailDjangoFactory.create_batch(
+        6,
+        status=SentEmailStatus.FAILED,
+        status_history=[
+            {"status": SentEmailStatus.FAILED, "reason": "recipient_domain_not_allowed"}
+        ],
+    )
+
+    assert email_problems() == []
+
+
 def test_reports_spam_and_rejection_rates(db):
     SentEmailDjangoFactory.create_batch(17, queued=True)
     SentEmailDjangoFactory(queued=True, status=SentEmailStatus.SPAM)
@@ -137,3 +165,13 @@ def test_health_reports_email_problems(db):
 
     assert report.results["emails"] is False
     assert report.details["emails"] == "too many failures"
+
+
+def test_logs_our_own_health_errors_as_warnings(db, caplog):
+    SentEmailDjangoFactory.create_batch(6, status=SentEmailStatus.FAILED)
+
+    check_health()
+
+    (record,) = [r for r in caplog.records if "emails" in r.getMessage()]
+    assert record.levelname == "WARNING"
+    assert record.exc_info is None

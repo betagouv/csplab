@@ -115,9 +115,11 @@ def check_health() -> HealthReport:
         try:
             check()
             report.results[name] = True
-        except Exception as error:
+        except HealthCheckError as error:
+            logger.warning("Health check %s failed: %s", name, error)
+            report.results[name] = False
+            report.details[name] = str(error)
+        except Exception:
             logger.exception("Health check %s failed", name)
             report.results[name] = False
-            if isinstance(error, HealthCheckError):
-                report.details[name] = str(error)
     return report

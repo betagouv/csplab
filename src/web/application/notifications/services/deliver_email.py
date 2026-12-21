@@ -28,6 +28,7 @@ logger = logging.getLogger(LoggerName.NOTIFICATIONS.value)
 
 
 STALE_PENDING_DELAY = timedelta(minutes=15)
+RECIPIENT_DOMAIN_NOT_ALLOWED = "recipient_domain_not_allowed"
 TRANSIENT_STATUS_CODES = (HTTPStatus.REQUEST_TIMEOUT, HTTPStatus.TOO_MANY_REQUESTS)
 
 
@@ -85,7 +86,7 @@ def deliver_email(sent_email_id: UUID, *, is_last_attempt: bool) -> None:
         if not is_recipient_allowed(
             sent_email.recipient, settings.EMAIL_RECIPIENT_ALLOWED_DOMAINS
         ):
-            _fail(sent_email, "recipient_domain_not_allowed")
+            _fail(sent_email, RECIPIENT_DOMAIN_NOT_ALLOWED)
             sentry_sdk.capture_exception(
                 RecipientDomainNotAllowed(sent_email.recipient.rpartition("@")[2])
             )

@@ -9,7 +9,10 @@ from scaleway.tem.v1alpha1 import (
     WebhookEventStatus,
 )
 
-from application.notifications.services.deliver_email import STALE_PENDING_DELAY
+from application.notifications.services.deliver_email import (
+    RECIPIENT_DOMAIN_NOT_ALLOWED,
+    STALE_PENDING_DELAY,
+)
 from infrastructure.django_apps.notifications.models import SentEmailModel
 from infrastructure.django_apps.notifications.sent_email_status import (
     SentEmailStatus,
@@ -25,6 +28,7 @@ MAX_REJECTION_RATE = 0.05
 MONTHLY_QUOTA = 10_000
 MONTHLY_QUOTA_ALERT_RATIO = 0.8
 DEGRADED_REPUTATIONS = ("average", "bad")
+MAX_REPUTATION_SCORE_DROP = 10
 REJECTED_STATUSES = [SentEmailStatus.DROPPED, SentEmailStatus.MAILBOX_NOT_FOUND]
 
 
@@ -39,8 +43,17 @@ def record_tem_health() -> None:
     domain = api.get_domain(domain_id=settings.SCALEWAY_TEM_DOMAIN_ID)
     if domain.status != "checked":
         problems.append(f"domain {domain.status}")
-    if domain.reputation and domain.reputation.status in DEGRADED_REPUTATIONS:
-        problems.append(f"reputation {domain.reputation.status}")
+    reputation = domain.reputation
+    if reputation and reputation.status in DEGRADED_REPUTATIONS:
+        problems.append(f"reputation {reputation.status}")
+    if (
+        reputation
+        and reputation.previous_score is not None
+        and reputation.previous_score - reputation.score > MAX_REPUTATION_SCORE_DROP
+    ):
+        problems.append(
+            f"reputation score {reputation.previous_score} -> {reputation.score}"
+        )
 
     records = api.get_domain_last_status(domain_id=settings.SCALEWAY_TEM_DOMAIN_ID)
     for name in ("spf_record", "dkim_record", "dmarc_record", "mx_record"):
@@ -87,7 +100,7 @@ def _delivery_problems(now: datetime) -> list[str]:
         problems.append("pending emails stuck")
     failed = emails.with_status_since(
         [SentEmailStatus.FAILED], now - timedelta(hours=1)
-    )
+    ).excluding_reason(RECIPIENT_DOMAIN_NOT_ALLOWED)
     if failed.count() > MAX_FAILED_PER_HOUR:
         problems.append("too many failures")
 
