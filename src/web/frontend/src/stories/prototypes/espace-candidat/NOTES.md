@@ -11,6 +11,14 @@ Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: '
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Écrans rangés par appareil (21 décembre 2026)
+
+Demande d'Alice : séparer les écrans téléphone des écrans ordinateur. `EspaceCandidat.stories.ts`
+devient `EspaceCandidatOrdinateur.stories.ts` (« Prototypes/Espace candidat/Ordinateur ») et
+`EspaceCandidatTelephone.stories.ts` (« Prototypes/Espace candidat/Téléphone », taille des
+maquettes réglée pour tout le groupe). Les liens directs changent : `…-ordinateur--proto-complet`,
+`…-téléphone--proto-complet`, etc.
+
 ## Postuler en modale, bouton à trois états, suivi en panneau seul (21 décembre 2026)
 
 Demandes d'Alice :
