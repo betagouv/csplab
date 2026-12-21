@@ -19,7 +19,7 @@ import {
 } from '@/test/fixtures/candidatures'
 import { CONVERSATION } from '@/test/fixtures/messages'
 import { RECRUTEMENTS_ACTIFS } from '@/test/fixtures/recrutements'
-import { TAG_TO_RECALL } from '@/test/fixtures/tags'
+import { TAG_SENIOR, TAG_TO_RECALL } from '@/test/fixtures/tags'
 import { makeUser } from '@/test/fixtures/utilisateur'
 import { candidature, candidatureListe, candidatureListeFailure, etapeChange, etapeChangeFailure } from '@/test/handlers/candidatures'
 import { conversationMessages, conversations } from '@/test/handlers/messages'
@@ -122,6 +122,76 @@ describe('candidaturesListeView', () => {
 
     expect(await screen.findByText('Aucune candidature')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Réinitialiser les filtres' })).not.toBeInTheDocument()
+  })
+
+  it('filters the rows by tag', async () => {
+    const results = CANDIDATURE_LISTE.results.map(row => row.uuid === CANDIDATURE_ALICE ? { ...row, tags: [TAG_TO_RECALL, TAG_SENIOR] } : row)
+    server.use(candidatureListe({ ...CANDIDATURE_LISTE, results }))
+    const user = setupUser()
+    const { table } = await renderListe()
+
+    await user.click(screen.getByRole('button', { name: 'Filtres' }))
+    await user.click(await screen.findByRole('combobox', { name: 'Étiquettes' }))
+    await user.click(await screen.findByRole('option', { name: 'À rappeler' }))
+    await user.click(screen.getByRole('combobox', { name: 'Étiquettes' }))
+    await user.click(await screen.findByRole('option', { name: 'Profil senior' }))
+    await user.click(screen.getByRole('button', { name: 'Retirer l\'étiquette À rappeler' }))
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Retirer l\'étiquette Profil senior' })).toHaveFocus())
+    await user.keyboard('{Enter}')
+    await vi.waitFor(() => expect(screen.getByRole('combobox', { name: 'Étiquettes' })).toHaveFocus())
+    await user.click(await screen.findByRole('option', { name: 'À rappeler' }))
+    await user.click(screen.getByRole('button', { name: 'Appliquer les filtres' }))
+
+    expect(await screen.findByRole('button', { name: 'Étiquette : À rappeler, retirer le filtre' })).toBeInTheDocument()
+    expect(table.getByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(table.queryByRole('link', { name: 'Bruno Martin' })).not.toBeInTheDocument()
+  })
+
+  it('filters the rows by date of candidature', async () => {
+    const results = CANDIDATURE_LISTE.results.map(row => row.uuid === CANDIDATURE_ALICE ? { ...row, date_soumission: new Date().toISOString() } : row)
+    server.use(candidatureListe({ ...CANDIDATURE_LISTE, results }))
+    const user = setupUser()
+    const { table } = await renderListe()
+
+    await user.click(screen.getByRole('button', { name: 'Filtres' }))
+    await user.click(await screen.findByRole('combobox', { name: 'Date de candidature' }))
+    await user.click(await screen.findByRole('option', { name: '7 derniers jours' }))
+    await user.click(screen.getByRole('button', { name: 'Appliquer les filtres' }))
+
+    expect(await screen.findByRole('button', { name: '7 derniers jours, retirer le filtre' })).toBeInTheDocument()
+    expect(table.getByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(table.queryByRole('link', { name: 'Bruno Martin' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the open candidature in the unread ones until its panel closes', async () => {
+    const unread = CANDIDATURE_LISTE.results.map(row => ({ ...row, unread_conversations: 1 }))
+    const aliceRead = unread.map(row => row.uuid === CANDIDATURE_ALICE ? { ...row, unread_conversations: 0 } : row)
+    server.use(
+      candidatureListe({ ...CANDIDATURE_LISTE, results: unread }),
+      conversations([{ ...CONVERSATION, is_unread: true }]),
+      conversationMessages(undefined, () => server.use(candidatureListe({ ...CANDIDATURE_LISTE, results: aliceRead }))),
+    )
+    const user = setupUser()
+    const { router, table } = await renderListe()
+    await user.click(screen.getByRole('button', { name: 'Filtres' }))
+    const [unreadOnly] = await screen.findAllByRole('checkbox', { name: 'Non lues' })
+    await user.click(unreadOnly)
+    await user.click(screen.getByRole('button', { name: 'Appliquer les filtres' }))
+
+    await user.click(table.getByRole('link', { name: 'Alice Dupont' }))
+    await screen.findByRole('button', { name: 'Fermer la candidature' })
+    await router.push(`${LISTE_PATH}/candidatures/${CANDIDATURE_ALICE}/messages`)
+    await user.click(await screen.findByRole('link', { name: /Convocation/ }))
+
+    const aliceRow = await table.findByRole('row', { name: /Alice Dupont/, hidden: true })
+    expect(await within(aliceRow).findByText('Aucune conversation non lue')).toBeInTheDocument()
+    expect(within(await sequenceNavigation()).getByRole('button', { name: 'Suivant' })).toBeEnabled()
+
+    await user.click(screen.getByRole('button', { name: 'Fermer la candidature' }))
+
+    await vi.waitFor(() => expect(table.queryByRole('link', { name: 'Alice Dupont' })).not.toBeInTheDocument())
+    expect(table.getByRole('link', { name: 'Bruno Martin' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus())
   })
 
   it('offers in the filters the stages of the list', async () => {

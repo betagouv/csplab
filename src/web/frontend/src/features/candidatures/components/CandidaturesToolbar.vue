@@ -34,6 +34,7 @@ const {
   canReset: canResetFilters,
   search,
   etapeOptions,
+  availableTags,
 } = filters
 
 const {
@@ -98,7 +99,11 @@ function applyFilters() {
   <CandidaturesFiltersDrawer
     v-model:open="isFiltersDrawerOpen"
     v-model:etapes="filtersDraft.etapes"
+    v-model:tags="filtersDraft.tags"
+    v-model:unread-only="filtersDraft.unreadOnly"
+    v-model:sent-within-days="filtersDraft.sentWithinDays"
     :etape-options="etapeOptions"
+    :available-tags="availableTags"
     :can-reset="canResetFilters"
     @apply="applyFilters"
     @reset="filters.reset"

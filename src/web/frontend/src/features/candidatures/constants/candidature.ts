@@ -27,4 +27,11 @@ export const LATEST_ACTIVITES_LIMIT = 3
 
 export const ACTIVITIES_EMPTY_TITLE = 'La candidature n\'a aucune activité'
 
+export type SentWithinDays = '7' | '30'
+
+export const SENT_WITHIN_LABELS: Record<SentWithinDays, string> = {
+  7: '7 derniers jours',
+  30: '30 derniers jours',
+}
+
 export const NO_MATCH_LABEL = 'Aucune candidature ne correspond à vos filtres.'

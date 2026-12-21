@@ -2,18 +2,20 @@ import type { InjectionKey, MaybeRefOrGetter } from 'vue'
 import type {
   CandidatureListe,
   EtapeRecrutement,
+  KanbanCard,
   KanbanColumn,
 } from '../types'
 import type { ActiveFilter } from '../utils/filters'
 import type { CspCheckboxGroupOption } from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import type { CspTableSort } from '@/components/base/CspDataTable/table'
-import { computed, inject, provide, ref, toValue, watch } from 'vue'
+import type { TagSummary } from '@/features/tags/types'
+import { computed, inject, provide, ref, shallowRef, toValue, watch } from 'vue'
 import { useDebounce } from '@/composables/async/useDebounce'
 import { useDraft } from '@/composables/storage/useDraft'
 import {
   emptyCandidaturesFilters,
   listActiveFilters,
-  matchesEtape,
+  matchesFilters,
   matchesSearch,
 } from '../utils/filters'
 
@@ -23,7 +25,15 @@ export type CandidaturesFiltersContext = ReturnType<typeof createCandidaturesFil
 
 const KEY: InjectionKey<CandidaturesFiltersContext> = Symbol('candidatures-filters')
 
-export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<EtapeRecrutement[]>) {
+interface FilteredRecrutement {
+  etapes: EtapeRecrutement[]
+  results: CandidatureListe[]
+}
+
+export function createCandidaturesFilters(
+  recrutement: MaybeRefOrGetter<FilteredRecrutement | undefined>,
+  openCandidatureUuid?: MaybeRefOrGetter<string | undefined>,
+) {
   const {
     draft,
     applied,
@@ -45,21 +55,21 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
     appliedSearch.value = search.value
   }
 
+  // The open candidature stays listed even once it stops matching, as when reading its last unread conversation.
+  function isShown(candidature: KanbanCard, etapeUuid: string): boolean {
+    return candidature.uuid === toValue(openCandidatureUuid)
+      || (matchesFilters(candidature, etapeUuid, applied) && matchesSearch(candidature.candidat, appliedSearch.value))
+  }
+
   function filterEtapes(etapes: KanbanColumn[]): KanbanColumn[] {
     return etapes.map(etape => ({
       ...etape,
-      candidatures: etape.candidatures.filter(candidature =>
-        matchesEtape(etape.uuid, applied)
-        && matchesSearch(candidature.candidat, appliedSearch.value),
-      ),
+      candidatures: etape.candidatures.filter(candidature => isShown(candidature, etape.uuid)),
     }))
   }
 
   function filterCandidatures(rows: CandidatureListe[]): CandidatureListe[] {
-    return rows.filter(row =>
-      matchesEtape(row.etape.uuid, applied)
-      && matchesSearch(row.candidat, appliedSearch.value),
-    )
+    return rows.filter(row => isShown(row, row.etape.uuid))
   }
 
   function hasNoMatch(rows: CandidatureListe[]): boolean {
@@ -67,13 +77,29 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
   }
 
   const etapeOptions = computed<CspCheckboxGroupOption[]>(() =>
-    toValue(recrutementEtapes).map(etape => ({ value: etape.uuid, label: etape.nom })),
+    (toValue(recrutement)?.etapes ?? []).map(etape => ({ value: etape.uuid, label: etape.nom })),
   )
 
-  const activeFilters = computed(() => listActiveFilters(applied, etapeOptions.value))
+  const presentTags = computed(() =>
+    new Map((toValue(recrutement)?.results ?? []).flatMap(({ tags }) => tags).map(tag => [tag.uuid, tag])),
+  )
+
+  // Keeps the name of an applied tag once no candidature carries it.
+  const knownTags = shallowRef(new Map<string, TagSummary>())
+  watch(presentTags, (tags) => {
+    knownTags.value = new Map([...knownTags.value, ...tags])
+  }, { immediate: true })
+
+  const availableTags = computed(() =>
+    [...knownTags.value.values()]
+      .filter(({ uuid }) => presentTags.value.has(uuid) || applied.tags.includes(uuid))
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr')),
+  )
+
+  const activeFilters = computed(() => listActiveFilters(applied, etapeOptions.value, availableTags.value))
 
   function removeFilter(key: ActiveFilter['key']): void {
-    applied[key] = emptyCandidaturesFilters()[key]
+    Object.assign(applied, { [key]: emptyCandidaturesFilters()[key] })
   }
 
   const listeSort = ref<CspTableSort | null>(null)
@@ -96,14 +122,15 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
     filterCandidatures,
     hasNoMatch,
     etapeOptions,
+    availableTags,
     activeFilters,
     removeFilter,
     listeSort,
   }
 }
 
-export function provideCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<EtapeRecrutement[]>): CandidaturesFiltersContext {
-  const filters = createCandidaturesFilters(recrutementEtapes)
+export function provideCandidaturesFilters(...args: Parameters<typeof createCandidaturesFilters>): CandidaturesFiltersContext {
+  const filters = createCandidaturesFilters(...args)
   provide(KEY, filters)
   return filters
 }
