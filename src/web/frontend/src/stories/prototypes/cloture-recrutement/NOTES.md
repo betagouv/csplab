@@ -1,6 +1,6 @@
 # Proto « Clôture d'un recrutement »
 
-Statut : À arbitrer
+Statut : Validé pour le dev
 Périmètre actif : parcours de clôture et de réouverture d'un recrutement.
 Passe en cours : aucune.
 Décisions actées : archivage systématique de l'offre à la clôture, refus des candidatures en cours lorsqu'un candidat est retenu, bandeau et fenêtre de bilan.
