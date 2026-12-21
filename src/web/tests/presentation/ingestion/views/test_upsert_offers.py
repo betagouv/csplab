@@ -1651,6 +1651,32 @@ def test_duplicated_reference_is_rejected_and_others_saved(
     assert [offer.reference for offer in _upserted_offers()] == ["REF-002"]
 
 
+def test_duplicated_numeric_reference_is_rejected_and_others_saved(
+    authenticated_client_with_source,
+):
+    numeric_offer = PayloadOfferFactory.create(
+        identification={"reference": 42, "versant": "FPT"}
+    )
+    other_offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-002", "versant": "FPT"}
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={
+            "source_id": SOURCE_UUID,
+            "offres": [numeric_offer, numeric_offer, other_offer],
+        },
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == [{"index": 2, "reference": "REF-002", "statut": "creee"}]
+    assert [error["index"] for error in body["errors"]] == [0, 1]
+    assert [offer.reference for offer in _upserted_offers()] == ["REF-002"]
+
+
 def test_duplicated_existing_reference_is_not_updated(
     authenticated_client_with_source, source
 ):

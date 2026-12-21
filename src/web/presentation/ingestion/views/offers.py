@@ -378,10 +378,13 @@ class OffersUpsertView(PublicApiMixin, APIView):
 
         try:
             sent_references = [
-                identification["reference"].strip()
+                str(reference).strip()
                 for offer_data in request.data["offres"]
                 if isinstance(identification := offer_data.get("identification"), dict)
-                and isinstance(identification.get("reference"), str)
+                and isinstance(
+                    reference := identification.get("reference"), str | int | float
+                )
+                and not isinstance(reference, bool)
             ]
             result = upsert_offers(
                 source_id, valid_offers, request.user, sent_references
