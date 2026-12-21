@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ActivityHistorySection from '@/features/activities/components/ActivityHistorySection.vue'
-import { useRouteOrganisme } from '@/stores/routeOrganisme'
 import { useOrganismeActivities } from '../composables/useOrganismeActivities'
 
 const props = defineProps<{
@@ -10,11 +9,9 @@ const props = defineProps<{
 
 const { page, activities, count, pending, error } = useOrganismeActivities(() => props)
 
-const { canOnOrganisme } = useRouteOrganisme()
-
 const scope = computed(() => ({
   organismeUuid: props.organismeUuid,
-  canCustomizeRecrutementEtapes: canOnOrganisme('update_recrutement_etapes'),
+  canCustomizeRecrutementEtapes: true,
 }))
 </script>
 
