@@ -6628,6 +6628,14 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Reset'
 components:
   schemas:
+    ActorTypeEnum:
+      enum:
+      - agent
+      - candidat
+      type: string
+      description: |-
+        * `agent` - Agent
+        * `candidat` - Candidat
     AddTag:
       type: object
       properties:
@@ -6788,6 +6796,8 @@ components:
           type: string
         utilisateur_nom:
           type: string
+        actor_type:
+          $ref: '#/components/schemas/ActorTypeEnum'
         occurred_at:
           type: string
           format: date-time
@@ -6808,10 +6818,17 @@ components:
           type: string
         membre_nom:
           type: string
+        document_nom:
+          type: string
+        conversation_objet:
+          type: string
       required:
+      - actor_type
       - candidat_nom
       - candidat_prenom
+      - conversation_objet
       - details
+      - document_nom
       - event_name
       - membre_nom
       - membre_prenom
@@ -6832,6 +6849,8 @@ components:
           type: string
         color:
           type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
         related_type:
           $ref: '#/components/schemas/RelatedTypeEnum'
         related_id:

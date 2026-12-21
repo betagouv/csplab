@@ -172,6 +172,7 @@ export const ACTIVITE: Activite = {
   utilisateur_id: NOTE.publie_par_id,
   utilisateur_prenom: NOTE.publie_par_prenom,
   utilisateur_nom: NOTE.publie_par_nom,
+  actor_type: 'agent',
   occurred_at: '2026-09-29T10:00:00',
   event_name: 'NoteAjoutee',
   object_type: 'candidature',
@@ -181,6 +182,8 @@ export const ACTIVITE: Activite = {
   candidat_nom: CANDIDAT_ALICE.nom,
   membre_prenom: '',
   membre_nom: '',
+  document_nom: '',
+  conversation_objet: '',
 }
 
 export function etapeChangeBody(etapeCibleUuid: string, candidatureUuids: string[], motifRefus?: MotifRefus): components['schemas']['PatchedChangerEtapeCandidatures'] {
