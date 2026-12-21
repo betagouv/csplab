@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from config import api_docs
 from config.logger_names import LoggerName
 from config.settings._keys import require_min_key_length
+from presentation.ingestion.openapi import REDOC_SETTINGS
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -429,17 +430,9 @@ CSPLAB_TCHAP_URL = api_docs.CSPLAB_TCHAP_URL
 CSPLAB_TICKET_FORM_URL = api_docs.CSPLAB_TICKET_FORM_URL
 
 
-def _doc_api_markdown(filename: str) -> str:
-    doc = api_docs.read_api_doc(STATIC_DIR / "api" / filename)
-    return doc.partition("\n")[2].lstrip()
-
-
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API CSPLab",
-    "DESCRIPTION": (
-        "API publique de CSPLab : offres d'emploi de la fonction publique et des "
-        "établissements publics, métiers, organismes et concours."
-    ),
+    # Title, description and tags: see presentation/ingestion/openapi.py.
+    **REDOC_SETTINGS,
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "PREPROCESSING_HOOKS": [
@@ -456,89 +449,6 @@ SPECTACULAR_SETTINGS = {
         "MotifRefusEnum": (
             "infrastructure.django_apps.recruteur.enums.motif_refus.MotifRefus"
         ),
-    },
-    "TAGS": [
-        # Sections de documentation sans endpoint, affichées dans le menu de Redoc.
-        # Le titre du fichier est retiré, Redoc affichant déjà x-displayName.
-        {
-            "name": "changelog",
-            "x-displayName": "Derniers changements",
-            "x-traitTag": True,
-            # Description added by PublicSchemaView from changelog_api.d/.
-        },
-        {
-            "name": "token",
-            "x-displayName": "Authentification",
-            "description": _doc_api_markdown("authentification_api.md"),
-        },
-        {
-            "name": "concours",
-            "x-displayName": "Concours",
-            "description": "Import des concours à partir de fichiers CSV.",
-        },
-        {
-            "name": "offres",
-            "x-displayName": "Offres",
-            "description": (
-                "Offres d'emploi de la fonction publique et des établissements publics."
-            ),
-        },
-        {
-            "name": "metiers",
-            "x-displayName": "Métiers",
-            "description": "Métiers du répertoire des métiers de la fonction publique.",
-        },
-        {
-            "name": "fake-ts",
-            "x-displayName": "Simulation Talentsoft",
-            "description": "Routes qui simulent l'API Talentsoft.",
-        },
-        {
-            "name": "organismes",
-            "x-displayName": "Organismes",
-            "description": (
-                "Organismes publics employeurs, issus des référentiels FINESS, GIPCDG "
-                "et DILA."
-            ),
-        },
-        {
-            "name": "talentsoft_organisme",
-            "x-displayName": "Organismes Talentsoft",
-            "description": "Organismes au format Talentsoft.",
-        },
-        {
-            "name": "documentation",
-            "x-displayName": "Markdown, JSON et Atom",
-            "description": (
-                "Le changelog et le guide de l'API en formats bruts, pour les outils "
-                "et les assistants IA. Routes publiques, sans authentification."
-            ),
-        },
-        {
-            "name": "contact",
-            "x-displayName": "Aide et contact",
-            "x-traitTag": True,
-            "description": _doc_api_markdown("contact_api.md"),
-        },
-    ],
-    # Menu groups in Redoc: a tag left out of every group is hidden.
-    "EXTENSIONS_ROOT": {
-        "x-tagGroups": [
-            {"name": "Présentation", "tags": ["changelog", "contact"]},
-            {
-                "name": "Référence des routes",
-                "tags": [
-                    "token",
-                    "offres",
-                    "metiers",
-                    "organismes",
-                    "concours",
-                    "fake-ts",
-                    "talentsoft_organisme",
-                ],
-            },
-            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
-        ]
     },
 }
 

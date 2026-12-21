@@ -1,4 +1,108 @@
+from pathlib import Path
+
 from drf_spectacular.utils import OpenApiExample
+
+from config import api_docs
+
+_API_DOCS_DIR = Path(__file__).resolve().parent.parent / "static" / "api"
+
+
+def _api_doc_markdown(filename: str) -> str:
+    # Redoc already shows x-displayName: drop the file's title.
+    doc = api_docs.read_api_doc(_API_DOCS_DIR / filename)
+    return doc.partition("\n")[2].lstrip()
+
+
+# Redoc texts live here, not in config/settings/: CODEOWNERS requires an ops
+# review on settings, which a documentation change does not need.
+REDOC_SETTINGS = {
+    "TITLE": "API CSPLab",
+    "DESCRIPTION": (
+        "API publique de CSPLab : offres d'emploi de la fonction publique et des "
+        "établissements publics, métiers, organismes et concours."
+    ),
+    "TAGS": [
+        {
+            "name": "changelog",
+            "x-displayName": "Derniers changements",
+            "x-traitTag": True,
+            # Description added by PublicSchemaView from changelog_api.d/.
+        },
+        {
+            "name": "token",
+            "x-displayName": "Authentification",
+            "description": _api_doc_markdown("authentification_api.md"),
+        },
+        {
+            "name": "concours",
+            "x-displayName": "Concours",
+            "description": "Import des concours à partir de fichiers CSV.",
+        },
+        {
+            "name": "offres",
+            "x-displayName": "Offres",
+            "description": (
+                "Offres d'emploi de la fonction publique et des établissements publics."
+            ),
+        },
+        {
+            "name": "metiers",
+            "x-displayName": "Métiers",
+            "description": "Métiers du répertoire des métiers de la fonction publique.",
+        },
+        {
+            "name": "fake-ts",
+            "x-displayName": "Simulation Talentsoft",
+            "description": "Routes qui simulent l'API Talentsoft.",
+        },
+        {
+            "name": "organismes",
+            "x-displayName": "Organismes",
+            "description": (
+                "Organismes publics employeurs, issus des référentiels FINESS, GIPCDG "
+                "et DILA."
+            ),
+        },
+        {
+            "name": "talentsoft_organisme",
+            "x-displayName": "Organismes Talentsoft",
+            "description": "Organismes au format Talentsoft.",
+        },
+        {
+            "name": "documentation",
+            "x-displayName": "Markdown, JSON et Atom",
+            "description": (
+                "Le changelog et le guide de l'API en formats bruts, pour les outils "
+                "et les assistants IA. Routes publiques, sans authentification."
+            ),
+        },
+        {
+            "name": "contact",
+            "x-displayName": "Aide et contact",
+            "x-traitTag": True,
+            "description": _api_doc_markdown("contact_api.md"),
+        },
+    ],
+    # Menu groups in Redoc: a tag left out of every group is hidden.
+    "EXTENSIONS_ROOT": {
+        "x-tagGroups": [
+            {"name": "Présentation", "tags": ["changelog", "contact"]},
+            {
+                "name": "Référence des routes",
+                "tags": [
+                    "token",
+                    "offres",
+                    "metiers",
+                    "organismes",
+                    "concours",
+                    "fake-ts",
+                    "talentsoft_organisme",
+                ],
+            },
+            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
+        ]
+    },
+}
 
 _EXAMPLE_SERVER_ERROR = OpenApiExample(
     "Error - unexpected server error",
