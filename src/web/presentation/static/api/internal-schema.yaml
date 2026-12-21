@@ -6756,11 +6756,17 @@ components:
           type: string
         candidat_nom:
           type: string
+        membre_prenom:
+          type: string
+        membre_nom:
+          type: string
       required:
       - candidat_nom
       - candidat_prenom
       - details
       - event_name
+      - membre_nom
+      - membre_prenom
       - object_id
       - object_type
       - occurred_at

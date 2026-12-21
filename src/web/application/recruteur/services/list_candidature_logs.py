@@ -26,4 +26,5 @@ def list_candidature_logs(
         AuditLogModel.objects.by_candidature(candidature_id)
         .with_actor_names()
         .with_candidat_names()
+        .with_member_names()
     )

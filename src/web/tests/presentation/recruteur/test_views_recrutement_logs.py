@@ -67,6 +67,15 @@ def _candidature_log(candidature, **kwargs):
     )
 
 
+def _membre(recrutement, **kwargs):
+    return RecrutementAgentDjangoFactory(
+        recrutement=recrutement,
+        agent__utilisateur__first_name="Abbu",
+        agent__utilisateur__last_name="Daï",
+        **kwargs,
+    )
+
+
 def _assert_not_found(response):
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {"error": "Not found."}
@@ -273,6 +282,82 @@ class TestRecrutementLogsView:
         assert log["object_id"] == str(candidature.id)
         assert log["details"] == {"type": "etape", "id": etape_id, "name": "Entretien"}
         assert (log["candidat_prenom"], log["candidat_nom"]) == ("Carole", "Marceo")
+        assert (log["membre_prenom"], log["membre_nom"]) == ("", "")
+
+    def test_exposes_the_name_of_an_added_member(self, authenticated_client, test_user):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        membre = _membre(recrutement)
+        _recrutement_log(
+            recrutement,
+            action=AuditAction.RECRUTEMENT_AGENT_ADDED,
+            details={"type": "agent", "id": str(membre.agent_id), "role": "recruteur"},
+        )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
+
+    def test_exposes_the_name_of_a_tagged_member(self, authenticated_client, test_user):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        membre = _membre(recrutement)
+        _recrutement_log(
+            recrutement,
+            action=AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED,
+            details={
+                "type": "tag",
+                "id": str(uuid4()),
+                "name": "BRH",
+                "related_type": "agent",
+                "related_id": str(membre.agent_id),
+            },
+        )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
+
+    def test_keeps_the_name_of_a_revoked_member(self, authenticated_client, test_user):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        membre = _membre(recrutement, date_revocation=datetime.now(tz=timezone.utc))
+        _recrutement_log(
+            recrutement,
+            action=AuditAction.RECRUTEMENT_AGENT_REVOKED,
+            details={
+                "type": "agent",
+                "id": str(membre.agent_id),
+                "cause": "revocation",
+            },
+        )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
+
+    def test_exposes_an_empty_name_for_an_unknown_member(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        _recrutement_log(
+            recrutement,
+            action=AuditAction.RECRUTEMENT_AGENT_REVOKED,
+            details={"type": "agent", "id": str(uuid4())},
+        )
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["membre_prenom"], log["membre_nom"]) == ("", "")
 
     def test_a_recrutement_log_has_an_empty_candidate_name(
         self, authenticated_client, test_user
