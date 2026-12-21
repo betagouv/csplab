@@ -456,6 +456,12 @@ SPECTACULAR_SETTINGS = {
         "MotifRefusEnum": (
             "infrastructure.django_apps.recruteur.enums.motif_refus.MotifRefus"
         ),
+        "TypeEnum": (
+            "infrastructure.django_apps.candidate.enums.type_document.TypeDocument"
+        ),
+        "AuditDetailTypeEnum": (
+            "infrastructure.django_apps.commons.enums.AuditDetailType"
+        ),
     },
     "TAGS": [
         # Sections de documentation sans endpoint, affichées dans le menu de Redoc.

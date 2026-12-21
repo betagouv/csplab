@@ -9,7 +9,14 @@ from application.identite.context_services.permission_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_agent_errors import AgentNonRattache
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailCause,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
@@ -42,7 +49,7 @@ def revoke_organisme_agent(
                 object_type=ObjectType.ORGANISME,
                 object_id=organisme_id,
                 action=AuditAction.ORGANISME_AGENT_REVOKED,
-                details={"type": "agent", "id": agent_id},
+                details={"type": AuditDetailType.AGENT, "id": agent_id},
             )
             membres = list(
                 RecrutementAgentModel.objects.active_by_agent_in_organisme(
@@ -69,7 +76,11 @@ def revoke_organisme_agent(
                     object_type=ObjectType.RECRUTEMENT,
                     object_id=recrutement_id,
                     action=AuditAction.RECRUTEMENT_AGENT_REVOKED,
-                    details={"type": "agent", "id": agent_id, "cause": "revocation"},
+                    details={
+                        "type": AuditDetailType.AGENT,
+                        "id": agent_id,
+                        "cause": AuditDetailCause.REVOCATION,
+                    },
                 )
             for recrutement_id, tag_id, name in retraits:
                 log_action(
@@ -79,10 +90,10 @@ def revoke_organisme_agent(
                     object_id=recrutement_id,
                     action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED,
                     details={
-                        "type": "tag",
+                        "type": AuditDetailType.TAG,
                         "id": tag_id,
                         "name": name,
-                        "related_type": "agent",
+                        "related_type": AuditRelatedType.AGENT,
                         "related_id": agent_id,
                     },
                 )

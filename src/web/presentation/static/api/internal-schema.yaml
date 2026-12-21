@@ -6712,6 +6712,24 @@ components:
       required:
       - code
       - message
+    AuditDetailTypeEnum:
+      enum:
+      - tag
+      - agent
+      - etape
+      - note
+      - message
+      - document
+      - conversation
+      type: string
+      description: |-
+        * `tag` - Étiquette
+        * `agent` - Membre
+        * `etape` - Étape
+        * `note` - Note
+        * `message` - Message
+        * `document` - Document
+        * `conversation` - Conversation
     AuditLog:
       type: object
       properties:
@@ -6726,25 +6744,14 @@ components:
           type: string
           format: date-time
         event_name:
-          type: string
-          maxLength: 255
-        type:
-          type: string
-          nullable: true
-        related_type:
-          type: string
-          nullable: true
-        name:
-          type: string
-          nullable: true
+          $ref: '#/components/schemas/EventNameEnum'
         object_type:
           $ref: '#/components/schemas/ObjectTypeEnum'
         object_id:
           type: string
           format: uuid
         details:
-          type: object
-          additionalProperties: {}
+          $ref: '#/components/schemas/AuditLogDetails'
         candidat_prenom:
           type: string
         candidat_nom:
@@ -6754,15 +6761,39 @@ components:
       - candidat_prenom
       - details
       - event_name
-      - name
       - object_id
       - object_type
       - occurred_at
-      - related_type
-      - type
       - utilisateur_id
       - utilisateur_nom
       - utilisateur_prenom
+    AuditLogDetails:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AuditDetailTypeEnum'
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        related_type:
+          $ref: '#/components/schemas/RelatedTypeEnum'
+        related_id:
+          type: string
+        role:
+          type: string
+        old_role:
+          type: string
+        old_id:
+          type: string
+        old_name:
+          type: string
+        old_color:
+          type: string
+        cause:
+          $ref: '#/components/schemas/CauseEnum'
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -7071,6 +7102,14 @@ components:
         * `candidature` - Candidature
         * `recrutement_agent` - Membre recrutement
         * `note` - Note
+    CauseEnum:
+      enum:
+      - suppression
+      - revocation
+      type: string
+      description: |-
+        * `suppression` - Suppression de l'étiquette
+        * `revocation` - Révocation du membre
     ChangerEtapeResultat:
       type: object
       properties:
@@ -7453,6 +7492,94 @@ components:
       - motif_refus_required
       - nom
       - uuid
+    EventNameEnum:
+      enum:
+      - NoteAjoutee
+      - NoteEditee
+      - NotePartagee
+      - NoteSupprimee
+      - CandidatureEtiquettePosee
+      - CandidatureEtiquetteRetiree
+      - NoteEtiquettePosee
+      - NoteEtiquetteRetiree
+      - AgentRecrutementEtiquettePosee
+      - AgentRecrutementEtiquetteRetiree
+      - TagCree
+      - TagModifie
+      - TagSupprime
+      - ConversationCreee
+      - MessageCree
+      - DocumentAjoute
+      - CandidatureEtapeModifiee
+      - EtapeCandidaturesChangees
+      - MotifRefusModifie
+      - EtapeAjoutee
+      - EtapeRenommee
+      - EtapeReordonnee
+      - EtapeSupprimee
+      - RecrutementEtapesMisesAJour
+      - RecrutementEtapesReinitialisees
+      - AgentRecrutementAjoute
+      - AgentRecrutementReintegre
+      - AgentRecrutementModifie
+      - AgentRecrutementRoleModifie
+      - AgentRecrutementRevoque
+      - OrganismeCree
+      - OrganismeModifie
+      - OrganismeEtapesInitialises
+      - OrganismeEtapesMisesAJour
+      - OrganismeAgentsConsultes
+      - AgentOrganismeRoleAttache
+      - AgentOrganismeRoleModifie
+      - AgentOrganismeRoleRevoque
+      - ProfilAgentCree
+      - ProfilCandidatCree
+      - CompteApiDesactive
+      - JetonsApiRevoques
+      type: string
+      description: |-
+        * `NoteAjoutee` - Note ajoutée
+        * `NoteEditee` - Note modifiée
+        * `NotePartagee` - Note partagée
+        * `NoteSupprimee` - Note supprimée
+        * `CandidatureEtiquettePosee` - Étiquette posée sur la candidature
+        * `CandidatureEtiquetteRetiree` - Étiquette retirée de la candidature
+        * `NoteEtiquettePosee` - Étiquette posée sur la note
+        * `NoteEtiquetteRetiree` - Étiquette retirée de la note
+        * `AgentRecrutementEtiquettePosee` - Étiquette posée sur un agent du recrutement
+        * `AgentRecrutementEtiquetteRetiree` - Étiquette retirée d'un agent du recrutement
+        * `TagCree` - Étiquette créée
+        * `TagModifie` - Étiquette modifiée
+        * `TagSupprime` - Étiquette supprimée
+        * `ConversationCreee` - Conversation créée
+        * `MessageCree` - Message créé
+        * `DocumentAjoute` - Document ajouté
+        * `CandidatureEtapeModifiee` - Étape de la candidature modifiée
+        * `EtapeCandidaturesChangees` - Étape de plusieurs candidatures modifiée
+        * `MotifRefusModifie` - Motif de refus modifié
+        * `EtapeAjoutee` - Étape ajoutée
+        * `EtapeRenommee` - Étape renommée
+        * `EtapeReordonnee` - Étape réordonnée
+        * `EtapeSupprimee` - Étape supprimée
+        * `RecrutementEtapesMisesAJour` - Étapes du recrutement mises à jour
+        * `RecrutementEtapesReinitialisees` - Étapes du recrutement réinitialisées
+        * `AgentRecrutementAjoute` - Agent ajouté au recrutement
+        * `AgentRecrutementReintegre` - Agent réintégré au recrutement
+        * `AgentRecrutementModifie` - Agent du recrutement modifié
+        * `AgentRecrutementRoleModifie` - Rôle de l'agent dans le recrutement modifié
+        * `AgentRecrutementRevoque` - Agent retiré du recrutement
+        * `OrganismeCree` - Organisme créé
+        * `OrganismeModifie` - Organisme modifié
+        * `OrganismeEtapesInitialises` - Étapes de l'organisme initialisées
+        * `OrganismeEtapesMisesAJour` - Étapes de l'organisme mises à jour
+        * `OrganismeAgentsConsultes` - Agents de l'organisme consultés
+        * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
+        * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
+        * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+        * `ProfilAgentCree` - Profil agent créé
+        * `ProfilCandidatCree` - Profil candidat créé
+        * `CompteApiDesactive` - Compte API désactivé
+        * `JetonsApiRevoques` - Jetons API révoqués
     GenericError:
       type: object
       properties:
@@ -8288,6 +8415,18 @@ components:
       - responsables
       - unread_conversations
       - uuid
+    RelatedTypeEnum:
+      enum:
+      - note
+      - agent
+      - conversation
+      - message
+      type: string
+      description: |-
+        * `note` - Note
+        * `agent` - Membre
+        * `conversation` - Conversation
+        * `message` - Message
     RoleEnum:
       enum:
       - superviseur

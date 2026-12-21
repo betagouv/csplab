@@ -1,3 +1,4 @@
+import type { Activite } from '../types'
 import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { ACTIVITE, CANDIDATURE_ALICE, CANDIDATURE_PARAMS } from '@/test/fixtures/candidatures'
@@ -9,7 +10,8 @@ import CandidatureHistoriqueView from './CandidatureHistoriqueView.vue'
 describe('candidatureHistoriqueView', () => {
   it('lists every activity of the candidature with their count', async () => {
     const requested = vi.fn()
-    const results = ['NoteAjoutee', 'CandidatureEtapeModifiee', 'NoteEditee', 'CandidatureRecue'].map(event_name => ({ ...ACTIVITE, event_name }))
+    const eventNames = ['NoteAjoutee', 'CandidatureEtapeModifiee', 'NoteEditee', 'CandidatureRecue'] as Activite['event_name'][]
+    const results = eventNames.map(event_name => ({ ...ACTIVITE, event_name }))
     server.use(candidatureActivites(results, requested))
     await renderWithApp(CandidatureHistoriqueView, { props: { candidature: CANDIDATURE_PARAMS } })
 

@@ -19,7 +19,12 @@ from domain.recruteur.errors.recrutement_errors import (
     RecrutementInexistant,
 )
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.etape import etapes_ordonnees
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
@@ -104,7 +109,7 @@ def change_etape_candidatures(
                 object_id=candidature_id,
                 action=AuditAction.CANDIDATURE_ETAPE_CHANGED,
                 details={
-                    "type": "etape",
+                    "type": AuditDetailType.ETAPE,
                     "id": etape_cible_id,
                     "name": etape_cible.nom,
                     "old_id": etape_depart_id,
@@ -119,7 +124,7 @@ def change_etape_candidatures(
                 object_id=recrutement.pk,
                 action=AuditAction.CANDIDATURES_ETAPE_CHANGED,
                 details={
-                    "type": "etape",
+                    "type": AuditDetailType.ETAPE,
                     "id": etape_cible_id,
                     "name": etape_cible.nom,
                 },

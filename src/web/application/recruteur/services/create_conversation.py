@@ -9,7 +9,13 @@ from application.recruteur.context_services.candidature_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from infrastructure.django_apps.candidate.models.document import DocumentModel
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    AuditRelatedType,
+    ObjectType,
+)
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
     MessageDocumentModel,
@@ -64,7 +70,7 @@ def create_conversation(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
             action=AuditAction.CONVERSATION_CREATED,
-            details={"type": "conversation", "id": conversation.id},
+            details={"type": AuditDetailType.CONVERSATION, "id": conversation.id},
         )
         log_action(
             actor_id=auteur_id,
@@ -73,9 +79,9 @@ def create_conversation(
             object_id=candidature_id,
             action=AuditAction.MESSAGE_CREATED,
             details={
-                "type": "message",
+                "type": AuditDetailType.MESSAGE,
                 "id": message.id,
-                "related_type": "conversation",
+                "related_type": AuditRelatedType.CONVERSATION,
                 "related_id": conversation.id,
             },
         )
@@ -87,9 +93,9 @@ def create_conversation(
                 object_id=candidature_id,
                 action=AuditAction.DOCUMENT_ADDED,
                 details={
-                    "type": "document",
+                    "type": AuditDetailType.DOCUMENT,
                     "id": document.id,
-                    "related_type": "message",
+                    "related_type": AuditRelatedType.MESSAGE,
                     "related_id": message.id,
                 },
             )
