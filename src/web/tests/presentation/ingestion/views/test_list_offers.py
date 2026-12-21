@@ -92,6 +92,14 @@ def test_api_key_authentication_access(api_key_client):
     assert response.status_code == status.HTTP_200_OK
 
 
+def test_non_ascii_api_key_is_rejected(db, api_client):
+    api_client.credentials(HTTP_AUTHORIZATION="Api-Key clé-ingestion")
+
+    response = api_client.get(URL)
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
 def test_post_not_allowed(jwt_client):
     response = jwt_client.post(URL)
     assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
