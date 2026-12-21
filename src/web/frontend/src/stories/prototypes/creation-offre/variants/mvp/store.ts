@@ -21,7 +21,7 @@ export interface LieuPoste {
 export type EtatOffre = 'brouillon' | 'publiee' | 'retiree' | 'archivee'
 export type EtatValidation = 'non_demandee' | 'en_attente' | 'validee' | 'refusee'
 export type OrigineContenu = 'fiche' | 'fichier' | 'manuel' | 'duplication' | 'televersement'
-export type Piece = 'cv' | 'lm' | 'portfolio' | 'demo'
+export type Piece = 'cv' | 'lm' | 'portfolio'
 export type Exigence = 'non' | 'facultatif' | 'obligatoire'
 
 export interface Evenement {
@@ -281,7 +281,6 @@ export const PIECES: { id: Piece, label: string }[] = [
   { id: 'cv', label: 'CV' },
   { id: 'lm', label: 'Lettre de motivation' },
   { id: 'portfolio', label: 'Portfolio' },
-  { id: 'demo', label: 'Bande démo' },
 ]
 
 // A+ ajoutée (retours tests, 09/12/2026).
@@ -649,7 +648,7 @@ function socle() {
     modeCandidature: 'ats' as const,
     courrielCandidature: '',
     urlCandidature: '',
-    pieces: { cv: 'obligatoire', lm: 'facultatif', portfolio: 'non', demo: 'non' } as Record<Piece, Exigence>,
+    pieces: { cv: 'obligatoire', lm: 'facultatif', portfolio: 'non' } as Record<Piece, Exigence>,
     questions: [] as string[],
     processusPersonnalise: false,
     etapesProcessus: [...ETAPES_RECRUTEMENT],
@@ -1296,7 +1295,7 @@ export function nouvelleOffre(f: Fiche | undefined, origineContenu: OrigineConte
         pieces: { ...depuis.pieces },
         questions: [...depuis.questions],
       }
-    : f ? contenuDepuisFiche(f) : ({ titre: '', categorie: '', statutPoste: '', metier: '', competences: [], presentation: '', missions: '', profil: '', lieu: '', ouvertA: [], tempsTravail: '', descriptifEmployeur: '', adresse: '', lieux: [], pieces: { cv: 'non', lm: 'non', portfolio: 'non', demo: 'non' }, ...saisie } as Partial<Offre>)
+    : f ? contenuDepuisFiche(f) : ({ titre: '', categorie: '', statutPoste: '', metier: '', competences: [], presentation: '', missions: '', profil: '', lieu: '', ouvertA: [], tempsTravail: '', descriptifEmployeur: '', adresse: '', lieux: [], pieces: { cv: 'non', lm: 'non', portfolio: 'non' }, ...saisie } as Partial<Offre>)
   const texte = {
     fiche: `Offre créée depuis la fiche ${f?.id}`,
     fichier: `Offre créée depuis un fichier (fiche ${f?.id})`,
