@@ -45,12 +45,12 @@ const meta = {
       options: ['cards', 'dividers'] satisfies SectionFraming[],
     },
     saveLabels: {
-      name: 'Libellés autosave',
+      name: 'Enregistrement du brouillon',
       control: {
         type: 'inline-radio' as const,
         labels: {
-          'autosave': 'Continuer / Fermer',
-          'explicit-save': 'Enregistrer et continuer / quitter',
+          'autosave': 'À chaque champ (Continuer / Fermer)',
+          'explicit-save': 'À chaque étape (Enregistrer et continuer / quitter)',
         },
       },
       options: ['autosave', 'explicit-save'] satisfies SaveLabelsMode[],
@@ -59,7 +59,7 @@ const meta = {
   args: {
     stepperVariant: 'compact-numbered' as StepperVariant,
     sectionFraming: 'cards' as SectionFraming,
-    saveLabels: 'autosave' as SaveLabelsMode,
+    saveLabels: 'explicit-save' as SaveLabelsMode,
   },
 }
 

@@ -277,9 +277,9 @@ export const LargeursChamps: StoryObj<{ layout: FieldLayoutMode, showError: bool
 type SaveLabelsMode = 'autosave' | 'explicit-save'
 
 export const BarreActionsAutosave: StoryObj<{ labelsMode: SaveLabelsMode }> = {
-  name: '4. En-tête et barre d\'actions fixe (autosave)',
+  name: '4. En-tête et barre d\'actions fixe (enregistrement)',
   args: {
-    labelsMode: 'autosave',
+    labelsMode: 'explicit-save',
   },
   argTypes: {
     labelsMode: {
@@ -287,8 +287,8 @@ export const BarreActionsAutosave: StoryObj<{ labelsMode: SaveLabelsMode }> = {
       control: {
         type: 'inline-radio',
         labels: {
-          'autosave': 'Continuer / Fermer (autosave)',
-          'explicit-save': 'Enregistrer et continuer / Enregistrer et quitter',
+          'autosave': 'À chaque champ (Continuer / Fermer)',
+          'explicit-save': 'À chaque étape (Enregistrer et continuer / Enregistrer et quitter)',
         },
       },
       options: ['autosave', 'explicit-save'],
@@ -303,21 +303,21 @@ export const BarreActionsAutosave: StoryObj<{ labelsMode: SaveLabelsMode }> = {
     },
     template: `
       <div style="max-width: 48rem; display: flex; flex-direction: column; gap: 2rem; background: var(--background-default-grey); padding: 1.5rem;">
-        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-default-grey);">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-default-grey);">
           <div>
             <h2 style="margin: 0 0 0.5rem; font-size: var(--csp-font-size-xl); color: var(--text-title-grey);">Gestionnaire de paie (F/H)</h2>
-            <p style="margin: 0; display: flex; align-items: center; gap: 0.75rem; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">
+            <p style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">
               <CspBadge label="Brouillon" type="new" size="sm" />
               Enregistré à 12:45
             </p>
           </div>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
             <CspButton label="Aperçu" variant="tertiary-no-outline" size="sm" />
             <CspButton :label="closeLabel" variant="tertiary-no-outline" size="sm" />
             <CspButton label="Vérifier et publier" size="sm" icon="ri:arrow-right-line" />
           </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border-default-grey);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border-default-grey);">
           <CspButton label="Précédent" variant="secondary" icon="ri:arrow-left-line" is-icon-left />
           <span style="flex: 1;" />
           <span style="font-size: var(--csp-font-size-sm); color: var(--text-mention-grey);">1 champ à remplir</span>

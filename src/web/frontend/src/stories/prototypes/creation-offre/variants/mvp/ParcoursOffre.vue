@@ -23,7 +23,7 @@ const emit = defineEmits<{ demander: [] }>()
 const etape = defineModel<number>('etape', { default: 1 })
 const surPlace = placementSocle.valeur === 'sur_place'
 const authorizationMark = inject(AUTHORIZATION_MARK, ref<AuthorizationMark>('mention'))
-const saveLabels = inject(SAVE_LABELS, ref<SaveLabelsMode>('autosave'))
+const saveLabels = inject(SAVE_LABELS, ref<SaveLabelsMode>('explicit-save'))
 const nextActionLabel = computed(() => (saveLabels.value === 'autosave' ? 'Continuer' : 'Enregistrer et continuer'))
 
 // Dernière étape « Aperçu et publication » (Alice, 10/12/2026) : après la dernière étape du formulaire, dans la même

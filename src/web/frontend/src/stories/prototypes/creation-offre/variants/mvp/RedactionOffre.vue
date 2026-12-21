@@ -23,7 +23,7 @@ const props = defineProps<{ id: string, etape?: number, demande?: boolean }>()
 const { aller, notifier } = useNav()
 const o = computed(() => db.offres.find(x => x.id === props.id)!)
 const withAuthorization = inject(WITH_AUTHORIZATION, ref(true))
-const saveLabels = inject(SAVE_LABELS, ref<SaveLabelsMode>('autosave'))
+const saveLabels = inject(SAVE_LABELS, ref<SaveLabelsMode>('explicit-save'))
 const autorisee = computed(() => !withAuthorization.value || o.value.validationEtat === 'validee')
 const aDemander = computed(() => withAuthorization.value && o.value.validationEtat === 'non_demandee')
 const demandeOuverte = ref(Boolean(withAuthorization.value && props.demande))
@@ -40,8 +40,13 @@ const enregistre = ref(heure())
 const apercu = ref(false)
 watch(o, () => {
   sauvegarder()
-  enregistre.value = heure()
+  if (saveLabels.value === 'autosave') {
+    enregistre.value = heure()
+  }
 }, { deep: true })
+watch(etape, () => {
+  enregistre.value = heure()
+})
 
 const reste = computed(() => manquesAnnonce(o.value).length)
 const statusBadgeLabel = computed(() => {
