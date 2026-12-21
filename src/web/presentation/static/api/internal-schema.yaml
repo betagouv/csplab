@@ -6867,7 +6867,7 @@ components:
           type: string
         cause:
           $ref: '#/components/schemas/CauseEnum'
-        est_privee:
+        is_private:
           type: boolean
     AuthorizedActionsEnum:
       enum:
@@ -7572,7 +7572,7 @@ components:
       - NoteAjoutee
       - NoteEditee
       - NotePartagee
-      - NoteRenduePersonnelle
+      - NoteUnshared
       - NoteSupprimee
       - CandidatureEtiquettePosee
       - CandidatureEtiquetteRetiree
@@ -7617,7 +7617,7 @@ components:
         * `NoteAjoutee` - Note ajoutée
         * `NoteEditee` - Note modifiée
         * `NotePartagee` - Note partagée
-        * `NoteRenduePersonnelle` - Note rendue personnelle
+        * `NoteUnshared` - Note rendue personnelle
         * `NoteSupprimee` - Note supprimée
         * `CandidatureEtiquettePosee` - Étiquette posée sur la candidature
         * `CandidatureEtiquetteRetiree` - Étiquette retirée de la candidature
