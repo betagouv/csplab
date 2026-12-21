@@ -55,6 +55,10 @@ def create_note(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
             action=AuditAction.NOTE_ADDED,
-            details={"type": AuditDetailType.NOTE, "id": note.id},
+            details={
+                "type": AuditDetailType.NOTE,
+                "id": note.id,
+                "est_privee": note.est_privee,
+            },
         )
     return note

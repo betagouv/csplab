@@ -61,6 +61,10 @@ def update_note_visibility(
             action=AuditAction.NOTE_UNSHARED
             if note.est_privee
             else AuditAction.NOTE_SHARED,
-            details={"type": AuditDetailType.NOTE, "id": note.id},
+            details={
+                "type": AuditDetailType.NOTE,
+                "id": note.id,
+                "est_privee": note.est_privee,
+            },
         )
     return note
