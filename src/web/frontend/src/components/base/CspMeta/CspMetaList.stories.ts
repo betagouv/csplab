@@ -95,12 +95,11 @@ export const Sizes: Story = {
       }
     },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <div v-for="size in sizes" :key="size" style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <p style="margin: 0; font-size: 0.75rem; color: var(--text-mention-grey);">{{ size }}</p>
+      <StoryExamples>
+        <StoryExample v-for="size in sizes" :key="size" :label="size">
           <CspMetaList v-bind="args" :size="size" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {
