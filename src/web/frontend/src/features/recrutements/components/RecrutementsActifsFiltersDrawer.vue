@@ -2,7 +2,7 @@
 import type { CspSelectOption } from '@/components/base/CspSelect/CspSelect.vue'
 import CspFiltersDrawer from '@/components/base/CspFiltersDrawer/CspFiltersDrawer.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
-import { selectModel } from '../utils/filters'
+import { selectModel } from '@/utils/options'
 
 defineProps<{
   responsableOptions: CspSelectOption[]

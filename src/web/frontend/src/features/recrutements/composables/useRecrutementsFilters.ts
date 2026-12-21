@@ -3,13 +3,13 @@ import type { RecrutementBase } from '../types'
 import { computed, toValue } from 'vue'
 import { useTextSearch } from '@/composables/data/useTextSearch'
 import { useDraft } from '@/composables/storage/useDraft'
+import { withAllOption } from '@/utils/options'
 import {
   responsableOptions as buildResponsableOptions,
   countActiveFilters,
   emptyRecrutementsFilters,
   matchesFilters,
   recrutementSearchableText,
-  withAllOption,
 } from '../utils/filters'
 
 export function useRecrutementsFilters<T extends RecrutementBase>(
