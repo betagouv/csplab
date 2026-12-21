@@ -244,7 +244,7 @@ export const DefaultDemo: Story = {
 export const Sizes: Story = {
   name: 'Tailles',
   render: () => ({
-    components: { CspDataTable, CspTag },
+    components: { CspDataTable, CspPagination, CspTag },
     setup() {
       return {
         columns: COLUMNS,

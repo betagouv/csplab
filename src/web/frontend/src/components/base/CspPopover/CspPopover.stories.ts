@@ -134,7 +134,7 @@ export const Sides: Story = {
         >
           <template #trigger>
             <CspButton
-              :label="(controlledOpen ? 'Fermer' : 'Ouvrir') + ' le popover côté ' + s.label.toLowerCase()"
+              :label="'Ouvrir le popover côté ' + s.label.toLowerCase()"
               variant="secondary"
               icon="ri:settings-3-line"
               :is-icon-left="true"
@@ -171,7 +171,7 @@ export const Alignments: Story = {
         >
           <template #trigger>
             <CspButton
-              :label="(controlledOpen ? 'Fermer' : 'Ouvrir') + ' le popover aligné ' + a.label.toLowerCase()"
+              :label="'Ouvrir le popover aligné ' + a.label.toLowerCase()"
               variant="secondary"
               icon="ri:settings-3-line"
               :is-icon-left="true"

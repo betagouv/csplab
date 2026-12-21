@@ -217,7 +217,7 @@ export const Selectable: Story = {
       return { a, b, c }
     },
     template: `
-      <StoryExample label="Étiquettes selectable autonomes : chacune son v-model:pressed">
+      <StoryExample label="Étiquettes autonomes">
         <StoryExamples direction="row">
           <CspTag label="Design" variant="selectable" v-model:pressed="a" />
           <CspTag label="Développement" variant="selectable" v-model:pressed="b" />
@@ -226,7 +226,14 @@ export const Selectable: Story = {
       </StoryExample>
     `,
   }),
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Chaque étiquette `selectable` porte son propre état par `v-model:pressed`.',
+      },
+    },
+  },
 }
 
 export const SelectableGroup: Story = {
@@ -246,7 +253,7 @@ export const SelectableGroup: Story = {
     },
     template: `
       <StoryExamples>
-        <StoryExample label="Groupe multiple (navigable avec les flèches directionnelles)">
+        <StoryExample label="Groupe multiple">
           <CspTagGroup v-model="multiple" type="multiple">
             <CspTag
               v-for="d in domains"
@@ -257,7 +264,7 @@ export const SelectableGroup: Story = {
             />
           </CspTagGroup>
         </StoryExample>
-        <StoryExample label="Groupe single (navigable avec les flèches directionnelles)">
+        <StoryExample label="Groupe single">
           <CspTagGroup v-model="single" type="single">
             <CspTag
               v-for="d in domains"
@@ -271,7 +278,14 @@ export const SelectableGroup: Story = {
       </StoryExamples>
     `,
   }),
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Dans un `CspTagGroup`, les flèches directionnelles déplacent le focus d’une étiquette à l’autre.',
+      },
+    },
+  },
 }
 
 export const Dismissible: Story = {
