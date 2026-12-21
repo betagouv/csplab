@@ -691,6 +691,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `agent` - Agent
+         *     * `candidat` - Candidat
+         * @enum {string}
+         */
+        ActorTypeEnum: "agent" | "candidat";
         AddTag: {
             /** Format: uuid */
             tag_uuid: string;
@@ -764,6 +770,7 @@ export interface components {
             utilisateur_id: string;
             utilisateur_prenom: string;
             utilisateur_nom: string;
+            actor_type: components["schemas"]["ActorTypeEnum"];
             /** Format: date-time */
             occurred_at: string;
             event_name: components["schemas"]["EventNameEnum"];
@@ -775,12 +782,15 @@ export interface components {
             candidat_nom: string;
             membre_prenom: string;
             membre_nom: string;
+            document_name: string;
+            conversation_subject: string;
         };
         AuditLogDetails: {
             type?: components["schemas"]["AuditDetailTypeEnum"];
             id?: string;
             name?: string;
             color?: string;
+            category?: components["schemas"]["CategoryEnum"];
             related_type?: components["schemas"]["RelatedTypeEnum"];
             related_id?: string;
             role?: string;

@@ -20,6 +20,7 @@ from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
 from config.logger_names import LoggerName
+from infrastructure.django_apps.candidate.models.document import DocumentModel
 from infrastructure.django_apps.commons.enums import (
     ACTIONS_BY_EVENT_TYPE,
     ActorType,
@@ -31,6 +32,7 @@ from infrastructure.django_apps.commons.enums import (
     ObjectType,
     Resultat,
 )
+from infrastructure.django_apps.messagerie.models import ConversationModel
 from infrastructure.django_apps.users.models import UserModel
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
@@ -123,11 +125,54 @@ class AuditLogQuerySet(models.QuerySet):
             membre_nom=self._member_name("last_name"),
         )
 
+    def with_document_names(self) -> "AuditLogQuerySet":
+        document = DocumentModel.objects.filter(id=self._details_uuid("id"))
+        return self.annotate(
+            document_name=Coalesce(
+                Case(
+                    When(
+                        details__type=AuditDetailType.DOCUMENT,
+                        then=Subquery(document.values("nom_original")[:1]),
+                    ),
+                    output_field=CharField(),
+                ),
+                Value(""),
+            )
+        )
+
+    def with_conversation_subjects(self) -> "AuditLogQuerySet":
+        conversation_by_id = ConversationModel.objects.filter(
+            id=self._details_uuid("id")
+        )
+        conversation = ConversationModel.objects.filter(
+            id=self._details_uuid("related_id")
+        )
+        return self.annotate(
+            conversation_subject=Coalesce(
+                Case(
+                    When(
+                        details__type=AuditDetailType.CONVERSATION,
+                        then=Subquery(conversation_by_id.values("objet")[:1]),
+                    ),
+                    When(
+                        details__related_type=AuditRelatedType.CONVERSATION,
+                        then=Subquery(conversation.values("objet")[:1]),
+                    ),
+                    output_field=CharField(),
+                ),
+                Value(""),
+            )
+        )
+
+    @staticmethod
+    def _details_uuid(key: str) -> Cast:
+        return Cast(KeyTextTransform(key, OuterRef("details")), UUIDField())
+
     @staticmethod
     def _member_name(field: str) -> Coalesce:
         def lookup(key: str) -> Subquery:
             member = UserModel.objects.filter(
-                username=Cast(KeyTextTransform(key, OuterRef("details")), UUIDField())
+                username=AuditLogQuerySet._details_uuid(key)
             )
             return Subquery(member.values(field)[:1])
 

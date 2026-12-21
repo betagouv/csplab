@@ -316,6 +316,12 @@ class TestCreateTag:
         assert tag.organisme_id == superviseur_organisme.id
         (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagCree"
+        assert log.details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": "Expert",
+            "category": "note",
+        }
 
     def test_color_defaults_to_bleu(self, authenticated_client, superviseur_organisme):
         response = authenticated_client.post(

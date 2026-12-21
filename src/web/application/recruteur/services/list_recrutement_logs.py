@@ -46,6 +46,8 @@ def list_recrutement_logs(
         .with_actor_names()
         .with_candidat_names()
         .with_member_names()
+        .with_document_names()
+        .with_conversation_subjects()
     )
     if event_types:
         logs = logs.of_event_types(event_types)

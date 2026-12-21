@@ -872,6 +872,7 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     id = serializers.CharField(required=False)
     name = serializers.CharField(required=False)
     color = serializers.CharField(required=False)
+    category = serializers.ChoiceField(choices=TagCategory.choices, required=False)
     related_type = serializers.ChoiceField(
         choices=AuditRelatedType.choices, required=False
     )
@@ -893,6 +894,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
     candidat_nom = serializers.CharField()
     membre_prenom = serializers.CharField()
     membre_nom = serializers.CharField()
+    document_name = serializers.CharField()
+    conversation_subject = serializers.CharField()
     details = AuditLogDetailsSerializer()
 
     class Meta:
@@ -901,6 +904,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "utilisateur_id",
             "utilisateur_prenom",
             "utilisateur_nom",
+            "actor_type",
             "occurred_at",
             "event_name",
             "object_type",
@@ -910,6 +914,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "candidat_nom",
             "membre_prenom",
             "membre_nom",
+            "document_name",
+            "conversation_subject",
         ]
 
 
