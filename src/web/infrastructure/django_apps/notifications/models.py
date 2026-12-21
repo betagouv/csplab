@@ -32,6 +32,9 @@ class EmailBlocklistEntryQuerySet(models.QuerySet):
     def expired_before(self, moment: datetime) -> "EmailBlocklistEntryQuerySet":
         return self.filter(ends_at__lt=moment)
 
+    def spam_reported_before(self, moment: datetime) -> "EmailBlocklistEntryQuerySet":
+        return self.filter(reason=BlocklistReason.SPAM, created_at__lt=moment)
+
 
 class EmailBlocklistEntryModel(BaseDatedModel):
     id = models.UUIDField(primary_key=True, default=uuid4)
