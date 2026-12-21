@@ -84,7 +84,7 @@ const meta = {
     },
   },
   args: {
-    validatorEntry: 'sidebar' as ValidatorEntry,
+    validatorEntry: 'tab' as ValidatorEntry,
     validatorWorkspace: 'integrated' as ValidatorWorkspace,
     authorizationMark: 'lock-only' as AuthorizationMark,
     placement: 'sur_place' as PlacementSocle,

@@ -42,7 +42,7 @@ export const EntreeValideur: StoryObj<{ validatorEntry: ValidatorEntry }> = {
   name: '1. Entrée côté valideur (navigation et file)',
   parameters: { layout: 'fullscreen' },
   args: {
-    validatorEntry: 'sidebar',
+    validatorEntry: 'tab',
   },
   argTypes: {
     validatorEntry: {
