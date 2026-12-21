@@ -23,6 +23,22 @@ LATER = EARLIER + timedelta(minutes=1)
         (SentEmailStatus.DROPPED, EARLIER, SentEmailStatus.DELIVERED, LATER, False),
         (SentEmailStatus.SPAM, EARLIER, SentEmailStatus.DELIVERED, LATER, False),
         (SentEmailStatus.QUEUED, EARLIER, SentEmailStatus.QUEUED, LATER, False),
+        (
+            SentEmailStatus.DROPPED,
+            LATER,
+            SentEmailStatus.MAILBOX_NOT_FOUND,
+            EARLIER,
+            True,
+        ),
+        (
+            SentEmailStatus.MAILBOX_NOT_FOUND,
+            EARLIER,
+            SentEmailStatus.DROPPED,
+            LATER,
+            False,
+        ),
+        (SentEmailStatus.SPAM, EARLIER, SentEmailStatus.BLOCKLISTED, LATER, True),
+        (SentEmailStatus.FAILED, EARLIER, SentEmailStatus.DROPPED, LATER, False),
     ],
 )
 def test_should_replace_status(current, current_at, new, new_at, expected):
