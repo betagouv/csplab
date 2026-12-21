@@ -1,7 +1,7 @@
 ---
 titre: "Offres : un élément `null` dans une liste ne rejette que son offre"
 type: corrige
-date: 2026-12-17
+date: 2026-12-21
 pr: 2901
 liens:
   - https://github.com/betagouv/csplab/issues/2578
