@@ -23,7 +23,8 @@ const meta = {
     miseEnPage: { control: false },
     onglet: { control: false },
     connecte: { control: false },
-    formatCandidature: { control: 'inline-radio', options: ['page', 'panneau', 'modale'] },
+    depart: { control: false },
+    modeCandidature: { control: 'inline-radio', options: ['plateforme', 'site', 'mail'] },
   },
 } satisfies Meta<typeof EspaceSuivi>
 
@@ -33,30 +34,37 @@ type Story = StoryObj<typeof meta>
 const telephone = { viewport: { value: 'telephone', isRotated: false } }
 
 // Proto complet de l'espace candidat (demande d'Alice, 19/12/2026), à ouvrir en plein écran.
-// Parcours : déconnecté sur une offre, « Mon espace candidat », connexion, puis le suivi
-// avec la candidature en panneau. Connecté, le bouton devient le nom du candidat avec un menu.
+// Parcours : accueil du site, offre, « Postuler » en modale (coordonnées FranceConnect, documents,
+// questions, récapitulatif), suivi des opportunités avec la candidature en panneau, profil.
 export const ProtoComplet: Story = {
   name: 'Proto complet',
-  args: { connecte: false, miseEnPage: 'onglets', formatCandidature: 'page' },
-}
-
-// Format de la candidature au clic sur « Postuler » (Alice, 19/12/2026) : à comparer.
-export const ProtoCompletPostulerPanneau: Story = {
-  name: 'Proto complet — postuler en panneau',
-  args: { connecte: false, miseEnPage: 'onglets', formatCandidature: 'panneau' },
-}
-
-export const ProtoCompletPostulerModale: Story = {
-  name: 'Proto complet — postuler en modale',
-  args: { connecte: false, miseEnPage: 'onglets', formatCandidature: 'modale' },
+  args: { connecte: false },
 }
 
 export const ProtoCompletTelephone: Story = {
   name: 'Proto complet (téléphone)',
-  args: { connecte: false, miseEnPage: 'onglets' },
-  globals: { viewport: { value: 'telephone', isRotated: false } },
+  args: { connecte: false },
+  globals: telephone,
 }
 
+// Les trois états du bouton « Postuler » de l'offre (Alice, 21/12/2026).
+export const OffrePlateforme: Story = {
+  name: 'Offre — postuler sur la plateforme',
+  args: { connecte: false, depart: 'offre', modeCandidature: 'plateforme' },
+}
+
+export const OffreSiteTiers: Story = {
+  name: 'Offre — postuler sur un site tiers',
+  args: { connecte: false, depart: 'offre', modeCandidature: 'site' },
+}
+
+export const OffreMail: Story = {
+  name: 'Offre — postuler par mail',
+  args: { connecte: false, depart: 'offre', modeCandidature: 'mail' },
+}
+
+// Suivi des opportunités, la candidature en panneau (seule version gardée, Alice 21/12/2026).
+// Sur une carte, le haut ouvre l'onglet Offre, « conversation non lue » l'onglet Messages.
 export const Suivi: Story = {
   name: 'Suivi des opportunités',
 }
@@ -66,63 +74,29 @@ export const SuiviTelephone: Story = {
   globals: telephone,
 }
 
-export const Candidature: Story = {
-  name: 'Candidature avec conversations',
-  args: { candidature: 'instructeur-gironde' },
+export const CandidatureOffre: Story = {
+  name: 'Candidature en panneau — Offre',
+  args: { candidature: 'instructeur-gironde', onglet: 'offre' },
+}
+
+export const CandidatureDocuments: Story = {
+  name: 'Candidature en panneau — Documents',
+  args: { candidature: 'instructeur-gironde', onglet: 'documents' },
+}
+
+export const CandidatureMessages: Story = {
+  name: 'Candidature en panneau — Messages',
+  args: { candidature: 'instructeur-gironde', onglet: 'messages' },
 }
 
 export const CandidatureTelephone: Story = {
-  name: 'Candidature avec conversations (téléphone)',
-  args: { candidature: 'instructeur-gironde' },
+  name: 'Candidature (téléphone)',
+  args: { candidature: 'instructeur-gironde', onglet: 'offre' },
   globals: telephone,
-}
-
-export const CandidatureSansConversation: Story = {
-  name: 'Candidature sans conversation',
-  args: { candidature: 'instructeur-bordeaux' },
-}
-
-export const CandidatureSansConversationTelephone: Story = {
-  name: 'Candidature sans conversation (téléphone)',
-  args: { candidature: 'instructeur-bordeaux' },
-  globals: telephone,
-}
-
-export const Conversation: Story = {
-  name: 'Conversation non lue',
-  args: { candidature: 'instructeur-gironde', conversation: 'entretien' },
 }
 
 export const ConversationTelephone: Story = {
   name: 'Conversation non lue (téléphone)',
   args: { candidature: 'instructeur-gironde', conversation: 'entretien' },
   globals: telephone,
-}
-
-// Projection « comme les pages de l'ATS » : titre, badge et métadonnées, onglets Offre, Documents, Messages.
-// Sur ordinateur, elle s'ouvre dans un panneau par-dessus le suivi des opportunités.
-export const SuiviPanneau: Story = {
-  name: 'Suivi — candidature en panneau',
-  args: { miseEnPage: 'onglets' },
-}
-
-export const CandidatureOnglets: Story = {
-  name: 'Candidature en onglets — Offre',
-  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },
-}
-
-export const CandidatureOngletsDocuments: Story = {
-  name: 'Candidature en onglets — Documents',
-  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'documents' },
-}
-
-export const CandidatureOngletsMessages: Story = {
-  name: 'Candidature en onglets — Messages',
-  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'messages' },
-}
-
-export const CandidatureOngletsTelephone: Story = {
-  name: 'Candidature en onglets (téléphone)',
-  args: { candidature: 'instructeur-gironde', miseEnPage: 'onglets', onglet: 'offre' },
-  globals: { viewport: { value: 'telephone', isRotated: false } },
 }

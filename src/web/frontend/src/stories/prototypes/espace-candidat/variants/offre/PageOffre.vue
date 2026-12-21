@@ -1,20 +1,41 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCard from '@/components/base/CspCard/CspCard.vue'
+import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSeparator from '@/components/base/CspSeparator/CspSeparator.vue'
 import { offrePrincipale } from '../../data/candidatMock'
 import CandidateHeader from '../../shared/CandidateHeader.vue'
 
 // `sansEnTete` : la page est affichée sous l'en-tête du site (parcours global du suivi).
-defineProps<{ sansEnTete?: boolean }>()
+// `modeCandidature` (Alice, 21/12/2026) : « Postuler » sur la plateforme, « Postuler » avec un
+// picto lien vers un site tiers, ou « Postuler par mail » qui ouvre une modale avec l'adresse.
+export type ModeCandidature = 'plateforme' | 'site' | 'mail'
+
+withDefaults(defineProps<{ sansEnTete?: boolean, modeCandidature?: ModeCandidature }>(), {
+  modeCandidature: 'plateforme',
+})
 
 // Fil d'Ariane « Offres › intitulé » (Alice, 19/12/2026) ; « Offres » émet `offres`.
 defineEmits<{
   postuler: []
   offres: []
 }>()
+const ADRESSE_CANDIDATURE = 'recrutement.dinum@example.gouv.fr'
+const modaleMail = ref(false)
+const copie = ref(false)
+
+async function copierAdresse() {
+  await navigator.clipboard?.writeText(ADRESSE_CANDIDATURE).catch(() => {})
+  copie.value = true
+}
+
+function changerModaleMail(ouverte: boolean) {
+  modaleMail.value = ouverte
+  copie.value = false
+}
 
 const offre = offrePrincipale
 </script>
@@ -163,26 +184,65 @@ const offre = offrePrincipale
               Postuler à cette offre
             </template>
 
-            <p class="page-offre__cta-hint">
-              <CspIcon
-                name="ri:information-line"
-                :size="16"
+            <template v-if="modeCandidature === 'plateforme'">
+              <p class="page-offre__cta-hint">
+                <CspIcon
+                  name="ri:information-line"
+                  :size="16"
+                />
+                « Postuler » vous mène directement à la candidature, dans cet outil.
+                Vous ne quittez pas ce site.
+              </p>
+
+              <CspButton
+                variant="primary"
+                size="lg"
+                label="Postuler"
+                class="page-offre__cta-button"
+                @click="$emit('postuler')"
               />
-              « Postuler » vous mène directement à la candidature, dans cet outil.
-              Vous ne quittez pas ce site.
-            </p>
 
-            <CspButton
-              variant="primary"
-              size="lg"
-              label="Postuler"
-              class="page-offre__cta-button"
-              @click="$emit('postuler')"
-            />
+              <p class="page-offre__no-account">
+                Pas besoin de créer un compte pour candidater.
+              </p>
+            </template>
 
-            <p class="page-offre__no-account">
-              Pas besoin de créer un compte pour candidater.
-            </p>
+            <template v-else-if="modeCandidature === 'site'">
+              <p class="page-offre__cta-hint">
+                <CspIcon
+                  name="ri:information-line"
+                  :size="16"
+                />
+                La candidature se fait sur le site du recruteur, dans un nouvel onglet.
+              </p>
+              <CspButton
+                variant="primary"
+                size="lg"
+                label="Postuler"
+                icon="ri:external-link-line"
+                aria-label="Postuler sur le site du recruteur (nouvel onglet)"
+                class="page-offre__cta-button"
+              />
+            </template>
+
+            <template v-else>
+              <p class="page-offre__cta-hint">
+                <CspIcon
+                  name="ri:information-line"
+                  :size="16"
+                />
+                Ce recruteur reçoit les candidatures par mail.
+              </p>
+              <CspButton
+                variant="primary"
+                size="lg"
+                label="Postuler par mail"
+                icon="ri:mail-line"
+                is-icon-left
+                class="page-offre__cta-button"
+                @click="modaleMail = true"
+              />
+            </template>
 
             <CspSeparator class="page-offre__cta-separator" />
 
@@ -200,10 +260,65 @@ const offre = offrePrincipale
         </aside>
       </div>
     </main>
+
+    <CspDialog
+      :open="modaleMail"
+      size="md"
+      title="Postuler par mail"
+      close-label="Fermer"
+      @update:open="changerModaleMail"
+    >
+      <div class="page-offre__mail">
+        <p>
+          Envoyez votre CV et votre lettre de motivation à l’adresse ci-dessous, en indiquant la
+          référence <strong>{{ offre.reference }}</strong> dans l’objet du mail.
+        </p>
+        <div class="page-offre__mail-adresse">
+          <span>{{ ADRESSE_CANDIDATURE }}</span>
+          <CspButton
+            variant="secondary"
+            size="sm"
+            :icon="copie ? 'ri:check-line' : 'ri:file-copy-line'"
+            is-icon-left
+            :label="copie ? 'Copié' : 'Copier'"
+            @click="copierAdresse"
+          />
+        </div>
+      </div>
+      <template #footer>
+        <CspButton
+          variant="secondary"
+          label="Fermer"
+          @click="changerModaleMail(false)"
+        />
+      </template>
+    </CspDialog>
   </div>
 </template>
 
 <style scoped lang="scss">
+.page-offre__mail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-4);
+
+  p {
+    margin: 0;
+  }
+}
+
+.page-offre__mail-adresse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--csp-space-3);
+  padding: var(--csp-space-3) var(--csp-space-4);
+  background-color: var(--background-alt-grey);
+  font-weight: var(--csp-font-weight-bold);
+  word-break: break-all;
+}
+
 .page-offre {
   min-height: 100vh;
   background-color: var(--background-alt-grey);

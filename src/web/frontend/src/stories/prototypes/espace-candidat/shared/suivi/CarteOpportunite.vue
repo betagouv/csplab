@@ -11,7 +11,9 @@ const props = defineProps<{
   opportunite: Opportunite
 }>()
 
-const emit = defineEmits<{ ouvrir: [] }>()
+// Deux zones de clic (Alice, 21/12/2026) : le haut ouvre le panneau sur l'onglet Offre,
+// « N conversations non lues » l'ouvre sur l'onglet Messages.
+const emit = defineEmits<{ ouvrir: [onglet: 'offre' | 'messages'] }>()
 const statut = computed(() =>
   props.opportunite.statut === 'sauvegardee' ? null : statutSuiviMeta[props.opportunite.statut],
 )
@@ -46,13 +48,15 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
     </div>
   </div>
 
-  <button
+  <div
     v-else
-    type="button"
     class="carte carte--candidature"
-    @click="emit('ouvrir')"
   >
-    <span class="carte__principal">
+    <button
+      type="button"
+      class="carte__zone carte__principal"
+      @click="emit('ouvrir', 'offre')"
+    >
       <span class="carte__textes">
         <span class="carte__organisme">{{ opportunite.organisme }}</span>
         <span class="carte__intitule">{{ opportunite.intitule }}</span>
@@ -70,18 +74,20 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
         :size="20"
         class="carte__chevron"
       />
-    </span>
-    <span
+    </button>
+    <button
       v-if="nonLues > 0"
-      class="carte__messages"
+      type="button"
+      class="carte__zone carte__messages"
+      @click="emit('ouvrir', 'messages')"
     >
       <CspIcon
         name="ri:mail-unread-fill"
         :size="12"
       />
       {{ nonLues }} {{ nonLues > 1 ? 'conversations non lues' : 'conversation non lue' }}
-    </span>
-  </button>
+    </button>
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -107,7 +113,16 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
 .carte--candidature {
   display: flex;
   flex-direction: column;
-  gap: var(--csp-space-2);
+  padding: 0;
+  overflow: hidden;
+}
+
+.carte__zone {
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
   cursor: pointer;
 
   &:hover {
@@ -116,7 +131,7 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
 
   &:focus-visible {
     outline: var(--focus-ring);
-    outline-offset: var(--csp-focus-ring-offset);
+    outline-offset: calc(-1 * var(--csp-focus-ring-offset) - 2px);
   }
 }
 
@@ -124,6 +139,7 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
   display: flex;
   align-items: center;
   width: 100%;
+  padding: var(--csp-space-4) var(--csp-space-3);
 }
 
 .carte__textes {
@@ -181,7 +197,7 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
   align-items: center;
   gap: var(--csp-space-1);
   width: 100%;
-  padding-top: var(--csp-space-2);
+  padding: var(--csp-space-2) var(--csp-space-3);
   border-top: 1px solid var(--border-disabled-grey);
   font-size: var(--csp-font-size-xs);
   line-height: 1.25rem;

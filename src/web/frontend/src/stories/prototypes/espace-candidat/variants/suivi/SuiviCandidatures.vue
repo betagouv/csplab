@@ -13,7 +13,7 @@ import { categories, nbNonLues, opportunites } from '../../data/suiviMock'
 import CarteOpportunite from '../../shared/suivi/CarteOpportunite.vue'
 import EncartConversations from '../../shared/suivi/EncartConversations.vue'
 
-const emit = defineEmits<{ ouvrir: [id: string] }>()
+const emit = defineEmits<{ ouvrir: [id: string, onglet: 'offre' | 'messages'] }>()
 
 const TITRE = 'Suivi des opportunités'
 
@@ -130,7 +130,7 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
             v-for="opportunite in resultats"
             :key="opportunite.id"
             :opportunite="opportunite"
-            @ouvrir="emit('ouvrir', opportunite.id)"
+            @ouvrir="onglet => emit('ouvrir', opportunite.id, onglet)"
           />
         </div>
       </CspTabsPanels>

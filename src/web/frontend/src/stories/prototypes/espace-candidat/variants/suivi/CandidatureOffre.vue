@@ -1,19 +1,22 @@
 <script setup lang="ts">
+import type { DonneesCandidature } from '../../data/candidature'
+import type { CspMetaItem } from '@/components/base/CspMeta/types'
 import { computed, ref } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
-import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { offrePrincipale } from '../../data/candidatMock'
+import { QUESTIONS } from '../../data/candidature'
+import EtapesDsfr from '../../shared/suivi/EtapesDsfr.vue'
 import FormulaireCandidature from '../../shared/suivi/FormulaireCandidature.vue'
 
-// Format de la candidature, en question (Alice, 19/12/2026) : pleine page, panneau ou modale
-// sur l'offre. Sur téléphone, toujours en pleine page. Le panneau a la largeur du panneau de
-// candidature du suivi (classe globale de PanneauCandidature.vue, demande d'Alice 19/12/2026).
-export type FormatCandidature = 'page' | 'panneau' | 'modale'
-
-const props = defineProps<{ format: FormatCandidature, connecte?: boolean }>()
+// Candidature depuis l'offre, en modale (retenu par Alice, 21/12/2026), en pleine page sur
+// téléphone. De haut en bas : « Postuler à … », organisme et localisation, indicateur d'étapes
+// du DSFR, contenu, boutons. Étapes : coordonnées (Suivant), documents (Suivant), questions
+// (Vérifier), récapitulatif (Postuler).
+const props = defineProps<{ connecte?: boolean }>()
 const emit = defineEmits<{
   connecter: []
   envoyee: [pieces: { nom: string, taille: string }[]]
@@ -21,10 +24,40 @@ const emit = defineEmits<{
 }>()
 
 const ordinateur = useMediaQuery('(width >= 48em)')
-const formatEffectif = computed(() => ordinateur.value ? props.format : 'page')
 const offre = offrePrincipale
+const titre = `Postuler à ${offre.intitule}`
+const meta: CspMetaItem[] = [
+  { label: offre.organisme, icon: 'ri:government-line', srLabel: 'Organisme' },
+  { label: offre.localisation, icon: 'ri:map-pin-line', srLabel: 'Localisation' },
+]
 
+const etapes = ['Coordonnées', 'Documents', 'Questions', 'Récapitulatif']
+const boutons = ['Suivant', 'Suivant', 'Vérifier', 'Postuler']
+const etape = ref(0)
+const connecteIci = ref(props.connecte)
 const envoyee = ref(false)
+
+const donnees = ref<DonneesCandidature>({
+  coordonnees: { nom: 'Dapel', prenom: 'Jean', email: 'jean.dapel@example.com', telephone: '06 12 34 56 78', localisation: '' },
+  cv: null,
+  lettre: null,
+  reponses: { titulaireFp: '', disponibleSeptembre: '', permisB: '' },
+})
+
+const bloque = computed(() => {
+  const d = donnees.value
+  if (etape.value === 0) {
+    return !d.coordonnees.nom || !d.coordonnees.prenom || !d.coordonnees.email
+  }
+  if (etape.value === 1) {
+    return !d.cv
+  }
+  if (etape.value === 2) {
+    return QUESTIONS.some(q => !d.reponses[q.cle])
+  }
+  return false
+})
+
 const ouvert = computed({
   get: () => !envoyee.value,
   set: (valeur) => {
@@ -34,75 +67,118 @@ const ouvert = computed({
   },
 })
 
-function surEnvoi(pieces: { nom: string, taille: string }[]) {
-  emit('envoyee', pieces)
+function connecter() {
+  connecteIci.value = true
+  emit('connecter')
+}
+
+function continuer() {
+  if (etape.value < etapes.length - 1) {
+    etape.value += 1
+    return
+  }
+  emit('envoyee', [
+    { nom: 'CV', taille: '0,8 Mo' },
+    ...(donnees.value.lettre ? [{ nom: 'Lettre de motivation', taille: '0,3 Mo' }] : []),
+  ])
   envoyee.value = true
 }
 </script>
 
 <template>
-  <div
-    v-if="formatEffectif === 'page' && !envoyee"
-    class="candidature-page"
+  <CspDialog
+    v-if="ordinateur"
+    v-model:open="ouvert"
+    class="candidature-modale"
+    size="lg"
+    :title="titre"
+    close-label="Fermer la candidature"
   >
-    <div class="candidature-page__cadre">
-      <button
-        type="button"
-        class="candidature-page__retour"
-        @click="emit('fermer')"
-      >
-        <CspIcon
-          name="ri:arrow-left-line"
-          :size="16"
+    <template #description>
+      <CspMetaList :items="meta" />
+    </template>
+    <div class="candidature__corps">
+      <EtapesDsfr
+        :etapes="etapes"
+        :etape="etape"
+      />
+      <FormulaireCandidature
+        v-model="donnees"
+        :etape="etape"
+        :connecte="Boolean(connecteIci)"
+        @connecter="connecter"
+      />
+    </div>
+    <template
+      v-if="etape > 0 || connecteIci"
+      #footer
+    >
+      <div class="candidature__boutons">
+        <CspButton
+          v-if="etape > 0"
+          variant="secondary"
+          label="Précédent"
+          @click="etape -= 1"
         />
-        Retour à l’offre
-      </button>
-      <h1 class="candidature-page__titre">
-        Postuler
-      </h1>
-      <p class="candidature-page__offre">
-        {{ offre.intitule }} — {{ offre.organisme }}
-      </p>
-      <div class="candidature-page__carte">
-        <FormulaireCandidature
-          :connecte="connecte"
-          @connecter="emit('connecter')"
-          @envoyee="surEnvoi"
+        <CspButton
+          variant="primary"
+          :label="boutons[etape]"
+          :disabled="bloque"
+          @click="continuer"
         />
       </div>
+    </template>
+  </CspDialog>
+
+  <div
+    v-else-if="!envoyee"
+    class="candidature-page"
+  >
+    <button
+      type="button"
+      class="candidature-page__retour"
+      @click="emit('fermer')"
+    >
+      <CspIcon
+        name="ri:arrow-left-line"
+        :size="16"
+      />
+      Retour à l’offre
+    </button>
+    <h1 class="candidature-page__titre">
+      {{ titre }}
+    </h1>
+    <CspMetaList :items="meta" />
+    <div class="candidature__corps">
+      <EtapesDsfr
+        :etapes="etapes"
+        :etape="etape"
+      />
+      <FormulaireCandidature
+        v-model="donnees"
+        :etape="etape"
+        :connecte="Boolean(connecteIci)"
+        @connecter="connecter"
+      />
+    </div>
+    <div
+      v-if="etape > 0 || connecteIci"
+      class="candidature__boutons candidature-page__boutons"
+    >
+      <CspButton
+        v-if="etape > 0"
+        variant="secondary"
+        label="Précédent"
+        @click="etape -= 1"
+      />
+      <CspButton
+        variant="primary"
+        :label="boutons[etape]"
+        :disabled="bloque"
+        @click="continuer"
+      />
     </div>
   </div>
-
-  <CspDrawer
-    v-else-if="formatEffectif === 'panneau'"
-    v-model:open="ouvert"
-    class="panneau-candidature"
-    size="xl"
-    title="Postuler"
-    :description="`${offre.intitule} — ${offre.organisme}`"
-    close-label="Fermer la candidature"
-  >
-    <FormulaireCandidature
-      :connecte="connecte"
-      @connecter="emit('connecter')"
-      @envoyee="surEnvoi"
-    />
-  </CspDrawer>
-
-  <CspDialog
-    v-else-if="formatEffectif === 'modale'"
-    v-model:open="ouvert"
-    size="lg"
-    title="Postuler"
-    :description="`${offre.intitule} — ${offre.organisme}`"
-    close-label="Fermer la candidature"
-  >
-    <FormulaireCandidature
-      :connecte="connecte"
-      @connecter="emit('connecter')"
-      @envoyee="surEnvoi"
-    />
-  </CspDialog>
 
   <CspDialog
     :open="envoyee"
@@ -126,20 +202,26 @@ function surEnvoi(pieces: { nom: string, taille: string }[]) {
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/breakpoints' as bp;
-
-.candidature-page {
-  min-height: 100vh;
-  padding: var(--csp-space-6) var(--csp-space-4);
-  background-color: var(--background-alt-grey);
+.candidature__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-6);
+  margin-top: var(--csp-space-4);
 }
 
-.candidature-page__cadre {
+.candidature__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--csp-space-3);
+  width: 100%;
+}
+
+.candidature-page {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-2);
-  max-width: 40rem;
-  margin: 0 auto;
+  padding: var(--csp-space-6) var(--csp-space-4) var(--csp-space-12);
 }
 
 .candidature-page__retour {
@@ -165,31 +247,17 @@ function surEnvoi(pieces: { nom: string, taille: string }[]) {
   margin: var(--csp-space-2) 0 0;
   font-size: var(--csp-font-size-2xl);
   font-weight: var(--csp-font-weight-bold);
+  line-height: 2rem;
   color: var(--text-title-grey);
 }
 
-.candidature-page__offre {
-  margin: 0 0 var(--csp-space-4);
-  color: var(--text-mention-grey);
-}
-
-.candidature-page__carte {
-  padding: var(--csp-space-6) var(--csp-space-4);
-  background-color: var(--background-default-grey);
-  border: 1px solid var(--border-default-grey);
+.candidature-page__boutons {
+  margin-top: var(--csp-space-6);
+  padding-top: var(--csp-space-4);
+  border-top: 1px solid var(--border-default-grey);
 }
 
 .candidature-succes {
   margin: 0;
-}
-
-@include bp.from(bp.$md) {
-  .candidature-page {
-    padding: var(--csp-space-8) var(--csp-space-6);
-  }
-
-  .candidature-page__carte {
-    padding: var(--csp-space-6);
-  }
 }
 </style>

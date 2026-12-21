@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Opportunite } from '../../data/suiviMock'
-import type { FormatCandidature } from './CandidatureOffre.vue'
+import type { ModeCandidature } from '../offre/PageOffre.vue'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
@@ -31,9 +31,11 @@ const props = withDefaults(defineProps<{
   // Parcours global (demande d'Alice, 19/12/2026) : `connecte: false` démarre déconnecté sur une
   // offre ; « Mon espace candidat » mène à la connexion, puis au suivi.
   connecte?: boolean
-  // Format de la candidature depuis l'offre (pleine page, panneau ou modale), en question.
-  formatCandidature?: FormatCandidature
-}>(), { connecte: true, formatCandidature: 'page' })
+  // Mode de candidature de l'offre : sur la plateforme, sur un site tiers ou par mail (Alice, 21/12/2026).
+  modeCandidature?: ModeCandidature
+  // Déconnecté, page de départ : l'accueil du site ou directement l'offre.
+  depart?: 'accueil' | 'offre'
+}>(), { connecte: true, miseEnPage: 'onglets', modeCandidature: 'plateforme', depart: 'accueil' })
 
 reinitialiserSuivi()
 
@@ -53,7 +55,7 @@ const profil = ref(false)
 // (Alice, 19/12/2026). `null` : l'espace candidat, connecté. « Postuler » connecte par
 // FranceConnect au début de la candidature ; à la fermeture de la confirmation, retour à l'offre.
 type PagePublique = 'accueil' | 'offre' | 'candidature'
-const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? null : 'accueil')
+const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? null : props.depart)
 
 async function allerPublique(page: PagePublique) {
   profil.value = false
@@ -93,8 +95,8 @@ const panneauCandidature = computed({
     }
   },
 })
-// Sur téléphone, la candidature est toujours en pleine page.
-const candidatureEnPage = computed(() => props.formatCandidature === 'page' || !ordinateur.value)
+// Candidature en modale sur l'offre (retenu par Alice, 21/12/2026) ; en pleine page sur téléphone.
+const candidatureEnPage = computed(() => !ordinateur.value)
 const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite.value && conversationId.value))
 
 async function allerEspace(candidature = '') {
@@ -109,9 +111,12 @@ async function ouvrirProfil() {
   window.scrollTo({ top: 0 })
 }
 
-async function aller(candidature: string, conversation = '') {
+async function aller(candidature: string, conversation = '', onglet?: OngletCandidature) {
   profil.value = false
-  if (candidature !== candidatureId.value) {
+  if (onglet) {
+    ongletCourant.value = onglet
+  }
+  else if (candidature !== candidatureId.value) {
     ongletCourant.value = 'offre'
   }
   candidatureId.value = candidature
@@ -154,12 +159,12 @@ async function aller(candidature: string, conversation = '') {
         <PageOffre
           v-if="pagePublique === 'offre' || !candidatureEnPage"
           sans-en-tete
+          :mode-candidature="modeCandidature"
           @offres="allerPublique('accueil')"
           @postuler="allerPublique('candidature')"
         />
         <CandidatureOffre
           v-if="pagePublique === 'candidature'"
-          :format="formatCandidature"
           :connecte="session === 'connecte'"
           @connecter="session = 'connecte'"
           @envoyee="ajouterCandidatureEnvoyee"
@@ -203,7 +208,7 @@ async function aller(candidature: string, conversation = '') {
       />
       <SuiviCandidatures
         v-else
-        @ouvrir="id => aller(id)"
+        @ouvrir="(id, onglet) => aller(id, '', onglet)"
       />
     </main>
 
