@@ -7,13 +7,14 @@ import { server } from '@/test/server'
 import RecrutementHistoriqueView from './RecrutementHistoriqueView.vue'
 
 describe('recrutementHistoriqueView', () => {
-  it('requests the next page of 50 activities', async () => {
+  it('shows the activity count and requests the next page of 50', async () => {
     const requested = vi.fn()
     server.use(recrutementActivities([ACTIVITE], 51, requested))
     const user = setupUser()
     await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
 
-    await user.click(await screen.findByTitle('Page 2'))
+    expect(await screen.findByText('51 activités')).toBeInTheDocument()
+    await user.click(screen.getByTitle('Page 2'))
 
     expect(requested).toHaveBeenNthCalledWith(1, '1', '50')
     await vi.waitFor(() => expect(requested).toHaveBeenLastCalledWith('2', '50'))

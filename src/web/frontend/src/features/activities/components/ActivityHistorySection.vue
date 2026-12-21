@@ -23,7 +23,7 @@ const page = defineModel<number>('page', { required: true })
 
 const showSkeleton = useMinimumPending(computed(() => props.pending))
 
-const countLabel = computed(() => `${props.count} ${pluralize(props.count, 'activité récente', 'activités récentes')}`)
+const countLabel = computed(() => `${props.count} ${pluralize(props.count, 'activité')}`)
 
 const pageCount = computed(() => Math.ceil(props.count / ACTIVITIES_PAGE_SIZE))
 </script>
