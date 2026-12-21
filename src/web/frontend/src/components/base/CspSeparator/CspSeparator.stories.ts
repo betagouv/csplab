@@ -156,9 +156,13 @@ export const Vertical: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <StoryExamples direction="row">
+      <StoryExamples>
         <StoryExample v-for="v in variants" :key="v" :label="v">
-          <CspSeparator v-bind="args" :variant="v" orientation="vertical" style="height: 4rem;" />
+          <StoryExamples direction="row">
+            <span>Élément 1</span>
+            <CspSeparator v-bind="args" :variant="v" orientation="vertical" />
+            <span>Élément 2</span>
+          </StoryExamples>
         </StoryExample>
       </StoryExamples>
     `,
@@ -185,37 +189,22 @@ export const InContext: Story = {
   render: () => ({
     components: { CspSeparator },
     template: `
-      <div class="w-full max-w-md">
-        <div class="p-4">
-          <h3 class="font-semibold mb-2">Section 1</h3>
-          <p class="text-sm text-grey-600">Contenu de la première section.</p>
-        </div>
+      <StoryExamples narrow>
+        <section>
+          <h3>Section 1</h3>
+          <p>Contenu de la première section.</p>
+        </section>
         <CspSeparator />
-        <div class="p-4">
-          <h3 class="font-semibold mb-2">Section 2</h3>
-          <p class="text-sm text-grey-600">Contenu de la deuxième section.</p>
-        </div>
+        <section>
+          <h3>Section 2</h3>
+          <p>Contenu de la deuxième section.</p>
+        </section>
         <CspSeparator variant="subtle" />
-        <div class="p-4">
-          <h3 class="font-semibold mb-2">Section 3</h3>
-          <p class="text-sm text-grey-600">Contenu de la troisième section.</p>
-        </div>
-      </div>
-    `,
-  }),
-}
-
-export const VerticalInContext: Story = {
-  render: () => ({
-    components: { CspSeparator },
-    template: `
-      <div class="flex items-center gap-4 h-8">
-        <span class="text-sm">Élément 1</span>
-        <CspSeparator orientation="vertical" class="h-full" />
-        <span class="text-sm">Élément 2</span>
-        <CspSeparator orientation="vertical" variant="subtle" class="h-full" />
-        <span class="text-sm">Élément 3</span>
-      </div>
+        <section>
+          <h3>Section 3</h3>
+          <p>Contenu de la troisième section.</p>
+        </section>
+      </StoryExamples>
     `,
   }),
 }

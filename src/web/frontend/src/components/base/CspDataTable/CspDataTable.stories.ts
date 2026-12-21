@@ -1,6 +1,7 @@
 import type { ComponentPropsAndSlots, Meta, StoryObj } from '@storybook/vue3-vite'
 import type { CspColumnDef } from './table'
 import { computed, reactive, ref } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
 import CspDataTable from './CspDataTable.vue'
@@ -180,7 +181,7 @@ const meta = {
     pageSize: 5,
   },
   render: args => ({
-    components: { CspDataTable, CspPagination, CspTag },
+    components: { CspDataTable, CspTag },
     setup() {
       const selection = createSelectionState()
 
@@ -215,19 +216,6 @@ const meta = {
           <template #cell-quantite="{ value }">
             <strong>{{ value }}</strong>
           </template>
-          <template #footer="pg">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <p class="m-0 text-sm text-(--text-mention-grey)">
-                Affichage de {{ pg.range.from }} à {{ pg.range.to }} sur {{ pg.total }} éléments
-              </p>
-              <CspPagination
-                :page="pg.page"
-                :page-count="pg.pageCount"
-                :show-direction-labels="false"
-                @update:page="pg.setPage"
-              />
-            </div>
-          </template>
         </CspDataTable>
       </StoryExample>
     `,
@@ -244,7 +232,7 @@ export const DefaultDemo: Story = {
 export const Sizes: Story = {
   name: 'Tailles',
   render: () => ({
-    components: { CspDataTable, CspPagination, CspTag },
+    components: { CspDataTable, CspTag },
     setup() {
       return {
         columns: COLUMNS,
@@ -265,25 +253,13 @@ export const Sizes: Story = {
             :row-key="(row) => row.id"
             caption="Tableau de données"
             :size="s"
+            :page-size="3"
           >
             <template #cell-categorie="{ value }">
               <CspTag :label="String(value)" variant="static" size="sm" />
             </template>
             <template #cell-quantite="{ value }">
               <strong>{{ value }}</strong>
-            </template>
-            <template #footer="pg">
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p class="m-0 text-sm text-(--text-mention-grey)">
-                  Affichage de {{ pg.range.from }} à {{ pg.range.to }} sur {{ pg.total }} éléments
-                </p>
-                <CspPagination
-                  :page="pg.page"
-                  :page-count="pg.pageCount"
-                  :show-direction-labels="false"
-                  @update:page="pg.setPage"
-                />
-              </div>
             </template>
           </CspDataTable>
         </StoryExample>
@@ -307,6 +283,44 @@ const WIDE_COLUMNS: CspColumnDef<DemoRow>[] = [
   { id: 'date', header: 'Date de dernière mise à jour', sortable: true, accessor: row => row.date },
   { id: 'quantite', header: 'Quantité en stock', sortable: true, align: 'end', accessor: row => row.quantite },
 ]
+
+export const CustomFooter: Story = {
+  name: 'Pied personnalisé',
+  render: () => ({
+    components: { CspDataTable, CspPagination, CspTag },
+    setup() {
+      return { columns: COLUMNS, rows: DEMO_ROWS }
+    },
+    template: `
+      <CspDataTable
+        :rows="rows"
+        :columns="columns"
+        :row-key="(row) => row.id"
+        caption="Tableau de données"
+        :page-size="5"
+      >
+        <template #cell-categorie="{ value }">
+          <CspTag :label="String(value)" variant="static" size="sm" />
+        </template>
+        <template #footer="{ page, pageCount, setPage }">
+          <CspPagination
+            :page="page"
+            :page-count="pageCount"
+            @update:page="setPage"
+          />
+        </template>
+      </CspDataTable>
+    `,
+  }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Le slot `footer` remplace le pied par défaut et reçoit le contexte de pagination.',
+      },
+    },
+  },
+}
 
 export const Overflow: Story = {
   name: 'Débordement (scroll horizontal)',
@@ -385,7 +399,7 @@ export const StateVariants: Story = {
 export const ActivationModes: Story = {
   name: 'Modes d’activation',
   render: () => ({
-    components: { CspDataTable, CspTag },
+    components: { CspButton, CspDataTable, CspTag },
     setup() {
       const lastActivated = ref<string | null>(null)
       const onActivate = (id: string): void => {
@@ -424,11 +438,12 @@ export const ActivationModes: Story = {
             @activate="onActivate"
           >
             <template #cell-libelle="{ value, activate }">
-              <button
-                type="button"
-                class="cursor-pointer border-0 bg-transparent p-0 font-medium text-(--text-action-high-blue-france) underline"
+              <CspButton
+                :label="String(value)"
+                variant="tertiary-no-outline"
+                size="sm"
                 @click.stop="activate"
-              >{{ value }}</button>
+              />
             </template>
             <template #cell-categorie="{ value }">
               <CspTag :label="String(value)" variant="static" size="sm" />

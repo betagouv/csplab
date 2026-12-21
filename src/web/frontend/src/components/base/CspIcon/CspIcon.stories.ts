@@ -1,5 +1,6 @@
 import type { ComponentPropsAndSlots, StoryObj } from '@storybook/vue3-vite'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import TokenSample from '@/stories/01-fondations/TokenSample.vue'
 
 type CspIconProps = ComponentPropsAndSlots<typeof CspIcon>
 
@@ -123,21 +124,15 @@ export const Sizes: Story = {
 
 export const Colors: Story = {
   render: () => ({
-    components: { CspIcon },
+    components: { CspIcon, TokenSample },
     setup() {
-      return {
-        colors: [
-          { label: 'Bleu France', value: 'var(--text-action-high-blue-france)' },
-          { label: 'Succès', value: 'var(--text-default-success)' },
-          { label: 'Erreur', value: 'var(--text-default-error)' },
-        ],
-      }
+      return { tokens: ['--text-action-high-blue-france', '--text-default-success', '--text-default-error'] }
     },
     template: `
       <StoryExamples direction="row">
-        <StoryExample v-for="c in colors" :key="c.label" :label="c.label">
-          <CspIcon name="ri:add-line" :size="24" :style="{ color: c.value }" />
-        </StoryExample>
+        <TokenSample v-for="token in tokens" :key="token" :token="token" property="color">
+          <CspIcon name="ri:add-line" :size="24" />
+        </TokenSample>
       </StoryExamples>
     `,
   }),

@@ -151,7 +151,7 @@ export const Default: Story = {
         @reorder="onReorder"
       >
         <template #item="{ item }">
-          <span style="flex: 1;">{{ item.label }}</span>
+          <span>{{ item.label }}</span>
         </template>
       </CspSortableList>
     `,
@@ -202,7 +202,7 @@ export const WithPinnedItems: Story = {
         @reorder="onReorder"
       >
         <template #item="{ item }">
-          <span style="flex: 1;">{{ item.label }}</span>
+          <span>{{ item.label }}</span>
         </template>
       </CspSortableList>
     `,
@@ -260,7 +260,7 @@ export const WithActions: Story = {
         @reorder="onReorder"
       >
         <template #item="{ item, canMoveUp, canMoveDown, moveUp, moveDown }">
-          <span style="flex: 1;">{{ item.label }}</span>
+          <span>{{ item.label }}</span>
           <CspDropdownMenu
             :sections="getMenuSections(canMoveUp, canMoveDown, moveUp, moveDown, item.id)"
             side="bottom"
