@@ -10,6 +10,7 @@ from anymail.exceptions import AnymailAPIError, AnymailRecipientsRefused
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
+from django.template import TemplateDoesNotExist, TemplateSyntaxError
 from django.template.loader import render_to_string
 from django.utils import timezone
 from huey.contrib.djhuey import db_task
@@ -87,7 +88,12 @@ def deliver_email(sent_email_id: UUID, *, is_last_attempt: bool) -> None:
             )
             return
 
-        message = _build_message(sent_email)
+        try:
+            message = _build_message(sent_email)
+        except (TemplateDoesNotExist, TemplateSyntaxError):
+            _fail(sent_email, "template_error")
+            sentry_sdk.capture_exception()
+            return
         try:
             message.send()
         except AnymailRecipientsRefused:
