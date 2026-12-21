@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Upgrade the locked dependencies of every project in a single branch:
-# libs/, then src/, then the pnpm lock of the web front. One commit per project.
+# Upgrade the locked Python dependencies of every project in a single branch:
+# libs/, then src/. One commit per project. Dependabot upgrades the web front.
 # A lib whose lock changes gets a patch version bump, required by the
 # check-version-bump CI job. Libs are upgraded in dependency order (ddd before
 # referentiel) so a bump cascades to the libs depending on it, and services,
@@ -65,21 +65,6 @@ upgrade_project() {
   commits=$((commits + 1))
 }
 
-upgrade_pnpm() {
-  local dir="src/web"
-  echo "▶ [web-front] mise à jour des dépendances"
-  ( cd "$dir" && pnpm update --no-save )
-
-  if git diff --quiet -- "$dir/pnpm-lock.yaml"; then
-    echo "⚠ [web-front] no dependency changes, skipping"
-    return
-  fi
-
-  git add "$dir/pnpm-lock.yaml"
-  git commit -m "build(tooling): met à jour les dépendances front de web"
-  commits=$((commits + 1))
-}
-
 for dir in "${LIBS[@]}"; do
   upgrade_project "$dir" lib
 done
@@ -87,8 +72,6 @@ done
 for dir in "${SERVICES[@]}"; do
   upgrade_project "$dir" service
 done
-
-upgrade_pnpm
 
 if [ "$commits" -eq 0 ]; then
   echo "⚠ no dependency changes anywhere, removing $BRANCH"

@@ -37,6 +37,12 @@ jobs:
               prNumber = context.payload.pull_request.number;
             }
 
+            const { data: { user } } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+            if (user.login === 'dependabot[bot]') {
+              core.info('Dependabot pull request: no project fields required.');
+              return;
+            }
+
             const projectItemsFields = `
               nodes {
                 project {
