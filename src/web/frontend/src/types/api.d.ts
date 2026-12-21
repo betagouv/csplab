@@ -2129,6 +2129,7 @@ export interface operations {
     recruteur_organismes_logs_list: {
         parameters: {
             query?: {
+                event_type?: ("candidature_etapes" | "messages" | "notes_documents" | "tags" | "members" | "settings")[];
                 /** @description Nombre de résultats à retourner par page. */
                 limit?: number;
                 /** @description Un numéro de page de l'ensemble des résultats. */
@@ -2161,7 +2162,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
             401: {
@@ -5923,6 +5926,7 @@ export interface operations {
     recruteur_organismes_recrutements_logs_list: {
         parameters: {
             query?: {
+                event_type?: ("candidature_etapes" | "messages" | "notes_documents" | "tags" | "members" | "settings")[];
                 /** @description Nombre de résultats à retourner par page. */
                 limit?: number;
                 /** @description Un numéro de page de l'ensemble des résultats. */
@@ -5956,7 +5960,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
             401: {

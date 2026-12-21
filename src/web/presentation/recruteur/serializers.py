@@ -23,6 +23,7 @@ from infrastructure.django_apps.commons.enums import (
     AuditAction,
     AuditDetailCause,
     AuditDetailType,
+    AuditEventType,
     AuditRelatedType,
 )
 from infrastructure.django_apps.commons.models import AuditLogModel
@@ -910,6 +911,12 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "membre_prenom",
             "membre_nom",
         ]
+
+
+class AuditLogListQuerySerializer(serializers.Serializer):
+    event_type = serializers.MultipleChoiceField(
+        choices=AuditEventType.choices, required=False
+    )
 
 
 # ---------------------------------------------------------------------------
