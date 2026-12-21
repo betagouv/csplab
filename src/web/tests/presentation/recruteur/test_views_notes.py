@@ -866,7 +866,7 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(candidature.id, note.id) == ["NoteRenduePersonnelle"]
+        assert _note_events(candidature.id, note.id) == ["NoteUnshared"]
         assert _note_details(candidature.id, note.id) == [
             {"type": "note", "id": str(note.id), "is_private": True}
         ]
@@ -978,7 +978,7 @@ class TestCandidatureNoteVisibiliteView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(candidature.id, note.id) == ["NoteRenduePersonnelle"]
+        assert _note_events(candidature.id, note.id) == ["NoteUnshared"]
         assert _note_details(candidature.id, note.id) == [
             {"type": "note", "id": str(note.id), "is_private": True}
         ]

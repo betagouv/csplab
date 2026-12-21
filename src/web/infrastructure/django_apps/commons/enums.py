@@ -32,7 +32,7 @@ class AuditAction(models.TextChoices):
     NOTE_ADDED = "NoteAjoutee", "Note ajoutée"
     NOTE_EDITED = "NoteEditee", "Note modifiée"
     NOTE_SHARED = "NotePartagee", "Note partagée"
-    NOTE_UNSHARED = "NoteRenduePersonnelle", "Note rendue personnelle"
+    NOTE_UNSHARED = "NoteUnshared", "Note rendue personnelle"
     NOTE_DELETED = "NoteSupprimee", "Note supprimée"
     CANDIDATURE_TAG_ATTACHED = (
         "CandidatureEtiquettePosee",
