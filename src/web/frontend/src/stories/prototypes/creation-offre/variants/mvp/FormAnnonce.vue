@@ -711,31 +711,30 @@ function formater() {
           label="Date non connue"
         />
       </ChampSimple>
-      <FieldRow
+      <ChampSimple
         v-if="partie === ici('cadre') && surPlace && avecAgent"
-        :cols="2"
+        label="Agent remplacé ou renouvelé"
+        control-width="medium"
+        hint="Donnée personnelle, non visible des candidats"
       >
-        <ChampSimple
+        <CspInput
+          v-model="o.agentRemplace"
           label="Agent remplacé ou renouvelé"
-          hint="Donnée personnelle, non visible des candidats"
-        >
-          <CspInput
-            v-model="o.agentRemplace"
-            label="Agent remplacé ou renouvelé"
-            placeholder="Prénom et nom"
-          />
-        </ChampSimple>
-        <ChampSimple
+          placeholder="Prénom et nom"
+        />
+      </ChampSimple>
+      <ChampSimple
+        v-if="partie === ici('cadre') && surPlace && avecAgent"
+        label="Motif de départ"
+        control-width="medium"
+        hint="Non visible des candidats"
+      >
+        <CspSelect
+          v-model="depart"
           label="Motif de départ"
-          hint="Non visible des candidats"
-        >
-          <CspSelect
-            v-model="depart"
-            label="Motif de départ"
-            :options="[{ value: 'aucun', label: 'Non renseigné' }, ...MOTIFS_DEPART.map(v => ({ value: v, label: v }))]"
-          />
-        </ChampSimple>
-      </FieldRow>
+          :options="[{ value: 'aucun', label: 'Non renseigné' }, ...MOTIFS_DEPART.map(v => ({ value: v, label: v }))]"
+        />
+      </ChampSimple>
       <template v-if="partie === 'cadre'">
         <h3
           v-if="!entonnoir"
@@ -1126,28 +1125,29 @@ function formater() {
         <h3 class="groupe__titre">
           Conditions de travail
         </h3>
-        <FieldRow :cols="2">
-          <!-- Quotité du poste, à distinguer du temps partiel de l'agent (retours tests, 09/12/2026 ; à valider) -->
-          <!-- « Temps partiel » retiré (Alice, 10/12/2026) -->
-          <ChampSimple
+        <!-- Quotité du poste, à distinguer du temps partiel de l'agent (retours tests, 09/12/2026 ; à valider) -->
+        <!-- « Temps partiel » retiré (Alice, 10/12/2026) -->
+        <ChampSimple
+          label="Quotité du poste"
+          obligatoire
+        >
+          <CspRadioGroup
+            v-model="temps"
             label="Quotité du poste"
-            obligatoire
-          >
-            <CspRadioGroup
-              v-model="temps"
-              label="Quotité du poste"
-              name="quotite"
-              :options="OPTIONS_QUOTITE"
-            />
-          </ChampSimple>
-          <ChampSimple label="Télétravail">
-            <CspSelect
-              v-model="teletravail"
-              label="Télétravail"
-              :options="opts(['Oui', 'Non'], 'Non renseigné')"
-            />
-          </ChampSimple>
-        </FieldRow>
+            name="quotite"
+            :options="OPTIONS_QUOTITE"
+          />
+        </ChampSimple>
+        <ChampSimple
+          label="Télétravail"
+          control-width="short"
+        >
+          <CspSelect
+            v-model="teletravail"
+            label="Télétravail"
+            :options="opts(['Oui', 'Non'], 'Non renseigné')"
+          />
+        </ChampSimple>
         <!-- Le management, seul sur sa ligne avant les conditions particulières : en entonnoir (Alice, 10/12/2026), puis
              aussi dans le parcours 2, sorti de « Le poste » (Alice, 10/12/2026) -->
         <ChampSimple
@@ -1176,35 +1176,32 @@ function formater() {
             :rows="2"
           />
         </ChampOffre>
-        <FieldRow
-          v-if="fonctionnaires || contractuels"
-          :cols="2"
+        <ChampOffre
+          v-if="fonctionnaires"
+          :offre="o"
+          champ="remuneration"
+          label="Rémunération des fonctionnaires"
+          for-id="a-remu"
+          control-width="wide"
         >
-          <ChampOffre
-            v-if="fonctionnaires"
-            :offre="o"
-            champ="remuneration"
-            label="Rémunération des fonctionnaires"
-            for-id="a-remu"
-          >
-            <CspInput
-              id="a-remu"
-              v-model="o.remuneration"
-              placeholder="Ex. : grille indiciaire, selon expérience"
-              :maxlength="limite('remuneration')"
-            />
-          </ChampOffre>
-          <ChampSimple
-            v-if="contractuels"
+          <CspInput
+            id="a-remu"
+            v-model="o.remuneration"
+            placeholder="Ex. : grille indiciaire, selon expérience"
+            :maxlength="limite('remuneration')"
+          />
+        </ChampOffre>
+        <ChampSimple
+          v-if="contractuels"
+          label="Rémunération des contractuels"
+          control-width="wide"
+        >
+          <CspInput
+            v-model="o.remunerationContractuels"
             label="Rémunération des contractuels"
-          >
-            <CspInput
-              v-model="o.remunerationContractuels"
-              label="Rémunération des contractuels"
-              placeholder="Ex. : 2 600 à 3 200 € brut mensuel"
-            />
-          </ChampSimple>
-        </FieldRow>
+            placeholder="Ex. : 2 600 à 3 200 € brut mensuel"
+          />
+        </ChampSimple>
         <ChampSimple
           label="Informations complémentaires"
           hint="Tout autre élément utile au candidat, hors contraintes du poste : avantages sociaux, accessibilité du poste"

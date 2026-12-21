@@ -3,7 +3,6 @@ import type { Offre } from './store'
 import { computed } from 'vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
-import FieldRow from '../../shared/FieldRow.vue'
 import ChampSimple from './ChampSimple.vue'
 import { estValideur, MOTIFS_DEPART, MOTIFS_RECRUTEMENT } from './store'
 
@@ -49,36 +48,35 @@ const valideur = computed(() => o.value.validationEtat === 'en_attente' && estVa
           :options="opts(MOTIFS_RECRUTEMENT, 'Choisir')"
         />
       </ChampSimple>
-      <FieldRow
+      <ChampSimple
         v-if="avecAgent"
-        :cols="2"
+        label="Agent remplacé ou renouvelé"
+        control-width="medium"
+        hint="Donnée personnelle, non visible des candidats"
       >
-        <ChampSimple
+        <CspInput
+          v-model="o.agentRemplace"
           label="Agent remplacé ou renouvelé"
-          hint="Donnée personnelle, non visible des candidats"
-        >
-          <CspInput
-            v-model="o.agentRemplace"
-            label="Agent remplacé ou renouvelé"
-            placeholder="Prénom et nom"
-          />
-        </ChampSimple>
-        <ChampSimple
+          placeholder="Prénom et nom"
+        />
+      </ChampSimple>
+      <ChampSimple
+        v-if="avecAgent"
+        label="Motif de départ"
+        control-width="medium"
+        hint="Non visible des candidats"
+      >
+        <CspSelect
+          v-model="depart"
           label="Motif de départ"
-          hint="Non visible des candidats"
-        >
-          <CspSelect
-            v-model="depart"
-            label="Motif de départ"
-            :options="opts(MOTIFS_DEPART, 'Non renseigné')"
-          />
-        </ChampSimple>
-      </FieldRow>
+          :options="opts(MOTIFS_DEPART, 'Non renseigné')"
+        />
+      </ChampSimple>
     </section>
 
     <!-- Références du poste (Alice, 11/12/2026) : un intertitre, puis de vrais champs au cadre commun (libellé, aide
-         grise dessous), grisés tant que ce n'est pas au valideur de les remplir. Largeur selon la réponse : code poste
-         au tiers, listes et cycle à la moitié. -->
+         grise dessous), grisés tant que ce n'est pas au valideur de les remplir. Un champ par ligne, largeur
+         selon la réponse. -->
     <section
       class="bloc"
       :class="{ 'bloc--valideurs': !seulementReferences }"
@@ -107,30 +105,30 @@ const valideur = computed(() => o.value.validationEtat === 'en_attente' && estVa
           :placeholder="valideur ? undefined : 'Rempli par les valideurs'"
         />
       </ChampSimple>
-      <FieldRow :cols="2">
-        <ChampSimple
+      <ChampSimple
+        label="Groupe RIFSEEP"
+        control-width="medium"
+        :info="valideur ? 'L\'organisme peut le reprendre dans la rémunération de l\'annonce.' : undefined"
+      >
+        <CspSelect
+          v-model="rifseep"
           label="Groupe RIFSEEP"
-          :info="valideur ? 'L\'organisme peut le reprendre dans la rémunération de l\'annonce.' : undefined"
-        >
-          <CspSelect
-            v-model="rifseep"
-            label="Groupe RIFSEEP"
-            :disabled="!valideur"
-            :options="opts(RIFSEEP, valideur ? 'Non renseigné' : 'Rempli par les valideurs')"
-          />
-        </ChampSimple>
-        <ChampSimple
+          :disabled="!valideur"
+          :options="opts(RIFSEEP, valideur ? 'Non renseigné' : 'Rempli par les valideurs')"
+        />
+      </ChampSimple>
+      <ChampSimple
+        label="Cycle de travail"
+        control-width="medium"
+        :info="valideur ? 'S\'il crée des sujétions (nuit, week-end, astreintes), elles doivent aussi figurer dans les conditions particulières de l\'annonce.' : undefined"
+      >
+        <CspInput
+          v-model="o.cycleTravail"
           label="Cycle de travail"
-          :info="valideur ? 'S\'il crée des sujétions (nuit, week-end, astreintes), elles doivent aussi figurer dans les conditions particulières de l\'annonce.' : undefined"
-        >
-          <CspInput
-            v-model="o.cycleTravail"
-            label="Cycle de travail"
-            :disabled="!valideur"
-            :placeholder="valideur ? undefined : 'Rempli par les valideurs'"
-          />
-        </ChampSimple>
-      </FieldRow>
+          :disabled="!valideur"
+          :placeholder="valideur ? undefined : 'Rempli par les valideurs'"
+        />
+      </ChampSimple>
     </section>
   </div>
 </template>
