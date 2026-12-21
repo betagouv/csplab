@@ -312,7 +312,7 @@ export const NIVEAUX_COMPETENCE = [
 ]
 export const niveauCompetence = (n?: number) => NIVEAUX_COMPETENCE.find(x => x.value === n)?.label
 
-export const LIMITES = { titre: 150, missions: 4000, profil: 2000, descriptifEmployeur: 1000, presentation: 2000, conditions: 1000, remuneration: 150, infosComplementaires: 1000 } as const
+export const LIMITES = { titre: 150, missions: 4000, profil: 2000, descriptifEmployeur: 1000, presentation: 2000, conditions: 1000, remuneration: 100, infosComplementaires: 1000 } as const
 /** Intitulé tel que publié : « (F/H) » ajouté automatiquement, comme sur Choisir le Service Public (retours tests, 09/12/2026). */
 export function titreAffiche(titre: string): string {
   const t = titre.replace(/\s*\(?\b[FH]\s*\/\s*[FH]\)?\s*$/i, '').trim()
