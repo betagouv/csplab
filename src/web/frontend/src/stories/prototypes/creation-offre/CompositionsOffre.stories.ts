@@ -47,7 +47,7 @@ export default meta
 export const EtapesFormulaire: StoryObj<{ variant: StepperVariant, withError: boolean }> = {
   name: '1. Liste des étapes (navigation)',
   args: {
-    variant: 'compact-numbered',
+    variant: 'compact-stacked',
     withError: false,
   },
   argTypes: {

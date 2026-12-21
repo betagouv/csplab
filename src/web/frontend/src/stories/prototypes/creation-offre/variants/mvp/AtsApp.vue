@@ -35,7 +35,7 @@ watch(() => props.placement, (placement) => {
 provide(AFFICHAGE_COMPETENCES, props.competences)
 // `navAllegee` : bloc de suivi des étapes allégé, à tester (Alice, 10/12/2026).
 provide(NAV_ALLEGEE, props.navAllegee)
-provide(STEPPER_VARIANT, computed(() => props.stepperVariant ?? (props.navAllegee ? 'compact-numbered' : 'detailed')))
+provide(STEPPER_VARIANT, computed(() => props.stepperVariant ?? (props.navAllegee ? 'compact-stacked' : 'detailed')))
 provide(WITH_AUTHORIZATION, computed(() => props.withAuthorization))
 provide(AUTHORIZATION_MARK, computed(() => (props.withAuthorization ? props.authorizationMark : 'none')))
 provide(APPROVAL_PLACEMENT, computed(() => props.approvalPlacement))

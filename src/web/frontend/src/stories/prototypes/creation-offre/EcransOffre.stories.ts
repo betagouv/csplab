@@ -57,7 +57,7 @@ const meta = {
     },
   },
   args: {
-    stepperVariant: 'compact-numbered' as StepperVariant,
+    stepperVariant: 'compact-stacked' as StepperVariant,
     sectionFraming: 'cards' as SectionFraming,
     saveLabels: 'explicit-save' as SaveLabelsMode,
   },
