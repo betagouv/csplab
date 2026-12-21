@@ -54,7 +54,10 @@ const isNotFound = computed(() =>
       :organisme-uuid="organismeUuid"
       :recrutement-uuid="recrutementUuid"
     />
-    <CandidaturesActiveFilters :show-reset="!hasNoMatch" />
+    <CandidaturesActiveFilters
+      :pending="liste.isPending.value"
+      :show-reset="!hasNoMatch"
+    />
     <p
       role="status"
       class="sr-only"

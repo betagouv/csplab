@@ -198,6 +198,14 @@ describe('candidaturesListeView', () => {
     await expectAddress(KANBAN_PATH, {})
   })
 
+  it('holds the line of the active filters while their names load', async () => {
+    server.use(candidatureListe(CANDIDATURE_LISTE, () => new Promise<void>(() => {})))
+    await renderWithApp(RouterView, { route: `${LISTE_PATH}?etape=${ETAPE_ENTRETIEN}` })
+
+    const activeFilters = within(await screen.findByRole('group', { name: 'Filtres actifs' }))
+    expect(activeFilters.getByText('Réinitialiser')).not.toBeVisible()
+  })
+
   it('leaves the filters out of the other tabs and finds them back', async () => {
     server.use(recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_logs'] }))
     const { router } = await renderWithApp(RouterView, { route: `${LISTE_PATH}?unread=true` })

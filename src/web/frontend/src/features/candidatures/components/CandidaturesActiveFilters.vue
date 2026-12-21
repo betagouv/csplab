@@ -5,13 +5,15 @@ import CspTag from '@/components/base/CspTag/CspTag.vue'
 import CspTooltip from '@/components/base/CspTooltip/CspTooltip.vue'
 import { useCandidaturesFilters } from '../composables/useCandidaturesFilters'
 import { useFiltersButtonFocus } from '../composables/useCandidaturesToolbar'
+import { isFiltering } from '../utils/filters'
 
 defineProps<{
+  pending: boolean
   showReset: boolean
 }>()
 
 const filters = useCandidaturesFilters()
-const { activeFilters } = filters
+const { applied, activeFilters } = filters
 const focusFiltersButton = useFiltersButtonFocus()
 
 function remove(key: ActiveFilter['key']): void {
@@ -27,7 +29,7 @@ function reset(): void {
 
 <template>
   <div
-    v-if="activeFilters.length > 0"
+    v-if="pending ? isFiltering(applied) : activeFilters.length > 0"
     class="candidatures-active-filters"
     role="group"
     aria-label="Filtres actifs"
@@ -50,6 +52,7 @@ function reset(): void {
     </CspTooltip>
     <CspButton
       v-if="showReset"
+      :class="{ 'candidatures-active-filters__reset--pending': pending }"
       label="Réinitialiser"
       variant="tertiary-no-outline"
       size="sm"
@@ -65,5 +68,10 @@ function reset(): void {
   align-items: center;
   gap: var(--csp-space-1) var(--csp-space-2);
   margin-bottom: var(--csp-space-3);
+}
+
+// The names of the filters come with the candidatures: the hidden button holds their line meanwhile.
+.candidatures-active-filters__reset--pending {
+  visibility: hidden;
 }
 </style>
