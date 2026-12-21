@@ -30,9 +30,13 @@ def reconcile_sent_emails() -> None:
     api = tem_api()
     for sent_email_id in stale_ids:
         with transaction.atomic():
-            sent_email = SentEmailModel.objects.select_for_update().get(
-                pk=sent_email_id
+            sent_email = (
+                SentEmailModel.objects.select_for_update()
+                .filter(pk=sent_email_id)
+                .first()
             )
+            if sent_email is None:
+                continue
             try:
                 email = api.get_email(email_id=str(sent_email.scaleway_email_id))
             except ScalewayException:
