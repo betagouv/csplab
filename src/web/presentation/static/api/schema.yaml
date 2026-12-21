@@ -5389,17 +5389,17 @@ components:
             $ref: '#/components/schemas/DocumentsRequisEnum'
           nullable: true
           description: 'Documents obligatoires pour candidater, sans doublon : `CV`,
-            `LETTRE_MOTIVATION`, `PORTFOLIO`. Facultatif : omis ou `null` s''il n''y
-            a pas de valeur.'
+            `LETTRE_MOTIVATION`, `PORTFOLIO`, `BANDE_DEMO`. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
         documents_optionnels:
           type: array
           items:
             $ref: '#/components/schemas/DocumentsOptionnelsEnum'
           nullable: true
           description: 'Documents facultatifs pour candidater, sans doublon : `CV`,
-            `LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois
-            dans `documents_requis` et dans `documents_optionnels`. Facultatif : omis
-            ou `null` s''il n''y a pas de valeur.'
+            `LETTRE_MOTIVATION`, `PORTFOLIO`, `BANDE_DEMO`. Un document ne peut pas
+            être à la fois dans `documents_requis` et dans `documents_optionnels`.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         competences_requises:
           type: string
           nullable: true
@@ -5701,21 +5701,25 @@ components:
       - CV
       - LETTRE_MOTIVATION
       - PORTFOLIO
+      - BANDE_DEMO
       type: string
       description: |-
         * `CV` - Facultatif : CV
         * `LETTRE_MOTIVATION` - Facultatif : Lettre de motivation
         * `PORTFOLIO` - Facultatif : Portfolio
+        * `BANDE_DEMO` - Facultatif : Bande démo
     DocumentsRequisEnum:
       enum:
       - CV
       - LETTRE_MOTIVATION
       - PORTFOLIO
+      - BANDE_DEMO
       type: string
       description: |-
         * `CV` - Obligatoire : CV
         * `LETTRE_MOTIVATION` - Obligatoire : Lettre de motivation
         * `PORTFOLIO` - Obligatoire : Portfolio
+        * `BANDE_DEMO` - Obligatoire : Bande démo
     ExperienceEnum:
       enum:
       - DEBUTANT

@@ -7,6 +7,7 @@ class RequiredDocument(TextChoices):
     CV = "CV", "CV"
     LETTRE_MOTIVATION = "Lettre de motivation", "Lettre de motivation"
     PORTFOLIO = "Portfolio", "Portfolio"
+    BANDE_DEMO = "Bande démo", "Bande démo"
 
 
 @dataclass(frozen=True)

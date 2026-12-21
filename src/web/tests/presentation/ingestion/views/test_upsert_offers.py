@@ -710,7 +710,7 @@ def test_optional_documents_are_stored(authenticated_client_with_source):
         identification={"reference": "REF-012", "versant": "FPT"},
         criteres={
             "documents_requis": ["CV"],
-            "documents_optionnels": ["LETTRE_MOTIVATION", "PORTFOLIO"],
+            "documents_optionnels": ["LETTRE_MOTIVATION", "PORTFOLIO", "BANDE_DEMO"],
         },
     )
 
@@ -724,7 +724,11 @@ def test_optional_documents_are_stored(authenticated_client_with_source):
     assert response.json()["errors"] == []
     criteria = _upserted_offers()[0].criteria
     assert criteria["documents_requis"] == ["CV"]
-    assert criteria["documents_optionnels"] == ["LETTRE_MOTIVATION", "PORTFOLIO"]
+    assert criteria["documents_optionnels"] == [
+        "LETTRE_MOTIVATION",
+        "PORTFOLIO",
+        "BANDE_DEMO",
+    ]
 
 
 @pytest.mark.parametrize(

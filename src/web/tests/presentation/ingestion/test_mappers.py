@@ -551,8 +551,17 @@ class TestOfferDetailOutputMapper:
                     RequiredDocument.PORTFOLIO,
                 ]
             ),
+            OfferCriteria(
+                documents_requis=[RequiredDocument.CV, RequiredDocument.BANDE_DEMO]
+            ),
         ],
-        ids=["no-criteria", "no-documents", "lm-without-cv", "lm-pf-without-cv"],
+        ids=[
+            "no-criteria",
+            "no-documents",
+            "lm-without-cv",
+            "lm-pf-without-cv",
+            "cv-with-bande-demo",
+        ],
     )
     def test_required_documents_without_talentsoft_value_are_null(self, criteria):
         offer = OfferFactory.create_entity(criteria=criteria)
