@@ -12,6 +12,7 @@ from infrastructure.django_apps.commons.enums import (
     ObjectType,
 )
 from infrastructure.django_apps.commons.models import AuditLogModel
+from infrastructure.django_apps.tag.models import TagCategory
 
 
 class AuditLogDetails(TypedDict, total=False):
@@ -19,6 +20,7 @@ class AuditLogDetails(TypedDict, total=False):
     id: UUID
     name: str | None
     color: str
+    category: TagCategory
     related_type: AuditRelatedType
     related_id: UUID
     role: str

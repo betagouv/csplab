@@ -872,6 +872,7 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     id = serializers.CharField(required=False)
     name = serializers.CharField(required=False)
     color = serializers.CharField(required=False)
+    category = serializers.ChoiceField(choices=TagCategory.choices, required=False)
     related_type = serializers.ChoiceField(
         choices=AuditRelatedType.choices, required=False
     )

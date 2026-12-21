@@ -49,6 +49,11 @@ def create_tag(
             object_type=ObjectType.ORGANISME,
             object_id=organisme_id,
             action=AuditAction.TAG_CREATED,
-            details={"type": AuditDetailType.TAG, "id": tag.id, "name": tag.name},
+            details={
+                "type": AuditDetailType.TAG,
+                "id": tag.id,
+                "name": tag.name,
+                "category": category,
+            },
         )
     return tag
