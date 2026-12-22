@@ -86,7 +86,7 @@ function limite(champ: keyof typeof LIMITES): number {
 // Champs du tableau de la PO (« Création manuelle des offres ») absents jusque-là.
 const DIPLOMES_ETAT = ['Infirmier', 'Assistant de service social', 'Éducateur spécialisé', 'Masseur-kinésithérapeute', 'Sage-femme', 'Psychomotricien', 'Ergothérapeute', 'Manipulateur en électroradiologie médicale']
 const SPECIALISATIONS = ['Administration générale', 'Droit public', 'Finances publiques', 'Ressources humaines', 'Numérique', 'Environnement', 'Urbanisme', 'Santé', 'Social']
-const NIVEAUX_LANGUE = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Langue maternelle']
+const NIVEAUX_LANGUE = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 const diplome = choixLibre('diplomeEtat')
 const specialisation = choixLibre('specialisation')
 function choixLibre(cle: 'diplomeEtat' | 'specialisation') {
