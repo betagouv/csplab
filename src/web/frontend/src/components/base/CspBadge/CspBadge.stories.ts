@@ -175,19 +175,19 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
-      <div
-        v-for="v in variants"
-        :key="v"
-      >
-        <p class="mb-2">{{ v }}</p>
-        <CspBadge
-          v-bind="args"
-          :variant="v"
-          label="Libellé badge"
-        />
-      </div>
-      </div>
+      <StoryExamples direction="row">
+        <StoryExample
+          v-for="v in variants"
+          :key="v"
+          :label="v"
+        >
+          <CspBadge
+            v-bind="args"
+            :variant="v"
+            label="Libellé badge"
+          />
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -199,19 +199,19 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
-        <div
+      <StoryExamples direction="row">
+        <StoryExample
           v-for="s in sizes"
           :key="s"
+          :label="s"
         >
-          <p class="mb-2">{{ s }}</p>
           <CspBadge
             v-bind="args"
             :size="s"
             label="Libellé badge"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -223,20 +223,20 @@ export const CustomIcon: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
-        <div
+      <StoryExamples direction="row">
+        <StoryExample
           v-for="s in sizes"
           :key="s"
+          :label="s"
         >
-          <p class="mb-2">{{ s }}</p>
           <CspBadge
             v-bind="args"
             :size="s"
             label="Libellé badge"
             icon="ri:settings-3-line"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -248,13 +248,13 @@ export const CustomColor: Story = {
       return { variants: VARIANTS, sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-12">
-        <div
+      <StoryExamples>
+        <StoryExample
           v-for="v in variants"
           :key="v"
+          :label="v"
         >
-          <p class="mb-2">{{ v }}</p>
-          <div class="flex gap-8 flex-wrap">
+          <StoryExamples direction="row">
             <CspBadge
               v-for="s in sizes"
               :key="s"
@@ -264,9 +264,9 @@ export const CustomColor: Story = {
               label="Libellé badge"
               color="purple"
             />
-          </div>
-        </div>
-      </div>
+          </StoryExamples>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -278,13 +278,13 @@ export const WithType: Story = {
       return { variants: VARIANTS, types: TYPES, args }
     },
     template: `
-      <div class="flex gap-12 flex-wrap">
-        <div
+      <StoryExamples>
+        <StoryExample
           v-for="v in variants"
           :key="v"
+          :label="v"
         >
-          <p class="mb-2">{{ v }}</p>
-          <div class="flex gap-8 flex-wrap">
+          <StoryExamples direction="row">
             <CspBadge
               v-for="t in types"
               :key="t"
@@ -293,9 +293,9 @@ export const WithType: Story = {
               :type="t"
               label="Libellé badge"
             />
-          </div>
-        </div>
-      </div>
+          </StoryExamples>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }

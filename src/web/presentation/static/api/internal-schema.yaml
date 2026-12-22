@@ -6867,6 +6867,12 @@ components:
           type: string
         cause:
           $ref: '#/components/schemas/CauseEnum'
+        is_private:
+          type: boolean
+        rejection_reason:
+          $ref: '#/components/schemas/MotifRefusEnum'
+        old_rejection_reason:
+          type: string
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -7570,6 +7576,7 @@ components:
       - NoteAjoutee
       - NoteEditee
       - NotePartagee
+      - NoteUnshared
       - NoteSupprimee
       - CandidatureEtiquettePosee
       - CandidatureEtiquetteRetiree
@@ -7614,6 +7621,7 @@ components:
         * `NoteAjoutee` - Note ajoutée
         * `NoteEditee` - Note modifiée
         * `NotePartagee` - Note partagée
+        * `NoteUnshared` - Note rendue personnelle
         * `NoteSupprimee` - Note supprimée
         * `CandidatureEtiquettePosee` - Étiquette posée sur la candidature
         * `CandidatureEtiquetteRetiree` - Étiquette retirée de la candidature

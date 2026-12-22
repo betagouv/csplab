@@ -12,6 +12,7 @@ from infrastructure.django_apps.commons.enums import (
     ObjectType,
 )
 from infrastructure.django_apps.commons.models import AuditLogModel
+from infrastructure.django_apps.recruteur.enums.motif_refus import MotifRefus
 from infrastructure.django_apps.tag.models import TagCategory
 
 
@@ -29,6 +30,9 @@ class AuditLogDetails(TypedDict, total=False):
     old_name: str
     old_color: str
     cause: AuditDetailCause
+    is_private: bool
+    rejection_reason: MotifRefus
+    old_rejection_reason: str | None
 
 
 def log_action(

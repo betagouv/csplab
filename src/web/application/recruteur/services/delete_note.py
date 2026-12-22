@@ -51,5 +51,9 @@ def delete_note(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
             action=AuditAction.NOTE_DELETED,
-            details={"type": AuditDetailType.NOTE, "id": note.id},
+            details={
+                "type": AuditDetailType.NOTE,
+                "id": note.id,
+                "is_private": note.est_privee,
+            },
         )

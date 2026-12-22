@@ -49,15 +49,15 @@ Une API est une « porte d'entrée » automatisée qui permet à deux logiciels 
 s'échanger des informations sans intervention humaine. Ici, l'API CSPLab permet à des
 partenaires autorisés (par exemple des plateformes d'emploi public) de **transmettre
 des offres d'emploi**, et de **consulter les offres, les métiers et les organismes**
-de la Fonction Publique.
+de la fonction publique et des établissements publics.
 
 
 
 ## À qui s'adresse cette API ?
 
-L'API est **à l'usage exclusif des personnes et partenaires autorisés**. Chaque
-utilisateur dispose de son propre moyen d'identification (voir « Authentification »
-ci-dessous). Aucun accès n'est possible sans autorisation préalable.
+L'API s'adresse aux employeurs publics et aux partenaires qui publient ou diffusent
+des offres d'emploi public. Un compte est ouvert par l'équipe CSPLab pour chacun
+d'eux, avec son propre moyen d'identification (voir « Authentification » ci-dessous).
 
 
 
@@ -124,7 +124,8 @@ d'authentification : jeton JWT, clé d'API ou sans authentification.
 
 - Chaque réponse d'une route limitée porte les en-têtes `X-RateLimit-Limit`,
   `X-RateLimit-Remaining` et `X-RateLimit-Reset` de la limite la plus proche d'être
-  atteinte.
+  atteinte, sauf quand l'en-tête `Authorization` porte un jeton ou une clé d'API
+  invalides : ce `401` n'a pas ces en-têtes.
 - Au-delà, l'API renvoie `429 Trop de requêtes`, avec l'en-tête `Retry-After` : le
   nombre de secondes à attendre avant de réessayer.
 - Les authentifications refusées sont aussi limitées, par adresse IP.
@@ -142,7 +143,7 @@ L'API est organisée en grands domaines, repris dans la
 | **Authentification** (`token`) | Obtenir et renouveler les jetons d'accès |
 | **Offres** (`offres`) | Consulter, créer/modifier et archiver des offres d'emploi |
 | **Métiers** (`metiers`) | Consulter le référentiel des métiers de la Fonction Publique |
-| **Organismes** (`organismes`) | Consulter le référentiel des organismes de la Fonction Publique |
+| **Organismes** (`organismes`) | Consulter le référentiel des organismes publics employeurs |
 | **Simulation Talentsoft** (`fake-ts`) | Lire les offres de CSPLab au format de l'API Talentsoft |
 | **Documentation** (`documentation`) | Lire ce guide et le changelog de l'API en formats bruts |
 
@@ -164,8 +165,8 @@ l'être non plus : fiez-vous à `Content-Encoding` plutôt que de supposer la co
 
 ## 1. Consulter les offres d'emploi — `GET /api/v1/offres`
 
-Retourne la liste des offres d'emploi de la Fonction Publique, **paginée** (renvoyée
-par lots plutôt qu'en une seule fois). La pagination se pilote avec les paramètres
+Retourne la liste des offres d'emploi de la fonction publique et des établissements
+publics, **paginée** (renvoyée par lots plutôt qu'en une seule fois). La pagination se pilote avec les paramètres
 `page` (numéro de page, défaut `1`) et `taille` (nombre d'éléments par page, défaut
 `100`, maximum `1000`). Une `taille` supérieure à `1000` est ramenée à `1000` ; une
 `taille` non numérique ou inférieure à `1` est remplacée par la valeur par défaut. Une
@@ -591,7 +592,7 @@ autres champs sont facultatifs.
 | `salaire_contractuel` | Facultatif. **100 caractères maximum.** |
 | `debut_contrat` / `fin_contrat` | Facultatifs. Dates. |
 | `duree_contrat` | Facultatif. Texte, **100 caractères maximum**. |
-| `temps_travail` | Obligatoire. Valeurs : **NON_DEFINI, TEMPS_PLEIN, TEMPS_PARTIEL**. |
+| `temps_travail` | Obligatoire. Quotité du poste. Valeurs : **TEMPS_PLEIN** (temps complet), **TEMPS_PARTIEL** (temps non complet : moins de 35 heures par semaine), **NON_DEFINI**. Malgré son nom, `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps partiel qu'un agent peut demander sur un poste à temps complet. |
 | `ouvert_aux_militaires` | Facultatif. **OUI** ou **NON**. |
 | `lieu_de_travail` | Obligatoire. Valeurs : **NON_DEFINI, SUR_SITE, TELETRAVAIL**. |
 | `management` | Facultatif. **AVEC** ou **SANS** management. |

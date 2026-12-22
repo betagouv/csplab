@@ -1415,8 +1415,10 @@ class ConditionsInputSerializer(serializers.Serializer):
     )
     temps_travail = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in WorkingTime],
-        help_text="Temps de travail : `TEMPS_PLEIN`, `TEMPS_PARTIEL` (temps "
-        "incomplet) ou `NON_DEFINI`.",
+        help_text="Quotité du poste : `TEMPS_PLEIN` (temps complet), "
+        "`TEMPS_PARTIEL` (temps non complet, moins de 35 heures par semaine) ou "
+        "`NON_DEFINI`. `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps "
+        "partiel qu'un agent peut demander.",
     )
     ouvert_aux_militaires = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in OpenToMilitary],

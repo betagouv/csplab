@@ -68,6 +68,16 @@ class TokenRefreshDocSerializer(serializers.Serializer):
     access = serializers.CharField(read_only=True, help_text=_ACCESS_HELP)
 
 
+_ACCESS_EXAMPLE = "eyJhbGciOiJIUzI1NiJ9.<jeton d'accès>"
+_REFRESH_EXAMPLE = "eyJhbGciOiJIUzI1NiJ9.<jeton de rafraîchissement>"
+
+
+def _example(name: str, value: dict, *, request: bool) -> OpenApiExample:
+    if request:
+        return OpenApiExample(name, value=value, request_only=True)
+    return OpenApiExample(name, value=value, response_only=True, status_codes=["200"])
+
+
 def _missing_fields_response(fields: list[str]) -> OpenApiResponse:
     return OpenApiResponse(
         response=OpenApiTypes.OBJECT,
@@ -92,9 +102,24 @@ obtain_token_schema = extend_schema(
         f"{_REFRESH_LIFETIME}."
     ),
     request=TokenObtainPairDocSerializer,
+    examples=[
+        _example(
+            "Identifiants",
+            {"email": "prenom.nom@exemple.fr", "password": "<mot de passe>"},
+            request=True,
+        ),
+    ],
     responses={
         200: OpenApiResponse(
-            response=TokenObtainPairDocSerializer, description="Jetons obtenus."
+            response=TokenObtainPairDocSerializer,
+            description="Jetons obtenus.",
+            examples=[
+                _example(
+                    "Jetons",
+                    {"access": _ACCESS_EXAMPLE, "refresh": _REFRESH_EXAMPLE},
+                    request=False,
+                )
+            ],
         ),
         400: _missing_fields_response(["email", "password"]),
         401: OpenApiResponse(
@@ -117,9 +142,18 @@ refresh_token_schema = extend_schema(
         "le même : obtenez-en un nouveau avec `POST /api/token` quand il expire."
     ),
     request=TokenRefreshDocSerializer,
+    examples=[
+        _example(
+            "Jeton de rafraîchissement", {"refresh": _REFRESH_EXAMPLE}, request=True
+        )
+    ],
     responses={
         200: OpenApiResponse(
-            response=TokenRefreshDocSerializer, description="Jeton d'accès obtenu."
+            response=TokenRefreshDocSerializer,
+            description="Jeton d'accès obtenu.",
+            examples=[
+                _example("Jeton d'accès", {"access": _ACCESS_EXAMPLE}, request=False)
+            ],
         ),
         400: _missing_fields_response(["refresh"]),
         401: OpenApiResponse(

@@ -20,3 +20,13 @@ def test_contact_section_of_redoc_links_to_tchap_and_ticket_form():
     assert CSPLAB_TCHAP_URL in contact["description"]
     assert CSPLAB_TICKET_FORM_URL in contact["description"]
     assert "{{" not in contact["description"]
+
+
+def test_authentication_section_of_redoc_describes_token_flow_and_rate_limits():
+    (token,) = [
+        tag for tag in settings.SPECTACULAR_SETTINGS["TAGS"] if tag["name"] == "token"
+    ]
+
+    assert "#tag/token/operation/token_create" in token["description"]
+    assert "#tag/token/operation/token_refresh_create" in token["description"]
+    assert "Retry-After" in token["description"]
