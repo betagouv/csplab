@@ -1,4 +1,3 @@
-import type { Activite } from '../types'
 import { screen, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CANDIDATURE_PANEL_ROUTE_NAMES } from '@/router/names'
@@ -24,24 +23,21 @@ describe('candidatureActivites', () => {
     vi.useRealTimers()
   })
 
-  it('lists the three latest activities with their author and age', async () => {
+  it('lists the three latest activities with their author, phrase and age', async () => {
     const requested = vi.fn()
     server.use(candidatureActivites([
       ACTIVITE,
       { ...ACTIVITE, event_name: 'CandidatureEtapeModifiee', utilisateur_prenom: 'Paul', utilisateur_nom: 'Bernard' },
-      { ...ACTIVITE, event_name: 'CandidatureRecue' as Activite['event_name'], utilisateur_prenom: '', utilisateur_nom: '' },
+      { ...ACTIVITE, event_name: 'NoteSupprimee', utilisateur_prenom: '', utilisateur_nom: '' },
     ], requested))
     await renderActivites()
 
     const list = await screen.findByRole('list')
-    const [note, etape, reception] = within(list).getAllByRole('listitem')
-    expect(within(note).getByText('Note ajoutée')).toBeInTheDocument()
-    expect(within(note).getByText('par Marie Dupont')).toBeInTheDocument()
+    const [note, etape, withoutAuthor] = within(list).getAllByRole('listitem')
+    expect(note).toHaveTextContent('Marie Dupont a ajouté une note')
     expect(within(note).getByText('il y a 2 heures')).toBeInTheDocument()
-    expect(within(etape).getByText('Étape modifiée')).toBeInTheDocument()
-    expect(within(etape).getByText('par Paul Bernard')).toBeInTheDocument()
-    expect(within(reception).getByText('Candidature reçue')).toBeInTheDocument()
-    expect(within(reception).queryByText(/^par /)).not.toBeInTheDocument()
+    expect(etape).toHaveTextContent('Paul Bernard a déplacé la candidature')
+    expect(withoutAuthor).toHaveTextContent(/^a supprimé une note/)
     expect(requested).toHaveBeenCalledWith(CANDIDATURE_ALICE, '3')
   })
 
@@ -52,11 +48,11 @@ describe('candidatureActivites', () => {
     await screen.findByText('La candidature n\'a aucune activité')
   })
 
-  it('names an unknown activity with a generic label', async () => {
-    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'TagPose' as Activite['event_name'] }]))
+  it('describes an activity without a phrase generically', async () => {
+    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'ProfilCandidatCree' }]))
     await renderActivites()
 
-    expect(await screen.findByText('Activité')).toBeInTheDocument()
+    expect(await screen.findByRole('listitem')).toHaveTextContent('Marie Dupont a effectué une action')
   })
 
   it('says when the candidature has no activity', async () => {
