@@ -308,6 +308,26 @@ class TestOrganismeLogsView:
         (log,) = response.json()["results"]
         assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
 
+    def test_exposes_the_changed_fields_when_the_log_has_them(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        now = datetime.now(tz=timezone.utc)
+        _organisme_log(
+            organisme,
+            occurred_at=now,
+            details={"changed_fields": ["nom", "gestion_ats"]},
+        )
+        _organisme_log(organisme, occurred_at=now - timedelta(days=1))
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["details"] for log in response.json()["results"]] == [
+            {"changed_fields": ["nom", "gestion_ats"]},
+            {},
+        ]
+
     def test_candidat_names_are_empty(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)

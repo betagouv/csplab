@@ -6,6 +6,7 @@ from django.utils import timezone
 from infrastructure.django_apps.commons.enums import (
     ActorType,
     AuditAction,
+    AuditChangedField,
     AuditDetailCause,
     AuditDetailType,
     AuditRelatedType,
@@ -29,6 +30,7 @@ class AuditLogDetails(TypedDict, total=False):
     old_id: UUID
     old_name: str
     old_color: str
+    changed_fields: list[AuditChangedField]
     cause: AuditDetailCause
     is_private: bool
     rejection_reason: MotifRefus
