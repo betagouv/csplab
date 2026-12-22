@@ -20,7 +20,7 @@ class OpenToMilitary(TextChoices):
 class WorkingTime(TextChoices):
     NON_DEFINI = "Non défini", "Non défini"
     TEMPS_PLEIN = "Temps plein", "Temps plein"
-    TEMPS_PARTIEL = "Temps incomplet", "Temps incomplet"
+    TEMPS_PARTIEL = "Temps non complet", "Temps non complet"
 
 
 class JobVacancy(TextChoices):
