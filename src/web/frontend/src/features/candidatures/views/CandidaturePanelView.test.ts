@@ -15,13 +15,17 @@ import {
   ETAPE_REFUS,
   etapeChangeBody,
   KANBAN_PATH,
+  NOTE,
   ORGANISME_UUID,
   RECRUTEMENT_UUID,
   USER_ORGANISME,
 } from '@/test/fixtures/candidatures'
-import { TAG_TO_RECALL } from '@/test/fixtures/tags'
+import { CONVERSATION, REPLY } from '@/test/fixtures/messages'
+import { TAG_SYNTHESIS, TAG_TO_RECALL } from '@/test/fixtures/tags'
 import { makeUser } from '@/test/fixtures/utilisateur'
-import { candidature, candidatureActivites, candidatureFailure, candidatureListe, etapeChange, etapeChangeFailure, motifRefusUpdate, noteCreation } from '@/test/handlers/candidatures'
+import { candidature, candidatureActivites, candidatureFailure, candidatureListe, candidatureNotes, candidatureTagAddition, etapeChange, etapeChangeFailure, motifRefusUpdate, noteCreation, noteTagAddition } from '@/test/handlers/candidatures'
+import { conversationCreation, reply } from '@/test/handlers/messages'
+import { tags } from '@/test/handlers/tags'
 import { setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -177,6 +181,71 @@ describe('candidaturePanelView', () => {
     expect(await suivi.findByText('Note ajoutée')).toBeInTheDocument()
   })
 
+  it('refreshes the latest activities once a tag is added to the candidature', async () => {
+    server.use(
+      candidature(candidatureUuid => ({ ...candidatureDetail(candidatureUuid), authorized_actions: ['manage_tag_on_application'] })),
+      candidatureTagAddition(() => server.use(candidatureActivites([ACTIVITE]))),
+    )
+    const user = setupUser()
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
+    const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
+    await suivi.findByText('La candidature n\'a aucune activité')
+
+    await user.click(await suivi.findByRole('button', { name: 'Ajouter une étiquette à la candidature' }))
+    await user.click(await screen.findByRole('button', { name: `Ajouter l'étiquette ${TAG_TO_RECALL.name}` }))
+
+    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+  })
+
+  it('refreshes the latest activities once a tag is added to a note', async () => {
+    server.use(
+      candidatureNotes([NOTE]),
+      tags([TAG_SYNTHESIS]),
+      noteTagAddition(() => server.use(candidatureActivites([ACTIVITE]))),
+    )
+    const user = setupUser()
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/notes`])
+    const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
+    await suivi.findByText('La candidature n\'a aucune activité')
+
+    await user.click(await within(panel).findByRole('button', { name: 'Actions sur la note de Marie Dupont' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Ajouter une étiquette' }))
+    await user.click(await screen.findByRole('button', { name: `Ajouter l'étiquette ${TAG_SYNTHESIS.name}` }))
+
+    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+  })
+
+  it('refreshes the latest activities once a conversation is opened with the candidat', async () => {
+    server.use(conversationCreation(CONVERSATION, () => server.use(candidatureActivites([ACTIVITE]))))
+    const user = setupUser()
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/nouveau`])
+    await within(panel).findByText('La candidature n\'a aucune activité')
+
+    await user.type(await within(panel).findByRole('textbox', { name: /Sujet de la conversation/ }), 'Convocation')
+    await user.type(within(panel).getByRole('textbox', { name: 'Écrivez votre message' }), 'Bonjour')
+    await user.click(within(panel).getByRole('button', { name: 'Envoyer' }))
+    expect(await within(panel).findByRole('region', { name: 'Fil de discussion' })).toBeInTheDocument()
+    await user.click(within(panel).getByRole('tab', { name: 'Candidature' }))
+
+    const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
+    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+  })
+
+  it('refreshes the latest activities once a reply is sent to the candidat', async () => {
+    server.use(reply(REPLY, () => server.use(candidatureActivites([ACTIVITE]))))
+    const user = setupUser()
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION.uuid}`])
+    await within(panel).findByText('La candidature n\'a aucune activité')
+
+    await user.type(await within(panel).findByRole('textbox', { name: 'Écrivez votre message' }), REPLY.content)
+    await user.click(within(panel).getByRole('button', { name: 'Envoyer' }))
+    expect(await within(panel).findByText(REPLY.content)).toBeInTheDocument()
+    await user.click(within(panel).getByRole('tab', { name: 'Candidature' }))
+
+    const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
+    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+  })
+
   it('loads the next candidature of the column ahead and moves to it from the bottom bar', async () => {
     const requested = vi.fn()
     server.use(candidature((candidatureUuid) => {
@@ -301,6 +370,20 @@ describe('candidaturePanelView', () => {
 
     expect(await within(panel).findByRole('tab', { name: 'Historique d\'activité', selected: true })).toBeInTheDocument()
     expect(within(panel).queryByRole('complementary', { name: 'Suivi de la candidature' })).not.toBeInTheDocument()
+  })
+
+  it('shows the latest activities when the history tab is opened again', async () => {
+    server.use(candidatureActivites([ACTIVITE]))
+    const user = setupUser()
+    const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/historique`])
+    expect(await within(panel).findByRole('heading', { name: '1 activité récente' })).toBeInTheDocument()
+
+    await user.click(within(panel).getByRole('tab', { name: 'Messages' }))
+    await vi.waitFor(() => expect(within(panel).queryByRole('heading', { name: '1 activité récente' })).not.toBeInTheDocument())
+    server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'MessageCree' }, ACTIVITE]))
+    await user.click(within(panel).getByRole('tab', { name: 'Historique d\'activité' }))
+
+    expect(await within(panel).findByRole('heading', { name: '2 activités récentes' })).toBeInTheDocument()
   })
 
   it('shows the access message when the candidature detail answers not found', async () => {
@@ -483,7 +566,7 @@ describe('candidaturePanelView', () => {
 
   it('reopens on the candidature tab when moving to the next candidature', async () => {
     const user = setupUser()
-    const { router } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages`])
+    const { router } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION.uuid}`])
     const navigation = within(await screen.findByRole('navigation', { name: 'Navigation entre les candidatures de l\'étape' }))
 
     await user.click(navigation.getByRole('button', { name: 'Suivant' }))

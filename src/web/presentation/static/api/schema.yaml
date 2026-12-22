@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: CSPLab API
+  title: API CSPLab
   version: 0.0.1
-  description: 'API publique de CSPLab : offres d''emploi de la fonction publique,
-    métiers, organismes et concours.'
+  description: 'API publique de CSPLab : offres d''emploi de la fonction publique
+    et des établissements publics, métiers, organismes et concours.'
 paths:
   /api/changelog.atom:
     get:
@@ -1739,6 +1739,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TokenObtainPair'
+            examples:
+              Identifiants:
+                value:
+                  email: prenom.nom@exemple.fr
+                  password: <mot de passe>
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/TokenObtainPair'
@@ -1754,6 +1759,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenObtainPair'
+              examples:
+                Jetons:
+                  value:
+                    access: eyJhbGciOiJIUzI1NiJ9.<jeton d'accès>
+                    refresh: eyJhbGciOiJIUzI1NiJ9.<jeton de rafraîchissement>
           description: Jetons obtenus.
           headers:
             X-RateLimit-Limit:
@@ -1844,6 +1854,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TokenRefresh'
+            examples:
+              JetonDeRafraîchissement:
+                value:
+                  refresh: eyJhbGciOiJIUzI1NiJ9.<jeton de rafraîchissement>
+                summary: Jeton de rafraîchissement
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/TokenRefresh'
@@ -1859,6 +1874,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenRefresh'
+              examples:
+                JetonD'accès:
+                  value:
+                    access: eyJhbGciOiJIUzI1NiJ9.<jeton d'accès>
+                  summary: Jeton d'accès
           description: Jeton d'accès obtenu.
           headers:
             X-RateLimit-Limit:
@@ -2135,26 +2155,19 @@ paths:
       operationId: v1_metiers_list
       description: |2-
 
-        # API de consultation des métiers de la Fonction Publique
-
-        Cette API retourne la liste paginée des métiers, triée par `code_emploi_csp`
+        Retourne la liste paginée des métiers, triée par `code_emploi_csp`
         puis par identifiant : l'ordre ne change pas d'un appel à l'autre. Les métiers
         peuvent être filtrés selon leur domaine fonctionnel (`domaine`), leur code
         (`code_emploi_csp`), leur statut (`actif`) et leur versant (`versant`). Sans
         filtre, tous les métiers sont renvoyés, actifs ou archivés.
 
         Le champ `code_emploi_csp` d'un métier est la valeur à renseigner dans
-        `profession.metier` de l'API d'ingestion d'offres, et `referentiel` celle de
-        `profession.referentiel`. Ce code vient du RMFP (« Code CSP ») : plusieurs
-        métiers peuvent partager le même code.
+        `profession.metier` de
+        [`POST /api/v1/offres/creer_modifier`][creer_modifier],
+        et `referentiel` celle de `profession.referentiel`. Ce code vient du RMFP
+        (« Code CSP ») : plusieurs métiers peuvent partager le même code.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
+        [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 
         **Limites d'appels**
 
@@ -2435,10 +2448,8 @@ paths:
       operationId: v1_offres_list
       description: |2-
 
-        # API de consultation des offres d'emploi de la Fonction Publique
-
-        Cette API retourne la liste des offres correspondant à une recherche selon les
-        critères suivants :
+        Retourne la liste des offres d'emploi de la fonction publique et des établissements
+        publics correspondant à une recherche selon les critères suivants :
 
         - `actif` — candidature active / archivée
         - `categorie` — une ou plusieurs catégories (ex. `A,B`) ; une offre est
@@ -2474,14 +2485,6 @@ paths:
         `criteres`, `date_creation` et `date_mise_a_jour` ne sont pas renvoyés, et
         `conditions` ne contient que les salaires. `contacts` et `email_candidature` ne
         sont jamais renvoyés par cette route.
-
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
 
         **Limites d'appels**
 
@@ -3893,9 +3896,7 @@ paths:
       operationId: v1_offres_creer_modifier_create
       description: |2-
 
-        # API d'ingestion d'offres d'emploi de la Fonction Publique
-
-        Cette API permet de créer ou mettre à jour, entre 1 et 100 offres d'emploi à la fois, via un payload JSON.
+        Crée ou met à jour entre 1 et 100 offres d'emploi à la fois, via un payload JSON.
 
         - Les offres sont identifiées par leur `identification.reference` et le `source_id` de l'appel.
         - Une offre existante est mise à jour, une offre inconnue est créée.
@@ -3903,7 +3904,7 @@ paths:
         - Une offre archivée renvoyée est réactivée.
         - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
-        # Référence générée automatiquement
+        ### Référence générée automatiquement
 
         Si vous n'avez pas de référence pour une offre, envoyez `"auto"` dans `identification.reference`. CSPLab génère alors une référence au format `CSP-AAAA-NNNNNN` (année, puis numéro séquentiel), par exemple `CSP-2026-000042`. La séquence est commune à toutes les sources et repart de 1 chaque année.
 
@@ -3915,21 +3916,15 @@ paths:
 
         Le format `CSP-AAAA-NNNNNN` est réservé aux références générées par CSPLab. Une référence à ce format n'est acceptée que pour mettre à jour une offre existante de la source. Sinon, l'offre est rejetée dans `errors`.
 
-        # Organisme de l'offre
+        ### Organisme de l'offre
 
-        Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se retrouvent avec `GET /api/v1/organismes` (filtres `nom` et `siret`).
+        Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se retrouvent avec [`GET /api/v1/organismes`][organismes] (filtres `nom` et `siret`).
 
-        # Consulter les offres transmises
+        ### Consulter les offres transmises
 
-        Sur l'environnement de démonstration uniquement, les offres transmises peuvent être consultées dans l'interface « Fret » : https://demo.csplab.incubateur.net/fret
+        Sur l'environnement de démonstration uniquement, les offres transmises peuvent être consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret).
 
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque utilisateur.
-
-        # Limitations
-
-        Le nombre d'offres transmises par appel à l'API est limité à 100.
+        [organismes]: #tag/organismes/operation/v1_organismes_list
 
         **Limites d'appels**
 
@@ -4057,22 +4052,15 @@ paths:
       operationId: v1_offres_sources_list
       description: |2-
 
-        # API de consultation des offres d'une source
-
-        Cette API retourne, paginée, la liste des offres d'emploi actives (non archivées)
-        rattachées à la source identifiée par son `uuid`. Une offre archivée n'est plus
-        renvoyée ; renvoyée à `POST /api/v1/offres/creer_modifier`, elle est réactivée.
+        Retourne, paginée, la liste des offres d'emploi actives (non archivées) rattachées à
+        la source identifiée par son `uuid`. Une offre archivée n'est plus renvoyée ; renvoyée
+        à [`POST /api/v1/offres/creer_modifier`][creer_modifier],
+        elle est réactivée.
 
         L'accès à une source non autorisée pour l'utilisateur authentifié renvoie une
         erreur `403`.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
+        [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 
         **Limites d'appels**
 
@@ -4193,9 +4181,7 @@ paths:
       operationId: v1_organismes_list
       description: |2-
 
-        # API de consultation des organismes de la Fonction Publique
-
-        Cette API retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
+        Retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
         GIPCDG et DILA). Les organismes supprimés ne sont pas renvoyés. La liste est triée
         par `nom`, puis par `id`.
 
@@ -4208,17 +4194,12 @@ paths:
         - `referentiel` — référentiel source : `FINESS`, `GIPCDG` ou `DILA`.
 
         Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le bloc
-        `organisation` de l'API d'ingestion d'offres.
+        `organisation` de
+        [`POST /api/v1/offres/creer_modifier`][creer_modifier].
 
-        Une page au-delà de la dernière renvoie une erreur 404.
+        Une page au-delà de la dernière renvoie une erreur `404`.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
+        [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 
         **Limites d'appels**
 
@@ -8299,11 +8280,14 @@ components:
       type: apiKey
       in: header
       name: Authorization
-      description: 'API key authentication. Use the format: `Api-Key <key>`.'
+      description: 'Clé d''API fournie par l''équipe CSPLab, à envoyer dans l''en-tête
+        `Authorization: Api-Key <clé>`.'
     jwtAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: 'Jeton d''accès obtenu avec `POST /api/token`, à envoyer dans l''en-tête
+        `Authorization: Bearer <jeton>`.'
   headers:
     X-RateLimit-Limit:
       schema:
@@ -8344,25 +8328,89 @@ tags:
   x-traitTag: true
 - name: token
   x-displayName: Authentification
-  description: Gestion de l'authentification
+  description: |
+    Chaque appel s'authentifie dans l'en-tête `Authorization`. Les routes de documentation
+    et l'obtention d'un jeton ne demandent pas d'authentification. Chaque route indique les
+    modes qu'elle accepte dans sa ligne « Authentification ».
+
+    | Mode | Valeur de l'en-tête `Authorization` | Comment l'obtenir |
+    |---|---|---|
+    | Jeton JWT (`jwtAuth`) | `Bearer <jeton>` | Avec l'email et le mot de passe du compte, via [`POST /api/token`](#tag/token/operation/token_create) |
+    | Clé d'API (`ApiKeyAuth`) | `Api-Key <clé>` | Fournie par l'équipe CSPLab |
+
+    ## Utiliser un jeton JWT
+
+    1. **Obtenir les jetons** : envoyez `email` et `password` à
+       [`POST /api/token`](#tag/token/operation/token_create). La réponse contient un jeton
+       d'accès (`access`), de courte durée, et un jeton de rafraîchissement (`refresh`).
+    2. **Appeler l'API** : envoyez le jeton d'accès dans l'en-tête
+       `Authorization: Bearer <access>`. Réutilisez-le jusqu'à son expiration plutôt que
+       d'en demander un nouveau à chaque appel.
+    3. **Renouveler le jeton d'accès** : quand une route renvoie `401` avec le code
+       `token_not_valid`, envoyez le jeton de rafraîchissement à
+       [`POST /api/token/refresh`](#tag/token/operation/token_refresh_create) pour obtenir
+       un nouveau jeton d'accès, puis rejouez l'appel.
+    4. **Recommencer** : quand le jeton de rafraîchissement expire à son tour, revenez à
+       l'étape 1.
+
+    ```bash
+    # 1. Obtenir les jetons
+    curl -X POST https://csplab.beta.gouv.fr/api/token \
+      -H "Content-Type: application/json" \
+      -d '{"email": "prenom.nom@exemple.fr", "password": "<mot de passe>"}'
+
+    # 2. Appeler l'API avec le jeton d'accès
+    curl https://csplab.beta.gouv.fr/api/v1/offres \
+      -H "Authorization: Bearer <access>"
+
+    # 3. Renouveler le jeton d'accès
+    curl -X POST https://csplab.beta.gouv.fr/api/token/refresh \
+      -H "Content-Type: application/json" \
+      -d '{"refresh": "<refresh>"}'
+    ```
+
+    Un compte peut être restreint à des adresses IP : depuis une autre adresse, les appels
+    sont refusés avec `401`. Le [guide de l'API](/pages/guide_api) détaille cette
+    restriction et la révocation des jetons.
+
+    ## Limites d'appels
+
+    Le nombre d'appels est plafonné pour préserver le service. Les limites s'appliquent par
+    fenêtre de temps (minute, heure ou jour) et dépendent du mode d'authentification. La
+    section « Limites d'appels » de chaque route donne ses plafonds et ce qui est décompté :
+    par compte, par clé d'API ou par adresse IP.
+
+    - Chaque réponse porte les en-têtes `X-RateLimit-Limit`, `X-RateLimit-Remaining` et
+      `X-RateLimit-Reset` de la limite la plus proche d'être atteinte, sauf quand l'en-tête
+      `Authorization` porte un jeton ou une clé d'API invalides : ce `401` n'a pas ces
+      en-têtes.
+    - Au-delà d'une limite, l'API renvoie `429` avec l'en-tête `Retry-After` : le nombre de
+      secondes à attendre avant de réessayer. Respectez ce délai plutôt que de réessayer en
+      boucle.
+    - Les authentifications refusées sont aussi limitées, par adresse IP : au-delà, l'API
+      renvoie `429`, même avec des identifiants corrects.
+    - Pour rester sous les limites, réutilisez le jeton d'accès, surveillez
+      `X-RateLimit-Remaining` et regroupez les envois : `POST /api/v1/offres/creer_modifier`
+      accepte jusqu'à 100 offres par appel.
 - name: concours
   x-displayName: Concours
-  description: Ingestion des concours par import de fichiers CSV
+  description: Import des concours à partir de fichiers CSV.
 - name: offres
   x-displayName: Offres
-  description: Offres d'emploi de la Fonction Publique
+  description: Offres d'emploi de la fonction publique et des établissements publics.
 - name: metiers
   x-displayName: Métiers
-  description: Métiers du Référentiel des Métiers de la Fonction Publique
+  description: Métiers du répertoire des métiers de la fonction publique.
 - name: fake-ts
   x-displayName: Simulation Talentsoft
-  description: Endpoints de simulation au format Talentsoft
+  description: Routes qui simulent l'API Talentsoft.
 - name: organismes
   x-displayName: Organismes
-  description: Organismes de la Fonction Publique
+  description: Organismes publics employeurs, issus des référentiels FINESS, GIPCDG
+    et DILA.
 - name: talentsoft_organisme
   x-displayName: Organismes Talentsoft
-  description: Organismes au format Talentsoft
+  description: Organismes au format Talentsoft.
 - name: documentation
   x-displayName: Markdown, JSON et Atom
   description: Le changelog et le guide de l'API en formats bruts, pour les outils

@@ -68,5 +68,6 @@ def add_note_tag(
                 "name": tag.name,
                 "related_type": AuditRelatedType.NOTE,
                 "related_id": note_id,
+                "is_private": note.est_privee,
             },
         )

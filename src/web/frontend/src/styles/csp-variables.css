@@ -61,7 +61,7 @@
   --csp-surface-border-color: var(--border-default-grey);
   --csp-surface-radius: 0;
 
-  /* Shadows by role, from the ui-kit of La Suite numérique. Raised: an element that one moves, such as a kanban card
+  /* Shadows by role. Raised: an element that one moves, such as a kanban card
      or a sortable list item; on hover it takes the hover shadow, and while dragged the element left in place has no
      shadow and half opacity. Overlap: a menu, a list of options, a tooltip or a notification. Lifted: a dialog, a
      drawer or the sidebar on a phone */
@@ -81,7 +81,7 @@
   --csp-lifted-radius: 0;
 
   /* Motion by role, with the keyframes of motion.css. The outline of a dropped card shows where it landed, so it
-     plays under reduced motion. The other roles take the durations and curves of La Suite numérique in the media query
+     plays under reduced motion. The other roles take the durations and curves in the media query
      below, and have no animation under reduced motion */
   --csp-motion-easing-enter: cubic-bezier(0.33, 1, 0.68, 1);
   --csp-motion-easing-exit: cubic-bezier(0.32, 0, 0.67, 0);

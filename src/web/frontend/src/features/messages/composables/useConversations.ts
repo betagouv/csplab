@@ -45,6 +45,7 @@ export function useCreateConversation(candidature: MaybeRefOrGetter<CandidatureP
     onSuccess: (conversation, { target }) => {
       prependToList(target, conversation)
       void queryCache.invalidateQueries({ key: candidatureKeys.conversations(target), exact: true })
+      void queryCache.invalidateQueries({ key: candidatureKeys.activites(target) })
     },
   })
 

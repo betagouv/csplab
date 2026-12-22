@@ -11,6 +11,7 @@ from config import api_docs
 from config.logger_names import LoggerName
 from config.settings._database import database_config
 from config.settings._keys import require_min_key_length
+from presentation.ingestion.openapi import REDOC_SETTINGS
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -435,17 +436,8 @@ CSPLAB_TCHAP_URL = api_docs.CSPLAB_TCHAP_URL
 CSPLAB_TICKET_FORM_URL = api_docs.CSPLAB_TICKET_FORM_URL
 
 
-def _doc_api_markdown(filename: str) -> str:
-    doc = api_docs.read_api_doc(STATIC_DIR / "api" / filename)
-    return doc.partition("\n")[2].lstrip()
-
-
 SPECTACULAR_SETTINGS = {
-    "TITLE": "CSPLab API",
-    "DESCRIPTION": (
-        "API publique de CSPLab : offres d'emploi de la fonction publique, "
-        "métiers, organismes et concours."
-    ),
+    **REDOC_SETTINGS,
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "PREPROCESSING_HOOKS": [
@@ -468,84 +460,6 @@ SPECTACULAR_SETTINGS = {
         "AuditDetailTypeEnum": (
             "infrastructure.django_apps.commons.enums.AuditDetailType"
         ),
-    },
-    "TAGS": [
-        # Sections de documentation sans endpoint, affichées dans le menu de Redoc.
-        # Le titre du fichier est retiré, Redoc affichant déjà x-displayName.
-        {
-            "name": "changelog",
-            "x-displayName": "Derniers changements",
-            "x-traitTag": True,
-            # Description added by PublicSchemaView from changelog_api.d/.
-        },
-        {
-            "name": "token",
-            "x-displayName": "Authentification",
-            "description": "Gestion de l'authentification",
-        },
-        {
-            "name": "concours",
-            "x-displayName": "Concours",
-            "description": "Ingestion des concours par import de fichiers CSV",
-        },
-        {
-            "name": "offres",
-            "x-displayName": "Offres",
-            "description": "Offres d'emploi de la Fonction Publique",
-        },
-        {
-            "name": "metiers",
-            "x-displayName": "Métiers",
-            "description": "Métiers du Référentiel des Métiers de la Fonction Publique",
-        },
-        {
-            "name": "fake-ts",
-            "x-displayName": "Simulation Talentsoft",
-            "description": "Endpoints de simulation au format Talentsoft",
-        },
-        {
-            "name": "organismes",
-            "x-displayName": "Organismes",
-            "description": "Organismes de la Fonction Publique",
-        },
-        {
-            "name": "talentsoft_organisme",
-            "x-displayName": "Organismes Talentsoft",
-            "description": "Organismes au format Talentsoft",
-        },
-        {
-            "name": "documentation",
-            "x-displayName": "Markdown, JSON et Atom",
-            "description": (
-                "Le changelog et le guide de l'API en formats bruts, pour les outils "
-                "et les assistants IA. Routes publiques, sans authentification."
-            ),
-        },
-        {
-            "name": "contact",
-            "x-displayName": "Aide et contact",
-            "x-traitTag": True,
-            "description": _doc_api_markdown("contact_api.md"),
-        },
-    ],
-    # Menu groups in Redoc: a tag left out of every group is hidden.
-    "EXTENSIONS_ROOT": {
-        "x-tagGroups": [
-            {"name": "Présentation", "tags": ["changelog", "contact"]},
-            {
-                "name": "Référence des routes",
-                "tags": [
-                    "token",
-                    "offres",
-                    "metiers",
-                    "organismes",
-                    "concours",
-                    "fake-ts",
-                    "talentsoft_organisme",
-                ],
-            },
-            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
-        ]
     },
 }
 

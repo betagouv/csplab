@@ -39,13 +39,15 @@ def remove_note_tag(
     candidature_service.check_accessible(PermissionAction.UPDATE_NOTE)
 
     with transaction.atomic():
-        if (
-            not NoteModel.objects.by_candidature_author_and_id(
+        est_privee = (
+            NoteModel.objects.by_candidature_author_and_id(
                 candidature_id, utilisateur.username, note_id
             )
             .select_for_update()
-            .exists()
-        ):
+            .values_list("est_privee", flat=True)
+            .first()
+        )
+        if est_privee is None:
             raise NoteIntrouvable(note_id)
 
         deleted, _ = NoteTagModel.objects.by_note_and_tag(note_id, tag_id).delete()
@@ -65,5 +67,6 @@ def remove_note_tag(
                 "name": TagModel.objects.by_id(organisme_id, tag_id)
                 .values_list("name", flat=True)
                 .first(),
+                "is_private": est_privee,
             },
         )

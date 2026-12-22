@@ -13,6 +13,17 @@
     text-decoration: underline;
 }
 
+/* Links written in descriptions are underlined, like DSFR links. */
+.csplab-redoc a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.csplab-redoc a:not([class]):hover {
+    text-decoration-thickness: 2px;
+}
+
 .csplab-redoc ul,
 .csplab-redoc ol {
     --ul-start: 0;
@@ -44,15 +55,27 @@
     margin: 0;
 }
 
-.csplab-redoc .redoc-markdown h2 {
+/* Headings written in descriptions carry no class: DSFR sizes them like page titles. */
+.csplab-redoc h2:not([class]) {
     font-size: 1.5rem;
     line-height: 2rem;
 }
 
-.csplab-redoc .redoc-markdown h3 {
+.csplab-redoc h3:not([class]) {
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+.csplab-redoc h4:not([class]) {
     font-size: 1.125rem;
     line-height: 1.5rem;
-    margin-top: 1.5rem;
+}
+
+/* Redoc leaves the size of its "Réponses" and right panel headings to DSFR. */
+.csplab-redoc h3[class] {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
 }
 
 /* DSFR tints every button on hover and click, overriding Redoc backgrounds. */

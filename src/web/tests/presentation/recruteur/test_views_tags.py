@@ -638,6 +638,9 @@ class TestDeleteTag:
             organisme=superviseur_organisme, category=TagCategory.NOTE
         )
         kept = NoteTagDjangoFactory(tag=tag, note__candidature=candidature)
+        kept_private = NoteTagDjangoFactory(
+            tag=tag, note__candidature=candidature, note__est_privee=True
+        )
         NoteTagDjangoFactory()
         NoteTagDjangoFactory(
             tag=tag,
@@ -650,19 +653,27 @@ class TestDeleteTag:
         )
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
-        (log,) = AuditLogModel.objects.filter(action=AuditAction.NOTE_TAG_DETACHED)
-        assert (log.object_type, log.object_id) == (
-            ObjectType.CANDIDATURE,
-            candidature.pk,
-        )
-        assert log.details == {
-            "type": "tag",
-            "id": str(tag.id),
-            "name": tag.name,
-            "related_type": "note",
-            "related_id": str(kept.note_id),
-            "cause": "suppression",
+        logs = AuditLogModel.objects.filter(action=AuditAction.NOTE_TAG_DETACHED)
+        assert {(log.object_type, log.object_id) for log in logs} == {
+            (ObjectType.CANDIDATURE, candidature.pk)
         }
+        assert sorted(
+            (log.details for log in logs), key=lambda d: d["related_id"]
+        ) == sorted(
+            (
+                {
+                    "type": "tag",
+                    "id": str(tag.id),
+                    "name": tag.name,
+                    "related_type": "note",
+                    "related_id": str(note_tag.note_id),
+                    "cause": "suppression",
+                    "is_private": is_private,
+                }
+                for note_tag, is_private in [(kept, False), (kept_private, True)]
+            ),
+            key=lambda d: d["related_id"],
+        )
 
     def test_logs_a_detachment_for_each_active_recrutement_agent_only(
         self, authenticated_client, superviseur_organisme

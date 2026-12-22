@@ -57,6 +57,26 @@ if (hasErrorCode(submitError, 'siret_already_exists')) {
 - On teste le code par `hasErrorCode`, pas le statut. `isHttpStatus` sert pour le 401, les pages 403 et 404, et le choix de garder une fenêtre ouverte : on la ferme sur une 4xx, on la garde ouverte sur une 5xx ou une erreur réseau.
 - Les erreurs des champs sont dans `error.fields`, par nom de champ, avec les textes du back.
 
+## États d'une zone de données
+
+Une zone de données met en œuvre la décision [« États d'une zone de données »](../user-interface-decisions/UIDR-008-data-zone-states.md) avec les composants du kit :
+
+- `CspAsyncSection` affiche le squelette de son slot `skeleton` pendant le chargement, puis l'erreur ou le contenu. Sa prop `minHeight` fixe la hauteur minimale du contenu attendu, à ajuster quand ce contenu évolue. `CspAsyncSection` annonce le chargement aux lecteurs d'écran (`role="status"`).
+- `useMinimumPending` garde le squelette affiché pendant une durée minimale.
+- `CspErrorState` affiche l'erreur et l'annonce (`role="alert"`). Son slot `action`, ou `error-action` dans `CspAsyncSection`, contient le moyen d'en sortir, par exemple un bouton qui appelle le `refetch` de la requête.
+- `CspEmptyState` affiche l'état vide, avec l'action qui y remédie dans son slot `action`.
+
+## Largeur d'une page
+
+`CspPageContainer` reçoit la largeur du contenu par sa prop `width`, selon les décisions [« Largeur de contenu des pages »](../user-interface-decisions/UIDR-005-page-content-width.md) et [« Une largeur pour les tableaux très larges »](../user-interface-decisions/UIDR-010-very-wide-tables-width.md) :
+
+- `reading` pour la lecture ;
+- `wide`, par défaut, pour les tableaux denses ;
+- `large` pour les tableaux très larges ;
+- `full` pour une surface qui défile dans sa zone.
+
+Les largeurs et la gouttière sont les variables `--csp-page-container-*` de `styles/csp-variables.css`. `CspPageContainer` déclare le conteneur `page` : un composant adapte sa mise en page par `@container page`, et une colonne latérale passe sous le contenu principal à `max-width: 64rem`.
+
 ## CSS
 
 - Un composant a un bloc `<style scoped lang="scss">`. Reka ne transmet pas l'attribut des styles scoped au contenu d'un menu, d'un popover, d'une liste de choix, d'une infobulle ou d'une notification : ces règles vont dans un bloc sans `scoped`, dont chaque sélecteur commence par la classe du composant.
@@ -66,7 +86,7 @@ if (hasErrorCode(submitError, 'siret_already_exists')) {
 
 ### Variables CSS
 
-On nomme les variables CSS sur trois niveaux, selon la décision [« Un seul dessin par rôle »](../user-interface-decisions/DDR-007-one-design-per-role.md).
+On nomme les variables CSS sur trois niveaux, selon la décision [« Un seul dessin par rôle »](../user-interface-decisions/UIDR-007-one-design-per-role.md).
 
 - Les primitives sont les tokens du DSFR (`styles/dsfr-tokens-options.css`, `styles/dsfr-tokens-decisions.css`) et les échelles du kit : `--csp-space-*`, `--csp-font-size-*`, `--csp-font-weight-*`, `--csp-line-height-*`, `--csp-z-*`, `--csp-motion-easing-*`, `--csp-motion-duration-*`.
 - Le nom d'une variable de rôle suit la forme `--csp-<rôle>-<propriété>`, avec l'état en dernier (`--csp-raised-shadow-hover`). Sa valeur est une primitive, une autre variable de rôle, ou une valeur écrite quand aucune échelle ne la donne.
@@ -75,6 +95,8 @@ On nomme les variables CSS sur trois niveaux, selon la décision [« Un seul des
 - Un composant lit une variable de rôle quand la valeur a le même sens ailleurs dans l'interface, et une variable de composant quand la valeur lui appartient. Un rôle a sa variable dès que deux composants écrivent la même valeur pour lui.
 - `styles/csp-variables.css` déclare les variables de rôle, avec le thème sombre et les media queries, et les variables de composant que lisent plusieurs composants. Le commentaire au-dessus du bloc d'un rôle définit ce rôle. Un composant déclare une variable de composant qu'il est seul à lire.
 - Un parent règle une variable de composant de son enfant sur son propre sélecteur, comme `CandidaturePanelView.vue` règle `--csp-drawer-padding-inline` pour `CspDrawer`. L'enfant la lit avec une valeur de repli et ne la déclare pas.
+
+`styles/csp-variables.css` déclare le mouvement de chaque rôle dans une variable `--csp-motion-*`, selon la décision [« Mouvement réglé par rôle »](../user-interface-decisions/UIDR-004-motion-by-role.md). Les animations, tirées de `styles/motion.css`, et les durées sont dans la media query `prefers-reduced-motion: no-preference`. Hors de cette media query, une animation vaut `none` et une durée `0ms`, sauf `--csp-motion-raised-drop`, le contour de la carte déposée. `CspToast` garde le balayage qui ferme une notification. Un composant animé lit une variable de rôle, ou en ajoute une dans `styles/csp-variables.css`.
 
 `styles/csp-variables.test.ts` échoue quand un nom `--csp-*` écrit dans `src/` n'a pas de déclaration, et quand un fichier hors de `styles/` déclare une variable de `styles/csp-variables.css`.
 
