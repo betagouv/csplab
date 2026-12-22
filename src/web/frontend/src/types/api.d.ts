@@ -968,9 +968,10 @@ export interface components {
          *     * `error` - error
          *     * `siret_already_exists` - siret_already_exists
          *     * `agent_already_attached` - agent_already_attached
+         *     * `own_role_not_modifiable` - own_role_not_modifiable
          * @enum {string}
          */
-        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached";
+        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached" | "own_role_not_modifiable";
         /**
          * @description * `vert` - Vert
          *     * `menthe` - Menthe
