@@ -800,6 +800,8 @@ export interface components {
             old_color?: string;
             cause?: components["schemas"]["CauseEnum"];
             is_private?: boolean;
+            rejection_reason?: components["schemas"]["MotifRefusEnum"];
+            old_rejection_reason?: string;
         };
         /**
          * @description * `get_organisme` - get_organisme

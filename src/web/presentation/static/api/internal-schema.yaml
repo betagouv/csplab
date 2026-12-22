@@ -6869,6 +6869,10 @@ components:
           $ref: '#/components/schemas/CauseEnum'
         is_private:
           type: boolean
+        rejection_reason:
+          $ref: '#/components/schemas/MotifRefusEnum'
+        old_rejection_reason:
+          type: string
     AuthorizedActionsEnum:
       enum:
       - get_organisme
