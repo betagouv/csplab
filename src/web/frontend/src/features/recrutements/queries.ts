@@ -25,6 +25,8 @@ export const recrutementActivitiesQuery = defineQueryOptions((params: Recrutemen
   return {
     key: recrutementKeys.activitiesPage(params),
     query: () => getRecrutementActivities(params),
+    // any action adds a line, so the history is fetched each time it opens
+    staleTime: 0,
     placeholderData: previous => previous,
   }
 })

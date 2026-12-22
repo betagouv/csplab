@@ -2,12 +2,12 @@ import { screen } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
-import { KANBAN_PATH, ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
+import { ACTIVITE, KANBAN_PATH, ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
 import { MEMBRE_EQUIPE, SECOND_MEMBRE_EQUIPE } from '@/test/fixtures/equipe'
 import { RECRUTEMENTS_ACTIFS } from '@/test/fixtures/recrutements'
 import { makeUser } from '@/test/fixtures/utilisateur'
 import { equipe } from '@/test/handlers/equipe-recrutement'
-import { recrutementDetail, recrutementDetailPending, recrutementsActifs } from '@/test/handlers/recrutements'
+import { recrutementActivities, recrutementDetail, recrutementDetailPending, recrutementsActifs } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -107,6 +107,19 @@ describe('recrutementView', () => {
 
     expect(await screen.findByRole('tab', { name: 'Historique d\'activité', selected: true })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Toutes les activités de ce recrutement' })).toBeInTheDocument()
+  })
+
+  it('shows the latest activities when the history tab is opened again', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([USER_ORGANISME]))
+    server.use(recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_logs'] }), recrutementActivities([ACTIVITE]))
+    const { router } = await renderWithApp(RouterView, { route: HISTORIQUE_PATH })
+    expect(await screen.findByText('1 activité')).toBeInTheDocument()
+
+    await router.push(KANBAN_PATH)
+    server.use(recrutementActivities([{ ...ACTIVITE, event_name: 'MessageCree' }, ACTIVITE]))
+    await router.push(HISTORIQUE_PATH)
+
+    expect(await screen.findByText('2 activités')).toBeInTheDocument()
   })
 
   it('refuses access to the history tab url without the right to list the activities', async () => {
