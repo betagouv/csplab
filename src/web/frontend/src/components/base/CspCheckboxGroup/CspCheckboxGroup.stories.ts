@@ -182,33 +182,19 @@ export const NoLabel: Story = {
 export const Sizes: Story = {
   render: () => ({
     components: { CspCheckboxGroup },
+    setup() {
+      return { sizes: ['sm', 'md', 'lg'] }
+    },
     template: `
-      <div style="display: flex; gap: 3rem; align-items: flex-start;">
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; color: var(--text-mention-grey);">sm</span>
+      <StoryExamples direction="row">
+        <StoryExample v-for="size in sizes" :key="size" :label="size">
           <CspCheckboxGroup
             :model-value="['a']"
             :options="[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]"
-            size="sm"
+            :size="size"
           />
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; color: var(--text-mention-grey);">md</span>
-          <CspCheckboxGroup
-            :model-value="['a']"
-            :options="[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]"
-            size="md"
-          />
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; color: var(--text-mention-grey);">lg</span>
-          <CspCheckboxGroup
-            :model-value="['a']"
-            :options="[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]"
-            size="lg"
-          />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {

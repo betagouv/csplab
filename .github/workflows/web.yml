@@ -260,7 +260,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -272,3 +272,4 @@ jobs:
       - uses: ./.github/actions/scalingo-deploy
         with:
           branch: main-web
+          ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}

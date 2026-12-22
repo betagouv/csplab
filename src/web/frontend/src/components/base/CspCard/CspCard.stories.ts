@@ -104,7 +104,7 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args">
           <p>Contenu principal de la carte, placé dans le slot par défaut.</p>
 
@@ -113,7 +113,7 @@ const meta = {
             <CspButton label="Secondaire" variant="secondary" />
           </template>
         </CspCard>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -133,9 +133,9 @@ export const TitleAndDescription: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args" />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -152,11 +152,11 @@ export const WithLink: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args">
           <p>La carte entière est cliquable : titre bleu et flèche signalent l'interactivité.</p>
         </CspCard>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -168,7 +168,7 @@ export const WithStartAndEnd: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args">
           <template #start>
             <!-- Placeholder : remplacer par de futurs CspTag / CspBadge -->
@@ -183,7 +183,7 @@ export const WithStartAndEnd: Story = {
             <span>Information méta</span>
           </template>
         </CspCard>
-      </div>
+      </StoryExamples>
 
       <style>
         .csp-card-story-placeholder {
@@ -207,7 +207,7 @@ export const Composition: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args" :title="null" :description="null">
           <template #title>
             Titre via slot
@@ -222,7 +222,7 @@ export const Composition: Story = {
             <CspButton label="Libellé" variant="primary" />
           </template>
         </CspCard>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -234,7 +234,7 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xl">
+      <StoryExamples narrow>
         <CspCard
           v-for="v in variants"
           :key="v"
@@ -243,7 +243,7 @@ export const Variants: Story = {
           :title="v"
           description="Contenu de démonstration."
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -255,7 +255,7 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xl">
+      <StoryExamples narrow>
         <CspCard
           v-for="s in sizes"
           :key="s"
@@ -264,7 +264,7 @@ export const Sizes: Story = {
           :title="'size: ' + s"
           description="Contenu de démonstration."
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }

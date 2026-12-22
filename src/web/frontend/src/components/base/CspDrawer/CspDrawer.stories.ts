@@ -244,7 +244,7 @@ const meta = {
           />
         </template>
 
-        <p class="text-sm">
+        <p>
           Contenu principal du tiroir, placé dans le slot par défaut
         </p>
 
@@ -282,7 +282,7 @@ export const Sides: Story = {
       return { args, sides }
     },
     template: `
-      <div class="flex gap-6 flex-wrap">
+      <StoryExamples direction="row">
         <CspDrawer
           v-for="s in sides"
           :key="s"
@@ -296,9 +296,9 @@ export const Sides: Story = {
             />
           </template>
 
-          <p class="text-sm">Side: <strong>{{ s }}</strong></p>
+          <p>Side: <strong>{{ s }}</strong></p>
         </CspDrawer>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -311,7 +311,7 @@ export const Sizes: Story = {
       return { args, sizes }
     },
     template: `
-      <div class="flex gap-6 flex-wrap">
+      <StoryExamples direction="row">
         <CspDrawer
           v-for="s in sizes"
           :key="s"
@@ -325,9 +325,9 @@ export const Sizes: Story = {
             />
           </template>
 
-          <p class="text-sm">Size: <strong>{{ s }}</strong></p>
+          <p>Size: <strong>{{ s }}</strong></p>
         </CspDrawer>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -362,7 +362,7 @@ export const WithStart: Story = {
           </DialogClose>
         </template>
 
-        <p class="text-sm">
+        <p>
           Le slot start place une action avant le titre, par exemple un retour qui remplace le bouton de fermeture.
         </p>
       </CspDrawer>
@@ -393,7 +393,7 @@ export const WithEnd: Story = {
           />
         </template>
 
-        <p class="text-sm">
+        <p>
           Le slot end place des actions à droite du titre, avant le bouton de fermeture.
         </p>
       </CspDrawer>
