@@ -662,6 +662,10 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 MAX_LOCALISATIONS_PER_OFFER = 50
 
 INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
+DUPLICATE_CATEGORY = "Une même catégorie ne peut figurer qu'une fois."
+MULTIPLE_CATEGORIES_NOT_ALLOWED = (
+    "Une seule catégorie est autorisée par offre pour cette source."
+)
 
 _OPTIONAL_HELP_TEXT = "Facultatif : omis ou `null` s'il n'y a pas de valeur."
 
@@ -1578,9 +1582,10 @@ class OffersInputSerializer(serializers.Serializer):
         allow_empty=False,
         error_messages={"empty": "Au moins une catégorie est obligatoire."},
         help_text="Catégories hiérarchiques de l'offre, au moins une, enregistrées "
-        "dans l'ordre d'envoi (doublons retirés) : "
+        "dans l'ordre d'envoi, sans doublon : "
         + ", ".join(f"`{c.name}` ({c.label})" for c in Category)
-        + ".",
+        + ". Une seule catégorie par offre, sauf pour les sources autorisées à en "
+        "envoyer plusieurs.",
     )
     nature_offre = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in OfferNature],
@@ -1643,6 +1648,13 @@ class OffersInputSerializer(serializers.Serializer):
     publication = PublicationInputSerializer(
         help_text="Dates de publication et de candidature de l'offre.",
     )
+
+    def validate_categories(self, value):
+        if len(self.initial_data["categories"]) != len(value):
+            raise serializers.ValidationError(DUPLICATE_CATEGORY)
+        if len(value) > 1 and not self.context.get("allow_multiple_categories", False):
+            raise serializers.ValidationError(MULTIPLE_CATEGORIES_NOT_ALLOWED)
+        return value
 
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:
