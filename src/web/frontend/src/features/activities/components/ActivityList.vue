@@ -153,6 +153,7 @@ function author(activity: Activity): string {
 
 .activity-list__phrase {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--csp-font-size-base);
   line-height: 1.4;
   color: var(--text-default-grey);

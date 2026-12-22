@@ -14,6 +14,7 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   NoteEditee: NOTE_ICON,
   NoteSupprimee: NOTE_ICON,
   NotePartagee: NOTE_ICON,
+  NoteUnshared: NOTE_ICON,
   DocumentAjoute: NOTE_ICON,
   CandidatureEtiquettePosee: TAG_ICON,
   CandidatureEtiquetteRetiree: TAG_ICON,
