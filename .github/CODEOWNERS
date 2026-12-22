@@ -1,5 +1,6 @@
-# Changes to CI, deployment and runtime configuration need a review from the ops team.
+# Changes to CI, deployment, runtime configuration and the security policy need a review from the ops team.
 /.github/ @betagouv/csplab-ops
+/SECURITY.md @betagouv/csplab-ops
 
 /src/*/Procfile @betagouv/csplab-ops
 /src/*/cron.json @betagouv/csplab-ops
