@@ -39,6 +39,10 @@ export function matchesFilters(candidature: KanbanCard, etapeUuid: string, filte
     && matchesSentWithin(candidature, filters)
 }
 
+export function isFiltering({ etapes, tags, unreadOnly, sentWithinDays }: CandidaturesFilters): boolean {
+  return etapes.length > 0 || tags.length > 0 || unreadOnly || sentWithinDays !== null
+}
+
 export interface ActiveFilter {
   key: 'etapes' | 'tags' | 'unreadOnly' | 'sentWithinDays'
   label: string

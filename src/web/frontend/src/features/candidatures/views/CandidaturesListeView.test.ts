@@ -10,10 +10,12 @@ import {
   CANDIDATURE_LISTE,
   candidatureDetail,
   ETAPE_ENTRETIEN,
+  ETAPE_RECEPTION,
   etapeChangeBody,
   KANBAN_PATH,
   makeCandidatureRow,
   ORGANISME_UUID,
+  RECRUTEMENT_DETAIL,
   RECRUTEMENT_UUID,
   USER_ORGANISME,
 } from '@/test/fixtures/candidatures'
@@ -23,7 +25,7 @@ import { TAG_SENIOR, TAG_TO_RECALL } from '@/test/fixtures/tags'
 import { makeUser } from '@/test/fixtures/utilisateur'
 import { candidature, candidatureListe, candidatureListeFailure, etapeChange, etapeChangeFailure } from '@/test/handlers/candidatures'
 import { conversationMessages, conversations } from '@/test/handlers/messages'
-import { recrutementsActifs } from '@/test/handlers/recrutements'
+import { recrutementDetail, recrutementsActifs } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -161,6 +163,86 @@ describe('candidaturesListeView', () => {
     expect(await screen.findByRole('button', { name: '7 derniers jours, retirer le filtre' })).toBeInTheDocument()
     expect(table.getByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
     expect(table.queryByRole('link', { name: 'Bruno Martin' })).not.toBeInTheDocument()
+  })
+
+  it('opens filtered from the address, without the choices unknown to the recrutement', async () => {
+    const { router } = await renderWithApp(RouterView, { route: `${LISTE_PATH}?etape=${ETAPE_ENTRETIEN}&etape=inconnue&tag=inconnue&sent_within=12` })
+
+    expect(await screen.findByRole('button', { name: 'Étape : Entretien, retirer le filtre' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Alice Dupont' })).not.toBeInTheDocument()
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({ etape: [ETAPE_ENTRETIEN] }))
+  })
+
+  it('keeps the filters in the address inside the tab only, without the search', async () => {
+    const user = setupUser()
+    const { router, table } = await renderListe()
+    const expectAddress = (path: string, query: object) => vi.waitFor(() => {
+      expect(router.currentRoute.value.path).toBe(path)
+      expect(router.currentRoute.value.query).toEqual(query)
+    })
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un candidat' }), 'Alice{Enter}')
+    await user.click(screen.getByRole('button', { name: 'Filtres' }))
+    const [reception] = await screen.findAllByRole('checkbox', { name: 'Réception des candidatures' })
+    await user.click(reception)
+    await user.click(screen.getByRole('button', { name: 'Appliquer les filtres' }))
+    await expectAddress(LISTE_PATH, { etape: [ETAPE_RECEPTION] })
+
+    await user.click(table.getByRole('link', { name: 'Alice Dupont' }))
+    await expectAddress(`${LISTE_PATH}/candidatures/${CANDIDATURE_ALICE}`, { etape: [ETAPE_RECEPTION] })
+    await user.click(await screen.findByRole('button', { name: 'Fermer la candidature' }))
+    await expectAddress(LISTE_PATH, { etape: [ETAPE_RECEPTION] })
+    await user.click(screen.getByRole('radio', { name: /Kanban/ }))
+    await expectAddress(KANBAN_PATH, { etape: [ETAPE_RECEPTION] })
+
+    await user.click(await screen.findByRole('button', { name: 'Étape : Réception des candidatures, retirer le filtre' }))
+    await expectAddress(KANBAN_PATH, {})
+  })
+
+  it('holds the line of the active filters while their names load', async () => {
+    server.use(candidatureListe(CANDIDATURE_LISTE, () => new Promise<void>(() => {})))
+    await renderWithApp(RouterView, { route: `${LISTE_PATH}?etape=${ETAPE_ENTRETIEN}` })
+
+    const activeFilters = within(await screen.findByRole('group', { name: 'Filtres actifs' }))
+    expect(activeFilters.getByText('Réinitialiser')).not.toBeVisible()
+  })
+
+  it('leaves the filters out of the other tabs and finds them back', async () => {
+    server.use(recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_logs'] }))
+    const { router } = await renderWithApp(RouterView, { route: `${LISTE_PATH}?unread=true` })
+    await screen.findByRole('button', { name: 'Conversations non lues, retirer le filtre' })
+
+    const visited: string[] = []
+    router.afterEach(({ fullPath }) => {
+      visited.push(fullPath)
+    })
+
+    await router.push(`${KANBAN_PATH}/historique`)
+    expect(await screen.findByRole('heading', { name: 'Toutes les activités de ce recrutement' })).toBeInTheDocument()
+    await router.push(LISTE_PATH)
+    await vi.waitFor(() => expect(visited.at(-1)).toBe(`${LISTE_PATH}?unread=true`))
+
+    expect(visited).not.toContain(`${KANBAN_PATH}/historique?unread=true`)
+    expect(screen.getByRole('button', { name: 'Conversations non lues, retirer le filtre' })).toBeInTheDocument()
+  })
+
+  it('keeps a filter being chosen when the candidatures arrive', async () => {
+    let respond!: () => void
+    server.use(candidatureListe(CANDIDATURE_LISTE, () => new Promise<void>((resolve) => {
+      respond = resolve
+    })))
+    const user = setupUser()
+    const { router } = await renderWithApp(RouterView, { route: `${LISTE_PATH}?tag=inconnue` })
+    await user.click(await screen.findByRole('button', { name: 'Filtres' }))
+    const [unreadOnly] = await screen.findAllByRole('checkbox', { name: 'Non lues' })
+    await user.click(unreadOnly)
+    await vi.waitFor(() => expect(respond).toBeDefined())
+    respond()
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({}))
+    await user.click(screen.getByRole('button', { name: 'Appliquer les filtres' }))
+
+    expect(await screen.findByText('0 candidature')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Conversations non lues, retirer le filtre' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({ unread: 'true' }))
   })
 
   it('keeps the open candidature in the unread ones until its panel closes', async () => {

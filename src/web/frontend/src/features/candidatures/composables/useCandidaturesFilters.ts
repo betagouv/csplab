@@ -5,7 +5,7 @@ import type {
   KanbanCard,
   KanbanColumn,
 } from '../types'
-import type { ActiveFilter } from '../utils/filters'
+import type { ActiveFilter, CandidaturesFilters } from '../utils/filters'
 import type { CspCheckboxGroupOption } from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import type { CspTableSort } from '@/components/base/CspDataTable/table'
 import type { TagSummary } from '@/features/tags/types'
@@ -102,6 +102,18 @@ export function createCandidaturesFilters(
     Object.assign(applied, { [key]: emptyCandidaturesFilters()[key] })
   }
 
+  function restore(filters: CandidaturesFilters): void {
+    Object.assign(draft, filters)
+    apply()
+  }
+
+  function dropUnknownChoices(): void {
+    for (const filters of [draft, applied]) {
+      filters.etapes = filters.etapes.filter(uuid => etapeOptions.value.some(({ value }) => value === uuid))
+      filters.tags = filters.tags.filter(uuid => presentTags.value.has(uuid))
+    }
+  }
+
   const listeSort = ref<CspTableSort | null>(null)
 
   function reset(): void {
@@ -112,6 +124,9 @@ export function createCandidaturesFilters(
 
   return {
     draft,
+    applied,
+    restore,
+    dropUnknownChoices,
     canReset,
     syncDraft,
     apply,

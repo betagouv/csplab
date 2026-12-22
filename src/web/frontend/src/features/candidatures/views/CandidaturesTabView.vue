@@ -8,6 +8,7 @@ import { useRecrutementDetail } from '@/features/recrutements/composables/useRec
 import CandidaturesActiveFilters from '../components/CandidaturesActiveFilters.vue'
 import CandidaturesToolbar from '../components/CandidaturesToolbar.vue'
 import { provideCandidaturesFilters } from '../composables/useCandidaturesFilters'
+import { useCandidaturesFiltersQuery } from '../composables/useCandidaturesFiltersQuery'
 import { provideCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
 import { NO_MATCH_LABEL } from '../constants/candidature'
 import { candidatureListeQuery } from '../queries'
@@ -24,6 +25,7 @@ const liste = useQuery(() => candidatureListeQuery(props))
 
 const filters = provideCandidaturesFilters(liste.data, () => route.params.candidatureUuid?.toString())
 provideCandidaturesToolbar()
+useCandidaturesFiltersQuery(filters, () => liste.data.value !== undefined)
 
 const hasNoMatch = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []))
 
@@ -52,7 +54,10 @@ const isNotFound = computed(() =>
       :organisme-uuid="organismeUuid"
       :recrutement-uuid="recrutementUuid"
     />
-    <CandidaturesActiveFilters :show-reset="!hasNoMatch" />
+    <CandidaturesActiveFilters
+      :pending="liste.isPending.value"
+      :show-reset="!hasNoMatch"
+    />
     <p
       role="status"
       class="sr-only"
