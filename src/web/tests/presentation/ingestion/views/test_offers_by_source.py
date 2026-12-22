@@ -245,7 +245,7 @@ class TestOffersBySourceViewDbVerified:
             job_vacancy_date=datetime(2024, 7, 1, tzinfo=UTC),
             offer_nature=OfferNature.TERRITORIAL.value,
             contract_kind=ContractKind.CDD_CDI.name,
-            job_vacancy="1",
+            job_vacancy="VACANT",
             offer_url=HttpUrl("https://exemple.gouv.fr/offres/e2e-1"),
             application_url=HttpUrl("https://exemple.gouv.fr/candidature/e2e-1"),
             location_label="Paris",

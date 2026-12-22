@@ -11,7 +11,7 @@ from referentiel.value_objects.country import Country
 from referentiel.value_objects.department import Department
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
     WorkingTime,
@@ -72,9 +72,9 @@ class OrganismeInputMapper(IToDomainMapper[dict, OrganismeUpsertData]):
 
 
 class OfferSummaryOutputMapper:
-    _PROFESSIONAL_CATEGORY_CODES: dict[JobVacancy, str] = {
-        JobVacancy.OUI: "STATUT01",
-        JobVacancy.NON: "STATUT02",
+    _PROFESSIONAL_CATEGORY_CODES: dict[JobVacancyStatus, str] = {
+        JobVacancyStatus.VACANT: "STATUT01",
+        JobVacancyStatus.SUSCEPTIBLE_VACANT: "STATUT02",
     }
 
     def to_dict(self, offer: Offer) -> dict:
@@ -162,10 +162,13 @@ class OfferSummaryOutputMapper:
         }
 
     def _professional_category(self, job_vacancy: Optional[str]) -> Optional[dict]:
-        if job_vacancy not in JobVacancy.__members__:
+        if job_vacancy not in JobVacancyStatus.__members__:
             return None
 
-        vacancy = JobVacancy[job_vacancy]
+        vacancy = JobVacancyStatus[job_vacancy]
+        if vacancy not in self._PROFESSIONAL_CATEGORY_CODES:
+            return None
+
         return self._coded_object(
             self._PROFESSIONAL_CATEGORY_CODES[vacancy],
             vacancy.value,

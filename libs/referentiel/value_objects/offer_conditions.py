@@ -26,3 +26,12 @@ class WorkingTime(TextChoices):
 class JobVacancy(TextChoices):
     OUI = "Poste vacant", "Poste vacant"
     NON = "Poste susceptible d'être vacant", "Poste susceptible d'être vacant"
+
+
+class JobVacancyStatus(TextChoices):
+    VACANT = "Poste vacant", "Poste vacant"
+    SUSCEPTIBLE_VACANT = (
+        "Poste susceptible d'être vacant",
+        "Poste susceptible d'être vacant",
+    )
+    CREATION = "Création de poste", "Création de poste"
