@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Fail when a tracked file looks like a data dump or contains personal data.
-
-The repository and its CI logs are public: findings never include the matched value.
-"""
-
 import os
 import re
 import subprocess
@@ -11,18 +6,13 @@ import sys
 from pathlib import Path
 
 FORBIDDEN_EXTENSIONS = (
-    # Database dumps
     ".dump", ".pgdump", ".pgsql", ".bak", ".rdb", ".db", ".sqlite", ".sqlite3",
-    # Archives
     ".7z", ".bz2", ".gz", ".rar", ".tar", ".tgz", ".xz", ".zip", ".zst",
-    # Data exports
     ".csv", ".feather", ".jsonl", ".ndjson", ".ods", ".parquet", ".pickle", ".tsv", ".xls",
     ".xlsm", ".xlsx",
-    # Documents and mailboxes
     ".doc", ".docx", ".eml", ".mbox", ".msg", ".odt", ".pdf", ".rtf",
-)  # fmt: skip
+)
 
-# Exempt from the extension rule only: their content is still checked.
 ALLOWED_FILES = re.compile(
     r"src/ingestion/data/.+\.csv"
     r"|src/ocr/tests/fixtures/test_sample\.pdf"
@@ -48,7 +38,6 @@ FICTITIOUS_DOMAINS = re.compile(
     r"|.+\.(?:example|invalid|test)"
     r"|gouv\.fr|yopmail\.com|(?:demo\.)?candidat\.fr|o123\.ingest\.sentry\.io"
 )
-# Shared mailboxes only, never the address of a person.
 ALLOWED_EMAILS = {
     "chg.tj-paris@justice.fr",
     "csplab@beta.gouv.fr",
@@ -61,7 +50,6 @@ PHONE = re.compile(
     r"(?<![\w.+/-])(?:(?:\+|00)33[ .-]?(?:\(0\)[ .-]?)?|0)"
     r"([1-9](?:[ .-]?[0-9]{2}){4})(?![\w-]|\.[0-9])"
 )
-# Two dummy numbers, then the ranges Arcep reserves for fiction.
 FICTITIOUS_PHONES = re.compile(
     r"102030405|123456789|(?:19900|26191|35301|46571|53649|63998)[0-9]{4}"
 )
@@ -104,7 +92,6 @@ CONTENT_RULES = (
 
 
 def check_file(path, content):
-    """Return the (line, rule) findings of a file."""
     findings = []
     if path.lower().endswith(FORBIDDEN_EXTENSIONS) and not ALLOWED_FILES.fullmatch(path):
         findings.append((1, "forbidden file type"))
@@ -131,7 +118,6 @@ def main():
     count = 0
     for path in filter(None, os.fsdecode(tracked).split("\0")):
         file = Path(path)
-        # Submodules are directories, and a file can be deleted but not staged yet
         if not file.is_file():
             continue
         for line, rule in check_file(path, file.read_bytes()):

@@ -2,7 +2,6 @@ import unittest
 
 from check_personal_data import check_file
 
-# Split so that the check does not flag this very file
 PERSON_EMAIL = "jeanne.martin" + "@gmail.com"
 PHONE = "06 12 34" + " 56 78"
 NIR = "2 55 08 14 168" + " 025 38"

@@ -40,7 +40,6 @@ hooks {
     stash = "git"
     steps {
       ...linters
-      // Not in linters: chore.yml runs it directly, to annotate the PR
       ["personal-data"] {
         check = "python3 .github/scripts/check_personal_data.py"
       }
