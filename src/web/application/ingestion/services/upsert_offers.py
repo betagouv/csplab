@@ -55,6 +55,7 @@ UPDATE_FIELDS = [
     "application_email",
     "contract_kind",
     "job_vacancy",
+    "position_count",
     "employer",
     "complements",
     "exercise_conditions",

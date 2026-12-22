@@ -33,6 +33,14 @@ def test_offer_with_long_title_absent_or_different_is_accepted(db, long_title):
     OfferDjangoFactory(title="Développeur", long_title=long_title)
 
 
+def test_offer_without_any_position_is_rejected(db):
+    with (
+        pytest.raises(IntegrityError, match="offer_position_count_at_least_one"),
+        transaction.atomic(),
+    ):
+        OfferDjangoFactory(position_count=0)
+
+
 def test_offer_linked_to_an_organisme_and_a_talentsoft_organisme_is_rejected(db):
     with (
         pytest.raises(IntegrityError, match="offer_single_organisme_link"),

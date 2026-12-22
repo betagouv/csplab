@@ -38,6 +38,7 @@ _LABELS = {
     "offer_nature": "Nature de l'offre",
     "contract_kind": "Type de contrat",
     "job_vacancy": "Poste vacant",
+    "position_count": "Nombre de postes",
     "area": "Zone géographique",
     "country": "Pays",
     "region": "Région",

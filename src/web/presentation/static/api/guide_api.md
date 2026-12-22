@@ -216,6 +216,7 @@ contient les champs suivants :
 | `nature_offre` | Nature de l'offre | Oui |
 | `type_contrat` | Type de contrat | Oui |
 | `vacance_poste` | Vacance du poste | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre (voir section 2) | Non |
 | `url_offre` | Lien vers l'annonce | Oui |
 | `localisation` | Lieux de l'offre, le premier étant le lieu principal (voir section 2) | Oui |
@@ -305,6 +306,7 @@ le bloc « Description » de la section 4).
 | `versant` | Versant de la fonction publique | Oui |
 | `type_contrat` | Type de contrat | Oui |
 | `vacance_poste` | Vacance du poste | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
 | `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
 | `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
@@ -386,7 +388,8 @@ Le corps de la requête contient deux champs :
 > **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
 > à chaque mise à jour, pas seulement les champs qui changent :
 > - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
->   déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut ;
+>   déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent
+>   leur valeur par défaut (`nombre_postes` s'omet, mais refuse `null`) ;
 > - les lieux de `localisation` remplacent tous les lieux enregistrés ;
 > - une offre archivée renvoyée est réactivée : elle redevient active, et son
 >   `date_archivage` est vidé.
@@ -451,7 +454,8 @@ longueur et de valeurs autorisées**.
 > **Règle métier : champs facultatifs.** Dans les tableaux ci-dessous :
 > - un champ marqué **Facultatif** s'omet, ou vaut `null`, quand il n'a pas de
 >   valeur : les deux formes signifient « pas de valeur ». Il en va de même pour les
->   blocs `localisation`, `criteres`, `conditions` et `contacts` ;
+>   blocs `localisation`, `criteres`, `conditions` et `contacts`. Seule exception :
+>   `nombre_postes` s'omet, mais refuse `null` ;
 > - un champ qui n'est pas marqué Facultatif doit figurer dans l'offre avec une
 >   valeur, sinon l'offre est rejetée, sauf exception indiquée dans sa ligne
 >   (`region` et `departement` valent `null` hors de France ;
@@ -500,6 +504,7 @@ longueur et de valeurs autorisées**.
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
 | `vacance_poste` | Facultatif. **OUI** = poste vacant ; **NON** = poste susceptible d'être vacant ; omis ou `null` si l'information n'est pas connue. |
+| `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis, il vaut **1**, y compris lors d'une mise à jour. **`null` est refusé** : l'offre est alors rejetée. |
 
 #### Bloc « Description » (`description`) — obligatoire
 Le bloc est obligatoire, mais tous ses champs sont facultatifs.
@@ -980,6 +985,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `categories` | Lu par l'ingestion dans `customFields.description.customCodeTable1` (`CAT-A`/`B`/`C` ; `CAT-AEF`/`ESD`/`ES` → `APLUS`). API fake-ts : `customFields.description.customCodeTable1` contient la première catégorie (`clientCode` = `APLUS`, `A`, `B`, `C` ou `HORS_CATEGORIE`, `label` = son libellé, ex. « Catégorie A (cadre) »), `null` sans catégorie ; le filtre `category` de `offer_summaries` retourne une offre si l'une de ses catégories en fait partie. |
 | `type_contrat` | Lu dans `customFields.offer.customCodeTable2` : `CDD*`, `CDI`. API fake-ts : `clientCode` = `type_contrat` (`CDD`, `CDI`, `CDD_CDI`, `CONTRAT_PROJET`, `VACATION`), `label` = son libellé, `null` sans type de contrat. |
 | `titre_long` | Jamais renseigné par l'ingestion : Talentsoft n'a pas de titre long. |
+| `nombre_postes` | Jamais renseigné par l'ingestion : l'offre prend la valeur par défaut, `1`. API fake-ts : non renvoyé. |
 | `organisation.siret` | Jamais renseigné par l'ingestion (vide) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
 | `profession.referentiel` | Constante `RMFPv2`. |
 | `profession.code_emploi_local` | Jamais renseigné, `local_job_code` reste à `null`. |
@@ -1003,7 +1009,7 @@ Cette annexe s'adresse aux employeurs qui publient aujourd'hui leurs offres dans
 
 Notation : `a.b` désigne un objet imbriqué, `a[]` une liste. Les champs `…Id` contiennent le code client d'une liste Talentsoft (colonne « Codeclient » du fichier DGAFP), converti selon la section « [Valeurs des listes Talentsoft](#valeurs-des-listes-talentsoft) ». Un texte HTML (`…HTML`) doit être converti en Markdown : l'API v1 rejette les balises HTML (voir le bloc « Description »). Les dates sont envoyées à l'API v1 au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
-Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champs facultatifs](#structure-dune-offre-et-contraintes-sur-les-champs)). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
+Un champ facultatif sans valeur s'omet ou vaut `null`, sauf `nombre_postes`, qui refuse `null` (voir la [règle des champs facultatifs](#structure-dune-offre-et-contraintes-sur-les-champs)). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
 
 ### Champs de l'offre vacancies
 

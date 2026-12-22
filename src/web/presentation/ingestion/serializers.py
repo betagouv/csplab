@@ -660,6 +660,7 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 
 MAX_LOCALISATIONS_PER_OFFER = 50
+MAX_POSITIONS_PER_OFFER = 10
 
 INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
 
@@ -811,6 +812,7 @@ class OfferDetailResponseSerializer(serializers.Serializer):
     nature_offre = serializers.CharField(source="offer_nature", allow_null=True)
     type_contrat = serializers.SerializerMethodField()
     vacance_poste = serializers.CharField(source="job_vacancy", allow_null=True)
+    nombre_postes = serializers.IntegerField(source="position_count")
     profession = ProfessionResponseSerializer(source="*")
     url_offre = serializers.CharField(source="offer_url", allow_null=True)
     url_candidature = serializers.CharField(source="application_url", allow_null=True)
@@ -1604,6 +1606,13 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="`OUI` si le poste est vacant, `NON` s'il est susceptible d'être "
         "vacant. Omis ou `null` si l'information n'est pas connue.",
     )
+    nombre_postes = serializers.IntegerField(
+        min_value=1,
+        max_value=MAX_POSITIONS_PER_OFFER,
+        default=1,
+        help_text="Nombre de postes à pourvoir avec cette offre, de 1 à "
+        f"{MAX_POSITIONS_PER_OFFER}. Facultatif : omis, il vaut 1. `null` est refusé.",
+    )
 
     description = DescriptionInputSerializer(
         help_text="Textes de l'offre, en Markdown.",
@@ -1739,6 +1748,7 @@ class OffersInputSerializer(serializers.Serializer):
             application_email=data.get("email_candidature"),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
+            position_count=data["nombre_postes"],
             criteria=criteria.to_dict() if criteria else None,
             conditions=conditions,
             contacts=list(data["contacts"]) if data.get("contacts") else None,

@@ -239,6 +239,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
         "application_email": payload.get("email_candidature"),
         "contract_kind": payload.get("type_contrat") or None,
         "job_vacancy": payload.get("vacance_poste"),
+        "position_count": payload.get("nombre_postes", 1),
         "criteria": criteria,
         "conditions": conditions,
         "contacts": list(payload["contacts"]) if payload.get("contacts") else None,
@@ -1894,6 +1895,61 @@ class TestOffersUpsertViewDbVerified:
         )
         assert offer_model.job_vacancy == expected
 
+    @pytest.mark.parametrize(
+        "nombre_postes,expected",
+        [({}, 1), ({"nombre_postes": 1}, 1), ({"nombre_postes": 10}, 10)],
+        ids=["missing", "min", "max"],
+    )
+    def test_nombre_postes_is_persisted_and_read_back(
+        self, authenticated_client_with_source, nombre_postes, expected
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        response = authenticated_client_with_source.post(
+            URL,
+            data={
+                "source_id": SOURCE_UUID,
+                "offres": [MINIMAL_VALID_OFFER | nombre_postes],
+            },
+            content_type="application/json",
+        )
+
+        assert response.json()["errors"] == []
+        assert OfferModel.objects.get(reference="REF-001").position_count == expected
+        offers = authenticated_client_with_source.get(
+            reverse("ingestion:offers_by_source", kwargs={"source_id": SOURCE_UUID})
+        )
+        assert offers.json()["results"][0]["nombre_postes"] == expected
+
+    @pytest.mark.parametrize(
+        "nombre_postes,error",
+        [
+            (None, "Ce champ ne peut être nul."),
+            (0, "Assurez-vous que cette valeur est supérieure ou égale à\xa01."),
+            (11, "Assurez-vous que cette valeur est inférieure ou égale à 10."),
+            ("", "Un nombre entier valide est requis."),
+        ],
+        ids=["null", "zero", "above_max", "empty"],
+    )
+    def test_invalid_nombre_postes_is_rejected(
+        self, authenticated_client_with_source, nombre_postes, error
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        offer = MINIMAL_VALID_OFFER | {"nombre_postes": nombre_postes}
+
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [offer]},
+            content_type="application/json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["errors"][0]["error"] == {"nombre_postes": [error]}
+        assert not OfferModel.objects.filter(reference="REF-001").exists()
+
     def test_empty_vacance_poste_is_rejected(self, authenticated_client_with_source):
         MetierDjangoFactory(
             offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
@@ -2079,6 +2135,7 @@ class TestOffersUpsertViewDbVerified:
             source=source,
             reference="REF-MAJ",
             job_vacancy="OUI",
+            position_count=3,
             long_title="Titre long envoyé lors de la création",
             criteria={"diplome_niveau": 3},
         )
@@ -2101,9 +2158,10 @@ class TestOffersUpsertViewDbVerified:
         )
         assert (
             offer_model.job_vacancy,
+            offer_model.position_count,
             offer_model.long_title,
             offer_model.criteria,
-        ) == (None, None, None)
+        ) == (None, 1, None, None)
 
     def test_offer_without_localisation_has_none(
         self, authenticated_client_with_source
