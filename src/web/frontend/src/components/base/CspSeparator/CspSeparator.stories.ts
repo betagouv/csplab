@@ -140,12 +140,11 @@ export const Horizontal: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-8 w-full max-w-md">
-        <div v-for="v in variants" :key="v">
-          <p class="mb-2 text-sm text-grey-600">{{ v }}</p>
+      <StoryExamples narrow>
+        <StoryExample v-for="v in variants" :key="v" :label="v">
           <CspSeparator v-bind="args" :variant="v" orientation="horizontal" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -157,12 +156,11 @@ export const Vertical: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex gap-8 h-24">
-        <div v-for="v in variants" :key="v" class="flex flex-col items-center">
-          <p class="mb-2 text-sm text-grey-600">{{ v }}</p>
-          <CspSeparator v-bind="args" :variant="v" orientation="vertical" class="h-full" />
-        </div>
-      </div>
+      <StoryExamples direction="row">
+        <StoryExample v-for="v in variants" :key="v" :label="v">
+          <CspSeparator v-bind="args" :variant="v" orientation="vertical" style="height: 4rem;" />
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -174,12 +172,11 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-8 w-full max-w-md">
-        <div v-for="s in sizes" :key="s">
-          <p class="mb-2 text-sm text-grey-600">{{ s }}</p>
+      <StoryExamples narrow>
+        <StoryExample v-for="s in sizes" :key="s" :label="s">
           <CspSeparator v-bind="args" :size="s" orientation="horizontal" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }

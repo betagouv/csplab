@@ -4,8 +4,6 @@ import CspTextarea from '@/components/base/CspTextarea/CspTextarea.vue'
 
 type CspTextareaProps = ComponentPropsAndSlots<typeof CspTextarea>
 
-const TEXTAREA_ID = 'base-textarea-story'
-
 const meta = {
   title: 'Éléments/Génériques/CspTextarea',
   component: CspTextarea,
@@ -129,6 +127,7 @@ const meta = {
     },
   },
   args: {
+    label: 'Message',
     modelValue: '',
     placeholder: 'Tapez votre message…',
     rows: 4,
@@ -151,23 +150,16 @@ const meta = {
         value.value = nextValue
       }
 
-      return { args, value, onUpdate, textareaId: TEXTAREA_ID }
+      return { args, value, onUpdate }
     },
     template: `
-      <div class="w-96">
-        <label
-          :for="textareaId"
-          class="block mb-2 text-sm font-medium"
-        >
-          Message
-        </label>
+      <StoryExamples narrow>
         <CspTextarea
           v-bind="args"
-          :id="textareaId"
           :model-value="value"
           @update:model-value="onUpdate"
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -186,16 +178,14 @@ export const States: Story = {
       return { args }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xl">
-        <div>
-          <p class="mb-2">Par défaut</p>
+      <StoryExamples narrow>
+        <StoryExample label="Par défaut">
           <CspTextarea v-bind="args" placeholder="Tapez votre message…" />
-        </div>
-        <div>
-          <p class="mb-2">Désactivé</p>
+        </StoryExample>
+        <StoryExample label="Désactivé">
           <CspTextarea v-bind="args" :disabled="true" placeholder="Désactivé" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -207,20 +197,20 @@ export const Resizes: Story = {
       return { args, resizes: RESIZES }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xl">
-        <div
+      <StoryExamples narrow>
+        <StoryExample
           v-for="r in resizes"
           :key="r"
+          :label="'Redimensionnement : ' + r"
         >
-          <p class="mb-2">Redimensionnement : {{ r }}</p>
           <CspTextarea
             v-bind="args"
             :resize="r"
             :rows="3"
             :modelValue="'Un texte sur\\nplusieurs lignes.'"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -233,19 +223,19 @@ export const Rows: Story = {
       return { args, rowsVariants }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xl">
-        <div
+      <StoryExamples narrow>
+        <StoryExample
           v-for="r in rowsVariants"
           :key="r"
+          :label="'Lignes (rows) : ' + r"
         >
-          <p class="mb-2">Lignes (rows) : {{ r }}</p>
           <CspTextarea
             v-bind="args"
             :rows="r"
             :modelValue="'Contenu de démonstration'"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -273,13 +263,13 @@ export const WithError: Story = {
       return { args, value }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspTextarea
           v-bind="args"
           :model-value="value"
           @update:model-value="value = $event"
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }

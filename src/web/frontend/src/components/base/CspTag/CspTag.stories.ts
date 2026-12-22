@@ -147,25 +147,21 @@ export const Variants: Story = {
       return { pressed, dismissed }
     },
     template: `
-      <div class="flex flex-col gap-6">
-        <div>
-          <p class="mb-2 text-sm text-text-mention-grey">static (étiquette)</p>
+      <StoryExamples>
+        <StoryExample label="static (étiquette)">
           <CspTag label="Catégorie" variant="static" />
-        </div>
-        <div>
-          <p class="mb-2 text-sm text-text-mention-grey">clickable (lien)</p>
+        </StoryExample>
+        <StoryExample label="clickable (lien)">
           <CspTag label="Voir tout" variant="clickable" href="#" />
-        </div>
-        <div>
-          <p class="mb-2 text-sm text-text-mention-grey">selectable (filtre à bascule / {{ pressed ? 'actif' : 'inactif' }})</p>
+        </StoryExample>
+        <StoryExample :label="'selectable (filtre à bascule / ' + (pressed ? 'actif' : 'inactif') + ')'">
           <CspTag label="Filtre A" variant="selectable" v-model:pressed="pressed" />
-        </div>
-        <div>
-          <p class="mb-2 text-sm text-text-mention-grey">dismissible : filtre actif à retirer</p>
+        </StoryExample>
+        <StoryExample label="dismissible : filtre actif à retirer">
           <CspTag v-if="!dismissed" label="Filtre actif" variant="dismissible" @dismiss="dismissed = true" />
-          <span v-else class="text-sm text-text-mention-grey italic">retiré</span>
-        </div>
-      </div>
+          <span v-else>retiré</span>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: { controls: { disable: true } },
@@ -176,11 +172,11 @@ export const WithIcon: Story = {
   render: () => ({
     components: { CspTag },
     template: `
-      <div class="flex flex-row gap-4 flex-wrap">
+      <StoryExamples direction="row">
         <CspTag label="Étiquette" variant="static" icon="ri:bookmark-line" />
         <CspTag label="Lien" variant="clickable" icon="ri:external-link-line" href="#" />
         <CspTag label="Filtre" variant="selectable" icon="ri:filter-line" />
-      </div>
+      </StoryExamples>
     `,
   }),
   parameters: { controls: { disable: true } },
@@ -194,18 +190,17 @@ export const Sizes: Story = {
       return { sizes: SIZES }
     },
     template: `
-      <div class="flex flex-col gap-6">
-        <div v-for="s in sizes" :key="s">
-          <p class="mb-2 text-sm text-text-mention-grey">{{ s }}</p>
-          <div class="flex flex-row gap-3 flex-wrap">
+      <StoryExamples>
+        <StoryExample v-for="s in sizes" :key="s" :label="s">
+          <StoryExamples direction="row">
             <CspTag :label="'Étiquette ' + s" :size="s" variant="static" />
             <CspTag :label="'Lien ' + s" :size="s" variant="clickable" href="#" />
             <CspTag :label="'Filtre ' + s" :size="s" variant="selectable" />
             <CspTag :label="'Sélectionné ' + s" :size="s" variant="selectable" :pressed="true" />
             <CspTag :label="'Actif ' + s" :size="s" variant="dismissible" />
-          </div>
-        </div>
-      </div>
+          </StoryExamples>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: { controls: { disable: true } },
@@ -222,17 +217,23 @@ export const Selectable: Story = {
       return { a, b, c }
     },
     template: `
-      <div class="flex flex-col gap-3">
-        <p class="text-sm text-text-mention-grey">Tags <code>selectable</code> autonomes : chacun son <code>v-model:pressed</code>.</p>
-        <div class="flex flex-row gap-2 flex-wrap">
+      <StoryExample label="Étiquettes autonomes">
+        <StoryExamples direction="row">
           <CspTag label="Design" variant="selectable" v-model:pressed="a" />
           <CspTag label="Développement" variant="selectable" v-model:pressed="b" />
           <CspTag label="Produit" variant="selectable" v-model:pressed="c" />
-        </div>
-      </div>
+        </StoryExamples>
+      </StoryExample>
     `,
   }),
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Chaque étiquette `selectable` porte son propre état par `v-model:pressed`.',
+      },
+    },
+  },
 }
 
 export const SelectableGroup: Story = {
@@ -251,10 +252,8 @@ export const SelectableGroup: Story = {
       return { single, multiple, domains }
     },
     template: `
-    <p class="text-sm mb-2 text-text-mention-grey">(navigable avec les flèches directionnelles)</p>
-      <div class="flex flex-col gap-6">
-        <div class="flex flex-col gap-2">
-          <p class="text-sm text-text-mention-grey">Groupe multiple</p>
+      <StoryExamples>
+        <StoryExample label="Groupe multiple">
           <CspTagGroup v-model="multiple" type="multiple">
             <CspTag
               v-for="d in domains"
@@ -264,9 +263,8 @@ export const SelectableGroup: Story = {
               variant="selectable"
             />
           </CspTagGroup>
-        </div>
-        <div class="flex flex-col gap-2">
-          <p class="text-sm text-text-mention-grey">Groupe single</p>
+        </StoryExample>
+        <StoryExample label="Groupe single">
           <CspTagGroup v-model="single" type="single">
             <CspTag
               v-for="d in domains"
@@ -276,11 +274,18 @@ export const SelectableGroup: Story = {
               variant="selectable"
             />
           </CspTagGroup>
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Dans un `CspTagGroup`, les flèches directionnelles déplacent le focus d’une étiquette à l’autre.',
+      },
+    },
+  },
 }
 
 export const Dismissible: Story = {
@@ -292,9 +297,8 @@ export const Dismissible: Story = {
       return { active }
     },
     template: `
-      <div class="flex flex-col gap-3">
-        <p class="text-sm text-text-mention-grey">Filtres actifs :</p>
-        <div class="flex flex-row gap-2 flex-wrap">
+      <StoryExample label="Filtres actifs">
+        <StoryExamples direction="row">
           <CspTag
             v-for="label in active"
             :key="label"
@@ -302,9 +306,9 @@ export const Dismissible: Story = {
             variant="dismissible"
             @dismiss="active = active.filter(l => l !== label)"
           />
-          <span v-if="active.length === 0" class="text-sm text-text-mention-grey italic">Aucun filtre actif</span>
-        </div>
-      </div>
+          <span v-if="active.length === 0">Aucun filtre actif</span>
+        </StoryExamples>
+      </StoryExample>
     `,
   }),
   parameters: { controls: { disable: true } },
@@ -315,22 +319,24 @@ export const States: Story = {
   render: () => ({
     components: { CspTag },
     template: `
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-row gap-3 flex-wrap items-center">
-          <p class="w-28 text-sm text-text-mention-grey">Normal</p>
-          <CspTag label="Clickable" variant="clickable" href="#" />
-          <CspTag label="Sélectionnable" variant="selectable" />
-          <CspTag label="Sélectionné" variant="selectable" :pressed="true" />
-          <CspTag label="Actif" variant="dismissible" />
-        </div>
-        <div class="flex flex-row gap-3 flex-wrap items-center">
-          <p class="w-28 text-sm text-text-mention-grey">Désactivé</p>
-          <CspTag label="Clickable" variant="clickable" :disabled="true" />
-          <CspTag label="Sélectionnable" variant="selectable" :disabled="true" />
-          <CspTag label="Sélectionné" variant="selectable" :pressed="true" :disabled="true" />
-          <CspTag label="Supprimable" variant="dismissible" :disabled="true" />
-        </div>
-      </div>
+      <StoryExamples>
+        <StoryExample label="Normal">
+          <StoryExamples direction="row">
+            <CspTag label="Clickable" variant="clickable" href="#" />
+            <CspTag label="Sélectionnable" variant="selectable" />
+            <CspTag label="Sélectionné" variant="selectable" :pressed="true" />
+            <CspTag label="Actif" variant="dismissible" />
+          </StoryExamples>
+        </StoryExample>
+        <StoryExample label="Désactivé">
+          <StoryExamples direction="row">
+            <CspTag label="Clickable" variant="clickable" :disabled="true" />
+            <CspTag label="Sélectionnable" variant="selectable" :disabled="true" />
+            <CspTag label="Sélectionné" variant="selectable" :pressed="true" :disabled="true" />
+            <CspTag label="Supprimable" variant="dismissible" :disabled="true" />
+          </StoryExamples>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: { controls: { disable: true } },

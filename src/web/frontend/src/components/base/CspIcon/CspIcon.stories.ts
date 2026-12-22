@@ -109,12 +109,11 @@ export const Sizes: Story = {
       return { sizes: [12, 16, 20, 24, 32] }
     },
     template: `
-      <div class="flex gap-12 items-end">
-        <div v-for="s in sizes" :key="s" class="flex flex-col items-center gap-2">
+      <StoryExamples direction="row">
+        <StoryExample v-for="s in sizes" :key="s" :label="s + 'px'">
           <CspIcon name="ri:add-line" :size="s" />
-          <span>{{ s }}px</span>
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -135,12 +134,11 @@ export const Colors: Story = {
       }
     },
     template: `
-      <div class="flex gap-12 items-end">
-        <div v-for="c in colors" :key="c.label" class="flex flex-col items-center gap-2">
+      <StoryExamples direction="row">
+        <StoryExample v-for="c in colors" :key="c.label" :label="c.label">
           <CspIcon name="ri:add-line" :size="24" :style="{ color: c.value }" />
-          <span :style="{ color: c.value }">{{ c.label }}</span>
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -173,17 +171,11 @@ export const Sample: Story = {
       return { icons: SAMPLE_ICONS }
     },
     template: `
-      <div class="grid grid-cols-5 gap-4">
-        <div
-          v-for="icon in icons"
-          :key="icon"
-          class="flex flex-col items-center gap-2 p-3 rounded"
-          :style="{ border: '1px solid var(--border-default-grey)' }"
-        >
+      <StoryExamples direction="row">
+        <StoryExample v-for="icon in icons" :key="icon" :label="icon">
           <CspIcon :name="icon" :size="24" />
-          <code class="text-xs">{{ icon }}</code>
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {
