@@ -5,6 +5,7 @@ import pytest
 from infrastructure.django_apps.notifications.sent_email_status import (
     SentEmailStatus,
     should_replace_status,
+    status_from_tem_email,
 )
 
 EARLIER = datetime(2026, 12, 17, 9, 0, tzinfo=UTC)
@@ -43,3 +44,24 @@ LATER = EARLIER + timedelta(minutes=1)
 )
 def test_should_replace_status(current, current_at, new, new_at, expected):
     assert should_replace_status(current, current_at, new, new_at) is expected
+
+
+@pytest.mark.parametrize(
+    ("status", "flags", "expected"),
+    [
+        ("sent", [], SentEmailStatus.DELIVERED),
+        ("sent", ["spam"], SentEmailStatus.SPAM),
+        (
+            "failed",
+            ["hard_bounce", "mailbox_not_found"],
+            SentEmailStatus.MAILBOX_NOT_FOUND,
+        ),
+        ("failed", ["blocklisted"], SentEmailStatus.BLOCKLISTED),
+        ("failed", ["hard_bounce"], SentEmailStatus.DROPPED),
+        ("canceled", ["send_before_expiration"], SentEmailStatus.FAILED),
+        ("sending", ["soft_bounce"], SentEmailStatus.DEFERRED),
+        ("new", [], None),
+    ],
+)
+def test_status_from_tem_email(status, flags, expected):
+    assert status_from_tem_email(status, flags) == expected
