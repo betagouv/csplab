@@ -170,6 +170,11 @@ describe('activityPhrase', () => {
       expect(phrase({ ...membre, event_name: 'AgentRecrutementEtiquetteRetiree', details: { name: 'BRH', cause: 'suppression' } }, 'organisme')).toBe('a retiré l\'étiquette [BRH] d\'[Abbu Daï]')
     })
 
+    it('gives the category of a tag created', () => {
+      expect(phrase({ event_name: 'TagCree', details: { name: 'Expert', category: 'candidature' } }, 'organisme'))
+        .toBe('a créé l\'étiquette [Expert] (Candidature)')
+    })
+
     it('says a tag was renamed and recoloured at once', () => {
       expect(phrase({ event_name: 'TagModifie', details: { name: 'Expert senior', old_name: 'Expert', old_color: 'bleu' } }, 'organisme'))
         .toBe('a renommé l\'étiquette [Expert] en [Expert senior] et changé sa couleur')

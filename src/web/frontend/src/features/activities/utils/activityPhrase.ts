@@ -1,4 +1,5 @@
 import type { Activity, ActivityEventName } from '../types'
+import { TAG_CATEGORY_TEXTS } from '@/features/tags/constants/tag'
 import { formatPersonName, prepositionOf, quote } from '@/utils/format'
 import { ROLE_LABELS } from '../constants/activity'
 
@@ -185,7 +186,10 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   },
   AgentOrganismeRoleModifie: membreRoleChange,
   AgentOrganismeRoleRevoque: activity => [text('a révoqué '), ...membre(activity)],
-  TagCree: activity => tagChange('a créé', activity, []),
+  TagCree: (activity) => {
+    const { category } = activity.details
+    return tagChange('a créé', activity, category ? [text(` (${TAG_CATEGORY_TEXTS[category].title})`)] : [])
+  },
   TagModifie: tagUpdated,
   TagSupprime: activity => tagChange('a supprimé', activity, []),
 }
