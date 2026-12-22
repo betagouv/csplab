@@ -114,10 +114,16 @@ describe('activityPhrase', () => {
       expect(parts?.find(part => part.text === 'Alice Dupont')?.link).toEqual({ target: 'candidature', candidatureUuid: CANDIDATURE_ALICE })
     })
 
-    it('links the candidature once when the motif de refus already leads to it', () => {
-      const parts = activityPhrase({ ...ACTIVITE, event_name: 'MotifRefusModifie' }, 'recrutement')
+    it.each([
+      ['MotifRefusModifie', {}, 'motif de refus'],
+      ['ConversationCreee', { id: CONVERSATION_UUID }, 'fil de discussion'],
+      ['MessageCree', { related_type: 'conversation', related_id: CONVERSATION_UUID }, 'message'],
+      ['DocumentAjoute', {}, 'document'],
+    ] as const)('leaves the candidat of %s without a link, since the line has one', (event_name, details, linked) => {
+      const parts = activityPhrase({ ...ACTIVITE, event_name, details }, 'recrutement')
 
-      expect(parts?.filter(part => part.link).map(part => part.text)).toEqual(['motif de refus'])
+      expect(parts?.filter(part => part.link).map(part => part.text)).toEqual([linked])
+      expect(parts?.map(part => part.text)).toContain('Alice Dupont')
     })
 
     it('names the candidat moved from one etape to another', () => {

@@ -65,12 +65,9 @@ function named(name: string, fallback: string, link?: ActivityLink): Parts {
   return name ? [linked(name, link)] : [text(fallback)]
 }
 
-function candidatName(activity: Activity, link?: ActivityLink): Parts {
+function candidat(activity: Activity, lineLink?: ActivityLink): Parts {
+  const link = lineLink ? undefined : candidatureLink(activity, 'candidature')
   return named(formatPersonName({ prenom: activity.candidat_prenom, nom: activity.candidat_nom }), 'un candidat', link)
-}
-
-function candidat(activity: Activity): Parts {
-  return candidatName(activity, candidatureLink(activity, 'candidature'))
 }
 
 function membre(activity: Activity): Parts {
@@ -85,11 +82,12 @@ function quoted(name: string, link?: ActivityLink): Parts {
   return [text('«\u00A0'), linked(name, link), text('\u00A0»')]
 }
 
-function aboutCandidat(activity: Activity, context: ActivityContext, link: 'à' | 'sur' | 'avec' | 'de', name: Parts = candidat(activity)): Parts {
+function aboutCandidat(activity: Activity, context: ActivityContext, preposition: 'à' | 'sur' | 'avec' | 'de', lineLink?: ActivityLink): Parts {
   if (context === 'candidature') {
     return []
   }
-  return link === 'de' ? [text(' '), ...of(name)] : [text(` ${link} `), ...name]
+  const name = candidat(activity, lineLink)
+  return preposition === 'de' ? [text(' '), ...of(name)] : [text(` ${preposition} `), ...name]
 }
 
 function inConversation({ conversation_subject: subject }: Activity): Parts {
@@ -183,7 +181,7 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
   MotifRefusModifie: (activity, context) => {
     const link = context === 'candidature' ? undefined : candidatureLink(activity, 'candidature')
-    return [text('a modifié le '), linked('motif de refus', link), ...aboutCandidat(activity, context, 'de', candidatName(activity))]
+    return [text('a modifié le '), linked('motif de refus', link), ...aboutCandidat(activity, context, 'de', link)]
   },
   ConversationCreee: (activity, context) => {
     const { conversation_subject: subject } = activity
@@ -191,12 +189,12 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
     const conversation = subject
       ? [text('a ouvert le '), linked('fil', link), text(` ${quote(subject)}`)]
       : [text(`a ouvert ${context === 'candidature' ? 'le' : 'un'} `), linked('fil de discussion', link)]
-    return [...conversation, ...aboutCandidat(activity, context, 'avec')]
+    return [...conversation, ...aboutCandidat(activity, context, 'avec', link)]
   },
   MessageCree: (activity, context) => {
     const { related_type, related_id } = activity.details
     const link = conversationLink(activity, related_type === 'conversation' ? related_id : undefined)
-    const recipient = activity.actor_type === 'candidat' ? [] : aboutCandidat(activity, context, 'à')
+    const recipient = activity.actor_type === 'candidat' ? [] : aboutCandidat(activity, context, 'à', link)
     return [text('a envoyé un '), linked('message', link), ...recipient, ...inConversation(activity)]
   },
   NoteAjoutee: noteChange('a ajouté'),
@@ -208,7 +206,7 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
     const { document_name: name } = activity
     const link = candidatureLink(activity, 'documents')
     const document = name ? [text('a ajouté le document '), linked(name, link)] : [text('a ajouté un '), linked('document', link)]
-    return [...document, ...aboutCandidat(activity, context, 'à')]
+    return [...document, ...aboutCandidat(activity, context, 'à', link)]
   },
   CandidatureEtiquettePosee: (activity, context) => tagChange('a ajouté', activity, aboutCandidat(activity, context, 'à')),
   CandidatureEtiquetteRetiree: (activity, context) => tagRemoval(activity, context, aboutCandidat(activity, context, 'de')),
