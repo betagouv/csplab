@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { CandidatureParams } from '@/api/params'
-import type { ActivityLinkScope } from '@/features/activities/utils/activityLocation'
 import { computed, useId } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import ActivityList from '@/features/activities/components/ActivityList.vue'
+import { useActivityLinkScope } from '../composables/useActivityLinkScope'
 import { useCandidatureActivites } from '../composables/useCandidatureActivites'
-import { useCandidaturePanelRoutes } from '../composables/useCandidaturePanelRoutes'
 import { ACTIVITIES_EMPTY_TITLE, LATEST_ACTIVITES_LIMIT } from '../constants/candidature'
 import CandidatureAsideTitle from './CandidatureAsideTitle.vue'
 
@@ -20,13 +19,7 @@ const { activites, pending, error } = useCandidatureActivites(() => props.candid
 const showSkeleton = useMinimumPending(pending)
 const titleId = useId()
 
-const { layout } = useCandidaturePanelRoutes()
-
-const scope = computed<ActivityLinkScope>(() => ({
-  organismeUuid: props.candidature.organismeUuid,
-  recrutementUuid: props.candidature.recrutementUuid,
-  candidaturesLayout: layout.value,
-}))
+const { scope } = useActivityLinkScope(() => props.candidature)
 
 const historiqueLocation = computed(() => ({
   name: props.historiqueRouteName,
