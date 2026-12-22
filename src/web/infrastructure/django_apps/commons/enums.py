@@ -32,6 +32,7 @@ class AuditAction(models.TextChoices):
     NOTE_ADDED = "NoteAjoutee", "Note ajoutée"
     NOTE_EDITED = "NoteEditee", "Note modifiée"
     NOTE_SHARED = "NotePartagee", "Note partagée"
+    NOTE_UNSHARED = "NoteUnshared", "Note rendue personnelle"
     NOTE_DELETED = "NoteSupprimee", "Note supprimée"
     CANDIDATURE_TAG_ATTACHED = (
         "CandidatureEtiquettePosee",
@@ -170,6 +171,7 @@ ACTIONS_BY_EVENT_TYPE: dict[AuditEventType, frozenset[AuditAction]] = {
             AuditAction.NOTE_ADDED,
             AuditAction.NOTE_EDITED,
             AuditAction.NOTE_SHARED,
+            AuditAction.NOTE_UNSHARED,
             AuditAction.NOTE_DELETED,
             AuditAction.DOCUMENT_ADDED,
         }

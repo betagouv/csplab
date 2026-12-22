@@ -45,7 +45,7 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
         notes = list(
             NoteTagModel.objects.on_active_notes()
             .by_tag(tag_id)
-            .values_list("note_id", "note__candidature_id")
+            .values_list("note_id", "note__candidature_id", "note__est_privee")
         )
         members = list(
             RecrutementAgentTagModel.objects.on_active_members()
@@ -69,7 +69,7 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                     "cause": AuditDetailCause.SUPPRESSION,
                 },
             )
-        for note_id, candidature_id in notes:
+        for note_id, candidature_id, est_privee in notes:
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
@@ -83,6 +83,7 @@ def delete_tag(*, organisme_id: UUID, tag_id: UUID, utilisateur: UserModel) -> N
                     "related_type": AuditRelatedType.NOTE,
                     "related_id": note_id,
                     "cause": AuditDetailCause.SUPPRESSION,
+                    "is_private": est_privee,
                 },
             )
         for recrutement_id, agent_id in members:
