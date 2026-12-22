@@ -291,7 +291,7 @@ describe('candidaturePanelView', () => {
     await user.click(screen.getByRole('button', { name: 'Valider' }))
 
     await vi.waitFor(() => expect(router.currentRoute.value.params.candidatureUuid).toBe(CANDIDATURE_BRUNO))
-    expect(await screen.findByRole('heading', { name: 'La candidature d\'Alice Dupont est passée à l\'étape Entretien', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La candidature d\'Alice Dupont est passée à l\'étape Entretien' })).toBeInTheDocument()
     expect(sent).toHaveBeenCalledWith(ORGANISME_UUID, RECRUTEMENT_UUID, etapeChangeBody(ETAPE_ENTRETIEN, [CANDIDATURE_ALICE]))
     await reloaded()
   })
@@ -334,7 +334,7 @@ describe('candidaturePanelView', () => {
     await user.click(dialog.getByRole('button', { name: 'Valider le refus' }))
 
     await vi.waitFor(() => expect(router.currentRoute.value.params.candidatureUuid).toBe(CANDIDATURE_BRUNO))
-    expect(await screen.findByRole('heading', { name: 'La candidature d\'Alice Dupont est passée à l\'étape Refus', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La candidature d\'Alice Dupont est passée à l\'étape Refus' })).toBeInTheDocument()
     expect(sent).toHaveBeenCalledWith(ORGANISME_UUID, RECRUTEMENT_UUID, etapeChangeBody(ETAPE_REFUS, [CANDIDATURE_ALICE], 'experience_insuffisante'))
     await reloaded()
   })
@@ -351,7 +351,7 @@ describe('candidaturePanelView', () => {
     await user.click(await screen.findByRole('radio', { name: 'Entretien' }))
     await user.click(screen.getByRole('button', { name: 'Valider' }))
 
-    expect(await screen.findByRole('heading', { name: message, hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: message })).toBeInTheDocument()
     expect(screen.queryByText(/est passée à l'étape/)).not.toBeInTheDocument()
   })
 

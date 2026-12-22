@@ -171,7 +171,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, AGENT_RECHERCHE.email)
 
-    expect(await screen.findByRole('heading', { name: 'La recherche a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La recherche a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: /^Courriel/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' })).toBeDisabled()
   })
@@ -183,7 +183,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
 
-    expect(await screen.findByRole('heading', { name: 'La recherche a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La recherche a échoué' })).toBeInTheDocument()
     expect(screen.queryByText(/Aucun compte ne correspond à ce courriel/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Créer et ajouter' })).not.toBeInTheDocument()
   })
@@ -197,7 +197,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
     await user.click(await screen.findByRole('button', { name: 'Créer et ajouter' }))
-    expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'utilisateur a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'utilisateur a échoué' })).toBeInTheDocument()
     expect(screen.queryByText(/Aucun compte ne correspond à ce courriel/)).not.toBeInTheDocument()
 
     server.use(organismeAgentAddition(CREATED_AGENT_ORGANISME, sent))
@@ -318,7 +318,7 @@ describe('organismeAgentsView', () => {
     await user.click(await screen.findByRole('radio', { name: /^Superviseur/ }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
 
-    expect(await screen.findByRole('heading', { name: 'La modification du rôle a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La modification du rôle a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })
