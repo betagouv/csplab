@@ -50,6 +50,19 @@ describe('organismeView', () => {
     expect(await within(screen.getByRole('tabpanel')).findByRole('listitem')).toHaveTextContent('Marie Dupont a créé l\'organisme')
   })
 
+  it('shows the latest activities when the history tab is opened again', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid, authorized_actions: ['list_organisme_logs'] }]))
+    server.use(organismeActivities([ACTIVITE]))
+    const { router } = await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+    expect(await screen.findByText('1 activité')).toBeInTheDocument()
+
+    await router.push(`${ORGANISME_ROUTE}/etapes`)
+    server.use(organismeActivities([{ ...ACTIVITE, event_name: 'TagCree' }, ACTIVITE]))
+    await router.push(`${ORGANISME_ROUTE}/historique`)
+
+    expect(await screen.findByText('2 activités')).toBeInTheDocument()
+  })
+
   it('keeps the activity history open to an admin whose rights could not be loaded', async () => {
     vi.mocked(getMe).mockResolvedValue(makeUser([], STAFF_ACTIONS))
     server.use(organismeDetailFailure(500), etapesOrganisme(ETAPES), organismeActivities([ACTIVITE]))

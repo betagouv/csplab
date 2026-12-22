@@ -39,6 +39,8 @@ export const organismeActivitiesQuery = defineQueryOptions((params: OrganismeAct
   return {
     key: organismeKeys.activitiesPage(params),
     query: () => getOrganismeActivities(params),
+    // any action adds a line, so the history is fetched each time it opens
+    staleTime: 0,
     placeholderData: previous => previous,
   }
 })
