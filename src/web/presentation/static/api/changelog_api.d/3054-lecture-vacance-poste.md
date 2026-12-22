@@ -2,7 +2,7 @@
 titre: "Lecture des offres : `vacance_poste` ne renvoie plus `OUI` ni `NON`"
 type: non_retrocompatible
 date: 2026-12-22
-pr: 3054
+pr: 3137
 liens:
   - https://github.com/betagouv/csplab/issues/3054
 ---

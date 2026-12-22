@@ -2,7 +2,7 @@
 titre: "Offres : `vacance_poste` accepte `CREATION` et des valeurs plus explicites"
 type: ajoute
 date: 2026-12-22
-pr: 3054
+pr: 3137
 liens:
   - https://github.com/betagouv/csplab/issues/3054
 ---
