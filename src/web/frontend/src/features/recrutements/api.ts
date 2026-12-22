@@ -51,13 +51,13 @@ export async function setRecrutementsResponsable(
   return data!
 }
 
-export async function getRecrutementActivities({ organismeUuid, recrutementUuid, page }: RecrutementActivitiesParams): Promise<PaginatedActivityList> {
+export async function getRecrutementActivities({ organismeUuid, recrutementUuid, page, eventTypes }: RecrutementActivitiesParams): Promise<PaginatedActivityList> {
   const { data } = await api.GET(
     '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/logs',
     {
       params: {
         path: { organisme_uuid: organismeUuid, recrutement_uuid: recrutementUuid },
-        query: { page, limit: ACTIVITIES_PAGE_SIZE },
+        query: { page, limit: ACTIVITIES_PAGE_SIZE, event_type: eventTypes },
       },
     },
   )

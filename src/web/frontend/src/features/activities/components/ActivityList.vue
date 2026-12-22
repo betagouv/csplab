@@ -79,7 +79,14 @@ function author(activity: Activity): string {
       v-if="activities.length === 0"
       icon="ri:history-line"
       :title="emptyTitle"
-    />
+    >
+      <template
+        v-if="$slots['empty-action']"
+        #action
+      >
+        <slot name="empty-action" />
+      </template>
+    </CspEmptyState>
     <ol
       v-else
       class="activity-list"

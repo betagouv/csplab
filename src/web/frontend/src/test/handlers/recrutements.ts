@@ -65,12 +65,23 @@ export function responsableAssignment(
 export function recrutementActivities(
   results: Activity[] = [],
   count = results.length,
-  onRequest?: (page: string | null, limit: string | null) => void,
+  onRequest?: (page: string | null, limit: string | null, eventTypes: string[]) => void,
 ) {
   return http.get(ACTIVITIES, ({ query, response }) => {
-    onRequest?.(query.get('page'), query.get('limit'))
+    onRequest?.(query.get('page'), query.get('limit'), query.getAll('event_type'))
     return response(200).json({ count, results })
   })
+}
+
+export function recrutementActivitiesByType(resolve: (eventTypes: string[]) => Activity[] | Promise<Activity[]>) {
+  return http.get(ACTIVITIES, async ({ query, response }) => {
+    const results = await resolve(query.getAll('event_type'))
+    return response(200).json({ count: results.length, results })
+  })
+}
+
+export function recrutementActivitiesFailure(status: number) {
+  return http.get(ACTIVITIES, ({ response }) => response.untyped(failure(status)))
 }
 
 export const recrutementsHandlers = [

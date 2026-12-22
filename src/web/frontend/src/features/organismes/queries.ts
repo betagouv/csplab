@@ -3,6 +3,7 @@ import type { OrganismeActivitiesParams, OrganismesPageParams } from './types'
 import type { OrganismeParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { organismeKeys } from '@/api/queryKeys'
+import { isPageOfSameList } from '@/features/activities/utils/previousPage'
 import { getOrganismeActivities, getOrganismeAgents, getOrganismesPage, searchOrganismes } from './api'
 
 export const organismesPageQuery = defineQueryOptions((params: OrganismesPageParams) => {
@@ -36,11 +37,12 @@ export function invalidateOrganisme(queryCache: QueryCache, params: OrganismePar
 }
 
 export const organismeActivitiesQuery = defineQueryOptions((params: OrganismeActivitiesParams) => {
+  const key = organismeKeys.activitiesPage(params)
   return {
-    key: organismeKeys.activitiesPage(params),
+    key,
     query: () => getOrganismeActivities(params),
     // any action adds a line, so the history is fetched each time it opens
     staleTime: 0,
-    placeholderData: previous => previous,
+    placeholderData: (previous, previousEntry) => isPageOfSameList(key, previousEntry?.key) ? previous : undefined,
   }
 })

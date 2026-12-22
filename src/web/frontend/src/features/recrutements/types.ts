@@ -1,4 +1,5 @@
 import type { RecrutementParams } from '@/api/params'
+import type { ActivityPageParams } from '@/features/activities/types'
 import type { components } from '@/types/api'
 
 export type PaginatedRecrutementsActifsResponse = components['schemas']['PaginatedRecrutementsActifsList']
@@ -21,6 +22,4 @@ export type AssignationResponsablePayload = components['schemas']['SetRecrutemen
 
 export type AssignationResponsableResultat = components['schemas']['SetRecrutementsResponsableResultat']
 
-export interface RecrutementActivitiesParams extends RecrutementParams {
-  page: number
-}
+export type RecrutementActivitiesParams = RecrutementParams & ActivityPageParams

@@ -64,11 +64,11 @@ export async function updateAgentRole(
   return data!
 }
 
-export async function getOrganismeActivities({ organismeUuid, page }: OrganismeActivitiesParams): Promise<PaginatedActivityList> {
+export async function getOrganismeActivities({ organismeUuid, page, eventTypes }: OrganismeActivitiesParams): Promise<PaginatedActivityList> {
   const { data } = await api.GET('/recruteur/organismes/{organisme_uuid}/logs', {
     params: {
       path: { organisme_uuid: organismeUuid },
-      query: { page, limit: ACTIVITIES_PAGE_SIZE },
+      query: { page, limit: ACTIVITIES_PAGE_SIZE, event_type: eventTypes },
     },
   })
   return data!
