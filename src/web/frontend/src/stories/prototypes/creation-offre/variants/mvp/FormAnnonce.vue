@@ -1200,6 +1200,7 @@ function formater() {
             v-model="o.remunerationContractuels"
             label="Rémunération des contractuels"
             placeholder="Ex. : 2 600 à 3 200 € brut mensuel"
+            :maxlength="limite('remuneration')"
           />
         </ChampSimple>
         <ChampSimple
