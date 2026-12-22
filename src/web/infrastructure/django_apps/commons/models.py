@@ -8,6 +8,7 @@ from django.db import models, transaction
 from django.db.models import (
     Case,
     CharField,
+    Exists,
     OuterRef,
     Q,
     Subquery,
@@ -33,6 +34,7 @@ from infrastructure.django_apps.commons.enums import (
     Resultat,
 )
 from infrastructure.django_apps.messagerie.models import ConversationModel
+from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.users.models import UserModel
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
@@ -91,6 +93,25 @@ class AuditLogQuerySet(models.QuerySet):
     ) -> "AuditLogQuerySet":
         actions = [a for t in event_types for a in ACTIONS_BY_EVENT_TYPE[t]]
         return self.filter(action__in=actions)
+
+    def without_personal_notes(self) -> "AuditLogQuerySet":
+        return self.exclude(
+            Q(details__contains={"type": AuditDetailType.NOTE})
+            & self._on_personal_note("id")
+        ).exclude(
+            Q(details__contains={"related_type": AuditRelatedType.NOTE})
+            & self._on_personal_note("related_id")
+        )
+
+    def note_tags_visible_to(self, agent_id) -> "AuditLogQuerySet":
+        own_note = NoteModel.objects.filter(
+            id=self._details_uuid("related_id"), publie_par_id=agent_id
+        )
+        return self.exclude(
+            Q(details__contains={"related_type": AuditRelatedType.NOTE})
+            & self._on_personal_note("related_id")
+            & ~Exists(own_note)
+        )
 
     def with_actor_names(self) -> "AuditLogQuerySet":
         actor = UserModel.objects.filter(username=OuterRef("actor_id"))
@@ -167,6 +188,15 @@ class AuditLogQuerySet(models.QuerySet):
     @staticmethod
     def _details_uuid(key: str) -> Cast:
         return Cast(KeyTextTransform(key, OuterRef("details")), UUIDField())
+
+    @staticmethod
+    def _on_personal_note(key: str) -> Q:
+        team_note = NoteModel.objects.filter(
+            id=AuditLogQuerySet._details_uuid(key), est_privee=False
+        )
+        return Q(details__contains={"is_private": True}) | Q(
+            ~Q(details__has_key="is_private"), ~Exists(team_note)
+        )
 
     @staticmethod
     def _member_name(field: str) -> Coalesce:
