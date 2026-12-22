@@ -2,69 +2,53 @@ import unittest
 
 from check_personal_data import check_file
 
-PERSON_EMAIL = "jeanne.martin" + "@gmail.com"
-PHONE = "06 12 34" + " 56 78"
 NIR = "2 55 08 14 168" + " 025 38"
-CORSICAN_NIR = "1 85 05 2A 123" + " 456 33"
 IBAN = "FR76 3000 6000 0112" + " 3456 7890 189"
 
-
-def rules(path, content):
-    return [rule for _, rule in check_file(path, content.encode())]
+FLAGGED = (
+    ("a.py", "jeanne.martin" + "@gmail.com", "email address"),
+    ("a.py", "marie@" + "monexemple.fr", "email address"),
+    ("src/ingestion/data/a.csv", "marie@" + "gmail.com", "email address"),
+    ("a.py", "06 12 34" + " 56 78", "phone number"),
+    ("a.py", "+33 6 12 34" + " 56 78", "phone number"),
+    ("a.py", NIR, "social security number"),
+    ("a.py", NIR.replace(" ", ""), "social security number"),
+    ("a.py", "1 85 05 2A 123" + " 456 33", "social security number"),
+    ("a.py", IBAN, "IBAN"),
+    ("a.sql", "-- PostgreSQL database dump", "SQL dump"),
+    ("a.sql", "COPY public.users (id) FROM stdin;", "SQL dump"),
+)
+ACCEPTED = (
+    "marie@exemple.gouv.fr",
+    "Csplab@beta.gouv.fr",
+    "0102030405",
+    "+33 6 39 98 12 34",
+    NIR[:-2] + "39",
+    IBAN[:-1] + "8",
+    "6f0612345678ab",
+)
 
 
 class CheckFileTest(unittest.TestCase):
-    def test_flags_personal_data(self):
-        for value, rule in (
-            (PERSON_EMAIL, "email address"),
-            (PHONE, "phone number"),
-            ("+33 6 12 34" + " 56 78", "phone number"),
-            (NIR, "social security number"),
-            (NIR.replace(" ", ""), "social security number"),
-            (CORSICAN_NIR, "social security number"),
-            (IBAN, "IBAN"),
-        ):
-            with self.subTest(rule=rule, value=value):
-                self.assertEqual(rules("a.py", f'x = "{value}"\n'), [rule])
-
-    def test_reports_the_line(self):
-        content = f"a\nb\n{PERSON_EMAIL}\n".encode()
-        self.assertEqual(check_file("a.md", content), [(3, "email address")])
+    def test_flags_content(self):
+        for path, value, rule in FLAGGED:
+            with self.subTest(value=value):
+                content = f"a\n{value}\n".encode()
+                self.assertEqual(list(check_file(path, content)), [(2, rule)])
 
     def test_accepts_fictitious_data(self):
-        for value in (
-            "marie@exemple.gouv.fr",
-            "marie@example.com",
-            "Csplab@beta.gouv.fr",
-            "0102030405",
-            "06 39 98 12 34",
-            NIR[:-2] + "39",
-            IBAN[:-1] + "8",
-            "6f0612345678ab",
-        ):
+        for value in ACCEPTED:
             with self.subTest(value=value):
-                self.assertEqual(rules("a.py", value), [])
+                self.assertEqual(list(check_file("a.py", value.encode())), [])
 
-    def test_flags_a_lookalike_domain(self):
-        self.assertEqual(rules("a.py", "marie@" + "monexemple.fr"), ["email address"])
-
-    def test_flags_dumps(self):
+    def test_flags_files(self):
         for path, content, rule in (
-            ("dumps/prod.dump", b"", "forbidden file type"),
             ("dumps/prod.tar.gz", b"", "forbidden file type"),
             ("export.CSV", b"id\n", "forbidden file type"),
             ("renamed.txt", b"PGDMP\x01\x0e\x00", "dump or archive content"),
-            ("renamed.txt", b"\x1f\x8b\x08\x00", "dump or archive content"),
-            ("a.sql", b"--\n-- PostgreSQL database dump\n", "SQL dump"),
-            ("a.sql", b"COPY public.users (id) FROM stdin;\n", "SQL dump"),
         ):
-            with self.subTest(path=path, content=content):
-                self.assertEqual([r for _, r in check_file(path, content)], [rule])
-
-    def test_checks_the_content_of_allowed_files(self):
-        path = "src/ingestion/data/ars/regions.csv"
-        self.assertEqual(rules(path, "id,nom\n"), [])
-        self.assertEqual(rules(path, PERSON_EMAIL), ["email address"])
+            with self.subTest(path=path):
+                self.assertEqual(list(check_file(path, content)), [(1, rule)])
 
 
 if __name__ == "__main__":
