@@ -551,7 +551,7 @@ Tous les champs du bloc sont facultatifs.
 | `documents_requis` | Facultatif. Liste des documents obligatoires pour candidater. Valeurs : **CV, LETTRE_MOTIVATION, PORTFOLIO**. Chaque document ne peut être cité qu'une fois. |
 | `documents_optionnels` | Facultatif. Liste des documents facultatifs pour candidater : le candidat peut les joindre sans y être obligé. Mêmes valeurs et même règle de doublon que `documents_requis`. **Un document ne peut pas figurer à la fois dans `documents_requis` et dans `documents_optionnels`** : l'offre est alors rejetée dans `errors`. Un document absent des deux listes n'est pas demandé. |
 | `competences_requises` | Facultatif. Texte libre en Markdown, **2 000 caractères maximum**. |
-| `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Le code est enregistré en majuscules (`en` devient `EN`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
+| `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Seule exception : la langue des signes française, sans code ISO 639-1, s'envoie avec son code ISO 639-3 **`FSL`** ; aucun autre code sur 3 lettres n'est accepté. Le code est enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
 
 Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'État (toute autre valeur reste acceptée) :
 

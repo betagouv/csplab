@@ -856,6 +856,7 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
             "langues": [
                 {"iso_code": "en", "niveau": "B2"},
                 {"iso_code": "De", "niveau": "A1"},
+                {"iso_code": "fsl", "niveau": "B1"},
             ],
         },
         conditions={
@@ -878,6 +879,7 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
     assert [language["iso_code"] for language in received.criteria["langues"]] == [
         "EN",
         "DE",
+        "FSL",
     ]
     assert received.conditions["duree_contrat"] == "a" * 100
 
@@ -945,6 +947,11 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
             {"criteres": {"langues": {"0": {"iso_code": [INVALID_LANGUAGE_CODE]}}}},
         ),
         (
+            {"langues": [{"iso_code": "fra", "niveau": "B2"}]},
+            None,
+            {"criteres": {"langues": {"0": {"iso_code": [INVALID_LANGUAGE_CODE]}}}},
+        ),
+        (
             {
                 "langues": [
                     {"iso_code": "EN", "niveau": "B2"},
@@ -962,6 +969,7 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
         "duree-contrat-too-long",
         "iso-code-too-short",
         "iso-code-unknown",
+        "iso-639-3-code-other-than-fsl",
         "duplicate-language",
     ],
 )

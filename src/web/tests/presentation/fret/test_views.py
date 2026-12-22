@@ -323,7 +323,10 @@ class TestOffreDetailView:
                 "diplome_niveau": 5,
                 "experience": "CONFIRME",
                 "specialisations": ["informatique", "droit"],
-                "langues": [{"iso_code": "en", "niveau": "B2"}],
+                "langues": [
+                    {"iso_code": "en", "niveau": "B2"},
+                    {"iso_code": "FSL", "niveau": "A2"},
+                ],
             },
         )
 
@@ -335,6 +338,7 @@ class TestOffreDetailView:
             "Confirmé",
             "informatique, droit",
             "(B2)",
+            "Langue des signes française (A2)",
             "Critères — Documents requis",  # clé absente : ligne « Non renseigné »
         ):
             assert expected in content, expected
