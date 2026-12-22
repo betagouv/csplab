@@ -2,7 +2,6 @@
 import { dirname, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defaultAllowedOrigins, defineConfig } from 'vite'
 import checker from 'vite-plugin-checker'
@@ -42,7 +41,7 @@ const server = devUrl.protocol === 'https:'
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/static/frontend/' : '/',
   root: 'frontend',
-  plugins: [vue(), tailwindcss(), checker({ vueTsc: { tsconfigPath: 'frontend/tsconfig.json' }, enableBuild: false })],
+  plugins: [vue(), checker({ vueTsc: { tsconfigPath: 'frontend/tsconfig.json' }, enableBuild: false })],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'frontend/src'),
