@@ -84,7 +84,35 @@ function limite(champ: keyof typeof LIMITES): number {
 }
 
 // Champs du tableau de la PO (« Création manuelle des offres ») absents jusque-là.
-const DIPLOMES_ETAT = ['Infirmier', 'Assistant de service social', 'Éducateur spécialisé', 'Masseur-kinésithérapeute', 'Sage-femme', 'Psychomotricien', 'Ergothérapeute', 'Manipulateur en électroradiologie médicale']
+// Libellés du référentiel des diplômes d'État de l'API (`criteres.diplome`), à l'identique.
+const DIPLOMES_ETAT = [
+  'Diplôme d\'Etat d\'infirmier',
+  'Diplôme d\'Etat d\'aide-soignant',
+  'Diplôme d\'Etat d\'éducateur spécialisé',
+  'Diplôme d\'Etat français d\'assistant de service social',
+  'Diplôme d\'Etat de masseur-kinésithérapeute',
+  'Diplôme d\'Etat d\'aide médico psychologique',
+  'Diplôme d\'Etat d\'ergothérapeute',
+  'Diplôme d\'Etat de moniteur éducateur',
+  'Diplôme d\'Etat d\'infirmier en pratique avancée',
+  'Diplôme d\'Etat de psychomotricien',
+  'Diplôme d\'Etat d\'auxiliaire de puériculture',
+  'Diplôme d\'Etat de sage-femme',
+  'Diplôme d\'Etat d\'infirmier de bloc opératoire',
+  'Diplôme d\'Etat de la jeunesse, de l\'éducation populaire et du sport',
+  'Diplôme d\'Etat d\'éducateur de jeunes enfants',
+  'Diplôme d\'Etat de manipulateur d\'électroradiologie médicale',
+  'Diplôme d\'Etat d\'infirmier anesthésiste',
+  'Diplôme d\'Etat d\'ambulancier',
+  'Diplôme d\'Etat de conseiller en économie sociale familiale',
+  'Diplôme d\'Etat de puéricultrice',
+  'Diplôme d\'Etat de technicien de laboratoire médical',
+  'Diplôme d\'Etat d\'éducateur technique spécialisé',
+  'Diplôme d\'Etat de pédicure-podologue',
+  'Diplôme d\'Etat d\'audioprothésiste',
+  'Diplôme d\'Etat français de diététicien',
+  'Diplôme d\'Etat d\'audio-protésiste',
+]
 const SPECIALISATIONS = ['Administration générale', 'Droit public', 'Finances publiques', 'Ressources humaines', 'Numérique', 'Environnement', 'Urbanisme', 'Santé', 'Social']
 const NIVEAUX_LANGUE = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 const diplome = choixLibre('diplomeEtat')
@@ -902,7 +930,7 @@ function formater() {
         </ChampSimple>
         <ChampSimple
           label="Diplôme d'État requis"
-          hint="Pour une profession réglementée · liste issue du répertoire national des certifications professionnelles (RNCP)"
+          hint="Pour une profession réglementée"
           control-width="wide"
         >
           <CspSelect
