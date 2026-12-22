@@ -198,10 +198,13 @@ describe('activityPhrase', () => {
       expect(phrase({ event_name: 'AgentRecrutementRevoque' }, 'recrutement')).toBe('a retiré un membre de l\'équipe')
     })
 
-    it('leads an etape to the process of its recrutement, even once deleted', () => {
-      const etapeDeleted: Partial<Activity> = { event_name: 'EtapeSupprimee', object_type: 'recrutement', object_id: RECRUTEMENT_UUID, details: { name: 'Test technique' } }
-
-      expect(link(etapeDeleted, 'recrutement')).toEqual({ target: 'recrutementEtapes', recrutementUuid: RECRUTEMENT_UUID })
+    it.each([
+      ['EtapeRenommee', { name: 'Entretien RH', old_name: 'Entretien' }],
+      ['EtapeSupprimee', { name: 'Test technique' }],
+      ['RecrutementEtapesReinitialisees', {}],
+    ] as const)('leads %s to the process of its recrutement', (event_name, details) => {
+      expect(link({ event_name, details, object_type: 'recrutement', object_id: RECRUTEMENT_UUID }, 'recrutement'))
+        .toEqual({ target: 'recrutementEtapes', recrutementUuid: RECRUTEMENT_UUID })
     })
 
     it('quotes the former and new names of a renamed etape', () => {
@@ -239,18 +242,15 @@ describe('activityPhrase', () => {
         .toBe('a créé l\'étiquette [Expert] (Candidature)')
     })
 
-    it('leads an etape of the organisme to its etapes, unless deleted', () => {
-      const etape: Partial<Activity> = { object_type: 'organisme', details: { name: 'Contrôle financier' } }
-
-      expect(link({ ...etape, event_name: 'EtapeAjoutee' }, 'organisme')).toEqual({ target: 'organismeEtapes' })
-      expect(link({ ...etape, event_name: 'EtapeSupprimee' }, 'organisme')).toBeUndefined()
-    })
-
-    it('leads a tag to the tags of the organisme, unless deleted', () => {
-      const tag: Partial<Activity> = { object_type: 'organisme', details: { name: 'Expert' } }
-
-      expect(link({ ...tag, event_name: 'TagCree' }, 'organisme')).toEqual({ target: 'organismeTags' })
-      expect(link({ ...tag, event_name: 'TagSupprime' }, 'organisme')).toBeUndefined()
+    it.each([
+      ['EtapeAjoutee', { name: 'Contrôle financier' }, { target: 'organismeEtapes' }],
+      ['OrganismeEtapesInitialises', {}, { target: 'organismeEtapes' }],
+      ['TagCree', { name: 'Expert' }, { target: 'organismeTags' }],
+      ['TagModifie', { name: 'Expert', old_color: 'bleu' }, { target: 'organismeTags' }],
+      ['EtapeSupprimee', { name: 'Contrôle financier' }, undefined],
+      ['TagSupprime', { name: 'Expert' }, undefined],
+    ] as const)('leads %s to its page in the organisme, unless deleted', (event_name, details, expected) => {
+      expect(link({ event_name, details, object_type: 'organisme' }, 'organisme')).toEqual(expected)
     })
 
     it('says a tag was renamed and recoloured at once', () => {

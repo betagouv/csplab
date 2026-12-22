@@ -1,11 +1,13 @@
 import { screen } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { ACTIVITE, CANDIDATURE_ALICE, ORGANISME_UUID, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE, ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
 import { CONVERSATION_UUID } from '@/test/fixtures/messages'
-import { recrutementActivities } from '@/test/handlers/recrutements'
+import { recrutementActivities, recrutementDetail } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 import RecrutementHistoriqueView from './RecrutementHistoriqueView.vue'
+
+const ETAPE_AJOUTEE = { ...ACTIVITE, event_name: 'EtapeAjoutee', object_type: 'recrutement', object_id: RECRUTEMENT_UUID, details: { name: 'Test technique' } } as const
 
 describe('recrutementHistoriqueView', () => {
   it('shows the activity count and requests the next page of 50', async () => {
@@ -30,5 +32,21 @@ describe('recrutementHistoriqueView', () => {
       'href',
       `/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION_UUID}`,
     )
+  })
+
+  it('links an etape to the process for a user who can change it', async () => {
+    server.use(recrutementActivities([ETAPE_AJOUTEE]), recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['update_recrutement_etapes'] }))
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+
+    expect(await screen.findByRole('link', { name: 'Test technique' }))
+      .toHaveAttribute('href', `/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/etapes-recrutement`)
+  })
+
+  it('names an etape without a link for a user who cannot change the process', async () => {
+    server.use(recrutementActivities([ETAPE_AJOUTEE]), recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: [] }))
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+
+    expect(await screen.findByText('Test technique')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Test technique' })).not.toBeInTheDocument()
   })
 })
