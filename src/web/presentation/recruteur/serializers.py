@@ -884,6 +884,10 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     old_color = serializers.CharField(required=False)
     cause = serializers.ChoiceField(choices=AuditDetailCause.choices, required=False)
     is_private = serializers.BooleanField(required=False)
+    rejection_reason = serializers.ChoiceField(
+        choices=MotifRefus.choices, required=False
+    )
+    old_rejection_reason = serializers.CharField(required=False)
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
