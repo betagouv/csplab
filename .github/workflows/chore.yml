@@ -21,6 +21,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+      # Before setup-mise, to fail within seconds
+      - name: Check the absence of personal data and dumps
+        run: |
+          python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/check_personal_data.py
       - uses: ./.github/actions/setup-mise
       - name: Check every file with hk
         run: mise run lint:files
