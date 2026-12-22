@@ -1,6 +1,8 @@
 import type { ComponentPropsAndSlots, StoryObj } from '@storybook/vue3-vite'
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCard from '@/components/base/CspCard/CspCard.vue'
+import CspTag from '@/components/base/CspTag/CspTag.vue'
 
 type CspCardProps = ComponentPropsAndSlots<typeof CspCard>
 
@@ -163,7 +165,7 @@ export const WithLink: Story = {
 
 export const WithStartAndEnd: Story = {
   render: (args: CspCardProps) => ({
-    components: { CspCard },
+    components: { CspBadge, CspCard, CspTag },
     setup() {
       return { args }
     },
@@ -171,31 +173,17 @@ export const WithStartAndEnd: Story = {
       <StoryExamples narrow>
         <CspCard v-bind="args">
           <template #start>
-            <!-- Placeholder : remplacer par de futurs CspTag / CspBadge -->
-            <span class="csp-card-story-placeholder">Tag</span>
-            <span class="csp-card-story-placeholder">Badge</span>
+            <CspTag label="Étiquette" />
+            <CspBadge label="Statut" />
           </template>
 
           <p>Corps de la carte décrivant le contenu principal.</p>
 
           <template #end>
-            <!-- Placeholder : informations méta (date, lieu, durée…) -->
             <span>Information méta</span>
           </template>
         </CspCard>
       </StoryExamples>
-
-      <style>
-        .csp-card-story-placeholder {
-          display: inline-flex;
-          align-items: center;
-          padding: 0.125rem 0.5rem;
-          border-radius: var(--csp-badge-radius);
-          font-size: 0.75rem;
-          background-color: var(--background-alt-blue-france);
-          color: var(--text-action-high-blue-france);
-        }
-      </style>
     `,
   }),
 }

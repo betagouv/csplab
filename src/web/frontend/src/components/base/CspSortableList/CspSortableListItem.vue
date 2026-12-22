@@ -123,6 +123,13 @@ function setHandleRef(element: Element | null) {
         :set-handle-ref="setHandleRef"
         :is-draggable="isDraggable"
       />
+
+      <div
+        v-if="$slots.actions"
+        class="csp-sortable-list-item__actions"
+      >
+        <slot name="actions" />
+      </div>
     </div>
 
     <div
@@ -203,6 +210,14 @@ function setHandleRef(element: Element | null) {
   font-size: var(--csp-font-size-sm);
   font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
+}
+
+.csp-sortable-list-item__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--csp-space-3);
+  margin-left: auto;
 }
 
 .csp-sortable-list-item__indicator {

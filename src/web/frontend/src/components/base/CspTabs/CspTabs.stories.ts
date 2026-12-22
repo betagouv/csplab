@@ -1,5 +1,6 @@
 import type { ComponentPropsAndSlots, StoryObj } from '@storybook/vue3-vite'
 import { ref, watch } from 'vue'
+import CspCard from '@/components/base/CspCard/CspCard.vue'
 import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
 import CspTabsList from '@/components/base/CspTabs/CspTabsList.vue'
 import CspTabsPanels from '@/components/base/CspTabs/CspTabsPanels.vue'
@@ -131,22 +132,23 @@ export const Composed: Story = {
     },
   },
   render: (args: CspTabsProps) => ({
-    components: { CspTabs, CspTabsList, CspTabsPanels },
+    components: { CspCard, CspTabs, CspTabsList, CspTabsPanels },
     setup() {
       const selected = ref(args.defaultValue ?? 'tab-1')
       return { args, selected }
     },
     template: `
       <CspTabs v-model="selected" :default-value="args.defaultValue">
-        <div style="border:1px solid var(--border-default-grey);padding:1rem;margin-bottom:1rem">
-          <strong>En-tête de page</strong>
-          <CspTabsList :tabs="args.tabs" />
-        </div>
-        <CspTabsPanels :tabs="args.tabs">
-          <template #tab-1><p>Contenu du premier onglet.</p></template>
-          <template #tab-2><p>Contenu du deuxième onglet.</p></template>
-          <template #tab-3><p>Contenu du troisième onglet.</p></template>
-        </CspTabsPanels>
+        <StoryExamples>
+          <CspCard title="En-tête de page">
+            <CspTabsList :tabs="args.tabs" />
+          </CspCard>
+          <CspTabsPanels :tabs="args.tabs">
+            <template #tab-1><p>Contenu du premier onglet.</p></template>
+            <template #tab-2><p>Contenu du deuxième onglet.</p></template>
+            <template #tab-3><p>Contenu du troisième onglet.</p></template>
+          </CspTabsPanels>
+        </StoryExamples>
       </CspTabs>
     `,
   }),
