@@ -91,18 +91,21 @@ export function useDeleteCandidatureNote(candidature: MaybeRefOrGetter<Candidatu
 export function useCandidatureNoteTags(candidature: MaybeRefOrGetter<CandidatureParams>) {
   const queryCache = useQueryCache()
 
-  const invalidateNotes = () => queryCache.invalidateQueries({ key: candidatureKeys.notes(toValue(candidature)) })
+  function invalidate() {
+    void queryCache.invalidateQueries({ key: candidatureKeys.activites(toValue(candidature)) })
+    return queryCache.invalidateQueries({ key: candidatureKeys.notes(toValue(candidature)) })
+  }
 
   const addMutation = useMutation({
     mutation: ({ noteUuid, tagUuid }: Pick<NoteTagParams, 'noteUuid' | 'tagUuid'>) =>
       addCandidatureNoteTag({ ...toValue(candidature), noteUuid, tagUuid }),
-    onSettled: invalidateNotes,
+    onSettled: invalidate,
   })
 
   const removeMutation = useMutation({
     mutation: ({ noteUuid, tagUuid }: Pick<NoteTagParams, 'noteUuid' | 'tagUuid'>) =>
       removeCandidatureNoteTag({ ...toValue(candidature), noteUuid, tagUuid }),
-    onSettled: invalidateNotes,
+    onSettled: invalidate,
   })
 
   return {

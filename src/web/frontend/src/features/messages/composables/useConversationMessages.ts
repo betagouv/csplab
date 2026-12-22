@@ -90,6 +90,7 @@ export function useReplyConversation(params: MaybeRefOrGetter<ConversationParams
       appendToThread(target, message)
       moveConversationToTop(target, message)
       void queryCache.invalidateQueries({ key: candidatureKeys.conversations(target), exact: true })
+      void queryCache.invalidateQueries({ key: candidatureKeys.activites(target) })
     },
   })
 
