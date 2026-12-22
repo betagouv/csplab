@@ -2,6 +2,8 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
+import requests
+from django.db import connection
 from django.utils import timezone
 from scaleway_core.api import ScalewayException
 
@@ -51,11 +53,34 @@ def test_skips_recent_and_old_emails(db, api):
     api.get_email.assert_not_called()
 
 
-def test_keeps_going_when_scaleway_fails(db, api):
+def test_asks_scaleway_before_locking_the_email(transactional_db, api):
+    _queued(timedelta(hours=2))
+    in_transaction = []
+
+    def get_email(email_id):
+        in_transaction.append(connection.in_atomic_block)
+        return SimpleNamespace(status="sent", flags=[], updated_at=timezone.now())
+
+    api.get_email.side_effect = get_email
+
+    reconcile_sent_emails()
+
+    assert in_transaction == [False]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        ScalewayException(requests.Response()),
+        requests.ConnectionError(),
+        requests.ReadTimeout(),
+    ],
+)
+def test_keeps_going_when_scaleway_fails(db, api, error):
     first = _queued(timedelta(hours=2))
     second = _queued(timedelta(hours=3))
     api.get_email.side_effect = [
-        ScalewayException(SimpleNamespace(status_code=500, json=dict)),
+        error,
         SimpleNamespace(status="failed", flags=["hard_bounce"], updated_at=None),
     ]
 

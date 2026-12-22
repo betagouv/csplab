@@ -50,7 +50,5 @@ def huey_immediate() -> Iterator[None]:
 
 @pytest.fixture
 def tem_api() -> Iterator[MagicMock]:
-    with patch(
-        "infrastructure.external_gateways.scaleway_tem.TemV1Alpha1API"
-    ) as api_class:
+    with patch("infrastructure.external_gateways.scaleway_tem.TemApi") as api_class:
         yield api_class.return_value
