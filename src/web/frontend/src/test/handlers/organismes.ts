@@ -138,9 +138,9 @@ export function organismeAgentUpdateFailure(status: number) {
   return http.put(AGENTS_PATH, ({ response }) => response.untyped(failure(status)))
 }
 
-export function organismeActivities(results: Activity[] = [], onRequest?: (eventTypes: string[]) => void) {
-  return http.get(ACTIVITIES_PATH, ({ query, response }) => {
-    onRequest?.(query.getAll('event_type'))
+export function organismeActivities(results: Activity[] = [], onRequest?: (eventTypes: string[]) => void | Promise<void>) {
+  return http.get(ACTIVITIES_PATH, async ({ query, response }) => {
+    await onRequest?.(query.getAll('event_type'))
     return response(200).json({ count: results.length, results })
   })
 }

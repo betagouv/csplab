@@ -65,10 +65,10 @@ export function responsableAssignment(
 export function recrutementActivities(
   results: Activity[] = [],
   count = results.length,
-  onRequest?: (page: string | null, limit: string | null, eventTypes: string[]) => void,
+  onRequest?: (page: string | null, limit: string | null, eventTypes: string[]) => void | Promise<void>,
 ) {
-  return http.get(ACTIVITIES, ({ query, response }) => {
-    onRequest?.(query.get('page'), query.get('limit'), query.getAll('event_type'))
+  return http.get(ACTIVITIES, async ({ query, response }) => {
+    await onRequest?.(query.get('page'), query.get('limit'), query.getAll('event_type'))
     return response(200).json({ count, results })
   })
 }

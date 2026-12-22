@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/vue'
+import { delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
@@ -94,6 +95,22 @@ describe('organismeView', () => {
 
     expect(choices.map(choice => choice.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false'])
     expect(requested.mock.calls).toEqual([[['tags']]])
+  })
+
+  it('waits for the filtered activities of an organisme before counting them', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid, authorized_actions: ['list_organisme_logs'] }]))
+    server.use(organismeActivities([{ ...ACTIVITE, event_name: 'TagCree' }], eventTypes => eventTypes.length > 0 ? delay('infinite') : undefined))
+    const user = setupUser()
+    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+    expect(await screen.findByText('1 activité')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Filtres' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Filtres' })
+    await user.click(within(drawer).getByRole('checkbox', { name: 'Étiquettes' }))
+    await user.click(within(drawer).getByRole('button', { name: 'Appliquer les filtres' }))
+
+    expect(await screen.findByRole('button', { name: 'Filtres (1)' })).toBeInTheDocument()
+    expect(screen.queryByText('1 activité')).not.toBeInTheDocument()
   })
 
   it('refuses the activity history to a member who cannot read it', async () => {

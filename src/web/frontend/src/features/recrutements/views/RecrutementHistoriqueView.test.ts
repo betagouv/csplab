@@ -1,5 +1,6 @@
 import type { Activity } from '@/features/activities/types'
 import { screen, within } from '@testing-library/vue'
+import { delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { ACTIVITE, CANDIDATURE_ALICE, ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
@@ -33,6 +34,19 @@ describe('recrutementHistoriqueView', () => {
 
     expect(requested).toHaveBeenNthCalledWith(1, '1', '50', [])
     await vi.waitFor(() => expect(requested).toHaveBeenLastCalledWith('2', '50', []))
+  })
+
+  it('keeps the current activities while the next page loads', async () => {
+    const requested = vi.fn((page: string | null) => page === '2' ? delay('infinite') : undefined)
+    server.use(recrutementActivities([ACTIVITE], 51, requested))
+    const user = setupUser()
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+    expect(await screen.findByText('51 activités')).toBeInTheDocument()
+
+    await user.click(screen.getByTitle('Page 2'))
+
+    await vi.waitFor(() => expect(requested).toHaveBeenLastCalledWith('2', '50', []))
+    expect(screen.getByText('51 activités')).toBeInTheDocument()
   })
 
   it('opens the conversation of a message in the panel of its candidature', async () => {
@@ -119,6 +133,19 @@ describe('recrutementHistoriqueView', () => {
     expect(router.currentRoute.value.query).toEqual({})
     allActivities.resolve([ACTIVITE])
     expect(await screen.findByText('1 activité')).toBeInTheDocument()
+  })
+
+  it('resets the filters from the drawer', async () => {
+    server.use(recrutementDetail(READABLE_RECRUTEMENT), recrutementActivities([ACTIVITE]))
+    const user = setupUser()
+    const { router } = await renderWithApp(RouterView, { route: `${HISTORIQUE_ROUTE}?event_type=messages` })
+
+    await user.click(await screen.findByRole('button', { name: 'Filtres (1)' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Filtres' })
+    await user.click(within(drawer).getByRole('button', { name: 'Réinitialiser' }))
+
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({}))
+    expect(within(drawer).getByRole('checkbox', { name: 'Messages' })).not.toBeChecked()
   })
 
   it('gives no count when the filtered activities fail to load', async () => {
