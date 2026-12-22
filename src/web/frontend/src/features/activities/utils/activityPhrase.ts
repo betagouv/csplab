@@ -30,7 +30,7 @@ function named(name: string, fallback: string): Parts {
 }
 
 function candidat(activity: Activity): Parts {
-  return named(formatPersonName({ prenom: activity.candidat_prenom, nom: activity.candidat_nom }), 'le candidat')
+  return named(formatPersonName({ prenom: activity.candidat_prenom, nom: activity.candidat_nom }), 'un candidat')
 }
 
 function membre(activity: Activity): Parts {

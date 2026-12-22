@@ -125,6 +125,28 @@ describe('activityPhrase', () => {
       expect(phrase({ event_name: 'NoteAjoutee' }, 'recrutement')).toBe('a ajouté une note sur [Alice Dupont]')
     })
 
+    it.each([
+      ['CandidatureEtiquettePosee', { name: 'Expert' }, 'a ajouté l\'étiquette [Expert] à [Alice Dupont]'],
+      ['NoteEtiquettePosee', { name: 'Expert' }, 'a ajouté l\'étiquette [Expert] à une note sur [Alice Dupont]'],
+      ['AgentRecrutementAjoute', { role: 'recruteur' }, 'a ajouté [Abbu Daï] comme Recruteur'],
+      ['AgentRecrutementReintegre', { role: 'recruteur' }, 'a réintégré [Abbu Daï] comme Recruteur'],
+      ['AgentRecrutementRoleModifie', { role: 'recruteur', old_role: 'contributeur' }, 'a passé [Abbu Daï] de Contributeur à Recruteur'],
+      ['AgentRecrutementEtiquettePosee', { name: 'BRH' }, 'a attribué l\'étiquette [BRH] à [Abbu Daï]'],
+      ['EtapeAjoutee', { name: 'Test' }, 'a ajouté l\'étape «\u00A0[Test]\u00A0»'],
+      ['EtapeSupprimee', { name: 'Test' }, 'a supprimé l\'étape «\u00A0[Test]\u00A0»'],
+      ['EtapeReordonnee', { name: 'Test' }, 'a déplacé l\'étape «\u00A0[Test]\u00A0»'],
+      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le processus du recrutement'],
+    ] as const)('describes %s', (event_name, details, expected) => {
+      expect(phrase({ event_name, details, membre_prenom: 'Abbu', membre_nom: 'Daï' }, 'recrutement')).toBe(expected)
+    })
+
+    it('mentions a candidat whose name is unknown', () => {
+      const unnamed: Partial<Activity> = { candidat_prenom: '', candidat_nom: '' }
+
+      expect(phrase({ ...unnamed, event_name: 'MessageCree' }, 'recrutement')).toBe('a envoyé un message à un candidat')
+      expect(phrase({ ...unnamed, event_name: 'MotifRefusModifie' }, 'recrutement')).toBe('a modifié le motif de refus d\'un candidat')
+    })
+
     it('names a member that can no longer be found', () => {
       expect(phrase({ event_name: 'AgentRecrutementRevoque' }, 'recrutement')).toBe('a retiré un membre de l\'équipe')
     })
