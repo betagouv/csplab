@@ -58,7 +58,10 @@ class ApiKeyAuthenticationScheme(OpenApiAuthenticationExtension):
             "type": "apiKey",
             "in": "header",
             "name": "Authorization",
-            "description": "API key authentication. Use the format: `Api-Key <key>`.",
+            "description": (
+                "Clé d'API fournie par l'équipe CSPLab, à envoyer dans l'en-tête "
+                "`Authorization: Api-Key <clé>`."
+            ),
         }
 
 
