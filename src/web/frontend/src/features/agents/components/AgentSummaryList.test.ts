@@ -8,7 +8,7 @@ const COMPTE: AgentSummary = {
   uuid: 'aaaaaaaa-0001-0001-0001-000000000001',
   prenom: 'Jeanne',
   nom: 'Dupont',
-  email: 'jeanne.dupont@example.gouv.fr',
+  email: 'jeanne.dupont@example.com',
   pending: false,
 }
 
@@ -16,14 +16,14 @@ const INVITATION: AgentSummary = {
   uuid: 'aaaaaaaa-0002-0002-0002-000000000002',
   prenom: '',
   nom: '',
-  email: 'paul.bernard@example.gouv.fr',
+  email: 'paul.bernard@example.com',
   pending: true,
 }
 
 const SECONDE_INVITATION: AgentSummary = {
   ...INVITATION,
   uuid: 'aaaaaaaa-0003-0003-0003-000000000003',
-  email: 'lea.martin@example.gouv.fr',
+  email: 'lea.martin@example.com',
 }
 
 function renderList(agents: AgentSummary[]) {

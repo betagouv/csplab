@@ -33,7 +33,7 @@ def test_offer_raises_when_application_url_and_email_are_both_set():
     with pytest.raises(ConflictingApplicationChannelsError):
         _offer(
             application_url=HttpUrl("https://exemple.gouv.fr/candidature"),
-            application_email="rh@exemple.gouv.fr",
+            application_email="rh@example.com",
         )
 
 
@@ -41,7 +41,7 @@ def test_offer_raises_when_application_url_and_email_are_both_set():
     "application_url, application_email",
     [
         (HttpUrl("https://exemple.gouv.fr/candidature"), None),
-        (None, "rh@exemple.gouv.fr"),
+        (None, "rh@example.com"),
         (None, None),
     ],
 )

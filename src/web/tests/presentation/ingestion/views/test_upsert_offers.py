@@ -131,8 +131,8 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille Martin, bureau RH : camille.martin@exemple.gouv.fr",
-            "emails": ["camille.martin@exemple.gouv.fr"],
+            "texte": "Camille Martin, bureau RH : camille.martin@example.com",
+            "emails": ["camille.martin@example.com"],
         },
         {"role": "autre", "texte": "Bureau RH", "emails": []},
     ],
@@ -556,8 +556,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         contacts=[
             {
                 "role": "autre",
-                "texte": "  rh@exemple.gouv.fr ; rh@exemple.gouv.fr  ",
-                "emails": ["rh@exemple.gouv.fr", "rh@exemple.gouv.fr"],
+                "texte": "  rh@example.com ; rh@example.com  ",
+                "emails": ["rh@example.com", "rh@example.com"],
             },
             {"role": "principal", "texte": "Camille Martin", "emails": []},
         ],
@@ -575,8 +575,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         {"role": "principal", "texte": "Camille Martin", "emails": []},
         {
             "role": "autre",
-            "texte": "rh@exemple.gouv.fr ; rh@exemple.gouv.fr",
-            "emails": ["rh@exemple.gouv.fr"],
+            "texte": "rh@example.com ; rh@example.com",
+            "emails": ["rh@example.com"],
         },
     ]
 
@@ -631,7 +631,7 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
             },
         ),
         (
-            [{"email": "camille.martin@exemple.gouv.fr"}],
+            [{"email": "camille.martin@example.com"}],
             {
                 "contacts": {
                     "0": {
@@ -1119,7 +1119,7 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-008", "versant": "FPT"},
         url_candidature=None,
-        email_candidature="rh@exemple.gouv.fr",
+        email_candidature="rh@example.com",
     )
 
     response = authenticated_client_with_source.post(
@@ -1130,7 +1130,7 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
 
     assert response.status_code == status.HTTP_201_CREATED
     offers = _upserted_offers()
-    assert offers[0].application_email == "rh@exemple.gouv.fr"
+    assert offers[0].application_email == "rh@example.com"
     assert offers[0].application_url is None
 
 
@@ -1147,7 +1147,7 @@ APPLICATION_CHANNEL_ERROR = {
         (
             {
                 "url_candidature": "https://exemple.gouv.fr/candidature",
-                "email_candidature": "rh@exemple.gouv.fr",
+                "email_candidature": "rh@example.com",
             },
             APPLICATION_CHANNEL_ERROR,
         ),
@@ -2440,8 +2440,8 @@ FULL_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille : camille@exemple.gouv.fr",
-            "emails": ["camille@exemple.gouv.fr"],
+            "texte": "Camille : camille@example.com",
+            "emails": ["camille@example.com"],
         }
     ],
     publication={
@@ -2608,7 +2608,7 @@ class TestOptionalFieldsWithoutValue:
     @pytest.mark.parametrize(
         "field,other",
         [
-            ("url_candidature", {"email_candidature": "rh@exemple.gouv.fr"}),
+            ("url_candidature", {"email_candidature": "rh@example.com"}),
             ("email_candidature", {"url_candidature": "https://example.com/c"}),
         ],
     )

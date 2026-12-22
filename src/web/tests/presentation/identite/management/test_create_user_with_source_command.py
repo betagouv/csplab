@@ -24,10 +24,10 @@ def _mock_input(*answers: str):
 @pytest.mark.django_db
 class TestCreateUserWithSourceCommand:
     def test_creates_new_source_without_option(self, mock_getpass):
-        with _mock_input("Jeanne", "Dupont", "Jeanne@Example.fr", "nouvelle-source"):
+        with _mock_input("Jeanne", "Dupont", "Jeanne@Example.com", "nouvelle-source"):
             call_command("create_user_with_source")
 
-        user = UserModel.objects.get(email="jeanne@example.fr")
+        user = UserModel.objects.get(email="jeanne@example.com")
         source = SourceModel.objects.get(slug="nouvelle-source")
         assert source.type == SourceType.API.value
         assert list(user.sources.all()) == [source]
@@ -39,11 +39,11 @@ class TestCreateUserWithSourceCommand:
         )
 
         with _mock_input(
-            "Jeanne", "Dupont", "jeanne@example.fr", "source-existante", "o"
+            "Jeanne", "Dupont", "jeanne@example.com", "source-existante", "o"
         ):
             call_command("create_user_with_source")
 
-        user = UserModel.objects.get(email="jeanne@example.fr")
+        user = UserModel.objects.get(email="jeanne@example.com")
         assert list(user.sources.all()) == [source]
         assert SourceModel.objects.count() == 1
 
@@ -53,12 +53,12 @@ class TestCreateUserWithSourceCommand:
         with _mock_input(
             "Jeanne",
             "Dupont",
-            "jeanne@example.fr",
+            "jeanne@example.com",
             "source-existante",
             "n",
             "nouvelle-source",
         ):
             call_command("create_user_with_source")
 
-        user = UserModel.objects.get(email="jeanne@example.fr")
+        user = UserModel.objects.get(email="jeanne@example.com")
         assert list(user.sources.values_list("slug", flat=True)) == ["nouvelle-source"]

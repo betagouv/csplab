@@ -401,7 +401,7 @@ async def test_execute_ocr_failure_logs_error_type_and_cv_id_only(
     mock_ocr_response(
         httpx_mock,
         test_app_config,
-        ocr_response={"detail": "Jean Dupont jean@example.org"},
+        ocr_response={"detail": "Jean Dupont jean@example.com"},
         status_code=500,
     )
 
@@ -433,7 +433,7 @@ async def test_execute_albert_failure_logs_error_type_and_cv_id_only(
     mock_llm_response(
         httpx_mock,
         test_app_config,
-        llm_response={"choices": "Jean Dupont jean@example.org"},
+        llm_response={"choices": "Jean Dupont jean@example.com"},
     )
 
     usecase, repo = usecase_and_repo

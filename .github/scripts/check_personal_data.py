@@ -18,11 +18,9 @@ ALLOWED_FILES = re.compile(
 DUMP_SIGNATURES = (b"PGDMP", b"SQLite format 3\0", b"REDIS0", b"\x1f\x8b", b"PK\x03\x04")
 
 ALLOWED_EMAILS = re.compile(
-    r".+@(.+\.)?(example|exemple)\.(com|org|net|fr|gouv\.fr)"
-    r"|.+@.+\.(example|invalid|test)"
-    r"|.+@(gouv\.fr|yopmail\.com|(demo\.)?candidat\.fr|o123\.ingest\.sentry\.io)"
-    r"|(ops\.)?csplab@beta\.gouv\.fr|git@github\.com"
-    r"|chg\.tj-paris@justice\.fr|recrutement@ac-dijon\.fr",
+    r".+@example\.com"
+    r"|.+@demo\.candidat\.fr|.+\.gouv\.fr@yopmail\.com"
+    r"|(ops\.)?csplab@beta\.gouv\.fr|git@github\.com",
     re.IGNORECASE,
 )
 ALLOWED_PHONES = re.compile(

@@ -9,8 +9,8 @@ from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
 
-MIXED_CASE = "  Jean.DUPONT@GOUV.FR  "
-EXPECTED = "jean.dupont@gouv.fr"
+MIXED_CASE = "  Jean.DUPONT@EXAMPLE.COM  "
+EXPECTED = "jean.dupont@example.com"
 
 
 class TestUserModelSave:
@@ -21,13 +21,13 @@ class TestUserModelSave:
         assert user.email == EXPECTED
 
     def test_lowercases_on_update_too(self, db):
-        user = UtilisateurDjangoFactory(email="initial@gouv.fr")
+        user = UtilisateurDjangoFactory(email="initial@example.com")
 
-        user.email = "AUTRE@Gouv.FR"
+        user.email = "AUTRE@EXAMPLE.COM"
         user.save()
 
         user.refresh_from_db()
-        assert user.email == "autre@gouv.fr"
+        assert user.email == "autre@example.com"
 
     def test_rejects_a_case_variant_duplicate(self, db):
         UtilisateurDjangoFactory(email=EXPECTED)
@@ -47,21 +47,23 @@ class TestSearchByEmail:
 
 class TestLowercaseCheckConstraint:
     def test_rejects_a_write_that_bypasses_save(self, db):
-        user = UtilisateurDjangoFactory(email="autre@gouv.fr")
+        user = UtilisateurDjangoFactory(email="autre@example.com")
 
         with pytest.raises(IntegrityError), transaction.atomic():
-            UserModel.objects.filter(pk=user.pk).update(email="AUTRE@GOUV.FR")
+            UserModel.objects.filter(pk=user.pk).update(email="AUTRE@EXAMPLE.COM")
 
     def test_rejects_a_padded_write_that_bypasses_save(self, db):
-        user = UtilisateurDjangoFactory(email="autre@gouv.fr")
+        user = UtilisateurDjangoFactory(email="autre@example.com")
 
         with pytest.raises(IntegrityError), transaction.atomic():
-            UserModel.objects.filter(pk=user.pk).update(email="  autre@gouv.fr  ")
+            UserModel.objects.filter(pk=user.pk).update(email="  autre@example.com  ")
 
     def test_accepts_a_lowercase_write_that_bypasses_save(self, db):
-        user = UtilisateurDjangoFactory(email="autre@gouv.fr")
+        user = UtilisateurDjangoFactory(email="autre@example.com")
 
-        UserModel.objects.filter(pk=user.pk).update(email="nouvelle.adresse@gouv.fr")
+        UserModel.objects.filter(pk=user.pk).update(
+            email="nouvelle.adresse@example.com"
+        )
 
         user.refresh_from_db()
-        assert user.email == "nouvelle.adresse@gouv.fr"
+        assert user.email == "nouvelle.adresse@example.com"

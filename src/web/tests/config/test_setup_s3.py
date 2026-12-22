@@ -21,7 +21,7 @@ ARGPARSE_USAGE_ERROR = 2
     [
         "https://exemple.invalid",
         "http://remote.example\\@localhost:9000",
-        "http://localhost@remote.example",
+        "http://localhost@example.com",
         "http://[::1",
         "http://localhost.evil",
         "http://127a0.0.1",
