@@ -23,11 +23,6 @@ class WorkingTime(TextChoices):
     TEMPS_PARTIEL = "Temps non complet", "Temps non complet"
 
 
-class JobVacancy(TextChoices):
-    OUI = "Poste vacant", "Poste vacant"
-    NON = "Poste susceptible d'être vacant", "Poste susceptible d'être vacant"
-
-
 class JobVacancyStatus(TextChoices):
     VACANT = "Poste vacant", "Poste vacant"
     SUSCEPTIBLE_VACANT = (

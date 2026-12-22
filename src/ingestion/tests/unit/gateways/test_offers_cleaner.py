@@ -12,7 +12,7 @@ from referentiel.value_objects.experience_level import ExperienceLevel
 from referentiel.value_objects.language import Language
 from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
     WorkingTime,
@@ -1176,8 +1176,8 @@ def test_clean_maps_management(cleaner, management_code, expected):
 @pytest.mark.parametrize(
     "professional_category_code, expected",
     [
-        ("STATUT01", JobVacancy.OUI),
-        ("STATUT02", JobVacancy.NON),
+        ("STATUT01", JobVacancyStatus.VACANT),
+        ("STATUT02", JobVacancyStatus.SUSCEPTIBLE_VACANT),
         ("_TS_CO_ProfessionalCategory_Cadre", None),
         (None, None),
     ],
