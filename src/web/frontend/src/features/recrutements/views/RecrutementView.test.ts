@@ -12,6 +12,7 @@ import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 
 const EQUIPE_PATH = `${KANBAN_PATH}/equipe`
+const HISTORIQUE_PATH = `${KANBAN_PATH}/historique`
 const OTHER_RECRUTEMENT_UUID = '00000000-0000-0000-0000-0000000000ff'
 const RECRUTEMENT_DETAIL_AVEC_EQUIPE = {
   ...RECRUTEMENT_DETAIL,
@@ -97,6 +98,22 @@ describe('recrutementView', () => {
 
     expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
     await vi.waitFor(() => expect(document.title).toBe('Accès refusé'))
+  })
+
+  it('opens the history tab from its own address with the right to list the activities', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([USER_ORGANISME]))
+    server.use(recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_logs'] }))
+    await renderWithApp(RouterView, { route: HISTORIQUE_PATH })
+
+    expect(await screen.findByRole('tab', { name: 'Historique d\'activité', selected: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Toutes les activités de ce recrutement' })).toBeInTheDocument()
+  })
+
+  it('refuses access to the history tab url without the right to list the activities', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([USER_ORGANISME]))
+    await renderWithApp(RouterView, { route: HISTORIQUE_PATH })
+
+    expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
   })
 
   it('hides the recrutement actions menu without the right to customize the étapes', async () => {
