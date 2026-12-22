@@ -26,10 +26,11 @@ const ROOT_FOLDERS_IMPORT_NO_FEATURE = { regex: '^(@/|(\\.\\./)+)features/', mes
 const csplabRules = { rules: { 'no-api-module-mock': noApiModuleMock, 'no-raw-style-value': noRawStyleValue } }
 
 const FEATURE_DEPENDENCIES = {
+  'activities': ['agents'],
   'candidatures': ['activities', 'recrutements', 'etapes-recrutement', 'messages', 'tags'],
   'etapes-recrutement': ['recrutements'],
   'organismes': ['agents'],
-  'recrutements': ['agents', 'messages'],
+  'recrutements': ['activities', 'agents', 'messages'],
   'equipe-recrutement': ['agents', 'recrutements', 'tags'],
 }
 

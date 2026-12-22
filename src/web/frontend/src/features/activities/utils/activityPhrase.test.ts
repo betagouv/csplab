@@ -1,10 +1,11 @@
 import type { Activity } from '../types'
+import type { ActivityContext } from './activityPhrase'
 import { describe, expect, it } from 'vitest'
 import { ACTIVITE } from '@/test/fixtures/candidatures'
 import { activityPhrase } from './activityPhrase'
 
-function phrase(activity: Partial<Activity>): string | undefined {
-  return activityPhrase({ ...ACTIVITE, ...activity })?.map(part => part.strong ? `[${part.text}]` : part.text).join('')
+function phrase(activity: Partial<Activity>, context: ActivityContext = 'candidature'): string | undefined {
+  return activityPhrase({ ...ACTIVITE, ...activity }, context)?.map(part => part.strong ? `[${part.text}]` : part.text).join('')
 }
 
 describe('activityPhrase', () => {
@@ -75,5 +76,84 @@ describe('activityPhrase', () => {
 
   it('has no phrase for an event outside the candidature', () => {
     expect(phrase({ event_name: 'OrganismeCree' })).toBeUndefined()
+  })
+
+  describe('in the recrutement history', () => {
+    it('names the candidat moved from one etape to another', () => {
+      expect(phrase({ event_name: 'CandidatureEtapeModifiee', details: { name: 'Entretien', old_name: 'Pré-qualification' } }, 'recrutement'))
+        .toBe('a déplacé [Alice Dupont] de [Pré-qualification] vers [Entretien]')
+    })
+
+    it('elides the preposition before a candidat starting with a vowel', () => {
+      expect(phrase({ event_name: 'CandidatureEtiquetteRetiree', details: { name: 'Expert' } }, 'recrutement'))
+        .toBe('a retiré l\'étiquette [Expert] d\'[Alice Dupont]')
+    })
+
+    it('says a member moved from their former role to the new one', () => {
+      expect(phrase({ event_name: 'AgentRecrutementModifie', membre_prenom: 'Abbu', membre_nom: 'Daï', details: { role: 'responsable', old_role: 'contributeur' } }, 'recrutement'))
+        .toBe('a passé [Abbu Daï] de Contributeur à Responsable')
+    })
+
+    it('appoints a member whose role did not change', () => {
+      expect(phrase({ event_name: 'AgentRecrutementModifie', membre_prenom: 'Abbu', membre_nom: 'Daï', details: { role: 'responsable' } }, 'recrutement'))
+        .toBe('a désigné [Abbu Daï] comme Responsable')
+    })
+
+    it('says a member revoked was removed from the whole organisme', () => {
+      expect(phrase({ event_name: 'AgentRecrutementRevoque', membre_prenom: 'Abbu', membre_nom: 'Daï', details: { cause: 'revocation' } }, 'recrutement'))
+        .toBe('a retiré [Abbu Daï] de l\'organisme')
+    })
+
+    it('says who loses a tag deleted from the organisme', () => {
+      const deleted: Partial<Activity> = { membre_prenom: 'Abbu', membre_nom: 'Daï', details: { name: 'Expert', cause: 'suppression' } }
+
+      expect(phrase({ ...deleted, event_name: 'CandidatureEtiquetteRetiree' }, 'recrutement')).toBe('a supprimé l\'étiquette [Expert], retirée d\'[Alice Dupont]')
+      expect(phrase({ ...deleted, event_name: 'NoteEtiquetteRetiree' }, 'recrutement')).toBe('a supprimé l\'étiquette [Expert], retirée d\'une note sur [Alice Dupont]')
+      expect(phrase({ ...deleted, event_name: 'AgentRecrutementEtiquetteRetiree' }, 'recrutement')).toBe('a supprimé l\'étiquette [Expert], retirée d\'[Abbu Daï]')
+    })
+
+    it('names the candidat as the recipient of an agent, not of their own message', () => {
+      const message: Partial<Activity> = { event_name: 'MessageCree', conversation_subject: 'Entretien' }
+
+      expect(phrase(message, 'recrutement')).toBe('a envoyé un message à [Alice Dupont] dans le fil «\u00A0Entretien\u00A0»')
+      expect(phrase({ ...message, actor_type: 'candidat' }, 'recrutement')).toBe('a envoyé un message dans le fil «\u00A0Entretien\u00A0»')
+    })
+
+    it('names the candidat of a conversation opened, of a document and of a note', () => {
+      expect(phrase({ event_name: 'ConversationCreee', conversation_subject: 'Entretien' }, 'recrutement')).toBe('a ouvert le fil «\u00A0Entretien\u00A0» avec [Alice Dupont]')
+      expect(phrase({ event_name: 'DocumentAjoute', document_name: 'cv.pdf' }, 'recrutement')).toBe('a ajouté le document [cv.pdf] à [Alice Dupont]')
+      expect(phrase({ event_name: 'NoteAjoutee' }, 'recrutement')).toBe('a ajouté une note sur [Alice Dupont]')
+    })
+
+    it.each([
+      ['CandidatureEtiquettePosee', { name: 'Expert' }, 'a ajouté l\'étiquette [Expert] à [Alice Dupont]'],
+      ['NoteEtiquettePosee', { name: 'Expert' }, 'a ajouté l\'étiquette [Expert] à une note sur [Alice Dupont]'],
+      ['AgentRecrutementAjoute', { role: 'recruteur' }, 'a ajouté [Abbu Daï] comme Recruteur'],
+      ['AgentRecrutementReintegre', { role: 'recruteur' }, 'a réintégré [Abbu Daï] comme Recruteur'],
+      ['AgentRecrutementRoleModifie', { role: 'recruteur', old_role: 'contributeur' }, 'a passé [Abbu Daï] de Contributeur à Recruteur'],
+      ['AgentRecrutementEtiquettePosee', { name: 'BRH' }, 'a attribué l\'étiquette [BRH] à [Abbu Daï]'],
+      ['EtapeAjoutee', { name: 'Test' }, 'a ajouté l\'étape «\u00A0[Test]\u00A0»'],
+      ['EtapeSupprimee', { name: 'Test' }, 'a supprimé l\'étape «\u00A0[Test]\u00A0»'],
+      ['EtapeReordonnee', { name: 'Test' }, 'a déplacé l\'étape «\u00A0[Test]\u00A0»'],
+      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le processus du recrutement'],
+    ] as const)('describes %s', (event_name, details, expected) => {
+      expect(phrase({ event_name, details, membre_prenom: 'Abbu', membre_nom: 'Daï' }, 'recrutement')).toBe(expected)
+    })
+
+    it('mentions a candidat whose name is unknown', () => {
+      const unnamed: Partial<Activity> = { candidat_prenom: '', candidat_nom: '' }
+
+      expect(phrase({ ...unnamed, event_name: 'MessageCree' }, 'recrutement')).toBe('a envoyé un message à un candidat')
+      expect(phrase({ ...unnamed, event_name: 'MotifRefusModifie' }, 'recrutement')).toBe('a modifié le motif de refus d\'un candidat')
+    })
+
+    it('names a member that can no longer be found', () => {
+      expect(phrase({ event_name: 'AgentRecrutementRevoque' }, 'recrutement')).toBe('a retiré un membre de l\'équipe')
+    })
+
+    it('quotes the former and new names of a renamed etape', () => {
+      expect(phrase({ event_name: 'EtapeRenommee', details: { name: 'Entretien RH', old_name: 'Entretien' } }, 'recrutement'))
+        .toBe('a renommé l\'étape «\u00A0[Entretien]\u00A0» en «\u00A0[Entretien RH]\u00A0»')
+    })
   })
 })
