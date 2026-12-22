@@ -15,7 +15,7 @@ const props = defineProps<{
 
 const HISTORIQUE_SKELETON_COUNT = 5
 
-const { activites, total, pending, error } = useCandidatureActivites(() => props.candidature)
+const { activites, total, motifLabels, pending, error } = useCandidatureActivites(() => props.candidature)
 
 const showSkeleton = useMinimumPending(pending)
 
@@ -46,6 +46,7 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'activité
       :empty-title="ACTIVITIES_EMPTY_TITLE"
       context="candidature"
       :scope="scope"
+      :motif-labels="motifLabels"
     />
   </section>
 </template>

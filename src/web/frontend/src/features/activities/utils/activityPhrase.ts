@@ -12,9 +12,11 @@ export interface ActivityPhrasePart {
 
 export type ActivityContext = 'candidature' | 'recrutement' | 'organisme'
 
+export type MotifRefusLabels = ReadonlyMap<string, string>
+
 type Parts = ActivityPhrasePart[]
 
-type PhraseBuilder = (activity: Activity, context: ActivityContext) => Parts
+type PhraseBuilder = (activity: Activity, context: ActivityContext, motifLabels: MotifRefusLabels) => Parts
 
 function strong(text: string): ActivityPhrasePart {
   return { text, strong: true }
@@ -82,7 +84,7 @@ function quoted(name: string, link?: ActivityLink): Parts {
   return [text('«\u00A0'), linked(name, link), text('\u00A0»')]
 }
 
-function aboutCandidat(activity: Activity, context: ActivityContext, preposition: 'à' | 'sur' | 'avec' | 'de', lineLink?: ActivityLink): Parts {
+function aboutCandidat(activity: Activity, context: ActivityContext, preposition: 'à' | 'sur' | 'avec' | 'de' | 'pour', lineLink?: ActivityLink): Parts {
   if (context === 'candidature') {
     return []
   }
@@ -107,12 +109,31 @@ function tagRemoval(activity: Activity, context: ActivityContext, complement: Pa
   return tagChange('a supprimé', activity, context === 'candidature' ? [text(' de l\'organisme')] : [text(', retirée'), ...complement])
 }
 
-function etapeChange(activity: Activity, context: ActivityContext): Parts {
-  const { name, old_name: oldName } = activity.details
+function motifLabel(reason: string | undefined, motifLabels: MotifRefusLabels): string | undefined {
+  return reason ? motifLabels.get(reason) : undefined
+}
+
+function etapeChange(activity: Activity, context: ActivityContext, motifLabels: MotifRefusLabels): Parts {
+  const { name, old_name: oldName, rejection_reason: reason } = activity.details
+  const motif = motifLabel(reason, motifLabels)
   const subject = context === 'candidature' ? [text('a déplacé la candidature')] : [text('a déplacé '), ...candidat(activity)]
   const origin = oldName ? [text(` ${prepositionOf(oldName)}`), strong(oldName)] : []
   const destination = name ? [text(' vers '), strong(name)] : []
-  return [...subject, ...origin, ...destination]
+  return [...subject, ...origin, ...destination, ...(motif ? [text(` pour le motif ${quote(motif)}`)] : [])]
+}
+
+function motifRefusChange(activity: Activity, context: ActivityContext, motifLabels: MotifRefusLabels): Parts {
+  const { rejection_reason: reason, old_rejection_reason: oldReason } = activity.details
+  const link = context === 'candidature' ? undefined : candidatureLink(activity, 'candidature')
+  const motif = motifLabel(reason, motifLabels)
+  const oldMotif = motifLabel(oldReason, motifLabels)
+  if (!motif) {
+    return [text('a modifié le '), linked('motif de refus', link), ...aboutCandidat(activity, context, 'de', link)]
+  }
+  const change = oldMotif
+    ? [text('a remplacé le '), linked('motif de refus', link), text(` ${quote(oldMotif)} par ${quote(motif)}`)]
+    : [text('a choisi le '), linked('motif de refus', link), text(` ${quote(motif)}`)]
+  return [...change, ...aboutCandidat(activity, context, 'pour', link)]
 }
 
 function noteChange(verb: string): PhraseBuilder {
@@ -179,10 +200,7 @@ function tagUpdated(activity: Activity): Parts {
 
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
-  MotifRefusModifie: (activity, context) => {
-    const link = context === 'candidature' ? undefined : candidatureLink(activity, 'candidature')
-    return [text('a modifié le '), linked('motif de refus', link), ...aboutCandidat(activity, context, 'de', link)]
-  },
+  MotifRefusModifie: motifRefusChange,
   ConversationCreee: (activity, context) => {
     const { conversation_subject: subject } = activity
     const link = conversationLink(activity, activity.details.id)
@@ -246,6 +264,6 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   TagSupprime: activity => tagChange('a supprimé', activity, []),
 }
 
-export function activityPhrase(activity: Activity, context: ActivityContext): Parts | null {
-  return PHRASES[activity.event_name]?.(activity, context) ?? null
+export function activityPhrase(activity: Activity, context: ActivityContext, motifLabels: MotifRefusLabels): Parts | null {
+  return PHRASES[activity.event_name]?.(activity, context, motifLabels) ?? null
 }

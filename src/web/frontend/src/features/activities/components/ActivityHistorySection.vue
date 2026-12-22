@@ -2,7 +2,7 @@
 import type { ComponentPublicInstance } from 'vue'
 import type { Activity, ActivityEventType } from '../types'
 import type { ActivityLinkScope } from '../utils/activityLocation'
-import type { ActivityContext } from '../utils/activityPhrase'
+import type { ActivityContext, MotifRefusLabels } from '../utils/activityPhrase'
 import { computed, useTemplateRef } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
@@ -15,18 +15,21 @@ import { ACTIVITIES_PAGE_SIZE, EVENT_TYPE_LABELS } from '../constants/activity'
 import ActivityFiltersDrawer from './ActivityFiltersDrawer.vue'
 import ActivityList from './ActivityList.vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   title: string
   description: string
   emptyTitle: string
   context: ActivityContext
   scope: ActivityLinkScope
+  motifLabels?: MotifRefusLabels
   availableTypes: ActivityEventType[]
   activities: Activity[]
   count: number
   pending: boolean
   error: unknown
-}>()
+}>(), {
+  motifLabels: () => new Map(),
+})
 
 const page = defineModel<number>('page', { required: true })
 const eventTypes = defineModel<ActivityEventType[]>('eventTypes', { required: true })
@@ -97,6 +100,7 @@ function resetFromEmptyState() {
       :empty-title="filtered ? 'Aucune activité ne correspond aux filtres.' : emptyTitle"
       :context="context"
       :scope="scope"
+      :motif-labels="motifLabels"
     >
       <template
         v-if="filtered"
