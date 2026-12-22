@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-12-14
+date: 2026-12-22
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti
@@ -32,7 +32,7 @@ Une PR dont les tests d'accessibilité des pages de l'ATS échouent ne fusionne 
 ## Conséquences
 
 - Une régression d'accessibilité que les tests détectent sur une page de l'ATS n'entre pas dans `main`.
-- Un test d'accessibilité instable bloque les PR qui touchent le web, jusqu'à ce qu'on le corrige.
+- Un test d'accessibilité peut échouer sans lien avec la PR. Elle reste alors bloquée jusqu'à ce qu'on relance le test ou qu'on le corrige.
 
 ## Confirmation
 
