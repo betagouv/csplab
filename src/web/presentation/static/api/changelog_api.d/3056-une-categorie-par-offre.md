@@ -2,7 +2,7 @@
 titre: "Offres : une seule catégorie par offre, sauf pour les sources autorisées"
 type: non_retrocompatible
 date: 2026-12-22
-pr: 3056
+pr: 3136
 liens:
   - https://github.com/betagouv/csplab/issues/3056
 ---
