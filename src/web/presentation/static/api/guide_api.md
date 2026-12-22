@@ -592,7 +592,7 @@ autres champs sont facultatifs.
 | `salaire_contractuel` | Facultatif. **100 caractères maximum.** |
 | `debut_contrat` / `fin_contrat` | Facultatifs. Dates. |
 | `duree_contrat` | Facultatif. Texte, **100 caractères maximum**. |
-| `temps_travail` | Obligatoire. Valeurs : **NON_DEFINI, TEMPS_PLEIN, TEMPS_PARTIEL**. |
+| `temps_travail` | Obligatoire. Quotité du poste. Valeurs : **TEMPS_PLEIN** (temps complet), **TEMPS_PARTIEL** (temps non complet : moins de 35 heures par semaine), **NON_DEFINI**. Malgré son nom, `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps partiel qu'un agent peut demander sur un poste à temps complet. |
 | `ouvert_aux_militaires` | Facultatif. **OUI** ou **NON**. |
 | `lieu_de_travail` | Obligatoire. Valeurs : **NON_DEFINI, SUR_SITE, TELETRAVAIL**. |
 | `management` | Facultatif. **AVEC** ou **SANS** management. |

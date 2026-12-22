@@ -5204,11 +5204,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/TempsTravailEnum'
           description: |-
-            Temps de travail : `TEMPS_PLEIN`, `TEMPS_PARTIEL` (temps incomplet) ou `NON_DEFINI`.
+            Quotité du poste : `TEMPS_PLEIN` (temps complet), `TEMPS_PARTIEL` (temps non complet, moins de 35 heures par semaine) ou `NON_DEFINI`. `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps partiel qu'un agent peut demander.
 
             * `NON_DEFINI` - Non défini
             * `TEMPS_PLEIN` - Temps plein
-            * `TEMPS_PARTIEL` - Temps incomplet
+            * `TEMPS_PARTIEL` - Temps non complet
         ouvert_aux_militaires:
           nullable: true
           description: |-
@@ -7969,7 +7969,7 @@ components:
       description: |-
         * `NON_DEFINI` - Non défini
         * `TEMPS_PLEIN` - Temps plein
-        * `TEMPS_PARTIEL` - Temps incomplet
+        * `TEMPS_PARTIEL` - Temps non complet
     TokenError:
       type: object
       properties:

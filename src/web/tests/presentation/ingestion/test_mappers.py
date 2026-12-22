@@ -643,7 +643,7 @@ class TestOfferDetailOutputMapperStoredFields:
             "B", "Catégorie B (profession intermédiaire)", "Catégorie"
         )
         assert custom_fields["description"]["customCodeTable3"] == _coded(
-            "TEMPS_PARTIEL", "Temps incomplet", "Temps de travail"
+            "TEMPS_PARTIEL", "Temps non complet", "Temps de travail"
         )
         assert custom_fields["offerCustomBlock1"]["customCodeTable1"] == _coded(
             "AVEC", "Avec management", "Management"
