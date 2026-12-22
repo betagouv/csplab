@@ -1,5 +1,5 @@
 import type { ActivityEventName } from '../types'
-import type { components } from '@/types/api'
+import { RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
 
 export const ACTIVITIES_PAGE_SIZE = 50
 
@@ -43,12 +43,4 @@ export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
 
 export const DEFAULT_ACTIVITY_PHRASE = 'a effectué une action'
 
-type Role = components['schemas']['RecrutementRoleEnum'] | components['schemas']['RoleEnum']
-
-export const ROLE_LABELS: Partial<Record<string, string>> = {
-  responsable: 'Responsable',
-  recruteur: 'Recruteur',
-  contributeur: 'Contributeur',
-  superviseur: 'Superviseur',
-  agent: 'Agent',
-} satisfies Record<Role, string>
+export const ROLE_LABELS: Partial<Record<string, string>> = RECRUTEMENT_ROLE_LABELS

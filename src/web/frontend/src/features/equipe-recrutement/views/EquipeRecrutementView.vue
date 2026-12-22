@@ -16,6 +16,7 @@ import { useTextSearch } from '@/composables/data/useTextSearch'
 import { useRequestOpen } from '@/composables/ui/useRequestOpen'
 import { useToast } from '@/composables/ui/useToast'
 import AgentRoleForm from '@/features/agents/components/AgentRoleForm.vue'
+import { RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
 import { agentSearchKeys, formatAgentLabel } from '@/features/agents/format'
 import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
 import { can } from '@/utils/authorizedActions'
@@ -26,7 +27,7 @@ import MembreTagForm from '../components/MembreTagForm.vue'
 import { useAddAgentToRecrutement } from '../composables/useAddAgentToRecrutement'
 import { TagNotReplacedError, useEquipeRecrutement } from '../composables/useEquipeRecrutement'
 import { provideMembreEquipeActions } from '../composables/useMembreEquipeActions'
-import { RECRUTEMENT_ROLE_LABELS, RECRUTEMENT_ROLE_OPTIONS } from '../constants/equipe-recrutement'
+import { RECRUTEMENT_ROLE_OPTIONS } from '../constants/equipe-recrutement'
 
 const props = defineProps<{
   organismeUuid: string
