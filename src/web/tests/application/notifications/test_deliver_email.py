@@ -26,8 +26,8 @@ from tests.application.notifications.conftest import accepted, scaleway_response
 TEMPLATE_PARAMS = {"organisme_name": "DINUM", "url": "https://csplab.example/x"}
 
 
-@pytest.fixture
-def sent_email(db):
+@pytest.fixture(name="sent_email")
+def sent_email_fixture(db):
     return SentEmailDjangoFactory(
         recipient="agent@beta.gouv.fr", template_params=TEMPLATE_PARAMS
     )
@@ -100,28 +100,31 @@ def test_last_attempt_fails_instead_of_retrying(sent_email, scaleway_api):
     assert sent_email.status_history[-1]["reason"] == "api_error_503"
 
 
-def test_missing_template_fails_without_retry(db, scaleway_api):
+@patch("sentry_sdk.capture_exception")
+def test_missing_template_fails_without_retry(capture_exception, db, scaleway_api):
     sent_email = SentEmailDjangoFactory(
         template_name="unknown_template", template_params=TEMPLATE_PARAMS
     )
 
-    with patch("sentry_sdk.capture_exception"):
-        deliver_email(sent_email.id, is_last_attempt=False)
+    deliver_email(sent_email.id, is_last_attempt=False)
 
     sent_email.refresh_from_db()
     assert sent_email.status == SentEmailStatus.FAILED
     assert sent_email.status_history[-1]["reason"] == "template_error"
+    capture_exception.assert_called_once_with()
     scaleway_api.assert_not_called()
 
 
 @override_settings(EMAIL_RECIPIENT_ALLOWED_DOMAINS=["beta.gouv.fr"])
-def test_recipient_outside_allowed_domains_is_not_sent(db, scaleway_api):
+@patch("sentry_sdk.capture_exception")
+def test_recipient_outside_allowed_domains_is_not_sent(
+    capture_exception, db, scaleway_api
+):
     sent_email = SentEmailDjangoFactory(
         recipient="candidat@example.com", template_params=TEMPLATE_PARAMS
     )
 
-    with patch("sentry_sdk.capture_exception") as capture_exception:
-        deliver_email(sent_email.id, is_last_attempt=False)
+    deliver_email(sent_email.id, is_last_attempt=False)
 
     sent_email.refresh_from_db()
     assert sent_email.status == SentEmailStatus.FAILED
