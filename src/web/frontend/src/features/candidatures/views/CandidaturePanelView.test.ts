@@ -1,7 +1,7 @@
 import { PiniaColada } from '@pinia/colada'
 import { render, screen, within } from '@testing-library/vue'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createRouter, createWebHistory, RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
 import { routes } from '@/router/routes'
@@ -12,6 +12,7 @@ import {
   CANDIDATURE_LISTE,
   candidatureDetail,
   ETAPE_ENTRETIEN,
+  ETAPE_RECEPTION,
   ETAPE_REFUS,
   etapeChangeBody,
   KANBAN_PATH,
@@ -57,6 +58,30 @@ function watchEtapeChanges() {
   const loads = vi.fn()
   server.use(etapeChange(undefined, sent), candidatureListe(CANDIDATURE_LISTE, loads))
   return { sent, reloaded: () => vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2)) }
+}
+
+// The server keeps the candidature at the étape it was last moved to, by this user or by someone else.
+function serveAliceAt(etapeUuid: string, onListeRequest?: () => void) {
+  const etape = CANDIDATURE_LISTE.etapes.find(({ uuid }) => uuid === etapeUuid)!
+  server.use(
+    candidatureListe({
+      ...CANDIDATURE_LISTE,
+      results: CANDIDATURE_LISTE.results.map(row => row.uuid === CANDIDATURE_ALICE ? { ...row, etape } : row),
+    }, onListeRequest),
+    candidature(candidatureUuid => candidatureUuid === CANDIDATURE_ALICE
+      ? { ...candidatureDetail(candidatureUuid), etape_actuelle: { uuid: etape.uuid, nom: etape.nom } }
+      : candidatureDetail(candidatureUuid)),
+  )
+}
+
+async function moveToEntretien(user: ReturnType<typeof setupUser>) {
+  await user.click(await screen.findByRole('button', { name: 'Changer d\'étape' }))
+  await user.click(await screen.findByRole('radio', { name: 'Entretien' }))
+  await user.click(screen.getByRole('button', { name: 'Valider' }))
+}
+
+function reopenButton() {
+  return screen.findByRole('button', { name: 'Revenir à cette candidature' })
 }
 
 function closeButton() {
@@ -300,20 +325,61 @@ describe('candidaturePanelView', () => {
     const user = setupUser()
     const { router } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
 
-    async function moveToEntretien() {
-      await user.click(await screen.findByRole('button', { name: 'Changer d\'étape' }))
-      await user.click(await screen.findByRole('radio', { name: 'Entretien' }))
-      await user.click(screen.getByRole('button', { name: 'Valider' }))
-    }
-
-    await moveToEntretien()
+    await moveToEntretien(user)
     expect(await screen.findByText('La candidature d\'Alice Dupont est passée à l\'étape Entretien')).toBeInTheDocument()
     await vi.waitFor(() => expect(router.currentRoute.value.params.candidatureUuid).toBe(CANDIDATURE_BRUNO))
 
-    await moveToEntretien()
+    await moveToEntretien(user)
 
     expect(await screen.findByText('La candidature de Bruno Martin est passée à l\'étape Entretien')).toBeInTheDocument()
     expect(screen.queryByText('La candidature d\'Alice Dupont est passée à l\'étape Entretien')).not.toBeInTheDocument()
+  })
+
+  it('comes back to the moved candidature from the toast, at the stage someone else gave it since', async () => {
+    const reloaded = vi.fn()
+    server.use(etapeChange(undefined, () => serveAliceAt(ETAPE_ENTRETIEN, reloaded)))
+    const user = setupUser()
+    const { router, panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
+    await moveToEntretien(user)
+    const reopen = await reopenButton()
+    expect(await within(panel).findByRole('heading', { name: 'Bruno Martin' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(reloaded).toHaveBeenCalled())
+
+    serveAliceAt(ETAPE_RECEPTION)
+    await user.click(reopen)
+
+    expect(await within(panel).findByRole('heading', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(await within(panel).findByText('Candidature 1 sur 2')).toBeInTheDocument()
+    expect(within(panel).getByText('Étape : Réception des candidatures')).toBeInTheDocument()
+    expect(router.currentRoute.value.name).toBe('recrutement-candidature')
+  })
+
+  it('keeps the way back to the moved candidature on screen for ten seconds', async () => {
+    const user = setupUser()
+    await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
+    await screen.findByRole('button', { name: 'Changer d\'étape' })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    onTestFinished(() => void vi.useRealTimers())
+    await moveToEntretien(user)
+    const reopen = await reopenButton()
+
+    await vi.advanceTimersByTimeAsync(9000)
+    expect(reopen).toBeInTheDocument()
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(reopen).not.toBeInTheDocument()
+  })
+
+  it('reopens the panel closed after the last candidature of the column', async () => {
+    const user = setupUser()
+    const { router } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_BRUNO}/notes`])
+    await moveToEntretien(user)
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(KANBAN_PATH))
+
+    await user.click(await reopenButton())
+
+    const panel = within(await screen.findByRole('dialog', { name: 'Bruno Martin' }))
+    expect(await panel.findByRole('tab', { name: 'Candidature', selected: true })).toBeInTheDocument()
   })
 
   it('asks for confirmation before refusing the candidature', async () => {
@@ -471,6 +537,22 @@ describe('candidaturePanelView', () => {
       await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Modifications non enregistrées' })).not.toBeInTheDocument())
       expect(router.currentRoute.value.params.candidatureUuid).toBe(CANDIDATURE_ALICE)
       expect(note).toHaveValue('À rappeler')
+    })
+
+    it('asks before coming back to a moved candidature from the toast', async () => {
+      const user = setupUser()
+      const { router, panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
+      await moveToEntretien(user)
+      const reopen = await reopenButton()
+      await within(panel).findByRole('heading', { name: 'Bruno Martin' })
+      await user.type(await within(panel).findByRole('textbox', { name: 'Ajouter une note' }), 'À rappeler')
+
+      await user.click(reopen)
+      const dialog = within(await unsavedDialog())
+      expect(router.currentRoute.value.params.candidatureUuid).toBe(CANDIDATURE_BRUNO)
+      await user.click(dialog.getByRole('button', { name: 'Quitter sans enregistrer' }))
+
+      await vi.waitFor(() => expect(router.currentRoute.value.params.candidatureUuid).toBe(CANDIDATURE_ALICE))
     })
 
     it('leaves without the note when the user confirms', async () => {

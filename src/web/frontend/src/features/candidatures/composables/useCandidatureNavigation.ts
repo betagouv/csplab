@@ -1,6 +1,5 @@
 import type { InjectionKey, MaybeRefOrGetter } from 'vue'
 import { computed, inject, provide, toValue } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { findCandidaturePosition } from '../utils/position'
 import { useCandidaturePanelRoutes } from './useCandidaturePanelRoutes'
 
@@ -13,9 +12,7 @@ export function provideCandidatureSequence(sequenceOf: CandidatureSequence): voi
 }
 
 export function useCandidatureNavigation(candidatureUuid: MaybeRefOrGetter<string>) {
-  const route = useRoute()
-  const router = useRouter()
-  const { names } = useCandidaturePanelRoutes()
+  const { openCandidature } = useCandidaturePanelRoutes()
   const sequenceOf = inject(KEY, null)
   if (!sequenceOf) {
     throw new Error('useCandidatureNavigation must be used within provideCandidatureSequence')
@@ -24,8 +21,7 @@ export function useCandidatureNavigation(candidatureUuid: MaybeRefOrGetter<strin
   const position = computed(() => findCandidaturePosition(sequenceOf(toValue(candidatureUuid)), toValue(candidatureUuid)))
 
   function navigateTo(uuid: string): void {
-    const navigate = route.params.candidatureUuid ? router.replace : router.push
-    void navigate({ name: names.value.tabs.candidature, params: { candidatureUuid: uuid } })
+    openCandidature({ candidatureUuid: uuid })
   }
 
   function goPrevious(): void {

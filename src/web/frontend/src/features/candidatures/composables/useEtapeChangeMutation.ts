@@ -3,6 +3,7 @@ import type { MaybeRefOrGetter } from 'vue'
 import type { EtapeChange } from '../api'
 import type { Candidat } from '../types'
 import type { RecrutementParams } from '@/api/params'
+import type { ToastOptions } from '@/composables/ui/useToast'
 import { useMutation, useQueryCache } from '@pinia/colada'
 import { toValue } from 'vue'
 import { candidatureKeys, recrutementKeys } from '@/api/queryKeys'
@@ -15,6 +16,10 @@ interface Snapshot {
   key: EntryKey
   previous: unknown
   optimistic: unknown
+}
+
+interface EtapeChangeAnnouncement extends Pick<ToastOptions, 'action' | 'duration'> {
+  candidats: Candidat[]
 }
 
 let lastSuccessToastId: number | null = null
@@ -103,7 +108,11 @@ export function useEtapeChangeMutation(recrutement: MaybeRefOrGetter<Recrutement
     },
   })
 
-  function notifyEtapeChanged(params: RecrutementParams, etapeCibleUuid: string, candidats: Candidat[]): void {
+  function notifyEtapeChanged(
+    params: RecrutementParams,
+    etapeCibleUuid: string,
+    { candidats, ...toastOptions }: EtapeChangeAnnouncement,
+  ): void {
     const etapeCible = findEtapeCible(params, etapeCibleUuid)
     if (!etapeCible) {
       return
@@ -111,17 +120,21 @@ export function useEtapeChangeMutation(recrutement: MaybeRefOrGetter<Recrutement
     if (lastSuccessToastId !== null) {
       dismissToast(lastSuccessToastId)
     }
-    lastSuccessToastId = addToast({ variant: 'success', title: formatEtapeChangeTitle(candidats, etapeCible.nom) })
+    lastSuccessToastId = addToast({
+      variant: 'success',
+      title: formatEtapeChangeTitle(candidats, etapeCible.nom),
+      ...toastOptions,
+    })
   }
 
-  async function changeEtape(change: EtapeChange, candidats: Candidat[]): Promise<boolean> {
+  async function changeEtape(change: EtapeChange, announcement: EtapeChangeAnnouncement): Promise<boolean> {
     const params = { ...toValue(recrutement) }
     try {
       const { echecs } = await mutation.mutateAsync(change)
       if (echecs.length > 0) {
         return false
       }
-      notifyEtapeChanged(params, change.etapeCibleUuid, candidats)
+      notifyEtapeChanged(params, change.etapeCibleUuid, announcement)
       return true
     }
     catch {

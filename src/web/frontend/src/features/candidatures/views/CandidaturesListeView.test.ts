@@ -10,6 +10,7 @@ import {
   CANDIDATURE_LISTE,
   candidatureDetail,
   ETAPE_ENTRETIEN,
+  ETAPE_REFUS,
   etapeChangeBody,
   KANBAN_PATH,
   makeCandidatureRow,
@@ -24,14 +25,14 @@ import { makeUser } from '@/test/fixtures/utilisateur'
 import { candidature, candidatureListe, candidatureListeFailure, etapeChange, etapeChangeFailure } from '@/test/handlers/candidatures'
 import { conversationMessages, conversations } from '@/test/handlers/messages'
 import { recrutementsActifs } from '@/test/handlers/recrutements'
-import { renderWithApp, setupUser } from '@/test/render'
+import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
 
 const LISTE_PATH = `${KANBAN_PATH}/liste`
 const RECRUTEMENTS_PATH = `/organismes/${ORGANISME_UUID}/recrutements`
 
 async function renderListe() {
-  const { router } = await renderWithApp(RouterView, { route: LISTE_PATH })
+  const { router } = await renderWithApp(withToaster(RouterView), { route: LISTE_PATH })
   await screen.findByText(/^\d+ candidatures$/)
   const table = within(screen.getByRole('table', { name: 'Candidatures' }))
   await table.findAllByRole('link')
@@ -169,6 +170,40 @@ describe('candidaturesListeView', () => {
     expect(await navigation.findByText(`Candidature 4 sur ${ROW_COUNT}`)).toBeInTheDocument()
     await user.click(navigation.getByRole('button', { name: 'Suivant' }))
     await vi.waitFor(() => expect(router.currentRoute.value.params.candidatureUuid).toBe(makeCandidatureRow(4).uuid))
+  })
+
+  it('comes back to a moved candidature at its place in the sorted list', async () => {
+    serveTwoPagesOfRows()
+    const user = setupUser()
+    const { router, table } = await renderListe()
+    await user.click(table.getByRole('button', { name: 'Dernière activité' }))
+    await user.click(table.getByRole('link', { name: `Candidat ${ROW_COUNT} Dupont` }))
+    await changeEtapeToEntretien(user)
+
+    await user.click(await screen.findByRole('button', { name: 'Revenir à cette candidature' }))
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(`${LISTE_PATH}/candidatures/${makeCandidatureRow(TABLE_PAGE_SIZE).uuid}`))
+    expect(await within(await sequenceNavigation()).findByText(`Candidature 1 sur ${ROW_COUNT}`)).toBeInTheDocument()
+  })
+
+  it('comes back to a moved candidature at the stage someone else gave it since', async () => {
+    const loads = vi.fn()
+    const detailAt = (etape: { uuid: string, nom: string }) => candidature((candidatureUuid) => {
+      loads(candidatureUuid, etape.nom)
+      return { ...candidatureDetail(candidatureUuid), etape_actuelle: etape }
+    })
+    server.use(etapeChange(undefined, () => server.use(detailAt({ uuid: ETAPE_ENTRETIEN, nom: 'Entretien' }))))
+    const user = setupUser()
+    const { table } = await renderListe()
+    await user.click(table.getByRole('link', { name: 'Alice Dupont' }))
+    await changeEtapeToEntretien(user)
+    const reopen = await screen.findByRole('button', { name: 'Revenir à cette candidature' })
+    await vi.waitFor(() => expect(loads).toHaveBeenCalledWith(CANDIDATURE_ALICE, 'Entretien'))
+
+    server.use(detailAt({ uuid: ETAPE_REFUS, nom: 'Refus' }))
+    await user.click(reopen)
+
+    expect(await within(await sequenceNavigation()).findByText('Étape : Refus')).toBeInTheDocument()
   })
 
   it('shows the new stage of a moved candidature while the move is sent, and puts it back once the server rejects it', async () => {
