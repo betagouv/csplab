@@ -2,7 +2,7 @@
 status: accepté
 date: 2026-12-22
 decision-makers:
-  - Élodie Royant
+  - Amaury Leproux
   - Lucas Poulain
   - Vincent Porte
 amended-by:
