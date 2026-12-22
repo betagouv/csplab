@@ -151,6 +151,7 @@ def test_rejects_a_tampered_message(pki, certificates):
         {"Timestamp": 1734426000},
         {"Timestamp": "2026-12-17T08:59:30"},
         {"Message": {"type": "email_delivered"}},
+        {"Message": "\ud800"},
         {"SigningCertURL": ["https://example.com"]},
         {"Type": ["Notification"]},
     ],
@@ -187,6 +188,45 @@ def test_downloads_again_a_failed_certificate_after_a_delay(pki, certificates):
         verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
 
 
+def _exhaust_failed_downloads(key):
+    for index in range(scaleway_sns.MAX_FAILED_DOWNLOADS):
+        url = f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}unknown_{index}.crt"
+        message = _signed(_notification(SigningCertURL=url), key)
+        with pytest.raises(InvalidSnsMessage, match="certificate unavailable"):
+            verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+
+def test_stops_downloading_after_too_many_failures(pki, certificates):
+    _, loader = certificates
+    _exhaust_failed_downloads(pki["leaf"].key)
+    message = _signed(_notification(), pki["leaf"].key)
+
+    with pytest.raises(InvalidSnsMessage, match="too many failed"):
+        verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+    assert loader.call_count == scaleway_sns.MAX_FAILED_DOWNLOADS
+
+
+def test_downloads_again_once_the_failures_are_old_enough(pki, certificates):
+    _exhaust_failed_downloads(pki["leaf"].key)
+    message = _signed(_notification(), pki["leaf"].key)
+
+    with time_machine.travel(datetime.now(UTC) + timedelta(minutes=6)):
+        verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+
+def test_failed_downloads_do_not_evict_a_validated_certificate(pki, certificates):
+    _, loader = certificates
+    message = _signed(_notification(), pki["leaf"].key)
+    verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+    _exhaust_failed_downloads(pki["leaf"].key)
+    loader.reset_mock()
+
+    verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
+
+    loader.assert_not_called()
+
+
 def test_rejects_a_cached_certificate_once_expired(pki, certificates):
     message = _signed(_notification(), pki["leaf"].key)
     verify_sns_message(message, expected_topic_arn=TOPIC_ARN, now=NOW)
@@ -215,6 +255,10 @@ def test_rejects_a_certificate_outside_the_trust_chain(pki, certificates):
         f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}../other/certificate.crt",
         f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}sns_certificate_1.crt?v=2",
         f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}sns_certificate_1.crt#v2",
+        f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}./sns_certificate_1.crt",
+        f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}%73ns_certificate_1.crt",
+        f"{scaleway_sns.SIGNING_CERT_URL_PREFIX}sns_certificate_1.crt\n",
+        scaleway_sns.SIGNING_CERT_URL_PREFIX,
     ],
 )
 def test_rejects_a_certificate_url_outside_scaleway(pki, certificates, url):

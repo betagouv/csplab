@@ -133,6 +133,12 @@ def test_rejects_a_tampered_message(client, db):
     assert _post(client, message).status_code == HTTPStatus.FORBIDDEN
 
 
+def test_rejects_a_message_with_an_invalid_unicode_character(client, db):
+    message = {**_notification({"type": "email_delivered"}), "Message": "\ud800"}
+
+    assert _post(client, message).status_code == HTTPStatus.FORBIDDEN
+
+
 def test_rejects_another_topic(client, db):
     message = _notification({"type": "email_delivered"}, TopicArn="arn:scw:sns:other")
 
