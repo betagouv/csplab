@@ -209,6 +209,13 @@ const organismeRoutes: RouteRecordRaw[] = [
             props: true,
             meta: organismeTabMeta('tags'),
           },
+          {
+            path: 'historique',
+            name: ORGANISME_TAB_ROUTE_NAMES.historique,
+            component: () => import('@/features/organismes/views/OrganismeHistoriqueView.vue'),
+            props: true,
+            meta: organismeTabMeta('historique'),
+          },
         ],
       },
     ],

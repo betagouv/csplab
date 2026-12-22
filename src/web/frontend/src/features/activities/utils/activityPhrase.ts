@@ -1,4 +1,5 @@
 import type { Activity, ActivityEventName } from '../types'
+import { TAG_CATEGORY_TEXTS } from '@/features/tags/constants/tag'
 import { formatPersonName, prepositionOf, quote } from '@/utils/format'
 import { ROLE_LABELS } from '../constants/activity'
 
@@ -7,7 +8,7 @@ export interface ActivityPhrasePart {
   strong?: boolean
 }
 
-export type ActivityContext = 'candidature' | 'recrutement'
+export type ActivityContext = 'candidature' | 'recrutement' | 'organisme'
 
 type Parts = ActivityPhrasePart[]
 
@@ -63,7 +64,7 @@ function tagChange(verb: string, activity: Activity, complement: Parts): Parts {
 }
 
 function tagRemoval(activity: Activity, context: ActivityContext, complement: Parts): Parts {
-  if (activity.details.cause !== 'suppression') {
+  if (activity.details.cause !== 'suppression' || context === 'organisme') {
     return tagChange('a retiré', activity, complement)
   }
   return tagChange('a supprimé', activity, context === 'candidature' ? [text(' de l\'organisme')] : [text(', retirée'), ...complement])
@@ -120,6 +121,19 @@ function membreRoleChange(activity: Activity): Parts {
   return [text('a passé '), ...membre(activity), text(` ${prepositionOf(roleLabel(oldRole))}${roleLabel(oldRole)} à ${roleLabel(role)}`)]
 }
 
+function tagUpdated({ details: { name, old_name: oldName, old_color: oldColor } }: Activity): Parts {
+  if (!name) {
+    return [text('a modifié une étiquette')]
+  }
+  if (oldName) {
+    return [text('a renommé l\'étiquette '), strong(oldName), text(' en '), strong(name), ...(oldColor ? [text(' et changé sa couleur')] : [])]
+  }
+  if (oldColor) {
+    return [text('a changé la couleur de l\'étiquette '), strong(name)]
+  }
+  return [text('a modifié l\'étiquette '), strong(name)]
+}
+
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
   MotifRefusModifie: (activity, context) => [text('a modifié le motif de refus'), ...aboutCandidat(activity, context, 'de')],
@@ -152,7 +166,10 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   AgentRecrutementReintegre: membreWithRole('a réintégré'),
   AgentRecrutementModifie: membreRoleChange,
   AgentRecrutementRoleModifie: membreRoleChange,
-  AgentRecrutementRevoque: activity => [text('a retiré '), ...membre(activity), text(activity.details.cause === 'revocation' ? ' de l\'organisme' : ' de l\'équipe')],
+  AgentRecrutementRevoque: (activity, context) => {
+    const revoked = activity.details.cause === 'revocation' && context === 'recrutement'
+    return [text('a retiré '), ...membre(activity), text(revoked ? ' de l\'organisme' : ' de l\'équipe')]
+  },
   AgentRecrutementEtiquettePosee: activity => tagChange('a attribué', activity, [text(' à '), ...membre(activity)]),
   AgentRecrutementEtiquetteRetiree: (activity, context) => tagRemoval(activity, context, [text(' '), ...of(membre(activity))]),
   EtapeAjoutee: etape('a ajouté'),
@@ -160,6 +177,21 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   EtapeReordonnee: etape('a déplacé'),
   EtapeRenommee: etapeRenamed,
   RecrutementEtapesReinitialisees: () => [text('a réinitialisé le processus du recrutement')],
+  OrganismeCree: () => [text('a créé l\'organisme')],
+  OrganismeModifie: () => [text('a modifié l\'organisme')],
+  OrganismeEtapesInitialises: () => [text('a initialisé les étapes de recrutement')],
+  AgentOrganismeRoleAttache: (activity) => {
+    const { role } = activity.details
+    return [text('a ajouté '), ...membre(activity), text(' à l\'organisme'), ...(role ? [text(` comme ${roleLabel(role)}`)] : [])]
+  },
+  AgentOrganismeRoleModifie: membreRoleChange,
+  AgentOrganismeRoleRevoque: activity => [text('a révoqué '), ...membre(activity)],
+  TagCree: (activity) => {
+    const { category } = activity.details
+    return tagChange('a créé', activity, category ? [text(` (${TAG_CATEGORY_TEXTS[category].title})`)] : [])
+  },
+  TagModifie: tagUpdated,
+  TagSupprime: activity => tagChange('a supprimé', activity, []),
 }
 
 export function activityPhrase(activity: Activity, context: ActivityContext): Parts | null {
