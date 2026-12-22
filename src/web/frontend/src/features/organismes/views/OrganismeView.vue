@@ -31,7 +31,7 @@ const breadcrumb = computed<CspBreadcrumbItem[]>(() => [
   { label: TITLE },
 ])
 
-const { canOnOrganisme, actionsPending } = useRouteOrganisme()
+const { canOnOrganisme, actionsKnown } = useRouteOrganisme()
 
 const RESTRICTED_TABS: Partial<Record<OrganismeTabKey, AuthorizedAction>> = {
   historique: 'list_organisme_logs',
@@ -47,7 +47,7 @@ const tabs = computed(() => TABS.filter(tab => canOpenTab(tab.value)))
 
 const activeTab = useRouteTab<OrganismeTabKey>(ORGANISME_TAB_ROUTE_NAMES, 'membres')
 
-const tabForbidden = computed(() => !actionsPending.value && !canOpenTab(activeTab.value))
+const tabForbidden = computed(() => actionsKnown.value && !canOpenTab(activeTab.value))
 
 useDocumentTitle(() => ORGANISME_TAB_LABELS[activeTab.value], () => organisme.value?.nom)
 

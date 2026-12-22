@@ -5,7 +5,7 @@ import { getMe } from '@/api/utilisateur'
 import { ACTIVITE, USER_ORGANISME } from '@/test/fixtures/candidatures'
 import { ETAPES, RECEPTION } from '@/test/fixtures/etapes-recrutement'
 import { ORGANISME_DETAIL } from '@/test/fixtures/organismes'
-import { makeUser } from '@/test/fixtures/utilisateur'
+import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
 import { etapesOrganisme } from '@/test/handlers/etapes-recrutement'
 import { organismeActivities, organismeDetail, organismeDetailFailure } from '@/test/handlers/organismes'
 import { renderWithApp } from '@/test/render'
@@ -48,6 +48,17 @@ describe('organismeView', () => {
 
     expect(await screen.findByRole('tab', { name: /Historique d'activité/, selected: true })).toBeInTheDocument()
     expect(await within(screen.getByRole('tabpanel')).findByRole('listitem')).toHaveTextContent('Marie Dupont a créé l\'organisme')
+  })
+
+  it('keeps the activity history open to an admin whose rights could not be loaded', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([], STAFF_ACTIONS))
+    server.use(organismeDetailFailure(500), etapesOrganisme(ETAPES), organismeActivities([ACTIVITE]))
+    const { router } = await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/etapes` })
+    await screen.findByRole('button', { name: `Actions pour ${RECEPTION.nom}` })
+
+    await router.push(`${ORGANISME_ROUTE}/historique`)
+
+    expect(await screen.findByText('1 activité')).toBeInTheDocument()
   })
 
   it('refuses the activity history to a member who cannot read it', async () => {
