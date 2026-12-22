@@ -36,4 +36,4 @@ Une faille dans une dépendance se signale à ses mainteneurs. Prévenez-nous au
 
 CSPLab suit les [standards de sécurité de beta.gouv.fr](https://github.com/betagouv/standards/tree/main/s%C3%A9curit%C3%A9), qui portent sur l'homologation, la sensibilisation de l'équipe et l'analyse des risques.
 
-Sur ce dépôt, GitHub analyse le code avec CodeQL, signale les dépendances vulnérables avec Dependabot et détecte les secrets, dont il bloque l'envoi. Le [dossier d'architecture technique](docs/dat/dossier-architecture-technique.md#45-maintien-en-condition-de-sécurité) détaille le maintien en condition de sécurité et la gestion des vulnérabilités.
+Sur ce dépôt, GitHub analyse le code avec CodeQL, signale les dépendances vulnérables avec Dependabot et détecte les secrets, dont il bloque l'envoi.
