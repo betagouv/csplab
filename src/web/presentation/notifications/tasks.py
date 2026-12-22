@@ -7,6 +7,9 @@ from application.notifications.services.deliver_email import (
 from application.notifications.services.reconcile_sent_emails import (
     reconcile_sent_emails,
 )
+from application.notifications.services.sync_email_blocklists import (
+    sync_email_blocklists,
+)
 
 
 @db_periodic_task(crontab(minute="*/15"))
@@ -19,3 +22,9 @@ def requeue_stale_pending_emails_periodic():
 @lock_task("reconcile-sent-emails")
 def reconcile_sent_emails_periodic():
     reconcile_sent_emails()
+
+
+@db_periodic_task(crontab(hour="4", minute="10"))
+@lock_task("sync-email-blocklists")
+def sync_email_blocklists_periodic():
+    sync_email_blocklists()
