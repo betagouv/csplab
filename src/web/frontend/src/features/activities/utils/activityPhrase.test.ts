@@ -158,6 +158,17 @@ describe('activityPhrase', () => {
   })
 
   describe('in the organisme history', () => {
+    it.each([
+      ['OrganismeModifie', {}, 'a modifié l\'organisme'],
+      ['OrganismeEtapesInitialises', {}, 'a initialisé les étapes de recrutement'],
+      ['AgentOrganismeRoleAttache', { role: 'agent' }, 'a ajouté [Alice Solhiac] à l\'organisme comme Agent'],
+      ['AgentOrganismeRoleRevoque', {}, 'a révoqué [Alice Solhiac]'],
+      ['TagModifie', { name: 'Expert senior', old_name: 'Expert' }, 'a renommé l\'étiquette [Expert] en [Expert senior]'],
+      ['TagSupprime', { name: 'Expert' }, 'a supprimé l\'étiquette [Expert]'],
+    ] as const)('describes %s', (event_name, details, expected) => {
+      expect(phrase({ event_name, details, membre_prenom: 'Alice', membre_nom: 'Solhiac' }, 'organisme')).toBe(expected)
+    })
+
     it('elides the preposition before a former role starting with a vowel', () => {
       expect(phrase({ event_name: 'AgentOrganismeRoleModifie', membre_prenom: 'Alice', membre_nom: 'Solhiac', details: { role: 'superviseur', old_role: 'agent' } }, 'organisme'))
         .toBe('a passé [Alice Solhiac] d\'Agent à Superviseur')
