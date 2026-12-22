@@ -59,8 +59,8 @@ const metaItems = computed<CspMetaItem[]>(() =>
 </script>
 
 <template>
-  <NotFoundView v-if="notFound" />
-  <ForbiddenView v-else-if="tabForbidden" />
+  <ForbiddenView v-if="tabForbidden" />
+  <NotFoundView v-else-if="notFound" />
   <template v-else>
     <CspPageHeader
       :title="TITLE"

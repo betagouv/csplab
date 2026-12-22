@@ -76,7 +76,11 @@ describe('organismeView', () => {
 
   it('refuses the activity history to a member who cannot read it', async () => {
     vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid }]))
-    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+    server.use(organismeDetailFailure(404))
+    const { router } = await renderWithApp(RouterView, { route: ORGANISME_ROUTE })
+    await screen.findByText('Cette page n’existe pas.')
+
+    await router.push(`${ORGANISME_ROUTE}/historique`)
 
     expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: /Historique d'activité/ })).not.toBeInTheDocument()
