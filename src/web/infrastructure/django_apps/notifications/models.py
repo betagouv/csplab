@@ -29,6 +29,12 @@ class EmailBlocklistEntryQuerySet(models.QuerySet):
     def from_scaleway(self) -> "EmailBlocklistEntryQuerySet":
         return self.filter(scaleway_blocklist_id__isnull=False)
 
+    def expired_before(self, moment: datetime) -> "EmailBlocklistEntryQuerySet":
+        return self.filter(ends_at__lt=moment)
+
+    def spam_reported_before(self, moment: datetime) -> "EmailBlocklistEntryQuerySet":
+        return self.filter(reason=BlocklistReason.SPAM, created_at__lt=moment)
+
 
 class EmailBlocklistEntryModel(BaseDatedModel):
     id = models.UUIDField(primary_key=True, default=uuid4)
@@ -67,6 +73,9 @@ class EmailBlocklistEntryModel(BaseDatedModel):
 
 
 class SentEmailQuerySet(models.QuerySet):
+    def created_before(self, moment: datetime) -> "SentEmailQuerySet":
+        return self.filter(created_at__lt=moment)
+
     def pending_since_before(self, moment: datetime) -> "SentEmailQuerySet":
         return self.filter(status=SentEmailStatus.PENDING, created_at__lt=moment)
 
