@@ -1,5 +1,6 @@
 import base64
 import binascii
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import cache
@@ -13,13 +14,17 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 SIGNING_CERT_URL_PREFIX = "https://messaging.s3.fr-par.scw.cloud/fr-par/sns/"
+SUBSCRIBE_URL_PREFIX = "https://sns.mnq.fr-par.scaleway.com/"
+SIGNING_CERT_URL_PATTERN = re.compile(
+    re.escape(SIGNING_CERT_URL_PREFIX) + r"[A-Za-z0-9_-][A-Za-z0-9._-]*"
+)
 TRUST_CHAIN_URL = f"{SIGNING_CERT_URL_PREFIX}sns-trust-chain.pem"
 ROOT_CERTIFICATE_PATH = Path(__file__).with_name("scaleway_sns_root.pem")
 MAX_MESSAGE_AGE = timedelta(hours=1)
 MAX_CHAIN_LENGTH = 4
 DOWNLOAD_TIMEOUT_SECONDS = 5
 FAILED_DOWNLOAD_RETRY_DELAY = timedelta(minutes=5)
-MAX_CACHED_CERTIFICATE_URLS = 16
+MAX_FAILED_DOWNLOADS = 10
 
 SIGNED_KEYS = {
     "Notification": (
@@ -69,6 +74,7 @@ def verify_sns_message(
     try:
         sent_at = datetime.fromisoformat(message["Timestamp"])
         signature = base64.b64decode(message["Signature"], validate=True)
+        signed_content = string_to_sign(message)
     except (KeyError, ValueError, binascii.Error) as error:
         raise InvalidSnsMessage("malformed message") from error
     if sent_at.tzinfo is None:
@@ -83,7 +89,7 @@ def verify_sns_message(
         # Topics and Events only signs with SignatureVersion 1 (SHA1).
         public_key.verify(
             signature,
-            string_to_sign(message),
+            signed_content,
             padding.PKCS1v15(),
             hashes.SHA1(),  # noqa: S303
         )
@@ -92,49 +98,49 @@ def verify_sns_message(
 
 
 @dataclass(frozen=True)
-class _CertificateChain:
-    certificates: list[x509.Certificate]
-    error: str | None
-    fetched_at: datetime
+class _FailedDownload:
+    error: str
+    failed_at: datetime
 
 
-_certificate_chains: dict[str, _CertificateChain] = {}
+_certificate_chains: dict[str, list[x509.Certificate]] = {}
+_failed_downloads: dict[str, _FailedDownload] = {}
 
 
 def signing_certificate(url: str) -> x509.Certificate:
-    if (
-        not url.startswith(SIGNING_CERT_URL_PREFIX)
-        or ".." in url
-        or any(character in url for character in "?#")
-    ):
+    if not SIGNING_CERT_URL_PATTERN.fullmatch(url):
         raise InvalidSnsMessage("unexpected certificate URL")
     now = datetime.now(UTC)
     chain = _certificate_chains.get(url)
-    if chain is None or (
-        chain.error and now - chain.fetched_at > FAILED_DOWNLOAD_RETRY_DELAY
-    ):
+    if chain is None:
         chain = _fetch_chain(url, now)
-        if len(_certificate_chains) >= MAX_CACHED_CERTIFICATE_URLS:
-            _certificate_chains.clear()
         _certificate_chains[url] = chain
-    if chain.error:
-        raise InvalidSnsMessage(chain.error)
-    _check_validity(chain.certificates, now)
-    return chain.certificates[0]
+    _check_validity(chain, now)
+    return chain[0]
 
 
 def clear_certificate_cache() -> None:
     _certificate_chains.clear()
+    _failed_downloads.clear()
     trust_chain.cache_clear()
 
 
-def _fetch_chain(url: str, now: datetime) -> _CertificateChain:
+def _fetch_chain(url: str, now: datetime) -> list[x509.Certificate]:
+    for failed_url, failure in list(_failed_downloads.items()):
+        if now - failure.failed_at > FAILED_DOWNLOAD_RETRY_DELAY:
+            _failed_downloads.pop(failed_url, None)
+    if known_failure := _failed_downloads.get(url):
+        raise InvalidSnsMessage(known_failure.error)
+    # The URL is read before the signature is verified: without this limit, each
+    # forged message with a new URL would trigger a download.
+    if len(_failed_downloads) >= MAX_FAILED_DOWNLOADS:
+        raise InvalidSnsMessage("too many failed certificate downloads")
     try:
         leaf, *intermediates = _load_certificates(url)
-        path = _check_chain(leaf, intermediates + trust_chain(), root_certificate())
+        return _check_chain(leaf, intermediates + trust_chain(), root_certificate())
     except InvalidSnsMessage as error:
-        return _CertificateChain([], str(error), now)
-    return _CertificateChain(path, None, now)
+        _failed_downloads[url] = _FailedDownload(str(error), now)
+        raise
 
 
 @cache
@@ -206,3 +212,9 @@ def _check_chain(
         certificate = issuer
         path.append(certificate)
     raise InvalidSnsMessage("untrusted certificate")
+
+
+def confirm_subscription(subscribe_url: str) -> None:
+    if not subscribe_url.startswith(SUBSCRIBE_URL_PREFIX):
+        raise InvalidSnsMessage("unexpected subscribe URL")
+    requests.get(subscribe_url, timeout=DOWNLOAD_TIMEOUT_SECONDS).raise_for_status()
