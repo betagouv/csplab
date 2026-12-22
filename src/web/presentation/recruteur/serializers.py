@@ -887,6 +887,7 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     rejection_reason = serializers.ChoiceField(
         choices=MotifRefus.choices, required=False
     )
+    old_rejection_reason = serializers.CharField(required=False)
 
 
 class AuditLogSerializer(serializers.ModelSerializer):

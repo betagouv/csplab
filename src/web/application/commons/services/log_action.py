@@ -32,6 +32,7 @@ class AuditLogDetails(TypedDict, total=False):
     cause: AuditDetailCause
     is_private: bool
     rejection_reason: MotifRefus
+    old_rejection_reason: str | None
 
 
 def log_action(
