@@ -12,10 +12,6 @@ from infrastructure.django_apps.notifications.sent_email_status import (
 from infrastructure.django_apps.utils.models import BaseDatedModel
 
 
-class SentEmailQuerySet(models.QuerySet):
-    pass
-
-
 class SentEmailModel(BaseDatedModel):
     id = models.UUIDField(primary_key=True, default=uuid4)
     recipient = models.EmailField()
@@ -28,8 +24,6 @@ class SentEmailModel(BaseDatedModel):
     status_updated_at = models.DateTimeField(default=timezone.now)
     status_history = models.JSONField(default=list)
     sent_at = models.DateTimeField(null=True, blank=True)
-
-    objects = SentEmailQuerySet.as_manager()
 
     class Meta:
         db_table = "sent_email"
