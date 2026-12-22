@@ -8,3 +8,4 @@ class LoggerName(StrEnum):
     INGESTION = "ingestion"
     IDENTITE = "identite"
     RECRUTEUR = "recruteur"
+    NOTIFICATIONS = "notifications"
