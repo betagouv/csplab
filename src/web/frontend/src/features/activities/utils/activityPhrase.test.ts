@@ -257,6 +257,32 @@ describe('activityPhrase', () => {
       expect(phrase({ ...membre, event_name: 'AgentRecrutementEtiquetteRetiree', details: { name: 'BRH', cause: 'suppression' } }, 'organisme')).toBe('a retiré l\'étiquette [BRH] d\'[Abbu Daï]')
     })
 
+    it('lists the fields of the organisme that changed', () => {
+      expect(phrase({ event_name: 'OrganismeModifie', details: { changed_fields: ['nom'] } }, 'organisme'))
+        .toBe('a modifié l\'organisme\u00A0: nom')
+      expect(phrase({ event_name: 'OrganismeModifie', details: { changed_fields: ['nom', 'versant', 'gestion_ats'] } }, 'organisme'))
+        .toBe('a modifié l\'organisme\u00A0: nom, versant, gestion des candidatures sur l\'outil')
+    })
+
+    it.each([
+      ['AgentRecrutementAjoute', { role: 'recruteur' }, 'a ajouté [Abbu Daï] comme Recruteur dans le recrutement [Chargé de mission]'],
+      ['AgentRecrutementRevoque', {}, 'a retiré [Abbu Daï] de l\'équipe du recrutement [Chargé de mission]'],
+      ['EtapeAjoutee', { name: 'Test' }, 'a ajouté l\'étape «\u00A0[Test]\u00A0» dans le recrutement [Chargé de mission]'],
+      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le [processus] du recrutement [Chargé de mission]'],
+    ] as const)('names the recrutement of %s', (event_name, details, expected) => {
+      expect(phrase({ event_name, details, membre_prenom: 'Abbu', membre_nom: 'Daï', recrutement_title: 'Chargé de mission' }, 'organisme')).toBe(expected)
+    })
+
+    it.each([
+      ['AgentRecrutementAjoute', { role: 'recruteur' }, ['recrutement']],
+      ['EtapeAjoutee', { name: 'Test' }, ['recrutementEtapes', 'recrutement']],
+    ] as const)('leads %s to its recrutement', (event_name, details, targets) => {
+      const activity: Activity = { ...ACTIVITE, event_name, details, object_type: 'recrutement', object_id: RECRUTEMENT_UUID, recrutement_title: 'Chargé de mission' }
+
+      expect(activityPhrase(activity, 'organisme', MOTIF_LABELS)?.flatMap(part => part.link ?? []))
+        .toEqual(targets.map(target => ({ target, recrutementUuid: RECRUTEMENT_UUID })))
+    })
+
     it('gives the category of a tag created', () => {
       expect(phrase({ event_name: 'TagCree', details: { name: 'Expert', category: 'candidature' } }, 'organisme'))
         .toBe('a créé l\'étiquette [Expert] (Candidature)')

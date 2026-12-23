@@ -2,7 +2,7 @@ import type { Activity, ActivityEventName } from '../types'
 import type { ActivityLink } from './activityLocation'
 import { TAG_CATEGORY_TEXTS } from '@/features/tags/constants/tag'
 import { formatPersonName, prepositionOf, quote } from '@/utils/format'
-import { ROLE_LABELS } from '../constants/activity'
+import { CHANGED_FIELD_LABELS, ROLE_LABELS } from '../constants/activity'
 
 export interface ActivityPhrasePart {
   text: string
@@ -198,6 +198,11 @@ function tagUpdated(activity: Activity): Parts {
   return [text('a modifié l\'étiquette '), tag]
 }
 
+function organismeUpdated({ details: { changed_fields: fields = [] } }: Activity): Parts {
+  const labels = fields.map(field => CHANGED_FIELD_LABELS[field]).join(', ')
+  return [text(`a modifié l'organisme${labels && `\u00A0: ${labels}`}`)]
+}
+
 const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   CandidatureEtapeModifiee: etapeChange,
   MotifRefusModifie: motifRefusChange,
@@ -246,9 +251,13 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   EtapeSupprimee: etape('a supprimé', recrutementEtapesLink),
   EtapeReordonnee: etape('a déplacé'),
   EtapeRenommee: etapeRenamed,
-  RecrutementEtapesReinitialisees: activity => [text('a réinitialisé le '), linked('processus', etapesLink(activity)), text(' du recrutement')],
+  RecrutementEtapesReinitialisees: activity => [
+    text('a réinitialisé le '),
+    linked('processus', etapesLink(activity)),
+    ...(activity.recrutement_title ? [] : [text(' du recrutement')]),
+  ],
   OrganismeCree: () => [text('a créé l\'organisme')],
-  OrganismeModifie: () => [text('a modifié l\'organisme')],
+  OrganismeModifie: organismeUpdated,
   OrganismeEtapesInitialises: activity => [text('a initialisé les '), linked('étapes de recrutement', etapesLink(activity))],
   AgentOrganismeRoleAttache: (activity) => {
     const { role } = activity.details
@@ -264,6 +273,17 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   TagSupprime: activity => tagChange('a supprimé', activity, []),
 }
 
+const EVENTS_OF_THE_RECRUTEMENT = new Set<ActivityEventName>(['AgentRecrutementRevoque', 'RecrutementEtapesReinitialisees'])
+
+function inRecrutement({ event_name: event, object_id: recrutementUuid, recrutement_title: title }: Activity): Parts {
+  if (!title) {
+    return []
+  }
+  const preposition = EVENTS_OF_THE_RECRUTEMENT.has(event) ? 'du' : 'dans le'
+  return [text(` ${preposition} recrutement `), linked(title, { target: 'recrutement', recrutementUuid })]
+}
+
 export function activityPhrase(activity: Activity, context: ActivityContext, motifLabels: MotifRefusLabels): Parts | null {
-  return PHRASES[activity.event_name]?.(activity, context, motifLabels) ?? null
+  const line = PHRASES[activity.event_name]?.(activity, context, motifLabels)
+  return line ? [...line, ...inRecrutement(activity)] : null
 }
