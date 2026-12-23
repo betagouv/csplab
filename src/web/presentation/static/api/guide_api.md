@@ -407,6 +407,12 @@ La réponse indique combien d'offres ont été **créées**, **mises à jour**, 
 des offres **rejetées** avec le détail de l'erreur. Une offre rejetée n'empêche pas les
 autres d'être traitées.
 
+> **Règle métier :** une référence ne peut figurer qu'une fois dans un même envoi. Si
+> plusieurs offres portent la même `identification.reference`, **toutes** sont rejetées
+> dans `errors`, chacune avec son `index`, même celles qui sont valides par ailleurs :
+> aucune n'est créée ni mise à jour. Les autres offres de l'envoi sont traitées. `"auto"` peut figurer
+> plusieurs fois : chaque offre reçoit sa propre référence.
+
 | Champ | Signification |
 |---|---|
 | `creees` | Nombre d'offres créées |
