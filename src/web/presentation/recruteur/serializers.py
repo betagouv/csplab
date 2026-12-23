@@ -47,6 +47,10 @@ from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
     RecrutementModel,
 )
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferStatus,
+    UnpublicationReason,
+)
 from infrastructure.django_apps.referentiel.models.offer_localisation import (
     OfferLocalisationModel,
 )
@@ -893,6 +897,11 @@ class AuditLogDetailsSerializer(serializers.Serializer):
         choices=MotifRefus.choices, required=False
     )
     old_rejection_reason = serializers.CharField(required=False)
+    status = serializers.ChoiceField(choices=OfferStatus.choices, required=False)
+    old_status = serializers.CharField(required=False)
+    unpublication_reason = serializers.ChoiceField(
+        choices=UnpublicationReason.choices, required=False
+    )
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
