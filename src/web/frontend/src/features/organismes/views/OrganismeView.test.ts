@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
-import { ACTIVITE, USER_ORGANISME } from '@/test/fixtures/candidatures'
+import { ACTIVITE, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
 import { ETAPES, RECEPTION } from '@/test/fixtures/etapes-recrutement'
 import { ORGANISME_DETAIL } from '@/test/fixtures/organismes'
 import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
@@ -72,6 +72,14 @@ describe('organismeView', () => {
     await router.push(`${ORGANISME_ROUTE}/historique`)
 
     expect(await screen.findByText('1 activité')).toBeInTheDocument()
+  })
+
+  it('links an étape of a recrutement to the étapes of that recrutement', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid, authorized_actions: ['list_organisme_logs'] }]))
+    server.use(organismeActivities([{ ...ACTIVITE, event_name: 'EtapeAjoutee', object_type: 'recrutement', object_id: RECRUTEMENT_UUID, details: { type: 'etape', name: RECEPTION.nom } }]))
+    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+
+    expect(await screen.findByRole('link', { name: RECEPTION.nom })).toHaveAttribute('href', `${ORGANISME_ROUTE}/recrutements/${RECRUTEMENT_UUID}/etapes-recrutement`)
   })
 
   it('refuses the activity history to a member who cannot read it', async () => {

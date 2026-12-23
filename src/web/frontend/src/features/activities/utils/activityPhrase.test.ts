@@ -1,11 +1,16 @@
 import type { Activity } from '../types'
 import type { ActivityContext } from './activityPhrase'
 import { describe, expect, it } from 'vitest'
-import { ACTIVITE } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
+import { CONVERSATION_UUID } from '@/test/fixtures/messages'
 import { activityPhrase } from './activityPhrase'
 
 function phrase(activity: Partial<Activity>, context: ActivityContext = 'candidature'): string | undefined {
   return activityPhrase({ ...ACTIVITE, ...activity }, context)?.map(part => part.strong ? `[${part.text}]` : part.text).join('')
+}
+
+function link(activity: Partial<Activity>, context: ActivityContext = 'candidature') {
+  return activityPhrase({ ...ACTIVITE, ...activity }, context)?.find(part => part.link)?.link
 }
 
 describe('activityPhrase', () => {
@@ -38,21 +43,45 @@ describe('activityPhrase', () => {
       .toBe('a ajouté l\'étiquette [Expert] à une note')
   })
 
+  it('leads a message to its conversation', () => {
+    expect(link({ event_name: 'MessageCree', details: { type: 'message', related_type: 'conversation', related_id: CONVERSATION_UUID } }))
+      .toEqual({ target: 'conversation', candidatureUuid: CANDIDATURE_ALICE, conversationUuid: CONVERSATION_UUID })
+  })
+
+  it('leads a conversation opened to it, whether its subject is known or not', () => {
+    const conversation = { target: 'conversation', candidatureUuid: CANDIDATURE_ALICE, conversationUuid: CONVERSATION_UUID }
+
+    expect(link({ event_name: 'ConversationCreee', details: { id: CONVERSATION_UUID } })).toEqual(conversation)
+    expect(link({ event_name: 'ConversationCreee', details: { id: CONVERSATION_UUID }, conversation_subject: 'Entretien' })).toEqual(conversation)
+  })
+
+  it('leads a document to the documents of the candidature, whether its name is known or not', () => {
+    const documents = { target: 'documents', candidatureUuid: CANDIDATURE_ALICE }
+
+    expect(link({ event_name: 'DocumentAjoute' })).toEqual(documents)
+    expect(link({ event_name: 'DocumentAjoute', document_name: 'cv.pdf' })).toEqual(documents)
+  })
+
+  it('links the motif de refus to the candidature only from another history', () => {
+    expect(link({ event_name: 'MotifRefusModifie' })).toBeUndefined()
+    expect(link({ event_name: 'MotifRefusModifie' }, 'recrutement')).toEqual({ target: 'candidature', candidatureUuid: CANDIDATURE_ALICE })
+  })
+
   it('names the conversation opened, unless its subject is unknown', () => {
     expect(phrase({ event_name: 'ConversationCreee', conversation_subject: 'Organisation de l\'entretien' }))
-      .toBe('a ouvert le fil «\u00A0Organisation de l\'entretien\u00A0»')
-    expect(phrase({ event_name: 'ConversationCreee' })).toBe('a ouvert le fil de discussion')
+      .toBe('a ouvert le [fil] «\u00A0Organisation de l\'entretien\u00A0»')
+    expect(phrase({ event_name: 'ConversationCreee' })).toBe('a ouvert le [fil de discussion]')
   })
 
   it('names the conversation of a message, unless its subject is unknown', () => {
     expect(phrase({ event_name: 'MessageCree', conversation_subject: 'Organisation de l\'entretien' }))
-      .toBe('a envoyé un message dans le fil «\u00A0Organisation de l\'entretien\u00A0»')
-    expect(phrase({ event_name: 'MessageCree' })).toBe('a envoyé un message')
+      .toBe('a envoyé un [message] dans le fil «\u00A0Organisation de l\'entretien\u00A0»')
+    expect(phrase({ event_name: 'MessageCree' })).toBe('a envoyé un [message]')
   })
 
   it('names the document added, unless its name is unknown', () => {
     expect(phrase({ event_name: 'DocumentAjoute', document_name: 'cv.pdf' })).toBe('a ajouté le document [cv.pdf]')
-    expect(phrase({ event_name: 'DocumentAjoute' })).toBe('a ajouté un document')
+    expect(phrase({ event_name: 'DocumentAjoute' })).toBe('a ajouté un [document]')
   })
 
   it.each([
@@ -71,7 +100,7 @@ describe('activityPhrase', () => {
   })
 
   it('says that the motif de refus changed', () => {
-    expect(phrase({ event_name: 'MotifRefusModifie' })).toBe('a modifié le motif de refus')
+    expect(phrase({ event_name: 'MotifRefusModifie' })).toBe('a modifié le [motif de refus]')
   })
 
   it('has no phrase for an event shown in no history', () => {
@@ -79,6 +108,24 @@ describe('activityPhrase', () => {
   })
 
   describe('in the recrutement history', () => {
+    it('leads the candidat to their candidature', () => {
+      const parts = activityPhrase({ ...ACTIVITE, event_name: 'CandidatureEtiquettePosee', details: { name: 'Expert' } }, 'recrutement')
+
+      expect(parts?.find(part => part.text === 'Alice Dupont')?.link).toEqual({ target: 'candidature', candidatureUuid: CANDIDATURE_ALICE })
+    })
+
+    it.each([
+      ['MotifRefusModifie', {}, 'motif de refus'],
+      ['ConversationCreee', { id: CONVERSATION_UUID }, 'fil de discussion'],
+      ['MessageCree', { related_type: 'conversation', related_id: CONVERSATION_UUID }, 'message'],
+      ['DocumentAjoute', {}, 'document'],
+    ] as const)('leaves the candidat of %s without a link, since the line has one', (event_name, details, linked) => {
+      const parts = activityPhrase({ ...ACTIVITE, event_name, details }, 'recrutement')
+
+      expect(parts?.filter(part => part.link).map(part => part.text)).toEqual([linked])
+      expect(parts?.map(part => part.text)).toContain('Alice Dupont')
+    })
+
     it('names the candidat moved from one etape to another', () => {
       expect(phrase({ event_name: 'CandidatureEtapeModifiee', details: { name: 'Entretien', old_name: 'Pré-qualification' } }, 'recrutement'))
         .toBe('a déplacé [Alice Dupont] de [Pré-qualification] vers [Entretien]')
@@ -115,12 +162,12 @@ describe('activityPhrase', () => {
     it('names the candidat as the recipient of an agent, not of their own message', () => {
       const message: Partial<Activity> = { event_name: 'MessageCree', conversation_subject: 'Entretien' }
 
-      expect(phrase(message, 'recrutement')).toBe('a envoyé un message à [Alice Dupont] dans le fil «\u00A0Entretien\u00A0»')
-      expect(phrase({ ...message, actor_type: 'candidat' }, 'recrutement')).toBe('a envoyé un message dans le fil «\u00A0Entretien\u00A0»')
+      expect(phrase(message, 'recrutement')).toBe('a envoyé un [message] à [Alice Dupont] dans le fil «\u00A0Entretien\u00A0»')
+      expect(phrase({ ...message, actor_type: 'candidat' }, 'recrutement')).toBe('a envoyé un [message] dans le fil «\u00A0Entretien\u00A0»')
     })
 
     it('names the candidat of a conversation opened, of a document and of a note', () => {
-      expect(phrase({ event_name: 'ConversationCreee', conversation_subject: 'Entretien' }, 'recrutement')).toBe('a ouvert le fil «\u00A0Entretien\u00A0» avec [Alice Dupont]')
+      expect(phrase({ event_name: 'ConversationCreee', conversation_subject: 'Entretien' }, 'recrutement')).toBe('a ouvert le [fil] «\u00A0Entretien\u00A0» avec [Alice Dupont]')
       expect(phrase({ event_name: 'DocumentAjoute', document_name: 'cv.pdf' }, 'recrutement')).toBe('a ajouté le document [cv.pdf] à [Alice Dupont]')
       expect(phrase({ event_name: 'NoteAjoutee' }, 'recrutement')).toBe('a ajouté une note sur [Alice Dupont]')
     })
@@ -135,7 +182,7 @@ describe('activityPhrase', () => {
       ['EtapeAjoutee', { name: 'Test' }, 'a ajouté l\'étape «\u00A0[Test]\u00A0»'],
       ['EtapeSupprimee', { name: 'Test' }, 'a supprimé l\'étape «\u00A0[Test]\u00A0»'],
       ['EtapeReordonnee', { name: 'Test' }, 'a déplacé l\'étape «\u00A0[Test]\u00A0»'],
-      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le processus du recrutement'],
+      ['RecrutementEtapesReinitialisees', {}, 'a réinitialisé le [processus] du recrutement'],
     ] as const)('describes %s', (event_name, details, expected) => {
       expect(phrase({ event_name, details, membre_prenom: 'Abbu', membre_nom: 'Daï' }, 'recrutement')).toBe(expected)
     })
@@ -143,12 +190,21 @@ describe('activityPhrase', () => {
     it('mentions a candidat whose name is unknown', () => {
       const unnamed: Partial<Activity> = { candidat_prenom: '', candidat_nom: '' }
 
-      expect(phrase({ ...unnamed, event_name: 'MessageCree' }, 'recrutement')).toBe('a envoyé un message à un candidat')
-      expect(phrase({ ...unnamed, event_name: 'MotifRefusModifie' }, 'recrutement')).toBe('a modifié le motif de refus d\'un candidat')
+      expect(phrase({ ...unnamed, event_name: 'MessageCree' }, 'recrutement')).toBe('a envoyé un [message] à un candidat')
+      expect(phrase({ ...unnamed, event_name: 'MotifRefusModifie' }, 'recrutement')).toBe('a modifié le [motif de refus] d\'un candidat')
     })
 
     it('names a member that can no longer be found', () => {
       expect(phrase({ event_name: 'AgentRecrutementRevoque' }, 'recrutement')).toBe('a retiré un membre de l\'équipe')
+    })
+
+    it.each([
+      ['EtapeRenommee', { name: 'Entretien RH', old_name: 'Entretien' }],
+      ['EtapeSupprimee', { name: 'Test technique' }],
+      ['RecrutementEtapesReinitialisees', {}],
+    ] as const)('leads %s to the process of its recrutement', (event_name, details) => {
+      expect(link({ event_name, details, object_type: 'recrutement', object_id: RECRUTEMENT_UUID }, 'recrutement'))
+        .toEqual({ target: 'recrutementEtapes', recrutementUuid: RECRUTEMENT_UUID })
     })
 
     it('quotes the former and new names of a renamed etape', () => {
@@ -160,7 +216,7 @@ describe('activityPhrase', () => {
   describe('in the organisme history', () => {
     it.each([
       ['OrganismeModifie', {}, 'a modifié l\'organisme'],
-      ['OrganismeEtapesInitialises', {}, 'a initialisé les étapes de recrutement'],
+      ['OrganismeEtapesInitialises', {}, 'a initialisé les [étapes de recrutement]'],
       ['AgentOrganismeRoleAttache', { role: 'agent' }, 'a ajouté [Alice Solhiac] à l\'organisme comme Agent'],
       ['AgentOrganismeRoleRevoque', {}, 'a révoqué [Alice Solhiac]'],
       ['TagModifie', { name: 'Expert senior', old_name: 'Expert' }, 'a renommé l\'étiquette [Expert] en [Expert senior]'],
@@ -184,6 +240,17 @@ describe('activityPhrase', () => {
     it('gives the category of a tag created', () => {
       expect(phrase({ event_name: 'TagCree', details: { name: 'Expert', category: 'candidature' } }, 'organisme'))
         .toBe('a créé l\'étiquette [Expert] (Candidature)')
+    })
+
+    it.each([
+      ['EtapeAjoutee', { name: 'Contrôle financier' }, { target: 'organismeEtapes' }],
+      ['OrganismeEtapesInitialises', {}, { target: 'organismeEtapes' }],
+      ['TagCree', { name: 'Expert' }, { target: 'organismeTags' }],
+      ['TagModifie', { name: 'Expert', old_color: 'bleu' }, { target: 'organismeTags' }],
+      ['EtapeSupprimee', { name: 'Contrôle financier' }, undefined],
+      ['TagSupprime', { name: 'Expert' }, undefined],
+    ] as const)('leads %s to its page in the organisme, unless deleted', (event_name, details, expected) => {
+      expect(link({ event_name, details, object_type: 'organisme' }, 'organisme')).toEqual(expected)
     })
 
     it('says a tag was renamed and recoloured at once', () => {
