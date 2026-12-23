@@ -230,6 +230,15 @@ describe('activityPhrase', () => {
         .toBe('a passé [Alice Solhiac] d\'Agent à Superviseur')
     })
 
+    it.each([
+      ['publicateur', 'a donné à [Alice Solhiac] le droit de rédiger et publier les offres'],
+      ['redacteur', 'a donné à [Alice Solhiac] le droit de rédiger les offres'],
+      ['lecteur', 'a limité [Alice Solhiac] à la lecture des offres'],
+    ] as const)('tells the offre rights given to a member who becomes %s', (offreRole, expected) => {
+      expect(phrase({ event_name: 'AgentOrganismeRoleOffreModifie', membre_prenom: 'Alice', membre_nom: 'Solhiac', details: { offre_role: offreRole } }, 'organisme'))
+        .toBe(expected)
+    })
+
     it('leaves the revocation and the deletion of a tag to their own lines', () => {
       const membre: Partial<Activity> = { membre_prenom: 'Abbu', membre_nom: 'Daï' }
 
