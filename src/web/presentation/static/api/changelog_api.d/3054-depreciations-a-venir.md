@@ -2,7 +2,7 @@
 titre: "Changelog : section et filtre pour les dépréciations à venir"
 type: ajoute
 date: 2026-12-23
-pr: 3054
+pr: 3140
 liens:
   - https://github.com/betagouv/csplab/issues/3054
 ---
