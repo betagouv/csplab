@@ -19,3 +19,7 @@
 
 mise*.toml @betagouv/csplab-ops
 mise*.lock @betagouv/csplab-ops
+
+# The instructions that coding agents follow need a review from the team.
+/AGENTS.md @betagouv/csplab
+/CLAUDE.md @betagouv/csplab
