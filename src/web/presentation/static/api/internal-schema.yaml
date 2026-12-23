@@ -998,6 +998,19 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
         '400':
           description: Données envoyées invalides.
           content:
@@ -6687,6 +6700,8 @@ components:
           type: string
         role:
           $ref: '#/components/schemas/RoleEnum'
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
         date_derniere_activite:
           type: string
           format: date-time
@@ -6703,6 +6718,7 @@ components:
       - date_derniere_activite
       - email
       - nom
+      - offre_role
       - organisme_id
       - pending
       - poste
@@ -6864,6 +6880,10 @@ components:
         role:
           type: string
         old_role:
+          type: string
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
+        old_offre_role:
           type: string
         old_id:
           type: string
@@ -7241,6 +7261,7 @@ components:
       - error
       - siret_already_exists
       - agent_already_attached
+      - agent_revoked
       - own_role_not_modifiable
       type: string
       description: |-
@@ -7259,6 +7280,7 @@ components:
         * `error` - error
         * `siret_already_exists` - siret_already_exists
         * `agent_already_attached` - agent_already_attached
+        * `agent_revoked` - agent_revoked
         * `own_role_not_modifiable` - own_role_not_modifiable
     ColorEnum:
       enum:
@@ -7637,6 +7659,7 @@ components:
       - OrganismeAgentsConsultes
       - AgentOrganismeRoleAttache
       - AgentOrganismeRoleModifie
+      - AgentOrganismeRoleOffreModifie
       - AgentOrganismeRoleRevoque
       - ProfilAgentCree
       - ProfilCandidatCree
@@ -7682,6 +7705,7 @@ components:
         * `OrganismeAgentsConsultes` - Agents de l'organisme consultés
         * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
         * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
+        * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
         * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
         * `ProfilAgentCree` - Profil agent créé
         * `ProfilCandidatCree` - Profil candidat créé
@@ -7859,6 +7883,16 @@ components:
       - pays
       - region
       - zone_geographique
+    OffreRoleEnum:
+      enum:
+      - publicateur
+      - redacteur
+      - lecteur
+      type: string
+      description: |-
+        * `publicateur` - publicateur
+        * `redacteur` - redacteur
+        * `lecteur` - lecteur
     Organisme:
       type: object
       properties:
@@ -8550,6 +8584,8 @@ components:
           format: uuid
         role:
           $ref: '#/components/schemas/RoleEnum'
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
       required:
       - agent_id
       - role
@@ -8672,6 +8708,8 @@ components:
           format: uuid
         role:
           $ref: '#/components/schemas/RoleEnum'
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
         date_revocation:
           type: string
           format: date-time
