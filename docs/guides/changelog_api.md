@@ -67,7 +67,7 @@ Renseignez dans `region` […]
     lien, ni image, ni balise HTML) et les retours à la ligne ;
   - entre guillemets doubles dans l'en-tête, puisqu'elle contient ` : `.
 - `echeance` est réservé aux dépréciations : c'est la date à partir de laquelle ce qui
-  est déprécié est retiré ou rejeté, postérieure à `date`. Jusqu'à cette date, le
+  est déprécié est retiré ou rejeté. Jusqu'à cette date, le
   changement apparaît dans la section « Dépréciations à venir » de Redoc et avec le
   filtre `depreciation=a_venir`. Il en sort de lui-même à l'échéance.
 - Le corps cite la ou les routes concernées, entre backticks et avec leur méthode :

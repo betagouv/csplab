@@ -134,10 +134,6 @@ class TestParseFragment:
                 "type: ajoute\ndate: 2026-10-27\npr: 1\necheance: bientôt",
                 "`echeance` doit être au format",
             ),
-            (
-                "type: ajoute\ndate: 2026-10-27\npr: 1\necheance: 2026-10-27",
-                "`echeance` doit être postérieure",
-            ),
             ("type: ajoute\ndate: 2026-10-27\npr: 1\nauteur: x", "champ inconnu"),
         ],
     )
@@ -333,6 +329,7 @@ def test_title_html_only_renders_code_spans(titre, html):
         path=Path("f.md"),
         titre=titre,
         type="ajoute",
+        echeance=None,
         date=TODAY,
         pr=1,
         liens=(),
@@ -471,7 +468,8 @@ class TestDeprecations:
         ]
 
     def test_lists_the_nearest_first(self, fragments):
-        markdown = deprecations_markdown(fragments, date(2026, 12, 31))
+        with time_machine.travel("2026-12-31T12:00:00+01:00"):
+            markdown = deprecations_markdown(fragments)
 
         assert "Offres : sans" not in markdown
         assert "**Échéance : 01/07/2027**" in markdown
@@ -480,11 +478,8 @@ class TestDeprecations:
         assert markdown.index("Offres : tôt") < markdown.index("Offres : loin")
         assert "(/pages/changelog_api?depreciation=a_venir)" in markdown
 
-    def test_drops_a_deprecation_on_its_date(self, fragments):
-        assert "Offres : tôt" not in deprecations_markdown(fragments, date(2027, 1, 1))
-        assert "Aucune dépréciation à venir." in deprecations_markdown(
-            fragments, date(2027, 7, 1)
-        )
+    def test_says_when_there_is_none(self):
+        assert "Aucune dépréciation à venir." in deprecations_markdown([])
 
     def test_filter(self, fragments):
         filters = Filters.from_query(QueryDict("depreciation=a_venir"), ())

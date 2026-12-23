@@ -89,22 +89,18 @@ class FragmentError(ValueError):
         super().__init__(f"{path.name} : {' ; '.join(errors)}")
 
 
-# `Fragment.date` hides the `date` type from the fields that follow it.
-OptionalDate = date | None
-
-
 @dataclass(frozen=True)
 class Fragment:
     path: Path
     titre: str
     type: str
+    echeance: date | None
     date: date
     pr: int
     liens: tuple[str, ...]
     entry: str
     subsections: tuple[tuple[str, str], ...]
     routes: tuple[str, ...] = ()
-    echeance: OptionalDate = None
 
     @property
     def slug(self) -> str:
@@ -143,15 +139,15 @@ def parse_fragment(path: Path) -> Fragment:
         path=path,
         titre=metadata["titre"].strip(),
         type=metadata["type"],
+        echeance=(
+            date.fromisoformat(metadata["echeance"]) if "echeance" in metadata else None
+        ),
         date=date.fromisoformat(metadata["date"]),
         pr=metadata["pr"],
         liens=tuple(metadata.get("liens") or ()),
         entry=entry,
         subsections=subsections,
         routes=_cited_routes(match.group(2)),
-        echeance=(
-            date.fromisoformat(metadata["echeance"]) if "echeance" in metadata else None
-        ),
     )
 
 
@@ -168,11 +164,7 @@ def _metadata_errors(metadata: dict[str, Any]) -> list[str]:
 
     errors += _date_errors("date", metadata.get("date"))
     if "echeance" in metadata:
-        echeance_errors = _date_errors("echeance", metadata["echeance"])
-        errors += echeance_errors
-        # ISO dates compare as strings.
-        if not echeance_errors and metadata["echeance"] <= str(metadata.get("date")):
-            errors.append("`echeance` doit être postérieure à `date`")
+        errors += _date_errors("echeance", metadata["echeance"])
 
     pr = metadata.get("pr")
     if not isinstance(pr, int) or isinstance(pr, bool) or pr <= 0:
@@ -428,26 +420,23 @@ def changelog_preview_markdown() -> str:
     return f"{assemble(preview, note=note)}\n{footer}"
 
 
-def upcoming_deprecations(fragments: Iterable[Fragment], today: date) -> list[Fragment]:
-    upcoming = [f for f in fragments if f.echeance and f.echeance > today]
-    return sorted(upcoming, key=lambda f: (f.echeance, f.sort_key))
+DEPRECATIONS_HEADER = """\
+Ce qui sera retiré ou rejeté par l'API à une date déjà fixée, de l'échéance la plus
+proche à la plus lointaine. Adaptez vos appels avant cette date."""
 
 
-def deprecations_markdown(fragments: Iterable[Fragment], today: date) -> str:
-    upcoming = upcoming_deprecations(fragments, today)
-    page = f"{reverse('pages:api_changelog')}?depreciation={UPCOMING_DEPRECATION}"
-    sections = [
-        (
-            "Ce qui sera retiré ou rejeté par l'API à une date déjà fixée, de "
-            "l'échéance la plus proche à la plus lointaine. Adaptez vos appels avant "
-            "cette date."
-        )
-    ]
-    sections += [f"**{f.titre}**\n\n{render_entry(f)}" for f in upcoming]
-    if not upcoming:
-        sections.append("Aucune dépréciation à venir.")
-    sections.append(f"[Voir les dépréciations à venir dans le changelog]({page})")
-    return "\n\n".join(sections) + "\n"
+def deprecations_markdown(fragments: Iterable[Fragment]) -> str:
+    filters = Filters(upcoming_deprecation=True)
+    upcoming = sorted(filters.apply(fragments), key=lambda f: str(f.echeance))
+    entries = [f"**{f.titre}**\n\n{render_entry(f)}" for f in upcoming]
+    page = f"{reverse('pages:api_changelog')}?{filters.query_string()}"
+    return "\n\n".join(
+        [
+            DEPRECATIONS_HEADER,
+            *(entries or ["Aucune dépréciation à venir."]),
+            f"[Voir les dépréciations à venir dans le changelog]({page})\n",
+        ]
+    )
 
 
 def cited_routes(fragments: Iterable[Fragment]) -> list[str]:
@@ -516,7 +505,7 @@ class Filters:
             and (self.since is None or fragment.date >= self.since)
             and (
                 not self.upcoming_deprecation
-                or (fragment.echeance is not None and fragment.echeance > today)
+                or (fragment.echeance and fragment.echeance > today)
             )
         ]
 

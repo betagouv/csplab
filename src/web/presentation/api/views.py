@@ -1,5 +1,5 @@
-from datetime import date, datetime, time
-from functools import cache, lru_cache
+from datetime import datetime, time
+from functools import cache
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -30,7 +30,6 @@ from presentation.api.changelog_api import (
     changelog_preview_markdown,
     deprecations_markdown,
     entry_html,
-    paris_today,
     published_fragments,
     published_routes,
 )
@@ -48,20 +47,25 @@ class RedocView(ApiDocumentationMixin, TemplateView):
         )
 
 
-@lru_cache(maxsize=1)
-def _public_schema(today: date) -> dict:
+@cache
+def _public_schema() -> dict:
     schema = yaml.safe_load((settings.STATIC_DIR / "api" / "schema.yaml").read_text())
     for tag in schema["tags"]:
         if tag["name"] == "changelog":
             tag["description"] = changelog_preview_markdown()
-        elif tag["name"] == "depreciations":
-            tag["description"] = deprecations_markdown(published_fragments(), today)
     return schema
 
 
 class PublicSchemaView(View):
     def get(self, request):
-        return JsonResponse(_public_schema(paris_today()))
+        schema = _public_schema()
+        # Not cached: a deprecation leaves the section on its date.
+        deprecations = {"description": deprecations_markdown(published_fragments())}
+        tags = [
+            tag | deprecations if tag["name"] == "depreciations" else tag
+            for tag in schema["tags"]
+        ]
+        return JsonResponse(schema | {"tags": tags})
 
 
 _MARKDOWN = "text/markdown; charset=utf-8"
