@@ -67,6 +67,21 @@ describe('tagsView', () => {
     expect(await within(block('Note')).findByText('2 étiquettes')).toBeInTheDocument()
   })
 
+  it('offers the types in the order and with the labels of the page', async () => {
+    await openDrawerFrom('Candidature')
+
+    const types = within(screen.getByRole('radiogroup', { name: 'Type d\'étiquette' })).getAllByRole<HTMLButtonElement>('radio')
+    expect(types.map(type => type.labels[0]?.textContent?.trim())).toEqual(['Candidature', 'Note', 'Équipe de recrutement'])
+  })
+
+  it('shows the type of an edited team tag with the label of the page', async () => {
+    server.use(tags([{ ...TAG_TO_RECALL, name: 'Référent', category: 'recrutement_agent' }]))
+    await openEditDrawer('Référent')
+
+    const drawer = screen.getByRole('dialog', { name: 'Modifier l\'étiquette' })
+    expect(within(drawer).getByText('Équipe de recrutement')).toBeInTheDocument()
+  })
+
   it('edits the name and the color of a tag, and keeps its type', async () => {
     const sent = vi.fn()
     server.use(tagUpdate({ ...TAG_TO_RECALL, name: 'À relancer', color: 'rouge' }, sent))
