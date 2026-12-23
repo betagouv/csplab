@@ -135,6 +135,7 @@ INSTALLED_APPS = [
     "huey.contrib.djhuey",
     "anymail",
     "dsfr",
+    "widget_tweaks",
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",

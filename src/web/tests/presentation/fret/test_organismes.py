@@ -1,0 +1,111 @@
+from http import HTTPStatus
+
+import pytest
+from django.urls import reverse
+
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeDjangoFactory,
+)
+from presentation.fret.views import PAGINATE_BY
+
+URL = reverse("fret:organismes")
+
+
+def _organisme(**kwargs):
+    return OrganismeDjangoFactory(**{"referentiel": "DILA", **kwargs})
+
+
+@pytest.fixture
+def ministry(db):
+    return _organisme(nom="Ministère de la Culture")
+
+
+@pytest.fixture
+def archives(ministry):
+    return _organisme(nom="Archives nationales", parent_id=ministry.id)
+
+
+def _rows(response):
+    return [
+        (row["level"], row["name"], "organisme" in row)
+        for row in response.context["rows"]
+    ]
+
+
+def test_page_is_not_found_when_fret_is_disabled(client, db, settings):
+    settings.FRET_ENABLED = False
+
+    assert client.get(URL).status_code == HTTPStatus.NOT_FOUND
+
+
+def test_anonymous_sees_organismes_under_their_parent(client, ministry, archives):
+    response = client.get(URL)
+
+    assert response.status_code == HTTPStatus.OK
+    assert _rows(response) == [(0, ministry.nom, True), (1, archives.nom, True)]
+
+
+def test_parent_outside_the_results_is_shown_as_context(client, ministry, archives):
+    response = client.get(URL, {"name": "archives"})
+
+    assert response.context["paginator"].count == 1
+    assert _rows(response) == [(0, ministry.nom, False), (1, archives.nom, True)]
+
+
+def test_parent_is_repeated_on_the_next_page(client, ministry):
+    for index in range(PAGINATE_BY):
+        _organisme(nom=f"Service {index:02}", parent_id=ministry.id)
+
+    response = client.get(URL, {"page": 2})
+
+    assert _rows(response) == [
+        (0, ministry.nom, False),
+        (1, f"Service {PAGINATE_BY - 1}", True),
+    ]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        {"name": "HOPITAL"},
+        {"siret": "0179"},
+        {"versants": ["FPH", "FPT"]},
+        {"departments": ["2A", "2B"]},
+        {"referentiel": "FINESS"},
+    ],
+)
+def test_filters(client, ministry, query):
+    expected = _organisme(
+        nom="Hôpital de Bastia",
+        siret="26200017900016",
+        versant="FPH",
+        referentiel="FINESS",
+        localisation={"department": "2B"},
+    )
+    ministry.siret = "11004601800013"
+    ministry.save()
+
+    response = client.get(URL, query)
+
+    assert list(response.context["page_obj"]) == [expected]
+    assert "Haute-Corse (2B)" in response.content.decode()
+
+
+def test_parent_filter(client, ministry, archives):
+    _organisme(nom="Autre")
+
+    response = client.get(URL, {"parent": ministry.id})
+
+    assert list(response.context["page_obj"]) == [archives]
+
+
+def test_unknown_filter_value_is_ignored_with_an_error(client, ministry):
+    response = client.get(URL, {"parent": "inconnu", "departments": "999"})
+
+    assert response.status_code == HTTPStatus.OK
+    assert list(response.context["page_obj"]) == [ministry]
+    assert set(response.context["form"].errors) == {"parent", "departments"}
+
+
+def test_page_links_to_the_ticket_form(client, db, settings):
+    assert settings.CSPLAB_TICKET_FORM_URL in client.get(URL).content.decode()
