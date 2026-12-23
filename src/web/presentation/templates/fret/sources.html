@@ -1,22 +1,16 @@
-{% extends "layouts/base.html" %}
+{% extends "fret/base.html" %}
 {% load dsfr_tags %}
 {% block page_title %}
-    Sources
+    Offres par source
 {% endblock page_title %}
-{% block main %}
-    <div class="fr-container fr-py-6w">
-        {% dsfr_breadcrumb breadcrumb_data %}
-        <h1>Sources</h1>
-        <p>
-            <a class="fr-link" href="{% url 'fret:organismes' %}">Consulter le référentiel des organismes</a>
-        </p>
-        {% if table.content %}
-            {% dsfr_table table %}
-            {% if page_obj.paginator.num_pages > 1 %}
-                {% dsfr_pagination page_obj %}
-            {% endif %}
-        {% else %}
-            {% dsfr_callout text="Aucune source disponible." %}
+{% block fret %}
+    <h1>Offres par source</h1>
+    {% if table.content %}
+        {% dsfr_table table %}
+        {% if page_obj.paginator.num_pages > 1 %}
+            {% dsfr_pagination page_obj %}
         {% endif %}
-    </div>
-{% endblock main %}
+    {% else %}
+        {% dsfr_callout text="Aucune source disponible." %}
+    {% endif %}
+{% endblock fret %}
