@@ -57,6 +57,7 @@ class OfferAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "offer_nature",
         "beginning_date",
         "processed_at",
+        "status",
         "archived_at",
     )
     list_filter = (
@@ -67,6 +68,7 @@ class OfferAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "created_at",
         "updated_at",
         "processed_at",
+        "status",
         "archived_at",
     )
     search_fields = (

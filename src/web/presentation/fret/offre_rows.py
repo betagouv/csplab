@@ -25,7 +25,11 @@ from referentiel.value_objects.offer_nature import OfferNature
 from referentiel.value_objects.required_document import RequiredDocument
 from referentiel.value_objects.verse import Verse
 
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+    UnpublicationReason,
+)
 from presentation.commons.markdown import render_markdown
 
 _LABELS = {
@@ -67,6 +71,9 @@ _LABELS = {
     "processing": "En cours de traitement",
     "processed_at": "Traitée le",
     "archived_at": "Archivée le",
+    "status": "Statut",
+    "status_changed_at": "Statut modifié le",
+    "unpublication_reason": "Motif de dépublication",
     "created_at": "Créée le",
     "updated_at": "Mise à jour le",
 }
@@ -89,6 +96,8 @@ _ENUM_LABELS = {
     "offer_nature": lambda value: OfferNature(value).label,
     "contract_kind": lambda value: ContractKind[value].label,
     "job_vacancy": lambda value: JobVacancyStatus[value].label,
+    "status": lambda value: OfferStatus(value).label,
+    "unpublication_reason": lambda value: UnpublicationReason(value).label,
 }
 _DATETIME_FORMAT = "%d/%m/%Y %H:%M"
 _NOT_PROVIDED = format_html("<em>{}</em>", "Non renseigné")

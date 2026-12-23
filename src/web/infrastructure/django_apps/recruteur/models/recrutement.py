@@ -25,7 +25,7 @@ from domain.recruteur.value_objects.roles import (
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import OfferModel, OfferStatus
 from infrastructure.django_apps.tag.mixins import TaggedModelMixin, TaggedQuerySet
 from infrastructure.django_apps.users.fields import agent_fk
 from infrastructure.django_apps.utils.models import BaseDatedModel, related_model
@@ -117,10 +117,10 @@ class RecrutementQuerySet(models.QuerySet):
         return self.by_organisme(organisme_id).filter(pk__in=recrutement_ids)
 
     def actives(self) -> "RecrutementQuerySet":
-        return self.filter(offre__archived_at__isnull=True)
+        return self.exclude(offre__status=OfferStatus.ARCHIVED)
 
     def archived(self) -> "RecrutementQuerySet":
-        return self.filter(offre__archived_at__isnull=False)
+        return self.filter(offre__status=OfferStatus.ARCHIVED)
 
     def by_agent(self, agent_id) -> "RecrutementQuerySet":
         return self.filter(
