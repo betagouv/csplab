@@ -151,6 +151,19 @@ function membreWithRole(verb: string): PhraseBuilder {
   }
 }
 
+function membreOffreRoleChange(activity: Activity): Parts {
+  switch (activity.details.offre_role) {
+    case 'publicateur':
+      return [text('a donné à '), ...membre(activity), text(' le droit de rédiger et publier les offres')]
+    case 'redacteur':
+      return [text('a donné à '), ...membre(activity), text(' le droit de rédiger les offres')]
+    case 'lecteur':
+      return [text('a limité '), ...membre(activity), text(' à la lecture des offres')]
+    default:
+      return [text('a modifié les droits sur les offres de '), ...membre(activity)]
+  }
+}
+
 function membreRoleChange(activity: Activity): Parts {
   const { role, old_role: oldRole } = activity.details
   if (!role) {
@@ -237,6 +250,7 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
     return [text('a ajouté '), ...membre(activity), text(' à l\'organisme'), ...(role ? [text(` comme ${roleLabel(role)}`)] : [])]
   },
   AgentOrganismeRoleModifie: membreRoleChange,
+  AgentOrganismeRoleOffreModifie: membreOffreRoleChange,
   AgentOrganismeRoleRevoque: activity => [text('a révoqué '), ...membre(activity)],
   TagCree: (activity) => {
     const { category } = activity.details

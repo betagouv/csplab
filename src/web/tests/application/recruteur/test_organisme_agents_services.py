@@ -16,7 +16,7 @@ from application.recruteur.services.update_organisme_agent import (
     update_organisme_agent,
 )
 from domain.recruteur.errors.organisme_agent_errors import AgentDejaRattache
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from domain.recruteur.value_objects.roles import AgentOffreRole, AgentOrganismeRole
 from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
@@ -81,6 +81,34 @@ def test_attach_rolls_back_creation_when_audit_fails(db):
     assert not AuditLogModel.objects.exists()
 
 
+def _fail_on_offre_role_updated(self, *args, **kwargs):
+    if self.action == AuditAction.ORGANISME_AGENT_OFFRE_ROLE_UPDATED:
+        raise RuntimeError("audit log write failed")
+    return _save_origine(self, *args, **kwargs)
+
+
+@patch.object(AuditLogModel, "save", new=_fail_on_offre_role_updated)
+def test_attach_rolls_back_creation_when_offre_role_audit_fails(db):
+    superviseur, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR
+    )
+    bare_agent = AgentDjangoFactory()
+
+    with pytest.raises(RuntimeError):
+        attach_organisme_agent(
+            organisme_id=organisme.id,
+            agent_id=bare_agent.utilisateur_id,
+            role=AgentOrganismeRole.AGENT,
+            offre_role=AgentOffreRole.PUBLICATEUR,
+            utilisateur=superviseur.utilisateur,
+        )
+
+    assert not OrganismeAgentModel.objects.filter(
+        agent_id=bare_agent.utilisateur_id
+    ).exists()
+    assert not AuditLogModel.objects.exists()
+
+
 @audit_log_fails
 def test_attach_rolls_back_reactivation_when_audit_fails(db):
     revoked_at = timezone.now()
@@ -113,6 +141,23 @@ def test_update_rolls_back_role_when_audit_fails(db):
 
     liaison.refresh_from_db()
     assert liaison.role == AgentOrganismeRole.AGENT.value
+
+
+@patch.object(AuditLogModel, "save", new=_fail_on_offre_role_updated)
+def test_update_rolls_back_offre_role_when_audit_fails(db):
+    superviseur, organisme, liaison = _organisme_with_agent()
+
+    with pytest.raises(RuntimeError):
+        update_organisme_agent(
+            organisme_id=organisme.id,
+            agent_id=liaison.agent_id,
+            role=AgentOrganismeRole.AGENT,
+            offre_role=AgentOffreRole.PUBLICATEUR,
+            utilisateur=superviseur,
+        )
+
+    liaison.refresh_from_db()
+    assert liaison.offre_role == AgentOffreRole.LECTEUR.value
 
 
 @audit_log_fails

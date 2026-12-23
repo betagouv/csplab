@@ -11,6 +11,7 @@ Ce glossaire définit les termes du métier qu'on garde en français dans les id
 - `agent` : personne d'un organisme qui utilise l'ATS. C'est un utilisateur qui a un profil d'agent ; il peut aussi avoir un profil de candidat.
 - `superviseur`, `agent` : rôles d'un agent dans un organisme. Un agent qui a le rôle `superviseur` voit tous les recrutements de l'organisme et gère les agents de l'organisme. Un agent qui a le rôle `agent` voit les recrutements où il a un rôle.
 - `responsable`, `recruteur`, `contributeur` : rôles d'un agent dans un recrutement. `recruteur` est aussi le nom du contexte du back qui couvre le recrutement du côté des organismes : recrutements, étapes, candidatures reçues.
+- `publicateur`, `redacteur`, `lecteur` : rôles d'un agent sur les offres de son organisme. Un `publicateur` les rédige et les publie, un `redacteur` les rédige, un `lecteur` les consulte.
 - `versant` : fonction publique d'État, territoriale ou hospitalière.
 - `categorie` : catégorie statutaire A, B ou C.
 - `corps`, `grade`, `concours`, `metier`, `domaineFonctionnel`, `referentiel` : notions statutaires et nomenclatures de la fonction publique.

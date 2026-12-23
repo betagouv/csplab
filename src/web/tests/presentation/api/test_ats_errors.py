@@ -23,6 +23,7 @@ from domain.identite.errors.organisme_permission_errors import (
 from domain.recruteur.errors.organisme_agent_errors import (
     AgentDejaRattache,
     AgentNonRattache,
+    AgentOrganismeRevoque,
     RoleOrganismePropreNonModifiable,
 )
 from infrastructure.authentication.session_authentication import (
@@ -61,6 +62,13 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "agent_already_attached",
             "Cet agent est déjà rattaché à l'organisme.",
             id="agent-deja-rattache",
+        ),
+        pytest.param(
+            AgentOrganismeRevoque(uuid4(), uuid4()),
+            409,
+            "agent_revoked",
+            "Cet agent a été retiré de l'organisme.",
+            id="agent-revoque",
         ),
         pytest.param(
             RoleOrganismePropreNonModifiable(uuid4()),

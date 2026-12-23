@@ -722,6 +722,7 @@ export interface components {
             pending: boolean;
             poste: string;
             role: components["schemas"]["RoleEnum"];
+            offre_role: components["schemas"]["OffreRoleEnum"];
             /** Format: date-time */
             date_derniere_activite: string | null;
             /** Format: date-time */
@@ -797,6 +798,8 @@ export interface components {
             related_id?: string;
             role?: string;
             old_role?: string;
+            offre_role?: components["schemas"]["OffreRoleEnum"];
+            old_offre_role?: string;
             old_id?: string;
             old_name?: string;
             old_color?: string;
@@ -978,10 +981,11 @@ export interface components {
          *     * `error` - error
          *     * `siret_already_exists` - siret_already_exists
          *     * `agent_already_attached` - agent_already_attached
+         *     * `agent_revoked` - agent_revoked
          *     * `own_role_not_modifiable` - own_role_not_modifiable
          * @enum {string}
          */
-        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached" | "own_role_not_modifiable";
+        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached" | "agent_revoked" | "own_role_not_modifiable";
         /**
          * @description * `vert` - Vert
          *     * `menthe` - Menthe
@@ -1152,6 +1156,7 @@ export interface components {
          *     * `OrganismeAgentsConsultes` - Agents de l'organisme consultés
          *     * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
          *     * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
+         *     * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
          *     * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
          *     * `ProfilAgentCree` - Profil agent créé
          *     * `ProfilCandidatCree` - Profil candidat créé
@@ -1159,7 +1164,7 @@ export interface components {
          *     * `JetonsApiRevoques` - Jetons API révoqués
          * @enum {string}
          */
-        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
+        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleOffreModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
         GenericError: {
             error: string;
         };
@@ -1237,6 +1242,13 @@ export interface components {
             /** Format: double */
             longitude: number | null;
         };
+        /**
+         * @description * `publicateur` - publicateur
+         *     * `redacteur` - redacteur
+         *     * `lecteur` - lecteur
+         * @enum {string}
+         */
+        OffreRoleEnum: "publicateur" | "redacteur" | "lecteur";
         Organisme: {
             nom: string;
             siret: string;
@@ -1560,6 +1572,7 @@ export interface components {
             /** Format: uuid */
             agent_id: string;
             role: components["schemas"]["RoleEnum"];
+            offre_role?: components["schemas"]["OffreRoleEnum"];
         };
         SetRecrutementsResponsable: {
             recrutement_ids: string[];
@@ -1607,6 +1620,7 @@ export interface components {
             /** Format: uuid */
             agent_id: string;
             role: components["schemas"]["RoleEnum"];
+            offre_role?: components["schemas"]["OffreRoleEnum"];
             /** Format: date-time */
             date_revocation?: string;
         };
@@ -2407,6 +2421,17 @@ export interface operations {
             };
             /** @description Ressource introuvable. */
             404: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
                     "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];

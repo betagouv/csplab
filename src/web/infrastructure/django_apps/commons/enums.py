@@ -118,6 +118,10 @@ class AuditAction(models.TextChoices):
         "AgentOrganismeRoleModifie",
         "Rôle de l'agent dans l'organisme modifié",
     )
+    ORGANISME_AGENT_OFFRE_ROLE_UPDATED = (
+        "AgentOrganismeRoleOffreModifie",
+        "Rôle de l'agent sur les offres modifié",
+    )
     ORGANISME_AGENT_REVOKED = (
         "AgentOrganismeRoleRevoque",
         "Agent retiré de l'organisme",
@@ -204,6 +208,7 @@ ACTIONS_BY_EVENT_TYPE: dict[AuditEventType, frozenset[AuditAction]] = {
             AuditAction.RECRUTEMENT_AGENT_REVOKED,
             AuditAction.ORGANISME_AGENT_ATTACHED,
             AuditAction.ORGANISME_AGENT_ROLE_UPDATED,
+            AuditAction.ORGANISME_AGENT_OFFRE_ROLE_UPDATED,
             AuditAction.ORGANISME_AGENT_REVOKED,
         }
     ),

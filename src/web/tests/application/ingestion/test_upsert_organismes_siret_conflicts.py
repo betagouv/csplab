@@ -364,3 +364,40 @@ def test_organismes_without_conflict_in_the_batch_are_created():
     assert result["created"] == 1
     assert len(result["errors"]) == 1
     assert _siret_holder(SIRET_B).external_id == "gip-2"
+
+
+@pytest.mark.parametrize(
+    "replaced,existing,expected_offre_role",
+    [
+        (("agent", "redacteur"), ("agent", "publicateur", False), "publicateur"),
+        (("agent", "redacteur"), ("agent", "lecteur", True), "redacteur"),
+        (("agent", "publicateur"), ("superviseur", "lecteur", False), "lecteur"),
+        (("superviseur", "lecteur"), ("agent", "publicateur", False), "lecteur"),
+    ],
+)
+def test_agent_linked_to_both_keeps_the_strongest_offre_role(
+    replaced, existing, expected_offre_role
+):
+    gipcdg = OrganismeDjangoFactory(siret=SIRET_A, referentiel="GIPCDG")
+    dila = OrganismeDjangoFactory(
+        siret=SIRET_B, referentiel="DILA", external_id="dila-1"
+    )
+    existing_role, existing_offre_role, existing_revoked = existing
+    existing_link = OrganismeAgentDjangoFactory(
+        organisme=dila,
+        role=existing_role,
+        offre_role=existing_offre_role,
+        date_revocation=timezone.now() if existing_revoked else None,
+    )
+    replaced_role, replaced_offre_role = replaced
+    OrganismeAgentDjangoFactory(
+        organisme=gipcdg,
+        agent=existing_link.agent,
+        role=replaced_role,
+        offre_role=replaced_offre_role,
+    )
+
+    _upsert(_data("DILA", "dila-1"))
+
+    existing_link.refresh_from_db()
+    assert existing_link.offre_role == expected_offre_role

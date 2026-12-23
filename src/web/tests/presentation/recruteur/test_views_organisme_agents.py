@@ -1,6 +1,7 @@
 from datetime import timedelta
 from uuid import uuid4
 
+import pytest
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -76,7 +77,7 @@ def _vieillir_liaison(organisme_id, agent_id):
 def _liaisons():
     return sorted(
         OrganismeAgentModel.objects.values_list(
-            "organisme_id", "agent_id", "role", "date_revocation"
+            "organisme_id", "agent_id", "role", "offre_role", "date_revocation"
         )
     )
 
@@ -115,6 +116,7 @@ class TestOrganismeAgentsView:
             "pending": False,
             "poste": test_user.profil_agent.intitule_poste,
             "role": AgentOrganismeRole.SUPERVISEUR.value,
+            "offre_role": "lecteur",
             "date_derniere_activite": test_user.last_login.isoformat().replace(
                 "+00:00", "Z"
             ),
@@ -232,6 +234,7 @@ class TestOrganismeAgentsView:
         assert data["email"] == bare_agent.utilisateur.email
         assert data["poste"] == bare_agent.intitule_poste
         assert data["role"] == AgentOrganismeRole.AGENT.value
+        assert data["offre_role"] == "lecteur"
         assert OrganismeAgentModel.objects.filter(
             organisme_id=organisme.id,
             agent_id=bare_agent.utilisateur_id,
@@ -1101,5 +1104,220 @@ class TestOrganismeAgentsView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json() == NOT_FOUND
+        assert _liaisons() == liaisons_before
+        assert _audit_logs() == []
+
+
+def _superviseur_organisme(test_user):
+    _, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR,
+        utilisateur=test_user,
+    )
+    return organisme
+
+
+def _agent_liaison(organisme, **kwargs):
+    return OrganismeAgentDjangoFactory(
+        organisme=organisme, role=AgentOrganismeRole.AGENT.value, **kwargs
+    )
+
+
+def _logged_actions():
+    return sorted(AuditLogModel.objects.values_list("action", flat=True))
+
+
+def _offre_role_details(agent_id, old_offre_role, offre_role):
+    return {
+        "type": "agent",
+        "id": str(agent_id),
+        "offre_role": offre_role,
+        "old_offre_role": old_offre_role,
+    }
+
+
+class TestOrganismeAgentsOffreRole:
+    def test_attach_publicateur_logs_the_offre_role(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur_organisme(test_user)
+        agent_id = AgentDjangoFactory().utilisateur_id
+
+        response = authenticated_client.post(
+            _url(organisme.id),
+            data={
+                "agent_id": str(agent_id),
+                "role": AgentOrganismeRole.AGENT.value,
+                "offre_role": "publicateur",
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["offre_role"] == "publicateur"
+        assert AuditLogModel.objects.get(
+            action="AgentOrganismeRoleOffreModifie"
+        ).details == _offre_role_details(agent_id, "lecteur", "publicateur")
+
+    @pytest.mark.parametrize("method", ["post", "put"])
+    def test_superviseur_cannot_be_given_an_offre_role(
+        self, authenticated_client, test_user, method
+    ):
+        organisme = _superviseur_organisme(test_user)
+        liaisons_before = _liaisons()
+
+        response = getattr(authenticated_client, method)(
+            _url(organisme.id),
+            data={
+                "agent_id": str(AgentDjangoFactory().utilisateur_id),
+                "role": AgentOrganismeRole.SUPERVISEUR.value,
+                "offre_role": "publicateur",
+            },
+            format="json",
+        )
+
+        _assert_invalid(response, "offre_role")
+        assert _liaisons() == liaisons_before
+        assert _audit_logs() == []
+
+    @pytest.mark.parametrize(
+        "role,offre_role,sent,expected_offre_role,expected_events",
+        [
+            pytest.param(
+                "agent",
+                "lecteur",
+                {"role": "agent", "offre_role": "redacteur"},
+                "redacteur",
+                [("AgentOrganismeRoleOffreModifie", "lecteur", "redacteur")],
+                id="offre-role-alone",
+            ),
+            pytest.param(
+                "agent",
+                "publicateur",
+                {"role": "agent"},
+                "publicateur",
+                [("AgentOrganismeRoleModifie", None, None)],
+                id="offre-role-not-sent",
+            ),
+            pytest.param(
+                "agent",
+                "publicateur",
+                {"role": "superviseur"},
+                "lecteur",
+                [("AgentOrganismeRoleModifie", None, None)],
+                id="promotion",
+            ),
+            pytest.param(
+                "superviseur",
+                "lecteur",
+                {"role": "agent"},
+                "lecteur",
+                [("AgentOrganismeRoleModifie", None, None)],
+                id="demotion",
+            ),
+            pytest.param(
+                "superviseur",
+                "lecteur",
+                {"role": "agent", "offre_role": "publicateur"},
+                "publicateur",
+                [
+                    ("AgentOrganismeRoleModifie", None, None),
+                    ("AgentOrganismeRoleOffreModifie", "lecteur", "publicateur"),
+                ],
+                id="demotion-with-offre-role",
+            ),
+        ],
+    )
+    def test_update_of_role_and_offre_role(
+        self,
+        authenticated_client,
+        test_user,
+        role,
+        offre_role,
+        sent,
+        expected_offre_role,
+        expected_events,
+    ):
+        organisme = _superviseur_organisme(test_user)
+        liaison = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=role, offre_role=offre_role
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={"agent_id": str(liaison.agent_id), **sent},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["offre_role"] == expected_offre_role
+        events = AuditLogModel.objects.order_by("action").values_list(
+            "action", "details"
+        )
+        assert [
+            (action, details.get("old_offre_role"), details.get("offre_role"))
+            for action, details in events
+        ] == expected_events
+
+    def test_reactivation_as_publicateur_logs_the_offre_role(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur_organisme(test_user)
+        revoked = _agent_liaison(organisme, date_revocation=timezone.now())
+
+        response = authenticated_client.post(
+            _url(organisme.id),
+            data={
+                "agent_id": str(revoked.agent_id),
+                "role": AgentOrganismeRole.AGENT.value,
+                "offre_role": "publicateur",
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["offre_role"] == "publicateur"
+        assert _logged_actions() == [
+            "AgentOrganismeRoleAttache",
+            "AgentOrganismeRoleOffreModifie",
+        ]
+
+    def test_revocation_resets_the_offre_role(self, authenticated_client, test_user):
+        organisme = _superviseur_organisme(test_user)
+        liaison = _agent_liaison(organisme, offre_role="publicateur")
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(liaison.agent_id),
+                "role": AgentOrganismeRole.AGENT.value,
+                "date_revocation": SENT_DATE,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["offre_role"] == "lecteur"
+        liaison.refresh_from_db()
+        assert liaison.offre_role == "lecteur"
+
+    def test_offre_role_cannot_be_given_to_a_revoked_agent(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur_organisme(test_user)
+        revoked = _agent_liaison(organisme, date_revocation=timezone.now())
+        liaisons_before = _liaisons()
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(revoked.agent_id),
+                "role": AgentOrganismeRole.AGENT.value,
+                "offre_role": "redacteur",
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["code"] == "agent_revoked"
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []

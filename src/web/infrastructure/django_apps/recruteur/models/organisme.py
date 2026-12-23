@@ -11,7 +11,7 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
 )
 from domain.recruteur.value_objects.etape_data import EtapeData
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from domain.recruteur.value_objects.roles import AgentOffreRole, AgentOrganismeRole
 from infrastructure.django_apps.recruteur.enums.etape_par_defaut import EtapeParDefaut
 from infrastructure.django_apps.users.fields import agent_fk
 from infrastructure.django_apps.utils.models import BaseDatedModel, related_model
@@ -249,16 +249,26 @@ class OrganismeModel(BaseDatedModel):
         # An agent already linked to the target keeps an active link with the
         # strongest of both roles.
         superviseur = AgentOrganismeRole.SUPERVISEUR.value
+        offre_roles_by_strength = [role.value for role in AgentOffreRole]
         for link in active_links.filter(agent_id__in=target_links):
             target_link = target_links[link.agent_id]
             roles = {link.role}
+            offre_roles = {link.offre_role}
             if target_link.date_revocation is None:
                 roles.add(target_link.role)
-            target_link.role = (
-                superviseur if superviseur in roles else AgentOrganismeRole.AGENT.value
-            )
+                offre_roles.add(target_link.offre_role)
+            if superviseur in roles:
+                target_link.role = superviseur
+                target_link.offre_role = AgentOffreRole.LECTEUR.value
+            else:
+                target_link.role = AgentOrganismeRole.AGENT.value
+                target_link.offre_role = min(
+                    offre_roles, key=offre_roles_by_strength.index
+                )
             target_link.date_revocation = None
-            target_link.save(update_fields=["role", "date_revocation", "updated_at"])
+            target_link.save(
+                update_fields=["role", "offre_role", "date_revocation", "updated_at"]
+            )
 
     def mettre_a_jour_etapes(
         self, etapes: Sequence[EtapeData]
@@ -360,6 +370,12 @@ class OrganismeAgentModel(BaseDatedModel):
         choices=[(r.value, r.value) for r in AgentOrganismeRole],
         default=AgentOrganismeRole.AGENT.value,
     )
+    offre_role = models.CharField(
+        max_length=20,
+        choices=[(r.value, r.value) for r in AgentOffreRole],
+        default=AgentOffreRole.LECTEUR.value,
+        db_default=AgentOffreRole.LECTEUR.value,
+    )
     date_revocation = models.DateTimeField(null=True, blank=True)
 
     objects = OrganismeAgentQuerySet.as_manager()
@@ -372,7 +388,21 @@ class OrganismeAgentModel(BaseDatedModel):
             models.UniqueConstraint(
                 fields=["organisme_id", "agent_id"],
                 name="unique_organisme_agent",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(offre_role__in=[r.value for r in AgentOffreRole]),
+                name="organisme_agent_offre_role_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(role=AgentOrganismeRole.AGENT.value)
+                | Q(offre_role=AgentOffreRole.LECTEUR.value),
+                name="organisme_agent_offre_role_only_for_agent",
+            ),
+            models.CheckConstraint(
+                condition=Q(date_revocation__isnull=True)
+                | Q(offre_role=AgentOffreRole.LECTEUR.value),
+                name="organisme_agent_offre_role_reset_on_revocation",
+            ),
         ]
 
     def __str__(self) -> str:
