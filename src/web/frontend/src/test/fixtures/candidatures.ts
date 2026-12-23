@@ -1,6 +1,7 @@
 import type { CandidatureParams } from '@/api/params'
 import type { UserOrganisme } from '@/api/utilisateur'
-import type { Activite, Candidat, CandidatureDetail, CandidatureListe, DocumentListe, KanbanColumn, MotifRefus, MotifRefusOption, Note, RecrutementListe } from '@/features/candidatures/types'
+import type { Activity } from '@/features/activities/types'
+import type { Candidat, CandidatureDetail, CandidatureListe, DocumentListe, KanbanColumn, MotifRefus, MotifRefusOption, Note, RecrutementListe } from '@/features/candidatures/types'
 import type { RecrutementDetail } from '@/features/recrutements/types'
 import type { components } from '@/types/api'
 
@@ -84,7 +85,7 @@ export function candidatureDetail(candidatureUuid: string): CandidatureDetail {
   const candidature = etape.candidatures.find(({ uuid }) => uuid === candidatureUuid)!
   return {
     uuid: candidatureUuid,
-    candidat: { ...candidature.candidat, email: 'candidat@example.fr' },
+    candidat: { ...candidature.candidat, email: 'candidat@example.com' },
     recrutement_intitule: 'Chargé de mission',
     etapes: KANBAN_COLUMNS.map(({ uuid, nom }) => ({ uuid, nom })),
     etape_actuelle: { uuid: etape.uuid, nom: etape.nom },
@@ -168,15 +169,24 @@ export const SECONDE_NOTE: Note = {
   publie_par_nom: 'Bernard',
 }
 
-export const ACTIVITE: Activite = {
+export const ACTIVITE: Activity = {
   utilisateur_id: NOTE.publie_par_id,
   utilisateur_prenom: NOTE.publie_par_prenom,
   utilisateur_nom: NOTE.publie_par_nom,
+  actor_type: 'agent',
   occurred_at: '2026-09-29T10:00:00',
   event_name: 'NoteAjoutee',
-  type: null,
-  related_type: null,
-  name: null,
+  object_type: 'candidature',
+  object_id: CANDIDATURE_ALICE,
+  details: {},
+  candidat_prenom: CANDIDAT_ALICE.prenom,
+  candidat_nom: CANDIDAT_ALICE.nom,
+  membre_prenom: '',
+  membre_nom: '',
+  document_name: '',
+  conversation_subject: '',
+  recrutement_title: '',
+  is_note_accessible: false,
 }
 
 export function etapeChangeBody(etapeCibleUuid: string, candidatureUuids: string[], motifRefus?: MotifRefus): components['schemas']['PatchedChangerEtapeCandidatures'] {

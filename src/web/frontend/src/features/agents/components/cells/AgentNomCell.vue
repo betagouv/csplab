@@ -5,17 +5,18 @@ import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 defineOptions({ inheritAttrs: false })
 
 defineProps<{
+  row: { pending: boolean }
   value?: CspTableCellValue
 }>()
 </script>
 
 <template>
-  <template v-if="value">
-    {{ value }}
-  </template>
   <CspBadge
-    v-else
-    label="En attente"
+    v-if="row.pending"
+    label="Invitation en attente"
     size="sm"
   />
+  <template v-else>
+    {{ value }}
+  </template>
 </template>

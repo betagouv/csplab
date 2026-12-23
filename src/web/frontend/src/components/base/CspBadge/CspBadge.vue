@@ -79,7 +79,7 @@ const resolvedIcon = computed(() => {
   align-items: center;
   align-self: flex-start;
   border-radius: var(--csp-badge-radius);
-  font-weight: bold;
+  font-weight: var(--csp-font-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 

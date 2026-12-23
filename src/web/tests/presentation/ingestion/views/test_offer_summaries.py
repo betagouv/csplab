@@ -95,7 +95,7 @@ def test_response_matches_db_record_field_by_field(jwt_client):
         publication_date=datetime(2024, 3, 1, 9, 0, tzinfo=UTC),
         beginning_date=datetime(2024, 6, 1, tzinfo=UTC),
         conditions={"duree_contrat": "36 mois"},
-        job_vacancy="OUI",
+        job_vacancy="VACANT",
     )
 
     response = jwt_client.get(URL)
@@ -269,6 +269,19 @@ def test_offer_abroad_has_a_country_but_no_region_nor_department(jwt_client):
     assert result["country"][0]["clientCode"] == "DEU"
     assert result["region"] == []
     assert result["department"] == []
+
+
+def test_offer_in_kosovo_is_filtered_and_labelled(jwt_client):
+    OfferDjangoFactory(area=GeographicalArea.EUROPE.value, country="XKX", **ABROAD)
+    OfferDjangoFactory(area=GeographicalArea.EUROPE.value, country="SRB", **ABROAD)
+
+    data = jwt_client.get(URL, {"country": "XKX"}).json()["data"]
+
+    assert [
+        (country["clientCode"], country["label"])
+        for offer in data
+        for country in offer["country"]
+    ] == [("XKX", "Kosovo")]
 
 
 def test_response_matches_openapi_schema(jwt_client):

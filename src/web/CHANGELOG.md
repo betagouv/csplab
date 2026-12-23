@@ -4,6 +4,131 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-21
+
+### Design-system
+
+#### <!-- 1 --> Added
+
+- Ajoute une règle ESLint contre les tailles, graisses et rayons en dur ([#2761](https://github.com/betagouv/csplab/pull/2761))
+
+#### <!-- 2 --> Modified
+
+- Range le style de la liste de CspSelect dans un bloc sans scoped ([#2928](https://github.com/betagouv/csplab/pull/2928))
+
+#### <!-- 3 --> Fixed
+
+- Déclare color-scheme et montre l'onglet actif ([#2777](https://github.com/betagouv/csplab/pull/2777))
+- Dessine la barre d'erreur des champs dans la marge ([#2924](https://github.com/betagouv/csplab/pull/2924))
+
+
+### Ingestion
+
+#### <!-- 1 --> Added
+
+- Ajoute une route de santé vérifiant base, Redis et workers Celery ([#2852](https://github.com/betagouv/csplab/pull/2852))
+- Ajoute les documents facultatifs aux critères d'une offre ([#2891](https://github.com/betagouv/csplab/pull/2891))
+- Vérifie l'espace disque libre dans la route de santé ([#2946](https://github.com/betagouv/csplab/pull/2946))
+- Accepte le code pays XKX pour le Kosovo ([#3009](https://github.com/betagouv/csplab/pull/3009))
+- Champs facultatifs omis ou null dans creer_modifier ([#2901](https://github.com/betagouv/csplab/pull/2901))
+
+#### <!-- 2 --> Modified
+
+- Utilise le service list_sources dans la vue SourcesListView ([#2873](https://github.com/betagouv/csplab/pull/2873))
+- Renomme le service liste_offres en list_offers ([#2875](https://github.com/betagouv/csplab/pull/2875))
+- Sert la liste des offres fake-ts depuis un service ([#2876](https://github.com/betagouv/csplab/pull/2876))
+- Supprime le usecase ListOffersUsecase et le filtrage par repository ([#2877](https://github.com/betagouv/csplab/pull/2877))
+
+#### <!-- 3 --> Fixed
+
+- N'expose plus Flower publiquement, accès par tunnel SSH Scalingo ([#2845](https://github.com/betagouv/csplab/pull/2845))
+- Borne le chemin et la méthode du journal des appels ([#2782](https://github.com/betagouv/csplab/pull/2782))
+- Exige un broker Redis en TLS vérifié sur Scalingo ([#3031](https://github.com/betagouv/csplab/pull/3031))
+
+#### <!-- 4 --> Documentation
+
+- Signale dans Redoc les routes réservées à CSPLab ([#3013](https://github.com/betagouv/csplab/pull/3013))
+- Précise les offres par source et les métiers archivés dans le guide ([#3015](https://github.com/betagouv/csplab/pull/3015))
+
+
+### Ocr
+
+#### <!-- 1 --> Added
+
+- Renvoie le commit déployé dans la route de santé ([#3041](https://github.com/betagouv/csplab/pull/3041))
+
+
+### Recruteur
+
+#### <!-- 0 --> Breaking Changes
+
+- Recherche d'agent en liste, refus de lecture en 404 ([#2839](https://github.com/betagouv/csplab/pull/2839))
+- Applique le format d'erreur de l'ATS aux organismes ([#2743](https://github.com/betagouv/csplab/pull/2743))
+- Distingue les superviseurs invités des organismes ([#2934](https://github.com/betagouv/csplab/pull/2934))
+- Distingue les responsables invités des recrutements ([#2936](https://github.com/betagouv/csplab/pull/2936))
+- Type les détails de l'historique par un TypedDict ([#2999](https://github.com/betagouv/csplab/pull/2999))
+
+#### <!-- 1 --> Added
+
+- Retire rôles et étiquettes d'équipe à la révocation ([#2819](https://github.com/betagouv/csplab/pull/2819))
+- Affiche le vrai journal d'une candidature ([#2844](https://github.com/betagouv/csplab/pull/2844))
+- Lit le code des erreurs de l'ATS ([#2790](https://github.com/betagouv/csplab/pull/2790))
+- Précise les erreurs de création d'organisme et d'ajout d'utilisateur ([#2805](https://github.com/betagouv/csplab/pull/2805))
+- Affiche le téléphone et la ville du candidat ([#2825](https://github.com/betagouv/csplab/pull/2825))
+- Garde l'ancienne valeur dans le journal d'audit ([#2886](https://github.com/betagouv/csplab/pull/2886))
+- Expose l'historique d'activité d'un recrutement ([#2899](https://github.com/betagouv/csplab/pull/2899))
+- Expose l'historique d'activité d'un organisme ([#2902](https://github.com/betagouv/csplab/pull/2902))
+- Ajoute aux logs d'audit les détails de l'historique ([#2932](https://github.com/betagouv/csplab/pull/2932))
+- Expose le nom du membre dans l'historique d'activité ([#3003](https://github.com/betagouv/csplab/pull/3003))
+- Filtre l'historique d'activité par type d'évènement ([#2941](https://github.com/betagouv/csplab/pull/2941))
+- Expose le type d'acteur, le fichier et l'objet du fil ([#3050](https://github.com/betagouv/csplab/pull/3050))
+
+#### <!-- 3 --> Fixed
+
+- Garde la recherche après un échec de rechargement ([#2871](https://github.com/betagouv/csplab/pull/2871))
+- Date la liaison agent-organisme à chaque modification ([#2892](https://github.com/betagouv/csplab/pull/2892))
+- Ne garde plus les notes d'une candidature dans le cache du navigateur ([#2957](https://github.com/betagouv/csplab/pull/2957))
+
+
+### Tooling
+
+#### <!-- 1 --> Added
+
+- Ajoute une route de santé web vérifiant base, Redis, S3 et worker ([#2851](https://github.com/betagouv/csplab/pull/2851))
+- Signale la fin des jobs cron à n8n ([#2853](https://github.com/betagouv/csplab/pull/2853))
+- Synchronise la surveillance des crons n8n avec cron.json ([#2913](https://github.com/betagouv/csplab/pull/2913))
+- Renvoie le commit déployé dans les routes de santé ([#2908](https://github.com/betagouv/csplab/pull/2908))
+- Vérifie l'espace disque libre dans la route de santé web ([#2945](https://github.com/betagouv/csplab/pull/2945))
+
+#### <!-- 2 --> Modified
+
+- Charge qdrant et polars seulement quand ils servent ([#2963](https://github.com/betagouv/csplab/pull/2963))
+
+#### <!-- 3 --> Fixed
+
+- Corrige les tâches portless en reprenant celles de mise.toml ([#2809](https://github.com/betagouv/csplab/pull/2809))
+- N'exporte pas les secrets OCR en démo, faute d'app OCR ([#2850](https://github.com/betagouv/csplab/pull/2850))
+- Logs du CV sans message d'erreur, filtre Sentry étendu ([#2792](https://github.com/betagouv/csplab/pull/2792))
+- Corrige la vérification du schéma et des types non indexés ([#2919](https://github.com/betagouv/csplab/pull/2919))
+- Vérifie le certificat de PostgreSQL du Service Web sur Scalingo ([#3034](https://github.com/betagouv/csplab/pull/3034))
+
+#### <!-- 4 --> Documentation
+
+- Range les documents de docs/ dans un dossier par nature ([#2862](https://github.com/betagouv/csplab/pull/2862))
+- Écrit l'en-tête des décisions au format de l'ADR-014 ([#2865](https://github.com/betagouv/csplab/pull/2865))
+- Passe les ADR des tests et des vues du front à l'ADR-014 ([#2866](https://github.com/betagouv/csplab/pull/2866))
+- Passe la langue des identifiants en convention ([#2867](https://github.com/betagouv/csplab/pull/2867))
+- Propose l'ADR de la livraison commune du front et de l'API de l'ATS ([#2868](https://github.com/betagouv/csplab/pull/2868))
+- Ajoute un guide de contribution ([#2887](https://github.com/betagouv/csplab/pull/2887))
+- Ajoute un guide par outil du dépôt ([#2893](https://github.com/betagouv/csplab/pull/2893))
+- Traduit et allège les guides du front ([#2894](https://github.com/betagouv/csplab/pull/2894))
+- Réécrit le guide des secrets et sépare leur copie ([#2895](https://github.com/betagouv/csplab/pull/2895))
+- Traduit et allège le guide des tests d'accessibilité ([#2896](https://github.com/betagouv/csplab/pull/2896))
+- Réduit le README à une présentation ([#2897](https://github.com/betagouv/csplab/pull/2897))
+- Réorganise les conventions du front en organisation, code et tests ([#2904](https://github.com/betagouv/csplab/pull/2904))
+- Présente l'ingestion et l'OCR comme les autres services ([#2958](https://github.com/betagouv/csplab/pull/2958))
+
+
 ## [0.8.0] - 2026-12-07
 
 ### Candidatures

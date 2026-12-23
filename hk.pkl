@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
 
 local linters = new Mapping<String, Step> {
   ["yaml"] {
@@ -38,7 +38,12 @@ hooks {
   ["pre-commit"] {
     fix = true
     stash = "git"
-    steps = linters
+    steps {
+      ...linters
+      ["personal-data"] {
+        check = "python3 .github/scripts/check_personal_data.py"
+      }
+    }
   }
   ["commit-msg"] {
     steps {

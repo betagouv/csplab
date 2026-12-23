@@ -18,6 +18,9 @@ from infrastructure.django_apps.messagerie.models import (
     MessageModel,
 )
 from infrastructure.django_apps.users.models import UserModel
+from infrastructure.factories.identite.utilisateur_django_factory import (
+    UtilisateurDjangoFactory,
+)
 from infrastructure.factories.seed_recruteur_datas import (
     _ADMIN_SPEC,
     _AGENTS_SPECS,
@@ -82,6 +85,15 @@ class TestSeedRecruteurDatas:
         )
         with cvs.first().fichier.open("rb") as cv_file:  # type: ignore[union-attr]
             assert filetype.guess(cv_file.read(262)).mime == "application/pdf"
+
+    def test_reseed_removes_candidats_seeded_with_their_former_address(self, db):
+        seed_recruteur_datas()
+        former_email = "alice.martin" + "@candidat.fr"
+        UtilisateurDjangoFactory(email=former_email)
+
+        seed_recruteur_datas(force=True)
+
+        assert not UserModel.objects.filter(email=former_email).exists()
 
     def test_seed_messagerie_survives_a_reseed(self, db):
         seed_recruteur_datas()

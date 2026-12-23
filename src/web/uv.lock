@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 
 [[package]]
@@ -325,6 +325,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/24/ee/343918ea09635e6971a2ade48e3d5faf44a2fc26d5b2afc83aa818b66ecd/django-6.1.4.tar.gz", hash = "sha256:15426d60693e8d1cdeb73cbbb776a2222a6953cf9e16de32e303bd9581e3cbef", size = 11335413, upload-time = "2026-12-02T12:54:18.173Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5e/fa/9d178231a76bcfbf70335e39dabdb7ab78ab31ed8b88592c2e984fc7f506/django-6.1.4-py3-none-any.whl", hash = "sha256:941282c664a01ab88c5d895c53ddcd30bb171df880a8f21cae526823ee6ce57b", size = 8440762, upload-time = "2026-12-02T12:54:11.868Z" },
+]
+
+[[package]]
+name = "django-anymail"
+version = "15.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "idna" },
+    { name = "requests" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/33/54/9bdd14efe04826a16f46eefb1a555017b64f73907087a2da1feec47949aa/django_anymail-15.3.tar.gz", hash = "sha256:37b8731308a5f181d359a896ea8981d787936c37d1b95f473f514b0e648fbf8b", size = 110793, upload-time = "2026-11-24T17:18:30.603Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/db/10/e1bd7ff01ddbf4353d0ad46919883e08902b26ddc04d90300d9ee964880b/django_anymail-15.3-py3-none-any.whl", hash = "sha256:b2a27c5129a3cedaebe93348839aa4776e238ddcd040ca4e0ae5f5bb15fb10a7", size = 151000, upload-time = "2026-11-24T17:18:29.255Z" },
 ]
 
 [[package]]
@@ -1454,7 +1469,7 @@ wheels = [
 
 [[package]]
 name = "referentiel"
-version = "0.2.45"
+version = "0.2.51"
 source = { editable = "../../libs/referentiel" }
 dependencies = [
     { name = "ddd" },
@@ -1794,6 +1809,7 @@ dependencies = [
     { name = "ddd" },
     { name = "dependency-injector" },
     { name = "django" },
+    { name = "django-anymail" },
     { name = "django-dsfr" },
     { name = "django-environ" },
     { name = "django-htmx" },
@@ -1858,6 +1874,7 @@ requires-dist = [
     { name = "ddd", editable = "../../libs/ddd" },
     { name = "dependency-injector", specifier = ">=4.48.2,<4.49.0" },
     { name = "django", specifier = ">=6.0.1,<7.0.0" },
+    { name = "django-anymail", specifier = ">=15.3,<16" },
     { name = "django-dsfr", specifier = ">=3.3.0,<3.4.0" },
     { name = "django-environ", specifier = ">=0.12.0,<1.0.0" },
     { name = "django-htmx", specifier = ">=1.21.0,<2.0.0" },

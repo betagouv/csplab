@@ -162,19 +162,22 @@ _ADMIN_SPEC = {
 }
 
 _CANDIDATS_SPECS = [
-    {"prenom": "Alice", "nom": "Martin", "email": "alice.martin@candidat.fr"},
-    {"prenom": "Thomas", "nom": "Petit", "email": "thomas.petit@candidat.fr"},
-    {"prenom": "Sophie", "nom": "Leblanc", "email": "sophie.leblanc@candidat.fr"},
-    {"prenom": "Lucas", "nom": "Fontaine", "email": "lucas.fontaine@candidat.fr"},
-    {"prenom": "Emma", "nom": "Rousseau", "email": "emma.rousseau@candidat.fr"},
-    {"prenom": "Hugo", "nom": "Garnier", "email": "hugo.garnier@candidat.fr"},
-    {"prenom": "Léa", "nom": "Chevalier", "email": "lea.chevalier@candidat.fr"},
-    {"prenom": "Nathan", "nom": "Morel", "email": "nathan.morel@candidat.fr"},
+    {"prenom": "Alice", "nom": "Martin", "email": "alice.martin@example.com"},
+    {"prenom": "Thomas", "nom": "Petit", "email": "thomas.petit@example.com"},
+    {"prenom": "Sophie", "nom": "Leblanc", "email": "sophie.leblanc@example.com"},
+    {"prenom": "Lucas", "nom": "Fontaine", "email": "lucas.fontaine@example.com"},
+    {"prenom": "Emma", "nom": "Rousseau", "email": "emma.rousseau@example.com"},
+    {"prenom": "Hugo", "nom": "Garnier", "email": "hugo.garnier@example.com"},
+    {"prenom": "Léa", "nom": "Chevalier", "email": "lea.chevalier@example.com"},
+    {"prenom": "Nathan", "nom": "Morel", "email": "nathan.morel@example.com"},
 ]
 
+_LEGACY_CANDIDAT_EMAILS = [
+    s["email"].replace("@example.com", "@candidat.fr") for s in _CANDIDATS_SPECS
+]
 _ALL_SEED_EMAILS = [
     s["email"] for s in _AGENTS_SPECS + _CANDIDATS_SPECS + [_ADMIN_SPEC]
-]
+] + _LEGACY_CANDIDAT_EMAILS
 
 _SEED_METIER_OFFER_FAMILY_CODES = ["ERNUM001", "ERJUR001"]
 

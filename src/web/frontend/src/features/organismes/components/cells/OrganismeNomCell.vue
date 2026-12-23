@@ -20,7 +20,7 @@ defineProps<{
 
 <style scoped lang="scss">
 .organisme-nom-cell {
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-title-grey);
   text-decoration: none;
 

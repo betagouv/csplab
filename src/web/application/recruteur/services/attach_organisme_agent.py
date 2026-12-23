@@ -13,7 +13,12 @@ from application.recruteur.context_services.organisme_agent_service import (
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_agent_errors import AgentDejaRattache
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -54,6 +59,6 @@ def attach_organisme_agent(
             object_type=ObjectType.ORGANISME,
             object_id=organisme_id,
             action=AuditAction.ORGANISME_AGENT_ATTACHED,
-            details={"type": "agent", "id": agent_id, "role": role.value},
+            details={"type": AuditDetailType.AGENT, "id": agent_id, "role": role.value},
         )
         return liaisons.with_agent_profile().get()

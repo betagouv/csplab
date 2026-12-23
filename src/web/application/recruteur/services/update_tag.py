@@ -2,13 +2,18 @@ from uuid import UUID
 
 from django.db import IntegrityError, transaction
 
-from application.commons.services.log_action import log_action
+from application.commons.services.log_action import AuditLogDetails, log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagAlreadyExists, TagNotFound
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.tag.models import TagColor, TagModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -36,15 +41,23 @@ def update_tag(
             raise TagNotFound(tag_id) from exc
 
         ancien_nom = tag.name
+        ancienne_couleur = tag.color
         tag.name = name
         tag.color = color
         try:
             tag.save(update_fields=["updated_at", "name", "color"])
         except IntegrityError as exc:
             raise TagAlreadyExists(tag.name) from exc
-        details = {"type": "tag", "id": tag.id, "name": tag.name}
+        details: AuditLogDetails = {
+            "type": AuditDetailType.TAG,
+            "id": tag.id,
+            "name": tag.name,
+            "color": tag.color,
+        }
         if ancien_nom != tag.name:
             details["old_name"] = ancien_nom
+        if ancienne_couleur != tag.color:
+            details["old_color"] = ancienne_couleur
         log_action(
             actor_id=utilisateur.username,
             actor_type=ActorType.AGENT,

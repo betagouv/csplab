@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-12-04
+date: 2026-12-22
 decision-makers:
   - Antoine Augusti
   - Lucas Poulain
@@ -175,7 +175,9 @@ Les vues et les services importent directement ce dont ils ont besoin. Les conta
 
 - Deux contrats `import-linter` : sens unique `presentation` → `application` →
   `infrastructure` ; interdiction de `rest_framework` et `django.http` dans
-  `application`.
+  `application`. Une tâche Huey qu'un service met en file se déclare donc à côté de ce
+  service, dans `application`. Les tâches périodiques restent dans
+  `presentation/<contexte>/tasks.py`.
 - Un contrôle refusant `.objects.` dans `presentation/` — c'est-à-dire une vue qui
   requête. Le *type* du modèle, lui, reste importable par la présentation : c'est la
   contrepartie assumée du transit de queryset.

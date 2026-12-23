@@ -124,6 +124,7 @@ def test_countries_belong_to_their_zone(jwt_client):
     assert countries["MAR"]["parentCode"] == "MOYEN_ORIENT_AFRIQUE_DU_NORD"
     assert countries["FRA"]["hasChildren"] is True
     assert countries["BEL"]["hasChildren"] is False
+    assert countries["XKX"]["parentCode"] == "EUROPE"
 
 
 def test_zones_have_countries(jwt_client):

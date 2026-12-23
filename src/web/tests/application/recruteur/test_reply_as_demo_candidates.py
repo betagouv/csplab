@@ -85,7 +85,7 @@ def test_does_not_reply(db, case):
         conversation, _ = _conversation_with_agent_message(minutes_ago=5)
         _message(conversation, minutes_ago=3, par_candidat=True)
     else:
-        _conversation_with_agent_message(email="camille.durand@candidat.fr")
+        _conversation_with_agent_message(email="camille.durand@example.com")
     messages_before = MessageModel.objects.count()
 
     assert reply_as_demo_candidates() == 0

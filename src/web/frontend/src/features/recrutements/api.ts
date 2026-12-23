@@ -3,10 +3,13 @@ import type {
   AssignationResponsableResultat,
   PaginatedRecrutementsActifsResponse,
   PaginatedRecrutementsArchivesResponse,
+  RecrutementActivitiesParams,
   RecrutementDetail,
 } from './types'
 import type { OrganismeParams, RecrutementParams } from '@/api/params'
+import type { PaginatedActivityList } from '@/features/activities/types'
 import { api } from '@/api/client'
+import { ACTIVITIES_PAGE_SIZE } from '@/features/activities/constants/activity'
 
 export async function getRecrutementDetail({ organismeUuid, recrutementUuid }: RecrutementParams): Promise<RecrutementDetail> {
   const { data } = await api.GET(
@@ -45,5 +48,18 @@ export async function setRecrutementsResponsable(
     params: { path: { organisme_uuid: organismeUuid } },
     body: payload,
   })
+  return data!
+}
+
+export async function getRecrutementActivities({ organismeUuid, recrutementUuid, page }: RecrutementActivitiesParams): Promise<PaginatedActivityList> {
+  const { data } = await api.GET(
+    '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/logs',
+    {
+      params: {
+        path: { organisme_uuid: organismeUuid, recrutement_uuid: recrutementUuid },
+        query: { page, limit: ACTIVITIES_PAGE_SIZE },
+      },
+    },
+  )
   return data!
 }

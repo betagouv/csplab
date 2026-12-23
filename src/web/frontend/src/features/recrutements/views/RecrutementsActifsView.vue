@@ -19,6 +19,7 @@ import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useTableSelection } from '@/composables/data/useTableSelection'
 import { useDisclosure } from '@/composables/ui/useDisclosure'
 import { useToast } from '@/composables/ui/useToast'
+import AgentSummaryList from '@/features/agents/components/AgentSummaryList.vue'
 import { formatAgentLabel } from '@/features/agents/format'
 import { CANDIDATURES_LAYOUT_ROUTE_NAMES } from '@/router/names'
 import { useRouteOrganisme } from '@/stores/routeOrganisme'
@@ -271,18 +272,25 @@ const actifsCountLabel = computed(() => {
         @toggle-row="selection.toggle"
         @toggle-all="selection.toggleVisible"
       >
-        <template #cell-responsables="{ row, value }">
-          <CspButton
-            v-if="canAssignResponsable && row.responsables.length === 0"
-            label="Assigner un responsable"
-            variant="secondary"
-            size="sm"
-            :aria-label="`Assigner un responsable à ${row.intitule}`"
-            @click="openAssignment(row)"
-          />
-          <template v-else>
-            {{ value }}
-          </template>
+        <template #cell-responsables="{ row }">
+          <AgentSummaryList
+            :agents="row.responsables"
+            :subject="row.intitule"
+          >
+            <template #empty>
+              <CspButton
+                v-if="canAssignResponsable"
+                label="Assigner un responsable"
+                variant="secondary"
+                size="sm"
+                :aria-label="`Assigner un responsable à ${row.intitule}`"
+                @click="openAssignment(row)"
+              />
+              <template v-else>
+                -
+              </template>
+            </template>
+          </AgentSummaryList>
         </template>
       </CspDataTable>
     </CspAsyncSection>

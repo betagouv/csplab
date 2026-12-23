@@ -9,7 +9,13 @@ from application.identite.context_services.permission_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_agent_errors import AgentNonRattache
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailCause,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
@@ -29,6 +35,9 @@ def revoke_organisme_agent(
         utilisateur=utilisateur,
         organisme_id=organisme_id,
     )
+    PermissionService().check_not_own_organisme_role(
+        utilisateur=utilisateur, agent_id=agent_id
+    )
 
     liaisons = OrganismeAgentModel.objects.any_status_by_organisme_and_agent(
         organisme_id, agent_id
@@ -42,7 +51,7 @@ def revoke_organisme_agent(
                 object_type=ObjectType.ORGANISME,
                 object_id=organisme_id,
                 action=AuditAction.ORGANISME_AGENT_REVOKED,
-                details={"type": "agent", "id": agent_id},
+                details={"type": AuditDetailType.AGENT, "id": agent_id},
             )
             membres = list(
                 RecrutementAgentModel.objects.active_by_agent_in_organisme(
@@ -52,13 +61,7 @@ def revoke_organisme_agent(
                 .values_list("pk", "recrutement_id")
             )
             membre_ids = [pk for pk, _ in membres]
-            etiquettes = RecrutementAgentTagModel.objects.by_members(membre_ids)
-            retraits = list(
-                etiquettes.values_list(
-                    "recrutement_agent__recrutement_id", "tag_id", "tag__name"
-                )
-            )
-            etiquettes.delete()
+            RecrutementAgentTagModel.objects.by_members(membre_ids).delete()
             RecrutementAgentModel.objects.filter(pk__in=membre_ids).update(
                 date_revocation=now, updated_at=now
             )
@@ -69,21 +72,10 @@ def revoke_organisme_agent(
                     object_type=ObjectType.RECRUTEMENT,
                     object_id=recrutement_id,
                     action=AuditAction.RECRUTEMENT_AGENT_REVOKED,
-                    details={"type": "agent", "id": agent_id},
-                )
-            for recrutement_id, tag_id, name in retraits:
-                log_action(
-                    actor_id=utilisateur.username,
-                    actor_type=ActorType.AGENT,
-                    object_type=ObjectType.RECRUTEMENT,
-                    object_id=recrutement_id,
-                    action=AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED,
                     details={
-                        "type": "tag",
-                        "id": tag_id,
-                        "name": name,
-                        "related_type": "agent",
-                        "related_id": agent_id,
+                        "type": AuditDetailType.AGENT,
+                        "id": agent_id,
+                        "cause": AuditDetailCause.REVOCATION,
                     },
                 )
         try:

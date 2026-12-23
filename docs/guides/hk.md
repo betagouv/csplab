@@ -5,6 +5,7 @@
 ## Dans csplab
 
 - Au commit, hk contrôle les fichiers indexés, et [commitizen](commitizen.md) le message.
+- Au commit aussi, hk vérifie l'absence de [données personnelles et de dumps](personal_data.md) dans tout le dépôt.
 - Des [tâches mise](mise.md) appellent hk : `mise run lint:files` contrôle tous les fichiers, comme la CI, `mise run lint:fix` les corrige, et `mise run git-hooks` installe les hooks.
 
 ## En cas de blocage

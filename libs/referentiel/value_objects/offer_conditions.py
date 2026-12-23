@@ -20,9 +20,13 @@ class OpenToMilitary(TextChoices):
 class WorkingTime(TextChoices):
     NON_DEFINI = "Non défini", "Non défini"
     TEMPS_PLEIN = "Temps plein", "Temps plein"
-    TEMPS_PARTIEL = "Temps incomplet", "Temps incomplet"
+    TEMPS_PARTIEL = "Temps non complet", "Temps non complet"
 
 
-class JobVacancy(TextChoices):
-    OUI = "Poste vacant", "Poste vacant"
-    NON = "Poste susceptible d'être vacant", "Poste susceptible d'être vacant"
+class JobVacancyStatus(TextChoices):
+    VACANT = "Poste vacant", "Poste vacant"
+    SUSCEPTIBLE_VACANT = (
+        "Poste susceptible d'être vacant",
+        "Poste susceptible d'être vacant",
+    )
+    CREATION = "Création de poste", "Création de poste"

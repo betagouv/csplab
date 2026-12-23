@@ -20,7 +20,7 @@ export const ORGANISME_BRIANCON: UserOrganisme = {
 
 export function makeUser(organismes: UserOrganisme[], authorizedActions: Utilisateur['authorized_actions'] = []): Utilisateur {
   return {
-    email: 'marie.dupont@example.gouv.fr',
+    email: 'marie.dupont@example.com',
     prenom: 'Marie',
     nom: 'Dupont',
     authorized_actions: authorizedActions,

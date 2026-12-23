@@ -74,17 +74,17 @@ function renderCombobox(args: Partial<CspComboboxProps>) {
       return { args, model, searchTerm, filtered }
     },
     template: `
-      <div style="max-width: 24rem; min-height: 18rem;">
+      <StoryExamples narrow>
         <CspCombobox
           v-bind="args"
           v-model="model"
           v-model:search-term="searchTerm"
           :options="filtered"
         />
-        <p style="margin-top: 1rem; font-size: 0.8125rem; color: var(--text-mention-grey);">
+        <p>
           Sélection : {{ model ?? 'aucune' }}
         </p>
-      </div>
+      </StoryExamples>
     `,
   }
 }

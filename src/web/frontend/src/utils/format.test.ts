@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPersonName, getInitials, pluralize, quote } from './format'
+import { formatPersonName, getInitials, pluralize, prepositionOf, quote } from './format'
 
 describe('pluralize', () => {
   it('returns singular form for 0 and 1', () => {
@@ -54,6 +54,19 @@ describe('getInitials', () => {
     expect(getInitials('Jean Dupont')).toBe('JD')
     expect(getInitials('Marie-Claire Martin')).toBe('MM')
     expect(getInitials('Jean Pierre Dupont')).toBe('JD')
+  })
+})
+
+describe('prepositionOf', () => {
+  it('elides the preposition before a vowel, an accented vowel, an h or a y', () => {
+    expect(prepositionOf('Alice')).toBe('d\'')
+    expect(prepositionOf('Émile')).toBe('d\'')
+    expect(prepositionOf('Hélène')).toBe('d\'')
+    expect(prepositionOf('Yves')).toBe('d\'')
+  })
+
+  it('keeps the full preposition before a consonant', () => {
+    expect(prepositionOf('Bruno')).toBe('de ')
   })
 })
 

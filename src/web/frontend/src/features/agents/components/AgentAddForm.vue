@@ -68,6 +68,7 @@ const formId = useId()
 
     <template v-if="isSearched">
       <CspRadioGroup
+        v-if="roleOptions.length > 1"
         :model-value="role"
         :label="roleLabel"
         name="role"

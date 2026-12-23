@@ -184,19 +184,17 @@ const meta = {
       }
     },
     template: `
-      <div class="h-12 flex items-center">
-        <CspCheckbox
-          :variant="args.variant"
-          :label="args.label"
-          :hint="args.hint"
-          :disabled="args.disabled"
-          :indeterminate="isIndeterminate"
-          :size="args.size"
-          :error="args.error"
-          :model-value="value"
-          @update:model-value="handleUpdate"
-        />
-      </div>
+      <CspCheckbox
+        :variant="args.variant"
+        :label="args.label"
+        :hint="args.hint"
+        :disabled="args.disabled"
+        :indeterminate="isIndeterminate"
+        :size="args.size"
+        :error="args.error"
+        :model-value="value"
+        @update:model-value="handleUpdate"
+      />
     `,
   }),
 }
@@ -249,7 +247,7 @@ export const States: Story = {
       return { checked, unchecked }
     },
     template: `
-      <div class="flex flex-col gap-4">
+      <StoryExamples>
         <CspCheckbox v-model="unchecked" label="Non coché" />
         <CspCheckbox v-model="checked" label="Coché" />
         <CspCheckbox :model-value="false" :indeterminate="true" label="Indéterminé" />
@@ -257,7 +255,7 @@ export const States: Story = {
         <CspCheckbox :model-value="true" :disabled="true" label="Désactivé coché" />
         <CspCheckbox :model-value="false" :error="true" label="Erreur" />
         <CspCheckbox :model-value="true" :error="true" label="Erreur coché" />
-      </div>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -275,20 +273,17 @@ export const Sizes: Story = {
       return { a, b, c }
     },
     template: `
-      <div class="flex flex-row gap-12">
-        <div class="flex flex-col gap-2">
-          <span class="text-xs text-text-mention-grey">sm</span>
+      <StoryExamples direction="row">
+        <StoryExample label="sm">
           <CspCheckbox v-model="a" label="Option" size="sm" />
-        </div>
-        <div class="flex flex-col gap-2">
-          <span class="text-xs text-text-mention-grey">md</span>
+        </StoryExample>
+        <StoryExample label="md">
           <CspCheckbox v-model="b" label="Option" size="md" />
-        </div>
-        <div class="flex flex-col gap-2">
-          <span class="text-xs text-text-mention-grey">lg</span>
+        </StoryExample>
+        <StoryExample label="lg">
           <CspCheckbox v-model="c" label="Option" size="lg" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {

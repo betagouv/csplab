@@ -1,3 +1,4 @@
+import logging
 from http import HTTPStatus
 from unittest.mock import patch
 from uuid import uuid4
@@ -57,6 +58,22 @@ def test_cv_upload_valid_pdf_redirects_to_results(mock_container, client, db, fi
 
     # Check redirect to cv_results with correct URL pattern
     assert response.redirect_chain[-1][0] == f"/candidate/cv/{mock_uuid}/results"
+
+
+def test_cv_upload_logs_file_size(client, db, caplog):
+    content = create_minimal_valid_pdf()
+    pdf = SimpleUploadedFile(f"mq{uuid4().hex[:6]}.pdf", content, "application/pdf")
+    candidate_logger = logging.getLogger("candidate")
+    candidate_logger.addHandler(caplog.handler)
+    try:
+        response = client.post(reverse("candidate:cv_upload"), {"cv_file": pdf})
+    finally:
+        candidate_logger.removeHandler(caplog.handler)
+
+    assert response.status_code == HTTPStatus.FOUND
+    assert [record.getMessage() for record in caplog.records] == [
+        f"CV upload validated: size={len(content)}"
+    ]
 
 
 def test_cv_upload_empty_submission_shows_error(client, db):
