@@ -187,6 +187,7 @@ export const ACTIVITE: Activity = {
   document_name: '',
   conversation_subject: '',
   recrutement_title: '',
+  offre_title: '',
   is_note_accessible: false,
 }
 

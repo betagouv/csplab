@@ -20,6 +20,7 @@ class PermissionAction(Enum):
     UPDATE_ORGANISME = "update_organisme"
     LIST_ORGANISME_AGENTS = "list_organisme_agents"
     LIST_ORGANISME_LOGS = "list_organisme_logs"
+    LIST_OFFRE_LOGS = "list_offre_logs"
     SEARCH_AGENT = "search_agent"
     ATTACH_ORGANISME_AGENT = "attach_organisme_agent"
     UPDATE_ORGANISME_AGENT = "update_organisme_agent"

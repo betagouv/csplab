@@ -75,6 +75,7 @@ SUPERVISEUR_OU_AGENT_RESPONSABLE_D_UN_RECRUTEMENT_ACTIONS = [
 
 SUPERVISEUR_OU_AGENT_SANS_RECRUTEMENT_ACTIONS = [
     PermissionAction.LIST_RECRUTEMENTS,
+    PermissionAction.LIST_OFFRE_LOGS,
     PermissionAction.GET_MOTIFS_REFUS,
     PermissionAction.LIST_TAGS,
 ]
@@ -925,6 +926,7 @@ class TestAuthorizedActions:
             organisme_ids_responsable={uuid4()},
         ) == [
             PermissionAction.LIST_RECRUTEMENTS,
+            PermissionAction.LIST_OFFRE_LOGS,
             PermissionAction.GET_MOTIFS_REFUS,
             PermissionAction.LIST_TAGS,
         ]
@@ -949,6 +951,7 @@ class TestAuthorizedActions:
             organisme_ids_responsable={organisme_id},
         ) == [
             PermissionAction.LIST_RECRUTEMENTS,
+            PermissionAction.LIST_OFFRE_LOGS,
             PermissionAction.SEARCH_AGENT,
             PermissionAction.CREATE_AGENT,
             PermissionAction.GET_MOTIFS_REFUS,

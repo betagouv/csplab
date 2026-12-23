@@ -10,6 +10,7 @@ from rest_framework.settings import api_settings
 
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
+    OffreNotFound,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
@@ -99,6 +100,7 @@ def _drf_code(exc: exceptions.APIException) -> ErrorCode:
 
 _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (CandidatureInaccessible, 404, ErrorCode.NOT_FOUND),
+    (OffreNotFound, 404, ErrorCode.NOT_FOUND),
     (OrganismeInaccessible, 404, ErrorCode.NOT_FOUND),
     (OrganismePermissionError, 403, ErrorCode.PERMISSION_DENIED),
     (OperationOrganismeRefusee, 403, ErrorCode.PERMISSION_DENIED),
