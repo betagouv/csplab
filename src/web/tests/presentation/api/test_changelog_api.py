@@ -517,7 +517,7 @@ class TestDeprecations:
 
         assert response.status_code == status.HTTP_200_OK
         content = response.content.decode()
-        assert "3054-vacance-poste" in content or "01/07/2027" in content
+        assert "3054-fin-oui-non-vacance-poste" in content or "01/07/2027" in content
         assert "pull/2084" not in content
 
 

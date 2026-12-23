@@ -123,7 +123,7 @@ class TestApiChangelogView:
 
         content = response.content.decode()
         assert 0 < response.context["count"] < response.context["total"]
-        assert 'id="3054-vacance-poste"' in content
+        assert 'id="3054-fin-oui-non-vacance-poste"' in content
         assert 'href="/api/changelog.json?depreciation=a_venir"' in content
         assert re.search(r'id="depreciation"[^>]*checked', content)
 

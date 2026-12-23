@@ -3,7 +3,6 @@ titre: "Offres : `vacance_poste` remplace `OUI` et `NON`, et accepte `CREATION`"
 type: non_retrocompatible
 date: 2026-12-23
 pr: 3137
-echeance: 2027-07-01
 liens:
   - https://github.com/betagouv/csplab/issues/3054
 ---
