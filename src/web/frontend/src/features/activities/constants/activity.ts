@@ -1,4 +1,4 @@
-import type { ActivityEventName, ActivityEventType } from '../types'
+import type { ActivityChangedField, ActivityEventName, ActivityEventType } from '../types'
 import { ORGANISME_ROLE_LABELS, RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
 
 export const ACTIVITIES_PAGE_SIZE = 50
@@ -65,5 +65,11 @@ export const ORGANISME_EVENT_TYPES: ActivityEventType[] = ['tags', 'members', 's
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
 
 export const DEFAULT_ACTIVITY_PHRASE = 'a effectué une action'
+
+export const CHANGED_FIELD_LABELS: Record<ActivityChangedField, string> = {
+  nom: 'nom',
+  versant: 'versant',
+  gestion_ats: 'gestion des candidatures sur l\'outil',
+}
 
 export const ROLE_LABELS: Partial<Record<string, string>> = { ...RECRUTEMENT_ROLE_LABELS, ...ORGANISME_ROLE_LABELS }

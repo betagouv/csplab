@@ -1,11 +1,12 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { CandidaturesLayoutName } from '@/router/names'
-import { CANDIDATURE_PANEL_ROUTE_NAMES, ORGANISME_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME } from '@/router/names'
+import { CANDIDATURE_PANEL_ROUTE_NAMES, CANDIDATURES_LAYOUT_ROUTE_NAMES, ORGANISME_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME } from '@/router/names'
 
 export type ActivityLink
   = | { target: 'conversation', candidatureUuid: string, conversationUuid: string }
     | { target: 'documents', candidatureUuid: string }
     | { target: 'candidature', candidatureUuid: string }
+    | { target: 'recrutement', recrutementUuid: string }
     | { target: 'recrutementEtapes', recrutementUuid: string }
     | { target: 'organismeEtapes' }
     | { target: 'organismeTags' }
@@ -24,6 +25,8 @@ export function activityLocation(link: ActivityLink, scope: ActivityLinkScope): 
       return { name: ORGANISME_TAB_ROUTE_NAMES.etapes, params: { organismeUuid } }
     case 'organismeTags':
       return { name: ORGANISME_TAB_ROUTE_NAMES.tags, params: { organismeUuid } }
+    case 'recrutement':
+      return { name: CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban, params: { organismeUuid, recrutementUuid: link.recrutementUuid } }
     case 'recrutementEtapes':
       return canCustomizeRecrutementEtapes
         ? { name: RECRUTEMENT_ETAPES_ROUTE_NAME, params: { organismeUuid, recrutementUuid: link.recrutementUuid } }
