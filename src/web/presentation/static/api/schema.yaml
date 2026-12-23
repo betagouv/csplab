@@ -7318,7 +7318,7 @@ components:
         vacance_poste:
           nullable: true
           description: |-
-            Statut du poste : `VACANT` (poste vacant), `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), `CREATION` (création de poste). Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` ni `NON` : ces valeurs sont dépréciées et seront retirées. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.
+            Statut du poste : `VACANT` (poste vacant), `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), `CREATION` (création de poste). Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` ni `NON` : ces valeurs sont dépréciées et seront rejetées à partir du 01/07/2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.
 
             * `VACANT` - Poste vacant
             * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant

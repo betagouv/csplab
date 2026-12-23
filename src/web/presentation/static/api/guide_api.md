@@ -508,7 +508,7 @@ longueur et de valeurs autorisées**.
 | `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Toutes les catégories sont enregistrées, dans l'ordre d'envoi (doublons retirés). |
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
-| `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et seront retirées. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |
+| `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et une offre qui les utilise sera rejetée à partir du 1er juillet 2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |
 | `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis ou `null`, il vaut **1**, y compris lors d'une mise à jour. |
 
 #### Bloc « Description » (`description`) — obligatoire
@@ -820,7 +820,7 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | **Catégorie** | APLUS, A, B, C, HORS_CATEGORIE |
 | **Nature de l'offre** | TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL |
 | **Type de contrat** | CDD, CDI, CDD_CDI (CDD ou CDI), CONTRAT_PROJET (contrat de projet), VACATION (payés à l'acte) |
-| **Statut du poste** (`vacance_poste`) | VACANT, SUSCEPTIBLE_VACANT (susceptible d'être vacant), CREATION (création de poste). OUI et NON sont dépréciées : ne les utilisez pas |
+| **Statut du poste** (`vacance_poste`) | VACANT, SUSCEPTIBLE_VACANT (susceptible d'être vacant), CREATION (création de poste). OUI et NON sont dépréciées et seront rejetées à partir du 1er juillet 2027 : ne les utilisez pas |
 | **Expérience** | DEBUTANT, CONFIRME, EXPERT |
 | **Documents requis** | CV, LETTRE_MOTIVATION (lettre de motivation), PORTFOLIO |
 | **Niveau de langue** | A1, A2, B1, B2, C1, C2 |

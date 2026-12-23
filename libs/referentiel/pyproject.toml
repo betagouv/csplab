@@ -1,6 +1,6 @@
 [project]
 name = "referentiel"
-version = "0.2.49"
+version = "0.2.50"
 description = "Cross-service objects for the CSPLab monorepo"
 readme = "README.md"
 requires-python = "~=3.12.0"
