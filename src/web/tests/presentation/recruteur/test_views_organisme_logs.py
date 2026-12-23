@@ -328,6 +328,35 @@ class TestOrganismeLogsView:
             {},
         ]
 
+    @pytest.mark.parametrize("offre_archivee", [False, True], ids=["open", "archived"])
+    def test_exposes_the_title_of_the_recrutement(
+        self, authenticated_client, test_user, offre_archivee
+    ):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(
+            organisme=organisme,
+            offre_archivee=offre_archivee,
+            offre__title="Chargé de mission",
+        )
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert log["recrutement_title"] == "Chargé de mission"
+
+    def test_an_organisme_log_has_an_empty_recrutement_title(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        RecrutementDjangoFactory(organisme=organisme)
+        _organisme_log(organisme)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert log["recrutement_title"] == ""
+
     def test_candidat_names_are_empty(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)
