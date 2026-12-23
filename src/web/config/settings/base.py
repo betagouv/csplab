@@ -135,7 +135,6 @@ INSTALLED_APPS = [
     "huey.contrib.djhuey",
     "anymail",
     "dsfr",
-    "widget_tweaks",
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
@@ -371,6 +370,8 @@ ROBOTS_INDEXING = env.bool("ROBOTS_INDEXING")
 # FRET
 # ---------------------------------------
 FRET_ENABLED = env.bool("FRET_ENABLED")
+if FRET_ENABLED:
+    INSTALLED_APPS.append("widget_tweaks")
 
 # CSP
 # ---------------------------------------

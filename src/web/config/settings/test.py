@@ -57,6 +57,8 @@ PROCONNECT_LOGIN_FLAG = True
 PROCONNECT_LOGIN_ENABLED = True
 
 FRET_ENABLED = True
+if "widget_tweaks" not in INSTALLED_APPS:  # noqa: F405
+    INSTALLED_APPS.append("widget_tweaks")  # noqa: F405
 
 INGESTION_API_KEY = "test-ingestion-api-key"
 # A None rate disables the throttle. Otherwise every test rejecting a key would
