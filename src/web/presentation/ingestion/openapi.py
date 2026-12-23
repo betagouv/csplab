@@ -373,7 +373,7 @@ _LIST_OFFERS_EXAMPLE_OFFER = {
     "categories": ["A"],
     "nature_offre": "TITULAIRE_CONTRACTUEL",
     "type_contrat": "CDD ou CDI",
-    "vacance_poste": "1",
+    "vacance_poste": "VACANT",
     "nombre_postes": 1,
     "profession": {
         "referentiel": "RMFPv2",
@@ -637,6 +637,11 @@ L'`index` permet de retrouver la référence générée pour chaque offre envoy�
 `"auto"`.
 
 Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
+
+Une référence ne peut figurer qu'une fois dans le payload : si plusieurs offres \
+portent la même référence, elles sont toutes rejetées dans `errors`, même celles qui \
+sont valides, et \
+les autres offres sont traitées. `"auto"` n'est pas concerné.
 
 **Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour \
 l'offre ensuite, conservez la référence renvoyée et envoyez-la à la place de \

@@ -24,7 +24,7 @@ from referentiel.value_objects.language import FRENCH_SIGN_LANGUAGE_CODE
 from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     OpenToMilitary,
     WorkingPlace,
@@ -75,6 +75,10 @@ LANGUAGE_CODES = ISO_639_1_CODES | {FRENCH_SIGN_LANGUAGE_CODE}
 MAX_SPECIALISATIONS_PER_OFFER = 20
 MAX_SPECIALISATION_LENGTH = 255
 MAX_DIPLOMA_LENGTH = 255
+DEPRECATED_JOB_VACANCIES = {
+    "OUI": JobVacancyStatus.VACANT,
+    "NON": JobVacancyStatus.SUSCEPTIBLE_VACANT,
+}
 INVALID_LANGUAGE_CODE = (
     "Code de langue invalide, un code ISO 639-1 sur 2 lettres (ex. EN) "
     "ou FSL pour la langue des signes française est attendu."
@@ -1601,11 +1605,18 @@ class OffersInputSerializer(serializers.Serializer):
         + ". Omis ou `null` si l'offre n'est pas soumise à contractualisation.",
     )
     vacance_poste = serializers.ChoiceField(
-        choices=[(c.name, c.value) for c in JobVacancy],
+        choices=[(c.name, c.value) for c in JobVacancyStatus]
+        + [
+            (deprecated, f"Déprécié, utiliser {c.name}")
+            for deprecated, c in DEPRECATED_JOB_VACANCIES.items()
+        ],
         allow_null=True,
         required=False,
-        help_text="`OUI` si le poste est vacant, `NON` s'il est susceptible d'être "
-        "vacant. Omis ou `null` si l'information n'est pas connue.",
+        help_text="Statut du poste : "
+        + ", ".join(f"`{c.name}` ({c.label.lower()})" for c in JobVacancyStatus)
+        + ". Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` "
+        "ni `NON` : ces valeurs sont dépréciées et seront retirées. D'ici là, elles "
+        "sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.",
     )
     nombre_postes = serializers.IntegerField(
         min_value=1,
@@ -1658,6 +1669,11 @@ class OffersInputSerializer(serializers.Serializer):
 
     def validate_nombre_postes(self, value: int | None) -> int:
         return DEFAULT_POSITIONS_PER_OFFER if value is None else value
+
+    def validate_vacance_poste(self, value: str | None) -> str | None:
+        if value in DEPRECATED_JOB_VACANCIES:
+            return DEPRECATED_JOB_VACANCIES[value].name
+        return value
 
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:

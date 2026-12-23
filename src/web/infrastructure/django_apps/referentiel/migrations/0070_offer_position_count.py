@@ -7,7 +7,7 @@ class Migration(migrations.Migration):
     dependencies = [
         ("ingestion", "0038_alter_sourcemodel_slug"),
         ("recruteur", "0015_unaccent_extension"),
-        ("referentiel", "0068_emplois_reference"),
+        ("referentiel", "0069_convert_offer_job_vacancy"),
     ]
 
     operations = [

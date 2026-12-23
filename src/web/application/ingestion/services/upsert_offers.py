@@ -8,7 +8,11 @@ from django.db import transaction
 from django.utils import timezone
 from referentiel.value_objects.localisation import Localisation
 
-from application.ingestion.services.offer_references import format_reference
+from application.ingestion.services.offer_references import (
+    duplicated_references,
+    format_reference,
+    unknown_generated_references,
+)
 from domain.ingestion.exceptions.source_authorization_error import (
     SourceAuthorizationError,
 )
@@ -78,6 +82,7 @@ def upsert_offers(
     source_id: UUID,
     pending_offers: list[PendingOffer],
     user: UserModel | IngestionApiKeyUser,
+    sent_references: list[str] | None = None,
 ) -> dict:
     if (
         not isinstance(user, IngestionApiKeyUser)
@@ -87,19 +92,35 @@ def upsert_offers(
     if not pending_offers:
         return {"created": 0, "updated": 0, "offres": []}
 
-    _generate_auto_references([pending.offer for pending in pending_offers])
-    logger.info("upsert_offers: upserting %d offers", len(pending_offers))
+    references = [pending.offer.reference for pending in pending_offers]
+    rejected = dict.fromkeys(
+        duplicated_references(
+            ref for ref in sent_references or references if ref != AUTO_REFERENCE
+        ),
+        "duplicated",
+    )
+    rejected |= dict.fromkeys(
+        unknown_generated_references(source_id, set(references) - rejected.keys()),
+        "unknown_generated",
+    )
+    rejections = [rejected.get(reference) for reference in references]
+    accepted = [
+        pending for pending in pending_offers if pending.offer.reference not in rejected
+    ]
+
+    _generate_auto_references([pending.offer for pending in accepted])
+    logger.info("upsert_offers: upserting %d offers", len(accepted))
 
     with transaction.atomic():
         existing_ids = dict(
             OfferModel.objects.by_source(source_id)
-            .by_references({pending.offer.reference for pending in pending_offers})
+            .by_references({pending.offer.reference for pending in accepted})
             .select_for_update(of=("self",))
             .values_list("reference", "id")
         )
         new_offers = []
         updated_offers = []
-        for pending in pending_offers:
+        for pending in accepted:
             offer = pending.offer
             if offer.reference in existing_ids:
                 offer.id = existing_ids[offer.reference]
@@ -116,13 +137,13 @@ def upsert_offers(
         )
 
         OfferLocalisationModel.objects.filter(
-            offer_id__in=[pending.offer.id for pending in pending_offers]
+            offer_id__in=[pending.offer.id for pending in accepted]
         ).delete()
         OfferLocalisationModel.objects.bulk_create(
             OfferLocalisationModel.from_localisation(
                 pending.offer.id, position, localisation
             )
-            for pending in pending_offers
+            for pending in accepted
             for position, localisation in enumerate(pending.localisations)
         )
 
@@ -133,11 +154,12 @@ def upsert_offers(
         "offres": [
             {
                 "reference": pending.offer.reference,
-                "statut": "updated"
-                if pending.offer.reference in existing_ids
-                else "created",
+                "statut": rejection
+                or (
+                    "updated" if pending.offer.reference in existing_ids else "created"
+                ),
             }
-            for pending in pending_offers
+            for pending, rejection in zip(pending_offers, rejections, strict=True)
         ],
     }
 

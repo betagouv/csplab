@@ -396,6 +396,17 @@ class TestRecrutementLogsView:
         assert log["object_type"] == ObjectType.RECRUTEMENT
         assert (log["candidat_prenom"], log["candidat_nom"]) == ("", "")
 
+    def test_recrutement_title_is_empty(self, authenticated_client, test_user):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert log["recrutement_title"] == ""
+
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)

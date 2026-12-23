@@ -42,8 +42,8 @@ def test_isoformat(value, expected):
 @pytest.mark.parametrize(
     "job_vacancy,expected_client_code,expected_label",
     [
-        ("OUI", "STATUT01", "Poste vacant"),
-        ("NON", "STATUT02", "Poste susceptible d'être vacant"),
+        ("VACANT", "STATUT01", "Poste vacant"),
+        ("SUSCEPTIBLE_VACANT", "STATUT02", "Poste susceptible d'être vacant"),
     ],
 )
 def test_summary_output_mapper_maps_job_vacancy_to_professional_category(
@@ -65,8 +65,8 @@ def test_summary_output_mapper_maps_job_vacancy_to_professional_category(
     }
 
 
-@pytest.mark.parametrize("job_vacancy", [None, "", "1"])
-def test_summary_output_mapper_maps_unknown_job_vacancy_to_null(job_vacancy):
+@pytest.mark.parametrize("job_vacancy", [None, "", "1", "CREATION"])
+def test_summary_output_mapper_maps_other_job_vacancy_to_null(job_vacancy):
     offer = replace(OfferFactory.create_entity(), job_vacancy=job_vacancy)
 
     result = OfferSummaryOutputMapper().to_dict(offer)

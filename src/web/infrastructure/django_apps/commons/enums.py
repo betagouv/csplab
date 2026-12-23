@@ -150,6 +150,12 @@ class AuditDetailCause(models.TextChoices):
     REVOCATION = "revocation", "Révocation du membre"
 
 
+class AuditChangedField(models.TextChoices):
+    NAME = "nom", "Nom"
+    VERSANT = "versant", "Versant"
+    GESTION_ATS = "gestion_ats", "Gestion dans l'ATS"
+
+
 class AuditEventType(models.TextChoices):
     CANDIDATURE_ETAPES = "candidature_etapes", "Étapes des candidatures"
     MESSAGES = "messages", "Messages"

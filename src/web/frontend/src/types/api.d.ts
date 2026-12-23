@@ -784,6 +784,7 @@ export interface components {
             membre_nom: string;
             document_name: string;
             conversation_subject: string;
+            recrutement_title: string;
         };
         AuditLogDetails: {
             type?: components["schemas"]["AuditDetailTypeEnum"];
@@ -798,6 +799,7 @@ export interface components {
             old_id?: string;
             old_name?: string;
             old_color?: string;
+            changed_fields?: components["schemas"]["ChangedFieldsEnum"][];
             cause?: components["schemas"]["CauseEnum"];
             is_private?: boolean;
             rejection_reason?: components["schemas"]["MotifRefusEnum"];
@@ -948,6 +950,13 @@ export interface components {
          * @enum {string}
          */
         CauseEnum: "suppression" | "revocation";
+        /**
+         * @description * `nom` - Nom
+         *     * `versant` - Versant
+         *     * `gestion_ats` - Gestion dans l'ATS
+         * @enum {string}
+         */
+        ChangedFieldsEnum: "nom" | "versant" | "gestion_ats";
         ChangerEtapeResultat: {
             reussites: string[];
             echecs: components["schemas"]["CandidatureEchec"][];

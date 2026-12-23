@@ -545,7 +545,7 @@ class TestOffersListViewDbVerified:
             job_family_referential=metier.job_family_referential,
             functional_area_code=metier.domaine_fonctionnel_code,
             contract_kind=ContractKind.CDD_CDI.name,
-            job_vacancy="1",
+            job_vacancy="VACANT",
             position_count=3,
         )
 
@@ -555,7 +555,7 @@ class TestOffersListViewDbVerified:
         (result,) = response.json()["results"]
         assert result["organisation_siret"] == organisme.siret
         assert result["type_contrat"] == ContractKind.CDD_CDI.value
-        assert result["vacance_poste"] == "1"
+        assert result["vacance_poste"] == "VACANT"
         assert result["nombre_postes"] == offer.position_count
         assert result["profession"] == {
             "referentiel": "RMFPv2",

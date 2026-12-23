@@ -10,11 +10,12 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import DatabaseError
 from django.urls import reverse
 from django.utils import timezone
 from faker import Faker
 from pydantic import HttpUrl
-from referentiel.value_objects.offer_conditions import JobVacancy
+from referentiel.value_objects.offer_conditions import JobVacancyStatus
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -54,6 +55,7 @@ from presentation.ingestion.serializers import (
     OffersInputSerializer,
 )
 from presentation.ingestion.views.offers import (
+    DUPLICATED_REFERENCE,
     UNKNOWN_GENERATED_REFERENCE,
     UNREADABLE_OFFER,
 )
@@ -89,7 +91,7 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     url_candidature="https://example.com/candidature",
     categories=["B", "A"],
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "profil": "",
         "mission": "",
@@ -1615,16 +1617,119 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
 def test_database_error_returns_500_and_saves_nothing(
     authenticated_client_with_source,
 ):
+    with patch.object(
+        OfferModel.objects, "bulk_create", side_effect=DatabaseError("détail interne")
+    ):
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [MINIMAL_VALID_OFFER]},
+            content_type="application/json",
+        )
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.json() == {"error": "Unexpected error"}
+    assert not OfferModel.objects.exists()
+
+
+def test_duplicated_reference_is_rejected_and_others_saved(
+    authenticated_client_with_source,
+):
+    other_offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-002", "versant": "FPT"}
+    )
+
     response = authenticated_client_with_source.post(
         URL,
         data={
             "source_id": SOURCE_UUID,
-            "offres": [MINIMAL_VALID_OFFER, MINIMAL_VALID_OFFER],
+            "offres": [MINIMAL_VALID_OFFER, other_offer, MINIMAL_VALID_OFFER],
         },
         content_type="application/json",
     )
 
-    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == [{"index": 1, "reference": "REF-002", "statut": "creee"}]
+    assert body["errors"] == [
+        {
+            "index": index,
+            "offre": MINIMAL_VALID_OFFER["identification"],
+            "error": {"reference": [DUPLICATED_REFERENCE]},
+        }
+        for index in (0, 2)
+    ]
+    assert [offer.reference for offer in _upserted_offers()] == ["REF-002"]
+
+
+def test_duplicated_numeric_reference_is_rejected_and_others_saved(
+    authenticated_client_with_source,
+):
+    numeric_offer = PayloadOfferFactory.create(
+        identification={"reference": 42, "versant": "FPT"}
+    )
+    other_offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-002", "versant": "FPT"}
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={
+            "source_id": SOURCE_UUID,
+            "offres": [numeric_offer, numeric_offer, other_offer],
+        },
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == [{"index": 2, "reference": "REF-002", "statut": "creee"}]
+    assert [error["index"] for error in body["errors"]] == [0, 1]
+    assert [offer.reference for offer in _upserted_offers()] == ["REF-002"]
+
+
+def test_duplicated_existing_reference_is_not_updated(
+    authenticated_client_with_source, source
+):
+    OfferDjangoFactory(source=source, reference="REF-001", title="Titre d'origine")
+    first = {**MINIMAL_VALID_OFFER, "titre": "Premier titre"}
+    second = {**MINIMAL_VALID_OFFER, "titre": "Second titre"}
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [first, second]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["mises_a_jour"] == 0
+    assert [error["index"] for error in response.json()["errors"]] == [0, 1]
+    assert OfferModel.objects.get(reference="REF-001").title == "Titre d'origine"
+
+
+def test_duplicated_reference_of_an_invalid_offer_rejects_the_valid_one(
+    authenticated_client_with_source,
+):
+    invalid = {
+        **MINIMAL_VALID_OFFER,
+        "identification": {"reference": " REF-001 ", "versant": "FPT"},
+        "titre": None,
+    }
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [invalid, MINIMAL_VALID_OFFER]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == []
+    assert "titre" in body["errors"][0]["error"]
+    assert body["errors"][1] == {
+        "index": 1,
+        "offre": MINIMAL_VALID_OFFER["identification"],
+        "error": {"reference": [DUPLICATED_REFERENCE]},
+    }
     assert not OfferModel.objects.exists()
 
 
@@ -1869,8 +1974,14 @@ class TestOffersUpsertViewDbVerified:
     @pytest.mark.parametrize(
         "vacance_poste,expected",
         [({}, None), ({"vacance_poste": None}, None)]
-        + [({"vacance_poste": v.name}, v.name) for v in JobVacancy],
-        ids=["missing", "null"] + [v.name for v in JobVacancy],
+        + [({"vacance_poste": v.name}, v.name) for v in JobVacancyStatus]
+        + [
+            ({"vacance_poste": "OUI"}, "VACANT"),
+            ({"vacance_poste": "NON"}, "SUSCEPTIBLE_VACANT"),
+        ],
+        ids=["missing", "null"]
+        + [v.name for v in JobVacancyStatus]
+        + ["deprecated-OUI", "deprecated-NON"],
     )
     def test_persists_vacance_poste(
         self, authenticated_client_with_source, vacance_poste, expected
@@ -2138,7 +2249,7 @@ class TestOffersUpsertViewDbVerified:
         OfferDjangoFactory(
             source=source,
             reference="REF-MAJ",
-            job_vacancy="OUI",
+            job_vacancy="VACANT",
             position_count=3,
             long_title="Titre long envoyé lors de la création",
             criteria={"diplome_niveau": 3},
@@ -2464,7 +2575,7 @@ FULL_OFFER = PayloadOfferFactory.create(
     url_offre="https://example.com/offre",
     profession={"code_emploi_local": "LOC-42"},
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "mission": "Missions",
         "profil": "Profil",
