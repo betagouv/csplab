@@ -172,9 +172,12 @@ _CANDIDATS_SPECS = [
     {"prenom": "Nathan", "nom": "Morel", "email": "nathan.morel@example.com"},
 ]
 
+_LEGACY_CANDIDAT_EMAILS = [
+    s["email"].replace("@example.com", "@candidat.fr") for s in _CANDIDATS_SPECS
+]
 _ALL_SEED_EMAILS = [
     s["email"] for s in _AGENTS_SPECS + _CANDIDATS_SPECS + [_ADMIN_SPEC]
-]
+] + _LEGACY_CANDIDAT_EMAILS
 
 _SEED_METIER_OFFER_FAMILY_CODES = ["ERNUM001", "ERJUR001"]
 

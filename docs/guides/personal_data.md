@@ -11,7 +11,7 @@ Le script ne reconnaît ni les noms, ni les adresses postales, ni le contenu des
 
 ## Écrire des données de test
 
-- E-mail : une adresse en `@example.com`, domaine réservé aux exemples.
+- E-mail : une adresse en `@example.com` ou dans un sous-domaine (`@mairie.example.com`), domaine réservé aux exemples.
 - Téléphone : `0102030405`, ou un numéro réservé à la fiction par l'Arcep, par exemple `06 39 98 12 34`.
 
 ## En cas d'alerte

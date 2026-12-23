@@ -18,15 +18,23 @@ ALLOWED_FILES = re.compile(
 DUMP_SIGNATURES = (b"PGDMP", b"SQLite format 3\0", b"REDIS0", b"\x1f\x8b", b"PK\x03\x04")
 
 ALLOWED_EMAILS = re.compile(
-    r".+@example\.com"
+    r".+@([\w-]+\.)*example\.com"
     r"|.+@demo\.candidat\.fr|.+\.gouv\.fr@yopmail\.com"
-    r"|(ops\.)?csplab@beta\.gouv\.fr|git@github\.com",
+    r"|(ops\.)?csplab@beta\.gouv\.fr|notifications@csplab\.incubateur\.net|git@github\.com",
     re.IGNORECASE,
 )
 ALLOWED_PHONES = re.compile(
     r"(0|(\+|00)33(\(0\))?)"
     r"(102030405|123456789|(19900|26191|35301|46571|53649|63998)\d{4})"
 )
+
+
+SEPARATOR = r"[ \u00a0\u2009\u202f-]"
+PHONE_SEPARATOR = rf"(?:\.|{SEPARATOR})"
+
+
+def strip_separators(value):
+    return re.sub(PHONE_SEPARATOR, "", value).upper()
 
 
 def is_valid_nir(nir):
@@ -48,18 +56,19 @@ CONTENT_RULES = {
         lambda email: not ALLOWED_EMAILS.fullmatch(email),
     ),
     "phone number": (
-        r"(?a)(?<![\w.+/-])(?:(?:\+|00)33[ .-]?(?:\(0\)[ .-]?)?|0)[1-9](?:[ .-]?\d{2}){4}"
-        r"(?![\w-]|\.\d)",
-        lambda phone: not ALLOWED_PHONES.fullmatch(re.sub(r"[ .-]", "", phone)),
+        rf"(?a)(?<![\w.+/-])(?:(?:\+|00)33{PHONE_SEPARATOR}?(?:\(0\){PHONE_SEPARATOR}?)?|0)[1-9]"
+        rf"(?:{PHONE_SEPARATOR}?\d{{2}}){{4}}(?![\w-]|\.\d)",
+        lambda phone: not ALLOWED_PHONES.fullmatch(strip_separators(phone)),
     ),
     "social security number": (
-        r"(?a)(?<![\w.-])[12] ?\d{2} ?(?:0[1-9]|1[0-2]|[2-9]\d) ?(?:\d{2}|2[AB])"
-        r" ?\d{3} ?\d{3} ?\d{2}(?![\w-]|\.\d)",
-        lambda nir: is_valid_nir(nir.replace(" ", "")),
+        rf"(?ai)(?<![\w.-])[12]{SEPARATOR}?\d{{2}}{SEPARATOR}?(?:0[1-9]|1[0-2]|[2-9]\d)"
+        rf"{SEPARATOR}?(?:\d{{2}}|2[AB])(?:{SEPARATOR}?\d{{3}}){{2}}{SEPARATOR}?\d{{2}}"
+        r"(?![\w-]|\.\d)",
+        lambda nir: is_valid_nir(strip_separators(nir)),
     ),
     "IBAN": (
-        r"(?a)(?<!\w)FR\d{2}(?: ?[0-9A-Z]{4}){5} ?[0-9A-Z]{3}(?!\w)",
-        lambda iban: is_valid_iban(iban.replace(" ", "")),
+        rf"(?ai)(?<!\w)FR\d{{2}}(?:{SEPARATOR}?[0-9A-Z]{{4}}){{5}}{SEPARATOR}?[0-9A-Z]{{3}}(?!\w)",
+        lambda iban: is_valid_iban(strip_separators(iban)),
     ),
 }
 
