@@ -1,8 +1,11 @@
+from datetime import datetime
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pycountry
 from django.core.validators import RegexValidator
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
 from pydantic import ValidationError as PydanticValidationError
@@ -79,6 +82,7 @@ DEPRECATED_JOB_VACANCIES = {
     "OUI": JobVacancyStatus.VACANT,
     "NON": JobVacancyStatus.SUSCEPTIBLE_VACANT,
 }
+DEPRECATED_JOB_VACANCIES_END = datetime(2027, 7, 1, tzinfo=ZoneInfo("Europe/Paris"))
 INVALID_LANGUAGE_CODE = (
     "Code de langue invalide, un code ISO 639-1 sur 2 lettres (ex. EN) "
     "ou FSL pour la langue des signes française est attendu."
@@ -1615,8 +1619,9 @@ class OffersInputSerializer(serializers.Serializer):
         help_text="Statut du poste : "
         + ", ".join(f"`{c.name}` ({c.label.lower()})" for c in JobVacancyStatus)
         + ". Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` "
-        "ni `NON` : ces valeurs sont dépréciées et seront retirées. D'ici là, elles "
-        "sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.",
+        "ni `NON` : ces valeurs sont dépréciées et seront rejetées à partir du "
+        f"{DEPRECATED_JOB_VACANCIES_END:%d/%m/%Y}. D'ici là, elles sont converties en "
+        "`VACANT` et `SUSCEPTIBLE_VACANT`.",
     )
     nombre_postes = serializers.IntegerField(
         min_value=1,
@@ -1671,9 +1676,15 @@ class OffersInputSerializer(serializers.Serializer):
         return DEFAULT_POSITIONS_PER_OFFER if value is None else value
 
     def validate_vacance_poste(self, value: str | None) -> str | None:
-        if value in DEPRECATED_JOB_VACANCIES:
-            return DEPRECATED_JOB_VACANCIES[value].name
-        return value
+        if value not in DEPRECATED_JOB_VACANCIES:
+            return value
+        replacement = DEPRECATED_JOB_VACANCIES[value].name
+        if timezone.now() >= DEPRECATED_JOB_VACANCIES_END:
+            raise serializers.ValidationError(
+                f"`{value}` n'est plus accepté depuis le "
+                f"{DEPRECATED_JOB_VACANCIES_END:%d/%m/%Y} : utiliser `{replacement}`."
+            )
+        return replacement
 
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:

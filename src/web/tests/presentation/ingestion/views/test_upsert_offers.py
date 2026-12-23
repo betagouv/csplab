@@ -9,6 +9,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import pytest
+import time_machine
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import DatabaseError
 from django.urls import reverse
@@ -1974,14 +1975,8 @@ class TestOffersUpsertViewDbVerified:
     @pytest.mark.parametrize(
         "vacance_poste,expected",
         [({}, None), ({"vacance_poste": None}, None)]
-        + [({"vacance_poste": v.name}, v.name) for v in JobVacancyStatus]
-        + [
-            ({"vacance_poste": "OUI"}, "VACANT"),
-            ({"vacance_poste": "NON"}, "SUSCEPTIBLE_VACANT"),
-        ],
-        ids=["missing", "null"]
-        + [v.name for v in JobVacancyStatus]
-        + ["deprecated-OUI", "deprecated-NON"],
+        + [({"vacance_poste": v.name}, v.name) for v in JobVacancyStatus],
+        ids=["missing", "null"] + [v.name for v in JobVacancyStatus],
     )
     def test_persists_vacance_poste(
         self, authenticated_client_with_source, vacance_poste, expected
@@ -2064,6 +2059,35 @@ class TestOffersUpsertViewDbVerified:
         assert response.status_code == status.HTTP_201_CREATED
         assert response.json()["errors"][0]["error"] == {"nombre_postes": [error]}
         assert not OfferModel.objects.filter(reference="REF-001").exists()
+
+    @pytest.mark.parametrize(
+        "deprecated,replacement",
+        [("OUI", "VACANT"), ("NON", "SUSCEPTIBLE_VACANT")],
+    )
+    def test_deprecated_vacance_poste_is_converted_until_its_end_date(
+        self, deprecated, replacement
+    ):
+        serializer = OffersInputSerializer(
+            data=MINIMAL_VALID_OFFER | {"vacance_poste": deprecated}
+        )
+
+        with time_machine.travel("2027-06-30T23:59:59+02:00", tick=False):
+            assert serializer.is_valid(), serializer.errors
+        assert serializer.validated_data["vacance_poste"] == replacement
+
+        serializer = OffersInputSerializer(
+            data=MINIMAL_VALID_OFFER | {"vacance_poste": deprecated}
+        )
+        with time_machine.travel("2027-07-01T00:00:00+02:00", tick=False):
+            assert not serializer.is_valid()
+        assert serializer.errors == {
+            "vacance_poste": [
+                (
+                    f"`{deprecated}` n'est plus accepté depuis le 01/07/2027 : "
+                    f"utiliser `{replacement}`."
+                )
+            ]
+        }
 
     def test_empty_vacance_poste_is_rejected(self, authenticated_client_with_source):
         MetierDjangoFactory(
