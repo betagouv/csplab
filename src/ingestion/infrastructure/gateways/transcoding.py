@@ -10,6 +10,9 @@ mapping is described declaratively as CSV files under
 - ``mappe_sur_code_client_dgafp``: the canonical/DGAFP code that the rest of
   :class:`OffersCleaner` already knows how to map to a domain value.
 
+A ``code_client`` ending with ``*`` matches every code starting with what
+precedes it, when no row matches exactly; the longest prefix wins.
+
 Add support for a new Source by dropping a new ``data/<slug>/`` directory
 with the relevant CSV files; no code change is required to load it. Not
 every CSV under a Source's directory is necessarily consulted by
@@ -25,13 +28,37 @@ _DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 
 _TARGET_COLUMN = "mappe_sur_code_client_dgafp"
 
+_PREFIX_WILDCARD = "*"
+
 
 class SourceTranscoder:
     def __init__(self, tables: dict[str, dict[str, str]]) -> None:
         self._tables = tables
+        self._prefixes = {
+            field: sorted(
+                (
+                    (code.removesuffix(_PREFIX_WILDCARD), target)
+                    for code, target in table.items()
+                    if code.endswith(_PREFIX_WILDCARD)
+                ),
+                key=lambda prefix_and_target: len(prefix_and_target[0]),
+                reverse=True,
+            )
+            for field, table in tables.items()
+        }
 
     def translate(self, field: str, code: str) -> Optional[str]:
-        return self._tables.get(field, {}).get(code)
+        exact = self._tables.get(field, {}).get(code)
+        if exact is not None:
+            return exact
+        return next(
+            (
+                target
+                for prefix, target in self._prefixes.get(field, [])
+                if code.startswith(prefix)
+            ),
+            None,
+        )
 
     @classmethod
     def from_directory(cls, directory: Path) -> "SourceTranscoder":
