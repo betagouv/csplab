@@ -67,7 +67,7 @@ c2b7fc3d-70ec-447d-a7ed-77e4cd54c787;Agence nationale pour la formation professi
 b1b2bd32-08dc-4318-90f7-e1ead593b310;Agence nationale pour la gestion des déchets radioactifs;39019966900081;AGENCE NAT GESTION DECHETS RADIOACTIFS (ANDRA);4120;annuaire_dila;
 53324d8a-173d-49d1-bb52-76d348e4f2bc;Agence nationale pour la rénovation urbaine;45367825200025;AGENCE NATIONALE RENOVATION URBAINE (ANRU) (ANRU);4110;annuaire_dila;
 1652f1e2-603f-4a43-b2da-5b9f880f66e7;Agence nationale pour les chèques-vacances;32681744200055;AGENCE NATIONALE CHEQUES VACANCES (ANCV);4110;annuaire_dila;
-175a49fc-0e08-4af4-8fa9-e4a1aa1ec459;Agence pour l'enseignement français à l'étranger;18000608200077;AGENCE POUR L'ENSEIGNEMENT FRANCAIS A L'ETRANGER (AEFE);7389;annuaire_dila;
+175a49fc-0e08-4af4-8fa9-e4a1aa1ec459;Agence pour l'enseignement français à l'étranger;18000608200937;AGENCE POUR L'ENSEIGNEMENT FRANCAIS A L'ETRANGER (AEFE);7389;recherche_siren_manuelle;
 04de2e93-42c9-475b-a284-9322c79591c3;Agence pour l'informatique financière de l'État;13001977100018;AGENCE POUR L'INFORMATIQUE FINANCIERE DE L'ETAT (AIFE);7160;recherche_entreprises;0.97
 c38a4a91-f293-46fb-a47a-3a5985ba1ff8;Agence pour la diffusion de l'information technologique (ADIT);44874736000015;ADIT;5710;recherche_siren_manuelle;
 8d5bf9a2-e2b0-47a8-9eb7-b82b2810b26b;Agence publique pour l'immobilier de la justice;18009225600023;AGENCE PUBLIQUE POUR L'IMMOBILIER DE LA JUSTICE (APIJ);7389;annuaire_dila;
@@ -495,7 +495,7 @@ a0c97966-ba86-4812-9593-b19730896463;Inspection générale des affaires étrang�
 44071022-34aa-4fba-aeab-4fc3627d4e4a;Institut d'enseignement supérieur et de recherche en alimentation, santé animale, sciences agronomiques et de l'environnement;13000858400018;INSTITUT ENSEIGNEMENT SUPERIEUR ET RECHERCHE EN ALIMENTATION SANTE ANIMALE SCIENCES AGRONOMIQUES ET ENVIRONNEMENT (VET AGRO SUP);7383;recherche_entreprises;0.98
 0987cdc4-db6d-442e-8738-631edc6fefbb;Institut d'émission des départements d'Outre-Mer;77566560700153;INSTITUT EMISSION DEPARTEMENTS OUTRE MER (IEDOM);5710;recherche_siren_manuelle;
 f1455abd-1242-4112-8ba5-04bb19e5ca1a;Institut de France;18004404200018;INSTITUT DE FRANCE;7389;annuaire_dila;
-880680b9-03ae-43f3-881f-7216c026b03d;Institut de physique;19753428200078;INSTITUT DE PHYSIQUE DU GLOBE DE PARIS;7383;recherche_entreprises;0.90
+880680b9-03ae-43f3-881f-7216c026b03d;Institut de physique;;;;exclusion;
 af39b162-b3f6-4228-b09c-0f76b1f4cb39;Institut de recherche et de coordination acoustique-musique (IRCAM);30932061200018;INST RECHER COORD ACOUST MUSICALE (IRCAM);9220;recherche_siren_manuelle;
 6091df85-7eb7-48e6-b88e-f2b51659ffe4;Institut de recherche pour le développement;18000602500159;INSTITUT DE RECHERCHE POUR LE DEVELOPPEMENT (IRD);7389;annuaire_dila;
 1e10f16f-2d71-4008-b07d-38a2a98935ab;Institut des Hautes études par les sciences et la technologie;13003152900014;INSTITUT DES HAUTES ETUDES PAR LES SCIENCES ET LA TECHNOLOGIE (IHEST);7160;recherche_entreprises;0.98
