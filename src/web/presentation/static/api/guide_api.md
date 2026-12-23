@@ -216,6 +216,7 @@ contient les champs suivants :
 | `nature_offre` | Nature de l'offre | Oui |
 | `type_contrat` | Type de contrat | Oui |
 | `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre (voir section 2) | Non |
 | `url_offre` | Lien vers l'annonce | Oui |
 | `localisation` | Lieux de l'offre, le premier étant le lieu principal (voir section 2) | Oui |
@@ -305,6 +306,7 @@ le bloc « Description » de la section 4).
 | `versant` | Versant de la fonction publique | Oui |
 | `type_contrat` | Type de contrat | Oui |
 | `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
 | `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
 | `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
@@ -386,7 +388,8 @@ Le corps de la requête contient deux champs :
 > **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
 > à chaque mise à jour, pas seulement les champs qui changent :
 > - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
->   déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut ;
+>   déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent
+>   leur valeur par défaut ;
 > - les lieux de `localisation` remplacent tous les lieux enregistrés ;
 > - une offre archivée renvoyée est réactivée : elle redevient active, et son
 >   `date_archivage` est vidé.
@@ -506,6 +509,7 @@ longueur et de valeurs autorisées**.
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
 | `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et seront retirées. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |
+| `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis ou `null`, il vaut **1**, y compris lors d'une mise à jour. |
 
 #### Bloc « Description » (`description`) — obligatoire
 Le bloc est obligatoire, mais tous ses champs sont facultatifs.
@@ -986,6 +990,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `categories` | Lu par l'ingestion dans `customFields.description.customCodeTable1` (`CAT-A`/`B`/`C` ; `CAT-AEF`/`ESD`/`ES` → `APLUS`). API fake-ts : `customFields.description.customCodeTable1` contient la première catégorie (`clientCode` = `APLUS`, `A`, `B`, `C` ou `HORS_CATEGORIE`, `label` = son libellé, ex. « Catégorie A (cadre) »), `null` sans catégorie ; le filtre `category` de `offer_summaries` retourne une offre si l'une de ses catégories en fait partie. |
 | `type_contrat` | Lu dans `customFields.offer.customCodeTable2` : `CDD*`, `CDI`. API fake-ts : `clientCode` = `type_contrat` (`CDD`, `CDI`, `CDD_CDI`, `CONTRAT_PROJET`, `VACATION`), `label` = son libellé, `null` sans type de contrat. |
 | `titre_long` | Jamais renseigné par l'ingestion : Talentsoft n'a pas de titre long. |
+| `nombre_postes` | Jamais renseigné par l'ingestion : l'offre prend la valeur par défaut, `1`. API fake-ts : non renvoyé. |
 | `organisation.siret` | Jamais renseigné par l'ingestion (vide) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
 | `profession.referentiel` | Constante `RMFPv2`. |
 | `profession.code_emploi_local` | Jamais renseigné, `local_job_code` reste à `null`. |

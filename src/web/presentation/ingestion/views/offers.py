@@ -85,7 +85,8 @@ REJECTED_REFERENCE_ERRORS = {
 
 LIST_OFFERS_DEFAULT_FIELDS = (
     "reference,source_id,titre,organisation,organisation_siret,versant,categories,"
-    "nature_offre,type_contrat,vacance_poste,profession,url_offre,localisation,"
+    "nature_offre,type_contrat,vacance_poste,nombre_postes,profession,url_offre,"
+    "localisation,"
     "debut_publication,fin_publication,debut_contrat,fin_candidature,"
     "debut_vacance_poste,date_archivage,"
     "conditions{salaire_titulaire,salaire_contractuel}"

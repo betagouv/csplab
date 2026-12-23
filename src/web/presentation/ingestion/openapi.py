@@ -354,7 +354,8 @@ LIST_OFFERS_X_FIELDS_DESCRIPTION = (
     "`reference,titre,localisation{departement,pays},criteres{experience}`. "
     "Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, "
     "`organisation_siret`, `versant`, `categories`, `nature_offre`, "
-    "`type_contrat`, `vacance_poste`, `profession`, `url_offre`, `localisation`, "
+    "`type_contrat`, `vacance_poste`, `nombre_postes`, `profession`, `url_offre`, "
+    "`localisation`, "
     "`debut_publication`, `fin_publication`, `debut_contrat`, `fin_candidature`, "
     "`debut_vacance_poste`, `date_archivage` et "
     "`conditions{salaire_titulaire,salaire_contractuel}`. "
@@ -373,6 +374,7 @@ _LIST_OFFERS_EXAMPLE_OFFER = {
     "nature_offre": "TITULAIRE_CONTRACTUEL",
     "type_contrat": "CDD ou CDI",
     "vacance_poste": "VACANT",
+    "nombre_postes": 1,
     "profession": {
         "referentiel": "RMFPv2",
         "domaine": "FIN",
@@ -615,9 +617,9 @@ Crée ou met à jour entre 1 et 100 offres d'emploi à la fois, via un payload J
 de l'appel.
 - Une offre existante est mise à jour, une offre inconnue est créée.
 - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est \
-effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, \
-qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux \
-enregistrés. Envoyez l'offre complète à chaque mise à jour.
+effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel` et \
+`nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés \
+remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
 - Une offre archivée renvoyée est réactivée.
 - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
