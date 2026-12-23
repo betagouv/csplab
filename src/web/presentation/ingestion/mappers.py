@@ -72,9 +72,9 @@ class OrganismeInputMapper(IToDomainMapper[dict, OrganismeUpsertData]):
 
 
 class OfferSummaryOutputMapper:
-    _PROFESSIONAL_CATEGORY_CODES: dict[JobVacancyStatus, str] = {
-        JobVacancyStatus.VACANT: "STATUT01",
-        JobVacancyStatus.SUSCEPTIBLE_VACANT: "STATUT02",
+    _PROFESSIONAL_CATEGORY_CODES = {
+        JobVacancyStatus.VACANT.name: "STATUT01",
+        JobVacancyStatus.SUSCEPTIBLE_VACANT.name: "STATUT02",
     }
 
     def to_dict(self, offer: Offer) -> dict:
@@ -162,16 +162,12 @@ class OfferSummaryOutputMapper:
         }
 
     def _professional_category(self, job_vacancy: Optional[str]) -> Optional[dict]:
-        if job_vacancy not in JobVacancyStatus.__members__:
-            return None
-
-        vacancy = JobVacancyStatus[job_vacancy]
-        if vacancy not in self._PROFESSIONAL_CATEGORY_CODES:
+        if job_vacancy not in self._PROFESSIONAL_CATEGORY_CODES:
             return None
 
         return self._coded_object(
-            self._PROFESSIONAL_CATEGORY_CODES[vacancy],
-            vacancy.value,
+            self._PROFESSIONAL_CATEGORY_CODES[job_vacancy],
+            JobVacancyStatus[job_vacancy].value,
             "professionalCategory",
         )
 
