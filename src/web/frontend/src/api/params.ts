@@ -6,6 +6,10 @@ export interface TagParams extends OrganismeParams {
   tagUuid: string
 }
 
+export interface OrganismeAgentParams extends OrganismeParams {
+  agentUuid: string
+}
+
 export interface RecrutementParams extends OrganismeParams {
   recrutementUuid: string
 }

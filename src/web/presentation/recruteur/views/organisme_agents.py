@@ -10,6 +10,9 @@ from application.recruteur.services.attach_organisme_agent import (
     attach_organisme_agent,
 )
 from application.recruteur.services.list_organisme_agents import list_organisme_agents
+from application.recruteur.services.list_sole_responsable_recrutements import (
+    list_sole_responsable_recrutements,
+)
 from application.recruteur.services.revoke_organisme_agent import (
     revoke_organisme_agent,
 )
@@ -23,6 +26,7 @@ from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import (
     AgentOrganismeSerializer,
     SetAgentRoleOnOrganismeSerializer,
+    SoleResponsableRecrutementSerializer,
     UpdateAgentOrganismeSerializer,
 )
 
@@ -93,3 +97,24 @@ class OrganismeAgentsView(
                 utilisateur=request.user,
             )
         return Response(AgentOrganismeSerializer(liaison).data)
+
+
+@extend_schema_view(
+    get=extend_schema(
+        summary="Recrutements actifs dont un agent est le seul responsable",
+        tags=["recruteur"],
+        responses={200: SoleResponsableRecrutementSerializer(many=True)},
+    ),
+)
+class SoleResponsableRecrutementsView(
+    ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, APIView
+):
+    def get(self, request: Request, organisme_uuid: UUID, agent_uuid: UUID) -> Response:
+        recrutements = list_sole_responsable_recrutements(
+            organisme_id=organisme_uuid,
+            agent_id=agent_uuid,
+            utilisateur=request.user,
+        )
+        return Response(
+            SoleResponsableRecrutementSerializer(recrutements, many=True).data
+        )

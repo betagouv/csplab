@@ -33,6 +33,8 @@ export type SetAgentRolePayload = components['schemas']['SetAgentRoleOnOrganisme
 
 export type UpdateAgentRolePayload = components['schemas']['UpdateAgentOrganisme']
 
+export type SoleResponsableRecrutement = components['schemas']['SoleResponsableRecrutement']
+
 export interface OrganismeActivitiesParams extends OrganismeParams {
   page: number
 }
