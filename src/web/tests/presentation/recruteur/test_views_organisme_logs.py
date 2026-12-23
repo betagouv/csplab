@@ -380,6 +380,20 @@ class TestOrganismeLogsView:
             for log in response.json()["results"]
         ] == [("", ""), ("", "")]
 
+    def test_no_log_gives_access_to_a_note(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _organisme_log(organisme)
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["is_note_accessible"] for log in response.json()["results"]] == [
+            False,
+            False,
+        ]
+
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
         for _ in range(LOGS_COUNT):
