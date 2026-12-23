@@ -51,6 +51,16 @@ describe('cspToaster', () => {
       expect(screen.getByRole('dialog', { name: 'Détail' })).toBeInTheDocument()
     })
 
+    it('closes nothing when the toast list has the focus', async () => {
+      const user = await renderToastOverDrawer()
+
+      await user.keyboard('{F8}{Escape}')
+      await nextTick()
+
+      expect(screen.getByRole('dialog', { name: 'Détail' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Élément déplacé' })).toBeInTheDocument()
+    })
+
     it('closes only the drawer when it has the focus', async () => {
       const user = await renderToastOverDrawer()
 
