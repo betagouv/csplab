@@ -37,6 +37,7 @@ from infrastructure.external_gateways.dtos.talentsoft_dtos import (
     TalentsoftMultiLocation,
 )
 from infrastructure.gateways.offers_cleaner import (
+    MISSING_SALARY_RANGE,
     NOT_PUBLISHED_CONTRACT_TYPE,
     OffersCleaner,
     state_diploma,
@@ -150,6 +151,24 @@ def test_clean_maps_verse_from_salary_range(
     offer = cleaner.clean(raw_offer)
 
     assert offer.verse == expected_verse
+
+
+def test_clean_maps_verse_from_the_source_default_without_salary_range(
+    sources_repository,
+):
+    cleaner = OffersCleaner(
+        sources_repository=sources_repository,
+        transcoders_by_slug={
+            "ars": SourceTranscoder(
+                tables={"verses": {MISSING_SALARY_RANGE: "Versant_FPH"}}
+            )
+        },
+    )
+    raw_offer = _make_raw_offer(salaryRange=None)
+
+    offer = cleaner.clean(raw_offer)
+
+    assert offer.verse == Verse.FPH
 
 
 def test_clean_maps_verse_fph_from_aphp_reference(cleaner):
