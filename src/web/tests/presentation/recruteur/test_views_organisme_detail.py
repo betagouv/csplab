@@ -275,16 +275,31 @@ class TestOrganismeDetailView:
         assert organisme.gestion_ats is True
         assert organisme.date_derniere_activite > ancienne_activite
 
-    def test_update_is_audited(self, authenticated_client, test_user):
-        _staff_without_liaison(test_user)
-        body = {"nom": fake.name(), "gestion_ats": True, "versant": "FPT"}
+    @pytest.mark.parametrize(
+        ("changes", "changed_fields"),
+        [
+            ({"nom": "Commune de Paris"}, ["nom"]),
+            ({"versant": "FPT"}, ["versant"]),
+            ({"gestion_ats": True}, ["gestion_ats"]),
+            (
+                {"nom": "Commune de Paris", "versant": "FPT", "gestion_ats": True},
+                ["nom", "versant", "gestion_ats"],
+            ),
+        ],
+        ids=["nom", "versant", "gestion_ats", "all"],
+    )
+    def test_update_is_audited(
+        self, authenticated_client, test_user, changes, changed_fields
+    ):
+        organisme = _staff_without_liaison(test_user)
+        body = {**_unchanged_body(organisme), **changes}
 
         response = authenticated_client.put(ORGANISME_URL, body)
 
         assert response.status_code == status.HTTP_200_OK
         assert list(
             AuditLogModel.objects.values_list(
-                "object_type", "object_id", "action", "actor_id"
+                "object_type", "object_id", "action", "actor_id", "details"
             )
         ) == [
             (
@@ -292,8 +307,43 @@ class TestOrganismeDetailView:
                 UUID(ORGANISME_UUID),
                 "OrganismeModifie",
                 test_user.username,
+                {"changed_fields": changed_fields},
             )
         ]
+
+    def test_update_ignores_a_gestion_ats_never_filled_in(
+        self, authenticated_client, test_user
+    ):
+        organisme = _staff_without_liaison(test_user)
+        OrganismeModel.objects.filter(pk=organisme.pk).update(gestion_ats=None)
+        body = {
+            **_unchanged_body(organisme),
+            "nom": "Commune de Paris",
+            "gestion_ats": False,
+        }
+
+        response = authenticated_client.put(ORGANISME_URL, body)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert AuditLogModel.objects.get().details == {"changed_fields": ["nom"]}
+
+    def test_update_without_change_writes_nothing(
+        self, authenticated_client, test_user
+    ):
+        organisme = _staff_without_liaison(test_user)
+        ancienne_activite = datetime(2020, 1, 2, tzinfo=timezone.utc)
+        OrganismeModel.objects.filter(pk=organisme.pk).update(
+            date_derniere_activite=ancienne_activite
+        )
+
+        response = authenticated_client.put(ORGANISME_URL, _unchanged_body(organisme))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["nom"] == organisme.nom
+        persisted = OrganismeModel.objects.get(pk=organisme.pk)
+        assert persisted.date_derniere_activite == ancienne_activite
+        assert persisted.updated_at == organisme.updated_at
+        assert not AuditLogModel.objects.exists()
 
     @pytest.mark.parametrize(
         ("body", "invalid_fields"),
@@ -660,6 +710,14 @@ def _staff_without_liaison(test_user):
     test_user.is_staff = True
     test_user.save(update_fields=["is_staff"])
     return OrganismeDjangoFactory(id=UUID(ORGANISME_UUID), etapes=_etapes_initiales())
+
+
+def _unchanged_body(organisme):
+    return {
+        "nom": organisme.nom,
+        "versant": organisme.versant,
+        "gestion_ats": organisme.gestion_ats,
+    }
 
 
 def _membre_agent(test_user):

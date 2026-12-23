@@ -215,7 +215,8 @@ contient les champs suivants :
 | `categories` | Catégories (A+, A, B, C…), dans l'ordre d'envoi | Non |
 | `nature_offre` | Nature de l'offre | Oui |
 | `type_contrat` | Type de contrat | Oui |
-| `vacance_poste` | Vacance du poste | Oui |
+| `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre (voir section 2) | Non |
 | `url_offre` | Lien vers l'annonce | Oui |
 | `localisation` | Lieux de l'offre, le premier étant le lieu principal (voir section 2) | Oui |
@@ -304,7 +305,8 @@ le bloc « Description » de la section 4).
 | `descriptif_service` | Description du service | Oui |
 | `versant` | Versant de la fonction publique | Oui |
 | `type_contrat` | Type de contrat | Oui |
-| `vacance_poste` | Vacance du poste | Oui |
+| `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
 | `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
 | `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
@@ -386,7 +388,8 @@ Le corps de la requête contient deux champs :
 > **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
 > à chaque mise à jour, pas seulement les champs qui changent :
 > - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
->   déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut ;
+>   déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent
+>   leur valeur par défaut ;
 > - les lieux de `localisation` remplacent tous les lieux enregistrés ;
 > - une offre archivée renvoyée est réactivée : elle redevient active, et son
 >   `date_archivage` est vidé.
@@ -406,6 +409,12 @@ de l'offre.
 La réponse indique combien d'offres ont été **créées**, **mises à jour**, et la liste
 des offres **rejetées** avec le détail de l'erreur. Une offre rejetée n'empêche pas les
 autres d'être traitées.
+
+> **Règle métier :** une référence ne peut figurer qu'une fois dans un même envoi. Si
+> plusieurs offres portent la même `identification.reference`, **toutes** sont rejetées
+> dans `errors`, chacune avec son `index`, même celles qui sont valides par ailleurs :
+> aucune n'est créée ni mise à jour. Les autres offres de l'envoi sont traitées. `"auto"` peut figurer
+> plusieurs fois : chaque offre reçoit sa propre référence.
 
 | Champ | Signification |
 |---|---|
@@ -499,7 +508,8 @@ longueur et de valeurs autorisées**.
 | `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Toutes les catégories sont enregistrées, dans l'ordre d'envoi (doublons retirés). |
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
-| `vacance_poste` | Facultatif. **OUI** = poste vacant ; **NON** = poste susceptible d'être vacant ; omis ou `null` si l'information n'est pas connue. |
+| `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et une offre qui les utilise sera rejetée à partir du 1er juillet 2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |
+| `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis ou `null`, il vaut **1**, y compris lors d'une mise à jour. |
 
 #### Bloc « Description » (`description`) — obligatoire
 Le bloc est obligatoire, mais tous ses champs sont facultatifs.
@@ -551,7 +561,7 @@ Tous les champs du bloc sont facultatifs.
 | `documents_requis` | Facultatif. Liste des documents obligatoires pour candidater. Valeurs : **CV, LETTRE_MOTIVATION, PORTFOLIO**. Chaque document ne peut être cité qu'une fois. |
 | `documents_optionnels` | Facultatif. Liste des documents facultatifs pour candidater : le candidat peut les joindre sans y être obligé. Mêmes valeurs et même règle de doublon que `documents_requis`. **Un document ne peut pas figurer à la fois dans `documents_requis` et dans `documents_optionnels`** : l'offre est alors rejetée dans `errors`. Un document absent des deux listes n'est pas demandé. |
 | `competences_requises` | Facultatif. Texte libre en Markdown, **2 000 caractères maximum**. |
-| `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Le code est enregistré en majuscules (`en` devient `EN`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
+| `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Seule exception : la langue des signes française, sans code ISO 639-1, s'envoie avec son code ISO 639-3 **`FSL`** ; aucun autre code sur 3 lettres n'est accepté. Le code est enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
 
 Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'État (toute autre valeur reste acceptée) :
 
@@ -762,9 +772,15 @@ Les trois formats du changelog acceptent les mêmes filtres :
 
 | Filtre | Effet |
 |---|---|
+| `depreciation` | `a_venir` : seulement les dépréciations dont l'échéance n'est pas passée |
 | `depuis` | Changements publiés à partir de cette date (`AAAA-MM-JJ`) |
 | `route` | Changements qui citent cette route, avec sa méthode (ex. `POST /api/v1/offres/creer_modifier`). Une route citée par aucun changement renvoie une erreur `400` |
 | `type` | Type de changement, répétable (`?type=ajoute&type=corrige`) : `ajoute`, `corrige`, `modifie`, `non_retrocompatible`, `retire` |
+
+Une **dépréciation** annonce ce qui sera retiré ou rejeté à une date fixée, son échéance.
+Les dépréciations à venir ont leur section dans la
+[référence technique Redoc](/api/schema/redoc#tag/depreciations). Pour les suivre depuis
+un outil : `/api/changelog.json?depreciation=a_venir`, où `echeance` donne la date.
 
 La [référence technique Redoc](/api/schema/redoc) et le
 [schéma OpenAPI](/static/api/schema.yaml) décrivent chaque route en détail.
@@ -810,7 +826,7 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | **Catégorie** | APLUS, A, B, C, HORS_CATEGORIE |
 | **Nature de l'offre** | TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL |
 | **Type de contrat** | CDD, CDI, CDD_CDI (CDD ou CDI), CONTRAT_PROJET (contrat de projet), VACATION (payés à l'acte) |
-| **Vacance de poste** | OUI (vacant), NON (susceptible d'être vacant) |
+| **Statut du poste** (`vacance_poste`) | VACANT, SUSCEPTIBLE_VACANT (susceptible d'être vacant), CREATION (création de poste). OUI et NON sont dépréciées et seront rejetées à partir du 1er juillet 2027 : ne les utilisez pas |
 | **Expérience** | DEBUTANT, CONFIRME, EXPERT |
 | **Documents requis** | CV, LETTRE_MOTIVATION (lettre de motivation), PORTFOLIO |
 | **Niveau de langue** | A1, A2, B1, B2, C1, C2 |
@@ -880,7 +896,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `organisationName` | `organisation.nom` | |
 | `organisation.entityCode` | `organisation.talentsoft_organisme_entity_code` | Réservé au service ingestion de CSPLab : laissez ce champ vide, une offre qui le renseigne est rejetée. API fake-ts : reprend l'organisme Talentsoft lié à l'offre. Toute offre est liée à un organisme Talentsoft. |
 | `contractType.clientCode` | `nature_offre` | Traduit par le transcodeur de la source. |
-| `professionalCategory.clientCode` | `vacance_poste` | `STATUT01` → `OUI` (poste vacant), `STATUT02` → `NON` (poste susceptible d'être vacant), sinon `null`. Malgré son nom, c'est le « Statut du poste » affiché par l'ancien site WordPress. API fake-ts : `OUI` → `STATUT01`, `NON` → `STATUT02`, sinon `null`. |
+| `professionalCategory.clientCode` | `vacance_poste` | `STATUT01` → `VACANT` (poste vacant), `STATUT02` → `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), sinon `null`. Malgré son nom, c'est le « Statut du poste » affiché par l'ancien site WordPress. API fake-ts : `VACANT` → `STATUT01`, `SUSCEPTIBLE_VACANT` → `STATUT02`, sinon `null` (dont `CREATION`, sans équivalent Talentsoft). |
 | `offerFamilyCategory.clientCode` | `profession.metier` | `profession.domaine` n'est envoyé que pour les métiers relevant de plusieurs domaines d'après `GET /metiers` (aujourd'hui `ERJUS008`, `ERTRA007`) : il reprend alors les caractères 3 à 5 du code (`JUS`, `TRA`). Sinon, il est déduit du métier. API fake-ts : renvoie la catégorie principale de l'offre, pas le métier. |
 | `description1Formatted` | `description.mission` | Converti du HTML en Markdown, repli sur le texte brut `description1` s'il est vide. API fake-ts : `description1` contient le Markdown, la variante `Formatted` le HTML (titres rendus en paragraphes en gras), `null` si le champ est vide. |
 | `description2Formatted` | `description.profil` | Converti du HTML en Markdown, repli sur le texte brut `description2` s'il est vide. API fake-ts : `description2` contient le Markdown, la variante `Formatted` le HTML (titres rendus en paragraphes en gras), `null` si le champ est vide. |
@@ -980,6 +996,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `categories` | Lu par l'ingestion dans `customFields.description.customCodeTable1` (`CAT-A`/`B`/`C` ; `CAT-AEF`/`ESD`/`ES` → `APLUS`). API fake-ts : `customFields.description.customCodeTable1` contient la première catégorie (`clientCode` = `APLUS`, `A`, `B`, `C` ou `HORS_CATEGORIE`, `label` = son libellé, ex. « Catégorie A (cadre) »), `null` sans catégorie ; le filtre `category` de `offer_summaries` retourne une offre si l'une de ses catégories en fait partie. |
 | `type_contrat` | Lu dans `customFields.offer.customCodeTable2` : `CDD*`, `CDI`. API fake-ts : `clientCode` = `type_contrat` (`CDD`, `CDI`, `CDD_CDI`, `CONTRAT_PROJET`, `VACATION`), `label` = son libellé, `null` sans type de contrat. |
 | `titre_long` | Jamais renseigné par l'ingestion : Talentsoft n'a pas de titre long. |
+| `nombre_postes` | Jamais renseigné par l'ingestion : l'offre prend la valeur par défaut, `1`. API fake-ts : non renvoyé. |
 | `organisation.siret` | Jamais renseigné par l'ingestion (vide) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
 | `profession.referentiel` | Constante `RMFPv2`. |
 | `profession.code_emploi_local` | Jamais renseigné, `local_job_code` reste à `null`. |
@@ -1019,7 +1036,7 @@ Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champ
 | `requestingParty.requestingPartyCustomFields.shortText3` | `contacts[]` avec `role` = `autre` | « Contact 2 ». Même règle que `shortText2`. |
 | `requestingParty.beginningDate` | `publication.debut_vacance_poste` | « Date de vacance de l'emploi ». Peut aussi alimenter `conditions.debut_contrat`. |
 | `jobDescription.primaryProfileId` | `profession.metier` | « Domaine et métier » : code métier RMFP (`ERACH001`…), à reprendre tel quel. `profession.domaine` est déduit du métier ; il n'est à envoyer que pour les métiers relevant de plusieurs domaines (`ERJUS008` → `JUS`, `ERTRA007` → `TRA`). `profession.referentiel` vaut `RMFPv2`. |
-| `jobDescription.professionalCategoryId` | `vacance_poste` | « Statut du poste » : `STATUT01` (vacant) → `OUI`, `STATUT02` (susceptible d'être vacant) → `NON`. |
+| `jobDescription.professionalCategoryId` | `vacance_poste` | « Statut du poste » : `STATUT01` (vacant) → `VACANT`, `STATUT02` (susceptible d'être vacant) → `SUSCEPTIBLE_VACANT`. |
 | `jobDescription.contractTypeId` | `nature_offre` | « Nature de l'emploi » : `NAT_TITULAIRE_CONTRACTUEL` → `TITULAIRE_CONTRACTUEL`, `NAT_CONTRACTUELS` → `CONTRACTUEL`. |
 | `jobDescription.jobDescriptionCustomFields.customCodeTable1Id` | `categories` | « Catégorie », liste d'une seule valeur : `CAT-A` → `[A]`, `CAT-B` → `[B]`, `CAT-C` → `[C]`, `CAT-AEF` et `CAT-ESD` (encadrement supérieur) → `[APLUS]`. |
 | `generalInformationCustomFields.customCodeTable2Id` | `type_contrat` | « Nature de contrat » : `CDD_6M`, `CDD_1A`, `CDD_2A`, `CDD_3A` → `CDD` ; `CDI` → `CDI`. Vide : `null`. La durée du CDD peut être reprise dans `conditions.duree_contrat` (« 6 mois », « 1 an »…). |

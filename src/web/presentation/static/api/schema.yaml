@@ -19,6 +19,14 @@ paths:
       summary: Changelog en flux Atom
       parameters:
       - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
+      - in: query
         name: depuis
         schema:
           type: string
@@ -112,6 +120,14 @@ paths:
       summary: Changelog en JSON
       parameters:
       - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
+      - in: query
         name: depuis
         schema:
           type: string
@@ -204,6 +220,14 @@ paths:
         | Sans authentification | 60 appels par minute | par adresse IP |
       summary: Changelog en Markdown
       parameters:
+      - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
       - in: query
         name: depuis
         schema:
@@ -2507,10 +2531,10 @@ paths:
           `criteres` et `conditions`, et `*` renvoie tous les champs. Exemple : `reference,titre,localisation{departement,pays},criteres{experience}`.
           Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, `organisation_siret`,
           `versant`, `categories`, `nature_offre`, `type_contrat`, `vacance_poste`,
-          `profession`, `url_offre`, `localisation`, `debut_publication`, `fin_publication`,
-          `debut_contrat`, `fin_candidature`, `debut_vacance_poste`, `date_archivage`
-          et `conditions{salaire_titulaire,salaire_contractuel}`. Un champ inconnu
-          ou non exposé renvoie une erreur `400`.'
+          `nombre_postes`, `profession`, `url_offre`, `localisation`, `debut_publication`,
+          `fin_publication`, `debut_contrat`, `fin_candidature`, `debut_vacance_poste`,
+          `date_archivage` et `conditions{salaire_titulaire,salaire_contractuel}`.
+          Un champ inconnu ou non exposé renvoie une erreur `400`.'
       - in: query
         name: actif
         schema:
@@ -3577,7 +3601,8 @@ paths:
                       - A
                       nature_offre: TITULAIRE_CONTRACTUEL
                       type_contrat: CDD ou CDI
-                      vacance_poste: '1'
+                      vacance_poste: VACANT
+                      nombre_postes: 1
                       profession:
                         referentiel: RMFPv2
                         domaine: FIN
@@ -3621,7 +3646,8 @@ paths:
                       - A
                       nature_offre: TITULAIRE_CONTRACTUEL
                       type_contrat: CDD ou CDI
-                      vacance_poste: '1'
+                      vacance_poste: VACANT
+                      nombre_postes: 1
                       profession:
                         referentiel: RMFPv2
                         domaine: FIN
@@ -3900,7 +3926,7 @@ paths:
 
         - Les offres sont identifiées par leur `identification.reference` et le `source_id` de l'appel.
         - Une offre existante est mise à jour, une offre inconnue est créée.
-        - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
+        - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
         - Une offre archivée renvoyée est réactivée.
         - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
@@ -3911,6 +3937,8 @@ paths:
         La réponse liste dans `offres` chaque offre créée ou mise à jour, avec son `index` dans le payload, sa `reference` finale et son `statut` (`creee` ou `mise_a_jour`). L'`index` permet de retrouver la référence générée pour chaque offre envoyée en `"auto"`.
 
         Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
+
+        Une référence ne peut figurer qu'une fois dans le payload : si plusieurs offres portent la même référence, elles sont toutes rejetées dans `errors`, même celles qui sont valides, et les autres offres sont traitées. `"auto"` n'est pas concerné.
 
         **Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour l'offre ensuite, conservez la référence renvoyée et envoyez-la à la place de `"auto"`. Sinon, chaque envoi crée un doublon.
 
@@ -5067,6 +5095,12 @@ components:
         date:
           type: string
           format: date
+        echeance:
+          type: string
+          format: date
+          nullable: true
+          description: Date à partir de laquelle ce qui est déprécié est retiré ou
+            rejeté. `null` si le changement n'annonce pas de dépréciation.
         type:
           $ref: '#/components/schemas/TypeEnum'
         libelle_type:
@@ -5099,6 +5133,7 @@ components:
       required:
       - contenu
       - date
+      - echeance
       - id
       - libelle_type
       - liens
@@ -6581,9 +6616,12 @@ components:
       properties:
         iso_code:
           type: string
-          description: Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`),
-            enregistré en majuscules (`en` devient `EN`).
-          maxLength: 2
+          description: 'Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`).
+            Seule exception : `FSL` (ISO 639-3) pour la langue des signes française,
+            qui n''a pas de code ISO 639-1 ; c''est le seul code sur 3 lettres accepté.
+            Enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`).'
+          pattern: ^(?:[A-Za-z]{2}|[Ff][Ss][Ll])$
+          maxLength: 3
         niveau:
           allOf:
           - $ref: '#/components/schemas/NiveauEnum'
@@ -6725,6 +6763,8 @@ components:
         vacance_poste:
           type: string
           nullable: true
+        nombre_postes:
+          type: integer
         profession:
           $ref: '#/components/schemas/ProfessionResponse'
         url_offre:
@@ -7115,6 +7155,8 @@ components:
         vacance_poste:
           type: string
           nullable: true
+        nombre_postes:
+          type: integer
         profession:
           $ref: '#/components/schemas/ProfessionResponse'
         url_offre:
@@ -7196,6 +7238,7 @@ components:
       - localisation
       - mission
       - nature_offre
+      - nombre_postes
       - organisation
       - organisation_siret
       - profession
@@ -7306,13 +7349,24 @@ components:
         vacance_poste:
           nullable: true
           description: |-
-            `OUI` si le poste est vacant, `NON` s'il est susceptible d'être vacant. Omis ou `null` si l'information n'est pas connue.
+            Statut du poste : `VACANT` (poste vacant), `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), `CREATION` (création de poste). Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` ni `NON` : ces valeurs sont dépréciées et seront rejetées à partir du 01/07/2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.
 
-            * `OUI` - Poste vacant
-            * `NON` - Poste susceptible d'être vacant
+            * `VACANT` - Poste vacant
+            * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+            * `CREATION` - Création de poste
+            * `OUI` - Déprécié, utiliser VACANT
+            * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
           oneOf:
           - $ref: '#/components/schemas/VacancePosteEnum'
           - $ref: '#/components/schemas/NullEnum'
+        nombre_postes:
+          type: integer
+          maximum: 10
+          minimum: 1
+          nullable: true
+          default: 1
+          description: Nombre de postes à pourvoir avec cette offre, de 1 à 10. Omis
+            ou `null`, il vaut 1.
         description:
           allOf:
           - $ref: '#/components/schemas/DescriptionInput'
@@ -8231,12 +8285,18 @@ components:
       - updated
     VacancePosteEnum:
       enum:
+      - VACANT
+      - SUSCEPTIBLE_VACANT
+      - CREATION
       - OUI
       - NON
       type: string
       description: |-
-        * `OUI` - Poste vacant
-        * `NON` - Poste susceptible d'être vacant
+        * `VACANT` - Poste vacant
+        * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+        * `CREATION` - Création de poste
+        * `OUI` - Déprécié, utiliser VACANT
+        * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
     ValidationError:
       type: object
       properties:
@@ -8308,6 +8368,7 @@ components:
 x-tagGroups:
 - name: Présentation
   tags:
+  - depreciations
   - changelog
   - contact
 - name: Référence des routes
@@ -8323,6 +8384,9 @@ x-tagGroups:
   tags:
   - documentation
 tags:
+- name: depreciations
+  x-displayName: Dépréciations à venir
+  x-traitTag: true
 - name: changelog
   x-displayName: Derniers changements
   x-traitTag: true

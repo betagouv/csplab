@@ -1,9 +1,9 @@
 import type { QueryCache } from '@pinia/colada'
-import type { OrganismesPageParams } from './types'
+import type { OrganismeActivitiesParams, OrganismesPageParams } from './types'
 import type { OrganismeParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { organismeKeys } from '@/api/queryKeys'
-import { getOrganismeAgents, getOrganismesPage, searchOrganismes } from './api'
+import { getOrganismeActivities, getOrganismeAgents, getOrganismesPage, searchOrganismes } from './api'
 
 export const organismesPageQuery = defineQueryOptions((params: OrganismesPageParams) => {
   return {
@@ -34,3 +34,13 @@ export function invalidateOrganisme(queryCache: QueryCache, params: OrganismePar
     queryCache.invalidateQueries({ key: organismeKeys.agents(params) }),
   ])
 }
+
+export const organismeActivitiesQuery = defineQueryOptions((params: OrganismeActivitiesParams) => {
+  return {
+    key: organismeKeys.activitiesPage(params),
+    query: () => getOrganismeActivities(params),
+    // any action adds a line, so the history is fetched each time it opens
+    staleTime: 0,
+    placeholderData: previous => previous,
+  }
+})

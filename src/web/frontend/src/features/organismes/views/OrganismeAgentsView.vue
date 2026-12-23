@@ -16,13 +16,14 @@ import { useTextSearch } from '@/composables/data/useTextSearch'
 import { useRequestOpen } from '@/composables/ui/useRequestOpen'
 import { useToast } from '@/composables/ui/useToast'
 import AgentRoleForm from '@/features/agents/components/AgentRoleForm.vue'
+import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 import { agentSearchKeys, formatAgentLabel } from '@/features/agents/format'
 import { pluralize } from '@/utils/format'
 import { ORGANISME_AGENTS_COLUMNS } from '../columns'
 import AttachAgentDrawer from '../components/AttachAgentDrawer.vue'
 import { provideAgentActions } from '../composables/useAgentActions'
 import { useOrganismeAgents } from '../composables/useOrganismeAgents'
-import { ROLE_FIELD_LABEL, ROLE_LABELS, ROLE_OPTIONS } from '../constants/organisme'
+import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
 
 const props = defineProps<{
   organismeUuid: string
@@ -58,7 +59,7 @@ async function handleRoleChange(role: Role): Promise<void> {
     addToast({
       variant: 'success',
       title: 'Rôle modifié',
-      description: `${formatAgentLabel(agent)} est maintenant ${ROLE_LABELS[role].toLowerCase()}.`,
+      description: `${formatAgentLabel(agent)} est maintenant ${ORGANISME_ROLE_LABELS[role].toLowerCase()}.`,
     })
     roleDrawerOpen.value = false
   }

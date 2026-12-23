@@ -1,12 +1,13 @@
 # Services locaux
 
-[PostgreSQL](https://www.postgresql.org/docs/), [Redis](https://redis.io/docs/latest/), [Qdrant](https://qdrant.tech/documentation/) et [RustFS](https://docs.rustfs.com/en), le stockage de fichiers compatible S3, tournent dans Docker. `docker-compose.yml` les déclare pour [Docker Compose](https://docs.docker.com/compose/).
+[PostgreSQL](https://www.postgresql.org/docs/), [Redis](https://redis.io/docs/latest/), [Qdrant](https://qdrant.tech/documentation/), [RustFS](https://docs.rustfs.com/en), le stockage de fichiers compatible S3, et [Mailpit](https://mailpit.axllent.org/docs/), qui intercepte les courriels envoyés, tournent dans Docker. `docker-compose.yml` les déclare pour [Docker Compose](https://docs.docker.com/compose/).
 
 ## Dans csplab
 
 - Les [tâches mise](mise.md) démarrent les services dont elles ont besoin, et recréent un conteneur quand sa configuration a changé. `mise run services` les démarre tous.
 - `docker compose ps` affiche leur état, `docker compose logs -f postgresql` les journaux, et `docker compose stop` les arrête.
 - Le web et l'ingestion ont chacun leur base, `web` et `ingestion`, dans le même PostgreSQL.
+- En local, le web et Huey envoient les courriels à Mailpit au lieu de Scaleway. Ils sont lisibles sur http://localhost:8025.
 
 ## Remplir ou remplacer une base
 
@@ -32,6 +33,7 @@ Les tests du web partagent aussi le bucket de test de RustFS. `web:test`, `web:t
    "services:redis" = "true"
    "services:qdrant" = "true"
    "services:rustfs" = "true"
+   "services:mailpit" = "true"
    ```
 
 ## Changer un port

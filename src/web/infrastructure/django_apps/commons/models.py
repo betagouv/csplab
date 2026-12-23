@@ -6,6 +6,7 @@ from uuid import UUID
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
 from django.db.models import (
+    BooleanField,
     Case,
     CharField,
     Exists,
@@ -35,6 +36,7 @@ from infrastructure.django_apps.commons.enums import (
 )
 from infrastructure.django_apps.messagerie.models import ConversationModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
+from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
@@ -69,7 +71,12 @@ class AuditLogQuerySet(models.QuerySet):
                 object_type__in=[ObjectType.RECRUTEMENT, ObjectType.CANDIDATURE],
                 object_id__in=object_ids,
             )
-            .exclude(action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+            .exclude(
+                action__in=[
+                    AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                    AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+                ]
+            )
             .order_by("-occurred_at", "-id")
         )
 
@@ -82,7 +89,9 @@ class AuditLogQuerySet(models.QuerySet):
             .exclude(
                 action__in=[
                     AuditAction.ORGANISME_AGENTS_LISTED,
+                    AuditAction.ORGANISME_ETAPES_UPDATED,
                     AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                    AuditAction.RECRUTEMENT_ETAPES_UPDATED,
                 ]
             )
             .order_by("-occurred_at", "-id")
@@ -184,6 +193,37 @@ class AuditLogQuerySet(models.QuerySet):
                 Value(""),
             )
         )
+
+    def with_recrutement_titles(self) -> "AuditLogQuerySet":
+        recrutement = RecrutementModel.objects.filter(pk=OuterRef("object_id"))
+        return self.annotate(
+            recrutement_title=Coalesce(
+                Subquery(recrutement.values("offre__title")[:1]), Value("")
+            )
+        )
+
+    def without_recrutement_titles(self) -> "AuditLogQuerySet":
+        return self.annotate(recrutement_title=Value(""))
+
+    def with_note_access(self, agent_id) -> "AuditLogQuerySet":
+        notes = NoteModel.objects.active().visibles_par(agent_id)
+        return self.annotate(
+            is_note_accessible=Case(
+                When(
+                    details__type=AuditDetailType.NOTE,
+                    then=Exists(notes.filter(id=self._details_uuid("id"))),
+                ),
+                When(
+                    details__related_type=AuditRelatedType.NOTE,
+                    then=Exists(notes.filter(id=self._details_uuid("related_id"))),
+                ),
+                default=Value(False),
+                output_field=BooleanField(),
+            )
+        )
+
+    def without_note_access(self) -> "AuditLogQuerySet":
+        return self.annotate(is_note_accessible=Value(False))
 
     @staticmethod
     def _details_uuid(key: str) -> Cast:

@@ -3,6 +3,7 @@ from collections import Counter
 from http import HTTPStatus
 
 import pytest
+import time_machine
 from django.conf import settings
 from django.test import Client
 from django.urls import reverse
@@ -113,6 +114,18 @@ class TestApiChangelogView:
         ) in content
         checked = [t["value"] for t in response.context["types"] if t["checked"]]
         assert checked == ["retire"]
+
+    @time_machine.travel("2027-06-30T12:00:00+02:00")
+    def test_filters_upcoming_deprecations(self, db, client: Client):
+        response = client.get(
+            reverse("pages:api_changelog"), {"depreciation": "a_venir"}
+        )
+
+        content = response.content.decode()
+        assert 0 < response.context["count"] < response.context["total"]
+        assert 'id="3054-fin-oui-non-vacance-poste"' in content
+        assert 'href="/api/changelog.json?depreciation=a_venir"' in content
+        assert re.search(r'id="depreciation"[^>]*checked', content)
 
     @pytest.mark.parametrize(
         "query", [{"depuis": "hier"}, {"route": "GET /api/v1/zzz-injecte"}]

@@ -101,12 +101,13 @@ function canMoveDown(index: number): boolean {
   return isDraggable(props.items[index + 1], index + 1)
 }
 
-function createMoveUp(index: number) {
-  return () => tryReorder(index, index - 1)
-}
-
-function createMoveDown(index: number) {
-  return () => tryReorder(index, index + 1)
+function getMoveControls(index: number) {
+  return {
+    canMoveUp: canMoveUp(index),
+    canMoveDown: canMoveDown(index),
+    moveUp: () => tryReorder(index, index - 1),
+    moveDown: () => tryReorder(index, index + 1),
+  }
 }
 
 onMounted(() => {
@@ -177,11 +178,18 @@ onMounted(() => {
         <template #default="slotProps">
           <slot
             name="item"
-            v-bind="slotProps"
-            :can-move-up="canMoveUp(index)"
-            :can-move-down="canMoveDown(index)"
-            :move-up="createMoveUp(index)"
-            :move-down="createMoveDown(index)"
+            v-bind="{ ...slotProps, ...getMoveControls(index) }"
+          />
+        </template>
+        <template
+          v-if="$slots['item-actions']"
+          #actions
+        >
+          <slot
+            name="item-actions"
+            :item="item"
+            :index="index"
+            v-bind="getMoveControls(index)"
           />
         </template>
       </CspSortableListItem>

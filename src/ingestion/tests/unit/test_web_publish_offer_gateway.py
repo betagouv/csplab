@@ -19,7 +19,7 @@ from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.limit_date import LimitDate
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
 )
@@ -433,7 +433,7 @@ async def test_publish_serializes_job_vacancy(gateway, httpx_mock: HTTPXMock):
     offer = Offer(
         **{
             **MINIMAL_OFFER.__dict__,
-            "job_vacancy": JobVacancy.NON,
+            "job_vacancy": JobVacancyStatus.SUSCEPTIBLE_VACANT,
             "beginning_date": LimitDate(
                 value=datetime(2024, 6, 1, tzinfo=timezone.utc)
             ),
@@ -443,7 +443,7 @@ async def test_publish_serializes_job_vacancy(gateway, httpx_mock: HTTPXMock):
     await gateway.publish(PublishOfferInput(source_id=SOURCE_ID, offer=offer))
 
     body = json.loads(httpx_mock.get_requests()[0].content)
-    assert body["offres"][0]["vacance_poste"] == "NON"
+    assert body["offres"][0]["vacance_poste"] == "SUSCEPTIBLE_VACANT"
     assert (
         body["offres"][0]["publication"]["debut_vacance_poste"]
         == "2024-06-01T00:00:00Z"

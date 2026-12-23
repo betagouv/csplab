@@ -248,8 +248,6 @@ const meta = {
           Contenu principal du tiroir, placé dans le slot par défaut
         </p>
 
-        <div class="h-48" />
-
         <template #footer>
           <DialogClose as-child>
             <CspButton

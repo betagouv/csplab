@@ -172,6 +172,21 @@ def _delete_tag_as_superviseur(client, team, note):
     return AuditAction.NOTE_TAG_DETACHED
 
 
+def _note_access(body):
+    assert body["count"] == len(body["results"])
+    return [log["is_note_accessible"] for log in body["results"]]
+
+
+NOTE_LOGS = pytest.mark.parametrize(
+    ("action", "details"),
+    [
+        (AuditAction.NOTE_ADDED, _note_details),
+        (AuditAction.NOTE_TAG_ATTACHED, _tag_details),
+    ],
+    ids=["note", "tag"],
+)
+
+
 TAG_CHANGES = pytest.mark.parametrize(
     "change_tag",
     [_attach_tag, _remove_tag, _delete_tag_as_superviseur],
@@ -287,3 +302,69 @@ class TestPersonalNoteLogs:
         assert len(first["results"]) == LIMITED_PAGE_SIZE
         assert len(second["results"]) == TEAM_LOGS_COUNT - LIMITED_PAGE_SIZE
         assert second["next"] is None
+
+
+class TestNoteAccessInLogs:
+    @NOTE_LOGS
+    @pytest.mark.parametrize("reader", READERS)
+    @pytest.mark.parametrize("read_logs", [_candidature_logs, _recrutement_logs])
+    def test_every_member_opens_an_active_team_note(
+        self, api_client, team, action, details, reader, read_logs
+    ):
+        team.log(action, details(team.note()))
+
+        assert _note_access(read_logs(api_client, team, reader)) == [True]
+
+    @NOTE_LOGS
+    def test_the_author_opens_an_active_personal_note(
+        self, api_client, team, action, details
+    ):
+        team.log(action, details(team.note(est_privee=True)))
+
+        assert _note_access(_candidature_logs(api_client, team, "author")) == [True]
+
+    def test_another_member_cannot_open_a_personal_note(self, api_client, team):
+        team.log(AuditAction.NOTE_ADDED, _note_details(team.note(est_privee=True)))
+
+        assert _note_access(_candidature_logs(api_client, team, "contributeur")) == [
+            False
+        ]
+
+    @NOTE_LOGS
+    @pytest.mark.parametrize("est_privee", [False, True])
+    def test_a_deleted_note_cannot_be_opened(
+        self, api_client, team, action, details, est_privee
+    ):
+        note = team.note(est_privee=est_privee)
+        team.log(action, details(note))
+        note.supprimee_le = datetime(2026, 12, 1, tzinfo=UTC)
+        note.save(update_fields=["supprimee_le"])
+
+        assert _note_access(_candidature_logs(api_client, team, "author")) == [False]
+
+    def test_the_current_visibility_of_the_note_prevails(self, api_client, team):
+        team.log(AuditAction.NOTE_ADDED, _note_details(team.note(), is_private=True))
+
+        assert _note_access(_candidature_logs(api_client, team, "contributeur")) == [
+            True
+        ]
+
+    @pytest.mark.parametrize(
+        ("action", "details_type", "related_type"),
+        [
+            (AuditAction.CANDIDATURE_ETAPE_CHANGED, "etape", None),
+            (AuditAction.MESSAGE_CREATED, "message", "conversation"),
+            (AuditAction.DOCUMENT_ADDED, "document", "message"),
+        ],
+        ids=["etape", "message", "document"],
+    )
+    def test_a_log_without_note_cannot_open_one(
+        self, api_client, team, action, details_type, related_type
+    ):
+        note_id = str(team.note().id)
+        details = {"type": details_type, "id": note_id}
+        if related_type:
+            details |= {"related_type": related_type, "related_id": note_id}
+        team.log(action, details)
+
+        assert _note_access(_candidature_logs(api_client, team, "author")) == [False]

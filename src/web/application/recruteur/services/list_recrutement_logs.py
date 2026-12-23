@@ -49,6 +49,8 @@ def list_recrutement_logs(
         .with_member_names()
         .with_document_names()
         .with_conversation_subjects()
+        .without_recrutement_titles()
+        .with_note_access(utilisateur.username)
     )
     if event_types:
         logs = logs.of_event_types(event_types)

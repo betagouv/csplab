@@ -4,9 +4,9 @@ import { computed, ref, watch } from 'vue'
 import { errorText, hasErrorCode } from '@/api/errors'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import { useToast } from '@/composables/ui/useToast'
+import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 import { formatAgentLabel } from '@/features/agents/format'
 import { useAddAgentToOrganisme } from '../composables/useAddAgentToOrganisme'
-import { ROLE_LABELS } from '../constants/organisme'
 import AttachAgentForm from './AttachAgentForm.vue'
 
 const props = defineProps<{
@@ -23,7 +23,7 @@ const { addToast } = useToast()
 
 const emailError = ref('')
 
-const title = computed(() => props.role ? `Ajouter un ${ROLE_LABELS[props.role].toLowerCase()}` : 'Ajouter un utilisateur')
+const title = computed(() => props.role ? `Ajouter un ${ORGANISME_ROLE_LABELS[props.role].toLowerCase()}` : 'Ajouter un utilisateur')
 
 function resetSearch(): void {
   emailError.value = ''

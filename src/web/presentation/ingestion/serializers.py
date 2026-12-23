@@ -1,7 +1,11 @@
+from datetime import datetime
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pycountry
+from django.core.validators import RegexValidator
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
 from pydantic import ValidationError as PydanticValidationError
@@ -19,10 +23,11 @@ from referentiel.value_objects.diploma import Diploma
 from referentiel.value_objects.domaine_fonctionnel import DomaineFonctionnel
 from referentiel.value_objects.experience_level import ExperienceLevel
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
+from referentiel.value_objects.language import FRENCH_SIGN_LANGUAGE_CODE
 from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     OpenToMilitary,
     WorkingPlace,
@@ -69,11 +74,18 @@ ISO_639_1_CODES = frozenset(
     for language in pycountry.languages
     if hasattr(language, "alpha_2")
 )
+LANGUAGE_CODES = ISO_639_1_CODES | {FRENCH_SIGN_LANGUAGE_CODE}
 MAX_SPECIALISATIONS_PER_OFFER = 20
 MAX_SPECIALISATION_LENGTH = 255
 MAX_DIPLOMA_LENGTH = 255
+DEPRECATED_JOB_VACANCIES = {
+    "OUI": JobVacancyStatus.VACANT,
+    "NON": JobVacancyStatus.SUSCEPTIBLE_VACANT,
+}
+DEPRECATED_JOB_VACANCIES_END = datetime(2027, 7, 1, tzinfo=ZoneInfo("Europe/Paris"))
 INVALID_LANGUAGE_CODE = (
-    "Code de langue invalide, un code ISO 639-1 sur 2 lettres est attendu (ex. EN)."
+    "Code de langue invalide, un code ISO 639-1 sur 2 lettres (ex. EN) "
+    "ou FSL pour la langue des signes française est attendu."
 )
 DUPLICATE_LANGUAGE = "Chaque langue ne peut être citée qu'une fois."
 INVALID_SIRET = "SIRET invalide : 14 chiffres avec une clé de contrôle valide attendus."
@@ -656,6 +668,8 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 
 MAX_LOCALISATIONS_PER_OFFER = 50
+DEFAULT_POSITIONS_PER_OFFER = 1
+MAX_POSITIONS_PER_OFFER = 10
 
 INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
 
@@ -807,6 +821,7 @@ class OfferDetailResponseSerializer(serializers.Serializer):
     nature_offre = serializers.CharField(source="offer_nature", allow_null=True)
     type_contrat = serializers.SerializerMethodField()
     vacance_poste = serializers.CharField(source="job_vacancy", allow_null=True)
+    nombre_postes = serializers.IntegerField(source="position_count")
     profession = ProfessionResponseSerializer(source="*")
     url_offre = serializers.CharField(source="offer_url", allow_null=True)
     url_candidature = serializers.CharField(source="application_url", allow_null=True)
@@ -1230,9 +1245,16 @@ class DescriptionInputSerializer(serializers.Serializer):
 
 class LanguageInputSerializer(serializers.Serializer):
     iso_code = serializers.CharField(
-        max_length=2,
-        help_text="Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`), "
-        "enregistré en majuscules (`en` devient `EN`).",
+        max_length=3,
+        validators=[
+            RegexValidator(
+                r"^(?:[A-Za-z]{2}|[Ff][Ss][Ll])$", message=INVALID_LANGUAGE_CODE
+            )
+        ],
+        help_text="Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`). "
+        "Seule exception : `FSL` (ISO 639-3) pour la langue des signes française, "
+        "qui n'a pas de code ISO 639-1 ; c'est le seul code sur 3 lettres accepté. "
+        "Enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`).",
     )
     niveau = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in LanguageLevel],
@@ -1242,7 +1264,7 @@ class LanguageInputSerializer(serializers.Serializer):
 
     def validate_iso_code(self, value):
         iso_code = value.upper()
-        if iso_code not in ISO_639_1_CODES:
+        if iso_code not in LANGUAGE_CODES:
             raise serializers.ValidationError(INVALID_LANGUAGE_CODE)
         return iso_code
 
@@ -1587,11 +1609,28 @@ class OffersInputSerializer(serializers.Serializer):
         + ". Omis ou `null` si l'offre n'est pas soumise à contractualisation.",
     )
     vacance_poste = serializers.ChoiceField(
-        choices=[(c.name, c.value) for c in JobVacancy],
+        choices=[(c.name, c.value) for c in JobVacancyStatus]
+        + [
+            (deprecated, f"Déprécié, utiliser {c.name}")
+            for deprecated, c in DEPRECATED_JOB_VACANCIES.items()
+        ],
         allow_null=True,
         required=False,
-        help_text="`OUI` si le poste est vacant, `NON` s'il est susceptible d'être "
-        "vacant. Omis ou `null` si l'information n'est pas connue.",
+        help_text="Statut du poste : "
+        + ", ".join(f"`{c.name}` ({c.label.lower()})" for c in JobVacancyStatus)
+        + ". Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` "
+        "ni `NON` : ces valeurs sont dépréciées et seront rejetées à partir du "
+        f"{DEPRECATED_JOB_VACANCIES_END:%d/%m/%Y}. D'ici là, elles sont converties en "
+        "`VACANT` et `SUSCEPTIBLE_VACANT`.",
+    )
+    nombre_postes = serializers.IntegerField(
+        min_value=1,
+        max_value=MAX_POSITIONS_PER_OFFER,
+        default=DEFAULT_POSITIONS_PER_OFFER,
+        allow_null=True,
+        help_text="Nombre de postes à pourvoir avec cette offre, de 1 à "
+        f"{MAX_POSITIONS_PER_OFFER}. Omis ou `null`, il vaut "
+        f"{DEFAULT_POSITIONS_PER_OFFER}.",
     )
 
     description = DescriptionInputSerializer(
@@ -1632,6 +1671,20 @@ class OffersInputSerializer(serializers.Serializer):
     publication = PublicationInputSerializer(
         help_text="Dates de publication et de candidature de l'offre.",
     )
+
+    def validate_nombre_postes(self, value: int | None) -> int:
+        return DEFAULT_POSITIONS_PER_OFFER if value is None else value
+
+    def validate_vacance_poste(self, value: str | None) -> str | None:
+        if value not in DEPRECATED_JOB_VACANCIES:
+            return value
+        replacement = DEPRECATED_JOB_VACANCIES[value].name
+        if timezone.now() >= DEPRECATED_JOB_VACANCIES_END:
+            raise serializers.ValidationError(
+                f"`{value}` n'est plus accepté depuis le "
+                f"{DEPRECATED_JOB_VACANCIES_END:%d/%m/%Y} : utiliser `{replacement}`."
+            )
+        return replacement
 
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:
@@ -1728,6 +1781,7 @@ class OffersInputSerializer(serializers.Serializer):
             application_email=data.get("email_candidature"),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
+            position_count=data["nombre_postes"],
             criteria=criteria.to_dict() if criteria else None,
             conditions=conditions,
             contacts=list(data["contacts"]) if data.get("contacts") else None,

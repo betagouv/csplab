@@ -126,9 +126,14 @@ description = "Start RustFS (S3-compatible object storage)"
 depends = ["docker:up"]
 run = "bin/compose-up rustfs env.d/rustfs"
 
+[tasks."services:mailpit"]
+description = "Start Mailpit (catches outgoing emails, web UI on http://localhost:8025)"
+depends = ["docker:up"]
+run = "bin/compose-up mailpit"
+
 [tasks.services]
 description = "Start all docker services"
-depends = ["services:postgres", "services:redis", "services:qdrant", "services:rustfs"]
+depends = ["services:postgres", "services:redis", "services:qdrant", "services:rustfs", "services:mailpit"]
 
 [task_templates."review-app"]
 tools = { scalingo-cli = "1", gh = "2", gum = "0.17" }

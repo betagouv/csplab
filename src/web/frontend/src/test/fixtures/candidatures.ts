@@ -1,6 +1,7 @@
 import type { CandidatureParams } from '@/api/params'
 import type { UserOrganisme } from '@/api/utilisateur'
-import type { Activite, Candidat, CandidatureDetail, CandidatureListe, DocumentListe, KanbanColumn, MotifRefus, MotifRefusOption, Note, RecrutementListe } from '@/features/candidatures/types'
+import type { Activity } from '@/features/activities/types'
+import type { Candidat, CandidatureDetail, CandidatureListe, DocumentListe, KanbanColumn, MotifRefus, MotifRefusOption, Note, RecrutementListe } from '@/features/candidatures/types'
 import type { RecrutementDetail } from '@/features/recrutements/types'
 import type { components } from '@/types/api'
 
@@ -168,7 +169,7 @@ export const SECONDE_NOTE: Note = {
   publie_par_nom: 'Bernard',
 }
 
-export const ACTIVITE: Activite = {
+export const ACTIVITE: Activity = {
   utilisateur_id: NOTE.publie_par_id,
   utilisateur_prenom: NOTE.publie_par_prenom,
   utilisateur_nom: NOTE.publie_par_nom,
@@ -184,6 +185,8 @@ export const ACTIVITE: Activite = {
   membre_nom: '',
   document_name: '',
   conversation_subject: '',
+  recrutement_title: '',
+  is_note_accessible: false,
 }
 
 export function etapeChangeBody(etapeCibleUuid: string, candidatureUuids: string[], motifRefus?: MotifRefus): components['schemas']['PatchedChangerEtapeCandidatures'] {

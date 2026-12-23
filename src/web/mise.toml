@@ -42,7 +42,7 @@ django_launcher = ""
 [tasks.dev]
 alias = "web:dev"
 description = "Django dev server (HOST and PORT override the 127.0.0.1:8000 default)"
-depends = ["install:py", "build:styles", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+depends = ["install:py", "build:styles", "//:services:postgres", "//:services:redis", "//:services:rustfs", "//:services:mailpit"]
 shell = "bash -c"
 run = """
 {{ vars.django_launcher }} bash -c 'python manage.py runserver "${HOST:-127.0.0.1}:${PORT:-8000}" "$@"' --
@@ -63,7 +63,7 @@ python manage.py runserver
 [tasks.huey]
 alias = "web:huey"
 description = "Huey task queue"
-depends = ["install:py", "//:services:postgres", "//:services:redis"]
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:mailpit"]
 run = "python manage.py run_huey"
 
 [tasks.migrate]

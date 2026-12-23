@@ -22,11 +22,13 @@ from infrastructure.authentication.rate_throttle import DocumentationRateThrottl
 from presentation.api.authentication import UnauthenticatedMixin
 from presentation.api.changelog_api import (
     TYPE_LABELS,
+    UPCOMING_DEPRECATION,
     Filters,
     Fragment,
     TypeChangement,
     assemble,
     changelog_preview_markdown,
+    deprecations_markdown,
     entry_html,
     published_fragments,
     published_routes,
@@ -56,7 +58,14 @@ def _public_schema() -> dict:
 
 class PublicSchemaView(View):
     def get(self, request):
-        return JsonResponse(_public_schema())
+        schema = _public_schema()
+        # Not cached: a deprecation leaves the section on its date.
+        deprecations = {"description": deprecations_markdown(published_fragments())}
+        tags = [
+            tag | deprecations if tag["name"] == "depreciations" else tag
+            for tag in schema["tags"]
+        ]
+        return JsonResponse(schema | {"tags": tags})
 
 
 _MARKDOWN = "text/markdown; charset=utf-8"
@@ -89,6 +98,14 @@ _FILTER_PARAMETERS = [
         "depuis",
         OpenApiTypes.DATE,
         description="Changements publiés à partir de cette date (AAAA-MM-JJ).",
+    ),
+    OpenApiParameter(
+        "depreciation",
+        str,
+        enum=[UPCOMING_DEPRECATION],
+        description=(
+            "`a_venir` : seulement les dépréciations dont l'échéance n'est pas passée."
+        ),
     ),
 ]
 

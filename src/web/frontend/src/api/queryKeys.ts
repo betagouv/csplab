@@ -35,6 +35,12 @@ export const organismeKeys = {
   recrutementsArchives: (params: OrganismeParams) => {
     return [...organismeKeys.root(params), 'recrutements-archives'] as const
   },
+  activities: (params: OrganismeParams) => {
+    return [...organismeKeys.root(params), 'logs'] as const
+  },
+  activitiesPage: (params: OrganismeParams & { page: number }) => {
+    return [...organismeKeys.activities(params), params.page] as const
+  },
 }
 
 export const recrutementKeys = {
@@ -52,6 +58,12 @@ export const recrutementKeys = {
   },
   liste: (params: RecrutementParams) => {
     return [...recrutementKeys.root(params), 'liste'] as const
+  },
+  activities: (params: RecrutementParams) => {
+    return [...recrutementKeys.root(params), 'logs'] as const
+  },
+  activitiesPage: (params: RecrutementParams & { page: number }) => {
+    return [...recrutementKeys.activities(params), params.page] as const
   },
 }
 
