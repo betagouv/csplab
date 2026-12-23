@@ -32,6 +32,45 @@ describe('cspToaster', () => {
     expect(screen.getByRole('button', { name: 'Fermer' })).toHaveFocus()
   })
 
+  describe('on Escape while a modal drawer is open', () => {
+    async function renderToastOverDrawer() {
+      const user = setupUser()
+      render(withToaster(CspDrawer, { defaultOpen: true, title: 'Détail' }))
+      await screen.findByRole('dialog', { name: 'Détail' })
+      useToast().addToast({ title: 'Élément déplacé', action: { label: 'Annuler', onSelect: () => {} } })
+      await screen.findByRole('heading', { name: 'Élément déplacé' })
+      return user
+    }
+
+    it('closes only the toast when it has the focus', async () => {
+      const user = await renderToastOverDrawer()
+
+      await user.keyboard('{F8}{Tab}{Tab}{Escape}')
+
+      await vi.waitFor(() => expect(screen.queryByRole('heading', { name: 'Élément déplacé' })).not.toBeInTheDocument())
+      expect(screen.getByRole('dialog', { name: 'Détail' })).toBeInTheDocument()
+    })
+
+    it('closes nothing when the toast list has the focus', async () => {
+      const user = await renderToastOverDrawer()
+
+      await user.keyboard('{F8}{Escape}')
+      await nextTick()
+
+      expect(screen.getByRole('dialog', { name: 'Détail' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Élément déplacé' })).toBeInTheDocument()
+    })
+
+    it('closes only the drawer when it has the focus', async () => {
+      const user = await renderToastOverDrawer()
+
+      await user.keyboard('{Escape}')
+
+      await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Détail' })).not.toBeInTheDocument())
+      expect(screen.getByRole('heading', { name: 'Élément déplacé' })).toBeInTheDocument()
+    })
+  })
+
   describe('with a toast under the pointer', () => {
     beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())

@@ -37,7 +37,6 @@ const open = defineModel<boolean | undefined>('open')
         :align="align"
         :side="side"
         :side-offset="sideOffset"
-        :side-flip="sideFlip"
         @close-auto-focus="event => emit('closeAutoFocus', event)"
       >
         <template
