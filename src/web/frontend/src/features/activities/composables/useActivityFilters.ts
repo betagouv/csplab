@@ -1,13 +1,21 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
+import type { LocationQueryRaw } from 'vue-router'
 import type { ActivityEventType } from '../types'
-import { computed, ref, toValue, watch } from 'vue'
+import { computed, ref, toValue } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 export function useActivityFilters(availableTypes: ActivityEventType[]) {
   const route = useRoute()
   const router = useRouter()
 
-  const page = ref(1)
+  function updateQuery(query: LocationQueryRaw): void {
+    void router.push({ query: { ...route.query, ...query } })
+  }
+
+  const page = computed<number>({
+    get: () => Math.max(1, Number.parseInt(String(route.query.page)) || 1),
+    set: value => updateQuery({ page: value > 1 ? value : undefined }),
+  })
 
   const eventTypes = computed<ActivityEventType[]>({
     get: () => {
@@ -15,12 +23,10 @@ export function useActivityFilters(availableTypes: ActivityEventType[]) {
       return availableTypes.filter(type => requested.includes(type))
     },
     set: (types) => {
-      void router.push({ query: { ...route.query, event_type: types.length > 0 ? types : undefined } })
+      if (types.join() !== eventTypes.value.join()) {
+        updateQuery({ event_type: types.length > 0 ? types : undefined, page: undefined })
+      }
     },
-  })
-
-  watch(() => eventTypes.value.join(), () => {
-    page.value = 1
   })
 
   return { page, eventTypes }
