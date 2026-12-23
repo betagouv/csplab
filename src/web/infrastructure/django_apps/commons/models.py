@@ -35,6 +35,7 @@ from infrastructure.django_apps.commons.enums import (
 )
 from infrastructure.django_apps.messagerie.models import ConversationModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
+from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
@@ -184,6 +185,17 @@ class AuditLogQuerySet(models.QuerySet):
                 Value(""),
             )
         )
+
+    def with_recrutement_titles(self) -> "AuditLogQuerySet":
+        recrutement = RecrutementModel.objects.filter(pk=OuterRef("object_id"))
+        return self.annotate(
+            recrutement_title=Coalesce(
+                Subquery(recrutement.values("offre__title")[:1]), Value("")
+            )
+        )
+
+    def without_recrutement_titles(self) -> "AuditLogQuerySet":
+        return self.annotate(recrutement_title=Value(""))
 
     @staticmethod
     def _details_uuid(key: str) -> Cast:

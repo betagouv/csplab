@@ -37,6 +37,7 @@ def list_organisme_logs(
         .with_member_names()
         .with_document_names()
         .with_conversation_subjects()
+        .with_recrutement_titles()
     )
     if event_types:
         logs = logs.of_event_types(event_types)

@@ -6822,6 +6822,8 @@ components:
           type: string
         conversation_subject:
           type: string
+        recrutement_title:
+          type: string
       required:
       - actor_type
       - candidat_nom
@@ -6835,6 +6837,7 @@ components:
       - object_id
       - object_type
       - occurred_at
+      - recrutement_title
       - utilisateur_id
       - utilisateur_nom
       - utilisateur_prenom
@@ -6865,6 +6868,10 @@ components:
           type: string
         old_color:
           type: string
+        changed_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangedFieldsEnum'
         cause:
           $ref: '#/components/schemas/CauseEnum'
         is_private:
@@ -7189,6 +7196,16 @@ components:
       description: |-
         * `suppression` - Suppression de l'étiquette
         * `revocation` - Révocation du membre
+    ChangedFieldsEnum:
+      enum:
+      - nom
+      - versant
+      - gestion_ats
+      type: string
+      description: |-
+        * `nom` - Nom
+        * `versant` - Versant
+        * `gestion_ats` - Gestion dans l'ATS
     ChangerEtapeResultat:
       type: object
       properties:
