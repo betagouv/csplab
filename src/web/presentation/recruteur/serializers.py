@@ -547,6 +547,15 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
         ]
 
 
+class SoleResponsableRecrutementSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="offre_id")
+    title = serializers.CharField(source="offre.title")
+
+    class Meta:
+        model = RecrutementModel
+        fields = ["uuid", "title"]
+
+
 class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
     agent_id = serializers.UUIDField()
     role = serializers.ChoiceField(

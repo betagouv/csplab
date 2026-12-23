@@ -6,7 +6,10 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import status
 
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from domain.recruteur.value_objects.roles import (
+    AgentOrganismeRole,
+    AgentRecrutementRole,
+)
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel
@@ -44,6 +47,7 @@ OWN_ROLE_NOT_MODIFIABLE = {
         "Adressez-vous à un autre superviseur."
     ),
 }
+RESPONSABLE = AgentRecrutementRole.RESPONSABLE.value
 
 
 def _assert_invalid(response, field):
@@ -79,6 +83,25 @@ def _liaisons():
             "organisme_id", "agent_id", "role", "date_revocation"
         )
     )
+
+
+def _sole_responsable_url(organisme_id, agent_id):
+    return reverse(
+        "recruteur:organisme_parametres_agent_sole_responsable_recrutements",
+        kwargs={"organisme_uuid": str(organisme_id), "agent_uuid": str(agent_id)},
+    )
+
+
+def _organisme_with_agent(utilisateur):
+    _, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR,
+        utilisateur=utilisateur,
+    )
+    agent = OrganismeAgentDjangoFactory(
+        organisme=organisme,
+        role=AgentOrganismeRole.AGENT.value,
+    ).agent
+    return organisme, agent
 
 
 class TestOrganismeAgentsView:
@@ -1116,3 +1139,180 @@ class TestOrganismeAgentsView:
         assert response.json() == NOT_FOUND
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []
+
+
+class TestSoleResponsableRecrutementsView:
+    def test_anonymous_access_is_unauthorized(self, api_client):
+        url = _sole_responsable_url(ORGANISME_UUID, uuid4())
+
+        assert api_client.get(url).status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_lists_active_recrutements_of_which_agent_is_sole_responsable(
+        self, authenticated_client, test_user
+    ):
+        organisme, agent = _organisme_with_agent(test_user)
+        secretariat = RecrutementAgentDjangoFactory(
+            agent=agent,
+            role=RESPONSABLE,
+            recrutement__organisme=organisme,
+            recrutement__offre__title="Secrétaire de mairie",
+        ).recrutement
+        accueil = RecrutementAgentDjangoFactory(
+            agent=agent,
+            role=RESPONSABLE,
+            recrutement__organisme=organisme,
+            recrutement__offre__title="Chargé d'accueil",
+        ).recrutement
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == [
+            {"uuid": str(accueil.offre_id), "title": "Chargé d'accueil"},
+            {"uuid": str(secretariat.offre_id), "title": "Secrétaire de mairie"},
+        ]
+
+    def test_ignores_recrutement_with_another_responsable_even_pending(
+        self, authenticated_client, test_user
+    ):
+        organisme, agent = _organisme_with_agent(test_user)
+        recrutement = RecrutementAgentDjangoFactory(
+            agent=agent, role=RESPONSABLE, recrutement__organisme=organisme
+        ).recrutement
+        invite = RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            role=RESPONSABLE,
+            agent__utilisateur__first_name="",
+            agent__utilisateur__last_name="",
+        )
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert invite.agent.pending
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == []
+
+    def test_lists_recrutement_whose_other_responsable_is_revoked(
+        self, authenticated_client, test_user
+    ):
+        organisme, agent = _organisme_with_agent(test_user)
+        recrutement = RecrutementAgentDjangoFactory(
+            agent=agent, role=RESPONSABLE, recrutement__organisme=organisme
+        ).recrutement
+        RecrutementAgentDjangoFactory(
+            recrutement=recrutement,
+            role=RESPONSABLE,
+            date_revocation=timezone.now(),
+        )
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [entry["uuid"] for entry in response.json()] == [
+            str(recrutement.offre_id)
+        ]
+
+    def test_ignores_archived_recrutement_and_other_organisme(
+        self, authenticated_client, test_user
+    ):
+        organisme, agent = _organisme_with_agent(test_user)
+        RecrutementAgentDjangoFactory(
+            agent=agent,
+            role=RESPONSABLE,
+            recrutement__organisme=organisme,
+            recrutement__offre_archivee=True,
+        )
+        RecrutementAgentDjangoFactory(agent=agent, role=RESPONSABLE)
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == []
+
+    def test_ignores_recrutement_where_agent_is_not_an_active_responsable(
+        self, authenticated_client, test_user
+    ):
+        organisme, agent = _organisme_with_agent(test_user)
+        for role in (
+            AgentRecrutementRole.RECRUTEUR.value,
+            AgentRecrutementRole.CONTRIBUTEUR.value,
+        ):
+            RecrutementAgentDjangoFactory(
+                agent=agent, role=role, recrutement__organisme=organisme
+            )
+        RecrutementAgentDjangoFactory(
+            agent=agent,
+            role=RESPONSABLE,
+            recrutement__organisme=organisme,
+            date_revocation=timezone.now(),
+        )
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == []
+
+    def test_hidden_from_membre(self, authenticated_client, test_user):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.AGENT,
+            utilisateur=test_user,
+        )
+        agent = RecrutementAgentDjangoFactory(
+            role=RESPONSABLE, recrutement__organisme=organisme
+        ).agent
+        OrganismeAgentDjangoFactory(organisme=organisme, agent=agent)
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+
+    def test_hidden_from_non_member(self, authenticated_client):
+        organisme = OrganismeDjangoFactory()
+        agent = RecrutementAgentDjangoFactory(
+            role=RESPONSABLE, recrutement__organisme=organisme
+        ).agent
+        OrganismeAgentDjangoFactory(organisme=organisme, agent=agent)
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, agent.utilisateur_id)
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+
+    def test_unknown_organisme_returns_404(self, authenticated_client):
+        response = authenticated_client.get(
+            _sole_responsable_url(ORGANISME_UUID, uuid4())
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+
+    def test_own_recrutements_are_forbidden(self, authenticated_client, test_user):
+        agent, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        RecrutementAgentDjangoFactory(
+            agent=agent, role=RESPONSABLE, recrutement__organisme=organisme
+        )
+
+        response = authenticated_client.get(
+            _sole_responsable_url(organisme.id, test_user.username)
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == OWN_ROLE_NOT_MODIFIABLE
