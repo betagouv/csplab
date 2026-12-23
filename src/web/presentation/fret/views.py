@@ -228,7 +228,7 @@ class OrganismeExportView(OrganismeListView):
             sheet = workbook.add_worksheet("Organismes")
             sheet.write_row(0, 0, EXPORT_HEADER)
             for index, organisme in enumerate(self.get_queryset().iterator(), 1):
-                ancestors = organisme.ancestor_path[::2]
+                ancestors = organisme.tree_path[:-2:2]
                 sheet.write_row(
                     index,
                     0,
