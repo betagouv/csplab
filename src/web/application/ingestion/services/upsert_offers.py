@@ -8,6 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 from referentiel.value_objects.localisation import Localisation
 
+from application.commons.services.log_action import log_action
 from application.ingestion.services.offer_references import (
     duplicated_references,
     format_reference,
@@ -19,6 +20,7 @@ from domain.ingestion.exceptions.source_authorization_error import (
 from infrastructure.authentication.api_key_authentication import (
     IngestionApiKeyUser,
 )
+from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.referentiel.models.offer import (
     OfferModel,
     OfferStatus,
@@ -126,12 +128,15 @@ def upsert_offers(
             .only("id", "reference", *STATUS_FIELDS)
         }
         new_offers = []
+        republished_offers = []
         updated_offers = []
         for pending in accepted:
             offer = pending.offer
             if existing := existing_offers.get(offer.reference):
                 offer.id = existing.id
-                if not _is_republished(existing, offer):
+                if _is_republished(existing, offer):
+                    republished_offers.append(existing)
+                else:
                     for name in STATUS_FIELDS:
                         setattr(offer, name, getattr(existing, name))
                 offer.updated_at = timezone.now()
@@ -145,6 +150,21 @@ def upsert_offers(
             if updated_offers
             else 0
         )
+
+        for existing in republished_offers:
+            log_action(
+                actor_id=user.username if isinstance(user, UserModel) else None,
+                actor_type=ActorType.AGENT
+                if isinstance(user, UserModel)
+                else ActorType.SYSTEM,
+                object_type=ObjectType.OFFRE,
+                object_id=existing.id,
+                action=AuditAction.OFFRE_STATUS_CHANGED,
+                details={
+                    "status": OfferStatus.PUBLISHED,
+                    "old_status": existing.status,
+                },
+            )
 
         OfferLocalisationModel.objects.filter(
             offer_id__in=[pending.offer.id for pending in accepted]
