@@ -6,6 +6,7 @@ from uuid import UUID
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
 from django.db.models import (
+    BooleanField,
     Case,
     CharField,
     Exists,
@@ -196,6 +197,26 @@ class AuditLogQuerySet(models.QuerySet):
 
     def without_recrutement_titles(self) -> "AuditLogQuerySet":
         return self.annotate(recrutement_title=Value(""))
+
+    def with_note_access(self, agent_id) -> "AuditLogQuerySet":
+        notes = NoteModel.objects.active().visibles_par(agent_id)
+        return self.annotate(
+            is_note_accessible=Case(
+                When(
+                    details__type=AuditDetailType.NOTE,
+                    then=Exists(notes.filter(id=self._details_uuid("id"))),
+                ),
+                When(
+                    details__related_type=AuditRelatedType.NOTE,
+                    then=Exists(notes.filter(id=self._details_uuid("related_id"))),
+                ),
+                default=Value(False),
+                output_field=BooleanField(),
+            )
+        )
+
+    def without_note_access(self) -> "AuditLogQuerySet":
+        return self.annotate(is_note_accessible=Value(False))
 
     @staticmethod
     def _details_uuid(key: str) -> Cast:

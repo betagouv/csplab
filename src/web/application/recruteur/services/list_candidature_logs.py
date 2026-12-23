@@ -31,4 +31,5 @@ def list_candidature_logs(
         .with_document_names()
         .with_conversation_subjects()
         .without_recrutement_titles()
+        .with_note_access(utilisateur.username)
     )

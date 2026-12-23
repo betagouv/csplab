@@ -907,6 +907,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
     document_name = serializers.CharField()
     conversation_subject = serializers.CharField()
     recrutement_title = serializers.CharField()
+    is_note_accessible = serializers.BooleanField()
     details = AuditLogDetailsSerializer()
 
     class Meta:
@@ -928,6 +929,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "document_name",
             "conversation_subject",
             "recrutement_title",
+            "is_note_accessible",
         ]
 
 
