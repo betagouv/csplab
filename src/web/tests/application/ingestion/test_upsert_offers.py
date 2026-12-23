@@ -17,6 +17,8 @@ from domain.ingestion.exceptions.source_authorization_error import (
 from infrastructure.authentication.api_key_authentication import (
     IngestionApiKeyUser,
 )
+from infrastructure.django_apps.commons.enums import ActorType
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.referentiel.models.offer import (
     OfferModel,
     OfferStatus,
@@ -158,6 +160,9 @@ def test_unarchives_offer_and_makes_it_eligible_for_reindexing():
     archived.refresh_from_db()
     assert archived.archived_at is None
     assert archived.status == OfferStatus.PUBLISHED
+    log = AuditLogModel.objects.get(object_id=archived.id)
+    assert (log.actor_id, log.actor_type) == (None, ActorType.SYSTEM)
+    assert log.details == {"status": "publiee", "old_status": "archivee"}
     assert archived.updated_at > archived.processed_at
 
 
@@ -190,6 +195,9 @@ def test_republishes_only_an_ended_offer_sent_with_a_later_end(
     assert offer.status == status
     assert (offer.status_changed_at == changed_at) is (
         status == OfferStatus.UNPUBLISHED
+    )
+    assert AuditLogModel.objects.filter(object_id=offer.id).exists() is (
+        status == OfferStatus.PUBLISHED
     )
 
 

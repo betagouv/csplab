@@ -14,10 +14,7 @@ from referentiel.exceptions.offer_errors import (
 from domain.ingestion.repositories.ingestion_offers_repository_interface import (
     IIngestionOffersRepository,
 )
-from infrastructure.django_apps.referentiel.models.offer import (
-    OfferModel,
-    OfferStatus,
-)
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.mappers.offer_mapper import OfferMapper
 
 
@@ -96,21 +93,5 @@ class PostgresOffersRepository(IIngestionOffersRepository):
             return OfferModel.objects.filter(
                 id__in=[obj.id for obj in offers_list]
             ).update(processing=False)
-        except Exception as e:
-            raise DatabaseError(f"Database error during update: {str(e)}") from e
-
-    def mark_as_archived(self, offers_list: List[Offer]) -> int:
-        try:
-            now = timezone.now()
-            return (
-                OfferModel.objects.actives()
-                .filter(id__in=[obj.id for obj in offers_list])
-                .update(
-                    status=OfferStatus.ARCHIVED,
-                    status_changed_at=now,
-                    unpublication_reason=None,
-                    archived_at=now,
-                )
-            )
         except Exception as e:
             raise DatabaseError(f"Database error during update: {str(e)}") from e

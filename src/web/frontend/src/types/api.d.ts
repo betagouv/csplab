@@ -694,9 +694,10 @@ export interface components {
         /**
          * @description * `agent` - Agent
          *     * `candidat` - Candidat
+         *     * `systeme` - Système
          * @enum {string}
          */
-        ActorTypeEnum: "agent" | "candidat";
+        ActorTypeEnum: "agent" | "candidat" | "systeme";
         AddTag: {
             /** Format: uuid */
             tag_uuid: string;
@@ -767,7 +768,7 @@ export interface components {
         AuditDetailTypeEnum: "tag" | "agent" | "etape" | "note" | "message" | "document" | "conversation";
         AuditLog: {
             /** Format: uuid */
-            utilisateur_id: string;
+            utilisateur_id: string | null;
             utilisateur_prenom: string;
             utilisateur_nom: string;
             actor_type: components["schemas"]["ActorTypeEnum"];

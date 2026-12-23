@@ -262,7 +262,7 @@ class AuditLogQuerySet(models.QuerySet):
 class AuditLogModel(BaseDatedModel):
     event_id = models.UUIDField(db_index=True, null=True)
     occurred_at = models.DateTimeField()
-    actor_id = models.UUIDField()
+    actor_id = models.UUIDField(null=True, blank=True)
     actor_type = models.CharField(max_length=10, choices=ActorType.choices)
     action = models.CharField(max_length=255, choices=AuditAction.choices)
     object_type = models.CharField(max_length=20, choices=ObjectType.choices)
@@ -291,6 +291,11 @@ class AuditLogModel(BaseDatedModel):
             models.CheckConstraint(
                 condition=Q(actor_type__in=ActorType.values),
                 name="audit_logs_actor_type_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(actor_type=ActorType.SYSTEM, actor_id__isnull=True)
+                | (~Q(actor_type=ActorType.SYSTEM) & Q(actor_id__isnull=False)),
+                name="audit_logs_only_system_has_no_actor",
             ),
         ]
 

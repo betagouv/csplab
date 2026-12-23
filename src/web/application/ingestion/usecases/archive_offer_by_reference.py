@@ -1,8 +1,11 @@
+from contextlib import suppress
+
 from ddd.usecase_interface import IUsecase
 
 from application.ingestion.interfaces.archive_offer_by_reference_input import (
     ArchiveOfferByReferenceInput,
 )
+from application.recruteur.services.change_offre_status import change_offre_status
 from domain.identite.repositories.utilisateur_repository_interface import (
     IUtilisateurRepository,
 )
@@ -17,6 +20,8 @@ from domain.ingestion.repositories.user_source_repository_interface import (
     IUserSourceRepository,
 )
 from domain.ingestion.repositories.vector_repository_interface import IVectorRepository
+from domain.recruteur.errors.offre_errors import OffreTransitionRefused
+from infrastructure.django_apps.referentiel.models.offer import OfferStatus
 
 
 class ArchiveOfferByReferenceUsecase(IUsecase[ArchiveOfferByReferenceInput, None]):
@@ -51,4 +56,10 @@ class ArchiveOfferByReferenceUsecase(IUsecase[ArchiveOfferByReferenceInput, None
             raise VectorDeletionError(
                 [error["entity_id"] for error in result["errors"]]
             )
-        self.offers_repository.mark_as_archived([offer])
+        # Archiving an archived offer again succeeds without any change
+        with suppress(OffreTransitionRefused):
+            change_offre_status(
+                offre_id=offer.id,
+                status=OfferStatus.ARCHIVED,
+                actor_id=input_data.utilisateur_username,
+            )
