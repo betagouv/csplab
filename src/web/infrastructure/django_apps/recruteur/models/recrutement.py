@@ -5,6 +5,7 @@ from django.db.models import (
     BooleanField,
     Case,
     Count,
+    Exists,
     F,
     Max,
     OuterRef,
@@ -126,6 +127,14 @@ class RecrutementQuerySet(models.QuerySet):
         return self.filter(
             agents_liaisons__agent_id=str(agent_id),
             agents_liaisons__date_revocation__isnull=True,
+        )
+
+    def by_sole_responsable(self, agent_id) -> "RecrutementQuerySet":
+        responsables = RecrutementAgentModel.objects.responsables().filter(
+            recrutement=OuterRef("pk")
+        )
+        return self.filter(Exists(responsables.filter(agent_id=agent_id))).exclude(
+            Exists(responsables.exclude(agent_id=agent_id))
         )
 
     def with_offre(self) -> "RecrutementQuerySet":
