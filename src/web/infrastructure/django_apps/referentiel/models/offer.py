@@ -26,6 +26,10 @@ from referentiel.value_objects.offer_nature import OfferNature
 from referentiel.value_objects.region import Region
 from referentiel.value_objects.verse import Verse
 
+from domain.recruteur.errors.offre_errors import (
+    OffreOutsidePublicationWindow,
+    OffreTransitionRefused,
+)
 from infrastructure.django_apps.ingestion.models.source import SourceModel
 from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
     TalentsoftOrganismeModel,
@@ -66,6 +70,14 @@ class OfferStatus(models.TextChoices):
 class UnpublicationReason(models.TextChoices):
     PAUSED = "pause", "En pause"
     ENDED = "date_fin", "Publication terminée"
+
+
+ALLOWED_TRANSITIONS: dict[str, set[OfferStatus]] = {
+    OfferStatus.DRAFT: {OfferStatus.PUBLISHED},
+    OfferStatus.PUBLISHED: {OfferStatus.UNPUBLISHED, OfferStatus.ARCHIVED},
+    OfferStatus.UNPUBLISHED: {OfferStatus.PUBLISHED, OfferStatus.ARCHIVED},
+    OfferStatus.ARCHIVED: set(),
+}
 
 
 class OfferQuerySet(models.QuerySet):
@@ -368,3 +380,22 @@ class OfferModel(BaseDatedModel):
         return end is not None and timezone.localdate(end, PARIS) < timezone.localdate(
             timezone=PARIS
         )
+
+    def change_status(
+        self,
+        status: OfferStatus,
+        unpublication_reason: UnpublicationReason | None = None,
+    ) -> None:
+        if status not in ALLOWED_TRANSITIONS[self.status]:
+            raise OffreTransitionRefused(self.status, status)
+        now = timezone.now()
+        if status == OfferStatus.PUBLISHED and (
+            timezone.localdate(self.publication_date, PARIS)
+            > timezone.localdate(now, PARIS)
+            or self.publication_ended
+        ):
+            raise OffreOutsidePublicationWindow()
+        self.status = status
+        self.status_changed_at = now
+        self.unpublication_reason = unpublication_reason
+        self.archived_at = now if status == OfferStatus.ARCHIVED else None

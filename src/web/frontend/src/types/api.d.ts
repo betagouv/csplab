@@ -805,6 +805,9 @@ export interface components {
             is_private?: boolean;
             rejection_reason?: components["schemas"]["MotifRefusEnum"];
             old_rejection_reason?: string;
+            status?: components["schemas"]["StatusEnum"];
+            old_status?: string;
+            unpublication_reason?: components["schemas"]["UnpublicationReasonEnum"];
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -1153,13 +1156,14 @@ export interface components {
          *     * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
          *     * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
          *     * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+         *     * `OffreStatutModifie` - Statut de l'offre modifié
          *     * `ProfilAgentCree` - Profil agent créé
          *     * `ProfilCandidatCree` - Profil candidat créé
          *     * `CompteApiDesactive` - Compte API désactivé
          *     * `JetonsApiRevoques` - Jetons API révoqués
          * @enum {string}
          */
-        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
+        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleRevoque" | "OffreStatutModifie" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
         GenericError: {
             error: string;
         };
@@ -1221,11 +1225,12 @@ export interface components {
          * @description * `organisme` - Organisme
          *     * `recrutement` - Recrutement
          *     * `candidature` - Candidature
+         *     * `offre` - Offre
          *     * `utilisateur` - Utilisateur
          *     * `legacy` - Ancien journal
          * @enum {string}
          */
-        ObjectTypeEnum: "organisme" | "recrutement" | "candidature" | "utilisateur" | "legacy";
+        ObjectTypeEnum: "organisme" | "recrutement" | "candidature" | "offre" | "utilisateur" | "legacy";
         OffreLocalisation: {
             zone_geographique: string;
             pays: string;
@@ -1570,6 +1575,14 @@ export interface components {
             reussites: string[];
             echecs: components["schemas"]["RecrutementEchec"][];
         };
+        /**
+         * @description * `brouillon` - Brouillon
+         *     * `publiee` - Publiée
+         *     * `depubliee` - Dépubliée
+         *     * `archivee` - Archivée
+         * @enum {string}
+         */
+        StatusEnum: "brouillon" | "publiee" | "depubliee" | "archivee";
         Tag: {
             /** Format: uuid */
             uuid: string;
@@ -1603,6 +1616,12 @@ export interface components {
          * @enum {string}
          */
         TypeEnum: "cv" | "lettre_motivation" | "piece_justificative" | "autre";
+        /**
+         * @description * `pause` - En pause
+         *     * `date_fin` - Publication terminée
+         * @enum {string}
+         */
+        UnpublicationReasonEnum: "pause" | "date_fin";
         UpdateAgentOrganisme: {
             /** Format: uuid */
             agent_id: string;

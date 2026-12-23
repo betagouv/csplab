@@ -6883,6 +6883,12 @@ components:
           $ref: '#/components/schemas/MotifRefusEnum'
         old_rejection_reason:
           type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        old_status:
+          type: string
+        unpublication_reason:
+          $ref: '#/components/schemas/UnpublicationReasonEnum'
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -7638,6 +7644,7 @@ components:
       - AgentOrganismeRoleAttache
       - AgentOrganismeRoleModifie
       - AgentOrganismeRoleRevoque
+      - OffreStatutModifie
       - ProfilAgentCree
       - ProfilCandidatCree
       - CompteApiDesactive
@@ -7683,6 +7690,7 @@ components:
         * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
         * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
         * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+        * `OffreStatutModifie` - Statut de l'offre modifié
         * `ProfilAgentCree` - Profil agent créé
         * `ProfilCandidatCree` - Profil candidat créé
         * `CompteApiDesactive` - Compte API désactivé
@@ -7819,6 +7827,7 @@ components:
       - organisme
       - recrutement
       - candidature
+      - offre
       - utilisateur
       - legacy
       type: string
@@ -7826,6 +7835,7 @@ components:
         * `organisme` - Organisme
         * `recrutement` - Recrutement
         * `candidature` - Candidature
+        * `offre` - Offre
         * `utilisateur` - Utilisateur
         * `legacy` - Ancien journal
     OffreLocalisation:
@@ -8582,6 +8592,18 @@ components:
       required:
       - echecs
       - reussites
+    StatusEnum:
+      enum:
+      - brouillon
+      - publiee
+      - depubliee
+      - archivee
+      type: string
+      description: |-
+        * `brouillon` - Brouillon
+        * `publiee` - Publiée
+        * `depubliee` - Dépubliée
+        * `archivee` - Archivée
     Tag:
       type: object
       properties:
@@ -8664,6 +8686,14 @@ components:
         * `lettre_motivation` - Lettre de motivation
         * `piece_justificative` - Pièce justificative
         * `autre` - Autre
+    UnpublicationReasonEnum:
+      enum:
+      - pause
+      - date_fin
+      type: string
+      description: |-
+        * `pause` - En pause
+        * `date_fin` - Publication terminée
     UpdateAgentOrganisme:
       type: object
       properties:
