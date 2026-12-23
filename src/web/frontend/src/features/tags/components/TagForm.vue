@@ -7,7 +7,7 @@ import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspLabel from '@/components/base/CspLabel/CspLabel.vue'
 import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import { labelOptions } from '@/utils/options'
-import { DEFAULT_TAG_COLOR, TAG_CATEGORY_OPTIONS_ORDER, TAG_CATEGORY_TEXTS, TAG_COLOR_LABELS, TAG_COLOR_PALETTE, TAG_NAME_MAX_LENGTH } from '../constants/tag'
+import { DEFAULT_TAG_COLOR, TAG_CATEGORIES, TAG_CATEGORY_TEXTS, TAG_COLOR_LABELS, TAG_COLOR_PALETTE, TAG_NAME_MAX_LENGTH } from '../constants/tag'
 
 const props = defineProps<{
   category: TagCategory
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 
 const FORBIDDEN_CHARACTERS = /[<>\p{Extended_Pictographic}]/u
 
-const CATEGORY_OPTIONS = TAG_CATEGORY_OPTIONS_ORDER.map(value => ({ value, label: TAG_CATEGORY_TEXTS[value].option }))
+const CATEGORY_OPTIONS = TAG_CATEGORIES.map(value => ({ value, label: TAG_CATEGORY_TEXTS[value].title }))
 
 const COLOR_OPTIONS = labelOptions(TAG_COLOR_LABELS)
 
@@ -85,7 +85,7 @@ const formId = useId()
         Type d'étiquette
       </p>
       <p class="tag-form__field-value">
-        {{ TAG_CATEGORY_TEXTS[tag.category].option }}
+        {{ TAG_CATEGORY_TEXTS[tag.category].title }}
       </p>
     </div>
     <CspRadioGroup
