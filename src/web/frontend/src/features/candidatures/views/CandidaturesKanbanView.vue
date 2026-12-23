@@ -108,7 +108,7 @@ function handleMove({ sourceColumnId, targetColumnId, cardId }: KanbanDropEvent)
     [candidature.candidat],
     (motifRefus) => {
       markKanbanCardMoved(boardId.value, cardId)
-      void changeEtape({ etapeCibleUuid: targetColumnId, candidatureUuids: [cardId], motifRefus }, [candidature.candidat])
+      void changeEtape({ etapeCibleUuid: targetColumnId, candidatureUuids: [cardId], motifRefus }, { candidats: [candidature.candidat] })
     },
   )
 }
@@ -134,7 +134,7 @@ function handleConfirmBatchMove(targetEtapeUuid: string): void {
 function applyBatchMove(targetEtapeUuid: string, motifRefus?: MotifRefus): void {
   const candidatureUuids = [...selectedCandidatureUuids.value]
   if (candidatureUuids.length > 0) {
-    void changeEtape({ etapeCibleUuid: targetEtapeUuid, candidatureUuids, motifRefus }, selectedCandidats.value)
+    void changeEtape({ etapeCibleUuid: targetEtapeUuid, candidatureUuids, motifRefus }, { candidats: selectedCandidats.value })
   }
 
   clearSelection()
