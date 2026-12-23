@@ -81,8 +81,8 @@ class OrganismeQuerySet(models.QuerySet):
             number_agents=_count_subquery(agents.active()),
             number_published_offers=_count_subquery(
                 recrutement_model._default_manager.filter(
-                    organisme_id=OuterRef("pk"), offre__archived_at__isnull=True
-                )
+                    organisme_id=OuterRef("pk")
+                ).exclude(offre__status="archivee")
             ),
             max_agent_updated=Subquery(
                 agents.order_by("-updated_at").values("updated_at")[:1]

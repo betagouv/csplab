@@ -14,7 +14,10 @@ from referentiel.exceptions.offer_errors import (
 from domain.ingestion.repositories.ingestion_offers_repository_interface import (
     IIngestionOffersRepository,
 )
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+)
 from infrastructure.mappers.offer_mapper import OfferMapper
 
 
@@ -63,7 +66,8 @@ class PostgresOffersRepository(IIngestionOffersRepository):
     @transaction.atomic
     def get_pending_processing(self, limit: int = 1000) -> List[Offer]:
         qs = (
-            OfferModel.objects.filter(archived_at__isnull=True, processing=False)
+            OfferModel.objects.actives()
+            .filter(processing=False)
             .filter(Q(processed_at__isnull=True) | Q(updated_at__gt=F("processed_at")))
             .select_for_update(of=("self",), skip_locked=True)[:limit]
         )
@@ -97,8 +101,16 @@ class PostgresOffersRepository(IIngestionOffersRepository):
 
     def mark_as_archived(self, offers_list: List[Offer]) -> int:
         try:
-            return OfferModel.objects.filter(
-                archived_at__isnull=True, id__in=[obj.id for obj in offers_list]
-            ).update(archived_at=timezone.now())
+            now = timezone.now()
+            return (
+                OfferModel.objects.actives()
+                .filter(id__in=[obj.id for obj in offers_list])
+                .update(
+                    status=OfferStatus.ARCHIVED,
+                    status_changed_at=now,
+                    unpublication_reason=None,
+                    archived_at=now,
+                )
+            )
         except Exception as e:
             raise DatabaseError(f"Database error during update: {str(e)}") from e
