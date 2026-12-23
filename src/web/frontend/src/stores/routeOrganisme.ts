@@ -41,6 +41,8 @@ export function useRouteOrganisme() {
 
   const organismeActions = computed(() => organisme.value?.authorized_actions ?? nonMemberOrganisme.data.value?.authorized_actions)
 
+  const actionsKnown = computed(() => organismeActions.value !== undefined)
+
   const actionsPending = computed(() => readsNonMemberActions.value && nonMemberOrganisme.isPending.value)
 
   function canOnOrganisme(action: AuthorizedAction): boolean {
@@ -53,6 +55,7 @@ export function useRouteOrganisme() {
     routeOrganismeUuid,
     organismeUuid,
     organisme,
+    actionsKnown,
     actionsPending,
     nonMemberOrganisme: nonMemberOrganisme.data,
     canOnOrganisme,

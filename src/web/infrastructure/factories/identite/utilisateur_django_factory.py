@@ -13,7 +13,7 @@ class UtilisateurDjangoFactory(DjangoModelFactory):
         skip_postgeneration_save = True
 
     username = factory.LazyFunction(uuid4)
-    email = factory.LazyAttribute(lambda o: f"{o.username}@example.org")
+    email = factory.LazyAttribute(lambda o: f"{o.username}@example.com")
     first_name = factory.Faker("first_name", locale="fr_FR")
     last_name = factory.Faker("last_name", locale="fr_FR")
     is_staff = False

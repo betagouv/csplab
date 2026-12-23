@@ -30,7 +30,7 @@ from presentation.api.serializers import (
     TokenErrorSerializer,
     generic_response_format,
 )
-from presentation.commons.conditional_get import ConditionalGetMixin
+from presentation.commons.conditional_get import NoStoreMixin
 from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.recruteur.serializers import (
     CreateNoteSerializer,
@@ -88,7 +88,7 @@ class NoteBaseView(SessionApiMixin, APIView):
         },
     ),
 )
-class CandidatureNotesView(ConditionalGetMixin, NoteBaseView, ListAPIView):
+class CandidatureNotesView(NoStoreMixin, NoteBaseView, ListAPIView):
     serializer_class = NoteSerializer
     pagination_class = TaillePageNumberPagination
 

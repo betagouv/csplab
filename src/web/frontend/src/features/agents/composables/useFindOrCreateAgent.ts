@@ -8,8 +8,8 @@ import { createAgent, searchAgentByEmail } from '../api'
 export type AgentSearchStatus = 'idle' | 'found' | 'not-found'
 
 interface FindOrCreateAgentOptions<TVariables, TResult> {
-  action: (agent: AgentRecherche, variables: TVariables) => Promise<TResult>
-  onSettled: () => unknown
+  action: (agent: AgentRecherche, variables: TVariables, organismeUuid: string) => Promise<TResult>
+  onSettled: (organismeUuid: string) => unknown
 }
 
 export function useFindOrCreateAgent<TVariables, TResult>(
@@ -50,11 +50,11 @@ export function useFindOrCreateAgent<TVariables, TResult>(
     mutation: (payload: CreateAgentPayload) => createAgent(payload),
   })
 
-  async function resolve(): Promise<AgentRecherche> {
+  async function resolve(organismeId: string): Promise<AgentRecherche> {
     if (status.value === 'not-found') {
       const agent = await createMutation.mutateAsync({
         email: searchedEmail.value,
-        organisme_id: toValue(organismeUuid),
+        organisme_id: organismeId,
       })
       foundAgent.value = agent
       status.value = 'found'
@@ -67,14 +67,15 @@ export function useFindOrCreateAgent<TVariables, TResult>(
   }
 
   const actionMutation = useMutation({
-    mutation: ({ agent, variables }: { agent: AgentRecherche, variables: TVariables }) =>
-      options.action(agent, variables),
-    onSettled: options.onSettled,
+    mutation: ({ agent, variables, organismeId }: { agent: AgentRecherche, variables: TVariables, organismeId: string }) =>
+      options.action(agent, variables, organismeId),
+    onSettled: (_data, _error, { organismeId }) => options.onSettled(organismeId),
   })
 
   async function run(variables: TVariables): Promise<TResult> {
-    const agent = await resolve()
-    return actionMutation.mutateAsync({ agent, variables })
+    const organismeId = toValue(organismeUuid)
+    const agent = await resolve(organismeId)
+    return actionMutation.mutateAsync({ agent, variables, organismeId })
   }
 
   const submitting = computed(() => createMutation.isLoading.value || actionMutation.isLoading.value)

@@ -108,6 +108,16 @@ def _note_actors(candidature_id, note_id) -> list:
     )
 
 
+def _note_details(candidature_id, note_id) -> list[dict]:
+    return list(
+        AuditLogModel.objects.filter(
+            object_type=ObjectType.CANDIDATURE,
+            object_id=candidature_id,
+            details__id=str(note_id),
+        ).values_list("details", flat=True)
+    )
+
+
 def _note_detail_url(organisme_id, recrutement_id, candidature_id, note_id) -> str:
     return reverse(
         "recruteur:candidature_note_detail",
@@ -194,6 +204,22 @@ class TestCandidatureNotesView:
         assert data[0]["publie_par_id"] == str(note.publie_par_id)
         assert data[0]["publie_par_prenom"] == note.publie_par.utilisateur.first_name
         assert data[0]["publie_par_nom"] == note.publie_par.utilisateur.last_name
+
+    def test_response_is_not_stored_by_the_browser(
+        self, authenticated_client, test_user
+    ):
+        _, organisme, recrutement, candidature = (
+            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
+        )
+        NoteDjangoFactory(candidature=candidature)
+
+        response = authenticated_client.get(
+            _notes_url(organisme.id, recrutement.pk, candidature.id)
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert not response.has_header("ETag")
+        assert set(response["Cache-Control"].split(", ")) == {"private", "no-store"}
 
     def test_post_creates_and_persists_the_note(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -455,8 +481,9 @@ class TestCandidatureNotesView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["count"] == NB_NOTES_N_PLUS_UN
 
-    def test_post_creates_and_logs_a_private_note(
-        self, authenticated_client, test_user
+    @pytest.mark.parametrize("est_privee", [False, True])
+    def test_post_creates_and_logs_a_note(
+        self, authenticated_client, test_user, est_privee
     ):
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
@@ -464,16 +491,19 @@ class TestCandidatureNotesView:
 
         response = authenticated_client.post(
             _notes_url(organisme.id, recrutement.pk, candidature.id),
-            data={"message": "Pour moi", "est_privee": True},
+            data={"message": "Pour moi", "est_privee": est_privee},
             format="json",
         )
 
         assert response.status_code == status.HTTP_201_CREATED
-        assert response.json()["est_privee"] is True
+        assert response.json()["est_privee"] is est_privee
         note_id = response.json()["uuid"]
-        assert NoteModel.objects.get(id=note_id).est_privee is True
+        assert NoteModel.objects.get(id=note_id).est_privee is est_privee
         assert _note_events(candidature.id, note_id) == ["NoteAjoutee"]
         assert _note_actors(candidature.id, note_id) == [(test_user.username, "agent")]
+        assert _note_details(candidature.id, note_id) == [
+            {"type": "note", "id": note_id, "is_private": est_privee}
+        ]
 
     def test_ignores_notes_of_other_candidatures(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -753,12 +783,13 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert NoteModel.objects.get(id=note.id).supprimee_le is not None
 
-    def test_delete_logs_a_private_note(self, authenticated_client, test_user):
+    @pytest.mark.parametrize("est_privee", [False, True])
+    def test_delete_logs_the_note(self, authenticated_client, test_user, est_privee):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
         note = NoteDjangoFactory(
-            candidature=candidature, publie_par=agent, est_privee=True
+            candidature=candidature, publie_par=agent, est_privee=est_privee
         )
 
         response = authenticated_client.delete(
@@ -769,6 +800,9 @@ class TestCandidatureNoteDetailView:
         assert NoteModel.objects.get(id=note.id).supprimee_le is not None
         assert _note_events(candidature.id, note.id) == ["NoteSupprimee"]
         assert _note_actors(candidature.id, note.id) == [(test_user.username, "agent")]
+        assert _note_details(candidature.id, note.id) == [
+            {"type": "note", "id": str(note.id), "is_private": est_privee}
+        ]
 
     def test_patch_without_est_privee_keeps_note_private(
         self, authenticated_client, test_user
@@ -790,6 +824,9 @@ class TestCandidatureNoteDetailView:
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
         assert _note_events(candidature.id, note.id) == ["NoteEditee"]
+        assert _note_details(candidature.id, note.id) == [
+            {"type": "note", "id": str(note.id), "is_private": True}
+        ]
         assert _note_actors(candidature.id, note.id) == [(test_user.username, "agent")]
 
     def test_patch_shares_a_private_note(self, authenticated_client, test_user):
@@ -810,10 +847,11 @@ class TestCandidatureNoteDetailView:
         assert response.json()["est_privee"] is False
         assert NoteModel.objects.get(id=note.id).est_privee is False
         assert _note_events(candidature.id, note.id) == ["NotePartagee"]
+        assert _note_details(candidature.id, note.id) == [
+            {"type": "note", "id": str(note.id), "is_private": False}
+        ]
 
-    def test_patch_keeps_a_team_note_for_me_and_logs_an_edit(
-        self, authenticated_client, test_user
-    ):
+    def test_patch_makes_a_team_note_personal(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
@@ -828,7 +866,10 @@ class TestCandidatureNoteDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteUnshared"]
+        assert _note_details(candidature.id, note.id) == [
+            {"type": "note", "id": str(note.id), "is_private": True}
+        ]
 
     def test_patch_team_note_staying_shared_logs_an_edit(
         self, authenticated_client, test_user
@@ -922,9 +963,7 @@ class TestCandidatureNoteVisibiliteView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
-    def test_keeps_a_team_note_for_me_and_logs_an_edit(
-        self, authenticated_client, test_user
-    ):
+    def test_makes_a_team_note_personal(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
@@ -939,7 +978,10 @@ class TestCandidatureNoteVisibiliteView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["est_privee"] is True
         assert NoteModel.objects.get(id=note.id).est_privee is True
-        assert _note_events(candidature.id, note.id) == ["NoteEditee"]
+        assert _note_events(candidature.id, note.id) == ["NoteUnshared"]
+        assert _note_details(candidature.id, note.id) == [
+            {"type": "note", "id": str(note.id), "is_private": True}
+        ]
 
     def test_shares_a_private_note(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -959,6 +1001,9 @@ class TestCandidatureNoteVisibiliteView:
         assert response.json()["est_privee"] is False
         assert NoteModel.objects.get(id=note.id).est_privee is False
         assert _note_events(candidature.id, note.id) == ["NotePartagee"]
+        assert _note_details(candidature.id, note.id) == [
+            {"type": "note", "id": str(note.id), "is_private": False}
+        ]
 
     @pytest.mark.parametrize("est_privee", [True, False])
     def test_same_visibility_changes_nothing(

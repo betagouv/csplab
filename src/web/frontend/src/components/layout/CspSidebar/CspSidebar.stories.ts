@@ -3,7 +3,9 @@ import type { CspSidebarSwitcherGroup } from './CspSidebarSwitcher.vue'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import CspAvatar from '@/components/base/CspAvatar/CspAvatar.vue'
+import CspPageContainer from '@/components/layout/CspPageContainer/CspPageContainer.vue'
 import CspPageHeader from '@/components/layout/CspPageHeader/CspPageHeader.vue'
+import StorySidebarPage from '@/stories/StorySidebarPage.vue'
 import CspSidebar from './CspSidebar.vue'
 import CspSidebarGroup from './CspSidebarGroup.vue'
 import CspSidebarItem from './CspSidebarItem.vue'
@@ -71,8 +73,8 @@ type Story = StoryObj<typeof CspSidebarProvider>
 
 const sidebarTemplate = `
   <CspSidebarProvider :default-expanded="defaultExpanded" :persist-state="persistState">
-    <div style="display: flex; min-height: 100vh;">
-      <aside style="flex-shrink: 0; border-right: 1px solid var(--border-default-grey);">
+    <StorySidebarPage>
+      <template #sidebar>
         <CspSidebar>
           <template #logo>
             <CspSidebarLogo />
@@ -96,30 +98,24 @@ const sidebarTemplate = `
             <CspSidebarUser name="Prénom Nom" role="Rôle" />
           </template>
         </CspSidebar>
-      </aside>
+      </template>
 
-      <div style="flex: 1; min-width: 0;">
-        <header style="display: flex; padding: 0.75rem 1rem; border-bottom: 1px solid var(--csp-chrome-border-color);">
+      <CspPageHeader title="Contenu">
+        <template #actions>
           <CspSidebarTrigger />
-        </header>
-
-        <div style="padding: 2rem; max-width: 800px;">
-          <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 600; color: var(--text-title-grey);">
-            Contenu
-          </h1>
-          <p style="color: var(--text-mention-grey); margin: 0 0 1rem;">
-            Utilisez <kbd style="padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: var(--background-contrast-grey); font-family: monospace; font-size: 0.75rem;">Ctrl+B</kbd> pour toggle la sidebar.
-          </p>
-          <p style="color: var(--text-mention-grey); margin: 0;">
-            En mode collapsed, survolez les icônes pour voir les tooltips.
-          </p>
-        </div>
-      </div>
-    </div>
+        </template>
+      </CspPageHeader>
+      <CspPageContainer>
+        <p>Utilisez Ctrl+B pour toggle la sidebar.</p>
+        <p>En mode collapsed, survolez les icônes pour voir les tooltips.</p>
+      </CspPageContainer>
+    </StorySidebarPage>
   </CspSidebarProvider>
 `
 
 const components = {
+  CspPageContainer,
+  CspPageHeader,
   CspSidebar,
   CspSidebarGroup,
   CspSidebarItem,
@@ -127,6 +123,7 @@ const components = {
   CspSidebarProvider,
   CspSidebarTrigger,
   CspSidebarUser,
+  StorySidebarPage,
 }
 
 export const Default: Story = {
@@ -202,8 +199,8 @@ export const WithRouterLinks: Story = {
     },
     template: `
       <CspSidebarProvider :default-expanded="defaultExpanded" :persist-state="persistState">
-        <div style="display: flex; min-height: 100vh;">
-          <aside style="flex-shrink: 0; border-right: 1px solid var(--border-default-grey);">
+        <StorySidebarPage>
+          <template #sidebar>
             <CspSidebar>
               <template #logo>
                 <CspSidebarLogo />
@@ -220,21 +217,17 @@ export const WithRouterLinks: Story = {
                 />
               </CspSidebarGroup>
             </CspSidebar>
-          </aside>
+          </template>
 
-          <div style="flex: 1; min-width: 0;">
-            <header style="display: flex; padding: 0.75rem 1rem; border-bottom: 1px solid var(--csp-chrome-border-color);">
+          <CspPageHeader title="Contenu">
+            <template #actions>
               <CspSidebarTrigger />
-            </header>
-
-            <div style="padding: 2rem;">
-              <p style="color: var(--text-mention-grey); margin: 0;">
-                Cliquez une entrée pour naviguer. Route active :
-                <code style="padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: var(--background-contrast-grey); font-family: monospace;">{{ route.path }}</code>
-              </p>
-            </div>
-          </div>
-        </div>
+            </template>
+          </CspPageHeader>
+          <CspPageContainer>
+            <p>Cliquez une entrée pour naviguer. Route active : <code>{{ route.path }}</code></p>
+          </CspPageContainer>
+        </StorySidebarPage>
       </CspSidebarProvider>
     `,
   }),
@@ -262,7 +255,7 @@ function contextStory(switcher: {
       },
     },
     render: args => ({
-      components: { ...components, CspAvatar, CspSidebarSwitcher, CspPageHeader },
+      components: { ...components, CspAvatar, CspSidebarSwitcher },
       setup() {
         const search = ref('')
         const groups = computed(() => switcher.groupsFor(search.value))
@@ -280,8 +273,8 @@ function contextStory(switcher: {
       },
       template: `
         <CspSidebarProvider :default-expanded="defaultExpanded" :persist-state="persistState">
-          <div style="display: flex; min-height: 100vh;">
-            <aside style="flex-shrink: 0; border-right: 1px solid var(--border-default-grey);">
+          <StorySidebarPage>
+            <template #sidebar>
               <CspSidebar>
                 <template #logo>
                   <CspSidebarLogo />
@@ -315,16 +308,10 @@ function contextStory(switcher: {
                   <CspSidebarUser name="Prénom Nom" role="Rôle" />
                 </template>
               </CspSidebar>
-            </aside>
+            </template>
 
-            <div style="flex: 1; min-width: 0;">
-              <CspPageHeader title="Titre de la page" :breadcrumb="breadcrumb">
-                <template #subtitle>
-                  <p style="margin: 0; color: var(--text-mention-grey);">Sous-titre de la page</p>
-                </template>
-              </CspPageHeader>
-            </div>
-          </div>
+            <CspPageHeader title="Titre de la page" subtitle="Sous-titre de la page" :breadcrumb="breadcrumb" />
+          </StorySidebarPage>
         </CspSidebarProvider>
       `,
     }),

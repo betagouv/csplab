@@ -1,4 +1,112 @@
+from pathlib import Path
+
 from drf_spectacular.utils import OpenApiExample
+
+from config import api_docs
+
+_API_DOCS_DIR = Path(__file__).resolve().parent.parent / "static" / "api"
+
+
+def _api_doc_markdown(filename: str) -> str:
+    doc = api_docs.read_api_doc(_API_DOCS_DIR / filename)
+    return doc.partition("\n")[2].lstrip()
+
+
+# Outside config/settings/ so documentation changes skip the ops CODEOWNERS review.
+REDOC_SETTINGS = {
+    "TITLE": "API CSPLab",
+    "DESCRIPTION": (
+        "API publique de CSPLab : offres d'emploi de la fonction publique et des "
+        "établissements publics, métiers, organismes et concours."
+    ),
+    "TAGS": [
+        {
+            "name": "depreciations",
+            "x-displayName": "Dépréciations à venir",
+            "x-traitTag": True,
+            # Description added by PublicSchemaView from changelog_api.d/.
+        },
+        {
+            "name": "changelog",
+            "x-displayName": "Derniers changements",
+            "x-traitTag": True,
+            # Description added by PublicSchemaView from changelog_api.d/.
+        },
+        {
+            "name": "token",
+            "x-displayName": "Authentification",
+            "description": _api_doc_markdown("authentification_api.md"),
+        },
+        {
+            "name": "concours",
+            "x-displayName": "Concours",
+            "description": "Import des concours à partir de fichiers CSV.",
+        },
+        {
+            "name": "offres",
+            "x-displayName": "Offres",
+            "description": (
+                "Offres d'emploi de la fonction publique et des établissements publics."
+            ),
+        },
+        {
+            "name": "metiers",
+            "x-displayName": "Métiers",
+            "description": "Métiers du répertoire des métiers de la fonction publique.",
+        },
+        {
+            "name": "fake-ts",
+            "x-displayName": "Simulation Talentsoft",
+            "description": "Routes qui simulent l'API Talentsoft.",
+        },
+        {
+            "name": "organismes",
+            "x-displayName": "Organismes",
+            "description": (
+                "Organismes publics employeurs, issus des référentiels FINESS, GIPCDG "
+                "et DILA."
+            ),
+        },
+        {
+            "name": "talentsoft_organisme",
+            "x-displayName": "Organismes Talentsoft",
+            "description": "Organismes au format Talentsoft.",
+        },
+        {
+            "name": "documentation",
+            "x-displayName": "Markdown, JSON et Atom",
+            "description": (
+                "Le changelog et le guide de l'API en formats bruts, pour les outils "
+                "et les assistants IA. Routes publiques, sans authentification."
+            ),
+        },
+        {
+            "name": "contact",
+            "x-displayName": "Aide et contact",
+            "x-traitTag": True,
+            "description": _api_doc_markdown("contact_api.md"),
+        },
+    ],
+    # Menu groups in Redoc: a tag left out of every group is hidden.
+    "EXTENSIONS_ROOT": {
+        "x-tagGroups": [
+            {"name": "Présentation", "tags": ["depreciations", "changelog", "contact"]},
+            {
+                "name": "Référence des routes",
+                "tags": [
+                    "token",
+                    "offres",
+                    "metiers",
+                    "organismes",
+                    "concours",
+                    "fake-ts",
+                    "talentsoft_organisme",
+                ],
+            },
+            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
+        ]
+    },
+}
 
 _EXAMPLE_SERVER_ERROR = OpenApiExample(
     "Error - unexpected server error",
@@ -8,15 +116,6 @@ _EXAMPLE_SERVER_ERROR = OpenApiExample(
     response_only=True,
     status_codes=["500"],
 )
-
-_API_COMMON_FOOTER = """
-Cette API est à l'usage exclusif des personnes autorisées.
-
-# Permissions
-
-L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-utilisateur.
-"""
 
 CONCOURS_UPLOAD_DESCRIPTION = (
     "Permet d'uploader un fichier CSV contenant des données de concours GRECO "
@@ -36,9 +135,8 @@ CONCOURS_UPLOAD_DESCRIPTION = (
     "**Codes de retour :**\n"
     "- `201 Created` — au moins une ligne valide a été traitée avec succès\n"
     "- `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide\n"
-    "- `401 Unauthorized` — clé d'API manquante ou invalide, ou jeton JWT\n"
-    "- `500 Internal Server Error` — erreur inattendue côté serveur\n\n"
-    "**Authentification :** clé d'API uniquement, route réservée à CSPLab."
+    "- `401 Unauthorized` — authentification manquante ou invalide\n"
+    "- `500 Internal Server Error` — erreur inattendue côté serveur"
 )
 
 CONCOURS_UPLOAD_EXAMPLES = [
@@ -152,19 +250,17 @@ CONCOURS_UPLOAD_EXAMPLES = [
     _EXAMPLE_SERVER_ERROR,
 ]
 
-OFFERS_BY_SOURCE_DESCRIPTION = (
-    """
-# API de consultation des offres d'une source
-
-Cette API retourne, paginée, la liste complète des offres d'emploi rattachées
-à la source identifiée par son `uuid`.
+OFFERS_BY_SOURCE_DESCRIPTION = """
+Retourne, paginée, la liste des offres d'emploi actives (non archivées) rattachées à
+la source identifiée par son `uuid`. Une offre archivée n'est plus renvoyée ; renvoyée
+à [`POST /api/v1/offres/creer_modifier`][creer_modifier],
+elle est réactivée.
 
 L'accès à une source non autorisée pour l'utilisateur authentifié renvoie une
 erreur `403`.
 
+[creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 """
-    + _API_COMMON_FOOTER
-)
 
 ARCHIVE_OFFER_DESCRIPTION = (
     "Archive une offre selon sa référence et l'identifiant de la source.\n\n"
@@ -176,8 +272,7 @@ ARCHIVE_OFFER_DESCRIPTION = (
     "- `200 OK` — l'offre a été archivée avec succès\n"
     "- `400 Bad Request` — corps de la requête invalide ou champ manquant\n"
     "- `401 Unauthorized` — authentification manquante ou invalide\n"
-    "- `404 Not Found` — aucune offre trouvée pour cette référence\n\n"
-    "**Authentification :** Token JWT ou clé d'API requis."
+    "- `404 Not Found` — aucune offre trouvée pour cette référence"
 )
 
 ARCHIVE_OFFER_EXAMPLES = [
@@ -218,12 +313,9 @@ ARCHIVE_OFFER_EXAMPLES = [
     ),
 ]
 
-LIST_OFFERS_DESCRIPTION = (
-    """
-# API de consultation des offres d'emploi de la Fonction Publique
-
-Cette API retourne la liste des offres correspondant à une recherche selon les
-critères suivants :
+LIST_OFFERS_DESCRIPTION = """
+Retourne la liste des offres d'emploi de la fonction publique et des établissements
+publics correspondant à une recherche selon les critères suivants :
 
 - `actif` — candidature active / archivée
 - `categorie` — une ou plusieurs catégories (ex. `A,B`) ; une offre est
@@ -259,10 +351,7 @@ L'en-tête `X-Fields` choisit les champs renvoyés pour chaque offre. Sans
 `criteres`, `date_creation` et `date_mise_a_jour` ne sont pas renvoyés, et
 `conditions` ne contient que les salaires. `contacts` et `email_candidature` ne
 sont jamais renvoyés par cette route.
-
 """
-    + _API_COMMON_FOOTER
-)
 
 LIST_OFFERS_X_FIELDS_DESCRIPTION = (
     "Champs à renvoyer pour chaque offre, séparés par une virgule. Les accolades "
@@ -271,7 +360,8 @@ LIST_OFFERS_X_FIELDS_DESCRIPTION = (
     "`reference,titre,localisation{departement,pays},criteres{experience}`. "
     "Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, "
     "`organisation_siret`, `versant`, `categories`, `nature_offre`, "
-    "`type_contrat`, `vacance_poste`, `profession`, `url_offre`, `localisation`, "
+    "`type_contrat`, `vacance_poste`, `nombre_postes`, `profession`, `url_offre`, "
+    "`localisation`, "
     "`debut_publication`, `fin_publication`, `debut_contrat`, `fin_candidature`, "
     "`debut_vacance_poste`, `date_archivage` et "
     "`conditions{salaire_titulaire,salaire_contractuel}`. "
@@ -289,7 +379,8 @@ _LIST_OFFERS_EXAMPLE_OFFER = {
     "categories": ["A"],
     "nature_offre": "TITULAIRE_CONTRACTUEL",
     "type_contrat": "CDD ou CDI",
-    "vacance_poste": "1",
+    "vacance_poste": "VACANT",
+    "nombre_postes": 1,
     "profession": {
         "referentiel": "RMFPv2",
         "domaine": "FIN",
@@ -361,24 +452,21 @@ LIST_OFFERS_EXAMPLES = [
     _EXAMPLE_SERVER_ERROR,
 ]
 
-LIST_METIERS_DESCRIPTION = (
-    """
-# API de consultation des métiers de la Fonction Publique
-
-Cette API retourne la liste paginée des métiers, triée par `code_emploi_csp`
+LIST_METIERS_DESCRIPTION = """
+Retourne la liste paginée des métiers, triée par `code_emploi_csp`
 puis par identifiant : l'ordre ne change pas d'un appel à l'autre. Les métiers
 peuvent être filtrés selon leur domaine fonctionnel (`domaine`), leur code
 (`code_emploi_csp`), leur statut (`actif`) et leur versant (`versant`). Sans
 filtre, tous les métiers sont renvoyés, actifs ou archivés.
 
 Le champ `code_emploi_csp` d'un métier est la valeur à renseigner dans
-`profession.metier` de l'API d'ingestion d'offres, et `referentiel` celle de
-`profession.referentiel`. Ce code vient du RMFP (« Code CSP ») : plusieurs
-métiers peuvent partager le même code.
+`profession.metier` de
+[`POST /api/v1/offres/creer_modifier`][creer_modifier],
+et `referentiel` celle de `profession.referentiel`. Ce code vient du RMFP
+(« Code CSP ») : plusieurs métiers peuvent partager le même code.
 
+[creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 """
-    + _API_COMMON_FOOTER
-)
 
 LIST_METIERS_EXAMPLES = [
     OpenApiExample(
@@ -468,11 +556,8 @@ LIST_METIERS_EXAMPLES = [
     _EXAMPLE_SERVER_ERROR,
 ]
 
-LIST_ORGANISMES_DESCRIPTION = (
-    """
-# API de consultation des organismes de la Fonction Publique
-
-Cette API retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
+LIST_ORGANISMES_DESCRIPTION = """
+Retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
 GIPCDG et DILA). Les organismes supprimés ne sont pas renvoyés. La liste est triée
 par `nom`, puis par `id`.
 
@@ -485,13 +570,13 @@ Filtres disponibles :
 - `referentiel` — référentiel source : `FINESS`, `GIPCDG` ou `DILA`.
 
 Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le bloc
-`organisation` de l'API d'ingestion d'offres.
+`organisation` de
+[`POST /api/v1/offres/creer_modifier`][creer_modifier].
 
-Une page au-delà de la dernière renvoie une erreur 404.
+Une page au-delà de la dernière renvoie une erreur `404`.
 
+[creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 """
-    + _API_COMMON_FOOTER
-)
 
 LIST_ORGANISMES_EXAMPLES = [
     OpenApiExample(
@@ -532,16 +617,19 @@ LIST_ORGANISMES_EXAMPLES = [
 ]
 
 UPSERT_OFFERS_DESCRIPTION = """
-# API d'ingestion d'offres d'emploi de la Fonction Publique
+Crée ou met à jour entre 1 et 100 offres d'emploi à la fois, via un payload JSON.
 
-Cette API permet de créer ou mettre à jour, entre 1 et 100 offres d'emploi à la fois, \
-via un payload JSON.
-
-- Les offres sont identifiées par leur champs `identification.reference` et \
-`identification.source`.
+- Les offres sont identifiées par leur `identification.reference` et le `source_id` \
+de l'appel.
 - Une offre existante est mise à jour, une offre inconnue est créée.
+- Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est \
+effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel` et \
+`nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés \
+remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
+- Une offre archivée renvoyée est réactivée.
+- Un champ facultatif sans valeur s'omet ou vaut `null`.
 
-# Référence générée automatiquement
+### Référence générée automatiquement
 
 Si vous n'avez pas de référence pour une offre, envoyez `"auto"` dans \
 `identification.reference`. CSPLab génère alors une référence au format \
@@ -556,6 +644,11 @@ L'`index` permet de retrouver la référence générée pour chaque offre envoy�
 
 Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
 
+Une référence ne peut figurer qu'une fois dans le payload : si plusieurs offres \
+portent la même référence, elles sont toutes rejetées dans `errors`, même celles qui \
+sont valides, et \
+les autres offres sont traitées. `"auto"` n'est pas concerné.
+
 **Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour \
 l'offre ensuite, conservez la référence renvoyée et envoyez-la à la place de \
 `"auto"`. Sinon, chaque envoi crée un doublon.
@@ -564,24 +657,17 @@ Le format `CSP-AAAA-NNNNNN` est réservé aux références générées par CSPLa
 référence à ce format n'est acceptée que pour mettre à jour une offre existante \
 de la source. Sinon, l'offre est rejetée dans `errors`.
 
-# Organisme de l'offre
+### Organisme de l'offre
 
 Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se \
-retrouvent avec `GET /api/v1/organismes` (filtres `nom` et `siret`).
+retrouvent avec [`GET /api/v1/organismes`][organismes] (filtres `nom` et `siret`).
 
-# Consulter les offres transmises
+### Consulter les offres transmises
 
 Sur l'environnement de démonstration uniquement, les offres transmises peuvent être \
-consultées dans l'interface « Fret » : https://demo.csplab.incubateur.net/fret
+consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret).
 
-# Permissions
-
-L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque \
-utilisateur.
-
-# Limitations
-
-Le nombre d'offres transmises par appel à l'API est limité à 100.
+[organismes]: #tag/organismes/operation/v1_organismes_list
 """
 
 UPSERT_OFFERS_EXAMPLES = [

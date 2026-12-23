@@ -215,6 +215,7 @@ class TestRecrutementAgentsViewDbVerified:
                 "prenom": membre.utilisateur.first_name,
                 "poste": membre.intitule_poste,
                 "email": membre.utilisateur.email,
+                "pending": False,
                 "recrutement_role": AgentRecrutementRole.RESPONSABLE.value,
                 "tags": [],
                 "authorized_actions": _ACTIONS_SUR_MEMBRE,
@@ -341,6 +342,7 @@ class TestRecrutementAgentsViewPost:
             "prenom": membre.utilisateur.first_name,
             "poste": membre.intitule_poste,
             "email": membre.utilisateur.email,
+            "pending": False,
             "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
             "tags": [],
             "authorized_actions": _ACTIONS_SUR_MEMBRE,
@@ -700,6 +702,9 @@ class TestRecrutementAgentsViewPut:
             ).date_revocation
             is not None
         )
+        (log,) = AuditLogModel.objects.filter(object_type=ObjectType.RECRUTEMENT)
+        assert log.action == "AgentRecrutementRevoque"
+        assert log.details == {"type": "agent", "id": str(membre.utilisateur_id)}
 
     def test_staff_can_revoke_agent_without_organisme_role(self, api_client):
         staff_user = UtilisateurDjangoFactory(is_staff=True)

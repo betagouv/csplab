@@ -13,16 +13,17 @@ class HealthView(HealthcheckTokenMixin, APIView):
     log_api_request = False
 
     def get(self, request):
-        results = check_health()
+        report = check_health()
         return Response(
             {
                 **{
                     name: "ok" if healthy else "error"
-                    for name, healthy in results.items()
+                    for name, healthy in report.results.items()
                 },
+                "details": report.details,
                 "commit": settings.DEPLOYED_VERSION or None,
             },
             status=status.HTTP_200_OK
-            if all(results.values())
+            if all(report.results.values())
             else status.HTTP_503_SERVICE_UNAVAILABLE,
         )

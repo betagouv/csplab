@@ -1,6 +1,8 @@
 import type { ComponentPropsAndSlots, StoryObj } from '@storybook/vue3-vite'
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCard from '@/components/base/CspCard/CspCard.vue'
+import CspTag from '@/components/base/CspTag/CspTag.vue'
 
 type CspCardProps = ComponentPropsAndSlots<typeof CspCard>
 
@@ -104,7 +106,7 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args">
           <p>Contenu principal de la carte, placé dans le slot par défaut.</p>
 
@@ -113,7 +115,7 @@ const meta = {
             <CspButton label="Secondaire" variant="secondary" />
           </template>
         </CspCard>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -133,9 +135,9 @@ export const TitleAndDescription: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args" />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -152,50 +154,36 @@ export const WithLink: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args">
           <p>La carte entière est cliquable : titre bleu et flèche signalent l'interactivité.</p>
         </CspCard>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
 
 export const WithStartAndEnd: Story = {
   render: (args: CspCardProps) => ({
-    components: { CspCard },
+    components: { CspBadge, CspCard, CspTag },
     setup() {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args">
           <template #start>
-            <!-- Placeholder : remplacer par de futurs CspTag / CspBadge -->
-            <span class="csp-card-story-placeholder">Tag</span>
-            <span class="csp-card-story-placeholder">Badge</span>
+            <CspTag label="Étiquette" />
+            <CspBadge label="Statut" />
           </template>
 
           <p>Corps de la carte décrivant le contenu principal.</p>
 
           <template #end>
-            <!-- Placeholder : informations méta (date, lieu, durée…) -->
             <span>Information méta</span>
           </template>
         </CspCard>
-      </div>
-
-      <style>
-        .csp-card-story-placeholder {
-          display: inline-flex;
-          align-items: center;
-          padding: 0.125rem 0.5rem;
-          border-radius: var(--csp-badge-radius);
-          font-size: 0.75rem;
-          background-color: var(--background-alt-blue-france);
-          color: var(--text-action-high-blue-france);
-        }
-      </style>
+      </StoryExamples>
     `,
   }),
 }
@@ -207,7 +195,7 @@ export const Composition: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCard v-bind="args" :title="null" :description="null">
           <template #title>
             Titre via slot
@@ -222,7 +210,7 @@ export const Composition: Story = {
             <CspButton label="Libellé" variant="primary" />
           </template>
         </CspCard>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -234,7 +222,7 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xl">
+      <StoryExamples narrow>
         <CspCard
           v-for="v in variants"
           :key="v"
@@ -243,7 +231,7 @@ export const Variants: Story = {
           :title="v"
           description="Contenu de démonstration."
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -255,7 +243,7 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xl">
+      <StoryExamples narrow>
         <CspCard
           v-for="s in sizes"
           :key="s"
@@ -264,7 +252,7 @@ export const Sizes: Story = {
           :title="'size: ' + s"
           description="Contenu de démonstration."
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }

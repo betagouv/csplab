@@ -190,6 +190,7 @@ class TestCandidatureConversationDetailView:
         results = response.json()["results"]
         assert len(results) == NB_MESSAGES
         assert set(results[0].keys()) == {
+            "uuid",
             "content",
             "author",
             "created_at",
@@ -229,6 +230,9 @@ class TestCandidatureConversationDetailView:
         response = authenticated_client.get(url)
 
         assert _contents(response) == [m.contenu for m in messages[2:]]
+        assert [m["uuid"] for m in response.json()["results"]] == [
+            str(m.id) for m in messages[2:]
+        ]
         assert len(_contents(response)) == TAILLE_PAGE_PAR_DEFAUT
         assert response.json()["previous"] is None
         older = authenticated_client.get(response.json()["next"])

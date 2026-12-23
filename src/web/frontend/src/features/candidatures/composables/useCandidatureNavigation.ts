@@ -25,7 +25,7 @@ export function useCandidatureNavigation(candidatureUuid: MaybeRefOrGetter<strin
 
   function navigateTo(uuid: string): void {
     const navigate = route.params.candidatureUuid ? router.replace : router.push
-    void navigate({ name: names.value.tabs.candidature, params: { ...route.params, candidatureUuid: uuid } })
+    void navigate({ name: names.value.tabs.candidature, params: { candidatureUuid: uuid } })
   }
 
   function goPrevious(): void {

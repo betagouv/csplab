@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { RecrutementRole } from '../types'
 import { useQueryCache } from '@pinia/colada'
-import { computed, toValue } from 'vue'
+import { toValue } from 'vue'
 import { useFindOrCreateAgent } from '@/features/agents/composables/useFindOrCreateAgent'
 import { addMembreEquipe } from '../api'
 import { invalidateEquipeRecrutement } from '../queries'
@@ -11,18 +11,18 @@ export function useAddAgentToRecrutement(
   recrutementUuid: MaybeRefOrGetter<string>,
 ) {
   const queryCache = useQueryCache()
-  const params = computed(() => ({
-    organismeUuid: toValue(organismeUuid),
+  const params = (organismeId: string) => ({
+    organismeUuid: organismeId,
     recrutementUuid: toValue(recrutementUuid),
-  }))
+  })
 
   const { run: add, ...agentSearch } = useFindOrCreateAgent(organismeUuid, {
-    action: (agent, role: RecrutementRole) =>
-      addMembreEquipe(params.value, {
+    action: (agent, role: RecrutementRole, organismeId) =>
+      addMembreEquipe(params(organismeId), {
         agent_id: agent.uuid,
         recrutement_role: role,
       }),
-    onSettled: () => invalidateEquipeRecrutement(queryCache, params.value),
+    onSettled: organismeId => invalidateEquipeRecrutement(queryCache, params(organismeId)),
   })
 
   return { ...agentSearch, add }

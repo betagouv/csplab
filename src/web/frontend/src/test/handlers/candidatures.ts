@@ -1,5 +1,5 @@
+import type { Activity } from '@/features/activities/types'
 import type {
-  Activite,
   CandidatureDetail,
   ChangerEtapeResultat,
   CreateNotePayload,
@@ -166,7 +166,7 @@ export function noteDeletion(onRequest?: (noteUuid: string) => void) {
 }
 
 export function candidatureActivites(
-  results: Activite[] = [],
+  results: Activity[] = [],
   onRequest?: (candidatureUuid: string, limit: string | null) => void,
 ) {
   return http.get(ACTIVITES, ({ params, query, response }) => {

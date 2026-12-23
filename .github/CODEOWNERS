@@ -1,0 +1,21 @@
+# Changes to CI, deployment, runtime configuration and the security policy need a review from the ops team.
+/.github/ @betagouv/csplab-ops
+/SECURITY.md @betagouv/csplab-ops
+
+/src/*/Procfile @betagouv/csplab-ops
+/src/*/cron.json @betagouv/csplab-ops
+/src/*/.profile @betagouv/csplab-ops
+/src/*/.buildpacks @betagouv/csplab-ops
+/src/*/.slugignore @betagouv/csplab-ops
+/src/*/Aptfile @betagouv/csplab-ops
+/src/web/scalingo.json @betagouv/csplab-ops
+
+/src/web/config/settings/ @betagouv/csplab-ops
+/src/ingestion/api/config.py @betagouv/csplab-ops
+/src/ocr/api/config.py @betagouv/csplab-ops
+
+/src/*/bin/ @betagouv/csplab-ops
+/libs/scaleway_secrets/ @betagouv/csplab-ops
+
+mise*.toml @betagouv/csplab-ops
+mise*.lock @betagouv/csplab-ops

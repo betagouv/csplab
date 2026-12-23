@@ -270,12 +270,13 @@ describe('organismeAgentsView', () => {
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })
 
-  it('names a pending account by its email in its actions, the revocation dialog and the toast', async () => {
+  it('shows a pending account as an invitation and names it by its email in its actions, the revocation dialog and the toast', async () => {
     const user = setupUser()
-    const pending: AgentOrganisme = { ...AGENT_ORGANISME, prenom: '', nom: '' }
+    const pending: AgentOrganisme = { ...AGENT_ORGANISME, prenom: '', nom: '', pending: true }
     server.use(organismeAgents([pending]), organismeAgentUpdate(pending))
     await renderWithApp(Host)
 
+    expect(await screen.findByText('Invitation en attente')).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: `Actions pour ${pending.email}` }))
     await user.click(await screen.findByRole('menuitem', { name: 'Révoquer' }))
     expect(await screen.findByRole('dialog', { name: 'Révoquer les accès' })).toHaveAccessibleDescription(

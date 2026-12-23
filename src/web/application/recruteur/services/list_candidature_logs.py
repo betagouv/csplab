@@ -22,4 +22,14 @@ def list_candidature_logs(
         utilisateur=utilisateur,
     ).check_accessible(PermissionAction.LIST_CANDIDATURE_LOGS)
 
-    return AuditLogModel.objects.by_candidature(candidature_id).with_actor_names()
+    return (
+        AuditLogModel.objects.by_candidature(candidature_id)
+        .note_tags_visible_to(utilisateur.username)
+        .with_actor_names()
+        .with_candidat_names()
+        .with_member_names()
+        .with_document_names()
+        .with_conversation_subjects()
+        .without_recrutement_titles()
+        .with_note_access(utilisateur.username)
+    )

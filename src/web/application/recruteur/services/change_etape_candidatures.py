@@ -5,7 +5,7 @@ from uuid import UUID
 
 from django.db import transaction
 
-from application.commons.services.log_action import log_action
+from application.commons.services.log_action import AuditLogDetails, log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -19,7 +19,13 @@ from domain.recruteur.errors.recrutement_errors import (
     RecrutementInexistant,
 )
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
+from infrastructure.django_apps.recruteur.enums.motif_refus import MotifRefus
 from infrastructure.django_apps.recruteur.models.etape import etapes_ordonnees
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
 from infrastructure.django_apps.users.models import UserModel
@@ -34,7 +40,7 @@ def change_etape_candidatures(
     utilisateur: UserModel,
     etape_cible_id: UUID,
     candidature_ids: Sequence[UUID],
-    motif_refus: str | None = None,
+    motif_refus: MotifRefus | None = None,
 ) -> tuple[list[UUID], list[tuple[UUID, CandidatureInaccessible]]]:
     PermissionService().authorize(
         action=PermissionAction.CHANGE_ETAPE_CANDIDATURES,
@@ -53,11 +59,12 @@ def change_etape_candidatures(
         except RecrutementModel.DoesNotExist as error:
             raise RecrutementInexistant(recrutement_id) from error
 
-        reussites = list(
+        reussites_depart = dict(
             CandidatureModel.objects.for_etape_change(
                 recrutement.pk, candidature_ids
-            ).values_list("id", flat=True)
+            ).values_list("id", "etape_id")
         )
+        reussites = list(reussites_depart)
         trouvees = set(reussites)
         echecs = [
             (candidature_id, CandidatureInaccessible())
@@ -71,10 +78,11 @@ def change_etape_candidatures(
                 recrutement.pk,
             )
 
+        etapes = {etape.id: etape for etape in recrutement.etapes.all()}
         etape_cible = next(
             (
                 etape
-                for etape in etapes_ordonnees(recrutement)
+                for etape in etapes_ordonnees(recrutement, etapes.values())
                 if etape.id == etape_cible_id
             ),
             None,
@@ -94,18 +102,23 @@ def change_etape_candidatures(
             updated_by_recruteur=now,
         )
 
-        for candidature_id in reussites:
+        for candidature_id, etape_depart_id in reussites_depart.items():
+            details: AuditLogDetails = {
+                "type": AuditDetailType.ETAPE,
+                "id": etape_cible_id,
+                "name": etape_cible.nom,
+                "old_id": etape_depart_id,
+                "old_name": etapes[etape_depart_id].nom,
+            }
+            if motif_refus:
+                details["rejection_reason"] = motif_refus
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
                 object_type=ObjectType.CANDIDATURE,
                 object_id=candidature_id,
                 action=AuditAction.CANDIDATURE_ETAPE_CHANGED,
-                details={
-                    "type": "etape",
-                    "id": etape_cible_id,
-                    "name": etape_cible.nom,
-                },
+                details=details,
             )
         if reussites:
             log_action(
@@ -115,7 +128,7 @@ def change_etape_candidatures(
                 object_id=recrutement.pk,
                 action=AuditAction.CANDIDATURES_ETAPE_CHANGED,
                 details={
-                    "type": "etape",
+                    "type": AuditDetailType.ETAPE,
                     "id": etape_cible_id,
                     "name": etape_cible.nom,
                 },

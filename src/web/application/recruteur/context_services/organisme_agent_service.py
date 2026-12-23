@@ -3,7 +3,12 @@ from uuid import UUID, uuid4
 from application.commons.services.log_action import log_action
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
 
@@ -45,7 +50,7 @@ def attach_agent_to_organisme(
         object_id=organisme_id,
         action=AuditAction.ORGANISME_AGENT_ATTACHED,
         details={
-            "type": "agent",
+            "type": AuditDetailType.AGENT,
             "id": agent.utilisateur_id,
             "role": AgentOrganismeRole.AGENT.value,
         },

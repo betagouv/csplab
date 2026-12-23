@@ -5,7 +5,7 @@ def test_scrubs_nested_keys_in_request_body():
     event = {
         "request": {
             "data": {
-                "candidat": {"email": "jean@example.org", "nom": "Dupont"},
+                "candidat": {"email": "jean@example.com", "nom": "Dupont"},
                 "pieces": [{"token": "abc", "type": "cv"}],
             }
         }

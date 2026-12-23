@@ -63,7 +63,7 @@ const isIconOnly = computed(() => Boolean(props.icon) && !props.label)
   justify-content: center;
   gap: var(--csp-btn-gap);
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.25;
   cursor: pointer;
   border: none;

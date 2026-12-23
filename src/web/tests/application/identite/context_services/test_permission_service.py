@@ -21,6 +21,9 @@ from domain.identite.errors.organisme_permission_errors import (
     OrganismeInaccessible,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.errors.organisme_agent_errors import (
+    RoleOrganismePropreNonModifiable,
+)
 from domain.recruteur.errors.recrutement_agent_errors import RoleRecrutementNonAutorise
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
@@ -55,6 +58,7 @@ SUPERVISEUR_ET_STAFF_ACTIONS = [
     PermissionAction.INITIALIZE_ORGANISME_STEPS,
     PermissionAction.UPDATE_ORGANISME_STEPS,
     PermissionAction.LIST_ORGANISME_AGENTS,
+    PermissionAction.LIST_ORGANISME_LOGS,
     PermissionAction.ATTACH_ORGANISME_AGENT,
     PermissionAction.UPDATE_ORGANISME_AGENT,
     PermissionAction.REVOKE_ORGANISME_AGENT,
@@ -77,6 +81,7 @@ SUPERVISEUR_OU_AGENT_SANS_RECRUTEMENT_ACTIONS = [
 
 SUPERVISEUR_OU_AGENT_AVEC_RECRUTEMENT_ACTIONS = [
     PermissionAction.GET_RECRUTEMENT,
+    PermissionAction.LIST_RECRUTEMENT_LOGS,
     PermissionAction.GET_CANDIDATURE,
     PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.READ_DOCUMENT,
@@ -989,6 +994,7 @@ class TestAuthorizedActions:
 
 RECRUTEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
+    PermissionAction.LIST_RECRUTEMENT_LOGS,
     PermissionAction.GET_CANDIDATURE,
     PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
@@ -1007,6 +1013,7 @@ RECRUTEUR_ACTIONS_RECRUTEMENT = [
 ]
 CONTRIBUTEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
+    PermissionAction.LIST_RECRUTEMENT_LOGS,
     PermissionAction.GET_CANDIDATURE,
     PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.READ_DOCUMENT,
@@ -1022,6 +1029,7 @@ CONTRIBUTEUR_ACTIONS_RECRUTEMENT = [
 ]
 RESPONSABLE_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
+    PermissionAction.LIST_RECRUTEMENT_LOGS,
     PermissionAction.GET_CANDIDATURE,
     PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
@@ -1049,6 +1057,7 @@ RESPONSABLE_ACTIONS_RECRUTEMENT = [
 
 SUPERVISEUR_ACTIONS_RECRUTEMENT = [
     PermissionAction.GET_RECRUTEMENT,
+    PermissionAction.LIST_RECRUTEMENT_LOGS,
     PermissionAction.GET_CANDIDATURE,
     PermissionAction.LIST_CANDIDATURE_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
@@ -1211,3 +1220,25 @@ def test_create_agent_by_agent_not_responsable_stays_forbidden() -> None:
         )
 
     assert not isinstance(exc_info.value, OrganismeInaccessible)
+
+
+class TestCheckNotOwnOrganismeRole:
+    def test_refuses_an_agent_targeting_his_own_role(self) -> None:
+        agent_id = uuid4()
+
+        with pytest.raises(RoleOrganismePropreNonModifiable):
+            PermissionService().check_not_own_organisme_role(
+                utilisateur=UserModel(username=agent_id), agent_id=agent_id
+            )
+
+    def test_accepts_an_agent_targeting_another_agent(self) -> None:
+        PermissionService().check_not_own_organisme_role(
+            utilisateur=UserModel(username=uuid4()), agent_id=uuid4()
+        )
+
+    def test_accepts_staff_targeting_his_own_role(self) -> None:
+        agent_id = uuid4()
+
+        PermissionService().check_not_own_organisme_role(
+            utilisateur=UserModel(username=agent_id, is_staff=True), agent_id=agent_id
+        )

@@ -91,12 +91,11 @@ export const Sizes: Story = {
       }
     },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <div v-for="size in sizes" :key="size" style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <p style="margin: 0; font-size: 0.75rem; color: var(--text-mention-grey);">{{ size }}</p>
+      <StoryExamples>
+        <StoryExample v-for="size in sizes" :key="size" :label="size">
           <CspMeta v-bind="args" :size="size" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -107,7 +106,7 @@ export const Sizes: Story = {
 export const Copyable: Story = {
   name: 'Copiable',
   args: {
-    label: 'candidat@example.fr',
+    label: 'candidat@example.com',
     icon: 'ri:mail-line',
     srLabel: 'Courriel',
     copy: { action: 'Copier le courriel', confirmation: 'Courriel copié dans le presse-papier' },
