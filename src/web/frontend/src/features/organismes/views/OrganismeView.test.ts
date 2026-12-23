@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/vue'
+import { delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
@@ -8,7 +9,7 @@ import { ORGANISME_DETAIL } from '@/test/fixtures/organismes'
 import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
 import { etapesOrganisme } from '@/test/handlers/etapes-recrutement'
 import { organismeActivities, organismeDetail, organismeDetailFailure } from '@/test/handlers/organismes'
-import { renderWithApp } from '@/test/render'
+import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 
 const ORGANISME_ROUTE = `/organismes/${ORGANISME_DETAIL.uuid}`
@@ -80,6 +81,36 @@ describe('organismeView', () => {
     await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
 
     expect(await screen.findByRole('link', { name: RECEPTION.nom })).toHaveAttribute('href', `${ORGANISME_ROUTE}/recrutements/${RECRUTEMENT_UUID}/etapes-recrutement`)
+  })
+
+  it('filters the activity history by the event types of an organisme', async () => {
+    const requested = vi.fn()
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid, authorized_actions: ['list_organisme_logs'] }]))
+    server.use(organismeActivities([{ ...ACTIVITE, event_name: 'TagCree' }], requested))
+    const user = setupUser()
+    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique?event_type=messages&event_type=tags` })
+
+    await user.click(await screen.findByRole('button', { name: 'Filtres (1)' }))
+    const choices = within(await screen.findByRole('dialog', { name: 'Filtres' })).getAllByRole('checkbox')
+
+    expect(choices.map(choice => choice.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false'])
+    expect(requested.mock.calls).toEqual([[['tags']]])
+  })
+
+  it('waits for the filtered activities of an organisme before counting them', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([{ ...USER_ORGANISME, uuid: ORGANISME_DETAIL.uuid, authorized_actions: ['list_organisme_logs'] }]))
+    server.use(organismeActivities([{ ...ACTIVITE, event_name: 'TagCree' }], eventTypes => eventTypes.length > 0 ? delay('infinite') : undefined))
+    const user = setupUser()
+    await renderWithApp(RouterView, { route: `${ORGANISME_ROUTE}/historique` })
+    expect(await screen.findByText('1 activité')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Filtres' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Filtres' })
+    await user.click(within(drawer).getByRole('checkbox', { name: 'Étiquettes' }))
+    await user.click(within(drawer).getByRole('button', { name: 'Appliquer les filtres' }))
+
+    expect(await screen.findByRole('button', { name: 'Filtres (1)' })).toBeInTheDocument()
+    expect(screen.queryByText('1 activité')).not.toBeInTheDocument()
   })
 
   it('refuses the activity history to a member who cannot read it', async () => {

@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import type { Activity } from '../types'
+import type { ComponentPublicInstance } from 'vue'
+import type { Activity, ActivityEventType } from '../types'
 import type { ActivityLinkScope } from '../utils/activityLocation'
 import type { ActivityContext } from '../utils/activityPhrase'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
+import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
+import { useDisclosure } from '@/composables/ui/useDisclosure'
 import { pluralize } from '@/utils/format'
-import { ACTIVITIES_PAGE_SIZE } from '../constants/activity'
+import { useActivityFiltersDraft } from '../composables/useActivityFilters'
+import { ACTIVITIES_PAGE_SIZE, EVENT_TYPE_LABELS } from '../constants/activity'
+import ActivityFiltersDrawer from './ActivityFiltersDrawer.vue'
 import ActivityList from './ActivityList.vue'
 
 const props = defineProps<{
@@ -15,6 +21,7 @@ const props = defineProps<{
   emptyTitle: string
   context: ActivityContext
   scope: ActivityLinkScope
+  availableTypes: ActivityEventType[]
   activities: Activity[]
   count: number
   pending: boolean
@@ -22,12 +29,39 @@ const props = defineProps<{
 }>()
 
 const page = defineModel<number>('page', { required: true })
+const eventTypes = defineModel<ActivityEventType[]>('eventTypes', { required: true })
 
 const showSkeleton = useMinimumPending(computed(() => props.pending))
 
 const countLabel = computed(() => `${props.count} ${pluralize(props.count, 'activité')}`)
 
 const pageCount = computed(() => Math.ceil(props.count / ACTIVITIES_PAGE_SIZE))
+
+const eventTypeOptions = computed(() => props.availableTypes.map(value => ({ value, label: EVENT_TYPE_LABELS[value] })))
+
+const filtered = computed(() => eventTypes.value.length > 0)
+
+const { draft, canReset, syncDraft, apply, reset } = useActivityFiltersDraft(eventTypes, () => props.availableTypes)
+
+const { isOpen: isFiltersDrawerOpen, open: openFiltersDrawer, close: closeFiltersDrawer } = useDisclosure()
+
+const filtersButton = useTemplateRef<ComponentPublicInstance>('filtersButton')
+
+function openFilters() {
+  syncDraft()
+  openFiltersDrawer()
+}
+
+function applyFilters() {
+  apply()
+  closeFiltersDrawer()
+}
+
+function resetFromEmptyState() {
+  reset()
+  const button: HTMLElement | undefined = filtersButton.value?.$el
+  button?.focus()
+}
 </script>
 
 <template>
@@ -40,26 +74,54 @@ const pageCount = computed(() => Math.ceil(props.count / ACTIVITIES_PAGE_SIZE))
         {{ description }}
       </p>
     </div>
-    <p
-      v-if="count > 0"
-      class="activity-history-section__count"
+    <CspTableToolbar
+      v-if="showSkeleton || filtered || count > 0"
+      :bordered="false"
+      :count="error ? undefined : countLabel"
+      :pending="showSkeleton"
     >
-      {{ countLabel }}
-    </p>
+      <CspButton
+        ref="filtersButton"
+        :label="filtered ? 'Filtres (1)' : 'Filtres'"
+        variant="tertiary"
+        icon="ri:filter-line"
+        is-icon-left
+        @click="openFilters"
+      />
+    </CspTableToolbar>
     <ActivityList
       :activities="activities"
       :pending="showSkeleton"
       :error="error"
       :skeleton-count="5"
-      :empty-title="emptyTitle"
+      :empty-title="filtered ? 'Aucune activité ne correspond aux filtres.' : emptyTitle"
       :context="context"
       :scope="scope"
-    />
+    >
+      <template
+        v-if="filtered"
+        #empty-action
+      >
+        <CspButton
+          label="Réinitialiser les filtres"
+          variant="tertiary"
+          @click="resetFromEmptyState"
+        />
+      </template>
+    </ActivityList>
     <CspPagination
       v-if="pageCount > 1"
       v-model:page="page"
       :page-count="pageCount"
       class="activity-history-section__pagination"
+    />
+    <ActivityFiltersDrawer
+      v-model:open="isFiltersDrawerOpen"
+      v-model:event-types="draft"
+      :event-type-options="eventTypeOptions"
+      :can-reset="canReset"
+      @apply="applyFilters"
+      @reset="reset"
     />
   </section>
 </template>
@@ -79,13 +141,6 @@ const pageCount = computed(() => Math.ceil(props.count / ACTIVITIES_PAGE_SIZE))
   max-width: 65ch;
   margin: 0;
   font-size: var(--csp-font-size-base);
-  color: var(--text-mention-grey);
-}
-
-.activity-history-section__count {
-  margin: 0 0 var(--csp-space-4);
-  font-size: var(--csp-font-size-base);
-  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 

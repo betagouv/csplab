@@ -1,15 +1,13 @@
 import type { MaybeRefOrGetter } from 'vue'
-import type { OrganismeParams } from '@/api/params'
+import type { OrganismeActivitiesParams } from '../types'
 import { useQuery } from '@pinia/colada'
-import { computed, ref, toValue } from 'vue'
+import { computed, toValue } from 'vue'
 import { organismeActivitiesQuery } from '../queries'
 
-export function useOrganismeActivities(params: MaybeRefOrGetter<OrganismeParams>) {
-  const page = ref(1)
-  const query = useQuery(() => organismeActivitiesQuery({ ...toValue(params), page: page.value }))
+export function useOrganismeActivities(params: MaybeRefOrGetter<OrganismeActivitiesParams>) {
+  const query = useQuery(() => organismeActivitiesQuery(toValue(params)))
 
   return {
-    page,
     activities: computed(() => query.data.value?.results ?? []),
     count: computed(() => query.data.value?.count ?? 0),
     pending: query.isPending,
