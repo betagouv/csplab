@@ -1,7 +1,7 @@
 ---
 titre: "Offres : une référence en double dans un envoi ne fait plus échouer tout l'envoi"
 type: corrige
-date: 2026-12-18
+date: 2026-12-23
 pr: 3036
 liens:
   - https://github.com/betagouv/csplab/issues/3005
