@@ -5,6 +5,7 @@ from textwrap import dedent
 from unittest.mock import patch
 
 import pytest
+import time_machine
 import yaml
 from django.conf import settings
 from django.core.management import CommandError, call_command
@@ -24,6 +25,7 @@ from presentation.api.changelog_api import (
     FragmentError,
     assemble,
     check_added_fragment,
+    deprecations_markdown,
     known_routes,
     load_fragments,
     ordered,
@@ -127,6 +129,14 @@ class TestParseFragment:
             (
                 "type: ajoute\ndate: 2026-10-27\npr: 1\nliens: [pas-une-url]",
                 "`liens` doit être",
+            ),
+            (
+                "type: ajoute\ndate: 2026-10-27\npr: 1\necheance: bientôt",
+                "`echeance` doit être au format",
+            ),
+            (
+                "type: ajoute\ndate: 2026-10-27\npr: 1\necheance: 2026-10-27",
+                "`echeance` doit être postérieure",
             ),
             ("type: ajoute\ndate: 2026-10-27\npr: 1\nauteur: x", "champ inconnu"),
         ],
@@ -356,6 +366,7 @@ def test_changelog_entry_serializer(tmp_path):
         "id": "2219-null",
         "titre": "Offres : un titre",
         "date": "2026-10-27",
+        "echeance": None,
         "type": "ajoute",
         "libelle_type": "Ajouté",
         "routes": ["GET /api/v1/offres"],
@@ -444,6 +455,75 @@ class TestFilters:
         assert Filters(types=frozenset({"corrige"})).apply(fragments) == [metiers]
         assert Filters(route="GET /api/v1/offres").apply(fragments) == [offres, old]
         assert Filters(since=date(2026, 10, 2)).apply(fragments) == [offres, metiers]
+
+
+class TestDeprecations:
+    @pytest.fixture
+    def fragments(self, tmp_path):
+        return [
+            fragment(tmp_path, "sans.md", titre="Offres : sans"),
+            fragment(
+                tmp_path, "loin.md", titre="Offres : loin", extra="echeance: 2027-07-01"
+            ),
+            fragment(
+                tmp_path, "tot.md", titre="Offres : tôt", extra="echeance: 2027-01-01"
+            ),
+        ]
+
+    def test_lists_the_nearest_first(self, fragments):
+        markdown = deprecations_markdown(fragments, date(2026, 12, 31))
+
+        assert "Offres : sans" not in markdown
+        assert "**Échéance : 01/07/2027**" in markdown
+        # Redoc shows raw HTML in its menu for a heading with backticks.
+        assert "\n#" not in markdown
+        assert markdown.index("Offres : tôt") < markdown.index("Offres : loin")
+        assert "(/pages/changelog_api?depreciation=a_venir)" in markdown
+
+    def test_drops_a_deprecation_on_its_date(self, fragments):
+        assert "Offres : tôt" not in deprecations_markdown(fragments, date(2027, 1, 1))
+        assert "Aucune dépréciation à venir." in deprecations_markdown(
+            fragments, date(2027, 7, 1)
+        )
+
+    def test_filter(self, fragments):
+        filters = Filters.from_query(QueryDict("depreciation=a_venir"), ())
+
+        assert filters.active
+        assert filters.query_string() == "depreciation=a_venir"
+        assert filters.describe() == "Changements filtrés : dépréciations à venir."
+        with time_machine.travel("2027-01-01T12:00:00+01:00"):
+            assert [f.slug for f in filters.apply(fragments)] == ["loin"]
+
+    def test_filter_rejects_an_unknown_value(self):
+        filters = Filters.from_query(QueryDict("depreciation=injecte"), ())
+
+        assert filters == Filters()
+        assert filters.errors == (
+            "`depreciation` : valeur inconnue. Valeur possible : a_venir.",
+        )
+
+    def test_redoc_section_follows_the_date(self, db, client):
+        def section():
+            tags = client.get(reverse("api:public_schema")).json()["tags"]
+            return next(t for t in tags if t["name"] == "depreciations")["description"]
+
+        with time_machine.travel("2027-06-30T12:00:00+02:00"):
+            assert "**Échéance : 01/07/2027**" in section()
+        with time_machine.travel("2027-07-01T00:00:00+02:00"):
+            assert "**Échéance : 01/07/2027**" not in section()
+
+    @pytest.mark.parametrize(
+        "name", ["changelog_markdown", "changelog_json", "changelog_atom"]
+    )
+    def test_routes_accept_the_filter(self, db, client, name):
+        with time_machine.travel("2027-06-30T12:00:00+02:00"):
+            response = client.get(reverse(f"api:{name}"), {"depreciation": "a_venir"})
+
+        assert response.status_code == status.HTTP_200_OK
+        content = response.content.decode()
+        assert "3054-fin-oui-non-vacance-poste" in content or "01/07/2027" in content
+        assert "pull/2084" not in content
 
 
 class TestRouteErrors:

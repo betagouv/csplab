@@ -53,7 +53,7 @@ assistants IA en [Markdown]({markdown}), en [JSON]({json}) et en [flux Atom]({at
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 """
 
-_FIELDS = {"titre", "type", "date", "pr", "liens"}
+_FIELDS = {"titre", "type", "date", "pr", "liens", "echeance"}
 TITLE_MAX_LENGTH = 80
 _TITLE_MARKUP = re.compile(r"[*\[\]<\n]")
 _TITLE_RESOURCE = re.compile(r"\A[^:`]+ : \S")
@@ -100,6 +100,7 @@ class Fragment:
     entry: str
     subsections: tuple[tuple[str, str], ...]
     routes: tuple[str, ...] = ()
+    echeance: date | None = None
 
     @property
     def slug(self) -> str:
@@ -144,6 +145,9 @@ def parse_fragment(path: Path) -> Fragment:
         entry=entry,
         subsections=subsections,
         routes=_cited_routes(match.group(2)),
+        echeance=(
+            date.fromisoformat(metadata["echeance"]) if "echeance" in metadata else None
+        ),
     )
 
 
@@ -158,14 +162,13 @@ def _metadata_errors(metadata: dict[str, Any]) -> list[str]:
     if metadata.get("type") not in TYPES:
         errors.append(f"`type` doit valoir {', '.join(f'`{t}`' for t in TYPES)}")
 
-    raw_date = metadata.get("date")
-    if not isinstance(raw_date, str) or not _DATE_FORMAT.fullmatch(raw_date):
-        errors.append("`date` doit être au format AAAA-MM-JJ")
-    else:
-        try:
-            date.fromisoformat(raw_date)
-        except ValueError:
-            errors.append(f"`date` n'est pas une date valide : {raw_date}")
+    errors += _date_errors("date", metadata.get("date"))
+    if "echeance" in metadata:
+        echeance_errors = _date_errors("echeance", metadata["echeance"])
+        errors += echeance_errors
+        # ISO dates compare as strings.
+        if not echeance_errors and metadata["echeance"] <= str(metadata.get("date")):
+            errors.append("`echeance` doit être postérieure à `date`")
 
     pr = metadata.get("pr")
     if not isinstance(pr, int) or isinstance(pr, bool) or pr <= 0:
@@ -176,6 +179,16 @@ def _metadata_errors(metadata: dict[str, Any]) -> list[str]:
         errors.append("`liens` doit être une liste d'URL `http` ou `https`")
 
     return errors
+
+
+def _date_errors(name: str, value: Any) -> list[str]:
+    if not isinstance(value, str) or not _DATE_FORMAT.fullmatch(value):
+        return [f"`{name}` doit être au format AAAA-MM-JJ"]
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return [f"`{name}` n'est pas une date valide : {value}"]
+    return []
 
 
 def _title_errors(titre: Any) -> list[str]:
@@ -274,6 +287,8 @@ def _header(base_url: str) -> str:
 def render_entry(fragment: Fragment) -> str:
     """Keeps each subsection under its own entry, as a blockquote."""
     blocks = [_with_links(fragment)]
+    if fragment.echeance:
+        blocks.insert(0, f"**Échéance : {fragment.echeance:%d/%m/%Y}**")
     # Indented, the quote belongs to the bullet. An entry of several bullets keeps
     # it below the whole list, as it applies to all of them.
     bullets = [line for line in fragment.entry.splitlines() if line.startswith("- ")]
@@ -390,6 +405,7 @@ def published_fragments() -> tuple[Fragment, ...]:
 
 
 REDOC_PREVIEW_SIZE = 10
+UPCOMING_DEPRECATION = "a_venir"
 
 
 @cache
@@ -408,6 +424,28 @@ def changelog_preview_markdown() -> str:
     return f"{assemble(preview, note=note)}\n{footer}"
 
 
+def upcoming_deprecations(fragments: Iterable[Fragment], today: date) -> list[Fragment]:
+    upcoming = [f for f in fragments if f.echeance and f.echeance > today]
+    return sorted(upcoming, key=lambda f: (f.echeance, f.sort_key))
+
+
+def deprecations_markdown(fragments: Iterable[Fragment], today: date) -> str:
+    upcoming = upcoming_deprecations(fragments, today)
+    page = f"{reverse('pages:api_changelog')}?depreciation={UPCOMING_DEPRECATION}"
+    sections = [
+        (
+            "Ce qui sera retiré ou rejeté par l'API à une date déjà fixée, de "
+            "l'échéance la plus proche à la plus lointaine. Adaptez vos appels avant "
+            "cette date."
+        )
+    ]
+    sections += [f"**{f.titre}**\n\n{render_entry(f)}" for f in upcoming]
+    if not upcoming:
+        sections.append("Aucune dépréciation à venir.")
+    sections.append(f"[Voir les dépréciations à venir dans le changelog]({page})")
+    return "\n\n".join(sections) + "\n"
+
+
 def cited_routes(fragments: Iterable[Fragment]) -> list[str]:
     return sorted({route for fragment in fragments for route in fragment.routes})
 
@@ -422,6 +460,7 @@ class Filters:
     types: frozenset[str] = frozenset()
     route: str = ""
     since: date | None = None
+    upcoming_deprecation: bool = False
     errors: tuple[str, ...] = field(default=(), compare=False)
 
     @classmethod
@@ -445,24 +484,36 @@ class Filters:
                 since = date.fromisoformat(raw_since)
             except ValueError:
                 errors.append("`depuis` doit être une date AAAA-MM-JJ.")
+        deprecation = (query.get("depreciation") or "").strip()
+        if deprecation and deprecation != UPCOMING_DEPRECATION:
+            errors.append(
+                "`depreciation` : valeur inconnue. Valeur possible : "
+                f"{UPCOMING_DEPRECATION}."
+            )
         return cls(
             types=frozenset(t for t in types if t in TYPES),
             route=route,
             since=since,
+            upcoming_deprecation=deprecation == UPCOMING_DEPRECATION,
             errors=tuple(errors),
         )
 
     @property
     def active(self) -> bool:
-        return bool(self.types or self.route or self.since)
+        return bool(self.types or self.route or self.since or self.upcoming_deprecation)
 
     def apply(self, fragments: Iterable[Fragment]) -> list[Fragment]:
+        today = paris_today()
         return [
             fragment
             for fragment in fragments
             if (not self.types or fragment.type in self.types)
             and (not self.route or self.route in fragment.routes)
             and (self.since is None or fragment.date >= self.since)
+            and (
+                not self.upcoming_deprecation
+                or (fragment.echeance is not None and fragment.echeance > today)
+            )
         ]
 
     def query_string(self) -> str:
@@ -471,6 +522,8 @@ class Filters:
             params.append(("route", self.route))
         if self.since:
             params.append(("depuis", self.since.isoformat()))
+        if self.upcoming_deprecation:
+            params.append(("depreciation", UPCOMING_DEPRECATION))
         return urlencode(params)
 
     def describe(self) -> str:
@@ -482,6 +535,8 @@ class Filters:
             parts.append(f"route `{self.route}`")
         if self.since:
             parts.append(f"depuis le {self.since.isoformat()}")
+        if self.upcoming_deprecation:
+            parts.append("dépréciations à venir")
         return f"Changements filtrés : {' ; '.join(parts)}." if parts else ""
 
 

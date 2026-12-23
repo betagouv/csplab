@@ -10,11 +10,12 @@ Il est publié :
 | `/api/changelog.md` | Outils et agents : le changelog en Markdown, liens absolus |
 | `/api/changelog.json` | Outils et agents : une entrée par fragment, avec ses routes |
 | `/api/changelog.atom` | Flux Atom, une entrée par fragment |
+| Section « Dépréciations à venir » de `/api/schema/redoc` | Intégrateurs : les dépréciations dont l'échéance n'est pas passée, de la plus proche à la plus lointaine |
 | Section « Changelog » de `/api/schema/redoc` | Intégrateurs, à côté de la référence : les 10 changements les plus récents, avec un lien vers la page |
 
 Les trois routes `/api/changelog.*` et la page acceptent les mêmes filtres : `type`
-(répétable), `route` (ex. `POST /api/v1/offres/creer_modifier`) et `depuis`
-(`AAAA-MM-JJ`). `route` n'accepte qu'une route citée par au moins un fragment. Une
+(répétable), `route` (ex. `POST /api/v1/offres/creer_modifier`), `depuis`
+(`AAAA-MM-JJ`) et `depreciation` (`a_venir`). `route` n'accepte qu'une route citée par au moins un fragment. Une
 valeur invalide renvoie une erreur `400` sur les routes `/api/…`, et est ignorée, avec
 un message, sur la page. Le message liste les valeurs possibles sans recopier la valeur
 reçue, pour qu'une URL fabriquée ne puisse pas injecter de texte dans la réponse. `/llms.txt` liste ces documents et le guide
@@ -38,6 +39,7 @@ date: 2026-10-27            # date de merge, mise à jour juste avant le merge
 pr: 2085                    # numéro de la PR qui ajoute ce fichier
 liens:                      # facultatif, ticket(s) concerné(s)
   - https://github.com/betagouv/csplab/issues/2072
+echeance: 2027-07-01        # facultatif, date de retrait d'une dépréciation
 ---
 
 `POST /api/v1/offres/creer_modifier` : une offre dont […] est désormais rejetée.
@@ -64,6 +66,10 @@ Renseignez dans `region` […]
     la CI refuse un backtick non refermé, les `*`, `[`, `]` et `<` (ni emphase, ni
     lien, ni image, ni balise HTML) et les retours à la ligne ;
   - entre guillemets doubles dans l'en-tête, puisqu'elle contient ` : `.
+- `echeance` est réservé aux dépréciations : c'est la date à partir de laquelle ce qui
+  est déprécié est retiré ou rejeté, postérieure à `date`. Jusqu'à cette date, le
+  changement apparaît dans la section « Dépréciations à venir » de Redoc et avec le
+  filtre `depreciation=a_venir`. Il en sort de lui-même à l'échéance.
 - Le corps cite la ou les routes concernées, entre backticks et avec leur méthode :
   `` `POST /api/v1/offres/creer_modifier` ``. Ce sont elles qui alimentent le filtre par
   route. Une route avec paramètre s'écrit comme dans le schéma

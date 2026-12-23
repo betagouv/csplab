@@ -1,5 +1,5 @@
-from datetime import datetime, time
-from functools import cache
+from datetime import date, datetime, time
+from functools import cache, lru_cache
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -22,12 +22,15 @@ from infrastructure.authentication.rate_throttle import DocumentationRateThrottl
 from presentation.api.authentication import UnauthenticatedMixin
 from presentation.api.changelog_api import (
     TYPE_LABELS,
+    UPCOMING_DEPRECATION,
     Filters,
     Fragment,
     TypeChangement,
     assemble,
     changelog_preview_markdown,
+    deprecations_markdown,
     entry_html,
+    paris_today,
     published_fragments,
     published_routes,
 )
@@ -45,18 +48,20 @@ class RedocView(ApiDocumentationMixin, TemplateView):
         )
 
 
-@cache
-def _public_schema() -> dict:
+@lru_cache(maxsize=1)
+def _public_schema(today: date) -> dict:
     schema = yaml.safe_load((settings.STATIC_DIR / "api" / "schema.yaml").read_text())
     for tag in schema["tags"]:
         if tag["name"] == "changelog":
             tag["description"] = changelog_preview_markdown()
+        elif tag["name"] == "depreciations":
+            tag["description"] = deprecations_markdown(published_fragments(), today)
     return schema
 
 
 class PublicSchemaView(View):
     def get(self, request):
-        return JsonResponse(_public_schema())
+        return JsonResponse(_public_schema(paris_today()))
 
 
 _MARKDOWN = "text/markdown; charset=utf-8"
@@ -89,6 +94,14 @@ _FILTER_PARAMETERS = [
         "depuis",
         OpenApiTypes.DATE,
         description="Changements publiés à partir de cette date (AAAA-MM-JJ).",
+    ),
+    OpenApiParameter(
+        "depreciation",
+        str,
+        enum=[UPCOMING_DEPRECATION],
+        description=(
+            "`a_venir` : seulement les dépréciations dont l'échéance n'est pas passée."
+        ),
     ),
 ]
 

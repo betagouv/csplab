@@ -21,6 +21,12 @@ REDOC_SETTINGS = {
     ),
     "TAGS": [
         {
+            "name": "depreciations",
+            "x-displayName": "Dépréciations à venir",
+            "x-traitTag": True,
+            # Description added by PublicSchemaView from changelog_api.d/.
+        },
+        {
             "name": "changelog",
             "x-displayName": "Derniers changements",
             "x-traitTag": True,
@@ -84,7 +90,7 @@ REDOC_SETTINGS = {
     # Menu groups in Redoc: a tag left out of every group is hidden.
     "EXTENSIONS_ROOT": {
         "x-tagGroups": [
-            {"name": "Présentation", "tags": ["changelog", "contact"]},
+            {"name": "Présentation", "tags": ["depreciations", "changelog", "contact"]},
             {
                 "name": "Référence des routes",
                 "tags": [

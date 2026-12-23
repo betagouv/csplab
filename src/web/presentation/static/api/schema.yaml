@@ -19,6 +19,14 @@ paths:
       summary: Changelog en flux Atom
       parameters:
       - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
+      - in: query
         name: depuis
         schema:
           type: string
@@ -112,6 +120,14 @@ paths:
       summary: Changelog en JSON
       parameters:
       - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
+      - in: query
         name: depuis
         schema:
           type: string
@@ -204,6 +220,14 @@ paths:
         | Sans authentification | 60 appels par minute | par adresse IP |
       summary: Changelog en Markdown
       parameters:
+      - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
       - in: query
         name: depuis
         schema:
@@ -5071,6 +5095,12 @@ components:
         date:
           type: string
           format: date
+        echeance:
+          type: string
+          format: date
+          nullable: true
+          description: Date à partir de laquelle ce qui est déprécié est retiré ou
+            rejeté. `null` si le changement n'annonce pas de dépréciation.
         type:
           $ref: '#/components/schemas/TypeEnum'
         libelle_type:
@@ -5103,6 +5133,7 @@ components:
       required:
       - contenu
       - date
+      - echeance
       - id
       - libelle_type
       - liens
@@ -8337,6 +8368,7 @@ components:
 x-tagGroups:
 - name: Présentation
   tags:
+  - depreciations
   - changelog
   - contact
 - name: Référence des routes
@@ -8352,6 +8384,9 @@ x-tagGroups:
   tags:
   - documentation
 tags:
+- name: depreciations
+  x-displayName: Dépréciations à venir
+  x-traitTag: true
 - name: changelog
   x-displayName: Derniers changements
   x-traitTag: true
