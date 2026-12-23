@@ -30,5 +30,6 @@ def list_offre_logs(
         .with_document_names()
         .with_conversation_subjects()
         .without_recrutement_titles()
+        .without_offre_titles()
         .without_note_access()
     )

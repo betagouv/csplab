@@ -37,6 +37,7 @@ from infrastructure.django_apps.commons.enums import (
 from infrastructure.django_apps.messagerie.models import ConversationModel
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.django_apps.users.models import UserModel
 from infrastructure.django_apps.utils.ip import IPAddressInput, parse_ip
 from infrastructure.django_apps.utils.models import BaseDatedModel
@@ -85,11 +86,22 @@ class AuditLogQuerySet(models.QuerySet):
             "-occurred_at", "-id"
         )
 
-    def by_organisme(self, object_ids: models.QuerySet) -> "AuditLogQuerySet":
+    def by_organisme(
+        self, object_ids: models.QuerySet, offre_ids: models.QuerySet
+    ) -> "AuditLogQuerySet":
+        # A recrutement shares its offre's id: select each object type separately.
+        organisme_logs = self.model.objects.filter(
+            object_type__in=[ObjectType.ORGANISME, ObjectType.RECRUTEMENT],
+            object_id__in=object_ids,
+        )
+        offre_logs = self.model.objects.filter(
+            object_type=ObjectType.OFFRE, object_id__in=offre_ids
+        )
         return (
             self.filter(
-                object_type__in=[ObjectType.ORGANISME, ObjectType.RECRUTEMENT],
-                object_id__in=object_ids,
+                pk__in=organisme_logs.values("pk").union(
+                    offre_logs.values("pk"), all=True
+                )
             )
             .exclude(
                 action__in=[
@@ -202,13 +214,22 @@ class AuditLogQuerySet(models.QuerySet):
     def with_recrutement_titles(self) -> "AuditLogQuerySet":
         recrutement = RecrutementModel.objects.filter(pk=OuterRef("object_id"))
         return self.annotate(
-            recrutement_title=Coalesce(
-                Subquery(recrutement.values("offre__title")[:1]), Value("")
+            recrutement_title=self._title_of(
+                ObjectType.RECRUTEMENT, recrutement.values("offre__title")
             )
         )
 
     def without_recrutement_titles(self) -> "AuditLogQuerySet":
         return self.annotate(recrutement_title=Value(""))
+
+    def with_offre_titles(self) -> "AuditLogQuerySet":
+        offre = OfferModel.objects.filter(pk=OuterRef("object_id"))
+        return self.annotate(
+            offre_title=self._title_of(ObjectType.OFFRE, offre.values("title"))
+        )
+
+    def without_offre_titles(self) -> "AuditLogQuerySet":
+        return self.annotate(offre_title=Value(""))
 
     def with_note_access(self, agent_id) -> "AuditLogQuerySet":
         notes = NoteModel.objects.active().visibles_par(agent_id)
@@ -229,6 +250,17 @@ class AuditLogQuerySet(models.QuerySet):
 
     def without_note_access(self) -> "AuditLogQuerySet":
         return self.annotate(is_note_accessible=Value(False))
+
+    @staticmethod
+    def _title_of(object_type: ObjectType, titles: models.QuerySet) -> Case:
+        return Case(
+            When(
+                object_type=object_type,
+                then=Coalesce(Subquery(titles[:1]), Value("")),
+            ),
+            default=Value(""),
+            output_field=CharField(),
+        )
 
     @staticmethod
     def _details_uuid(key: str) -> Cast:
