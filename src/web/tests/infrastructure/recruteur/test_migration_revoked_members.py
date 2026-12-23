@@ -220,11 +220,10 @@ def test_deletes_the_tag_of_a_removed_member_without_a_log(db):
 
 
 def test_runs_as_a_migration(transactional_db):
+    member = _member(_link())
+    RecrutementAgentTagDjangoFactory(recrutement_agent=member)
     try:
         _migrate([BEFORE])
-        member = _member(_link())
-        RecrutementAgentTagDjangoFactory(recrutement_agent=member)
-
         _migrate([AFTER])
 
         member.refresh_from_db()
