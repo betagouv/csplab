@@ -4,6 +4,125 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-23
+
+### Design-system
+
+#### <!-- 2 --> Modified
+
+- Dispose les exemples des stories avec deux composants partagés ([#3044](https://github.com/betagouv/csplab/pull/3044))
+- Retire les styles écrits dans les stories ([#3051](https://github.com/betagouv/csplab/pull/3051))
+- Remplace tailwind css par un reset css explicite ([#3030](https://github.com/betagouv/csplab/pull/3030))
+
+#### <!-- 3 --> Fixed
+
+- Rend les notifications utilisables quand un tiroir est ouvert ([#3109](https://github.com/betagouv/csplab/pull/3109))
+
+#### <!-- 4 --> Documentation
+
+- Relit les décisions d'interface, nommées UIDR ([#2955](https://github.com/betagouv/csplab/pull/2955))
+
+
+### Ingestion
+
+#### <!-- 0 --> Breaking Changes
+
+- Ajoute la création de poste et des valeurs explicites à vacance_poste ([#3137](https://github.com/betagouv/csplab/pull/3137))
+- Limite les offres de l'API à une catégorie, sauf sources autorisées ([#3136](https://github.com/betagouv/csplab/pull/3136))
+
+#### <!-- 1 --> Added
+
+- Accepte la langue des signes française avec le code FSL dans l'API ([#3098](https://github.com/betagouv/csplab/pull/3098))
+- Ajoute le nombre de postes aux offres de l'API ([#3135](https://github.com/betagouv/csplab/pull/3135))
+- Envoie les nouvelles valeurs de vacance_poste pour les offres Talentsoft ([#3138](https://github.com/betagouv/csplab/pull/3138))
+- Ajoute les dépréciations à venir à la documentation et au changelog de l'API ([#3140](https://github.com/betagouv/csplab/pull/3140))
+- Liste les organismes publics dans l'ordre de leur hiérarchie ([#3153](https://github.com/betagouv/csplab/pull/3153))
+- Ajoute une page Fret pour consulter le référentiel des organismes ([#3154](https://github.com/betagouv/csplab/pull/3154))
+- Exporte le référentiel des organismes en tableur depuis Fret ([#3155](https://github.com/betagouv/csplab/pull/3155))
+- Distingue les offres et les organismes dans l'interface Fret ([#3156](https://github.com/betagouv/csplab/pull/3156))
+
+#### <!-- 3 --> Fixed
+
+- Compare la clé d'API avec hmac.compare_digest ([#3092](https://github.com/betagouv/csplab/pull/3092))
+- Vérifie le certificat de PostgreSQL sur Scalingo ([#3033](https://github.com/betagouv/csplab/pull/3033))
+- Rejette les offres dont la référence figure plusieurs fois dans un envoi ([#3036](https://github.com/betagouv/csplab/pull/3036))
+- Journalise la trace des erreurs 500 de l'API offres ([#3149](https://github.com/betagouv/csplab/pull/3149))
+
+#### <!-- 4 --> Documentation
+
+- Uniformise la référence Redoc et présente le flux d'authentification ([#3042](https://github.com/betagouv/csplab/pull/3042))
+- Décrit TEMPS_PARTIEL comme un temps non complet dans l'API ([#3099](https://github.com/betagouv/csplab/pull/3099))
+- Présente l'interface Fret des organismes dans la documentation de l'API ([#3157](https://github.com/betagouv/csplab/pull/3157))
+
+
+### Notifications
+
+#### <!-- 1 --> Added
+
+- Configure l'envoi des courriels par Scaleway TEM ([#2985](https://github.com/betagouv/csplab/pull/2985))
+- Enregistre les courriels envoyés et leurs statuts ([#2986](https://github.com/betagouv/csplab/pull/2986))
+- Envoie les courriels en tâche de fond avec Huey ([#2987](https://github.com/betagouv/csplab/pull/2987))
+- Vérifie la signature des messages Scaleway Topics and Events ([#2988](https://github.com/betagouv/csplab/pull/2988))
+- Suit les statuts des courriels grâce aux webhooks Scaleway TEM ([#2989](https://github.com/betagouv/csplab/pull/2989))
+- Rattrape les statuts manquants des courriels auprès de Scaleway ([#2990](https://github.com/betagouv/csplab/pull/2990))
+- N'envoie plus de courriel aux adresses bloquées ([#2991](https://github.com/betagouv/csplab/pull/2991))
+- Supprime les traces d'envoi de courriels après 12 mois ([#2992](https://github.com/betagouv/csplab/pull/2992))
+- Signale les problèmes d'envoi de courriels dans la route de santé ([#2993](https://github.com/betagouv/csplab/pull/2993))
+
+
+### Ocr
+
+#### <!-- 3 --> Fixed
+
+- Compare la clé d'API à temps constant ([#3133](https://github.com/betagouv/csplab/pull/3133))
+
+
+### Recruteur
+
+#### <!-- 1 --> Added
+
+- Journalise la visibilité des notes dans l'historique ([#3084](https://github.com/betagouv/csplab/pull/3084))
+- L'historique suit la visibilité des notes ([#3108](https://github.com/betagouv/csplab/pull/3108))
+- Trace le motif de refus dans l'historique ([#3112](https://github.com/betagouv/csplab/pull/3112))
+- Refuse de modifier ou révoquer son propre rôle ([#2966](https://github.com/betagouv/csplab/pull/2966))
+- Ajoute une phrase par activité dans l'historique d'une candidature ([#3021](https://github.com/betagouv/csplab/pull/3021))
+- Historique du recrutement ([#3022](https://github.com/betagouv/csplab/pull/3022))
+- Ajoute l'historique d'activité aux paramètres de l'organisme ([#3024](https://github.com/betagouv/csplab/pull/3024))
+- Précise l'historique de l'organisme ([#3142](https://github.com/betagouv/csplab/pull/3142))
+- Ajoute des liens vers les pages citées dans l'historique d'activité ([#3032](https://github.com/betagouv/csplab/pull/3032))
+- Retire de l'historique les lignes superflues ([#3144](https://github.com/betagouv/csplab/pull/3144))
+- Donne à l'historique l'accès aux notes et messages ([#3146](https://github.com/betagouv/csplab/pull/3146))
+- Filtre les historiques d'activité par type d'évènement ([#3045](https://github.com/betagouv/csplab/pull/3045))
+- Affiche le motif de refus dans l'historique d'activité ([#3134](https://github.com/betagouv/csplab/pull/3134))
+- Ajoute un lien vers la candidature dont l'étape vient de changer ([#3110](https://github.com/betagouv/csplab/pull/3110))
+
+#### <!-- 3 --> Fixed
+
+- Met à jour l'historique d'une candidature après chaque action ([#3102](https://github.com/betagouv/csplab/pull/3102))
+- Refuse les seeds recruteur en production ([#2925](https://github.com/betagouv/csplab/pull/2925))
+
+
+### Tooling
+
+#### <!-- 1 --> Added
+
+- Ajoute une politique de sécurité et complète le security.txt ([#3107](https://github.com/betagouv/csplab/pull/3107))
+- Signale un token Scalingo révoqué dans la sauvegarde des bases ([#3093](https://github.com/betagouv/csplab/pull/3093))
+
+#### <!-- 2 --> Modified
+
+- Met en cache long les fichiers compilés par vite ([#3163](https://github.com/betagouv/csplab/pull/3163))
+
+#### <!-- 3 --> Fixed
+
+- Revoit le contenu des erreurs remontées par le back ([#2971](https://github.com/betagouv/csplab/pull/2971))
+- Resserre les options d'initialisation de Sentry ([#2915](https://github.com/betagouv/csplab/pull/2915))
+
+#### <!-- 4 --> Documentation
+
+- Ajoute l'index AGENTS.md et le relais CLAUDE.md ([#2954](https://github.com/betagouv/csplab/pull/2954))
+
+
 ## [0.9.0] - 2026-12-21
 
 ### Design-system
