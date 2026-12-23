@@ -25,6 +25,8 @@ const NOUVELLE: EtapeFixture = { uuid: 'ffffffff-0001-0001-0001-000000000006', n
 const NOUVELLE_SAISIE: UpdateEtapeRecrutement = { nom: 'Test technique', categorie: 'EN_COURS' }
 
 const REFUSAL_REASON = 'L\'étape Entretien ne peut être supprimée car 3 candidatures sont en cours'
+const NOM_DEJA_UTILISE = 'Une étape portant ce nom existe déjà dans le processus.'
+const DUPLICATE_REASON = 'Configuration des étapes invalide : Chaque couple (nom, catégorie) doit être unique'
 
 function updateSpy() {
   return vi.fn<(organismeUuid: string, recrutementUuid: string, payload: UpdateEtapeRecrutement[]) => void>()
@@ -143,6 +145,78 @@ describe('etapesRecrutementSection', () => {
     expect(await screen.findByRole('heading', { name: 'Le renommage de l\'étape a échoué', hidden: true })).toBeInTheDocument()
     const dialog = screen.getByRole('dialog', { name: 'Renommer l\'étape' })
     expect(within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })).toHaveValue('Entretien RH')
+  })
+
+  it('refuses a name already used by an étape of another catégorie, under the field, without sending anything', async () => {
+    const sent = updateSpy()
+    server.use(etapesOffreUpdate(ETAPES, sent))
+    const user = await openSection()
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
+    await submitName(user, ` ${REFUS.nom} `, 'Ajouter')
+
+    const dialog = screen.getByRole('dialog', { name: 'Ajouter une étape' })
+    const input = within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })
+    expect(input).toHaveAccessibleDescription(NOM_DEJA_UTILISE)
+    expect(input).toBeInvalid()
+    expect(input).toHaveValue(` ${REFUS.nom} `)
+    expect(screen.queryByRole('heading', { name: 'L\'ajout de l\'étape a échoué', hidden: true })).not.toBeInTheDocument()
+    expect(sent).not.toHaveBeenCalled()
+  })
+
+  it('refuses renaming an étape with the name of another étape', async () => {
+    const sent = updateSpy()
+    server.use(etapesOffreUpdate(ETAPES, sent))
+    const user = await openSection()
+
+    await chooseAction(user, PRESELECTION, 'Renommer')
+    await submitName(user, ENTRETIEN.nom, 'Renommer')
+
+    const dialog = screen.getByRole('dialog', { name: 'Renommer l\'étape' })
+    expect(within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })).toHaveAccessibleDescription(NOM_DEJA_UTILISE)
+    expect(sent).not.toHaveBeenCalled()
+  })
+
+  it('accepts renaming an étape with its own name', async () => {
+    const sent = updateSpy()
+    server.use(etapesOffreUpdate(ETAPES, sent))
+    const user = await openSection()
+
+    await chooseAction(user, PRESELECTION, 'Renommer')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Renommer' }))
+
+    await vi.waitFor(() => expect(sent).toHaveBeenCalledWith(ORGANISME_UUID, RECRUTEMENT_UUID, ETAPES))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByText(NOM_DEJA_UTILISE)).not.toBeInTheDocument()
+  })
+
+  it('removes the error as soon as the typed name changes', async () => {
+    const user = await openSection()
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
+    await submitName(user, ENTRETIEN.nom, 'Ajouter')
+    const input = within(screen.getByRole('dialog')).getByRole('textbox', { name: 'Nom de l\'étape' })
+    expect(input).toHaveAccessibleDescription(NOM_DEJA_UTILISE)
+
+    await user.type(input, ' final')
+
+    expect(input).not.toHaveAccessibleDescription(NOM_DEJA_UTILISE)
+    expect(input).toBeValid()
+  })
+
+  it('shows the same error under the field when the server refuses the name', async () => {
+    server.use(etapesOffreUpdateFailure(400, { error: DUPLICATE_REASON }))
+    const user = await openSection()
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
+    await submitName(user, 'Test technique', 'Ajouter')
+
+    const dialog = screen.getByRole('dialog', { name: 'Ajouter une étape' })
+    const input = within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })
+    await vi.waitFor(() => expect(input).toHaveAccessibleDescription(NOM_DEJA_UTILISE))
+    expect(input).toHaveValue('Test technique')
+    expect(screen.queryByText(DUPLICATE_REASON)).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'L\'ajout de l\'étape a échoué', hidden: true })).not.toBeInTheDocument()
   })
 
   it('deletes an étape once confirmed and shows the étapes the server answers', async () => {
