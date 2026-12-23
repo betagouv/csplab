@@ -11,6 +11,7 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
+from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.recruteur.models.recrutement import (
@@ -214,6 +215,7 @@ class TestRecrutementAgentsViewDbVerified:
                 "prenom": membre.utilisateur.first_name,
                 "poste": membre.intitule_poste,
                 "email": membre.utilisateur.email,
+                "pending": False,
                 "recrutement_role": AgentRecrutementRole.RESPONSABLE.value,
                 "tags": [],
                 "authorized_actions": _ACTIONS_SUR_MEMBRE,
@@ -340,6 +342,7 @@ class TestRecrutementAgentsViewPost:
             "prenom": membre.utilisateur.first_name,
             "poste": membre.intitule_poste,
             "email": membre.utilisateur.email,
+            "pending": False,
             "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
             "tags": [],
             "authorized_actions": _ACTIONS_SUR_MEMBRE,
@@ -699,6 +702,9 @@ class TestRecrutementAgentsViewPut:
             ).date_revocation
             is not None
         )
+        (log,) = AuditLogModel.objects.filter(object_type=ObjectType.RECRUTEMENT)
+        assert log.action == "AgentRecrutementRevoque"
+        assert log.details == {"type": "agent", "id": str(membre.utilisateur_id)}
 
     def test_staff_can_revoke_agent_without_organisme_role(self, api_client):
         staff_user = UtilisateurDjangoFactory(is_staff=True)
@@ -901,11 +907,17 @@ class TestRecrutementAgentsViewPut:
         )
 
     @pytest.mark.parametrize(
-        "role",
-        [AgentRecrutementRole.RECRUTEUR, AgentRecrutementRole.CONTRIBUTEUR],
+        ("role", "details_attendus"),
+        [
+            (
+                AgentRecrutementRole.RECRUTEUR,
+                {"role": "recruteur", "old_role": "contributeur"},
+            ),
+            (AgentRecrutementRole.CONTRIBUTEUR, {"role": "contributeur"}),
+        ],
     )
     def test_responsable_updates_agent_to_allowed_role(
-        self, authenticated_client, test_user, role
+        self, authenticated_client, test_user, role, details_attendus
     ):
         organisme, recrutement, _ = _responsable_non_superviseur(test_user)
         membre = OrganismeAgentDjangoFactory(
@@ -928,6 +940,15 @@ class TestRecrutementAgentsViewPut:
             ).role
             == role.value
         )
+        (log,) = AuditLogModel.objects.filter(
+            object_type=ObjectType.RECRUTEMENT,
+            details__id=str(membre.utilisateur_id),
+        )
+        assert log.details == {
+            "type": "agent",
+            "id": str(membre.utilisateur_id),
+            **details_attendus,
+        }
 
     def test_responsable_cannot_update_agent_to_responsable(
         self, authenticated_client, test_user

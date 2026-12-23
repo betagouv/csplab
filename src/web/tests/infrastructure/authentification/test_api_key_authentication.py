@@ -338,6 +338,11 @@ class TestApiKeyAuthenticationLog:
         assert AuditLoginLogModel.objects.get().ip_address == "192.168.1.1"
 
     @override_settings(INGESTION_API_KEY="good-key")
+    def test_rejects_non_ascii_key(self, db):
+        with pytest.raises(AuthenticationFailed, match="Clé d'API invalide"):
+            ApiKeyAuthentication().authenticate(_request("good-keé"))
+
+    @override_settings(INGESTION_API_KEY="good-key")
     def test_valid_key_logs_nothing(self, logs):
         ApiKeyAuthentication().authenticate(_request("good-key"))
 

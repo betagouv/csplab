@@ -150,7 +150,6 @@ class TestOrganismeDetailView:
             "nom": organisme.nom,
             "versant": organisme.versant,
             "siret": organisme.siret,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_creation": "2019-03-01T09:00:00Z",
             "date_derniere_activite": "2026-01-15T10:00:00Z",
@@ -180,6 +179,21 @@ class TestOrganismeDetailView:
             for organisme in liste["results"]
             if organisme["uuid"] == ORGANISME_UUID
         ] == [detail["authorized_actions"]]
+
+    @pytest.mark.parametrize(
+        "client_fixture",
+        ["authenticated_client", "staff_client"],
+        ids=["superviseur", "staff"],
+    )
+    def test_exposes_list_organisme_logs_to_superviseur_and_staff(
+        self, request, test_user, client_fixture
+    ):
+        _superviseur(test_user)
+
+        response = request.getfixturevalue(client_fixture).get(ORGANISME_URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert "list_organisme_logs" in response.json()["authorized_actions"]
 
     def test_membre_is_hidden(self, authenticated_client, test_user):
         _membre_agent(test_user)
@@ -250,7 +264,6 @@ class TestOrganismeDetailView:
             "nom": nouveau_nom,
             "versant": "FPT",
             "siret": organisme.siret,
-            "superviseurs": "",
             "gestion_ats": True,
             "date_creation": datetime_to_drf_representation(organisme.date_creation),
             "date_derniere_activite": datetime_to_drf_representation(
@@ -262,16 +275,31 @@ class TestOrganismeDetailView:
         assert organisme.gestion_ats is True
         assert organisme.date_derniere_activite > ancienne_activite
 
-    def test_update_is_audited(self, authenticated_client, test_user):
-        _staff_without_liaison(test_user)
-        body = {"nom": fake.name(), "gestion_ats": True, "versant": "FPT"}
+    @pytest.mark.parametrize(
+        ("changes", "changed_fields"),
+        [
+            ({"nom": "Commune de Paris"}, ["nom"]),
+            ({"versant": "FPT"}, ["versant"]),
+            ({"gestion_ats": True}, ["gestion_ats"]),
+            (
+                {"nom": "Commune de Paris", "versant": "FPT", "gestion_ats": True},
+                ["nom", "versant", "gestion_ats"],
+            ),
+        ],
+        ids=["nom", "versant", "gestion_ats", "all"],
+    )
+    def test_update_is_audited(
+        self, authenticated_client, test_user, changes, changed_fields
+    ):
+        organisme = _staff_without_liaison(test_user)
+        body = {**_unchanged_body(organisme), **changes}
 
         response = authenticated_client.put(ORGANISME_URL, body)
 
         assert response.status_code == status.HTTP_200_OK
         assert list(
             AuditLogModel.objects.values_list(
-                "object_type", "object_id", "action", "actor_id"
+                "object_type", "object_id", "action", "actor_id", "details"
             )
         ) == [
             (
@@ -279,8 +307,43 @@ class TestOrganismeDetailView:
                 UUID(ORGANISME_UUID),
                 "OrganismeModifie",
                 test_user.username,
+                {"changed_fields": changed_fields},
             )
         ]
+
+    def test_update_ignores_a_gestion_ats_never_filled_in(
+        self, authenticated_client, test_user
+    ):
+        organisme = _staff_without_liaison(test_user)
+        OrganismeModel.objects.filter(pk=organisme.pk).update(gestion_ats=None)
+        body = {
+            **_unchanged_body(organisme),
+            "nom": "Commune de Paris",
+            "gestion_ats": False,
+        }
+
+        response = authenticated_client.put(ORGANISME_URL, body)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert AuditLogModel.objects.get().details == {"changed_fields": ["nom"]}
+
+    def test_update_without_change_writes_nothing(
+        self, authenticated_client, test_user
+    ):
+        organisme = _staff_without_liaison(test_user)
+        ancienne_activite = datetime(2020, 1, 2, tzinfo=timezone.utc)
+        OrganismeModel.objects.filter(pk=organisme.pk).update(
+            date_derniere_activite=ancienne_activite
+        )
+
+        response = authenticated_client.put(ORGANISME_URL, _unchanged_body(organisme))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["nom"] == organisme.nom
+        persisted = OrganismeModel.objects.get(pk=organisme.pk)
+        assert persisted.date_derniere_activite == ancienne_activite
+        assert persisted.updated_at == organisme.updated_at
+        assert not AuditLogModel.objects.exists()
 
     @pytest.mark.parametrize(
         ("body", "invalid_fields"),
@@ -649,6 +712,14 @@ def _staff_without_liaison(test_user):
     return OrganismeDjangoFactory(id=UUID(ORGANISME_UUID), etapes=_etapes_initiales())
 
 
+def _unchanged_body(organisme):
+    return {
+        "nom": organisme.nom,
+        "versant": organisme.versant,
+        "gestion_ats": organisme.gestion_ats,
+    }
+
+
 def _membre_agent(test_user):
     create_organisme_with_agent(
         role=AgentOrganismeRole.AGENT,
@@ -866,6 +937,7 @@ class TestPutEtapesRecrutementOrganismeView:
             "actor_id",
             "details__id",
             "details__name",
+            "details__old_name",
         )
         organisme_id = UUID(ORGANISME_UUID)
         expected = [
@@ -876,12 +948,23 @@ class TestPutEtapesRecrutementOrganismeView:
                 test_user.username,
                 etape_id,
                 nom,
+                old_name,
             )
-            for action, etape_id, nom in [
-                ("EtapeRenommee", reception["entity_id"], "Candidatures reçues"),
-                ("EtapeAjoutee", sourcing, "Sourcing"),
-                ("EtapeReordonnee", preselection["entity_id"], "Présélection"),
-                ("EtapeSupprimee", proposition["entity_id"], proposition["nom"]),
+            for action, etape_id, nom, old_name in [
+                (
+                    "EtapeRenommee",
+                    reception["entity_id"],
+                    "Candidatures reçues",
+                    "Réception des candidatures",
+                ),
+                ("EtapeAjoutee", sourcing, "Sourcing", None),
+                ("EtapeReordonnee", preselection["entity_id"], "Présélection", None),
+                (
+                    "EtapeSupprimee",
+                    proposition["entity_id"],
+                    proposition["nom"],
+                    None,
+                ),
             ]
         ]
         expected.append(
@@ -890,6 +973,7 @@ class TestPutEtapesRecrutementOrganismeView:
                 organisme_id,
                 "OrganismeEtapesMisesAJour",
                 test_user.username,
+                None,
                 None,
                 None,
             )

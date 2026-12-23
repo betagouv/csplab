@@ -67,7 +67,7 @@ export const Text: Story = {
   render: () => ({
     components: { CspSkeleton },
     template: `
-      <p style="margin: 0; font-size: 1.125rem;">
+      <p>
         <CspSkeleton width="16rem" variant="text" />
       </p>
     `,
@@ -79,10 +79,10 @@ export const TitleAndMeta: Story = {
   render: () => ({
     components: { CspSkeleton },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+      <StoryExamples>
         <CspSkeleton width="20rem" height="2rem" />
         <CspSkeleton width="28rem" height="1.375rem" />
-      </div>
+      </StoryExamples>
     `,
   }),
 }

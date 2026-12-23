@@ -2,7 +2,7 @@ from uuid import UUID
 
 from django.db import transaction
 
-from application.commons.services.log_action import log_action
+from application.commons.services.log_action import AuditLogDetails, log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -10,7 +10,12 @@ from application.recruteur.context_services.recrutement_agent_service import (
     RecrutementAgentService,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
@@ -51,15 +56,23 @@ def update_recrutement_agent(
             demandeur_id=utilisateur.username,
             member=recrutement_agent,
         )
+        ancien_role = recrutement_agent.role
         recrutement_agent.role = role
         recrutement_agent.save(update_fields=["role", "updated_at"])
+        details: AuditLogDetails = {
+            "type": AuditDetailType.AGENT,
+            "id": agent_id,
+            "role": role,
+        }
+        if ancien_role != role:
+            details["old_role"] = ancien_role
         log_action(
             actor_id=utilisateur.username,
             actor_type=ActorType.AGENT,
             object_type=ObjectType.RECRUTEMENT,
             object_id=recrutement_id,
             action=AuditAction.RECRUTEMENT_AGENT_ROLE_UPDATED,
-            details={"type": "agent", "id": agent_id, "role": role},
+            details=details,
         )
 
     return recrutement_agent

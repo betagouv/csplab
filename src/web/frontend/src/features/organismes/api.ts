@@ -1,6 +1,8 @@
-import type { AgentOrganisme, CreateOrganismePayload, OrganismeDetail, OrganismeRecherche, OrganismesPageParams, PaginatedOrganismesListList, SetAgentRolePayload, UpdateAgentRolePayload, UpdateOrganismePayload } from './types'
+import type { AgentOrganisme, CreateOrganismePayload, OrganismeActivitiesParams, OrganismeDetail, OrganismeRecherche, OrganismesPageParams, PaginatedOrganismesListList, SetAgentRolePayload, UpdateAgentRolePayload, UpdateOrganismePayload } from './types'
 import type { OrganismeParams } from '@/api/params'
+import type { PaginatedActivityList } from '@/features/activities/types'
 import { api } from '@/api/client'
+import { ACTIVITIES_PAGE_SIZE } from '@/features/activities/constants/activity'
 import { ORGANISMES_PAGE_SIZE } from './constants/organisme'
 
 export async function getOrganismesPage({ page, filter }: OrganismesPageParams): Promise<PaginatedOrganismesListList> {
@@ -58,6 +60,16 @@ export async function updateAgentRole(
   const { data } = await api.PUT('/recruteur/organismes/{organisme_uuid}/parametres/agents', {
     params: { path: { organisme_uuid: organismeUuid } },
     body: payload,
+  })
+  return data!
+}
+
+export async function getOrganismeActivities({ organismeUuid, page }: OrganismeActivitiesParams): Promise<PaginatedActivityList> {
+  const { data } = await api.GET('/recruteur/organismes/{organisme_uuid}/logs', {
+    params: {
+      path: { organisme_uuid: organismeUuid },
+      query: { page, limit: ACTIVITIES_PAGE_SIZE },
+    },
   })
   return data!
 }

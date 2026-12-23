@@ -1,4 +1,4 @@
-# Task naming and layout: docs/mise.md. Personal overrides go to mise.local.toml.
+# Task naming and layout: docs/guides/mise.md. Personal overrides go to mise.local.toml.
 
 min_version = "2026.10.25"
 monorepo_root = true
@@ -23,6 +23,7 @@ scaleway-cli = "2"
 "pipx:commitizen" = "4"
 hk = "2"
 yq = "4"
+"aqua:jackchuka/mdschema" = "0.16"
 
 [settings]
 # corepack shims let pnpm resolve its version from packageManager (single source of truth)
@@ -53,7 +54,7 @@ Everyday commands (mise tasks --all for the full list):
   mise run web:db:reset                 fresh web database
   mise run onboard                      first-time machine setup
 
-Tasks run from anywhere; docs/mise.md explains naming and aliases.
+Tasks run from anywhere; docs/guides/mise.md explains naming and aliases.
 EOF
 """
 
@@ -125,9 +126,14 @@ description = "Start RustFS (S3-compatible object storage)"
 depends = ["docker:up"]
 run = "bin/compose-up rustfs env.d/rustfs"
 
+[tasks."services:mailpit"]
+description = "Start Mailpit (catches outgoing emails, web UI on http://localhost:8025)"
+depends = ["docker:up"]
+run = "bin/compose-up mailpit"
+
 [tasks.services]
 description = "Start all docker services"
-depends = ["services:postgres", "services:redis", "services:qdrant", "services:rustfs"]
+depends = ["services:postgres", "services:redis", "services:qdrant", "services:rustfs", "services:mailpit"]
 
 [task_templates."review-app"]
 tools = { scalingo-cli = "1", gh = "2", gum = "0.17" }
@@ -140,7 +146,7 @@ SCALINGO_APP = "{{ env.REVIEW_APP_PARENT }}-pr{{ env.PR_NUMBER }}"
 REVIEW_APP_URL = "https://{{ env.SCALINGO_APP }}.{{ env.SCALINGO_REGION }}.scalingo.io"
 
 [tasks."review-app"]
-description = "Create, deploy and seed the Scalingo review app of the current branch's PR"
+description = "Create, deploy and seed the Scalingo review app of the current branch's PR (PR_NUMBER=<n> for another PR)"
 run = [{ task = "review-app:create" }, { task = "review-app:deploy" }, { task = "review-app:seed" }]
 
 [tasks.setup]

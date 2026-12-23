@@ -316,6 +316,12 @@ class TestCreateTag:
         assert tag.organisme_id == superviseur_organisme.id
         (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagCree"
+        assert log.details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": "Expert",
+            "category": "note",
+        }
 
     def test_color_defaults_to_bleu(self, authenticated_client, superviseur_organisme):
         response = authenticated_client.post(
@@ -433,6 +439,47 @@ class TestUpdateTag:
         assert (tag.name, tag.category, tag.color) == ("Profil expert", "note", "rose")
         (log,) = _logs(tag.organisme_id, tag.id)
         assert log.action == "TagModifie"
+        assert log.details == {
+            "type": "tag",
+            "id": str(tag.id),
+            "name": "Profil expert",
+            "color": "rose",
+            "old_name": "Expert",
+            "old_color": "bleu",
+        }
+
+    @pytest.mark.parametrize(
+        ("data", "details_attendus"),
+        [
+            ({"name": "Expert", "color": "bleu"}, {"name": "Expert", "color": "bleu"}),
+            (
+                {"name": "Expert", "color": "rose"},
+                {"name": "Expert", "color": "rose", "old_color": "bleu"},
+            ),
+            (
+                {"name": "Profil expert", "color": "bleu"},
+                {"name": "Profil expert", "color": "bleu", "old_name": "Expert"},
+            ),
+        ],
+        ids=["inchangee", "couleur_seule", "nom_seul"],
+    )
+    def test_logs_only_changed_values(
+        self, authenticated_client, superviseur_organisme, data, details_attendus
+    ):
+        tag = TagDjangoFactory(
+            organisme=superviseur_organisme,
+            name="Expert",
+            category=TagCategory.NOTE,
+            color="bleu",
+        )
+
+        response = authenticated_client.put(
+            _tag_url(superviseur_organisme.id, tag.id), data=data, format="json"
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        (log,) = _logs(tag.organisme_id, tag.id)
+        assert log.details == {"type": "tag", "id": str(tag.id), **details_attendus}
 
     def test_name_taken_in_category_ignoring_case_is_a_conflict(
         self, authenticated_client, superviseur_organisme
@@ -573,7 +620,13 @@ class TestDeleteTag:
             (ObjectType.CANDIDATURE, second.pk),
         }
         assert all(
-            log.details == {"type": "tag", "id": str(tag.id), "name": tag.name}
+            log.details
+            == {
+                "type": "tag",
+                "id": str(tag.id),
+                "name": tag.name,
+                "cause": "suppression",
+            }
             for log in detached
         )
 
@@ -585,6 +638,9 @@ class TestDeleteTag:
             organisme=superviseur_organisme, category=TagCategory.NOTE
         )
         kept = NoteTagDjangoFactory(tag=tag, note__candidature=candidature)
+        kept_private = NoteTagDjangoFactory(
+            tag=tag, note__candidature=candidature, note__est_privee=True
+        )
         NoteTagDjangoFactory()
         NoteTagDjangoFactory(
             tag=tag,
@@ -597,18 +653,27 @@ class TestDeleteTag:
         )
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
-        (log,) = AuditLogModel.objects.filter(action=AuditAction.NOTE_TAG_DETACHED)
-        assert (log.object_type, log.object_id) == (
-            ObjectType.CANDIDATURE,
-            candidature.pk,
-        )
-        assert log.details == {
-            "type": "tag",
-            "id": str(tag.id),
-            "name": tag.name,
-            "related_type": "note",
-            "related_id": str(kept.note_id),
+        logs = AuditLogModel.objects.filter(action=AuditAction.NOTE_TAG_DETACHED)
+        assert {(log.object_type, log.object_id) for log in logs} == {
+            (ObjectType.CANDIDATURE, candidature.pk)
         }
+        assert sorted(
+            (log.details for log in logs), key=lambda d: d["related_id"]
+        ) == sorted(
+            (
+                {
+                    "type": "tag",
+                    "id": str(tag.id),
+                    "name": tag.name,
+                    "related_type": "note",
+                    "related_id": str(note_tag.note_id),
+                    "cause": "suppression",
+                    "is_private": is_private,
+                }
+                for note_tag, is_private in [(kept, False), (kept_private, True)]
+            ),
+            key=lambda d: d["related_id"],
+        )
 
     def test_logs_a_detachment_for_each_active_recrutement_agent_only(
         self, authenticated_client, superviseur_organisme
@@ -644,6 +709,7 @@ class TestDeleteTag:
             "name": tag.name,
             "related_type": "agent",
             "related_id": str(kept.recrutement_agent.agent_id),
+            "cause": "suppression",
         }
 
     def test_unused_tag_writes_only_the_deletion(

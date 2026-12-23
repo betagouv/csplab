@@ -126,17 +126,18 @@ async function send(): Promise<void> {
       class="new-conversation__form"
       @submit.prevent="send"
     >
-      <CspInput
-        :id="objetId"
-        v-model="objet"
-        label="Sujet de la conversation"
-        hint="L'objet ne pourra plus être modifié après la création de la conversation."
-        :maxlength="CONVERSATION_OBJET_MAX_LENGTH"
-        :readonly="creating"
-        :error="objetErrors.length > 0"
-        :error-message="objetErrors.join(' ')"
-        class="new-conversation__objet"
-      />
+      <div class="new-conversation__objet">
+        <CspInput
+          :id="objetId"
+          v-model="objet"
+          label="Sujet de la conversation"
+          hint="L'objet ne pourra plus être modifié après la création de la conversation."
+          :maxlength="CONVERSATION_OBJET_MAX_LENGTH"
+          :readonly="creating"
+          :error="objetErrors.length > 0"
+          :error-message="objetErrors.join(' ')"
+        />
+      </div>
 
       <div class="new-conversation__message">
         <CspTextarea

@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     redis_url: str | None = None
 
     healthcheck_token: str | None = None
+    container_version: str | None = None
+    scalingo_application_id: str | None = None
 
     log_level: str = "INFO"
 

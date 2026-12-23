@@ -189,3 +189,20 @@ def test_every_public_operation_documents_its_rate_limits():
     ]
 
     assert undocumented == []
+
+
+def test_only_api_key_only_operations_carry_csplab_only_badge():
+    badged = [
+        f"{method.upper()} {path}"
+        for path, operations in _public_schema()["paths"].items()
+        for method, operation in operations.items()
+        if operation.get("x-badges")
+        == [{"name": "Réservé à CSPLab", "color": "#b34000"}]
+    ]
+
+    assert badged == [
+        "POST /api/v1/concours/upload",
+        "PUT /api/v1/organismes",
+        "POST /api/v1/organismes/creer_modifier",
+        "POST /api/v1/talentsoft_organisme/creer_modifier",
+    ]

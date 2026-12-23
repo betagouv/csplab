@@ -34,10 +34,10 @@ describe('attachAgentForm', () => {
     const user = setupUser()
     const { emitted } = renderForm()
 
-    await user.type(emailInput(), '  jeanne.dupont@example.gouv.fr  ')
+    await user.type(emailInput(), '  jeanne.dupont@example.com  ')
     await user.click(screen.getByRole('button', { name: 'Rechercher' }))
 
-    expect(emitted().search).toEqual([['jeanne.dupont@example.gouv.fr']])
+    expect(emitted().search).toEqual([['jeanne.dupont@example.com']])
   })
 
   it('shows the matching agent without any editable identity field', async () => {
@@ -45,7 +45,7 @@ describe('attachAgentForm', () => {
 
     expect(screen.getByText('Jeanne Dupont')).toBeInTheDocument()
     expect(screen.getByText('Responsable recrutement')).toBeInTheDocument()
-    expect(screen.getByText('jeanne.dupont@example.gouv.fr')).toBeInTheDocument()
+    expect(screen.getByText('jeanne.dupont@example.com')).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: /nom|prénom/i })).not.toBeInTheDocument()
   })
 
@@ -63,6 +63,16 @@ describe('attachAgentForm', () => {
     const { emitted } = renderForm({ status: 'found', agent: AGENT_RECHERCHE })
 
     await user.click(screen.getByRole('radio', { name: /^Superviseur/ }))
+    await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
+
+    expect(emitted().add).toEqual([['superviseur']])
+  })
+
+  it('attaches the user with the imposed role, without offering a choice', async () => {
+    const user = setupUser()
+    const { emitted } = renderForm({ status: 'found', agent: AGENT_RECHERCHE, role: 'superviseur' })
+
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
 
     expect(emitted().add).toEqual([['superviseur']])
@@ -87,7 +97,7 @@ describe('attachAgentForm', () => {
   it('asks for a reset when the email changes after a search', async () => {
     const { emitted } = renderForm({ status: 'found', agent: AGENT_RECHERCHE })
 
-    await fireEvent.update(emailInput(), 'autre.agent@example.gouv.fr')
+    await fireEvent.update(emailInput(), 'autre.agent@example.com')
 
     expect(emitted().reset).toHaveLength(1)
   })

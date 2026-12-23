@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: CSPLab API
+  title: API CSPLab
   version: 0.0.1
-  description: 'API publique de CSPLab : offres d''emploi de la fonction publique,
-    métiers, organismes et concours.'
+  description: 'API publique de CSPLab : offres d''emploi de la fonction publique
+    et des établissements publics, métiers, organismes et concours.'
 paths:
   /api/changelog.atom:
     get:
@@ -18,6 +18,14 @@ paths:
         | Sans authentification | 60 appels par minute | par adresse IP |
       summary: Changelog en flux Atom
       parameters:
+      - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
       - in: query
         name: depuis
         schema:
@@ -112,6 +120,14 @@ paths:
       summary: Changelog en JSON
       parameters:
       - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
+      - in: query
         name: depuis
         schema:
           type: string
@@ -204,6 +220,14 @@ paths:
         | Sans authentification | 60 appels par minute | par adresse IP |
       summary: Changelog en Markdown
       parameters:
+      - in: query
+        name: depreciation
+        schema:
+          type: string
+          enum:
+          - a_venir
+        description: '`a_venir` : seulement les dépréciations dont l''échéance n''est
+          pas passée.'
       - in: query
         name: depuis
         schema:
@@ -707,6 +731,7 @@ paths:
             - VUT
             - WLF
             - WSM
+            - XKX
             - YEM
             - ZAF
             - ZMB
@@ -958,6 +983,7 @@ paths:
               * `VUT` - Vanuatu
               * `WLF` - Wallis et Futuna
               * `WSM` - Samoa
+              * `XKX` - Kosovo
               * `YEM` - Yémen
               * `ZAF` - Afrique du Sud
               * `ZMB` - Zambie
@@ -1737,6 +1763,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TokenObtainPair'
+            examples:
+              Identifiants:
+                value:
+                  email: prenom.nom@example.com
+                  password: <mot de passe>
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/TokenObtainPair'
@@ -1752,6 +1783,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenObtainPair'
+              examples:
+                Jetons:
+                  value:
+                    access: eyJhbGciOiJIUzI1NiJ9.<jeton d'accès>
+                    refresh: eyJhbGciOiJIUzI1NiJ9.<jeton de rafraîchissement>
           description: Jetons obtenus.
           headers:
             X-RateLimit-Limit:
@@ -1842,6 +1878,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TokenRefresh'
+            examples:
+              JetonDeRafraîchissement:
+                value:
+                  refresh: eyJhbGciOiJIUzI1NiJ9.<jeton de rafraîchissement>
+                summary: Jeton de rafraîchissement
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/TokenRefresh'
@@ -1857,6 +1898,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenRefresh'
+              examples:
+                JetonD'accès:
+                  value:
+                    access: eyJhbGciOiJIUzI1NiJ9.<jeton d'accès>
+                  summary: Jeton d'accès
           description: Jeton d'accès obtenu.
           headers:
             X-RateLimit-Limit:
@@ -1952,10 +1998,8 @@ paths:
         **Codes de retour :**
         - `201 Created` — au moins une ligne valide a été traitée avec succès
         - `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide
-        - `401 Unauthorized` — clé d'API manquante ou invalide, ou jeton JWT
+        - `401 Unauthorized` — authentification manquante ou invalide
         - `500 Internal Server Error` — erreur inattendue côté serveur
-
-        **Authentification :** clé d'API uniquement, route réservée à CSPLab.
 
         **Limites d'appels**
 
@@ -2127,31 +2171,27 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
   /api/v1/metiers:
     get:
       operationId: v1_metiers_list
       description: |2-
 
-        # API de consultation des métiers de la Fonction Publique
-
-        Cette API retourne la liste paginée des métiers, triée par `code_emploi_csp`
+        Retourne la liste paginée des métiers, triée par `code_emploi_csp`
         puis par identifiant : l'ordre ne change pas d'un appel à l'autre. Les métiers
         peuvent être filtrés selon leur domaine fonctionnel (`domaine`), leur code
         (`code_emploi_csp`), leur statut (`actif`) et leur versant (`versant`). Sans
         filtre, tous les métiers sont renvoyés, actifs ou archivés.
 
         Le champ `code_emploi_csp` d'un métier est la valeur à renseigner dans
-        `profession.metier` de l'API d'ingestion d'offres, et `referentiel` celle de
-        `profession.referentiel`. Ce code vient du RMFP (« Code CSP ») : plusieurs
-        métiers peuvent partager le même code.
+        `profession.metier` de
+        [`POST /api/v1/offres/creer_modifier`][creer_modifier],
+        et `referentiel` celle de `profession.referentiel`. Ce code vient du RMFP
+        (« Code CSP ») : plusieurs métiers peuvent partager le même code.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
+        [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 
         **Limites d'appels**
 
@@ -2432,10 +2472,8 @@ paths:
       operationId: v1_offres_list
       description: |2-
 
-        # API de consultation des offres d'emploi de la Fonction Publique
-
-        Cette API retourne la liste des offres correspondant à une recherche selon les
-        critères suivants :
+        Retourne la liste des offres d'emploi de la fonction publique et des établissements
+        publics correspondant à une recherche selon les critères suivants :
 
         - `actif` — candidature active / archivée
         - `categorie` — une ou plusieurs catégories (ex. `A,B`) ; une offre est
@@ -2472,14 +2510,6 @@ paths:
         `conditions` ne contient que les salaires. `contacts` et `email_candidature` ne
         sont jamais renvoyés par cette route.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
-
         **Limites d'appels**
 
         | Appel | Limite | Décompte |
@@ -2501,10 +2531,10 @@ paths:
           `criteres` et `conditions`, et `*` renvoie tous les champs. Exemple : `reference,titre,localisation{departement,pays},criteres{experience}`.
           Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, `organisation_siret`,
           `versant`, `categories`, `nature_offre`, `type_contrat`, `vacance_poste`,
-          `profession`, `url_offre`, `localisation`, `debut_publication`, `fin_publication`,
-          `debut_contrat`, `fin_candidature`, `debut_vacance_poste`, `date_archivage`
-          et `conditions{salaire_titulaire,salaire_contractuel}`. Un champ inconnu
-          ou non exposé renvoie une erreur `400`.'
+          `nombre_postes`, `profession`, `url_offre`, `localisation`, `debut_publication`,
+          `fin_publication`, `debut_contrat`, `fin_candidature`, `debut_vacance_poste`,
+          `date_archivage` et `conditions{salaire_titulaire,salaire_contractuel}`.
+          Un champ inconnu ou non exposé renvoie une erreur `400`.'
       - in: query
         name: actif
         schema:
@@ -3181,6 +3211,7 @@ paths:
             - VUT
             - WLF
             - WSM
+            - XKX
             - YEM
             - ZAF
             - ZMB
@@ -3432,6 +3463,7 @@ paths:
               * `VUT` - Vanuatu
               * `WLF` - Wallis et Futuna
               * `WSM` - Samoa
+              * `XKX` - Kosovo
               * `YEM` - Yémen
               * `ZAF` - Afrique du Sud
               * `ZMB` - Zambie
@@ -3569,7 +3601,8 @@ paths:
                       - A
                       nature_offre: TITULAIRE_CONTRACTUEL
                       type_contrat: CDD ou CDI
-                      vacance_poste: '1'
+                      vacance_poste: VACANT
+                      nombre_postes: 1
                       profession:
                         referentiel: RMFPv2
                         domaine: FIN
@@ -3613,7 +3646,8 @@ paths:
                       - A
                       nature_offre: TITULAIRE_CONTRACTUEL
                       type_contrat: CDD ou CDI
-                      vacance_poste: '1'
+                      vacance_poste: VACANT
+                      nombre_postes: 1
                       profession:
                         referentiel: RMFPv2
                         domaine: FIN
@@ -3743,8 +3777,6 @@ paths:
         - `400 Bad Request` — corps de la requête invalide ou champ manquant
         - `401 Unauthorized` — authentification manquante ou invalide
         - `404 Not Found` — aucune offre trouvée pour cette référence
-
-        **Authentification :** Token JWT ou clé d'API requis.
 
         **Limites d'appels**
 
@@ -3890,14 +3922,15 @@ paths:
       operationId: v1_offres_creer_modifier_create
       description: |2-
 
-        # API d'ingestion d'offres d'emploi de la Fonction Publique
+        Crée ou met à jour entre 1 et 100 offres d'emploi à la fois, via un payload JSON.
 
-        Cette API permet de créer ou mettre à jour, entre 1 et 100 offres d'emploi à la fois, via un payload JSON.
-
-        - Les offres sont identifiées par leur champs `identification.reference` et `identification.source`.
+        - Les offres sont identifiées par leur `identification.reference` et le `source_id` de l'appel.
         - Une offre existante est mise à jour, une offre inconnue est créée.
+        - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
+        - Une offre archivée renvoyée est réactivée.
+        - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
-        # Référence générée automatiquement
+        ### Référence générée automatiquement
 
         Si vous n'avez pas de référence pour une offre, envoyez `"auto"` dans `identification.reference`. CSPLab génère alors une référence au format `CSP-AAAA-NNNNNN` (année, puis numéro séquentiel), par exemple `CSP-2026-000042`. La séquence est commune à toutes les sources et repart de 1 chaque année.
 
@@ -3905,25 +3938,21 @@ paths:
 
         Chaque offre rejetée apparaît dans `errors` avec son `index` dans le payload.
 
+        Une référence ne peut figurer qu'une fois dans le payload : si plusieurs offres portent la même référence, elles sont toutes rejetées dans `errors`, même celles qui sont valides, et les autres offres sont traitées. `"auto"` n'est pas concerné.
+
         **Important :** `"auto"` crée toujours une nouvelle offre. Pour mettre à jour l'offre ensuite, conservez la référence renvoyée et envoyez-la à la place de `"auto"`. Sinon, chaque envoi crée un doublon.
 
         Le format `CSP-AAAA-NNNNNN` est réservé aux références générées par CSPLab. Une référence à ce format n'est acceptée que pour mettre à jour une offre existante de la source. Sinon, l'offre est rejetée dans `errors`.
 
-        # Organisme de l'offre
+        ### Organisme de l'offre
 
-        Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se retrouvent avec `GET /api/v1/organismes` (filtres `nom` et `siret`).
+        Le bloc `organisation` attend le `nom` et le `siret` de l'organisme. Ces valeurs se retrouvent avec [`GET /api/v1/organismes`][organismes] (filtres `nom` et `siret`).
 
-        # Consulter les offres transmises
+        ### Consulter les offres transmises
 
-        Sur l'environnement de démonstration uniquement, les offres transmises peuvent être consultées dans l'interface « Fret » : https://demo.csplab.incubateur.net/fret
+        Sur l'environnement de démonstration uniquement, les offres transmises peuvent être consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret).
 
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque utilisateur.
-
-        # Limitations
-
-        Le nombre d'offres transmises par appel à l'API est limité à 100.
+        [organismes]: #tag/organismes/operation/v1_organismes_list
 
         **Limites d'appels**
 
@@ -4051,21 +4080,15 @@ paths:
       operationId: v1_offres_sources_list
       description: |2-
 
-        # API de consultation des offres d'une source
-
-        Cette API retourne, paginée, la liste complète des offres d'emploi rattachées
-        à la source identifiée par son `uuid`.
+        Retourne, paginée, la liste des offres d'emploi actives (non archivées) rattachées à
+        la source identifiée par son `uuid`. Une offre archivée n'est plus renvoyée ; renvoyée
+        à [`POST /api/v1/offres/creer_modifier`][creer_modifier],
+        elle est réactivée.
 
         L'accès à une source non autorisée pour l'utilisateur authentifié renvoie une
         erreur `403`.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
+        [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 
         **Limites d'appels**
 
@@ -4186,9 +4209,7 @@ paths:
       operationId: v1_organismes_list
       description: |2-
 
-        # API de consultation des organismes de la Fonction Publique
-
-        Cette API retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
+        Retourne la liste paginée des organismes du référentiel CSPLab (FINESS,
         GIPCDG et DILA). Les organismes supprimés ne sont pas renvoyés. La liste est triée
         par `nom`, puis par `id`.
 
@@ -4201,17 +4222,12 @@ paths:
         - `referentiel` — référentiel source : `FINESS`, `GIPCDG` ou `DILA`.
 
         Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le bloc
-        `organisation` de l'API d'ingestion d'offres.
+        `organisation` de
+        [`POST /api/v1/offres/creer_modifier`][creer_modifier].
 
-        Une page au-delà de la dernière renvoie une erreur 404.
+        Une page au-delà de la dernière renvoie une erreur `404`.
 
-
-        Cette API est à l'usage exclusif des personnes autorisées.
-
-        # Permissions
-
-        L'utilisation de cette API nécessite un token d'autorisation spécifique à chaque
-        utilisateur.
+        [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 
         **Limites d'appels**
 
@@ -4709,6 +4725,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
   /api/v1/organismes/creer_modifier:
     post:
       operationId: v1_organismes_creer_modifier_create
@@ -4796,6 +4815,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
   /api/v1/talentsoft_organisme/creer_modifier:
     post:
       operationId: v1_talentsoft_organisme_creer_modifier_create
@@ -4883,6 +4905,9 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+      x-badges:
+      - name: Réservé à CSPLab
+        color: '#b34000'
 components:
   responses:
     UnauthorizedApiKey:
@@ -5070,6 +5095,12 @@ components:
         date:
           type: string
           format: date
+        echeance:
+          type: string
+          format: date
+          nullable: true
+          description: Date à partir de laquelle ce qui est déprécié est retiré ou
+            rejeté. `null` si le changement n'annonce pas de dépréciation.
         type:
           $ref: '#/components/schemas/TypeEnum'
         libelle_type:
@@ -5102,6 +5133,7 @@ components:
       required:
       - contenu
       - date
+      - echeance
       - id
       - libelle_type
       - liens
@@ -5171,47 +5203,57 @@ components:
       properties:
         salaire_titulaire:
           type: string
-          description: Rémunération proposée à un fonctionnaire, en texte libre (ex.
-            `Selon grille indiciaire`).
+          nullable: true
+          description: 'Rémunération proposée à un fonctionnaire, en texte libre (ex.
+            `Selon grille indiciaire`). Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 100
         salaire_contractuel:
           type: string
-          description: Rémunération proposée à un contractuel, en texte libre (ex.
-            `2 500 € brut mensuel`).
+          nullable: true
+          description: 'Rémunération proposée à un contractuel, en texte libre (ex.
+            `2 500 € brut mensuel`). Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 100
         debut_contrat:
           type: string
           format: date-time
           nullable: true
-          description: Date de début du contrat. Format ISO 8601 avec l'heure (ex.
-            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l'heure est lue en UTC.
+          description: 'Date de début du contrat. Format ISO 8601 avec l''heure (ex.
+            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l''heure est lue en UTC.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         fin_contrat:
           type: string
           format: date-time
           nullable: true
-          description: Date de fin du contrat. Format ISO 8601 avec l'heure (ex. `2026-11-05T00:00:00Z`)
-            ; sans fuseau horaire, l'heure est lue en UTC.
+          description: 'Date de fin du contrat. Format ISO 8601 avec l''heure (ex.
+            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l''heure est lue en UTC.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         duree_contrat:
           type: string
-          description: Durée du contrat, en texte libre (ex. `3 ans`).
+          nullable: true
+          description: 'Durée du contrat, en texte libre (ex. `3 ans`). Facultatif
+            : omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 100
         temps_travail:
           allOf:
           - $ref: '#/components/schemas/TempsTravailEnum'
           description: |-
-            Temps de travail : `TEMPS_PLEIN`, `TEMPS_PARTIEL` (temps incomplet) ou `NON_DEFINI`.
+            Quotité du poste : `TEMPS_PLEIN` (temps complet), `TEMPS_PARTIEL` (temps non complet, moins de 35 heures par semaine) ou `NON_DEFINI`. `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps partiel qu'un agent peut demander.
 
             * `NON_DEFINI` - Non défini
             * `TEMPS_PLEIN` - Temps plein
-            * `TEMPS_PARTIEL` - Temps incomplet
+            * `TEMPS_PARTIEL` - Temps non complet
         ouvert_aux_militaires:
-          allOf:
-          - $ref: '#/components/schemas/OuvertAuxMilitairesEnum'
+          nullable: true
           description: |-
-            `OUI` si le poste est ouvert aux militaires, `NON` sinon.
+            `OUI` si le poste est ouvert aux militaires, `NON` sinon. Facultatif : omis ou `null` s'il n'y a pas de valeur.
 
             * `NON` - Non
             * `OUI` - Oui
+          oneOf:
+          - $ref: '#/components/schemas/OuvertAuxMilitairesEnum'
+          - $ref: '#/components/schemas/NullEnum'
         lieu_de_travail:
           allOf:
           - $ref: '#/components/schemas/LieuDeTravailEnum'
@@ -5222,25 +5264,31 @@ components:
             * `SUR_SITE` - Sur site
             * `TELETRAVAIL` - Télétravail
         management:
-          allOf:
-          - $ref: '#/components/schemas/ManagementEnum'
+          nullable: true
           description: |-
-            `AVEC` si le poste comporte de l'encadrement, `SANS` sinon.
+            `AVEC` si le poste comporte de l'encadrement, `SANS` sinon. Facultatif : omis ou `null` s'il n'y a pas de valeur.
 
             * `SANS` - Sans management
             * `AVEC` - Avec management
+          oneOf:
+          - $ref: '#/components/schemas/ManagementEnum'
+          - $ref: '#/components/schemas/NullEnum'
         bases_legales:
           type: string
-          description: Fondement juridique du recrutement (articles de loi, décrets…).
-            Markdown (CommonMark), syntaxe comprise dans la limite. Les balises HTML
-            et les liens autres que http, https et mailto sont refusés. Voir le [bloc
-            « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Fondement juridique du recrutement (articles de loi, décrets…).
+            Facultatif : omis ou `null` s''il n''y a pas de valeur. Markdown (CommonMark),
+            syntaxe comprise dans la limite. Les balises HTML et les liens autres
+            que http, https et mailto sont refusés. Voir le [bloc « Description »
+            du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 1500
         note_ouverture_poste_url:
           type: string
           format: uri
-          description: Lien vers l'avis de vacance publié au Journal officiel, en
+          nullable: true
+          description: 'Lien vers l''avis de vacance publié au Journal officiel, en
             `https` sur `legifrance.gouv.fr` ou `www.legifrance.gouv.fr` (ex. `https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`).
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
       required:
       - lieu_de_travail
       - temps_travail
@@ -5280,10 +5328,10 @@ components:
           items:
             type: string
             format: email
-          description: E-mails présents dans `texte`, dans l'ordre d'apparition. Liste
-            vide si aucun.
+          nullable: true
+          description: 'E-mails présents dans `texte`, dans l''ordre d''apparition.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
       required:
-      - emails
       - role
       - texte
     CriteriaInput:
@@ -5293,28 +5341,36 @@ components:
           type: integer
           maximum: 8
           minimum: 1
+          nullable: true
+          description: 'Niveau de diplôme attendu, entier de 1 à 8. Facultatif : omis
+            ou `null` s''il n''y a pas de valeur.'
         experience:
-          allOf:
-          - $ref: '#/components/schemas/ExperienceEnum'
+          nullable: true
           description: |-
-            Niveau d'expérience attendu.
+            Niveau d'expérience attendu. Facultatif : omis ou `null` s'il n'y a pas de valeur.
 
             * `DEBUTANT` - Débutant
             * `CONFIRME` - Confirmé
             * `EXPERT` - Expert
+          oneOf:
+          - $ref: '#/components/schemas/ExperienceEnum'
+          - $ref: '#/components/schemas/NullEnum'
         specialisations:
           type: array
           items:
             type: string
             maxLength: 255
-          description: Spécialisations attendues, en libellés texte (ex. `Droit public`)
+          nullable: true
+          description: 'Spécialisations attendues, en libellés texte (ex. `Droit public`)
             de 255 caractères au plus. Au plus 20 spécialisations ; les doublons sont
-            retirés, dans l'ordre reçu.
+            retirés, dans l''ordre reçu. Facultatif : omis ou `null` s''il n''y a
+            pas de valeur.'
           maxItems: 20
         diplome:
           type: string
+          nullable: true
           description: |-
-            Diplôme exigé, en texte libre, de 255 caractères au plus. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État, à l'identique. Liste indicative, toute autre valeur reste acceptée :
+            Diplôme exigé, en texte libre, de 255 caractères au plus. Facultatif : omis ou `null` s'il n'y a pas de valeur. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État, à l'identique. Liste indicative, toute autre valeur reste acceptée :
 
             - `Diplôme d'Etat d'infirmier`
             - `Diplôme d'Etat d'aide-soignant`
@@ -5347,22 +5403,35 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentsRequisEnum'
-          description: 'Documents à transmettre pour candidater, sans doublon : `CV`,
-            `LETTRE_MOTIVATION`, `PORTFOLIO`.'
+          nullable: true
+          description: 'Documents obligatoires pour candidater, sans doublon : `CV`,
+            `LETTRE_MOTIVATION`, `PORTFOLIO`. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur.'
+        documents_optionnels:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentsOptionnelsEnum'
+          nullable: true
+          description: 'Documents facultatifs pour candidater, sans doublon : `CV`,
+            `LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois
+            dans `documents_requis` et dans `documents_optionnels`. Facultatif : omis
+            ou `null` s''il n''y a pas de valeur.'
         competences_requises:
           type: string
           nullable: true
-          description: Compétences attendues du candidat. Peut être vide ou `null`.
-            Markdown (CommonMark), syntaxe comprise dans la limite. Les balises HTML
-            et les liens autres que http, https et mailto sont refusés. Voir le [bloc
-            « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          description: 'Compétences attendues du candidat. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 2000
         langues:
           type: array
           items:
             $ref: '#/components/schemas/LanguageInput'
-          description: Langues attendues, chacune avec son niveau. Chaque langue ne
-            peut être citée qu'une fois.
+          nullable: true
+          description: 'Langues attendues, chacune avec son niveau. Chaque langue
+            ne peut être citée qu''une fois. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur.'
     DepartementEnum:
       enum:
       - '01'
@@ -5590,51 +5659,52 @@ components:
       properties:
         mission:
           type: string
-          description: Missions du poste. Obligatoire, peut être vide. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Missions du poste. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur. Markdown (CommonMark), syntaxe comprise dans la limite.
+            Les balises HTML et les liens autres que http, https et mailto sont refusés.
+            Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
         profil:
           type: string
-          description: Profil recherché. Obligatoire, peut être vide. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Profil recherché. Facultatif : omis ou `null` s''il n''y a
+            pas de valeur. Markdown (CommonMark), syntaxe comprise dans la limite.
+            Les balises HTML et les liens autres que http, https et mailto sont refusés.
+            Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
         employeur:
           type: string
-          description: Présentation de l'employeur. Obligatoire, peut être vide. Markdown
-            (CommonMark), syntaxe comprise dans la limite. Les balises HTML et les
-            liens autres que http, https et mailto sont refusés. Voir le [bloc « Description
-            » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Présentation de l''employeur. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 3000
         complements:
           type: string
-          description: Informations complémentaires. Obligatoire, peut être vide.
-            Markdown (CommonMark), syntaxe comprise dans la limite. Les balises HTML
-            et les liens autres que http, https et mailto sont refusés. Voir le [bloc
-            « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Informations complémentaires. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 5000
         conditions_exercice:
           type: string
-          description: Conditions particulières d'exercice. Facultatif. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Conditions particulières d''exercice. Facultatif : omis ou
+            `null` s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise
+            dans la limite. Les balises HTML et les liens autres que http, https et
+            mailto sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
         descriptif_service:
           type: string
-          description: Description du service qui recrute. Facultatif. Markdown (CommonMark),
-            syntaxe comprise dans la limite. Les balises HTML et les liens autres
-            que http, https et mailto sont refusés. Voir le [bloc « Description »
-            du guide](/pages/guide_api#bloc-description-description-obligatoire).
+          nullable: true
+          description: 'Description du service qui recrute. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur. Markdown (CommonMark), syntaxe comprise dans
+            la limite. Les balises HTML et les liens autres que http, https et mailto
+            sont refusés. Voir le [bloc « Description » du guide](/pages/guide_api#bloc-description-description-obligatoire).'
           maxLength: 10000
-      required:
-      - complements
-      - employeur
-      - mission
-      - profil
     DetailError:
       type: object
       properties:
@@ -5642,6 +5712,16 @@ components:
           type: string
       required:
       - detail
+    DocumentsOptionnelsEnum:
+      enum:
+      - CV
+      - LETTRE_MOTIVATION
+      - PORTFOLIO
+      type: string
+      description: |-
+        * `CV` - Facultatif : CV
+        * `LETTRE_MOTIVATION` - Facultatif : Lettre de motivation
+        * `PORTFOLIO` - Facultatif : Portfolio
     DocumentsRequisEnum:
       enum:
       - CV
@@ -5649,9 +5729,9 @@ components:
       - PORTFOLIO
       type: string
       description: |-
-        * `CV` - CV
-        * `LETTRE_MOTIVATION` - Lettre de motivation
-        * `PORTFOLIO` - Portfolio
+        * `CV` - Obligatoire : CV
+        * `LETTRE_MOTIVATION` - Obligatoire : Lettre de motivation
+        * `PORTFOLIO` - Obligatoire : Portfolio
     ExperienceEnum:
       enum:
       - DEBUTANT
@@ -6536,9 +6616,12 @@ components:
       properties:
         iso_code:
           type: string
-          description: Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`),
-            enregistré en majuscules (`en` devient `EN`).
-          maxLength: 2
+          description: 'Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`).
+            Seule exception : `FSL` (ISO 639-3) pour la langue des signes française,
+            qui n''a pas de code ISO 639-1 ; c''est le seul code sur 3 lettres accepté.
+            Enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`).'
+          pattern: ^(?:[A-Za-z]{2}|[Ff][Ss][Ll])$
+          maxLength: 3
         niveau:
           allOf:
           - $ref: '#/components/schemas/NiveauEnum'
@@ -6680,6 +6763,8 @@ components:
         vacance_poste:
           type: string
           nullable: true
+        nombre_postes:
+          type: integer
         profession:
           $ref: '#/components/schemas/ProfessionResponse'
         url_offre:
@@ -6947,7 +7032,9 @@ components:
           - $ref: '#/components/schemas/NullEnum'
         localisation_label:
           type: string
-          description: Libellé du lieu, affiché aux candidats (ex. ville et adresse).
+          nullable: true
+          description: 'Libellé du lieu, affiché aux candidats (ex. ville et adresse).
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 500
         latitude:
           type: number
@@ -6965,7 +7052,6 @@ components:
           description: Longitude du lieu, en degrés décimaux (WGS 84). Facultative.
       required:
       - departement
-      - localisation_label
       - pays
       - region
       - zone_geographique
@@ -7069,6 +7155,8 @@ components:
         vacance_poste:
           type: string
           nullable: true
+        nombre_postes:
+          type: integer
         profession:
           $ref: '#/components/schemas/ProfessionResponse'
         url_offre:
@@ -7150,6 +7238,7 @@ components:
       - localisation
       - mission
       - nature_offre
+      - nombre_postes
       - organisation
       - organisation_siret
       - profession
@@ -7193,7 +7282,8 @@ components:
           type: string
           nullable: true
           description: 'Intitulé long, à ne renseigner que s''il diffère de `titre`
-            : une offre dont le `titre_long` est identique à `titre` est rejetée.'
+            : une offre dont le `titre_long` est identique à `titre` est rejetée.
+            Facultatif : omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 1500
         organisation:
           allOf:
@@ -7203,23 +7293,23 @@ components:
           type: string
           format: uri
           nullable: true
-          description: Lien vers l'offre sur le site de la source. Obligatoire, peut
-            être `null`.
+          description: 'Lien vers l''offre sur le site de la source. Facultatif :
+            omis ou `null` s''il n''y a pas de valeur.'
           maxLength: 200
         url_candidature:
           type: string
           format: uri
           nullable: true
-          description: Lien pour candidater. Renseigner soit `url_candidature`, soit
-            `email_candidature`, mais pas les deux. 200 caractères maximum, une fois
-            normalisé (voir le [guide](/pages/guide_api#informations-generales)).
+          description: 'Lien pour candidater. Renseigner soit `url_candidature`, soit
+            `email_candidature`, mais pas les deux : l''autre est omis ou `null`.
+            200 caractères maximum, une fois normalisé (voir le [guide](/pages/guide_api#informations-generales)).'
           maxLength: 200
         email_candidature:
           type: string
           format: email
           nullable: true
-          description: Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
-            soit `email_candidature`, mais pas les deux.
+          description: 'Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
+            soit `email_candidature`, mais pas les deux : l''autre est omis ou `null`.'
           maxLength: 254
         profession:
           allOf:
@@ -7245,7 +7335,7 @@ components:
         type_contrat:
           nullable: true
           description: |-
-            Type de contrat proposé : `CDD` (CDD), `CDI` (CDI), `CDD_CDI` (CDD ou CDI), `CONTRAT_PROJET` (Contrat de projet), `VACATION` (Payés à l'acte). Vide ou `null` si l'offre n'est pas soumise à contractualisation.
+            Type de contrat proposé : `CDD` (CDD), `CDI` (CDI), `CDD_CDI` (CDD ou CDI), `CONTRAT_PROJET` (Contrat de projet), `VACATION` (Payés à l'acte). Omis ou `null` si l'offre n'est pas soumise à contractualisation.
 
             * `CDD` - CDD
             * `CDI` - CDI
@@ -7259,13 +7349,24 @@ components:
         vacance_poste:
           nullable: true
           description: |-
-            `OUI` si le poste est vacant, `NON` s'il est susceptible d'être vacant. Omis ou `null` si l'information n'est pas connue.
+            Statut du poste : `VACANT` (poste vacant), `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), `CREATION` (création de poste). Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` ni `NON` : ces valeurs sont dépréciées et seront rejetées à partir du 01/07/2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.
 
-            * `OUI` - Poste vacant
-            * `NON` - Poste susceptible d'être vacant
+            * `VACANT` - Poste vacant
+            * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+            * `CREATION` - Création de poste
+            * `OUI` - Déprécié, utiliser VACANT
+            * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
           oneOf:
           - $ref: '#/components/schemas/VacancePosteEnum'
           - $ref: '#/components/schemas/NullEnum'
+        nombre_postes:
+          type: integer
+          maximum: 10
+          minimum: 1
+          nullable: true
+          default: 1
+          description: Nombre de postes à pourvoir avec cette offre, de 1 à 10. Omis
+            ou `null`, il vaut 1.
         description:
           allOf:
           - $ref: '#/components/schemas/DescriptionInput'
@@ -7277,43 +7378,42 @@ components:
           nullable: true
           description: 'Lieux de l''offre, 50 au plus, conservés dans l''ordre d''envoi
             : le premier est le lieu principal. Un même lieu (`pays`, `region`, `departement`
-            et `localisation_label`) ne peut figurer qu''une fois. Peut être vide
-            ou `null`. Voir le [bloc « Localisation » du guide](/pages/guide_api#bloc-localisation-localisation-liste-peut-etre-vide).'
+            et `localisation_label`) ne peut figurer qu''une fois. Facultatif : omis
+            ou `null` s''il n''y a pas de valeur. Voir le [bloc « Localisation » du
+            guide](/pages/guide_api#bloc-localisation-localisation-liste-facultatif).'
         criteres:
           allOf:
           - $ref: '#/components/schemas/CriteriaInput'
           nullable: true
-          description: Critères attendus des candidats. Peut être `null`.
+          description: 'Critères attendus des candidats. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
         conditions:
           allOf:
           - $ref: '#/components/schemas/ConditionsInput'
           nullable: true
-          description: Conditions d'emploi du poste. Peut être `null`.
+          description: 'Conditions d''emploi du poste. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
         contacts:
           type: array
           items:
             $ref: '#/components/schemas/ContactsInput'
           nullable: true
-          description: Personnes à contacter, au plus une par rôle, renvoyées dans
-            l'ordre `principal` puis `autre`. Peut être vide ou `null`.
+          description: 'Personnes à contacter, au plus une par rôle, renvoyées dans
+            l''ordre `principal` puis `autre`. Facultatif : omis ou `null` s''il n''y
+            a pas de valeur.'
         publication:
           allOf:
           - $ref: '#/components/schemas/PublicationInput'
           description: Dates de publication et de candidature de l'offre.
       required:
       - categories
-      - conditions
-      - contacts
-      - criteres
       - description
       - identification
-      - localisation
       - nature_offre
       - organisation
       - profession
       - publication
       - titre
-      - url_offre
     OrganismeDeleteInput:
       type: object
       properties:
@@ -7336,15 +7436,18 @@ components:
           maxLength: 500
         siret:
           type: string
+          nullable: true
           description: 'SIRET de l''organisme, à retrouver avec `GET /api/v1/organismes`
             (filtres `nom` et `siret`). L''offre est rattachée à cet organisme : un
-            SIRET vide, invalide ou qui ne correspond à aucun organisme est refusé.'
+            SIRET vide, `null`, invalide ou qui ne correspond à aucun organisme est
+            refusé.'
           maxLength: 14
         talentsoft_organisme_entity_code:
           type: string
           nullable: true
           description: 'Ne doit être renseigné que par le service ingestion de CSPLab
-            : refusé pour une authentification par JWT.'
+            : refusé pour une authentification par JWT. Facultatif : omis ou `null`
+            s''il n''y a pas de valeur.'
           maxLength: 50
       required:
       - nom
@@ -7650,28 +7753,31 @@ components:
       type: object
       properties:
         referentiel:
-          allOf:
-          - $ref: '#/components/schemas/ProfessionInputReferentielEnum'
+          nullable: true
           default: RMFPv2
           description: |-
-            Référentiel des métiers utilisé pour `domaine` et `metier` : le Répertoire des métiers de la fonction publique (RMFP).
+            Référentiel des métiers utilisé pour `domaine` et `metier` : le Répertoire des métiers de la fonction publique (RMFP). Facultatif : omis ou `null`, il vaut `RMFPv2`.
 
             * `RMFPv2` - RMFPv2
+          oneOf:
+          - $ref: '#/components/schemas/ProfessionInputReferentielEnum'
+          - $ref: '#/components/schemas/NullEnum'
         domaine:
           type: string
+          nullable: true
           description: 'Code domaine fonctionnel RMFP, vérifié uniquement si referentiel=RMFPv2.
-            Absent, il est déduit du métier ; renseigné, il doit correspondre au domaine
-            du métier. Obligatoire si le code métier relève de plusieurs domaines
-            (ex. `ERJUS008`, `ERTRA007`). Valeurs possibles : ACH (Achat), AGR (Agriculture),
-            AMT (Aménagement et développement durable du territoire), ASP (Animation,
-            jeunesse et sports), BAT (Bâtiment), COM (Communication), CTL (Organisation,
-            contrôle et évaluation), CUL (Culture et Patrimoine), DEF (Défense), DIR
-            (Direction et pilotage des politiques publiques), DOC (Lecture publique
-            et Documentation), ENS (Enseignement et Formation), ENV (Environnement),
-            FIP (Finances publiques), GBF (Gestion budgétaire et financière), GRH
-            (Ressources humaines), INT (International), JUR (Affaires juridiques),
-            JUS (Justice), LOG (Interventions techniques et logistiques), MED (Médical
-            et paramédical), NUM (Numérique), RCH (Recherche), REN (Renseignement),
+            Omis ou `null`, il est déduit du métier ; renseigné, il doit correspondre
+            au domaine du métier. Obligatoire si le code métier relève de plusieurs
+            domaines (ex. `ERJUS008`, `ERTRA007`). Valeurs possibles : ACH (Achat),
+            AGR (Agriculture), AMT (Aménagement et développement durable du territoire),
+            ASP (Animation, jeunesse et sports), BAT (Bâtiment), COM (Communication),
+            CTL (Organisation, contrôle et évaluation), CUL (Culture et Patrimoine),
+            DEF (Défense), DIR (Direction et pilotage des politiques publiques), DOC
+            (Lecture publique et Documentation), ENS (Enseignement et Formation),
+            ENV (Environnement), FIP (Finances publiques), GBF (Gestion budgétaire
+            et financière), GRH (Ressources humaines), INT (International), JUR (Affaires
+            juridiques), JUS (Justice), LOG (Interventions techniques et logistiques),
+            MED (Médical et paramédical), NUM (Numérique), RCH (Recherche), REN (Renseignement),
             SAN (Prévention, conseil et pilotage en santé), SEC (Sécurité), SOC (Social,
             enfance et famille), TRA (Transports), USA (Relation à l''usager).'
           maxLength: 3
@@ -7679,13 +7785,14 @@ components:
           type: string
           description: 'Code métier, vérifié uniquement si referentiel=RMFPv2 : valeur
             du champ `code_emploi_csp` d''un métier renvoyé par l''API `/api/v1/metiers`
-            (exemple : `ERAMT001`).'
+            (exemple : `ERAMT001`). Un métier archivé reste accepté.'
           maxLength: 8
         code_emploi_local:
           type: string
           nullable: true
-          description: Code emploi propre à l'employeur ou au partenaire (nomenclature
-            locale), conservé tel quel. Facultatif.
+          description: 'Code emploi propre à l''employeur ou au partenaire (nomenclature
+            locale), conservé tel quel. Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 50
       required:
       - metier
@@ -7733,15 +7840,17 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: Date limite de candidature. Format ISO 8601 avec l'heure (ex.
-            `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l'heure est lue en UTC.
+          description: 'Date limite de candidature. Format ISO 8601 avec l''heure
+            (ex. `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l''heure est lue en
+            UTC. Facultatif : omis ou `null` s''il n''y a pas de valeur.'
         debut_vacance_poste:
           type: string
           format: date-time
           nullable: true
-          description: Date à partir de laquelle le poste est vacant. Format ISO 8601
-            avec l'heure (ex. `2026-11-05T00:00:00Z`) ; sans fuseau horaire, l'heure
-            est lue en UTC.
+          description: 'Date à partir de laquelle le poste est vacant. Format ISO
+            8601 avec l''heure (ex. `2026-11-05T00:00:00Z`) ; sans fuseau horaire,
+            l''heure est lue en UTC. Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
       required:
       - debut_publication
       - fin_publication
@@ -7914,7 +8023,7 @@ components:
       description: |-
         * `NON_DEFINI` - Non défini
         * `TEMPS_PLEIN` - Temps plein
-        * `TEMPS_PARTIEL` - Temps incomplet
+        * `TEMPS_PARTIEL` - Temps non complet
     TokenError:
       type: object
       properties:
@@ -8176,12 +8285,18 @@ components:
       - updated
     VacancePosteEnum:
       enum:
+      - VACANT
+      - SUSCEPTIBLE_VACANT
+      - CREATION
       - OUI
       - NON
       type: string
       description: |-
-        * `OUI` - Poste vacant
-        * `NON` - Poste susceptible d'être vacant
+        * `VACANT` - Poste vacant
+        * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+        * `CREATION` - Création de poste
+        * `OUI` - Déprécié, utiliser VACANT
+        * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
     ValidationError:
       type: object
       properties:
@@ -8225,11 +8340,14 @@ components:
       type: apiKey
       in: header
       name: Authorization
-      description: 'API key authentication. Use the format: `Api-Key <key>`.'
+      description: 'Clé d''API fournie par l''équipe CSPLab, à envoyer dans l''en-tête
+        `Authorization: Api-Key <clé>`.'
     jwtAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: 'Jeton d''accès obtenu avec `POST /api/token`, à envoyer dans l''en-tête
+        `Authorization: Bearer <jeton>`.'
   headers:
     X-RateLimit-Limit:
       schema:
@@ -8250,6 +8368,7 @@ components:
 x-tagGroups:
 - name: Présentation
   tags:
+  - depreciations
   - changelog
   - contact
 - name: Référence des routes
@@ -8265,30 +8384,97 @@ x-tagGroups:
   tags:
   - documentation
 tags:
+- name: depreciations
+  x-displayName: Dépréciations à venir
+  x-traitTag: true
 - name: changelog
   x-displayName: Derniers changements
   x-traitTag: true
 - name: token
   x-displayName: Authentification
-  description: Gestion de l'authentification
+  description: |
+    Chaque appel s'authentifie dans l'en-tête `Authorization`. Les routes de documentation
+    et l'obtention d'un jeton ne demandent pas d'authentification. Chaque route indique les
+    modes qu'elle accepte dans sa ligne « Authentification ».
+
+    | Mode | Valeur de l'en-tête `Authorization` | Comment l'obtenir |
+    |---|---|---|
+    | Jeton JWT (`jwtAuth`) | `Bearer <jeton>` | Avec l'email et le mot de passe du compte, via [`POST /api/token`](#tag/token/operation/token_create) |
+    | Clé d'API (`ApiKeyAuth`) | `Api-Key <clé>` | Fournie par l'équipe CSPLab |
+
+    ## Utiliser un jeton JWT
+
+    1. **Obtenir les jetons** : envoyez `email` et `password` à
+       [`POST /api/token`](#tag/token/operation/token_create). La réponse contient un jeton
+       d'accès (`access`), de courte durée, et un jeton de rafraîchissement (`refresh`).
+    2. **Appeler l'API** : envoyez le jeton d'accès dans l'en-tête
+       `Authorization: Bearer <access>`. Réutilisez-le jusqu'à son expiration plutôt que
+       d'en demander un nouveau à chaque appel.
+    3. **Renouveler le jeton d'accès** : quand une route renvoie `401` avec le code
+       `token_not_valid`, envoyez le jeton de rafraîchissement à
+       [`POST /api/token/refresh`](#tag/token/operation/token_refresh_create) pour obtenir
+       un nouveau jeton d'accès, puis rejouez l'appel.
+    4. **Recommencer** : quand le jeton de rafraîchissement expire à son tour, revenez à
+       l'étape 1.
+
+    ```bash
+    # 1. Obtenir les jetons
+    curl -X POST https://csplab.beta.gouv.fr/api/token \
+      -H "Content-Type: application/json" \
+      -d '{"email": "prenom.nom@example.com", "password": "<mot de passe>"}'
+
+    # 2. Appeler l'API avec le jeton d'accès
+    curl https://csplab.beta.gouv.fr/api/v1/offres \
+      -H "Authorization: Bearer <access>"
+
+    # 3. Renouveler le jeton d'accès
+    curl -X POST https://csplab.beta.gouv.fr/api/token/refresh \
+      -H "Content-Type: application/json" \
+      -d '{"refresh": "<refresh>"}'
+    ```
+
+    Un compte peut être restreint à des adresses IP : depuis une autre adresse, les appels
+    sont refusés avec `401`. Le [guide de l'API](/pages/guide_api) détaille cette
+    restriction et la révocation des jetons.
+
+    ## Limites d'appels
+
+    Le nombre d'appels est plafonné pour préserver le service. Les limites s'appliquent par
+    fenêtre de temps (minute, heure ou jour) et dépendent du mode d'authentification. La
+    section « Limites d'appels » de chaque route donne ses plafonds et ce qui est décompté :
+    par compte, par clé d'API ou par adresse IP.
+
+    - Chaque réponse porte les en-têtes `X-RateLimit-Limit`, `X-RateLimit-Remaining` et
+      `X-RateLimit-Reset` de la limite la plus proche d'être atteinte, sauf quand l'en-tête
+      `Authorization` porte un jeton ou une clé d'API invalides : ce `401` n'a pas ces
+      en-têtes.
+    - Au-delà d'une limite, l'API renvoie `429` avec l'en-tête `Retry-After` : le nombre de
+      secondes à attendre avant de réessayer. Respectez ce délai plutôt que de réessayer en
+      boucle.
+    - Les authentifications refusées sont aussi limitées, par adresse IP : au-delà, l'API
+      renvoie `429`, même avec des identifiants corrects.
+    - Pour rester sous les limites, réutilisez le jeton d'accès, surveillez
+      `X-RateLimit-Remaining` et regroupez les envois : `POST /api/v1/offres/creer_modifier`
+      accepte jusqu'à 100 offres par appel.
 - name: concours
   x-displayName: Concours
-  description: Ingestion des concours par import de fichiers CSV
+  description: Import des concours à partir de fichiers CSV.
 - name: offres
   x-displayName: Offres
-  description: Offres d'emploi de la Fonction Publique
+  description: Offres d'emploi de la fonction publique et des établissements publics.
 - name: metiers
   x-displayName: Métiers
-  description: Métiers du Référentiel des Métiers de la Fonction Publique
+  description: Métiers du répertoire des métiers de la fonction publique.
 - name: fake-ts
   x-displayName: Simulation Talentsoft
-  description: Endpoints de simulation au format Talentsoft
+  description: Routes qui simulent l'API Talentsoft.
 - name: organismes
   x-displayName: Organismes
-  description: Organismes de la Fonction Publique
+  description: Organismes publics employeurs, issus des référentiels FINESS, GIPCDG
+    et DILA.
 - name: talentsoft_organisme
   x-displayName: Organismes Talentsoft
-  description: Organismes au format Talentsoft
+  description: Organismes au format Talentsoft.
 - name: documentation
   x-displayName: Markdown, JSON et Atom
   description: Le changelog et le guide de l'API en formats bruts, pour les outils

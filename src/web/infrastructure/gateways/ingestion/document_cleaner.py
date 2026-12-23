@@ -15,8 +15,6 @@ from domain.ingestion.services.document_cleaner_interface import (
     CleaningResult,
     IDocumentCleaner,
 )
-from infrastructure.gateways.ingestion.concours_cleaner import ConcoursCleaner
-from infrastructure.gateways.ingestion.corps_cleaner import CorpsCleaner
 from infrastructure.gateways.ingestion.metier_cleaner import MetierCleaner
 
 
@@ -28,6 +26,13 @@ class DocumentCleaner(IDocumentCleaner[Entity]):
         concours_repository: IConcoursRepository,
         metiers_repository: IMetierRepository,
     ):
+        from infrastructure.gateways.ingestion.concours_cleaner import (  # noqa: PLC0415
+            ConcoursCleaner,
+        )
+        from infrastructure.gateways.ingestion.corps_cleaner import (  # noqa: PLC0415
+            CorpsCleaner,
+        )
+
         self._cleaners = {
             DocumentType.CORPS: CorpsCleaner(logger, corps_repository),
             DocumentType.CONCOURS: ConcoursCleaner(logger, concours_repository),

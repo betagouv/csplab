@@ -101,12 +101,13 @@ function canMoveDown(index: number): boolean {
   return isDraggable(props.items[index + 1], index + 1)
 }
 
-function createMoveUp(index: number) {
-  return () => tryReorder(index, index - 1)
-}
-
-function createMoveDown(index: number) {
-  return () => tryReorder(index, index + 1)
+function getMoveControls(index: number) {
+  return {
+    canMoveUp: canMoveUp(index),
+    canMoveDown: canMoveDown(index),
+    moveUp: () => tryReorder(index, index - 1),
+    moveDown: () => tryReorder(index, index + 1),
+  }
 }
 
 onMounted(() => {
@@ -177,11 +178,18 @@ onMounted(() => {
         <template #default="slotProps">
           <slot
             name="item"
-            v-bind="slotProps"
-            :can-move-up="canMoveUp(index)"
-            :can-move-down="canMoveDown(index)"
-            :move-up="createMoveUp(index)"
-            :move-down="createMoveDown(index)"
+            v-bind="{ ...slotProps, ...getMoveControls(index) }"
+          />
+        </template>
+        <template
+          v-if="$slots['item-actions']"
+          #actions
+        >
+          <slot
+            name="item-actions"
+            :item="item"
+            :index="index"
+            v-bind="getMoveControls(index)"
           />
         </template>
       </CspSortableListItem>
@@ -221,7 +229,7 @@ onMounted(() => {
   gap: var(--csp-space-3);
   padding: var(--csp-space-2) var(--csp-space-4);
   font-size: var(--csp-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 

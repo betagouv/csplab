@@ -32,6 +32,7 @@ class AuditAction(models.TextChoices):
     NOTE_ADDED = "NoteAjoutee", "Note ajoutée"
     NOTE_EDITED = "NoteEditee", "Note modifiée"
     NOTE_SHARED = "NotePartagee", "Note partagée"
+    NOTE_UNSHARED = "NoteUnshared", "Note rendue personnelle"
     NOTE_DELETED = "NoteSupprimee", "Note supprimée"
     CANDIDATURE_TAG_ATTACHED = (
         "CandidatureEtiquettePosee",
@@ -125,6 +126,100 @@ class AuditAction(models.TextChoices):
     CANDIDAT_PROFILE_CREATED = "ProfilCandidatCree", "Profil candidat créé"
     API_ACCOUNT_DEACTIVATED = "CompteApiDesactive", "Compte API désactivé"
     API_TOKENS_REVOKED = "JetonsApiRevoques", "Jetons API révoqués"
+
+
+class AuditDetailType(models.TextChoices):
+    TAG = "tag", "Étiquette"
+    AGENT = "agent", "Membre"
+    ETAPE = "etape", "Étape"
+    NOTE = "note", "Note"
+    MESSAGE = "message", "Message"
+    DOCUMENT = "document", "Document"
+    CONVERSATION = "conversation", "Conversation"
+
+
+class AuditRelatedType(models.TextChoices):
+    NOTE = "note", "Note"
+    AGENT = "agent", "Membre"
+    CONVERSATION = "conversation", "Conversation"
+    MESSAGE = "message", "Message"
+
+
+class AuditDetailCause(models.TextChoices):
+    SUPPRESSION = "suppression", "Suppression de l'étiquette"
+    REVOCATION = "revocation", "Révocation du membre"
+
+
+class AuditChangedField(models.TextChoices):
+    NAME = "nom", "Nom"
+    VERSANT = "versant", "Versant"
+    GESTION_ATS = "gestion_ats", "Gestion dans l'ATS"
+
+
+class AuditEventType(models.TextChoices):
+    CANDIDATURE_ETAPES = "candidature_etapes", "Étapes des candidatures"
+    MESSAGES = "messages", "Messages"
+    NOTES_DOCUMENTS = "notes_documents", "Notes et documents"
+    TAGS = "tags", "Étiquettes"
+    MEMBERS = "members", "Membres et accès"
+    SETTINGS = "settings", "Paramétrage"
+
+
+ACTIONS_BY_EVENT_TYPE: dict[AuditEventType, frozenset[AuditAction]] = {
+    AuditEventType.CANDIDATURE_ETAPES: frozenset(
+        {AuditAction.CANDIDATURE_ETAPE_CHANGED, AuditAction.MOTIF_REFUS_UPDATED}
+    ),
+    AuditEventType.MESSAGES: frozenset(
+        {AuditAction.MESSAGE_CREATED, AuditAction.CONVERSATION_CREATED}
+    ),
+    AuditEventType.NOTES_DOCUMENTS: frozenset(
+        {
+            AuditAction.NOTE_ADDED,
+            AuditAction.NOTE_EDITED,
+            AuditAction.NOTE_SHARED,
+            AuditAction.NOTE_UNSHARED,
+            AuditAction.NOTE_DELETED,
+            AuditAction.DOCUMENT_ADDED,
+        }
+    ),
+    AuditEventType.TAGS: frozenset(
+        {
+            AuditAction.CANDIDATURE_TAG_ATTACHED,
+            AuditAction.CANDIDATURE_TAG_DETACHED,
+            AuditAction.NOTE_TAG_ATTACHED,
+            AuditAction.NOTE_TAG_DETACHED,
+            AuditAction.RECRUTEMENT_AGENT_TAG_ATTACHED,
+            AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED,
+            AuditAction.TAG_CREATED,
+            AuditAction.TAG_UPDATED,
+            AuditAction.TAG_DELETED,
+        }
+    ),
+    AuditEventType.MEMBERS: frozenset(
+        {
+            AuditAction.RECRUTEMENT_AGENT_ADDED,
+            AuditAction.RECRUTEMENT_AGENT_REINSTATED,
+            AuditAction.RECRUTEMENT_AGENT_UPDATED,
+            AuditAction.RECRUTEMENT_AGENT_ROLE_UPDATED,
+            AuditAction.RECRUTEMENT_AGENT_REVOKED,
+            AuditAction.ORGANISME_AGENT_ATTACHED,
+            AuditAction.ORGANISME_AGENT_ROLE_UPDATED,
+            AuditAction.ORGANISME_AGENT_REVOKED,
+        }
+    ),
+    AuditEventType.SETTINGS: frozenset(
+        {
+            AuditAction.ETAPE_ADDED,
+            AuditAction.ETAPE_RENAMED,
+            AuditAction.ETAPE_REORDERED,
+            AuditAction.ETAPE_DELETED,
+            AuditAction.RECRUTEMENT_ETAPES_RESET,
+            AuditAction.ORGANISME_ETAPES_INITIALIZED,
+            AuditAction.ORGANISME_CREATED,
+            AuditAction.ORGANISME_UPDATED,
+        }
+    ),
+}
 
 
 class Metric(models.TextChoices):

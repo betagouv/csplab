@@ -7,8 +7,11 @@ import environ
 from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
+from config import api_docs
 from config.logger_names import LoggerName
+from config.settings._database import database_config
 from config.settings._keys import require_min_key_length
+from presentation.ingestion.openapi import REDOC_SETTINGS
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -54,6 +57,15 @@ env = environ.Env(
     WEB_S3_SECRET_ACCESS_KEY=(str, "rustfsadmin"),
     WEB_S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME=(str, "csplab-candidature-documents-dev"),
     WEB_HEALTHCHECK_TOKEN=(str, ""),
+    WEB_EMAIL_BACKEND=(str, "django.core.mail.backends.console.EmailBackend"),
+    WEB_DEFAULT_FROM_EMAIL=(str, "CSPLab <notifications@csplab.incubateur.net>"),
+    WEB_SCALEWAY_TEM_SECRET_KEY=(str, ""),
+    WEB_SCALEWAY_TEM_PROJECT_ID=(str, ""),
+    WEB_SCALEWAY_TEM_ACCESS_KEY=(str, ""),
+    WEB_SCALEWAY_TEM_SNS_TOPIC_ARN=(str, ""),
+    WEB_SCALEWAY_TEM_DOMAIN_ID=(str, ""),
+    WEB_SCALEWAY_TEM_WEBHOOK_ID=(str, ""),
+    WEB_EMAIL_RECIPIENT_ALLOWED_DOMAINS=(list, []),
 )
 env.prefix = "WEB_"
 
@@ -121,6 +133,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "django_htmx",
     "huey.contrib.djhuey",
+    "anymail",
     "dsfr",
     "django_otp",
     "django_otp.plugins.otp_totp",
@@ -133,12 +146,14 @@ INSTALLED_APPS = [
     "infrastructure.django_apps.tag",
     "infrastructure.django_apps.users",
     "infrastructure.django_apps.commons",
+    "infrastructure.django_apps.notifications",
     "presentation.ingestion",
     "presentation.candidate",
     "presentation.identite",
     "presentation.recruteur",
     "presentation.ats",
     "presentation.commons",
+    "presentation.notifications",
 ]
 
 MIDDLEWARE = [
@@ -189,7 +204,12 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
-DATABASES = {"default": env.db("DATABASE_URL")}
+DATABASES = {
+    "default": database_config(
+        env.db("DATABASE_URL"),
+        on_scalingo=bool(os.environ.get("SCALINGO_APPLICATION_ID")),
+    )
+}
 
 
 # Password validation
@@ -330,6 +350,11 @@ LOGGING = {
             "level": LOG_LEVEL,
             "propagate": False,
         },
+        LoggerName.NOTIFICATIONS.value: {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
     },
 }
 
@@ -424,24 +449,12 @@ require_min_key_length(SECRET_KEY=SECRET_KEY, JWT_SIGNING_KEY=SIMPLE_JWT["SIGNIN
 PUBLIC_API_PREFIX = "/api/"
 
 
-CSPLAB_TCHAP_URL = (
-    "https://tchap.gouv.fr/#/room/!qhvvUVvMxxOUAAMqzi:agent.dinum.tchap.gouv.fr"
-)
-CSPLAB_TICKET_FORM_URL = (
-    "https://grist.numerique.gouv.fr/o/csplab/forms/cDzzg3ygAyX6rvPsCtaVqa/257"
-)
-
-
-def _doc_api_markdown(filename: str) -> str:
-    return (STATIC_DIR / "api" / filename).read_text().partition("\n")[2].lstrip()
+CSPLAB_TCHAP_URL = api_docs.CSPLAB_TCHAP_URL
+CSPLAB_TICKET_FORM_URL = api_docs.CSPLAB_TICKET_FORM_URL
 
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "CSPLab API",
-    "DESCRIPTION": (
-        "API publique de CSPLab : offres d'emploi de la fonction publique, "
-        "métiers, organismes et concours."
-    ),
+    **REDOC_SETTINGS,
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "PREPROCESSING_HOOKS": [
@@ -452,89 +465,18 @@ SPECTACULAR_SETTINGS = {
         "drf_spectacular.hooks.postprocess_schema_enums",
         "presentation.api.openapi_hooks.postprocess_add_rate_limit_headers",
         "presentation.api.openapi_hooks.postprocess_add_too_many_requests_response",
+        "presentation.api.openapi_hooks.postprocess_add_csplab_only_badge",
     ],
     "ENUM_NAME_OVERRIDES": {
         "MotifRefusEnum": (
             "infrastructure.django_apps.recruteur.enums.motif_refus.MotifRefus"
         ),
-    },
-    "TAGS": [
-        # Sections de documentation sans endpoint, affichées dans le menu de Redoc.
-        # Le titre du fichier est retiré, Redoc affichant déjà x-displayName.
-        {
-            "name": "changelog",
-            "x-displayName": "Derniers changements",
-            "x-traitTag": True,
-            # Description added by PublicSchemaView from changelog_api.d/.
-        },
-        {
-            "name": "token",
-            "x-displayName": "Authentification",
-            "description": "Gestion de l'authentification",
-        },
-        {
-            "name": "concours",
-            "x-displayName": "Concours",
-            "description": "Ingestion des concours par import de fichiers CSV",
-        },
-        {
-            "name": "offres",
-            "x-displayName": "Offres",
-            "description": "Offres d'emploi de la Fonction Publique",
-        },
-        {
-            "name": "metiers",
-            "x-displayName": "Métiers",
-            "description": "Métiers du Référentiel des Métiers de la Fonction Publique",
-        },
-        {
-            "name": "fake-ts",
-            "x-displayName": "Simulation Talentsoft",
-            "description": "Endpoints de simulation au format Talentsoft",
-        },
-        {
-            "name": "organismes",
-            "x-displayName": "Organismes",
-            "description": "Organismes de la Fonction Publique",
-        },
-        {
-            "name": "talentsoft_organisme",
-            "x-displayName": "Organismes Talentsoft",
-            "description": "Organismes au format Talentsoft",
-        },
-        {
-            "name": "documentation",
-            "x-displayName": "Markdown, JSON et Atom",
-            "description": (
-                "Le changelog et le guide de l'API en formats bruts, pour les outils "
-                "et les assistants IA. Routes publiques, sans authentification."
-            ),
-        },
-        {
-            "name": "contact",
-            "x-displayName": "Aide et contact",
-            "x-traitTag": True,
-            "description": _doc_api_markdown("contact_api.md"),
-        },
-    ],
-    # Menu groups in Redoc: a tag left out of every group is hidden.
-    "EXTENSIONS_ROOT": {
-        "x-tagGroups": [
-            {"name": "Présentation", "tags": ["changelog", "contact"]},
-            {
-                "name": "Référence des routes",
-                "tags": [
-                    "token",
-                    "offres",
-                    "metiers",
-                    "organismes",
-                    "concours",
-                    "fake-ts",
-                    "talentsoft_organisme",
-                ],
-            },
-            {"name": "Documentation en formats bruts", "tags": ["documentation"]},
-        ]
+        "TypeEnum": (
+            "infrastructure.django_apps.candidate.enums.type_document.TypeDocument"
+        ),
+        "AuditDetailTypeEnum": (
+            "infrastructure.django_apps.commons.enums.AuditDetailType"
+        ),
     },
 }
 
@@ -601,6 +543,22 @@ OCR_BASE_URL = env.str("OCR_BASE_URL")
 OPIK_API_KEY = env.str("OPIK_API_KEY")
 
 HEALTHCHECK_TOKEN = env.str("HEALTHCHECK_TOKEN")
+
+# Emails (Scaleway Transactional Email)
+EMAIL_BACKEND = env.str("EMAIL_BACKEND")
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
+SCALEWAY_TEM_ACCESS_KEY = env.str("SCALEWAY_TEM_ACCESS_KEY")
+SCALEWAY_TEM_SECRET_KEY = env.str("SCALEWAY_TEM_SECRET_KEY")
+SCALEWAY_TEM_PROJECT_ID = env.str("SCALEWAY_TEM_PROJECT_ID")
+SCALEWAY_TEM_DOMAIN_ID = env.str("SCALEWAY_TEM_DOMAIN_ID")
+SCALEWAY_TEM_WEBHOOK_ID = env.str("SCALEWAY_TEM_WEBHOOK_ID")
+ANYMAIL = {
+    "SCALEWAY_SECRET_KEY": SCALEWAY_TEM_SECRET_KEY,
+    "SCALEWAY_PROJECT_ID": SCALEWAY_TEM_PROJECT_ID,
+    "REQUESTS_TIMEOUT": 10,
+}
+EMAIL_RECIPIENT_ALLOWED_DOMAINS = env.list("EMAIL_RECIPIENT_ALLOWED_DOMAINS")
+SCALEWAY_TEM_SNS_TOPIC_ARN = env.str("SCALEWAY_TEM_SNS_TOPIC_ARN")
 
 # ProConnect (OIDC login for public-sector agents)
 PROCONNECT_CLIENT_ID = env.str("PROCONNECT_CLIENT_ID")

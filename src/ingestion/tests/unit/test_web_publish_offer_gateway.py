@@ -19,7 +19,7 @@ from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.limit_date import LimitDate
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
 )
@@ -372,7 +372,7 @@ async def test_publish_serializes_application_url(gateway, httpx_mock: HTTPXMock
 async def test_publish_serializes_application_email(gateway, httpx_mock: HTTPXMock):
     httpx_mock.add_response(method="POST", url=PUBLISH_URL, status_code=201)
     offer_with_app_email = Offer(
-        **{**MINIMAL_OFFER.__dict__, "application_email": "rh@exemple.gouv.fr"}
+        **{**MINIMAL_OFFER.__dict__, "application_email": "rh@example.com"}
     )
 
     await gateway.publish(
@@ -381,7 +381,7 @@ async def test_publish_serializes_application_email(gateway, httpx_mock: HTTPXMo
 
     body = json.loads(httpx_mock.get_requests()[0].content)
     offer = body["offres"][0]
-    assert offer["email_candidature"] == "rh@exemple.gouv.fr"
+    assert offer["email_candidature"] == "rh@example.com"
     assert offer["url_candidature"] is None
 
 
@@ -433,7 +433,7 @@ async def test_publish_serializes_job_vacancy(gateway, httpx_mock: HTTPXMock):
     offer = Offer(
         **{
             **MINIMAL_OFFER.__dict__,
-            "job_vacancy": JobVacancy.NON,
+            "job_vacancy": JobVacancyStatus.SUSCEPTIBLE_VACANT,
             "beginning_date": LimitDate(
                 value=datetime(2024, 6, 1, tzinfo=timezone.utc)
             ),
@@ -443,7 +443,7 @@ async def test_publish_serializes_job_vacancy(gateway, httpx_mock: HTTPXMock):
     await gateway.publish(PublishOfferInput(source_id=SOURCE_ID, offer=offer))
 
     body = json.loads(httpx_mock.get_requests()[0].content)
-    assert body["offres"][0]["vacance_poste"] == "NON"
+    assert body["offres"][0]["vacance_poste"] == "SUSCEPTIBLE_VACANT"
     assert (
         body["offres"][0]["publication"]["debut_vacance_poste"]
         == "2024-06-01T00:00:00Z"
@@ -509,8 +509,8 @@ async def test_publish_serializes_contacts(gateway, httpx_mock: HTTPXMock):
     contacts = [
         Contact(
             role=ContactRole.PRINCIPAL,
-            text="Camille Martin : camille.martin@exemple.gouv.fr",
-            emails=["camille.martin@exemple.gouv.fr"],
+            text="Camille Martin : camille.martin@example.com",
+            emails=["camille.martin@example.com"],
         ),
         Contact(role=ContactRole.AUTRE, text="Service RH"),
     ]
@@ -522,8 +522,8 @@ async def test_publish_serializes_contacts(gateway, httpx_mock: HTTPXMock):
     assert body["offres"][0]["contacts"] == [
         {
             "role": "principal",
-            "texte": "Camille Martin : camille.martin@exemple.gouv.fr",
-            "emails": ["camille.martin@exemple.gouv.fr"],
+            "texte": "Camille Martin : camille.martin@example.com",
+            "emails": ["camille.martin@example.com"],
         },
         {"role": "autre", "texte": "Service RH", "emails": []},
     ]

@@ -102,7 +102,7 @@ const selectionCountLabel = computed(
 
 .csp-table-toolbar--selection .csp-table-toolbar__count {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-title-grey);
 }
 

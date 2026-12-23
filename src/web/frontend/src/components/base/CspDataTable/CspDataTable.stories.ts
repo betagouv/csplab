@@ -1,6 +1,7 @@
 import type { ComponentPropsAndSlots, Meta, StoryObj } from '@storybook/vue3-vite'
 import type { CspColumnDef } from './table'
 import { computed, reactive, ref } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspPagination from '@/components/base/CspPagination/CspPagination.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
 import CspDataTable from './CspDataTable.vue'
@@ -102,22 +103,12 @@ function createStateGalleryRender(demos: StateDemo[]) {
       }
     },
     template: `
-      <div class="grid max-w-6xl gap-6">
-        <section
+      <StoryExamples>
+        <StoryExample
           v-for="demo in demos"
           :key="demo.name"
-          class="grid gap-3"
+          :label="demo.name + (demo.selectionMode === 'none' ? '' : ' : ' + demo.count + ' sélectionnée(s)')"
         >
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="m-0 text-sm font-medium text-(--text-title-grey)">{{ demo.name }}</p>
-            <p
-              v-if="demo.selectionMode !== 'none'"
-              class="m-0 text-sm text-(--text-mention-grey)"
-            >
-              {{ demo.count }} sélectionnée(s)
-            </p>
-          </div>
-
           <CspDataTable
             :rows="demo.rows"
             :columns="columns"
@@ -138,8 +129,8 @@ function createStateGalleryRender(demos: StateDemo[]) {
               <strong>{{ value }}</strong>
             </template>
           </CspDataTable>
-        </section>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   })
 }
@@ -190,7 +181,7 @@ const meta = {
     pageSize: 5,
   },
   render: args => ({
-    components: { CspDataTable, CspPagination, CspTag },
+    components: { CspDataTable, CspTag },
     setup() {
       const selection = createSelectionState()
 
@@ -205,11 +196,7 @@ const meta = {
       }
     },
     template: `
-      <div class="flex max-w-6xl flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-4 text-sm text-(--text-mention-grey)">
-          <span>{{ count }} sélectionnée(s)</span>
-        </div>
-
+      <StoryExample :label="count + ' sélectionnée(s)'">
         <CspDataTable
           :rows="rows"
           :columns="columns"
@@ -229,21 +216,8 @@ const meta = {
           <template #cell-quantite="{ value }">
             <strong>{{ value }}</strong>
           </template>
-          <template #footer="pg">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <p class="m-0 text-sm text-(--text-mention-grey)">
-                Affichage de {{ pg.range.from }} à {{ pg.range.to }} sur {{ pg.total }} éléments
-              </p>
-              <CspPagination
-                :page="pg.page"
-                :page-count="pg.pageCount"
-                :show-direction-labels="false"
-                @update:page="pg.setPage"
-              />
-            </div>
-          </template>
         </CspDataTable>
-      </div>
+      </StoryExample>
     `,
   }),
 } satisfies Meta
@@ -267,19 +241,19 @@ export const Sizes: Story = {
       }
     },
     template: `
-      <div class="grid max-w-6xl gap-6">
-        <section
+      <StoryExamples>
+        <StoryExample
           v-for="s in sizes"
           :key="s"
-          class="grid gap-3"
+          :label="s"
         >
-          <p class="m-0 text-sm font-medium text-(--text-title-grey)">{{ s }}</p>
           <CspDataTable
             :rows="rows"
             :columns="columns"
             :row-key="(row) => row.id"
             caption="Tableau de données"
             :size="s"
+            :page-size="3"
           >
             <template #cell-categorie="{ value }">
               <CspTag :label="String(value)" variant="static" size="sm" />
@@ -287,22 +261,9 @@ export const Sizes: Story = {
             <template #cell-quantite="{ value }">
               <strong>{{ value }}</strong>
             </template>
-            <template #footer="pg">
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p class="m-0 text-sm text-(--text-mention-grey)">
-                  Affichage de {{ pg.range.from }} à {{ pg.range.to }} sur {{ pg.total }} éléments
-                </p>
-                <CspPagination
-                  :page="pg.page"
-                  :page-count="pg.pageCount"
-                  :show-direction-labels="false"
-                  @update:page="pg.setPage"
-                />
-              </div>
-            </template>
           </CspDataTable>
-        </section>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -323,6 +284,44 @@ const WIDE_COLUMNS: CspColumnDef<DemoRow>[] = [
   { id: 'quantite', header: 'Quantité en stock', sortable: true, align: 'end', accessor: row => row.quantite },
 ]
 
+export const CustomFooter: Story = {
+  name: 'Pied personnalisé',
+  render: () => ({
+    components: { CspDataTable, CspPagination, CspTag },
+    setup() {
+      return { columns: COLUMNS, rows: DEMO_ROWS }
+    },
+    template: `
+      <CspDataTable
+        :rows="rows"
+        :columns="columns"
+        :row-key="(row) => row.id"
+        caption="Tableau de données"
+        :page-size="5"
+      >
+        <template #cell-categorie="{ value }">
+          <CspTag :label="String(value)" variant="static" size="sm" />
+        </template>
+        <template #footer="{ page, pageCount, setPage }">
+          <CspPagination
+            :page="page"
+            :page-count="pageCount"
+            @update:page="setPage"
+          />
+        </template>
+      </CspDataTable>
+    `,
+  }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Le slot `footer` remplace le pied par défaut et reçoit le contexte de pagination.',
+      },
+    },
+  },
+}
+
 export const Overflow: Story = {
   name: 'Débordement (scroll horizontal)',
   render: () => ({
@@ -331,7 +330,7 @@ export const Overflow: Story = {
       return { columns: WIDE_COLUMNS, rows: SHORT_ROWS }
     },
     template: `
-      <div class="max-w-md">
+      <StoryExamples narrow>
         <CspDataTable
           :rows="rows"
           :columns="columns"
@@ -345,7 +344,7 @@ export const Overflow: Story = {
             <strong>{{ value }}</strong>
           </template>
         </CspDataTable>
-      </div>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -400,7 +399,7 @@ export const StateVariants: Story = {
 export const ActivationModes: Story = {
   name: 'Modes d’activation',
   render: () => ({
-    components: { CspDataTable, CspTag },
+    components: { CspButton, CspDataTable, CspTag },
     setup() {
       const lastActivated = ref<string | null>(null)
       const onActivate = (id: string): void => {
@@ -409,15 +408,12 @@ export const ActivationModes: Story = {
       return { columns: COLUMNS, rows: DEMO_ROWS.slice(0, 5), lastActivated, onActivate }
     },
     template: `
-      <div class="grid max-w-6xl gap-6">
-        <p class="m-0 text-sm text-(--text-mention-grey)">
+      <StoryExamples>
+        <p>
           Dernière ligne activée : <strong>{{ lastActivated ?? '—' }}</strong>
         </p>
 
-        <section class="grid gap-3">
-          <p class="m-0 text-sm font-medium text-(--text-title-grey)">
-            Activation par ligne (clic n’importe où sur la ligne)
-          </p>
+        <StoryExample label="Activation par ligne (clic n’importe où sur la ligne)">
           <CspDataTable
             :rows="rows"
             :columns="columns"
@@ -430,12 +426,9 @@ export const ActivationModes: Story = {
               <CspTag :label="String(value)" variant="static" size="sm" />
             </template>
           </CspDataTable>
-        </section>
+        </StoryExample>
 
-        <section class="grid gap-3">
-          <p class="m-0 text-sm font-medium text-(--text-title-grey)">
-            Activation par cellule (seul le libellé est cliquable)
-          </p>
+        <StoryExample label="Activation par cellule (seul le libellé est cliquable)">
           <CspDataTable
             :rows="rows"
             :columns="columns"
@@ -445,18 +438,19 @@ export const ActivationModes: Story = {
             @activate="onActivate"
           >
             <template #cell-libelle="{ value, activate }">
-              <button
-                type="button"
-                class="cursor-pointer border-0 bg-transparent p-0 font-medium text-(--text-action-high-blue-france) underline"
+              <CspButton
+                :label="String(value)"
+                variant="tertiary-no-outline"
+                size="sm"
                 @click.stop="activate"
-              >{{ value }}</button>
+              />
             </template>
             <template #cell-categorie="{ value }">
               <CspTag :label="String(value)" variant="static" size="sm" />
             </template>
           </CspDataTable>
-        </section>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {

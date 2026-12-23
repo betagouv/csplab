@@ -1,7 +1,11 @@
+from datetime import datetime
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pycountry
+from django.core.validators import RegexValidator
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from pydantic import HttpUrl
 from pydantic import ValidationError as PydanticValidationError
@@ -19,10 +23,11 @@ from referentiel.value_objects.diploma import Diploma
 from referentiel.value_objects.domaine_fonctionnel import DomaineFonctionnel
 from referentiel.value_objects.experience_level import ExperienceLevel
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
+from referentiel.value_objects.language import FRENCH_SIGN_LANGUAGE_CODE
 from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     OpenToMilitary,
     WorkingPlace,
@@ -69,11 +74,18 @@ ISO_639_1_CODES = frozenset(
     for language in pycountry.languages
     if hasattr(language, "alpha_2")
 )
+LANGUAGE_CODES = ISO_639_1_CODES | {FRENCH_SIGN_LANGUAGE_CODE}
 MAX_SPECIALISATIONS_PER_OFFER = 20
 MAX_SPECIALISATION_LENGTH = 255
 MAX_DIPLOMA_LENGTH = 255
+DEPRECATED_JOB_VACANCIES = {
+    "OUI": JobVacancyStatus.VACANT,
+    "NON": JobVacancyStatus.SUSCEPTIBLE_VACANT,
+}
+DEPRECATED_JOB_VACANCIES_END = datetime(2027, 7, 1, tzinfo=ZoneInfo("Europe/Paris"))
 INVALID_LANGUAGE_CODE = (
-    "Code de langue invalide, un code ISO 639-1 sur 2 lettres est attendu (ex. EN)."
+    "Code de langue invalide, un code ISO 639-1 sur 2 lettres (ex. EN) "
+    "ou FSL pour la langue des signes française est attendu."
 )
 DUPLICATE_LANGUAGE = "Chaque langue ne peut être citée qu'une fois."
 INVALID_SIRET = "SIRET invalide : 14 chiffres avec une clé de contrôle valide attendus."
@@ -656,8 +668,12 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 
 MAX_LOCALISATIONS_PER_OFFER = 50
+DEFAULT_POSITIONS_PER_OFFER = 1
+MAX_POSITIONS_PER_OFFER = 10
 
 INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
+
+_OPTIONAL_HELP_TEXT = "Facultatif : omis ou `null` s'il n'y a pas de valeur."
 
 
 class LocalisationInputSerializer(LocalisationSerializer):
@@ -699,8 +715,11 @@ class LocalisationInputSerializer(LocalisationSerializer):
     )
     localisation_label = serializers.CharField(
         max_length=500,
+        required=False,
+        allow_null=True,
         allow_blank=True,
-        help_text="Libellé du lieu, affiché aux candidats (ex. ville et adresse).",
+        help_text="Libellé du lieu, affiché aux candidats (ex. ville et adresse). "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     latitude = serializers.FloatField(
         allow_null=True,
@@ -802,6 +821,7 @@ class OfferDetailResponseSerializer(serializers.Serializer):
     nature_offre = serializers.CharField(source="offer_nature", allow_null=True)
     type_contrat = serializers.SerializerMethodField()
     vacance_poste = serializers.CharField(source="job_vacancy", allow_null=True)
+    nombre_postes = serializers.IntegerField(source="position_count")
     profession = ProfessionResponseSerializer(source="*")
     url_offre = serializers.CharField(source="offer_url", allow_null=True)
     url_candidature = serializers.CharField(source="application_url", allow_null=True)
@@ -1004,10 +1024,12 @@ class OrganismeInputSerializer(OrganismeSerializer):
     )
     siret = serializers.CharField(
         max_length=14,
+        allow_null=True,
         allow_blank=True,
         help_text="SIRET de l'organisme, à retrouver avec `GET /api/v1/organismes` "
         "(filtres `nom` et `siret`). L'offre est rattachée à cet organisme : un "
-        "SIRET vide, invalide ou qui ne correspond à aucun organisme est refusé.",
+        "SIRET vide, `null`, invalide ou qui ne correspond à aucun organisme est "
+        "refusé.",
     )
     talentsoft_organisme_entity_code = serializers.CharField(
         max_length=50,
@@ -1015,7 +1037,7 @@ class OrganismeInputSerializer(OrganismeSerializer):
         allow_null=True,
         allow_blank=True,
         help_text="Ne doit être renseigné que par le service ingestion de CSPLab : "
-        "refusé pour une authentification par JWT.",
+        f"refusé pour une authentification par JWT. {_OPTIONAL_HELP_TEXT}",
     )
 
     def validate_talentsoft_organisme_entity_code(self, value):
@@ -1041,17 +1063,18 @@ class OrganismeInputSerializer(OrganismeSerializer):
         return value
 
     def validate(self, data):
-        if data["siret"] and data.get("talentsoft_organisme_entity_code"):
+        siret = data.get("siret")
+        if siret and data.get("talentsoft_organisme_entity_code"):
             raise serializers.ValidationError(
                 {"siret": [SIRET_WITH_TALENTSOFT_ORGANISME]}
             )
-        if not data["siret"]:
+        if not siret:
             # Talentsoft provides no SIRET: the ingestion service, the only one
             # allowed to send a Talentsoft organisme, identifies it instead.
             if not data.get("talentsoft_organisme_entity_code"):
                 raise serializers.ValidationError({"siret": [MISSING_SIRET]})
             return data
-        organisme_id = self._offer_organismes().organisme_id(data["siret"])
+        organisme_id = self._offer_organismes().organisme_id(siret)
         if organisme_id is None:
             raise serializers.ValidationError({"siret": [UNKNOWN_SIRET]})
         return {**data, "organisme_id": organisme_id}
@@ -1064,15 +1087,18 @@ class ProfessionInputSerializer(serializers.Serializer):
     referentiel = serializers.ChoiceField(
         choices=[e.value for e in JobFamilyReferential],
         default=JobFamilyReferential.RMFPV2.value,
+        allow_null=True,
         help_text="Référentiel des métiers utilisé pour `domaine` et `metier` : "
-        "le Répertoire des métiers de la fonction publique (RMFP).",
+        "le Répertoire des métiers de la fonction publique (RMFP). Facultatif : "
+        f"omis ou `null`, il vaut `{JobFamilyReferential.RMFPV2.value}`.",
     )
     domaine = serializers.CharField(
         max_length=3,
         required=False,
+        allow_null=True,
         help_text="Code domaine fonctionnel RMFP, vérifié uniquement si "
-        f"referentiel={JobFamilyReferential.RMFPV2.value}. Absent, il est déduit "
-        "du métier ; renseigné, il doit correspondre au domaine du métier. "
+        f"referentiel={JobFamilyReferential.RMFPV2.value}. Omis ou `null`, il est "
+        "déduit du métier ; renseigné, il doit correspondre au domaine du métier. "
         "Obligatoire si le code métier relève de plusieurs domaines "
         "(ex. `ERJUS008`, `ERTRA007`). Valeurs possibles : "
         + ", ".join(f"{e.value} ({e.label})" for e in DomaineFonctionnel)
@@ -1083,18 +1109,20 @@ class ProfessionInputSerializer(serializers.Serializer):
         help_text="Code métier, vérifié uniquement si "
         f"referentiel={JobFamilyReferential.RMFPV2.value} : valeur du champ "
         "`code_emploi_csp` d'un métier renvoyé par l'API `/api/v1/metiers` "
-        "(exemple : `ERAMT001`).",
+        "(exemple : `ERAMT001`). Un métier archivé reste accepté.",
     )
     code_emploi_local = serializers.CharField(
         max_length=50,
         required=False,
         allow_null=True,
         help_text="Code emploi propre à l'employeur ou au partenaire (nomenclature "
-        "locale), conservé tel quel. Facultatif.",
+        f"locale), conservé tel quel. {_OPTIONAL_HELP_TEXT}",
     )
 
     def validate(self, data):
-        if data.get("referentiel") != JobFamilyReferential.RMFPV2.value:
+        if data.get("referentiel") is None:
+            data["referentiel"] = JobFamilyReferential.RMFPV2.value
+        if data["referentiel"] != JobFamilyReferential.RMFPV2.value:
             return data
 
         domaine = data.get("domaine")
@@ -1159,49 +1187,57 @@ def _validate_markdown(value: str) -> None:
 class DescriptionInputSerializer(serializers.Serializer):
     mission = serializers.CharField(
         max_length=10000,
+        required=False,
+        allow_null=True,
         allow_blank=True,
-        help_text=_markdown_help_text(
-            "Missions du poste. Obligatoire, peut être vide."
-        ),
+        help_text=_markdown_help_text(f"Missions du poste. {_OPTIONAL_HELP_TEXT}"),
         validators=[_validate_markdown],
     )
     profil = serializers.CharField(
         max_length=10000,
+        required=False,
+        allow_null=True,
         allow_blank=True,
-        help_text=_markdown_help_text("Profil recherché. Obligatoire, peut être vide."),
+        help_text=_markdown_help_text(f"Profil recherché. {_OPTIONAL_HELP_TEXT}"),
         validators=[_validate_markdown],
     )
     employeur = serializers.CharField(
         max_length=3000,
+        required=False,
+        allow_null=True,
         allow_blank=True,
         help_text=_markdown_help_text(
-            "Présentation de l'employeur. Obligatoire, peut être vide."
+            f"Présentation de l'employeur. {_OPTIONAL_HELP_TEXT}"
         ),
         validators=[_validate_markdown],
     )
     complements = serializers.CharField(
         max_length=5000,
+        required=False,
+        allow_null=True,
         allow_blank=True,
         help_text=_markdown_help_text(
-            "Informations complémentaires. Obligatoire, peut être vide."
+            f"Informations complémentaires. {_OPTIONAL_HELP_TEXT}"
         ),
         validators=[_validate_markdown],
     )
     conditions_exercice = serializers.CharField(
         max_length=10000,
-        allow_blank=True,
         required=False,
+        allow_null=True,
+        allow_blank=True,
         help_text=_markdown_help_text(
-            "Conditions particulières d'exercice. Facultatif."
+            f"Conditions particulières d'exercice. {_OPTIONAL_HELP_TEXT}"
         ),
         validators=[_validate_markdown],
     )
     descriptif_service = serializers.CharField(
         max_length=10000,
-        allow_blank=True,
         required=False,
+        allow_null=True,
+        allow_blank=True,
         help_text=_markdown_help_text(
-            "Description du service qui recrute. Facultatif."
+            f"Description du service qui recrute. {_OPTIONAL_HELP_TEXT}"
         ),
         validators=[_validate_markdown],
     )
@@ -1209,9 +1245,16 @@ class DescriptionInputSerializer(serializers.Serializer):
 
 class LanguageInputSerializer(serializers.Serializer):
     iso_code = serializers.CharField(
-        max_length=2,
-        help_text="Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`), "
-        "enregistré en majuscules (`en` devient `EN`).",
+        max_length=3,
+        validators=[
+            RegexValidator(
+                r"^(?:[A-Za-z]{2}|[Ff][Ss][Ll])$", message=INVALID_LANGUAGE_CODE
+            )
+        ],
+        help_text="Code de la langue sur 2 lettres, ISO 639-1 (ex. `EN`, `DE`). "
+        "Seule exception : `FSL` (ISO 639-3) pour la langue des signes française, "
+        "qui n'a pas de code ISO 639-1 ; c'est le seul code sur 3 lettres accepté. "
+        "Enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`).",
     )
     niveau = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in LanguageLevel],
@@ -1221,9 +1264,31 @@ class LanguageInputSerializer(serializers.Serializer):
 
     def validate_iso_code(self, value):
         iso_code = value.upper()
-        if iso_code not in ISO_639_1_CODES:
+        if iso_code not in LANGUAGE_CODES:
             raise serializers.ValidationError(INVALID_LANGUAGE_CODE)
         return iso_code
+
+
+class DocumentListField(serializers.ListField):
+    def __init__(self, label_prefix, **kwargs):
+        super().__init__(
+            child=serializers.ChoiceField(
+                choices=[
+                    (c.name, f"{label_prefix} : {c.value}") for c in RequiredDocument
+                ]
+            ),
+            required=False,
+            allow_null=True,
+            **kwargs,
+        )
+
+    def to_internal_value(self, data):
+        documents = super().to_internal_value(data)
+        if len(documents) != len(set(documents)):
+            raise serializers.ValidationError(
+                "Chaque document ne peut être cité qu'une fois."
+            )
+        return documents
 
 
 class CriteriaInputSerializer(serializers.Serializer):
@@ -1231,38 +1296,50 @@ class CriteriaInputSerializer(serializers.Serializer):
         min_value=Diploma.MIN_DIPLOMA_LEVEL,
         max_value=Diploma.MAX_DIPLOMA_LEVEL,
         required=False,
+        allow_null=True,
+        help_text="Niveau de diplôme attendu, entier de "
+        f"{Diploma.MIN_DIPLOMA_LEVEL} à {Diploma.MAX_DIPLOMA_LEVEL}. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     experience = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in ExperienceLevel],
         required=False,
-        help_text="Niveau d'expérience attendu.",
+        allow_null=True,
+        help_text=f"Niveau d'expérience attendu. {_OPTIONAL_HELP_TEXT}",
     )
     specialisations = serializers.ListField(
         child=serializers.CharField(max_length=MAX_SPECIALISATION_LENGTH),
         max_length=MAX_SPECIALISATIONS_PER_OFFER,
         required=False,
+        allow_null=True,
         help_text="Spécialisations attendues, en libellés texte (ex. `Droit public`) "
         f"de {MAX_SPECIALISATION_LENGTH} caractères au plus. "
         f"Au plus {MAX_SPECIALISATIONS_PER_OFFER} "
-        "spécialisations ; les doublons sont retirés, dans l'ordre reçu.",
+        "spécialisations ; les doublons sont retirés, dans l'ordre reçu. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     diplome = serializers.CharField(
         max_length=MAX_DIPLOMA_LENGTH,
         required=False,
+        allow_null=True,
         help_text="Diplôme exigé, en texte libre, "
-        f"de {MAX_DIPLOMA_LENGTH} caractères au plus. "
+        f"de {MAX_DIPLOMA_LENGTH} caractères au plus. {_OPTIONAL_HELP_TEXT} "
         "Indiquez de préférence l'un des "
         "libellés du référentiel des diplômes d'État, à l'identique. Liste "
         "indicative, toute autre valeur reste acceptée :\n\n"
         + "\n".join(f"- `{d.label}`" for d in TALENTSOFT_STATE_DIPLOMAS),
     )
-    documents_requis = serializers.ListField(
-        child=serializers.ChoiceField(
-            choices=[(c.name, c.value) for c in RequiredDocument]
-        ),
-        required=False,
-        help_text="Documents à transmettre pour candidater, sans doublon : `CV`, "
-        "`LETTRE_MOTIVATION`, `PORTFOLIO`.",
+    documents_requis = DocumentListField(
+        "Obligatoire",
+        help_text="Documents obligatoires pour candidater, sans doublon : `CV`, "
+        f"`LETTRE_MOTIVATION`, `PORTFOLIO`. {_OPTIONAL_HELP_TEXT}",
+    )
+    documents_optionnels = DocumentListField(
+        "Facultatif",
+        help_text="Documents facultatifs pour candidater, sans doublon : `CV`, "
+        "`LETTRE_MOTIVATION`, `PORTFOLIO`. Un document ne peut pas être à la fois "
+        "dans `documents_requis` et dans `documents_optionnels`. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     competences_requises = serializers.CharField(
         max_length=2000,
@@ -1270,74 +1347,96 @@ class CriteriaInputSerializer(serializers.Serializer):
         allow_blank=True,
         allow_null=True,
         help_text=_markdown_help_text(
-            "Compétences attendues du candidat. Peut être vide ou `null`."
+            f"Compétences attendues du candidat. {_OPTIONAL_HELP_TEXT}"
         ),
         validators=[_validate_markdown],
     )
-    langues = LanguageInputSerializer(
-        many=True,
+    # A null list, never a null element: many=True would allow both.
+    langues = serializers.ListSerializer(
+        child=LanguageInputSerializer(),
         required=False,
+        allow_null=True,
         help_text="Langues attendues, chacune avec son niveau. Chaque langue ne "
-        "peut être citée qu'une fois.",
+        f"peut être citée qu'une fois. {_OPTIONAL_HELP_TEXT}",
     )
 
     def validate_specialisations(self, value):
+        if value is None:
+            return None
         return list(dict.fromkeys(value))
 
     def validate_langues(self, value):
+        if value is None:
+            return None
         iso_codes = [langue["iso_code"] for langue in value]
         if len(iso_codes) != len(set(iso_codes)):
             raise serializers.ValidationError(DUPLICATE_LANGUAGE)
         return value
 
-    def validate_documents_requis(self, value):
-        if len(value) != len(set(value)):
+    def validate(self, attrs):
+        both = set(attrs.get("documents_requis") or []) & set(
+            attrs.get("documents_optionnels") or []
+        )
+        if both:
             raise serializers.ValidationError(
-                "Chaque document ne peut être cité qu'une fois."
+                {
+                    "documents_optionnels": "Un document ne peut pas être à la fois "
+                    "requis et facultatif : " + ", ".join(sorted(both)) + "."
+                }
             )
-        return value
+        return attrs
 
 
 class ConditionsInputSerializer(serializers.Serializer):
     salaire_titulaire = serializers.CharField(
         max_length=100,
-        allow_blank=True,
         required=False,
+        allow_null=True,
+        allow_blank=True,
         help_text="Rémunération proposée à un fonctionnaire, en texte libre "
-        "(ex. `Selon grille indiciaire`).",
+        "(ex. `Selon grille indiciaire`). "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     salaire_contractuel = serializers.CharField(
         max_length=100,
-        allow_blank=True,
         required=False,
+        allow_null=True,
+        allow_blank=True,
         help_text="Rémunération proposée à un contractuel, en texte libre "
-        "(ex. `2 500 € brut mensuel`).",
+        "(ex. `2 500 € brut mensuel`). "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     debut_contrat = serializers.DateTimeField(
         allow_null=True,
         required=False,
-        help_text=f"Date de début du contrat. {_DATE_HELP_TEXT}",
+        help_text=f"Date de début du contrat. {_DATE_HELP_TEXT} {_OPTIONAL_HELP_TEXT}",
     )
     fin_contrat = serializers.DateTimeField(
         allow_null=True,
         required=False,
-        help_text=f"Date de fin du contrat. {_DATE_HELP_TEXT}",
+        help_text=f"Date de fin du contrat. {_DATE_HELP_TEXT} {_OPTIONAL_HELP_TEXT}",
     )
     duree_contrat = serializers.CharField(
         max_length=100,
-        allow_blank=True,
         required=False,
-        help_text="Durée du contrat, en texte libre (ex. `3 ans`).",
+        allow_null=True,
+        allow_blank=True,
+        help_text="Durée du contrat, en texte libre (ex. `3 ans`). "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     temps_travail = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in WorkingTime],
-        help_text="Temps de travail : `TEMPS_PLEIN`, `TEMPS_PARTIEL` (temps "
-        "incomplet) ou `NON_DEFINI`.",
+        help_text="Quotité du poste : `TEMPS_PLEIN` (temps complet), "
+        "`TEMPS_PARTIEL` (temps non complet, moins de 35 heures par semaine) ou "
+        "`NON_DEFINI`. `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps "
+        "partiel qu'un agent peut demander.",
     )
     ouvert_aux_militaires = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in OpenToMilitary],
         required=False,
-        help_text="`OUI` si le poste est ouvert aux militaires, `NON` sinon.",
+        allow_null=True,
+        help_text="`OUI` si le poste est ouvert aux militaires, `NON` sinon. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     lieu_de_travail = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in WorkingPlace],
@@ -1347,24 +1446,31 @@ class ConditionsInputSerializer(serializers.Serializer):
     management = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in Management],
         required=False,
-        help_text="`AVEC` si le poste comporte de l'encadrement, `SANS` sinon.",
+        allow_null=True,
+        help_text="`AVEC` si le poste comporte de l'encadrement, `SANS` sinon. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     bases_legales = serializers.CharField(
         max_length=1500,
         required=False,
+        allow_null=True,
         help_text=_markdown_help_text(
-            "Fondement juridique du recrutement (articles de loi, décrets…)."
+            "Fondement juridique du recrutement (articles de loi, décrets…). "
+            f"{_OPTIONAL_HELP_TEXT}"
         ),
         validators=[_validate_markdown],
     )
     note_ouverture_poste_url = serializers.URLField(
         required=False,
+        allow_null=True,
         help_text="Lien vers l'avis de vacance publié au Journal officiel, "
         "en `https` sur `legifrance.gouv.fr` ou `www.legifrance.gouv.fr` (ex. "
-        "`https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`).",
+        f"`https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`). {_OPTIONAL_HELP_TEXT}",
     )
 
     def validate_note_ouverture_poste_url(self, value):
+        if value is None:
+            return None
         url = urlparse(value)
         if url.scheme != "https" or url.hostname not in LEGIFRANCE_HOSTS:
             raise serializers.ValidationError(
@@ -1386,9 +1492,11 @@ class ContactsInputSerializer(serializers.Serializer):
     )
     emails = serializers.ListField(
         child=serializers.EmailField(),
+        default=list,
+        allow_null=True,
         allow_empty=True,
         help_text="E-mails présents dans `texte`, dans l'ordre d'apparition. "
-        "Liste vide si aucun.",
+        f"{_OPTIONAL_HELP_TEXT}",
     )
 
     def validate_texte(self, value):
@@ -1399,6 +1507,8 @@ class ContactsInputSerializer(serializers.Serializer):
         return value
 
     def validate_emails(self, value):
+        if value is None:
+            return []
         return list(dict.fromkeys(value))
 
 
@@ -1412,12 +1522,14 @@ class PublicationInputSerializer(serializers.Serializer):
     fin_candidature = serializers.DateTimeField(
         allow_null=True,
         required=False,
-        help_text=f"Date limite de candidature. {_DATE_HELP_TEXT}",
+        help_text="Date limite de candidature. "
+        f"{_DATE_HELP_TEXT} {_OPTIONAL_HELP_TEXT}",
     )
     debut_vacance_poste = serializers.DateTimeField(
         allow_null=True,
         required=False,
-        help_text=f"Date à partir de laquelle le poste est vacant. {_DATE_HELP_TEXT}",
+        help_text="Date à partir de laquelle le poste est vacant. "
+        f"{_DATE_HELP_TEXT} {_OPTIONAL_HELP_TEXT}",
     )
 
 
@@ -1438,31 +1550,34 @@ class OffersInputSerializer(serializers.Serializer):
         allow_null=True,
         allow_blank=True,
         help_text="Intitulé long, à ne renseigner que s'il diffère de `titre` : une "
-        "offre dont le `titre_long` est identique à `titre` est rejetée.",
+        "offre dont le `titre_long` est identique à `titre` est rejetée. "
+        f"{_OPTIONAL_HELP_TEXT}",
     )
     organisation = OrganismeInputSerializer(
         help_text="Organisme qui recrute.",
     )
     url_offre = serializers.URLField(
         max_length=200,
+        required=False,
         allow_null=True,
-        help_text="Lien vers l'offre sur le site de la source. Obligatoire, peut "
-        "être `null`.",
+        help_text=f"Lien vers l'offre sur le site de la source. {_OPTIONAL_HELP_TEXT}",
     )
     url_candidature = serializers.URLField(
         max_length=200,
         allow_null=True,
         required=False,
         help_text="Lien pour candidater. Renseigner soit `url_candidature`, soit "
-        "`email_candidature`, mais pas les deux. 200 caractères maximum, une fois "
-        f"normalisé (voir le [guide]({_GUIDE_API_URL}#informations-generales)).",
+        "`email_candidature`, mais pas les deux : l'autre est omis ou `null`. 200 "
+        "caractères maximum, une fois normalisé (voir le "
+        f"[guide]({_GUIDE_API_URL}#informations-generales)).",
     )
     email_candidature = serializers.EmailField(
         max_length=254,
         allow_null=True,
         required=False,
         help_text="Adresse e-mail à laquelle candidater. Renseigner soit "
-        "`url_candidature`, soit `email_candidature`, mais pas les deux.",
+        "`url_candidature`, soit `email_candidature`, mais pas les deux : l'autre "
+        "est omis ou `null`.",
     )
 
     # classification
@@ -1491,21 +1606,39 @@ class OffersInputSerializer(serializers.Serializer):
         required=False,
         help_text="Type de contrat proposé : "
         + ", ".join(f"`{c.name}` ({c.label})" for c in ContractKind)
-        + ". Vide ou `null` si l'offre n'est pas soumise à contractualisation.",
+        + ". Omis ou `null` si l'offre n'est pas soumise à contractualisation.",
     )
     vacance_poste = serializers.ChoiceField(
-        choices=[(c.name, c.value) for c in JobVacancy],
+        choices=[(c.name, c.value) for c in JobVacancyStatus]
+        + [
+            (deprecated, f"Déprécié, utiliser {c.name}")
+            for deprecated, c in DEPRECATED_JOB_VACANCIES.items()
+        ],
         allow_null=True,
         required=False,
-        help_text="`OUI` si le poste est vacant, `NON` s'il est susceptible d'être "
-        "vacant. Omis ou `null` si l'information n'est pas connue.",
+        help_text="Statut du poste : "
+        + ", ".join(f"`{c.name}` ({c.label.lower()})" for c in JobVacancyStatus)
+        + ". Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` "
+        "ni `NON` : ces valeurs sont dépréciées et seront rejetées à partir du "
+        f"{DEPRECATED_JOB_VACANCIES_END:%d/%m/%Y}. D'ici là, elles sont converties en "
+        "`VACANT` et `SUSCEPTIBLE_VACANT`.",
+    )
+    nombre_postes = serializers.IntegerField(
+        min_value=1,
+        max_value=MAX_POSITIONS_PER_OFFER,
+        default=DEFAULT_POSITIONS_PER_OFFER,
+        allow_null=True,
+        help_text="Nombre de postes à pourvoir avec cette offre, de 1 à "
+        f"{MAX_POSITIONS_PER_OFFER}. Omis ou `null`, il vaut "
+        f"{DEFAULT_POSITIONS_PER_OFFER}.",
     )
 
     description = DescriptionInputSerializer(
         help_text="Textes de l'offre, en Markdown.",
     )
-    localisation = LocalisationInputSerializer(
-        many=True,
+    localisation = serializers.ListSerializer(
+        child=LocalisationInputSerializer(),
+        required=False,
         allow_null=True,
         max_length=MAX_LOCALISATIONS_PER_OFFER,
         error_messages={
@@ -1514,27 +1647,44 @@ class OffersInputSerializer(serializers.Serializer):
         help_text=f"Lieux de l'offre, {MAX_LOCALISATIONS_PER_OFFER} au plus, "
         "conservés dans l'ordre d'envoi : le premier est le lieu principal. Un même "
         "lieu (`pays`, `region`, `departement` et `localisation_label`) ne peut "
-        "figurer qu'une fois. Peut être vide ou `null`. Voir le [bloc « Localisation "
+        f"figurer qu'une fois. {_OPTIONAL_HELP_TEXT} Voir le [bloc « Localisation "
         f"» du guide]({_GUIDE_API_URL}"
-        "#bloc-localisation-localisation-liste-peut-etre-vide).",
+        "#bloc-localisation-localisation-liste-facultatif).",
     )
     criteres = CriteriaInputSerializer(
+        required=False,
         allow_null=True,
-        help_text="Critères attendus des candidats. Peut être `null`.",
+        help_text=f"Critères attendus des candidats. {_OPTIONAL_HELP_TEXT}",
     )
     conditions = ConditionsInputSerializer(
+        required=False,
         allow_null=True,
-        help_text="Conditions d'emploi du poste. Peut être `null`.",
+        help_text=f"Conditions d'emploi du poste. {_OPTIONAL_HELP_TEXT}",
     )
-    contacts = ContactsInputSerializer(
-        many=True,
+    contacts = serializers.ListSerializer(
+        child=ContactsInputSerializer(),
+        required=False,
         allow_null=True,
         help_text="Personnes à contacter, au plus une par rôle, renvoyées dans "
-        "l'ordre `principal` puis `autre`. Peut être vide ou `null`.",
+        f"l'ordre `principal` puis `autre`. {_OPTIONAL_HELP_TEXT}",
     )
     publication = PublicationInputSerializer(
         help_text="Dates de publication et de candidature de l'offre.",
     )
+
+    def validate_nombre_postes(self, value: int | None) -> int:
+        return DEFAULT_POSITIONS_PER_OFFER if value is None else value
+
+    def validate_vacance_poste(self, value: str | None) -> str | None:
+        if value not in DEPRECATED_JOB_VACANCIES:
+            return value
+        replacement = DEPRECATED_JOB_VACANCIES[value].name
+        if timezone.now() >= DEPRECATED_JOB_VACANCIES_END:
+            raise serializers.ValidationError(
+                f"`{value}` n'est plus accepté depuis le "
+                f"{DEPRECATED_JOB_VACANCIES_END:%d/%m/%Y} : utiliser `{replacement}`."
+            )
+        return replacement
 
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:
@@ -1603,8 +1753,8 @@ class OffersInputSerializer(serializers.Serializer):
             verse=Verse(data["identification"]["versant"]).value,
             title=data["titre"],
             long_title=data.get("titre_long") or None,
-            profile=description["profil"],
-            mission=description["mission"],
+            profile=description.get("profil") or "",
+            mission=description.get("mission") or "",
             employer=description.get("employeur") or None,
             complements=description.get("complements") or None,
             exercise_conditions=description.get("conditions_exercice") or None,
@@ -1631,6 +1781,7 @@ class OffersInputSerializer(serializers.Serializer):
             application_email=data.get("email_candidature"),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
+            position_count=data["nombre_postes"],
             criteria=criteria.to_dict() if criteria else None,
             conditions=conditions,
             contacts=list(data["contacts"]) if data.get("contacts") else None,

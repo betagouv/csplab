@@ -1,6 +1,9 @@
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+
+from api.health import DISK_MIN_FREE_RATIO
 
 PROBE_CREDENTIAL = "probe-credential"
 URL = "/health/dependencies"
@@ -30,6 +33,18 @@ def worker_ping():
         yield ping
 
 
+@pytest.fixture(autouse=True)
+def disk_usage():
+    with patch("shutil.disk_usage") as usage:
+        usage.return_value = disk_with_free_ratio(0.5)
+        yield usage
+
+
+def disk_with_free_ratio(ratio):
+    total = 1000
+    return SimpleNamespace(total=total, free=total * ratio)
+
+
 def get(client, credential=PROBE_CREDENTIAL):
     return client.get(URL, headers={"X-Healthcheck-Token": credential})
 
@@ -38,7 +53,19 @@ def test_returns_200_when_every_check_passes(client, redis_ping, worker_ping):
     response = get(client)
 
     assert response.status_code == 200
-    assert response.json() == {"database": "ok", "redis": "ok", "worker": "ok"}
+    assert response.json() == {
+        "database": "ok",
+        "redis": "ok",
+        "worker": "ok",
+        "disk": "ok",
+        "commit": None,
+    }
+
+
+def test_returns_the_deployed_commit(monkeypatch, client, redis_ping, worker_ping):
+    monkeypatch.setenv("CONTAINER_VERSION", "9c287bfa3")
+
+    assert get(client).json()["commit"] == "9c287bfa3"
 
 
 def test_closes_the_redis_connection(client, redis_client, worker_ping):
@@ -62,7 +89,13 @@ def test_skips_the_worker_ping_when_redis_is_down(client, redis_ping, worker_pin
     response = get(client)
 
     assert response.status_code == 503
-    assert response.json() == {"database": "ok", "redis": "error", "worker": "error"}
+    assert response.json() == {
+        "database": "ok",
+        "redis": "error",
+        "worker": "error",
+        "disk": "ok",
+        "commit": None,
+    }
     worker_ping.assert_not_called()
 
 
@@ -72,6 +105,21 @@ def test_returns_503_when_the_database_is_down(client, redis_ping, worker_ping):
 
     assert response.status_code == 503
     assert response.json()["database"] == "error"
+
+
+@pytest.mark.parametrize(
+    ("free_ratio", "status_code", "disk"),
+    [(DISK_MIN_FREE_RATIO, 200, "ok"), (DISK_MIN_FREE_RATIO / 2, 503, "error")],
+)
+def test_checks_free_disk_space_against_the_threshold(
+    client, redis_ping, worker_ping, disk_usage, free_ratio, status_code, disk
+):
+    disk_usage.return_value = disk_with_free_ratio(free_ratio)
+
+    response = get(client)
+
+    assert response.status_code == status_code
+    assert response.json()["disk"] == disk
 
 
 @pytest.mark.parametrize("credential", ["", "wrong", "é".encode()])

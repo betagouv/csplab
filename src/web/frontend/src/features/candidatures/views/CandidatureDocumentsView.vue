@@ -136,7 +136,7 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'document'
 .candidature-documents__title {
   margin: 0 0 var(--csp-space-4);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-mention-grey);
 }
 
@@ -170,7 +170,7 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'document'
 .candidature-documents__name {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   color: var(--text-title-grey);
 }
 

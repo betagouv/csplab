@@ -1,7 +1,6 @@
 import importlib
 import os
 import pkgutil
-import re
 from logging.config import fileConfig
 
 from alembic import context
@@ -9,6 +8,8 @@ from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
 import infrastructure.models
+from api.config import settings
+from infrastructure.database import sync_database_url
 
 # Register all models with SQLModel metadata before Alembic reads it.
 for _module in pkgutil.iter_modules(infrastructure.models.__path__):
@@ -45,9 +46,8 @@ def _get_url() -> str:
             "No database URL configured. "
             "Set DATABASE_URL in your environment or pass it programmatically."
         )
-    # Normalise to the synchronous psycopg2 driver (mirrors infrastructure/database.py).
-    return re.sub(
-        r"^(?:postgresql|postgres|psql)(?:\+\w+)?://", "postgresql+psycopg2://", env_url
+    return sync_database_url(
+        env_url, on_scalingo=bool(settings.scalingo_application_id)
     )
 
 

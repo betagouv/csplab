@@ -209,15 +209,16 @@ class TestOffreDetailView:
             long_title="Titre long de l'offre",
             employer="Employeur Test",
             contract_kind=ContractKind.CDD_CDI.name,
-            job_vacancy="1",
+            job_vacancy="SUSCEPTIBLE_VACANT",
+            position_count=7,
             code_emploi_csp="ERNUM001",
             offer_url="https://exemple.gouv.fr/offres/1",
             criteria={"diplome": "Master"},
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "jean.dupont@exemple.gouv.fr",
-                    "emails": ["jean.dupont@exemple.gouv.fr"],
+                    "texte": "jean.dupont@example.com",
+                    "emails": ["jean.dupont@example.com"],
                 }
             ],
             location_label="Paris",
@@ -231,12 +232,14 @@ class TestOffreDetailView:
             offer.title,
             "Titre long de l&#x27;offre",
             "Employeur Test",
+            "Nombre de postes",
             "Fonction publique de l&#x27;État",
             "CDD ou CDI",
+            "Poste susceptible d&#x27;être vacant",
             "ERNUM001",
             "https://exemple.gouv.fr/offres/1",
             "Master",
-            "Personne à contacter : jean.dupont@exemple.gouv.fr",
+            "Personne à contacter : jean.dupont@example.com",
             "Paris",
             "15/05/2024",
             f"Mairie de Test ({organisme.entity_code})",
@@ -293,13 +296,13 @@ class TestOffreDetailView:
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "Camille Martin <RH> : a@exemple.gouv.fr ; 01 23 45",
-                    "emails": ["a@exemple.gouv.fr"],
+                    "texte": "Camille Martin <RH> : a@example.com ; 01 23 45",
+                    "emails": ["a@example.com"],
                 },
                 {
                     "role": "autre",
                     "texte": "Bureau RH",
-                    "emails": ["b@exemple.gouv.fr"],
+                    "emails": ["b@example.com"],
                 },
             ],
         )
@@ -307,11 +310,11 @@ class TestOffreDetailView:
         content = client.get(self.url(source, offer)).content.decode()
 
         assert (
-            "Personne à contacter : Camille Martin &lt;RH&gt; : a@exemple.gouv.fr"
+            "Personne à contacter : Camille Martin &lt;RH&gt; : a@example.com"
             " ; 01 23 45<br>"
-            "E-mails : a@exemple.gouv.fr<br>"
+            "E-mails : a@example.com<br>"
             "Autre personne à contacter : Bureau RH<br>"
-            "E-mails : b@exemple.gouv.fr"
+            "E-mails : b@example.com"
         ) in content
         assert "mailto:" not in content
         assert "&quot;texte&quot;" not in content  # plus de JSON brut
@@ -323,7 +326,10 @@ class TestOffreDetailView:
                 "diplome_niveau": 5,
                 "experience": "CONFIRME",
                 "specialisations": ["informatique", "droit"],
-                "langues": [{"iso_code": "en", "niveau": "B2"}],
+                "langues": [
+                    {"iso_code": "en", "niveau": "B2"},
+                    {"iso_code": "FSL", "niveau": "A2"},
+                ],
             },
         )
 
@@ -335,6 +341,7 @@ class TestOffreDetailView:
             "Confirmé",
             "informatique, droit",
             "(B2)",
+            "Langue des signes française (A2)",
             "Critères — Documents requis",  # clé absente : ligne « Non renseigné »
         ):
             assert expected in content, expected
@@ -361,6 +368,17 @@ class TestOffreDetailView:
 
         assert "CV, Lettre de motivation" in content
         assert "LETTRE_MOTIVATION" not in content
+
+    def test_shows_optional_documents_labels(self, client, source):
+        offer = OfferDjangoFactory(
+            source=source,
+            criteria={"documents_optionnels": ["PORTFOLIO"]},
+        )
+
+        content = client.get(self.url(source, offer)).content.decode()
+
+        assert "Documents facultatifs" in content
+        assert "Portfolio" in content
 
     def test_shows_conditions_in_readable_rows(self, client, source):
         offer = OfferDjangoFactory(

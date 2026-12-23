@@ -42,7 +42,7 @@ django_launcher = ""
 [tasks.dev]
 alias = "web:dev"
 description = "Django dev server (HOST and PORT override the 127.0.0.1:8000 default)"
-depends = ["install:py", "build:styles", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+depends = ["install:py", "build:styles", "//:services:postgres", "//:services:redis", "//:services:rustfs", "//:services:mailpit"]
 shell = "bash -c"
 run = """
 {{ vars.django_launcher }} bash -c 'python manage.py runserver "${HOST:-127.0.0.1}:${PORT:-8000}" "$@"' --
@@ -63,7 +63,7 @@ python manage.py runserver
 [tasks.huey]
 alias = "web:huey"
 description = "Huey task queue"
-depends = ["install:py", "//:services:postgres", "//:services:redis"]
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:mailpit"]
 run = "python manage.py run_huey"
 
 [tasks.migrate]
@@ -92,6 +92,7 @@ run = "python manage.py"
 alias = "web:db:restore"
 description = "Restore the web database from a Scalingo backup (-- --from demo|prod to download it, latest in dumps/web/ by default)"
 confirm = { message = "Overwrite the local web database? With --from prod, this downloads candidates' personal data.", default = "no" }
+tools = { scalingo-cli = "1" }
 depends = ["//:services:postgres"]
 dir = "../.."
 run = "bin/restore-db web"
@@ -133,21 +134,21 @@ run = [
 [tasks.test]
 alias = "web:test"
 description = "Backend tests (e2e and accessibility excluded)"
-depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs", "s3:purge"]
 env = { _.file = "env.test" }
 run = "pytest --numprocesses=logical --create-db -m 'not accessibility and not e2e' --no-cov"
 
 [tasks."test:e2e"]
 alias = "web:test:e2e"
 description = "Playwright e2e tests (live_server + browser, rebuilds the frontend and styles when needed)"
-depends = ["install:py", "//src/web/frontend:build", "build:styles", "//:services:postgres", "//:services:redis", "s3:init"]
+depends = ["install:py", "//src/web/frontend:build", "build:styles", "//:services:postgres", "//:services:redis", "s3:purge"]
 env = { _.file = "env.test" }
 run = "pytest -m e2e --no-cov"
 
 [tasks."test:a11y"]
 alias = "web:test:a11y"
 description = "Accessibility tests (Playwright + axe, rebuilds the frontend when needed)"
-depends = ["install:py", "build:styles", "//src/web/frontend:build", "//:services:postgres", "//:services:redis", "s3:init"]
+depends = ["install:py", "build:styles", "//src/web/frontend:build", "//:services:postgres", "//:services:redis", "s3:purge"]
 env = { _.file = "env.test" }
 run = "pytest -m accessibility --create-db --no-cov"
 
@@ -191,6 +192,12 @@ depends = ["install:py"]
 shell = "bash -c"
 run = "python manage.py makemigrations --check"
 
+[tasks.memory]
+alias = "web:memory"
+description = "Measure the memory of a web process once Django is loaded"
+depends = ["install:py"]
+run = "python bin/measure_boot_memory.py measure"
+
 [tasks."lint:candidate-js"]
 alias = "web:lint:candidate-js"
 description = "Lint the candidate app JS (eslint)"
@@ -228,10 +235,12 @@ run = [
 alias = "web:lint:schema"
 description = "Check the public OpenAPI schema is up to date"
 depends = ["install:py"]
-run = [
-  "DJANGO_SETTINGS_MODULE=config.settings.base python manage.py openapi_schema --file presentation/static/api/schema.yaml --validate --fail-on-warn",
-  "git diff --exit-code presentation/static/api/schema.yaml",
-]
+run = """
+generated=$(mktemp)
+trap 'rm -f "$generated"' EXIT
+DJANGO_SETTINGS_MODULE=config.settings.base python manage.py openapi_schema --file "$generated" --validate --fail-on-warn
+diff -u presentation/static/api/schema.yaml "$generated" || { echo "Lancez 'mise run web:schema' et committez."; exit 1; }
+"""
 
 [tasks."lint:changelog-api"]
 alias = "web:lint:changelog-api"
@@ -249,17 +258,17 @@ run = "python manage.py changelog_api dater"
 alias = "web:lint:types"
 description = "Check the internal schema and TypeScript types are up to date"
 depends = ["install:py", "install:js"]
-run = [
-  "DJANGO_SETTINGS_MODULE=config.settings.schema_internal python manage.py openapi_schema --file presentation/static/api/internal-schema.yaml --validate --fail-on-warn",
-  "git diff --exit-code presentation/static/api/internal-schema.yaml",
-  "pnpm run generate-types",
-  "git diff --exit-code frontend/src/types/api.d.ts",
-]
+run = """
+generated=$(mktemp)
+trap 'rm -f "$generated"' EXIT
+DJANGO_SETTINGS_MODULE=config.settings.schema_internal python manage.py openapi_schema --file "$generated" --validate --fail-on-warn
+{ diff -u presentation/static/api/internal-schema.yaml "$generated" && pnpm run generate-types --check; } || { echo "Lancez 'mise run web:schema' et committez."; exit 1; }
+"""
 
 [tasks."test:cov"]
 alias = "web:test:cov"
 description = "Web tests with an HTML coverage report"
-depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs"]
+depends = ["install:py", "//:services:postgres", "//:services:redis", "//:services:rustfs", "s3:purge"]
 env = { _.file = "env.test" }
 run = [
   "mkdir -p tests/cov_html",
@@ -282,9 +291,16 @@ alias = "web:s3:init"
 description = "Create the S3 bucket(s) when missing"
 depends = ["install:py", "//:services:rustfs"]
 run = [
-  "python config/setup-s3.py --bucket-name csplab-candidature-documents-dev",
-  "python config/setup-s3.py --bucket-name csplab-candidature-documents-test",
+  "python config/setup_s3.py --bucket-name csplab-candidature-documents-dev",
+  "python config/setup_s3.py --bucket-name csplab-candidature-documents-test",
 ]
+
+[tasks."s3:purge"]
+alias = "web:s3:purge"
+description = "Delete the local test bucket objects older than one hour"
+depends = ["install:py", "//:services:rustfs"]
+env = { WEB_S3_ENDPOINT_URL = "http://localhost:9000", WEB_S3_ACCESS_KEY_ID = "rustfsadmin", WEB_S3_SECRET_ACCESS_KEY = "rustfsadmin" }
+run = "python config/setup_s3.py --bucket-name csplab-candidature-documents-test --purge"
 
 [tasks.superuser]
 alias = "web:superuser"

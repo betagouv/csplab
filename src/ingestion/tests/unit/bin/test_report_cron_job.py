@@ -1,9 +1,6 @@
-import json
 import os
 import shutil
 import subprocess
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -12,26 +9,6 @@ SCRIPT = Path(__file__).parents[3] / "bin" / "report-cron-job.sh"
 WEB_COPY = Path(__file__).parents[4] / "web" / "bin" / "report-cron-job.sh"
 PROBE_CREDENTIAL = "probe-credential"
 BASH = shutil.which("bash") or "/bin/bash"
-
-
-@pytest.fixture
-def webhook():
-    received: list[tuple[dict, str | None]] = []
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self):
-            body = self.rfile.read(int(self.headers["Content-Length"]))
-            received.append((json.loads(body), self.headers["X-Webhook-Token"]))
-            self.send_response(200)
-            self.end_headers()
-
-        def log_message(self, *args):
-            pass
-
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}/", received
-    server.shutdown()
 
 
 def run(
@@ -64,6 +41,17 @@ def test_reports_the_job_exit_code(webhook, exit_code):
     assert payload["job"] == "backup-db"
     assert payload["exitCode"] == exit_code
     assert payload["durationSeconds"] >= 0
+    assert payload["reason"] == ""
+
+
+def test_reports_the_failure_reason_written_by_the_job(webhook):
+    url, received = webhook
+    job = 'printf \'scalingo_token_revoked"}\' > "$CRON_REPORT_REASON_FILE"; exit 1'
+
+    assert run("bash", "-c", job, webhook_url=url) == 1
+
+    [(payload, _)] = received
+    assert payload["reason"] == "scalingo_token_revoked"
 
 
 def test_runs_the_job_without_a_webhook_configured():

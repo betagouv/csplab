@@ -17,12 +17,12 @@ case "${1:-}" in
 esac
 
 remote_url="$(scalingo --region "$REGION" --app "$APP" env-get SCALINGO_REDIS_URL 2>/dev/null | tail -n 1)"
-if [[ "$remote_url" != redis://* ]]; then
-  echo "❌ Cannot read SCALINGO_REDIS_URL of $APP: run 'scalingo login' and check your access to the app." >&2
+if [[ "$remote_url" != rediss://* ]]; then
+  echo "❌ Cannot read SCALINGO_REDIS_URL of $APP: run 'mise x scalingo-cli@1 -- scalingo login' and check your access to the app." >&2
   exit 1
 fi
 # Keep the credentials, point the host to the local end of the tunnel
-local_url="$(sed -E "s#^(redis://.*@)[^/]+#\1127.0.0.1:${TUNNEL_PORT}#" <<<"$remote_url")"
+local_url="$(sed -E "s#^(rediss://.*@)[^/]+#\1127.0.0.1:${TUNNEL_PORT}#" <<<"$remote_url")"
 
 scalingo --region "$REGION" --app "$APP" db-tunnel -p "$TUNNEL_PORT" SCALINGO_REDIS_URL &
 tunnel_pid=$!

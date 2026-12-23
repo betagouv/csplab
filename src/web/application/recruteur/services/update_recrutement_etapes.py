@@ -3,7 +3,7 @@ from uuid import UUID, uuid4
 
 from django.db import transaction
 
-from application.commons.services.log_action import log_action
+from application.commons.services.log_action import AuditLogDetails, log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -26,7 +26,12 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.etape_data import EtapeData
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.etape import (
     EtapeModel,
     etapes_ordonnees,
@@ -65,6 +70,7 @@ def update_recrutement_etapes(
         )
         anciennes_par_id = {etape.id: etape for etape in anciennes}
         rang_ancien = {etape.id: rang for rang, etape in enumerate(anciennes)}
+        anciens_noms = {etape.id: etape.nom for etape in anciennes}
 
         finales: list[EtapeModel] = []
         ajoutees: list[EtapeModel] = []
@@ -115,13 +121,20 @@ def update_recrutement_etapes(
 
         noms = {etape.id: etape.nom for etape in [*anciennes, *finales]}
         for etape_id, event_name in journal:
+            details: AuditLogDetails = {
+                "type": AuditDetailType.ETAPE,
+                "id": etape_id,
+                "name": noms[etape_id],
+            }
+            if event_name == AuditAction.ETAPE_RENAMED:
+                details["old_name"] = anciens_noms[etape_id]
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,
                 object_type=ObjectType.RECRUTEMENT,
                 object_id=recrutement.pk,
                 action=event_name,
-                details={"type": "etape", "id": etape_id, "name": noms[etape_id]},
+                details=details,
             )
         log_action(
             actor_id=utilisateur.username,

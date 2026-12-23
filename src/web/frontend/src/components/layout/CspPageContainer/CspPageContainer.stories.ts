@@ -1,4 +1,5 @@
 import type { ComponentPropsAndSlots, StoryObj } from '@storybook/vue3-vite'
+import CspCard from '@/components/base/CspCard/CspCard.vue'
 import CspPageContainer from '@/components/layout/CspPageContainer/CspPageContainer.vue'
 
 type CspPageContainerProps = ComponentPropsAndSlots<typeof CspPageContainer>
@@ -14,7 +15,7 @@ const meta = {
     },
     docs: {
       description: {
-        component: 'Conteneur de page, sert de référence aux container queries (`@container page`). Voir DDR-005.',
+        component: 'Conteneur de page, sert de référence aux container queries (`@container page`). Voir UIDR-005.',
       },
     },
   },
@@ -44,17 +45,15 @@ export const Widths: Story = {
     width: 'reading',
   },
   render: (args: CspPageContainerProps) => ({
-    components: { CspPageContainer },
+    components: { CspCard, CspPageContainer },
     setup() {
       const widths = ['reading', 'wide', 'large', 'full'] as const
       return { args, widths }
     },
     template: `
-      <div class="flex flex-col">
+      <div>
         <CspPageContainer v-for="width in widths" :key="width" v-bind="args" :width="width">
-          <div class="border border-dashed border-(--border-default-grey) p-4">
-            Contenu du conteneur (largeur : {{ width }})
-          </div>
+          <CspCard :title="width" description="Contenu du conteneur." />
         </CspPageContainer>
       </div>
     `,

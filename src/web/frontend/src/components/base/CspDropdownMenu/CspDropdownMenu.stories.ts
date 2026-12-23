@@ -189,20 +189,19 @@ export const Sides: Story = {
       return { sides, args }
     },
     template: `
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 justify-items-center">
-        <div v-for="s in sides" :key="s.value" class="p-8">
-          <CspDropdownMenu
-            v-bind="args"
-            :key="s.value"
-            :side="s.value"
-          >
-            <template #trigger>
-              <CspButton :label="s.label" variant="tertiary" />
-            </template>
-            <p class="text-sm">Contenu libre du menu déroulant.</p>
-          </CspDropdownMenu>
-        </div>
-      </div>
+      <StoryExamples direction="row">
+        <CspDropdownMenu
+          v-for="s in sides"
+          :key="s.value"
+          v-bind="args"
+          :side="s.value"
+        >
+          <template #trigger>
+            <CspButton :label="s.label" variant="tertiary" />
+          </template>
+          <p>Contenu libre du menu déroulant.</p>
+        </CspDropdownMenu>
+      </StoryExamples>
     `,
   }),
 }
@@ -221,20 +220,19 @@ export const Alignments: Story = {
       return { alignments, args }
     },
     template: `
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 justify-items-center">
-        <div v-for="a in alignments" :key="a.value" class="p-8">
-          <CspDropdownMenu
-            v-bind="args"
-            :key="a.value"
-            :align="a.value"
-          >
-            <template #trigger>
-              <CspButton :label="a.label" variant="tertiary" />
-            </template>
-            <p class="text-sm">Contenu libre du menu déroulant.</p>
-          </CspDropdownMenu>
-        </div>
-      </div>
+      <StoryExamples direction="row">
+        <CspDropdownMenu
+          v-for="a in alignments"
+          :key="a.value"
+          v-bind="args"
+          :align="a.value"
+        >
+          <template #trigger>
+            <CspButton :label="a.label" variant="tertiary" />
+          </template>
+          <p>Contenu libre du menu déroulant.</p>
+        </CspDropdownMenu>
+      </StoryExamples>
     `,
   }),
 }

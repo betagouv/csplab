@@ -1,11 +1,14 @@
-import type { CreateOrganismePayload, OrganismesList, UpdateOrganismePayload } from '../types'
+import type { CreateOrganismePayload, OrganismesList, SetAgentRolePayload, UpdateOrganismePayload } from '../types'
+import type { AgentSummary } from '@/features/agents/types'
 import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { getMe } from '@/api/utilisateur'
-import { CREATED_ORGANISME, ORGANISME, ORGANISMES } from '@/test/fixtures/organismes'
+import { NOUVEL_AGENT } from '@/test/fixtures/agents'
+import { AGENT_ORGANISME, CREATED_ORGANISME, ORGANISME, ORGANISMES } from '@/test/fixtures/organismes'
 import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
+import { agentCreation, agentSearch, agentSearchEmpty } from '@/test/handlers/agents'
 import { apiError } from '@/test/handlers/http'
-import { organismeCreation, organismeCreationFailure, organismes, organismesFailure, organismesPending, organismeUpdate } from '@/test/handlers/organismes'
+import { organismeAgentAddition, organismeCreation, organismeCreationFailure, organismes, organismesFailure, organismesPending, organismeUpdate } from '@/test/handlers/organismes'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
 import { ORGANISMES_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from '../constants/organisme'
@@ -15,9 +18,26 @@ const REJECTED_SIRET_MESSAGE = 'Ce SIRET est déjà utilisé par un autre organi
 
 const CREATED_ORGANISME_ROW: OrganismesList = {
   ...CREATED_ORGANISME,
+  superviseurs: [],
   nombre_agents: 0,
   nombre_offres_publiees: 0,
   authorized_actions: [],
+}
+
+const SUPERVISEUR: AgentSummary = {
+  uuid: AGENT_ORGANISME.uuid,
+  prenom: AGENT_ORGANISME.prenom,
+  nom: AGENT_ORGANISME.nom,
+  email: AGENT_ORGANISME.email,
+  pending: false,
+}
+
+const INVITATION: AgentSummary = {
+  uuid: 'aaaaaaaa-0002-0002-0002-000000000002',
+  prenom: '',
+  nom: '',
+  email: 'paul.bernard@example.com',
+  pending: true,
 }
 
 const Host = withToaster(OrganismesSection)
@@ -63,6 +83,79 @@ describe('organismesSection', () => {
     await renderWithApp(Host)
 
     expect(await screen.findByRole('cell', { name: ORGANISME.siret })).toBeInTheDocument()
+  })
+
+  it('shows the superviseurs of each organisme, apart from their invitations', async () => {
+    server.use(organismes([
+      { ...ORGANISME, superviseurs: [SUPERVISEUR, INVITATION] },
+      { ...CREATED_ORGANISME_ROW, superviseurs: [INVITATION] },
+    ]))
+    await renderWithApp(Host)
+
+    const rows = await screen.findAllByRole('row')
+    const [supervise, invite] = [ORGANISME.nom, CREATED_ORGANISME_ROW.nom].map(nom =>
+      rows.find(row => within(row).queryByText(nom))!,
+    )
+    expect(within(supervise).getByText('Jeanne Dupont')).toBeInTheDocument()
+    expect(within(supervise).getByRole('button', { name: `+1 invitation en attente pour ${ORGANISME.nom}` })).toBeInTheDocument()
+    expect(within(invite).getByText('Aucun superviseur')).toBeInTheDocument()
+    expect(within(invite).getByRole('button', { name: `+1 invitation en attente pour ${CREATED_ORGANISME_ROW.nom}` })).toBeInTheDocument()
+  })
+
+  it('adds a superviseur to an organisme that has none, then lists them', async () => {
+    const user = setupUser()
+    const sent = vi.fn<(organismeUuid: string, payload: SetAgentRolePayload) => void>()
+    const sansSuperviseur: OrganismesList = { ...ORGANISME, authorized_actions: ['attach_organisme_agent'] }
+    const nouveauSuperviseur: AgentSummary = {
+      uuid: NOUVEL_AGENT.uuid,
+      prenom: NOUVEL_AGENT.prenom,
+      nom: NOUVEL_AGENT.nom,
+      email: NOUVEL_AGENT.email,
+      pending: false,
+    }
+    server.use(
+      organismes([sansSuperviseur]),
+      agentSearch(NOUVEL_AGENT),
+      organismeAgentAddition(AGENT_ORGANISME, (...args) => {
+        sent(...args)
+        server.use(organismes([{ ...sansSuperviseur, superviseurs: [nouveauSuperviseur] }]))
+      }),
+    )
+    await renderWithApp(Host)
+
+    await user.click(await screen.findByRole('button', { name: `Ajouter un superviseur à ${ORGANISME.nom}` }))
+    await user.type(await screen.findByRole('searchbox', { name: /^Courriel/ }), NOUVEL_AGENT.email)
+    await user.click(screen.getByRole('button', { name: 'Rechercher' }))
+    await user.click(await screen.findByRole('button', { name: 'Ajouter l\'utilisateur' }))
+
+    expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
+    expect(await screen.findByText('Paul Bernard')).toBeInTheDocument()
+    expect(sent).toHaveBeenCalledWith(ORGANISME.uuid, { agent_id: NOUVEL_AGENT.uuid, role: 'superviseur' })
+  })
+
+  it('attaches the account created for a superviseur to its organisme, even if the drawer is closed meanwhile', async () => {
+    const user = setupUser()
+    const attached = vi.fn<(organismeUuid: string) => void>()
+    let release!: () => void
+    const released = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    server.use(
+      organismes([{ ...ORGANISME, authorized_actions: ['attach_organisme_agent'] }]),
+      agentSearchEmpty(),
+      agentCreation(undefined, () => released),
+      organismeAgentAddition(AGENT_ORGANISME, attached),
+    )
+    await renderWithApp(Host)
+
+    await user.click(await screen.findByRole('button', { name: `Ajouter un superviseur à ${ORGANISME.nom}` }))
+    await user.type(await screen.findByRole('searchbox', { name: /^Courriel/ }), NOUVEL_AGENT.email)
+    await user.click(screen.getByRole('button', { name: 'Rechercher' }))
+    await user.click(await screen.findByRole('button', { name: 'Créer et ajouter' }))
+    await user.keyboard('{Escape}')
+    release()
+
+    await vi.waitFor(() => expect(attached).toHaveBeenCalledWith(ORGANISME.uuid, expect.anything()))
   })
 
   it('creates an organisme with the entered details, then lists it', async () => {

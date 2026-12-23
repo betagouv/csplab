@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "src/web/frontend/**"
+      - "docs/user-interface-decisions/**"
       - ".github/workflows/storybook_pages.yml"
       - ".github/actions/**"
   pull_request:
@@ -12,6 +13,7 @@ on:
     types: [opened, synchronize, reopened, labeled, closed]
     paths:
       - "src/web/frontend/**"
+      - "docs/user-interface-decisions/**"
       - ".github/workflows/storybook_pages.yml"
       - ".github/actions/**"
   delete:
@@ -83,6 +85,7 @@ jobs:
         with:
           branch: gh-pages
           folder: ${{ runner.temp }}/ghpages-root
+          # this step writes at the root of gh-pages: cleaning would delete every preview
           clean: false
           force: false
           commit-message: "🚀(storybook) deploy root files from ${{ steps.sha.outputs.short }}"

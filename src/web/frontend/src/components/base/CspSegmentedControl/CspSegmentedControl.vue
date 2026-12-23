@@ -35,12 +35,12 @@ const groupName = props.name ?? useId()
 <template>
   <fieldset
     class="csp-segmented"
-    :class="[`csp-segmented--${size}`, { 'csp-segmented--no-legend': hideLegend }]"
+    :class="`csp-segmented--${size}`"
     :disabled="disabled"
   >
     <legend
       class="csp-segmented__legend"
-      :class="{ 'csp-segmented__legend--inline': inlineLegend }"
+      :class="{ 'csp-segmented__legend--inline': inlineLegend, 'sr-only': hideLegend }"
     >
       {{ legend }}
     </legend>
@@ -105,15 +105,6 @@ const groupName = props.name ?? useId()
   }
 }
 
-.csp-segmented--no-legend .csp-segmented__legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 .csp-segmented__elements {
   display: flex;
   border-radius: var(--csp-field-radius);
@@ -144,7 +135,7 @@ const groupName = props.name ?? useId()
   padding: var(--csp-segmented-padding);
   border-radius: var(--csp-field-radius);
   font-size: var(--csp-segmented-font-size);
-  font-weight: 500;
+  font-weight: var(--csp-font-weight-medium);
   line-height: 1.5rem;
   color: var(--text-action-high-grey);
   white-space: nowrap;

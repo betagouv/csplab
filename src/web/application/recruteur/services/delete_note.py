@@ -9,7 +9,12 @@ from application.recruteur.context_services.candidature_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.note_errors import NoteIntrouvable
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -46,5 +51,9 @@ def delete_note(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
             action=AuditAction.NOTE_DELETED,
-            details={"type": "note", "id": note.id},
+            details={
+                "type": AuditDetailType.NOTE,
+                "id": note.id,
+                "is_private": note.est_privee,
+            },
         )

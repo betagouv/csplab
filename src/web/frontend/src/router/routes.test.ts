@@ -18,12 +18,13 @@ describe('organisme scoped routes', () => {
     [`/organismes/${ORGANISME_UUID}/accueil`, 'organisme-home'],
     [`/organismes/${ORGANISME_UUID}/etapes`, 'organisme-etapes'],
     [`/organismes/${ORGANISME_UUID}/etiquettes`, 'organisme-tags'],
+    [`/organismes/${ORGANISME_UUID}/historique`, 'organisme-historique'],
     [`/organismes/${ORGANISME_UUID}/recrutements`, 'recrutements'],
     [`/organismes/${ORGANISME_UUID}/recrutements/archives`, 'recrutements-archives'],
     [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}`, 'recrutement-candidatures-kanban'],
     [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/liste`, 'recrutement-candidatures'],
     [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/candidatures/${CANDIDATURE_UUID}`, 'recrutement-candidature'],
-    [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/activites`, 'recrutement-activites'],
+    [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/historique`, 'recrutement-historique'],
     [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/equipe`, 'recrutement-equipe'],
     [`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}/etapes-recrutement`, 'recrutement-etapes-recrutement'],
   ])('%s resolves to %s', (path, name) => {
@@ -59,9 +60,9 @@ describe('organisme scoped routes', () => {
 
 describe('tab switching keeps the route params', () => {
   it.each([
-    'recrutement-activites',
     'recrutement-candidatures',
     'recrutement-equipe',
+    'recrutement-historique',
   ])('inherits both params when switching to %s', async (name) => {
     const router = createRouter({ history: createMemoryHistory(), routes })
     await router.push(`/organismes/${ORGANISME_UUID}/recrutements/${RECRUTEMENT_UUID}`)

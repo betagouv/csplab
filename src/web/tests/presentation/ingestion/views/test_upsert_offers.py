@@ -1,18 +1,22 @@
 import json
 import logging
 import re
+from collections.abc import Callable
 from datetime import datetime
+from typing import Any
 from unittest.mock import patch
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import pytest
+import time_machine
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import DatabaseError
 from django.urls import reverse
 from django.utils import timezone
 from faker import Faker
 from pydantic import HttpUrl
-from referentiel.value_objects.offer_conditions import JobVacancy
+from referentiel.value_objects.offer_conditions import JobVacancyStatus
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -52,6 +56,7 @@ from presentation.ingestion.serializers import (
     OffersInputSerializer,
 )
 from presentation.ingestion.views.offers import (
+    DUPLICATED_REFERENCE,
     UNKNOWN_GENERATED_REFERENCE,
     UNREADABLE_OFFER,
 )
@@ -87,7 +92,7 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     url_candidature="https://example.com/candidature",
     categories=["B", "A"],
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "profil": "",
         "mission": "",
@@ -129,8 +134,8 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille Martin, bureau RH : camille.martin@exemple.gouv.fr",
-            "emails": ["camille.martin@exemple.gouv.fr"],
+            "texte": "Camille Martin, bureau RH : camille.martin@example.com",
+            "emails": ["camille.martin@example.com"],
         },
         {"role": "autre", "texte": "Bureau RH", "emails": []},
     ],
@@ -189,6 +194,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
             "experience": criteres.get("experience") or None,
             "specialisations": list(criteres.get("specialisations") or []),
             "documents_requis": list(criteres.get("documents_requis") or []),
+            "documents_optionnels": list(criteres.get("documents_optionnels") or []),
             "competences_requises": criteres.get("competences_requises") or None,
             "langues": [
                 {"iso_code": langue["iso_code"], "niveau": langue["niveau"]}
@@ -236,6 +242,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
         "application_email": payload.get("email_candidature"),
         "contract_kind": payload.get("type_contrat") or None,
         "job_vacancy": payload.get("vacance_poste"),
+        "position_count": payload.get("nombre_postes") or 1,
         "criteria": criteria,
         "conditions": conditions,
         "contacts": list(payload["contacts"]) if payload.get("contacts") else None,
@@ -553,8 +560,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         contacts=[
             {
                 "role": "autre",
-                "texte": "  rh@exemple.gouv.fr ; rh@exemple.gouv.fr  ",
-                "emails": ["rh@exemple.gouv.fr", "rh@exemple.gouv.fr"],
+                "texte": "  rh@example.com ; rh@example.com  ",
+                "emails": ["rh@example.com", "rh@example.com"],
             },
             {"role": "principal", "texte": "Camille Martin", "emails": []},
         ],
@@ -572,8 +579,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         {"role": "principal", "texte": "Camille Martin", "emails": []},
         {
             "role": "autre",
-            "texte": "rh@exemple.gouv.fr ; rh@exemple.gouv.fr",
-            "emails": ["rh@exemple.gouv.fr"],
+            "texte": "rh@example.com ; rh@example.com",
+            "emails": ["rh@example.com"],
         },
     ]
 
@@ -628,13 +635,12 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
             },
         ),
         (
-            [{"email": "camille.martin@exemple.gouv.fr"}],
+            [{"email": "camille.martin@example.com"}],
             {
                 "contacts": {
                     "0": {
                         "role": ["Ce champ est obligatoire."],
                         "texte": ["Ce champ est obligatoire."],
-                        "emails": ["Ce champ est obligatoire."],
                     }
                 }
             },
@@ -699,6 +705,88 @@ def test_invalid_required_documents_are_rejected(
             "index": 0,
             "offre": {"reference": "REF-010", "versant": "FPT"},
             "error": {"criteres": {"documents_requis": expected_error}},
+        }
+    ]
+
+
+def test_optional_documents_are_stored(authenticated_client_with_source):
+    offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-012", "versant": "FPT"},
+        criteres={
+            "documents_requis": ["CV"],
+            "documents_optionnels": ["LETTRE_MOTIVATION", "PORTFOLIO"],
+        },
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == []
+    criteria = _upserted_offers()[0].criteria
+    assert criteria["documents_requis"] == ["CV"]
+    assert criteria["documents_optionnels"] == ["LETTRE_MOTIVATION", "PORTFOLIO"]
+
+
+@pytest.mark.parametrize(
+    "criteres,expected_error",
+    [
+        (
+            {"documents_optionnels": ["PORTFOLIO", "PORTFOLIO"]},
+            {
+                "documents_optionnels": [
+                    "Chaque document ne peut être cité qu'une fois."
+                ]
+            },
+        ),
+        (
+            {"documents_optionnels": ["Copie des diplômes"]},
+            {
+                "documents_optionnels": {
+                    "0": ["«\xa0Copie des diplômes\xa0» n'est pas un choix valide."]
+                }
+            },
+        ),
+        (
+            {
+                "documents_requis": ["CV", "PORTFOLIO"],
+                "documents_optionnels": ["PORTFOLIO", "CV"],
+            },
+            {
+                "documents_optionnels": [
+                    (
+                        "Un document ne peut pas être à la fois requis et "
+                        "facultatif : CV, PORTFOLIO."
+                    )
+                ]
+            },
+        ),
+    ],
+    ids=["duplicate-document", "unknown-document", "required-and-optional"],
+)
+def test_invalid_optional_documents_are_rejected(
+    authenticated_client_with_source, criteres, expected_error
+):
+    offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-013", "versant": "FPT"},
+        criteres=criteres,
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["errors"] == [
+        {
+            "index": 0,
+            "offre": {"reference": "REF-013", "versant": "FPT"},
+            "error": {"criteres": expected_error},
         }
     ]
 
@@ -772,6 +860,7 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
             "langues": [
                 {"iso_code": "en", "niveau": "B2"},
                 {"iso_code": "De", "niveau": "A1"},
+                {"iso_code": "fsl", "niveau": "B1"},
             ],
         },
         conditions={
@@ -794,6 +883,7 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
     assert [language["iso_code"] for language in received.criteria["langues"]] == [
         "EN",
         "DE",
+        "FSL",
     ]
     assert received.conditions["duree_contrat"] == "a" * 100
 
@@ -861,6 +951,11 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
             {"criteres": {"langues": {"0": {"iso_code": [INVALID_LANGUAGE_CODE]}}}},
         ),
         (
+            {"langues": [{"iso_code": "fra", "niveau": "B2"}]},
+            None,
+            {"criteres": {"langues": {"0": {"iso_code": [INVALID_LANGUAGE_CODE]}}}},
+        ),
+        (
             {
                 "langues": [
                     {"iso_code": "EN", "niveau": "B2"},
@@ -878,6 +973,7 @@ def test_criteria_and_conditions_at_their_limits_are_normalized(
         "duree-contrat-too-long",
         "iso-code-too-short",
         "iso-code-unknown",
+        "iso-639-3-code-other-than-fsl",
         "duplicate-language",
     ],
 )
@@ -1035,7 +1131,7 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-008", "versant": "FPT"},
         url_candidature=None,
-        email_candidature="rh@exemple.gouv.fr",
+        email_candidature="rh@example.com",
     )
 
     response = authenticated_client_with_source.post(
@@ -1046,7 +1142,7 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
 
     assert response.status_code == status.HTTP_201_CREATED
     offers = _upserted_offers()
-    assert offers[0].application_email == "rh@exemple.gouv.fr"
+    assert offers[0].application_email == "rh@example.com"
     assert offers[0].application_url is None
 
 
@@ -1063,7 +1159,7 @@ APPLICATION_CHANNEL_ERROR = {
         (
             {
                 "url_candidature": "https://exemple.gouv.fr/candidature",
-                "email_candidature": "rh@exemple.gouv.fr",
+                "email_candidature": "rh@example.com",
             },
             APPLICATION_CHANNEL_ERROR,
         ),
@@ -1491,7 +1587,7 @@ def test_overseas_country_code_is_rejected(
     assert _upserted_offers() == []
 
 
-@pytest.mark.parametrize("pays", ["DOM", "ATF", "DEU"])
+@pytest.mark.parametrize("pays", ["DOM", "ATF", "DEU", "XKX"])
 def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays):
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-015", "versant": "FPT"},
@@ -1522,16 +1618,119 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
 def test_database_error_returns_500_and_saves_nothing(
     authenticated_client_with_source,
 ):
+    with patch.object(
+        OfferModel.objects, "bulk_create", side_effect=DatabaseError("détail interne")
+    ):
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [MINIMAL_VALID_OFFER]},
+            content_type="application/json",
+        )
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.json() == {"error": "Unexpected error"}
+    assert not OfferModel.objects.exists()
+
+
+def test_duplicated_reference_is_rejected_and_others_saved(
+    authenticated_client_with_source,
+):
+    other_offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-002", "versant": "FPT"}
+    )
+
     response = authenticated_client_with_source.post(
         URL,
         data={
             "source_id": SOURCE_UUID,
-            "offres": [MINIMAL_VALID_OFFER, MINIMAL_VALID_OFFER],
+            "offres": [MINIMAL_VALID_OFFER, other_offer, MINIMAL_VALID_OFFER],
         },
         content_type="application/json",
     )
 
-    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == [{"index": 1, "reference": "REF-002", "statut": "creee"}]
+    assert body["errors"] == [
+        {
+            "index": index,
+            "offre": MINIMAL_VALID_OFFER["identification"],
+            "error": {"reference": [DUPLICATED_REFERENCE]},
+        }
+        for index in (0, 2)
+    ]
+    assert [offer.reference for offer in _upserted_offers()] == ["REF-002"]
+
+
+def test_duplicated_numeric_reference_is_rejected_and_others_saved(
+    authenticated_client_with_source,
+):
+    numeric_offer = PayloadOfferFactory.create(
+        identification={"reference": 42, "versant": "FPT"}
+    )
+    other_offer = PayloadOfferFactory.create(
+        identification={"reference": "REF-002", "versant": "FPT"}
+    )
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={
+            "source_id": SOURCE_UUID,
+            "offres": [numeric_offer, numeric_offer, other_offer],
+        },
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == [{"index": 2, "reference": "REF-002", "statut": "creee"}]
+    assert [error["index"] for error in body["errors"]] == [0, 1]
+    assert [offer.reference for offer in _upserted_offers()] == ["REF-002"]
+
+
+def test_duplicated_existing_reference_is_not_updated(
+    authenticated_client_with_source, source
+):
+    OfferDjangoFactory(source=source, reference="REF-001", title="Titre d'origine")
+    first = {**MINIMAL_VALID_OFFER, "titre": "Premier titre"}
+    second = {**MINIMAL_VALID_OFFER, "titre": "Second titre"}
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [first, second]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["mises_a_jour"] == 0
+    assert [error["index"] for error in response.json()["errors"]] == [0, 1]
+    assert OfferModel.objects.get(reference="REF-001").title == "Titre d'origine"
+
+
+def test_duplicated_reference_of_an_invalid_offer_rejects_the_valid_one(
+    authenticated_client_with_source,
+):
+    invalid = {
+        **MINIMAL_VALID_OFFER,
+        "identification": {"reference": " REF-001 ", "versant": "FPT"},
+        "titre": None,
+    }
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [invalid, MINIMAL_VALID_OFFER]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body["offres"] == []
+    assert "titre" in body["errors"][0]["error"]
+    assert body["errors"][1] == {
+        "index": 1,
+        "offre": MINIMAL_VALID_OFFER["identification"],
+        "error": {"reference": [DUPLICATED_REFERENCE]},
+    }
     assert not OfferModel.objects.exists()
 
 
@@ -1776,8 +1975,8 @@ class TestOffersUpsertViewDbVerified:
     @pytest.mark.parametrize(
         "vacance_poste,expected",
         [({}, None), ({"vacance_poste": None}, None)]
-        + [({"vacance_poste": v.name}, v.name) for v in JobVacancy],
-        ids=["missing", "null"] + [v.name for v in JobVacancy],
+        + [({"vacance_poste": v.name}, v.name) for v in JobVacancyStatus],
+        ids=["missing", "null"] + [v.name for v in JobVacancyStatus],
     )
     def test_persists_vacance_poste(
         self, authenticated_client_with_source, vacance_poste, expected
@@ -1801,6 +2000,94 @@ class TestOffersUpsertViewDbVerified:
             reference="REF-001", source_id=UUID(SOURCE_UUID)
         )
         assert offer_model.job_vacancy == expected
+
+    @pytest.mark.parametrize(
+        "nombre_postes,expected",
+        [
+            ({}, 1),
+            ({"nombre_postes": None}, 1),
+            ({"nombre_postes": 1}, 1),
+            ({"nombre_postes": 10}, 10),
+        ],
+        ids=["missing", "null", "min", "max"],
+    )
+    def test_nombre_postes_is_persisted_and_read_back(
+        self, authenticated_client_with_source, nombre_postes, expected
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        response = authenticated_client_with_source.post(
+            URL,
+            data={
+                "source_id": SOURCE_UUID,
+                "offres": [MINIMAL_VALID_OFFER | nombre_postes],
+            },
+            content_type="application/json",
+        )
+
+        assert response.json()["errors"] == []
+        assert OfferModel.objects.get(reference="REF-001").position_count == expected
+        offers = authenticated_client_with_source.get(
+            reverse("ingestion:offers_by_source", kwargs={"source_id": SOURCE_UUID})
+        )
+        assert offers.json()["results"][0]["nombre_postes"] == expected
+
+    @pytest.mark.parametrize(
+        "nombre_postes,error",
+        [
+            (0, "Assurez-vous que cette valeur est supérieure ou égale à\xa01."),
+            (11, "Assurez-vous que cette valeur est inférieure ou égale à 10."),
+            ("", "Un nombre entier valide est requis."),
+        ],
+        ids=["zero", "above_max", "empty"],
+    )
+    def test_invalid_nombre_postes_is_rejected(
+        self, authenticated_client_with_source, nombre_postes, error
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        offer = MINIMAL_VALID_OFFER | {"nombre_postes": nombre_postes}
+
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [offer]},
+            content_type="application/json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["errors"][0]["error"] == {"nombre_postes": [error]}
+        assert not OfferModel.objects.filter(reference="REF-001").exists()
+
+    @pytest.mark.parametrize(
+        "deprecated,replacement",
+        [("OUI", "VACANT"), ("NON", "SUSCEPTIBLE_VACANT")],
+    )
+    def test_deprecated_vacance_poste_is_converted_until_its_end_date(
+        self, deprecated, replacement
+    ):
+        serializer = OffersInputSerializer(
+            data=MINIMAL_VALID_OFFER | {"vacance_poste": deprecated}
+        )
+
+        with time_machine.travel("2027-06-30T23:59:59+02:00", tick=False):
+            assert serializer.is_valid(), serializer.errors
+        assert serializer.validated_data["vacance_poste"] == replacement
+
+        serializer = OffersInputSerializer(
+            data=MINIMAL_VALID_OFFER | {"vacance_poste": deprecated}
+        )
+        with time_machine.travel("2027-07-01T00:00:00+02:00", tick=False):
+            assert not serializer.is_valid()
+        assert serializer.errors == {
+            "vacance_poste": [
+                (
+                    f"`{deprecated}` n'est plus accepté depuis le 01/07/2027 : "
+                    f"utiliser `{replacement}`."
+                )
+            ]
+        }
 
     def test_empty_vacance_poste_is_rejected(self, authenticated_client_with_source):
         MetierDjangoFactory(
@@ -1959,6 +2246,61 @@ class TestOffersUpsertViewDbVerified:
         assert list(
             offer_model.localisations.values_list("position", "department", "label")
         ) == [(0, "61", "Alençon")]
+
+    def test_update_with_empty_localisation_deletes_the_localisations(
+        self, authenticated_client_with_source, source
+    ):
+        OfferDjangoFactory(
+            source=source,
+            reference="REF-MAJ",
+            localisations=[
+                {"area": "EU", "country": "FRA", "region": "28", "department": "14"},
+            ],
+        )
+
+        offer_model = self._post_localisations(
+            authenticated_client_with_source, "REF-MAJ", []
+        )
+
+        assert not offer_model.localisations.exists()
+
+    def test_update_clears_omitted_optional_fields(
+        self, authenticated_client_with_source, source
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        OfferDjangoFactory(
+            source=source,
+            reference="REF-MAJ",
+            job_vacancy="VACANT",
+            position_count=3,
+            long_title="Titre long envoyé lors de la création",
+            criteria={"diplome_niveau": 3},
+        )
+        offer = PayloadOfferFactory.create(
+            identification={"reference": "REF-MAJ", "versant": "FPT"},
+            criteres=None,
+        )
+        del offer["vacance_poste"], offer["titre_long"]
+
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [offer]},
+            content_type="application/json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["mises_a_jour"] == 1
+        offer_model = OfferModel.objects.get(
+            reference="REF-MAJ", source_id=UUID(SOURCE_UUID)
+        )
+        assert (
+            offer_model.job_vacancy,
+            offer_model.position_count,
+            offer_model.long_title,
+            offer_model.criteria,
+        ) == (None, 1, None, None)
 
     def test_offer_without_localisation_has_none(
         self, authenticated_client_with_source
@@ -2249,3 +2591,339 @@ class TestOffersUpsertViewDbVerified:
             }
         }
         assert OfferModel.objects.get(reference="REF-1").functional_area_code == "SEC"
+
+
+FULL_OFFER = PayloadOfferFactory.create(
+    identification={"reference": "REF-PLEINE", "versant": "FPT"},
+    titre_long="Titre long distinct du titre",
+    url_offre="https://example.com/offre",
+    profession={"code_emploi_local": "LOC-42"},
+    type_contrat="CDD_CDI",
+    vacance_poste="VACANT",
+    description={
+        "mission": "Missions",
+        "profil": "Profil",
+        "employeur": "Employeur",
+        "complements": "Compléments",
+        "conditions_exercice": "Conditions",
+        "descriptif_service": "Service",
+    },
+    localisation=[
+        {
+            "zone_geographique": "EU",
+            "pays": "FRA",
+            "region": "28",
+            "departement": "14",
+            "localisation_label": "Caen",
+            "latitude": 49.18,
+            "longitude": -0.37,
+        }
+    ],
+    criteres={
+        "diplome_niveau": 3,
+        "experience": "CONFIRME",
+        "diplome": "Licence",
+        "competences_requises": "Rigueur",
+        "specialisations": ["Droit public"],
+        "documents_requis": ["CV"],
+        "documents_optionnels": ["PORTFOLIO"],
+        "langues": [{"iso_code": "EN", "niveau": "B2"}],
+    },
+    conditions={
+        "salaire_titulaire": "Selon grille",
+        "salaire_contractuel": "2 500 € brut",
+        "duree_contrat": "3 ans",
+        "debut_contrat": "2027-01-01T00:00:00Z",
+        "fin_contrat": "2030-01-01T00:00:00Z",
+        "temps_travail": "TEMPS_PLEIN",
+        "ouvert_aux_militaires": "OUI",
+        "lieu_de_travail": "SUR_SITE",
+        "management": "SANS",
+        "bases_legales": "Article L. 332-8",
+        "note_ouverture_poste_url": "https://www.legifrance.gouv.fr/jorf/id/X",
+    },
+    contacts=[
+        {
+            "role": "principal",
+            "texte": "Camille : camille@example.com",
+            "emails": ["camille@example.com"],
+        }
+    ],
+    publication={
+        "fin_candidature": "2027-02-01T00:00:00Z",
+        "debut_vacance_poste": "2027-03-01T00:00:00Z",
+    },
+)
+
+
+def _full_offer() -> dict:
+    return json.loads(json.dumps(FULL_OFFER))
+
+
+def _without_value(payload: dict, path: tuple, form: str) -> dict:
+    offer = json.loads(json.dumps(payload))
+    *parents, key = path
+    container = offer
+    for parent in parents:
+        container = container[parent]
+    if form == "absent":
+        container.pop(key, None)
+    else:
+        container[key] = None
+    return offer
+
+
+def _with_value(payload: dict, path: tuple, value: Any) -> dict:
+    offer = json.loads(json.dumps(payload))
+    *parents, key = path
+    container = offer
+    for parent in parents:
+        container = container[parent]
+    container[key] = value
+    return offer
+
+
+def _criterion(name):
+    return lambda offer: offer.criteria[name]
+
+
+def _condition(name):
+    return lambda offer: offer.conditions.get(name)
+
+
+def _contact_emails(offer: OfferModel) -> list[str]:
+    (contact,) = offer.contacts or []
+    return contact["emails"]
+
+
+OPTIONAL_FIELDS: list[tuple[tuple, Callable[[OfferModel], Any], Any]] = [
+    (("titre_long",), lambda offer: offer.long_title, None),
+    (("url_offre",), lambda offer: offer.offer_url, None),
+    (("type_contrat",), lambda offer: offer.contract_kind, None),
+    (("vacance_poste",), lambda offer: offer.job_vacancy, None),
+    (
+        ("organisation", "talentsoft_organisme_entity_code"),
+        lambda offer: offer.talentsoft_organisme_entity_code_id,
+        None,
+    ),
+    (("profession", "domaine"), lambda offer: offer.functional_area_code, "NUM"),
+    (("profession", "code_emploi_local"), lambda offer: offer.local_job_code, None),
+    (("description", "mission"), lambda offer: offer.mission, ""),
+    (("description", "profil"), lambda offer: offer.profile, ""),
+    (("description", "employeur"), lambda offer: offer.employer, None),
+    (("description", "complements"), lambda offer: offer.complements, None),
+    (
+        ("description", "conditions_exercice"),
+        lambda offer: offer.exercise_conditions,
+        None,
+    ),
+    (
+        ("description", "descriptif_service"),
+        lambda offer: offer.service_description,
+        None,
+    ),
+    (("localisation",), lambda offer: list(offer.localisations.all()), []),
+    (
+        ("localisation", 0, "localisation_label"),
+        lambda offer: offer.localisations.get().label,
+        "",
+    ),
+    (
+        ("localisation", 0, "latitude"),
+        lambda offer: offer.localisations.get().latitude,
+        None,
+    ),
+    (
+        ("localisation", 0, "longitude"),
+        lambda offer: offer.localisations.get().longitude,
+        None,
+    ),
+    (("criteres",), lambda offer: offer.criteria, None),
+    (("criteres", "diplome_niveau"), _criterion("diplome_niveau"), None),
+    (("criteres", "experience"), _criterion("experience"), None),
+    (("criteres", "diplome"), _criterion("diplome"), None),
+    (("criteres", "competences_requises"), _criterion("competences_requises"), None),
+    (("criteres", "specialisations"), _criterion("specialisations"), []),
+    (("criteres", "documents_requis"), _criterion("documents_requis"), []),
+    (
+        ("criteres", "documents_optionnels"),
+        _criterion("documents_optionnels"),
+        [],
+    ),
+    (("criteres", "langues"), _criterion("langues"), []),
+    (("conditions",), lambda offer: offer.conditions, None),
+    (("conditions", "salaire_titulaire"), _condition("salaire_titulaire"), None),
+    (("conditions", "salaire_contractuel"), _condition("salaire_contractuel"), None),
+    (("conditions", "duree_contrat"), _condition("duree_contrat"), None),
+    (("conditions", "debut_contrat"), lambda offer: offer.beginning_date, None),
+    (("conditions", "fin_contrat"), _condition("fin_contrat"), None),
+    (
+        ("conditions", "ouvert_aux_militaires"),
+        _condition("ouvert_aux_militaires"),
+        None,
+    ),
+    (("conditions", "management"), _condition("management"), None),
+    (("conditions", "bases_legales"), _condition("bases_legales"), None),
+    (
+        ("conditions", "note_ouverture_poste_url"),
+        _condition("note_ouverture_poste_url"),
+        None,
+    ),
+    (("contacts",), lambda offer: offer.contacts, None),
+    (("contacts", 0, "emails"), _contact_emails, []),
+    (
+        ("publication", "fin_candidature"),
+        lambda offer: offer.application_deadline,
+        None,
+    ),
+    (
+        ("publication", "debut_vacance_poste"),
+        lambda offer: offer.job_vacancy_date,
+        None,
+    ),
+]
+
+
+class TestOptionalFieldsWithoutValue:
+    def _post(self, client, offer):
+        return client.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [offer]},
+            content_type="application/json",
+        )
+
+    @pytest.mark.parametrize("form", ["absent", "null"])
+    @pytest.mark.parametrize(
+        "path,stored,expected",
+        OPTIONAL_FIELDS,
+        ids=[".".join(map(str, path)) for path, _, _ in OPTIONAL_FIELDS],
+    )
+    def test_field_without_value_is_accepted(
+        self, authenticated_client_with_source, path, stored, expected, form
+    ):
+        response = self._post(
+            authenticated_client_with_source, _without_value(FULL_OFFER, path, form)
+        )
+
+        assert response.json()["errors"] == []
+        (offer,) = _upserted_offers()
+        assert stored(offer) == expected
+
+    @pytest.mark.parametrize("form", ["absent", "null"])
+    @pytest.mark.parametrize(
+        "field,other",
+        [
+            ("url_candidature", {"email_candidature": "rh@example.com"}),
+            ("email_candidature", {"url_candidature": "https://example.com/c"}),
+        ],
+    )
+    def test_one_application_channel_without_value_is_accepted(
+        self, authenticated_client_with_source, field, other, form
+    ):
+        offer = _without_value(
+            {**_full_offer(), "url_candidature": None, **other}, (field,), form
+        )
+
+        response = self._post(authenticated_client_with_source, offer)
+
+        assert response.json()["errors"] == []
+        (stored,) = _upserted_offers()
+        assert (stored.application_url, stored.application_email) != (None, None)
+
+    @pytest.mark.parametrize(
+        "path", [("localisation",), ("contacts",), ("criteres", "langues")]
+    )
+    def test_null_list_element_is_rejected(
+        self, authenticated_client_with_source, path
+    ):
+        offer = _with_value(FULL_OFFER, path, [None])
+
+        response = self._post(authenticated_client_with_source, offer)
+
+        expected = {"0": ["Ce champ ne peut être nul."]}
+        for name in reversed(path):
+            expected = {name: expected}
+        assert response.json()["errors"][0]["error"] == expected
+        assert _upserted_offers() == []
+
+    @pytest.mark.parametrize(
+        "management,stored_conditions",
+        [
+            ({}, {"temps_travail": "TEMPS_PLEIN", "lieu_de_travail": "SUR_SITE"}),
+            (
+                {"management": None},
+                {
+                    "temps_travail": "TEMPS_PLEIN",
+                    "lieu_de_travail": "SUR_SITE",
+                    "management": None,
+                },
+            ),
+        ],
+        ids=["absent", "null"],
+    )
+    def test_conditions_are_stored_as_sent(
+        self, authenticated_client_with_source, management, stored_conditions
+    ):
+        conditions = {"temps_travail": "TEMPS_PLEIN", "lieu_de_travail": "SUR_SITE"}
+        offer = {**_full_offer(), "conditions": conditions | management}
+
+        response = self._post(authenticated_client_with_source, offer)
+
+        assert response.json()["errors"] == []
+        (stored,) = _upserted_offers()
+        assert stored.conditions == stored_conditions
+
+    def test_null_siret_is_accepted_with_talentsoft_organisme(
+        self, api_key_client, source
+    ):
+        entity_code = TalentsoftOrganismeDjangoFactory().entity_code
+        offer = _without_value(
+            _offer_with_talentsoft_organisme(entity_code),
+            ("organisation", "siret"),
+            "null",
+        )
+
+        response = self._post(api_key_client, offer)
+
+        assert response.json()["errors"] == []
+        (stored,) = _upserted_offers()
+        assert stored.talentsoft_organisme_entity_code_id == entity_code
+
+    @pytest.mark.parametrize(
+        "form,error",
+        [("absent", "Ce champ est obligatoire."), ("null", MISSING_SIRET)],
+    )
+    def test_siret_without_value_is_rejected_without_talentsoft_organisme(
+        self, authenticated_client_with_source, form, error
+    ):
+        offer = _without_value(FULL_OFFER, ("organisation", "siret"), form)
+
+        response = self._post(authenticated_client_with_source, offer)
+
+        assert response.json()["errors"][0]["error"] == {
+            "organisation": {"siret": [error]}
+        }
+        assert _upserted_offers() == []
+
+    def test_null_referentiel_still_checks_the_metier(
+        self, authenticated_client_with_source
+    ):
+        offer = _without_value(FULL_OFFER, ("profession", "referentiel"), "null")
+        offer["profession"]["metier"] = "ERINC999"
+
+        response = self._post(authenticated_client_with_source, offer)
+
+        assert response.json()["errors"][0]["error"] == {
+            "profession": {"metier": ["Code métier inconnu : ERINC999."]}
+        }
+
+    def test_null_referentiel_is_stored_as_rmfpv2(
+        self, authenticated_client_with_source
+    ):
+        offer = _without_value(FULL_OFFER, ("profession", "referentiel"), "null")
+
+        response = self._post(authenticated_client_with_source, offer)
+
+        assert response.json()["errors"] == []
+        (stored,) = _upserted_offers()
+        assert stored.job_family_referential == "RMFPv2"

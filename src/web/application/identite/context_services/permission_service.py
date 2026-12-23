@@ -13,6 +13,9 @@ from domain.identite.errors.organisme_permission_errors import (
     OrganismePermissionError,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.errors.organisme_agent_errors import (
+    RoleOrganismePropreNonModifiable,
+)
 from domain.recruteur.errors.recrutement_agent_errors import (
     MembreRecrutementNonModifiable,
     RoleRecrutementNonAutorise,
@@ -60,6 +63,9 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
     PermissionAction.GET_RECRUTEMENT: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
+    PermissionAction.LIST_RECRUTEMENT_LOGS: frozenset(
+        {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
+    ),
     PermissionAction.GET_RECRUTEMENT_ETAPES: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
@@ -82,6 +88,7 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
     PermissionAction.LIST_ORGANISME_AGENTS: frozenset({AgentOrganismeRole.SUPERVISEUR}),
+    PermissionAction.LIST_ORGANISME_LOGS: frozenset({AgentOrganismeRole.SUPERVISEUR}),
     PermissionAction.SEARCH_AGENT: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
@@ -200,6 +207,13 @@ _RESPONSABLE_D_UN_RECRUTEMENT_REQUIS: frozenset[PermissionAction] = frozenset(
 # Actions pour lesquelles un MEMBRE doit avoir un rôle sur le recrutement
 _ROLES_RECRUTEMENT_REQUIS: dict[PermissionAction, frozenset[AgentRecrutementRole]] = {
     PermissionAction.GET_RECRUTEMENT: frozenset(
+        {
+            AgentRecrutementRole.RESPONSABLE,
+            AgentRecrutementRole.RECRUTEUR,
+            AgentRecrutementRole.CONTRIBUTEUR,
+        }
+    ),
+    PermissionAction.LIST_RECRUTEMENT_LOGS: frozenset(
         {
             AgentRecrutementRole.RESPONSABLE,
             AgentRecrutementRole.RECRUTEUR,
@@ -386,6 +400,12 @@ class PermissionService:
             and role not in _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR
         ):
             raise RoleRecrutementNonAutorise(role)
+
+    def check_not_own_organisme_role(
+        self, *, utilisateur: UserModel, agent_id: UUID
+    ) -> None:
+        if not utilisateur.is_staff and agent_id == _agent_id(utilisateur):
+            raise RoleOrganismePropreNonModifiable(agent_id)
 
     def authorize(
         self,

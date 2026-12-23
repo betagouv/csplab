@@ -99,7 +99,7 @@ def test_html_to_markdown_collapses_empty_paragraphs():
     [
         "https://www.education.gouv.fr/concours",
         "http://www.ac-bordeaux.fr",
-        "mailto:recrutement@ac-dijon.fr",
+        "mailto:recrutement@example.com",
         "http://cisirh.monportail.alize/fiche",
         "https://ulysse.dgfip/page",
     ],
@@ -131,7 +131,7 @@ def test_html_to_markdown_cuts_href_at_first_whitespace():
         "about:blank",
         "",
         "modernisation.gouv.fr",
-        "recrutement@ac-dijon.fr",
+        "recrutement@example.com",
         "(https://www.ac-dijon.fr)",
         "https://",
         "mailto:",

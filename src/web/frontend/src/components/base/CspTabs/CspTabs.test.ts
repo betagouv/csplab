@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, onMounted } from 'vue'
 import { setupUser } from '@/test/render'
 import CspTabs from './CspTabs.vue'
@@ -19,6 +19,12 @@ const TABS = [
   { value: 'b', label: 'Onglet B' },
 ]
 
+function mockActiveTabOutOfRow() {
+  return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return { right: this.getAttribute('data-state') === 'active' ? 300 : 200 } as DOMRect
+  })
+}
+
 describe('cspTabs', () => {
   it('renders one tab per item and the active panel', () => {
     render(CspTabs, {
@@ -29,6 +35,24 @@ describe('cspTabs', () => {
 
     expect(screen.getAllByRole('tab').map(tab => tab.textContent?.trim())).toEqual(['Onglet A', 'Onglet B'])
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Contenu A')
+  })
+
+  it('scrolls the row to the active tab on mount', async () => {
+    const rect = mockActiveTabOutOfRow()
+    render(CspTabs, { props: { tabs: TABS, defaultValue: 'b' }, global })
+
+    await vi.waitFor(() => expect(screen.getByRole('tablist').scrollLeft).toBe(100))
+    rect.mockRestore()
+  })
+
+  it('scrolls the row to the active tab once it is added', async () => {
+    const rect = mockActiveTabOutOfRow()
+    const { rerender } = render(CspTabs, { props: { tabs: TABS.slice(0, 1), modelValue: 'b' }, global })
+    await document.fonts.ready
+    await rerender({ tabs: TABS })
+
+    await vi.waitFor(() => expect(screen.getByRole('tablist').scrollLeft).toBe(100))
+    rect.mockRestore()
   })
 
   it('shares the active tab between a detached list and panels', () => {

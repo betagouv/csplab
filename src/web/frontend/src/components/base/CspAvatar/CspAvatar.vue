@@ -57,7 +57,7 @@ const initials = computed(() => {
   color: var(--text-default-grey);
   box-shadow: inset 0 0 0 1px var(--border-default-grey);
 
-  font-weight: 700;
+  font-weight: var(--csp-font-weight-bold);
   font-size: var(--csp-avatar-font-size);
   letter-spacing: 0.06em;
   text-transform: uppercase;

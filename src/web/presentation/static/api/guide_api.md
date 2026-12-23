@@ -26,14 +26,8 @@
     - [En cas de problème](#en-cas-de-probleme)
   - [5. Consulter les métiers — `GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers)
   - [6. Consulter les organismes — `GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes)
-  - [7. Importer des concours (fichier CSV) — `POST /api/v1/concours/upload`](#7-importer-des-concours-fichier-csv-post-apiv1concoursupload)
-    - [Format du fichier attendu](#format-du-fichier-attendu)
-    - [Colonnes obligatoires](#colonnes-obligatoires)
-    - [Comment se passe le traitement ?](#comment-se-passe-le-traitement)
-    - [Réponses possibles](#reponses-possibles)
-  - [8. Simuler l'API Talentsoft — `/api/fake-ts`](#8-simuler-lapi-talentsoft-apifake-ts)
-  - [9. Lire la documentation de l'API](#9-lire-la-documentation-de-lapi)
-  - [10. Routes réservées à CSPLab](#10-routes-reservees-a-csplab)
+  - [7. Simuler l'API Talentsoft — `/api/fake-ts`](#7-simuler-lapi-talentsoft-apifake-ts)
+  - [8. Lire la documentation de l'API](#8-lire-la-documentation-de-lapi)
 - [Annexe — Les codes de réponse, en clair](#annexe-les-codes-de-reponse-en-clair)
 - [Annexe — Récapitulatif des listes de valeurs autorisées](#annexe-recapitulatif-des-listes-de-valeurs-autorisees)
   - [Domaine fonctionnel (référentiel RMFPv2)](#domaine-fonctionnel-referentiel-rmfpv2)
@@ -55,15 +49,15 @@ Une API est une « porte d'entrée » automatisée qui permet à deux logiciels 
 s'échanger des informations sans intervention humaine. Ici, l'API CSPLab permet à des
 partenaires autorisés (par exemple des plateformes d'emploi public) de **transmettre
 des offres d'emploi**, et de **consulter les offres, les métiers et les organismes**
-de la Fonction Publique.
+de la fonction publique et des établissements publics.
 
 
 
 ## À qui s'adresse cette API ?
 
-L'API est **à l'usage exclusif des personnes et partenaires autorisés**. Chaque
-utilisateur dispose de son propre moyen d'identification (voir « Authentification »
-ci-dessous). Aucun accès n'est possible sans autorisation préalable.
+L'API s'adresse aux employeurs publics et aux partenaires qui publient ou diffusent
+des offres d'emploi public. Un compte est ouvert par l'équipe CSPLab pour chacun
+d'eux, avec son propre moyen d'identification (voir « Authentification » ci-dessous).
 
 
 
@@ -74,10 +68,10 @@ Avant d'utiliser l'API, l'appelant doit prouver son identité. Deux moyens exist
 
 | Moyen | Description | Où est-il utilisé ? |
 |---|---|---|
-| **Jeton JWT** (`jwtAuth`) | Un jeton temporaire obtenu en échange d'un email et d'un mot de passe, envoyé sous la forme `Bearer <jeton>`. Il expire au bout d'un certain temps et doit être renouvelé. | Toutes les routes, sauf les [routes réservées à CSPLab](#10-routes-reservees-a-csplab) |
-| **Clé d'API** (`ApiKeyAuth`) | Une clé permanente fournie au partenaire, envoyée sous la forme `Api-Key <clé>`. | Offres (consultation, création/modification, archivage), métiers, et [routes réservées à CSPLab](#10-routes-reservees-a-csplab), dont l'import de concours |
+| **Jeton JWT** (`jwtAuth`) | Un jeton temporaire obtenu en échange d'un email et d'un mot de passe, envoyé sous la forme `Bearer <jeton>`. Il expire au bout d'un certain temps et doit être renouvelé. | Toutes les routes |
+| **Clé d'API** (`ApiKeyAuth`) | Une clé permanente fournie au partenaire, envoyée sous la forme `Api-Key <clé>`. | Offres (consultation, création/modification, archivage), métiers |
 
-Les routes de [documentation](#9-lire-la-documentation-de-lapi) et l'obtention d'un
+Les routes de [documentation](#8-lire-la-documentation-de-lapi) et l'obtention d'un
 jeton ne demandent aucune authentification.
 
 > **Règle générale :** un jeton ou une clé absent, invalide ou expiré entraîne
@@ -130,7 +124,8 @@ d'authentification : jeton JWT, clé d'API ou sans authentification.
 
 - Chaque réponse d'une route limitée porte les en-têtes `X-RateLimit-Limit`,
   `X-RateLimit-Remaining` et `X-RateLimit-Reset` de la limite la plus proche d'être
-  atteinte.
+  atteinte, sauf quand l'en-tête `Authorization` porte un jeton ou une clé d'API
+  invalides : ce `401` n'a pas ces en-têtes.
 - Au-delà, l'API renvoie `429 Trop de requêtes`, avec l'en-tête `Retry-After` : le
   nombre de secondes à attendre avant de réessayer.
 - Les authentifications refusées sont aussi limitées, par adresse IP.
@@ -148,11 +143,9 @@ L'API est organisée en grands domaines, repris dans la
 | **Authentification** (`token`) | Obtenir et renouveler les jetons d'accès |
 | **Offres** (`offres`) | Consulter, créer/modifier et archiver des offres d'emploi |
 | **Métiers** (`metiers`) | Consulter le référentiel des métiers de la Fonction Publique |
-| **Organismes** (`organismes`) | Consulter le référentiel des organismes de la Fonction Publique |
-| **Concours** (`concours`) | Réservé à CSPLab : importer des données de concours via un fichier CSV |
+| **Organismes** (`organismes`) | Consulter le référentiel des organismes publics employeurs |
 | **Simulation Talentsoft** (`fake-ts`) | Lire les offres de CSPLab au format de l'API Talentsoft |
 | **Documentation** (`documentation`) | Lire ce guide et le changelog de l'API en formats bruts |
-| **Organismes Talentsoft** (`talentsoft_organisme`) | Réservé à CSPLab : synchroniser les organismes Talentsoft |
 
 Les listes (offres, métiers, organismes) sont **paginées** de la même façon :
 paramètres `page` (numéro de page, défaut `1`) et `taille` (nombre d'éléments par
@@ -172,8 +165,8 @@ l'être non plus : fiez-vous à `Content-Encoding` plutôt que de supposer la co
 
 ## 1. Consulter les offres d'emploi — `GET /api/v1/offres`
 
-Retourne la liste des offres d'emploi de la Fonction Publique, **paginée** (renvoyée
-par lots plutôt qu'en une seule fois). La pagination se pilote avec les paramètres
+Retourne la liste des offres d'emploi de la fonction publique et des établissements
+publics, **paginée** (renvoyée par lots plutôt qu'en une seule fois). La pagination se pilote avec les paramètres
 `page` (numéro de page, défaut `1`) et `taille` (nombre d'éléments par page, défaut
 `100`, maximum `1000`). Une `taille` supérieure à `1000` est ramenée à `1000` ; une
 `taille` non numérique ou inférieure à `1` est remplacée par la valeur par défaut. Une
@@ -194,7 +187,7 @@ réponse jusqu'à ce qu'il vaille `null`.
 | `management` | Filtrer selon la présence de management | Liste séparée par virgules parmi SANS, AVEC |
 | `region` | Filtrer par code(s) région officiel(s). Pour une offre à plusieurs lieux, ce filtre, comme `departement`, `pays`, `zone` et le filtre par rayon, retient l'offre si l'un de ses lieux correspond | Liste séparée par virgules (ex. `11,84`) |
 | `departement` | Filtrer par code(s) département officiel(s) | Liste séparée par virgules (ex. `75,69`) |
-| `pays` | Filtrer par code(s) pays alpha-3 | Liste séparée par virgules (ex. `FRA,BEL`) |
+| `pays` | Filtrer par code(s) pays alpha-3 (ISO 3166-1, ou `XKX` pour le Kosovo) | Liste séparée par virgules (ex. `FRA,BEL`) |
 | `zone` | Filtrer par zone(s) géographique(s) | Liste séparée par virgules parmi AFRIQUE, EUROPE, ASIE, AMERIQUE, OCEANIE, ANTARTIQUE, MOYEN_ORIENT_AFRIQUE_DU_NORD |
 | `domaine` | Filtrer par code(s) de domaine fonctionnel | Liste séparée par virgules (ex. `NUM,ACH`) |
 | `organisation` | Filtrer par code d'organisme Talentsoft (`entityCode`), tous ses organismes descendants inclus | Répéter le paramètre pour en filtrer plusieurs (ex. `?organisation=ORG1&organisation=ORG2`) |
@@ -222,7 +215,8 @@ contient les champs suivants :
 | `categories` | Catégories (A+, A, B, C…), dans l'ordre d'envoi | Non |
 | `nature_offre` | Nature de l'offre | Oui |
 | `type_contrat` | Type de contrat | Oui |
-| `vacance_poste` | Vacance du poste | Oui |
+| `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre (voir section 2) | Non |
 | `url_offre` | Lien vers l'annonce | Oui |
 | `localisation` | Lieux de l'offre, le premier étant le lieu principal (voir section 2) | Oui |
@@ -276,9 +270,18 @@ dans les liens `next` et `previous` : renvoyez-le à chaque appel.
 
 ## 2. Consulter les offres d'une source — `GET /api/v1/offres/sources/{source_id}`
 
-Retourne, **paginée**, la liste complète des offres d'emploi rattachées à la source
-identifiée par son identifiant unique (`source_id`, UUID). La pagination fonctionne
-comme pour la liste principale des offres (paramètres `page` et `taille`).
+Retourne, **paginée**, la liste des offres d'emploi **actives** (non archivées)
+rattachées à la source identifiée par son identifiant unique (`source_id`, UUID). La
+pagination fonctionne comme pour la liste principale des offres (paramètres `page` et
+`taille`).
+
+> **Règle métier :** une offre archivée (voir
+> [section 3](#3-archiver-une-offre-post-apiv1offresarchiver)) n'est plus renvoyée par
+> cette route. Renvoyée à
+> [`POST /api/v1/offres/creer_modifier`](#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier),
+> elle est réactivée et réapparaît dans la liste. Pour accéder par l'API aux offres
+> archivées de vos sources, contactez l'équipe CSPLab, de préférence sur le
+> [salon public CSPLab sur Tchap]({{CSPLAB_TCHAP_URL}}).
 
 > **Règle métier :** l'accès à une source non autorisée pour l'utilisateur authentifié
 > renvoie une erreur `403`, même si la source existe.
@@ -302,7 +305,8 @@ le bloc « Description » de la section 4).
 | `descriptif_service` | Description du service | Oui |
 | `versant` | Versant de la fonction publique | Oui |
 | `type_contrat` | Type de contrat | Oui |
-| `vacance_poste` | Vacance du poste | Oui |
+| `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
+| `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
 | `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
 | `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
@@ -358,6 +362,11 @@ En cas de succès, la réponse contient un champ `statut` qui vaut `ok` :
 {"statut": "ok"}
 ```
 
+> **Règle métier :** une offre archivée n'est pas supprimée. La renvoyer avec
+> [`POST /api/v1/offres/creer_modifier`](#4-creer-ou-modifier-des-offres-post-apiv1offrescreer_modifier)
+> (même `reference`, même source) la réactive : elle redevient active, et son
+> `date_archivage` est vidé.
+
 
 
 ## 4. Créer ou modifier des offres — `POST /api/v1/offres/creer_modifier`
@@ -376,6 +385,15 @@ Le corps de la requête contient deux champs :
 > **`identification.reference` + `source_id`**. Si une offre portant cette référence
 > existe déjà dans la source, elle est **mise à jour** ; sinon, elle est **créée**.
 
+> **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
+> à chaque mise à jour, pas seulement les champs qui changent :
+> - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
+>   déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent
+>   leur valeur par défaut ;
+> - les lieux de `localisation` remplacent tous les lieux enregistrés ;
+> - une offre archivée renvoyée est réactivée : elle redevient active, et son
+>   `date_archivage` est vidé.
+
 **Référence générée par CSPLab.** Sans référence pour une offre, envoyez `"auto"` dans
 `identification.reference` : CSPLab génère une référence au format `CSP-AAAA-NNNNNN`
 (année, puis numéro séquentiel commun à toutes les sources, qui repart de 1 chaque
@@ -391,6 +409,12 @@ de l'offre.
 La réponse indique combien d'offres ont été **créées**, **mises à jour**, et la liste
 des offres **rejetées** avec le détail de l'erreur. Une offre rejetée n'empêche pas les
 autres d'être traitées.
+
+> **Règle métier :** une référence ne peut figurer qu'une fois dans un même envoi. Si
+> plusieurs offres portent la même `identification.reference`, **toutes** sont rejetées
+> dans `errors`, chacune avec son `index`, même celles qui sont valides par ailleurs :
+> aucune n'est créée ni mise à jour. Les autres offres de l'envoi sont traitées. `"auto"` peut figurer
+> plusieurs fois : chaque offre reçoit sa propre référence.
 
 | Champ | Signification |
 |---|---|
@@ -433,10 +457,16 @@ Exemple de réponse :
 Une offre est composée de plusieurs blocs. Voici le détail, avec les **contraintes de
 longueur et de valeurs autorisées**.
 
-> **Règle métier :** les blocs `localisation`, `criteres`, `conditions` et `contacts`,
-> ainsi que `url_offre`, doivent figurer dans chaque offre, même sans valeur : envoyez
-> alors `null`. Les dates sont au format ISO 8601 avec l'heure
-> (`2026-11-05T00:00:00Z`).
+> **Règle métier : champs facultatifs.** Dans les tableaux ci-dessous :
+> - un champ marqué **Facultatif** s'omet, ou vaut `null`, quand il n'a pas de
+>   valeur : les deux formes signifient « pas de valeur ». Il en va de même pour les
+>   blocs `localisation`, `criteres`, `conditions` et `contacts` ;
+> - un champ qui n'est pas marqué Facultatif doit figurer dans l'offre avec une
+>   valeur, sinon l'offre est rejetée, sauf exception indiquée dans sa ligne
+>   (`region` et `departement` valent `null` hors de France ;
+>   `talentsoft_organisme_entity_code` ne s'envoie pas).
+>
+> Les dates sont au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
 #### Bloc « Identification » (`identification`) — obligatoire
 | Champ | Règle |
@@ -448,41 +478,41 @@ longueur et de valeurs autorisées**.
 | Champ | Règle |
 |---|---|
 | `titre` | Obligatoire. **150 caractères maximum.** |
-| `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. Peut être vide. **1 500 caractères maximum.** |
-| `url_offre` | Obligatoire, peut valoir `null`. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
-| `url_candidature` | Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
-| `email_candidature` | Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
+| `titre_long` | Facultatif. Intitulé long, à ne renseigner que s'il diffère de `titre` : une offre dont le `titre_long` est identique à `titre` est rejetée. **1 500 caractères maximum.** |
+| `url_offre` | Facultatif. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
+| `url_candidature` | Facultatif. Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
+| `email_candidature` | Facultatif. Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
 
 > **Règle métier :** renseigner **soit** `url_candidature`, **soit**
 > `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
-> des deux, est rejetée.
+> des deux, est rejetée. L'autre champ s'omet ou vaut `null`.
 
 #### Bloc « Organisation » (`organisation`) — obligatoire
 | Champ | Règle |
 |---|---|
 | `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). **500 caractères maximum.** |
-| `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre dont le SIRET est vide, invalide, ou ne correspond à aucun organisme, est rejetée. |
+| `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre sans SIRET, ou dont le SIRET est invalide ou ne correspond à aucun organisme, est rejetée. |
 | `talentsoft_organisme_entity_code` | Réservé au service d'ingestion de CSPLab : ne pas envoyer ce champ. Une offre envoyée avec un jeton JWT qui le renseigne est rejetée. |
 
 #### Bloc « Profession » (`profession`) — obligatoire
 | Champ | Règle |
 |---|---|
-| `referentiel` | Référentiel utilisé. Valeur par défaut : **RMFPv2**. |
-| `domaine` | Facultatif. Code du domaine fonctionnel. Absent, il est déduit du métier ; renseigné, il doit correspondre au `domaine_fonctionnel_code` du métier, sinon l'offre est rejetée. Obligatoire lorsque le code métier relève de plusieurs domaines (ex. `ERJUS008`, `ERTRA007`) : il doit alors être l'un d'eux. Vérifié uniquement si `referentiel=RMFPv2`. **3 caractères maximum.** |
-| `metier` | Obligatoire. Code métier : valeur du champ `code_emploi_csp` d'un métier renvoyé par [`GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers), par exemple `ERAMT001` (vérifié uniquement si `referentiel=RMFPv2`). **8 caractères maximum.** |
-| `code_emploi_local` | Code emploi local propre au partenaire. Peut être vide. **50 caractères maximum.** |
+| `referentiel` | Facultatif. Référentiel utilisé. Omis ou `null`, il vaut **RMFPv2**. |
+| `domaine` | Facultatif. Code du domaine fonctionnel. Omis ou `null`, il est déduit du métier ; renseigné, il doit correspondre au `domaine_fonctionnel_code` du métier, sinon l'offre est rejetée. Obligatoire lorsque le code métier relève de plusieurs domaines (ex. `ERJUS008`, `ERTRA007`) : il doit alors être l'un d'eux. Vérifié uniquement si `referentiel=RMFPv2`. **3 caractères maximum.** |
+| `metier` | Obligatoire. Code métier : valeur du champ `code_emploi_csp` d'un métier renvoyé par [`GET /api/v1/metiers`](#5-consulter-les-metiers-get-apiv1metiers), par exemple `ERAMT001` (vérifié uniquement si `referentiel=RMFPv2`). Un métier archivé reste accepté (voir [section 5](#5-consulter-les-metiers-get-apiv1metiers)). **8 caractères maximum.** |
+| `code_emploi_local` | Facultatif. Code emploi local propre au partenaire. **50 caractères maximum.** |
 
 #### Catégorie et contrat
 | Champ | Règle |
 |---|---|
 | `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Toutes les catégories sont enregistrées, dans l'ordre d'envoi (doublons retirés). |
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
-| `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (ou vide / `null` si l'offre n'est pas soumise à contractualisation). |
-| `vacance_poste` | Facultatif. **OUI** = poste vacant ; **NON** = poste susceptible d'être vacant ; omis ou `null` si l'information n'est pas connue (`""` est rejeté). |
+| `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
+| `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et une offre qui les utilise sera rejetée à partir du 1er juillet 2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |
+| `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis ou `null`, il vaut **1**, y compris lors d'une mise à jour. |
 
 #### Bloc « Description » (`description`) — obligatoire
-Les champs `mission`, `profil`, `employeur` et `complements` sont obligatoires, mais
-peuvent être des textes vides.
+Le bloc est obligatoire, mais tous ses champs sont facultatifs.
 
 Les six champs du bloc acceptent du **Markdown** ([CommonMark](https://commonmark.org/help/)),
 pour conserver la mise en forme de l'offre : gras (`**texte**`), italique
@@ -500,35 +530,38 @@ caractères s'applique au texte Markdown, syntaxe comprise.
 
 | Champ | Règle |
 |---|---|
-| `mission` | **10 000 caractères maximum.** |
-| `profil` | **10 000 caractères maximum.** |
-| `employeur` | Présentation de l'employeur. **3 000 caractères maximum.** |
-| `complements` | **5 000 caractères maximum.** |
+| `mission` | Facultatif. **10 000 caractères maximum.** |
+| `profil` | Facultatif. **10 000 caractères maximum.** |
+| `employeur` | Facultatif. Présentation de l'employeur. **3 000 caractères maximum.** |
+| `complements` | Facultatif. **5 000 caractères maximum.** |
 | `conditions_exercice` | Facultatif. Conditions particulières d'exercice. **10 000 caractères maximum.** |
 | `descriptif_service` | Facultatif. Description du service qui recrute. **10 000 caractères maximum.** |
 
-#### Bloc « Localisation » (`localisation`) — liste, peut être vide
+#### Bloc « Localisation » (`localisation`) — liste, facultatif
 Une offre peut se dérouler en plusieurs lieux : **50 lieux au plus**, tous conservés dans l'ordre d'envoi. Le premier est le lieu principal. Un même lieu ne peut figurer qu'une fois : deux lieux avec les mêmes `pays`, `region`, `departement` et `localisation_label` (quelles que soient leurs coordonnées) rejettent l'offre dans `errors`.
 
 | Champ | Règle |
 |---|---|
 | `zone_geographique` | Obligatoire dans chaque localisation. Valeurs : **AF** (Afrique), **EU** (Europe), **AS** (Asie), **AM** (Amérique), **OC** (Océanie), **AN** (Antarctique), **MO** (Moyen-Orient et Afrique du Nord). |
-| `pays` | Obligatoire. Code pays ISO 3166-1 alpha-3, **en majuscules** (ex. `FRA`). Un code en minuscules (`fra`) est rejeté. Pour `FRA`, `region` et `departement` sont obligatoires. Pour une offre à l'étranger (tout autre pays), ils valent `null` : la `zone_geographique` et le `localisation_label` situent l'offre. L'outre-mer est en `FRA`, avec son département : région `DOM` pour les départements d'outre-mer (Guadeloupe `971`, Martinique `972`, Guyane `973`, La Réunion `974`, Mayotte `976`), région `TOM` pour les collectivités d'outre-mer (Saint-Pierre-et-Miquelon `975`, Saint-Barthélemy `977`, Saint-Martin `978`, Wallis-et-Futuna `986`, Polynésie française `987`, Nouvelle-Calédonie `988`). Une offre dont le `pays` est le code ISO de l'un de ces territoires (`GLP`, `MTQ`, `GUF`, `REU`, `MYT`, `SPM`, `BLM`, `MAF`, `WLF`, `PYF`, `NCL`) est rejetée, avec un message qui donne la `region` et le `departement` attendus. `DOM` est le code de la République dominicaine, et `ATF` (Terres australes et antarctiques françaises), sans département, reste accepté comme pays. |
+| `pays` | Obligatoire. Code pays ISO 3166-1 alpha-3, **en majuscules** (ex. `FRA`). Un code en minuscules (`fra`) est rejeté. Seule exception au référentiel ISO, le Kosovo, qui n'y a pas de code, s'écrit `XKX` (code provisoire de la Commission européenne), en zone `EU`. Pour `FRA`, `region` et `departement` sont obligatoires. Pour une offre à l'étranger (tout autre pays), ils valent `null` : la `zone_geographique` et le `localisation_label` situent l'offre. L'outre-mer est en `FRA`, avec son département : région `DOM` pour les départements d'outre-mer (Guadeloupe `971`, Martinique `972`, Guyane `973`, La Réunion `974`, Mayotte `976`), région `TOM` pour les collectivités d'outre-mer (Saint-Pierre-et-Miquelon `975`, Saint-Barthélemy `977`, Saint-Martin `978`, Wallis-et-Futuna `986`, Polynésie française `987`, Nouvelle-Calédonie `988`). Une offre dont le `pays` est le code ISO de l'un de ces territoires (`GLP`, `MTQ`, `GUF`, `REU`, `MYT`, `SPM`, `BLM`, `MAF`, `WLF`, `PYF`, `NCL`) est rejetée, avec un message qui donne la `region` et le `departement` attendus. `DOM` est le code de la République dominicaine, et `ATF` (Terres australes et antarctiques françaises), sans département, reste accepté comme pays. |
 | `region` | Obligatoire. Code région INSEE officiel, `DOM`, `TOM`, ou `null` hors de France. Si `departement` est renseigné, doit être la région de ce département : code INSEE de la région ou `DOM` pour `971` à `974` et `976`, `TOM` pour `975`, `977`, `978`, `986`, `987`, `988`, `SPM` et `WLF`. |
 | `departement` | Obligatoire. Code département officiel (`01` à `95`, `2A`, `2B`, DOM-TOM dont `977` Saint-Barthélemy et `978` Saint-Martin, `SPM`, `WLF`…), ou `null` hors de France. Doit appartenir à `region`. |
-| `localisation_label` | Obligatoire, peut être un texte vide. Libellé du lieu, affiché aux candidats (ex. ville et adresse). **500 caractères maximum.** |
-| `latitude` / `longitude` | Coordonnées géographiques. Facultatives : peuvent être absentes ou `null`. |
+| `localisation_label` | Facultatif. Libellé du lieu, affiché aux candidats (ex. ville et adresse). **500 caractères maximum.** |
+| `latitude` / `longitude` | Facultatives. Coordonnées géographiques. |
 
-#### Bloc « Critères » (`criteres`) — peut être vide
+#### Bloc « Critères » (`criteres`) — facultatif
+Tous les champs du bloc sont facultatifs.
+
 | Champ | Règle |
 |---|---|
-| `diplome_niveau` | Nombre entier **entre 1 et 8** (niveaux de diplôme). |
-| `experience` | Valeurs : **DEBUTANT, CONFIRME, EXPERT**. |
-| `specialisations` | Liste de textes, **20 éléments maximum**, chacun de **255 caractères maximum**. Les doublons sont retirés, dans l'ordre reçu. |
-| `diplome` | Texte libre, **255 caractères maximum**. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État (liste ci-dessous), à l'identique. |
-| `documents_requis` | Liste de documents à transmettre pour candidater. Valeurs : **CV, LETTRE_MOTIVATION, PORTFOLIO**. Chaque document ne peut être cité qu'une fois. |
-| `competences_requises` | Texte libre en Markdown, **2 000 caractères maximum**. Peut être vide ou `null`. |
-| `langues` | Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Le code est enregistré en majuscules (`en` devient `EN`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
+| `diplome_niveau` | Facultatif. Nombre entier **entre 1 et 8** (niveaux de diplôme). |
+| `experience` | Facultatif. Valeurs : **DEBUTANT, CONFIRME, EXPERT**. |
+| `specialisations` | Facultatif. Liste de textes, **20 éléments maximum**, chacun de **255 caractères maximum**. Les doublons sont retirés, dans l'ordre reçu. |
+| `diplome` | Facultatif. Texte libre, **255 caractères maximum**. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État (liste ci-dessous), à l'identique. |
+| `documents_requis` | Facultatif. Liste des documents obligatoires pour candidater. Valeurs : **CV, LETTRE_MOTIVATION, PORTFOLIO**. Chaque document ne peut être cité qu'une fois. |
+| `documents_optionnels` | Facultatif. Liste des documents facultatifs pour candidater : le candidat peut les joindre sans y être obligé. Mêmes valeurs et même règle de doublon que `documents_requis`. **Un document ne peut pas figurer à la fois dans `documents_requis` et dans `documents_optionnels`** : l'offre est alors rejetée dans `errors`. Un document absent des deux listes n'est pas demandé. |
+| `competences_requises` | Facultatif. Texte libre en Markdown, **2 000 caractères maximum**. |
+| `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Seule exception : la langue des signes française, sans code ISO 639-1, s'envoie avec son code ISO 639-3 **`FSL`** ; aucun autre code sur 3 lettres n'est accepté. Le code est enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
 
 Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'État (toute autre valeur reste acceptée) :
 
@@ -559,28 +592,31 @@ Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'Ét
 - `Diplôme d'Etat français de diététicien`
 - `Diplôme d'Etat d'audio-protésiste`
 
-#### Bloc « Conditions » (`conditions`) — peut être vide
+#### Bloc « Conditions » (`conditions`) — facultatif
+Si le bloc est présent, `temps_travail` et `lieu_de_travail` y sont obligatoires ; les
+autres champs sont facultatifs.
+
 | Champ | Règle |
 |---|---|
-| `salaire_titulaire` | **100 caractères maximum.** |
-| `salaire_contractuel` | **100 caractères maximum.** |
-| `debut_contrat` / `fin_contrat` | Dates. Peuvent valoir `null`. |
-| `duree_contrat` | Texte, **100 caractères maximum**. |
-| `temps_travail` | Obligatoire. Valeurs : **NON_DEFINI, TEMPS_PLEIN, TEMPS_PARTIEL**. |
-| `ouvert_aux_militaires` | **OUI** ou **NON**. |
+| `salaire_titulaire` | Facultatif. **100 caractères maximum.** |
+| `salaire_contractuel` | Facultatif. **100 caractères maximum.** |
+| `debut_contrat` / `fin_contrat` | Facultatifs. Dates. |
+| `duree_contrat` | Facultatif. Texte, **100 caractères maximum**. |
+| `temps_travail` | Obligatoire. Quotité du poste. Valeurs : **TEMPS_PLEIN** (temps complet), **TEMPS_PARTIEL** (temps non complet : moins de 35 heures par semaine), **NON_DEFINI**. Malgré son nom, `TEMPS_PARTIEL` décrit la quotité du poste, pas le temps partiel qu'un agent peut demander sur un poste à temps complet. |
+| `ouvert_aux_militaires` | Facultatif. **OUI** ou **NON**. |
 | `lieu_de_travail` | Obligatoire. Valeurs : **NON_DEFINI, SUR_SITE, TELETRAVAIL**. |
 | `management` | Facultatif. **AVEC** ou **SANS** management. |
-| `bases_legales` | Texte libre en Markdown, **1 500 caractères maximum**. |
-| `note_ouverture_poste_url` | Lien **`https`** vers l'avis de vacance publié au Journal officiel, sur **`legifrance.gouv.fr`** ou **`www.legifrance.gouv.fr`** (ex. `https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`). Une offre avec un lien `http` ou vers un autre site est rejetée. |
+| `bases_legales` | Facultatif. Texte libre en Markdown, **1 500 caractères maximum**. |
+| `note_ouverture_poste_url` | Facultatif. Lien **`https`** vers l'avis de vacance publié au Journal officiel, sur **`legifrance.gouv.fr`** ou **`www.legifrance.gouv.fr`** (ex. `https://www.legifrance.gouv.fr/jorf/id/JORFTEXT…`). Une offre avec un lien `http` ou vers un autre site est rejetée. |
 
-#### Bloc « Contacts » (`contacts`) — liste, peut être vide
+#### Bloc « Contacts » (`contacts`) — liste, facultatif
 Au plus un contact par rôle. Les contacts sont renvoyés dans l'ordre `principal` puis `autre`.
 
 | Champ | Règle |
 |---|---|
 | `role` | Obligatoire. Valeurs : **principal** (personne à contacter), **autre** (autre personne à contacter). |
 | `texte` | Obligatoire. Contact en texte libre (nom, fonction, e-mail, téléphone…). **100 caractères maximum**, au moins une lettre ou un chiffre. Les espaces en début et fin sont retirés. |
-| `emails` | Obligatoire, peut être vide. Liste d'**adresses email valides** présentes dans `texte`, dans l'ordre d'apparition. Les doublons sont retirés. |
+| `emails` | Facultatif. Liste d'**adresses email valides** présentes dans `texte`, dans l'ordre d'apparition. Les doublons sont retirés. Omise ou `null`, elle est renvoyée vide (`[]`). |
 
 Exemple :
 
@@ -588,13 +624,13 @@ Exemple :
 "contacts": [
   {
     "role": "principal",
-    "texte": "Camille Martin, cheffe du bureau RH : camille.martin@exemple.gouv.fr",
-    "emails": ["camille.martin@exemple.gouv.fr"]
+    "texte": "Camille Martin, cheffe du bureau RH : camille.martin@example.com",
+    "emails": ["camille.martin@example.com"]
   },
   {
     "role": "autre",
-    "texte": "recrutement@exemple.gouv.fr",
-    "emails": ["recrutement@exemple.gouv.fr"]
+    "texte": "recrutement@example.com",
+    "emails": ["recrutement@example.com"]
   }
 ]
 ```
@@ -604,8 +640,8 @@ Exemple :
 |---|---|
 | `debut_publication` | Obligatoire. Date. |
 | `fin_publication` | Obligatoire. Date. |
-| `fin_candidature` | Date limite de candidature. Peut valoir `null`. |
-| `debut_vacance_poste` | Date à partir de laquelle le poste est vacant. Peut valoir `null`. |
+| `fin_candidature` | Facultatif. Date limite de candidature. |
+| `debut_vacance_poste` | Facultatif. Date à partir de laquelle le poste est vacant. |
 
 ### En cas de problème
 | Code | Signification |
@@ -649,6 +685,15 @@ Chaque métier renvoyé contient :
 | `actif` | `true` si le métier est actif, `false` s'il est archivé. |
 | `referentiel` | Référentiel du `code_emploi_csp` (`RMFPv2`), à renseigner dans `profession.referentiel` lors de l'envoi d'une offre. |
 
+> **Règle métier :** un métier archivé reste accepté dans `profession.metier` de
+> `POST /api/v1/offres/creer_modifier`. Quand un code regroupe des métiers actifs et
+> archivés, le domaine de l'offre est vérifié, ou déduit, à partir des seuls métiers
+> actifs.
+>
+> Ce cas reste théorique pour l'instant : CSPLab s'appuie sur le RMFPv2, dont aucun
+> métier n'est archivé. Le support du RMFPv3 est prévu quand il sera disponible, début
+> 2027.
+
 
 
 ## 6. Consulter les organismes — `GET /api/v1/organismes`
@@ -685,64 +730,14 @@ Un filtre invalide (par exemple un versant inconnu) renvoie une erreur `400`.
 | `versant` | `FPE`, `FPT` ou `FPH` |
 | `siret` | SIRET de l'organisme, à renseigner dans `organisation.siret` d'une offre |
 | `parent_id` | Identifiant de l'organisme parent, ou vide |
-| `referentiel` | Référentiel source : `FINESS`, `GIPCDG` ou `DILA`. Avec `external_id`, c'est la clé utilisée pour créer, mettre à jour ou supprimer un organisme |
+| `referentiel` | Référentiel source : `FINESS`, `GIPCDG` ou `DILA` |
 | `external_id` | Identifiant de l'organisme dans le référentiel source |
 | `millesime` | Version du référentiel source dont provient l'organisme (peut être vide) |
 | `localisation` | Vide, ou `zone_geographique`, `pays`, `region` et `departement` de l'organisme. `region` et `departement` valent `null` hors de France |
 
 
 
-## 7. Importer des concours (fichier CSV) — `POST /api/v1/concours/upload`
-
-Permet d'importer en masse des données de concours **GRECO** via un fichier CSV,
-envoyé dans le champ `file` d'un formulaire `multipart/form-data`.
-
-> **Route réservée à CSPLab :** elle n'est accessible qu'avec une **clé d'API**. Un
-> jeton JWT est refusé (`401 Non autorisé`).
-
-### Format du fichier attendu
-- **Encodage :** UTF-8
-- **Séparateur :** point-virgule (`;`)
-
-### Colonnes obligatoires
-| Colonne | Rôle |
-|---|---|
-| `N° NOR` | **Identifiant unique de l'arrêté** — sert de clé : une ligne avec un NOR déjà connu **met à jour**, un NOR inconnu **crée**. |
-| `Corps` | Obligatoire |
-| `Grade` | Obligatoire |
-| `Ministère` | Obligatoire |
-
-### Comment se passe le traitement ?
-- Chaque ligne est **validée individuellement**.
-- Les lignes **valides** sont créées ou mises à jour.
-- Les lignes **invalides** sont **ignorées** mais listées dans `validation_errors`
-  (avec le numéro de ligne et le motif), afin de pouvoir les corriger.
-
-> **Règle métier importante :** un import peut être **partiellement réussi**. Si
-> certaines lignes sont invalides, les lignes valides sont **quand même enregistrées**.
-> L'import n'échoue (`400`) que si **aucune** ligne n'est valide, ou si le fichier est
-> absent, n'est pas un `.csv`, ou est mal formé.
-
-### Réponses possibles
-| Code | Signification |
-|---|---|
-| `201` | Au moins une ligne valide a été traitée (voir le détail créées / mises à jour / erreurs) |
-| `400` | Fichier absent, mauvais format, ou aucune ligne valide |
-| `401` | Clé d'API absente ou invalide, ou appel avec un jeton JWT |
-| `500` | Erreur inattendue du serveur |
-
-La réponse de succès détaille :
-
-| Champ | Signification |
-|---|---|
-| `total_rows` | Nombre total de lignes du fichier |
-| `valid_rows` / `invalid_rows` | Nombre de lignes valides / invalides |
-| `created` / `updated` | Nombre de concours créés / mis à jour |
-| `validation_errors` | Erreurs des lignes invalides, avec le numéro de ligne et le motif |
-
-
-
-## 8. Simuler l'API Talentsoft — `/api/fake-ts`
+## 7. Simuler l'API Talentsoft — `/api/fake-ts`
 
 Ces routes exposent les offres de CSPLab **au format de l'API Talentsoft**, pour les
 partenaires qui lisaient déjà les offres dans Talentsoft. Elles ne sont accessibles
@@ -761,7 +756,7 @@ l'[annexe dédiée](#annexe-correspondance-entre-le-format-talentsoft-et-lapi-v1
 
 
 
-## 9. Lire la documentation de l'API
+## 8. Lire la documentation de l'API
 
 Ces routes ne demandent **aucune authentification**. Elles servent aux outils et aux
 assistants IA.
@@ -777,26 +772,18 @@ Les trois formats du changelog acceptent les mêmes filtres :
 
 | Filtre | Effet |
 |---|---|
+| `depreciation` | `a_venir` : seulement les dépréciations dont l'échéance n'est pas passée |
 | `depuis` | Changements publiés à partir de cette date (`AAAA-MM-JJ`) |
 | `route` | Changements qui citent cette route, avec sa méthode (ex. `POST /api/v1/offres/creer_modifier`). Une route citée par aucun changement renvoie une erreur `400` |
 | `type` | Type de changement, répétable (`?type=ajoute&type=corrige`) : `ajoute`, `corrige`, `modifie`, `non_retrocompatible`, `retire` |
 
+Une **dépréciation** annonce ce qui sera retiré ou rejeté à une date fixée, son échéance.
+Les dépréciations à venir ont leur section dans la
+[référence technique Redoc](/api/schema/redoc#tag/depreciations). Pour les suivre depuis
+un outil : `/api/changelog.json?depreciation=a_venir`, où `echeance` donne la date.
+
 La [référence technique Redoc](/api/schema/redoc) et le
 [schéma OpenAPI](/static/api/schema.yaml) décrivent chaque route en détail.
-
-
-
-## 10. Routes réservées à CSPLab
-
-Ces routes servent aux services de CSPLab à synchroniser les référentiels. Elles ne
-sont accessibles qu'avec une **clé d'API** et ne concernent pas les partenaires.
-
-| Route | À quoi ça sert |
-|---|---|
-| `POST /api/v1/organismes/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes, identifiés par le couple `referentiel` + `external_id`. CSPLab attribue l'`id` d'un organisme créé : un `id` envoyé est ignoré. Le parent est désigné par `parent_external_id`, dans le même référentiel : il existe déjà (non supprimé) ou figure dans le même lot, sinon l'organisme est rejeté dans `errors`. Un organisme ne peut pas être son propre parent, et les enfants d'un parent rejeté dans le même lot sont rejetés aussi. Un même couple `referentiel` + `external_id` envoyé plusieurs fois dans un lot n'est enregistré qu'une fois : les entrées suivantes sont rejetées dans `errors`. L'`entity_id` d'une erreur vaut `null` quand l'organisme rejeté n'existait pas encore |
-| `PUT /api/v1/organismes` | Supprimer de 1 à 100 organismes, identifiés de la même façon. Un organisme supprimé n'est plus renvoyé par `GET /api/v1/organismes` |
-| `POST /api/v1/talentsoft_organisme/creer_modifier` | Créer ou mettre à jour de 1 à 100 organismes Talentsoft, identifiés par leur `entity_code` |
-| `POST /api/v1/concours/upload` | Importer des concours GRECO depuis un fichier CSV (voir [section 7](#7-importer-des-concours-fichier-csv-post-apiv1concoursupload)) |
 
 
 
@@ -824,7 +811,7 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | Jeton JWT utilisé depuis une adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
 | Clé d'API invalide | `{"detail": "Clé d'API invalide."}` |
 | Clé d'API utilisée depuis une adresse IP non autorisée | `{"detail": "Adresse IP non autorisée."}` |
-| Aucune authentification, ou jeton JWT sur une route réservée à la clé d'API | `{"detail": "Informations d'authentification non fournies."}` |
+| Aucune authentification, ou mode d'authentification que la route n'accepte pas | `{"detail": "Informations d'authentification non fournies."}` |
 | `POST /api/token` : identifiants invalides ou adresse IP non autorisée | `{"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"}` |
 | `POST /api/token/refresh` : jeton invalide, expiré ou révoqué | `detail` et `code` (`token_not_valid`) |
 | `POST /api/token/refresh` : adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
@@ -839,7 +826,7 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | **Catégorie** | APLUS, A, B, C, HORS_CATEGORIE |
 | **Nature de l'offre** | TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL |
 | **Type de contrat** | CDD, CDI, CDD_CDI (CDD ou CDI), CONTRAT_PROJET (contrat de projet), VACATION (payés à l'acte) |
-| **Vacance de poste** | OUI (vacant), NON (susceptible d'être vacant) |
+| **Statut du poste** (`vacance_poste`) | VACANT, SUSCEPTIBLE_VACANT (susceptible d'être vacant), CREATION (création de poste). OUI et NON sont dépréciées et seront rejetées à partir du 1er juillet 2027 : ne les utilisez pas |
 | **Expérience** | DEBUTANT, CONFIRME, EXPERT |
 | **Documents requis** | CV, LETTRE_MOTIVATION (lettre de motivation), PORTFOLIO |
 | **Niveau de langue** | A1, A2, B1, B2, C1, C2 |
@@ -897,7 +884,7 @@ Cette annexe est destinée aux intégrateurs qui alimentent l'API à partir d'of
 
 Notation : `a.b` désigne un objet imbriqué, `a[]` une liste, `a[0]` son premier élément. Tout objet codé (`contractType`, `offerFamilyCategory`, `professionalCategory`, `educationLevel`, `diploma`, `experienceLevel`, `country`, `region`, `department`, `specialisations[]`, `languages[].languageName|languageLevel`) est lu par son `clientCode`, sauf `diploma` lu par son `label` ; ses autres clés (`code`, `label`, `active`, `parentCode`, `type`, `parentType`, `hasChildren`) sont ignorées.
 
-Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, `region` et `department` des offres, comme ceux de `GET /api/fake-ts/referentials/{area|country|region|department}`, sont identifiés par leur `clientCode`, le code du référentiel CSPLab (code ISO 3166 alpha-3 du pays, code INSEE de la région ou du département, `DOM`, `TOM`, nom de la zone comme `EUROPE`). `code` reste `null` : les codes numériques de Talentsoft (`79` pour la France, `22` pour l'Europe…) n'ont pas d'équivalent, il faut lire `FRA` ou `EUROPE` dans `clientCode`. Un `clientCode` n'est unique qu'au sein de son `type` : toutes les régions sauf `DOM` et `TOM`, métropolitaines comme d'outre-mer, ont le code d'un département (`75` est la Nouvelle-Aquitaine et Paris, `11` l'Île-de-France et l'Aude, `01` la Guadeloupe et l'Ain), et `DOM` est à la fois un pays (République dominicaine) et une région. Un lieu s'identifie donc par le couple `type` et `clientCode`, par exemple `region:75`, `department:75`, `country:FRA` (une zone a le type `geographicalLocation` dans une offre et `area` dans `referentials`). Les filtres `area`, `country`, `region` et `department` de `offersummaries` et le filtre `parentCode` de `referentials` attendent ces mêmes `clientCode`.
+Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, `region` et `department` des offres, comme ceux de `GET /api/fake-ts/referentials/{area|country|region|department}`, sont identifiés par leur `clientCode`, le code du référentiel CSPLab (code ISO 3166 alpha-3 du pays ou `XKX` pour le Kosovo, code INSEE de la région ou du département, `DOM`, `TOM`, nom de la zone comme `EUROPE`). `code` reste `null` : les codes numériques de Talentsoft (`79` pour la France, `22` pour l'Europe…) n'ont pas d'équivalent, il faut lire `FRA` ou `EUROPE` dans `clientCode`. Un `clientCode` n'est unique qu'au sein de son `type` : toutes les régions sauf `DOM` et `TOM`, métropolitaines comme d'outre-mer, ont le code d'un département (`75` est la Nouvelle-Aquitaine et Paris, `11` l'Île-de-France et l'Aude, `01` la Guadeloupe et l'Ain), et `DOM` est à la fois un pays (République dominicaine) et une région. Un lieu s'identifie donc par le couple `type` et `clientCode`, par exemple `region:75`, `department:75`, `country:FRA` (une zone a le type `geographicalLocation` dans une offre et `area` dans `referentials`). Les filtres `area`, `country`, `region` et `department` de `offersummaries` et le filtre `parentCode` de `referentials` attendent ces mêmes `clientCode`.
 
 ### Champs reliés
 
@@ -909,7 +896,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `organisationName` | `organisation.nom` | |
 | `organisation.entityCode` | `organisation.talentsoft_organisme_entity_code` | Réservé au service ingestion de CSPLab : laissez ce champ vide, une offre qui le renseigne est rejetée. API fake-ts : reprend l'organisme Talentsoft lié à l'offre. Toute offre est liée à un organisme Talentsoft. |
 | `contractType.clientCode` | `nature_offre` | Traduit par le transcodeur de la source. |
-| `professionalCategory.clientCode` | `vacance_poste` | `STATUT01` → `OUI` (poste vacant), `STATUT02` → `NON` (poste susceptible d'être vacant), sinon `null`. Malgré son nom, c'est le « Statut du poste » affiché par l'ancien site WordPress. API fake-ts : `OUI` → `STATUT01`, `NON` → `STATUT02`, sinon `null`. |
+| `professionalCategory.clientCode` | `vacance_poste` | `STATUT01` → `VACANT` (poste vacant), `STATUT02` → `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), sinon `null`. Malgré son nom, c'est le « Statut du poste » affiché par l'ancien site WordPress. API fake-ts : `VACANT` → `STATUT01`, `SUSCEPTIBLE_VACANT` → `STATUT02`, sinon `null` (dont `CREATION`, sans équivalent Talentsoft). |
 | `offerFamilyCategory.clientCode` | `profession.metier` | `profession.domaine` n'est envoyé que pour les métiers relevant de plusieurs domaines d'après `GET /metiers` (aujourd'hui `ERJUS008`, `ERTRA007`) : il reprend alors les caractères 3 à 5 du code (`JUS`, `TRA`). Sinon, il est déduit du métier. API fake-ts : renvoie la catégorie principale de l'offre, pas le métier. |
 | `description1Formatted` | `description.mission` | Converti du HTML en Markdown, repli sur le texte brut `description1` s'il est vide. API fake-ts : `description1` contient le Markdown, la variante `Formatted` le HTML (titres rendus en paragraphes en gras), `null` si le champ est vide. |
 | `description2Formatted` | `description.profil` | Converti du HTML en Markdown, repli sur le texte brut `description2` s'il est vide. API fake-ts : `description2` contient le Markdown, la variante `Formatted` le HTML (titres rendus en paragraphes en gras), `null` si le champ est vide. |
@@ -1009,10 +996,12 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `categories` | Lu par l'ingestion dans `customFields.description.customCodeTable1` (`CAT-A`/`B`/`C` ; `CAT-AEF`/`ESD`/`ES` → `APLUS`). API fake-ts : `customFields.description.customCodeTable1` contient la première catégorie (`clientCode` = `APLUS`, `A`, `B`, `C` ou `HORS_CATEGORIE`, `label` = son libellé, ex. « Catégorie A (cadre) »), `null` sans catégorie ; le filtre `category` de `offer_summaries` retourne une offre si l'une de ses catégories en fait partie. |
 | `type_contrat` | Lu dans `customFields.offer.customCodeTable2` : `CDD*`, `CDI`. API fake-ts : `clientCode` = `type_contrat` (`CDD`, `CDI`, `CDD_CDI`, `CONTRAT_PROJET`, `VACATION`), `label` = son libellé, `null` sans type de contrat. |
 | `titre_long` | Jamais renseigné par l'ingestion : Talentsoft n'a pas de titre long. |
+| `nombre_postes` | Jamais renseigné par l'ingestion : l'offre prend la valeur par défaut, `1`. API fake-ts : non renvoyé. |
 | `organisation.siret` | Jamais renseigné par l'ingestion (vide) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
 | `profession.referentiel` | Constante `RMFPv2`. |
 | `profession.code_emploi_local` | Jamais renseigné, `local_job_code` reste à `null`. |
 | `criteres.documents_requis` | Lu dans `customFields.applicantCriteria.customCodeTable1` (« Documents à transmettre ») : `Doc_CV` → `[CV]`, `Doc_CV_LM` → `[CV, LETTRE_MOTIVATION]`, `Doc_CV_PF` → `[CV, PORTFOLIO]`, `Doc_CV_LM_PF` → `[CV, LETTRE_MOTIVATION, PORTFOLIO]`. Absent, `null` ou code inconnu → non envoyé. API fake-ts : renvoyé dans `customFields.applicantCriteria.customCodeTable1`, valeur du référentiel Talentsoft « Documents à transmettre » : `[CV]` → `Doc_CV`, `[CV, LETTRE_MOTIVATION]` → `Doc_CV_LM`, `[CV, PORTFOLIO]` → `Doc_CV_PF`, `[CV, LETTRE_MOTIVATION, PORTFOLIO]` → `Doc_CV_LM_PF`, quel que soit l'ordre. `null` pour une liste vide ou une autre combinaison. Le `label` reprend le libellé Talentsoft, que le WordPress BIEP affiche après « Pour postuler à cette offre, ». |
+| `criteres.documents_optionnels` | Jamais renseigné par l'ingestion : le référentiel Talentsoft « Documents à transmettre » ne connaît que des documents obligatoires. API fake-ts : non renvoyé, `customFields.applicantCriteria.customCodeTable1` ne reprend que `criteres.documents_requis`. |
 | `conditions.temps_travail` | Lu dans `customFields.description.customCodeTable3` (« Temps plein » oui/non) : `reponse_oui` → `TEMPS_PLEIN`, `reponse_non` → `TEMPS_PARTIEL`, sinon `NON_DEFINI`. API fake-ts : `clientCode` = `TEMPS_PLEIN` ou `TEMPS_PARTIEL`, `label` = son libellé, `null` pour `NON_DEFINI`. `customFields.offerCustomBlock1.customCodeTable3` est le diplôme d'État exigé, repris dans `criteres.diplome`. |
 | `conditions.lieu_de_travail` | Lu dans `customFields.offerCustomBlock1.customCodeTable2` : `reponse_oui` → `TELETRAVAIL`, `reponse_non` → `SUR_SITE`, sinon `NON_DEFINI`. API fake-ts : `clientCode` = `TELETRAVAIL` ou `SUR_SITE`, `label` = son libellé, `null` pour `NON_DEFINI`. |
 | `conditions.management` | Lu dans `customFields.offerCustomBlock1.customCodeTable1` : `reponse_oui` → `AVEC`, `reponse_non` → `SANS`. API fake-ts : `clientCode` = `AVEC` ou `SANS`, `label` = son libellé, `null` si absent. |
@@ -1031,7 +1020,7 @@ Cette annexe s'adresse aux employeurs qui publient aujourd'hui leurs offres dans
 
 Notation : `a.b` désigne un objet imbriqué, `a[]` une liste. Les champs `…Id` contiennent le code client d'une liste Talentsoft (colonne « Codeclient » du fichier DGAFP), converti selon la section « [Valeurs des listes Talentsoft](#valeurs-des-listes-talentsoft) ». Un texte HTML (`…HTML`) doit être converti en Markdown : l'API v1 rejette les balises HTML (voir le bloc « Description »). Les dates sont envoyées à l'API v1 au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
-Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url_offre`, doivent figurer dans chaque offre, même sans valeur (`null`). Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
+Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champs facultatifs](#structure-dune-offre-et-contraintes-sur-les-champs)). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
 
 ### Champs de l'offre vacancies
 
@@ -1047,17 +1036,17 @@ Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url
 | `requestingParty.requestingPartyCustomFields.shortText3` | `contacts[]` avec `role` = `autre` | « Contact 2 ». Même règle que `shortText2`. |
 | `requestingParty.beginningDate` | `publication.debut_vacance_poste` | « Date de vacance de l'emploi ». Peut aussi alimenter `conditions.debut_contrat`. |
 | `jobDescription.primaryProfileId` | `profession.metier` | « Domaine et métier » : code métier RMFP (`ERACH001`…), à reprendre tel quel. `profession.domaine` est déduit du métier ; il n'est à envoyer que pour les métiers relevant de plusieurs domaines (`ERJUS008` → `JUS`, `ERTRA007` → `TRA`). `profession.referentiel` vaut `RMFPv2`. |
-| `jobDescription.professionalCategoryId` | `vacance_poste` | « Statut du poste » : `STATUT01` (vacant) → `OUI`, `STATUT02` (susceptible d'être vacant) → `NON`. |
+| `jobDescription.professionalCategoryId` | `vacance_poste` | « Statut du poste » : `STATUT01` (vacant) → `VACANT`, `STATUT02` (susceptible d'être vacant) → `SUSCEPTIBLE_VACANT`. |
 | `jobDescription.contractTypeId` | `nature_offre` | « Nature de l'emploi » : `NAT_TITULAIRE_CONTRACTUEL` → `TITULAIRE_CONTRACTUEL`, `NAT_CONTRACTUELS` → `CONTRACTUEL`. |
 | `jobDescription.jobDescriptionCustomFields.customCodeTable1Id` | `categories` | « Catégorie », liste d'une seule valeur : `CAT-A` → `[A]`, `CAT-B` → `[B]`, `CAT-C` → `[C]`, `CAT-AEF` et `CAT-ESD` (encadrement supérieur) → `[APLUS]`. |
 | `generalInformationCustomFields.customCodeTable2Id` | `type_contrat` | « Nature de contrat » : `CDD_6M`, `CDD_1A`, `CDD_2A`, `CDD_3A` → `CDD` ; `CDI` → `CDI`. Vide : `null`. La durée du CDD peut être reprise dans `conditions.duree_contrat` (« 6 mois », « 1 an »…). |
 | `generalInformationCustomFields.date1` | `publication.fin_candidature` | « Date limite de candidature ». |
 | `jobDescription.description1HTML` | `description.mission` | « Description du poste ». HTML converti en Markdown. |
-| `jobDescription.description2HTML` | `description.profil` | « Descriptif du profil recherché ». HTML converti en Markdown ; texte vide s'il est absent. |
-| `jobDescription.jobDescriptionCustomFields.longText1HTML` | `description.employeur` | « Descriptif de l'employeur ». HTML converti en Markdown ; texte vide s'il est absent. |
+| `jobDescription.description2HTML` | `description.profil` | « Descriptif du profil recherché ». HTML converti en Markdown ; omis ou `null` s'il est absent. |
+| `jobDescription.jobDescriptionCustomFields.longText1HTML` | `description.employeur` | « Descriptif de l'employeur ». HTML converti en Markdown ; omis ou `null` s'il est absent. |
 | `jobDescription.jobDescriptionCustomFields.longText2HTML` | `description.conditions_exercice` | « Conditions particulières d'exercice ». HTML converti en Markdown. |
 | `jobDescription.jobDescriptionCustomFields.longText3HTML` | `description.descriptif_service` | « Descriptif du service ». HTML converti en Markdown. |
-| `customBlock1CustomFields.longText1HTML` | `description.complements` | « Informations complémentaires ». HTML converti en Markdown ; texte vide s'il est absent. |
+| `customBlock1CustomFields.longText1HTML` | `description.complements` | « Informations complémentaires ». HTML converti en Markdown ; omis ou `null` s'il est absent. |
 | `customBlock1CustomFields.longText2` | `conditions.bases_legales` | « Fondement juridique du recrutement ». Texte brut, accepté tel quel s'il ne contient pas de caractère interprété comme du Markdown. |
 | `jobDescription.jobDescriptionCustomFields.shortText3` | `conditions.salaire_contractuel` | « Rémunération "contractuels" (en € brut/an) ». |
 | `jobDescription.jobDescriptionCustomFields.customCodeTable3Id` | `conditions.temps_travail` | « Temps plein » : `reponse_oui` → `TEMPS_PLEIN`, `reponse_non` → `TEMPS_PARTIEL`, vide → `NON_DEFINI`. |
@@ -1113,7 +1102,7 @@ Les blocs `localisation`, `criteres`, `conditions` et `contacts`, ainsi que `url
 | `conditions.duree_contrat` | « Durée du contrat ». |
 | `conditions.ouvert_aux_militaires` | `OUI` ou `NON`. |
 | `conditions.fin_contrat` | Date de fin du contrat. |
-| `url_offre` | Lien vers l'offre sur le site de l'employeur. Champ à envoyer dans chaque offre : `null` à défaut de lien. |
+| `url_offre` | Lien vers l'offre sur le site de l'employeur. Facultatif : omis ou `null` à défaut de lien. |
 | `localisation[].latitude` / `longitude` | Coordonnées du lieu, facultatives. |
 | `profession.code_emploi_local` | Code emploi propre à l'employeur, facultatif. |
 

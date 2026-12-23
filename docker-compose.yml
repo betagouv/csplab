@@ -72,12 +72,25 @@ services:
       timeout: 5s
       retries: 5
 
+  mailpit:
+    image: axllent/mailpit:v1.35
+    container_name: csp_mailpit
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit_data:/data
+
 volumes:
   postgres18_data:
     driver: local
   qdrant_data:
     driver: local
   rustfs_data:
+    driver: local
+  mailpit_data:
     driver: local
 
 configs:

@@ -35,8 +35,6 @@ export type UpdateNotePayload = Required<components['schemas']['PatchedUpdateNot
 
 export type NoteVisibilitePayload = components['schemas']['NoteVisibilite']
 
-export type Activite = components['schemas']['AuditLog']
-
 export type PaginatedActiviteList = components['schemas']['PaginatedAuditLogList']
 
 export interface ActivitesParams extends CandidatureParams {

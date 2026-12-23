@@ -55,7 +55,7 @@ class OCRExtractor(IOCR):
             response_data = response.json()
             success_response = OCRSuccessResponse.model_validate(response_data)
             return success_response.text
-        except Exception as e:
+        except Exception:
             raise ExternalApiError(
                 "Failed to parse JSON response",
                 api_name="OCR",
@@ -64,4 +64,4 @@ class OCRExtractor(IOCR):
                     "endpoint": "/extract-text",
                     "response_text": response.text,
                 },
-            ) from e
+            ) from None

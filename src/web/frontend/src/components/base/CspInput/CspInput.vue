@@ -84,6 +84,7 @@ const inputAttrs = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/field';
 .csp-input {
   width: 100%;
   appearance: none;
@@ -153,19 +154,18 @@ const inputAttrs = computed(() => {
   gap: var(--csp-field-hint-gap);
   margin-bottom: var(--csp-field-label-gap);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--csp-font-weight-bold);
   color: var(--text-default-grey);
 }
 
 .csp-input-group__hint {
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: var(--csp-font-weight-regular);
   color: var(--text-mention-grey);
 }
 
 .csp-input-group--error {
-  border-inline-start: var(--csp-field-error-bar-width) solid var(--border-plain-error);
-  padding-inline-start: var(--csp-field-error-padding-start);
+  @include field.error-bar;
 
   .csp-input-group__label {
     color: var(--text-default-error);

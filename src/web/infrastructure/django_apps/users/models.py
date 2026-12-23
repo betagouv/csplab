@@ -193,3 +193,7 @@ class ProfilAgentModel(models.Model):
 
     def __str__(self):
         return self.utilisateur.email
+
+    @property
+    def pending(self) -> bool:
+        return not self.utilisateur.first_name and not self.utilisateur.last_name

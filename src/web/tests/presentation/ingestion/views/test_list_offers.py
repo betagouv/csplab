@@ -92,6 +92,14 @@ def test_api_key_authentication_access(api_key_client):
     assert response.status_code == status.HTTP_200_OK
 
 
+def test_non_ascii_api_key_is_rejected(db, api_client):
+    api_client.credentials(HTTP_AUTHORIZATION="Api-Key clé-ingestion")
+
+    response = api_client.get(URL)
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
 def test_post_not_allowed(jwt_client):
     response = jwt_client.post(URL)
     assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
@@ -178,6 +186,12 @@ def test_archived_offers(jwt_client):
             {"country": "BEL", **ABROAD},
             {"country": "DEU", **ABROAD},
             id="pays",
+        ),
+        pytest.param(
+            {"pays": "XKX"},
+            {"country": "XKX", **ABROAD},
+            {"country": "SRB", **ABROAD},
+            id="pays_kosovo",
         ),
         pytest.param(
             {"zone": "EUROPE,AFRIQUE"},
@@ -490,6 +504,7 @@ class TestOffersListViewDbVerified:
                 "nature_offre": offer.offer_nature,
                 "type_contrat": None,
                 "vacance_poste": None,
+                "nombre_postes": 1,
                 "profession": {
                     "referentiel": None,
                     "domaine": None,
@@ -524,13 +539,14 @@ class TestOffersListViewDbVerified:
         metier = MetierDjangoFactory(
             offer_family_code=emploi_reference.code, emploi_reference=emploi_reference
         )
-        OfferDjangoFactory(
+        offer = OfferDjangoFactory(
             organisme=organisme,
             code_emploi_csp=metier.offer_family_code,
             job_family_referential=metier.job_family_referential,
             functional_area_code=metier.domaine_fonctionnel_code,
             contract_kind=ContractKind.CDD_CDI.name,
-            job_vacancy="1",
+            job_vacancy="VACANT",
+            position_count=3,
         )
 
         response = jwt_client.get(URL)
@@ -539,7 +555,8 @@ class TestOffersListViewDbVerified:
         (result,) = response.json()["results"]
         assert result["organisation_siret"] == organisme.siret
         assert result["type_contrat"] == ContractKind.CDD_CDI.value
-        assert result["vacance_poste"] == "1"
+        assert result["vacance_poste"] == "VACANT"
+        assert result["nombre_postes"] == offer.position_count
         assert result["profession"] == {
             "referentiel": "RMFPv2",
             "domaine": metier.domaine_fonctionnel_code,
@@ -623,6 +640,7 @@ class TestOffersListViewFieldsMask:
             "nature_offre",
             "type_contrat",
             "vacance_poste",
+            "nombre_postes",
             "profession",
             "url_offre",
             "url_candidature",

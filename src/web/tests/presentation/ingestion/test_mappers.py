@@ -42,8 +42,8 @@ def test_isoformat(value, expected):
 @pytest.mark.parametrize(
     "job_vacancy,expected_client_code,expected_label",
     [
-        ("OUI", "STATUT01", "Poste vacant"),
-        ("NON", "STATUT02", "Poste susceptible d'être vacant"),
+        ("VACANT", "STATUT01", "Poste vacant"),
+        ("SUSCEPTIBLE_VACANT", "STATUT02", "Poste susceptible d'être vacant"),
     ],
 )
 def test_summary_output_mapper_maps_job_vacancy_to_professional_category(
@@ -65,8 +65,8 @@ def test_summary_output_mapper_maps_job_vacancy_to_professional_category(
     }
 
 
-@pytest.mark.parametrize("job_vacancy", [None, "", "1"])
-def test_summary_output_mapper_maps_unknown_job_vacancy_to_null(job_vacancy):
+@pytest.mark.parametrize("job_vacancy", [None, "", "1", "CREATION"])
+def test_summary_output_mapper_maps_other_job_vacancy_to_null(job_vacancy):
     offer = replace(OfferFactory.create_entity(), job_vacancy=job_vacancy)
 
     result = OfferSummaryOutputMapper().to_dict(offer)
@@ -372,12 +372,12 @@ class TestOfferDetailOutputMapper:
 
     def test_application_email_is_mapped_to_origin_short_text1(self):
         offer = replace(
-            OfferFactory.create_entity(), application_email="rh@exemple.gouv.fr"
+            OfferFactory.create_entity(), application_email="rh@example.com"
         )
 
         result = OfferDetailOutputMapper().to_dict(offer)
 
-        assert result["customFields"]["origin"]["shortText1"] == "rh@exemple.gouv.fr"
+        assert result["customFields"]["origin"]["shortText1"] == "rh@example.com"
         assert result["applicationUrl"] is None
         assert result["urlRedirectionApplicant"] is None
 
@@ -561,6 +561,20 @@ class TestOfferDetailOutputMapper:
 
         assert custom_fields["applicantCriteria"]["customCodeTable1"] is None
 
+    def test_optional_documents_are_not_mapped_to_talentsoft_value(self):
+        offer = OfferFactory.create_entity(
+            criteria=OfferCriteria(
+                documents_requis=[RequiredDocument.CV],
+                documents_optionnels=[RequiredDocument.LETTRE_MOTIVATION],
+            )
+        )
+
+        custom_fields = OfferDetailOutputMapper().to_dict(offer)["customFields"]
+
+        assert custom_fields["applicantCriteria"]["customCodeTable1"]["clientCode"] == (
+            "Doc_CV"
+        )
+
 
 def _coded(client_code, label, type_name):
     return {
@@ -613,8 +627,8 @@ class TestOfferDetailOutputMapperStoredFields:
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "Jeanne Martin rh@exemple.gouv.fr",
-                    "emails": ["rh@exemple.gouv.fr"],
+                    "texte": "Jeanne Martin rh@example.com",
+                    "emails": ["rh@example.com"],
                 },
                 {"role": "autre", "texte": "Paul Durand", "emails": []},
             ],
@@ -629,7 +643,7 @@ class TestOfferDetailOutputMapperStoredFields:
             "B", "Catégorie B (profession intermédiaire)", "Catégorie"
         )
         assert custom_fields["description"]["customCodeTable3"] == _coded(
-            "TEMPS_PARTIEL", "Temps incomplet", "Temps de travail"
+            "TEMPS_PARTIEL", "Temps non complet", "Temps de travail"
         )
         assert custom_fields["offerCustomBlock1"]["customCodeTable1"] == _coded(
             "AVEC", "Avec management", "Management"
@@ -643,9 +657,7 @@ class TestOfferDetailOutputMapperStoredFields:
         assert custom_fields["offerCustomBlock1"]["longText3Formatted"] == (
             "<p>https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054323702</p>"
         )
-        assert custom_fields["origin"]["shortText2"] == (
-            "Jeanne Martin rh@exemple.gouv.fr"
-        )
+        assert custom_fields["origin"]["shortText2"] == ("Jeanne Martin rh@example.com")
         assert custom_fields["origin"]["shortText3"] == "Paul Durand"
 
     def test_undefined_values_are_null(self):
