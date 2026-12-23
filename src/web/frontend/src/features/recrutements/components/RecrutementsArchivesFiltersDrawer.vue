@@ -3,7 +3,8 @@ import type { NatureOffre } from '../types'
 import type { CspSelectOption } from '@/components/base/CspSelect/CspSelect.vue'
 import CspFiltersDrawer from '@/components/base/CspFiltersDrawer/CspFiltersDrawer.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
-import { NATURE_OFFRE_OPTIONS, selectModel, withAllOption } from '../utils/filters'
+import { selectModel, withAllOption } from '@/utils/options'
+import { NATURE_OFFRE_OPTIONS } from '../utils/filters'
 
 defineProps<{
   responsableOptions: CspSelectOption[]

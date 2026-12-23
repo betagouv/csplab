@@ -1,9 +1,10 @@
-import type { Candidat } from '../types'
-import { describe, expect, it } from 'vitest'
+import type { Candidat, KanbanCard } from '../types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { TAG_SENIOR, TAG_TO_RECALL } from '@/test/fixtures/tags'
 import {
   emptyCandidaturesFilters,
   listActiveFilters,
-  matchesEtape,
+  matchesFilters,
   matchesSearch,
 } from './filters'
 
@@ -16,15 +17,58 @@ function makeCandidat(overrides: Partial<Candidat> = {}): Candidat {
   }
 }
 
-describe('matchesEtape', () => {
-  it('matches every etape when no filter is set', () => {
-    expect(matchesEtape('etape-1', emptyCandidaturesFilters())).toBe(true)
+function makeCandidature(overrides: Partial<KanbanCard> = {}): KanbanCard {
+  return {
+    uuid: 'candidature-1',
+    date_soumission: '2026-12-21T09:15:00',
+    date_derniere_activite: '2026-12-21T09:15:00',
+    unread_conversations: 0,
+    tags: [],
+    candidat: makeCandidat(),
+    ...overrides,
+  }
+}
+
+function matches(filters: Partial<ReturnType<typeof emptyCandidaturesFilters>>, candidature: Partial<KanbanCard> = {}) {
+  return matchesFilters(makeCandidature(candidature), 'etape-1', { ...emptyCandidaturesFilters(), ...filters })
+}
+
+describe('matchesFilters', () => {
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
-  it('matches only selected etapes', () => {
-    const filters = { etapes: ['etape-1', 'etape-2'] }
-    expect(matchesEtape('etape-1', filters)).toBe(true)
-    expect(matchesEtape('etape-3', filters)).toBe(false)
+  it('matches every candidature when no filter is set', () => {
+    expect(matches({})).toBe(true)
+  })
+
+  it('matches only the selected etapes', () => {
+    expect(matches({ etapes: ['etape-1', 'etape-2'] })).toBe(true)
+    expect(matches({ etapes: ['etape-2'] })).toBe(false)
+  })
+
+  it('matches a candidature with any of the selected tags', () => {
+    const tags = [TAG_TO_RECALL.uuid, TAG_SENIOR.uuid]
+    expect(matches({ tags }, { tags: [TAG_SENIOR] })).toBe(true)
+    expect(matches({ tags })).toBe(false)
+  })
+
+  it('matches only the candidatures with an unread conversation', () => {
+    expect(matches({ unreadOnly: true }, { unread_conversations: 1 })).toBe(true)
+    expect(matches({ unreadOnly: true })).toBe(false)
+  })
+
+  it('counts the current day in the last 7 days', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-21T08:00:00') })
+    expect(matches({ sentWithinDays: '7' }, { date_soumission: '2026-12-15T00:30:00' })).toBe(true)
+    expect(matches({ sentWithinDays: '7' }, { date_soumission: '2026-12-14T23:30:00' })).toBe(false)
+    expect(matches({ sentWithinDays: '30' }, { date_soumission: '2026-12-14T23:30:00' })).toBe(true)
+  })
+
+  it('requires every filter at once', () => {
+    const filters = { unreadOnly: true, tags: [TAG_SENIOR.uuid] }
+    expect(matches(filters, { unread_conversations: 1, tags: [TAG_SENIOR] })).toBe(true)
+    expect(matches(filters, { unread_conversations: 1 })).toBe(false)
   })
 })
 
@@ -34,16 +78,25 @@ describe('listActiveFilters', () => {
     { value: 'etape-2', label: 'Entretien' },
   ]
 
+  function labels(filters: Partial<ReturnType<typeof emptyCandidaturesFilters>>) {
+    return listActiveFilters({ ...emptyCandidaturesFilters(), ...filters }, options, [TAG_TO_RECALL, TAG_SENIOR])
+      .map(({ label, fullLabel }) => [label, fullLabel])
+  }
+
   it('lists nothing when no filter is set', () => {
-    expect(listActiveFilters(emptyCandidaturesFilters(), options)).toEqual([])
+    expect(labels({})).toEqual([])
   })
 
-  it('names the etapes selection as a single filter', () => {
-    expect(listActiveFilters({ etapes: ['etape-2'] }, options)).toEqual([
-      { key: 'etapes', label: 'Étape : Entretien', fullLabel: 'Étape : Entretien' },
-    ])
-    expect(listActiveFilters({ etapes: ['etape-2', 'etape-1'] }, options)).toEqual([
-      { key: 'etapes', label: 'Étapes : Présélection +1', fullLabel: 'Étapes : Présélection, Entretien' },
+  it('names the choices of a filter in a single entry', () => {
+    expect(labels({ etapes: ['etape-2'] })).toEqual([['Étape : Entretien', 'Étape : Entretien']])
+    expect(labels({ etapes: ['etape-2', 'etape-1'] })).toEqual([['Étapes : Présélection +1', 'Étapes : Présélection, Entretien']])
+  })
+
+  it('names each kind of filter', () => {
+    expect(labels({ tags: [TAG_SENIOR.uuid], unreadOnly: true, sentWithinDays: '7' })).toEqual([
+      ['Étiquette : Profil senior', 'Étiquette : Profil senior'],
+      ['Conversations non lues', 'Conversations non lues'],
+      ['7 derniers jours', 'Date de candidature : 7 derniers jours'],
     ])
   })
 })

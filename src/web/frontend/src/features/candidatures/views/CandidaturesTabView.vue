@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@pinia/colada'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspErrorState from '@/components/base/CspErrorState/CspErrorState.vue'
 import { useRecrutementDetail } from '@/features/recrutements/composables/useRecrutementDetail'
@@ -16,10 +17,12 @@ const props = defineProps<{
   recrutementUuid: string
 }>()
 
+const route = useRoute()
+
 const { recrutementDetail, pending: pendingDetail, error } = useRecrutementDetail(() => props)
 const liste = useQuery(() => candidatureListeQuery(props))
 
-const filters = provideCandidaturesFilters(() => liste.data.value?.etapes ?? [])
+const filters = provideCandidaturesFilters(liste.data, () => route.params.candidatureUuid?.toString())
 provideCandidaturesToolbar()
 
 const hasNoMatch = computed(() => filters.hasNoMatch(liste.data.value?.results ?? []))
