@@ -26,3 +26,5 @@ export const TYPE_DOCUMENT_LABELS = {
 export const LATEST_ACTIVITES_LIMIT = 3
 
 export const ACTIVITIES_EMPTY_TITLE = 'La candidature n\'a aucune activité'
+
+export const NO_MATCH_LABEL = 'Aucune candidature ne correspond à vos filtres.'

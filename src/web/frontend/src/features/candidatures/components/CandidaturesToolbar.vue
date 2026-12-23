@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useRoute } from 'vue-router'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import { useDisclosure } from '@/composables/ui/useDisclosure'
 import { useCandidaturesFilters } from '../composables/useCandidaturesFilters'
-import { useCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
+import { registerFiltersButtonFocus, useCandidaturesToolbar } from '../composables/useCandidaturesToolbar'
 import CandidaturesFiltersDrawer from './CandidaturesFiltersDrawer.vue'
 import CandidaturesLayoutSwitch from './CandidaturesLayoutSwitch.vue'
 
@@ -16,6 +17,12 @@ defineProps<{
 }>()
 
 const toolbar = useCandidaturesToolbar()
+
+const filtersButton = useTemplateRef<ComponentPublicInstance>('filtersButton')
+registerFiltersButtonFocus(() => {
+  const button: HTMLElement | undefined = filtersButton.value?.$el
+  button?.focus()
+})
 
 const route = useRoute()
 const currentLayout = computed(() => route.meta.candidaturesLayout ?? 'kanban')
@@ -81,6 +88,7 @@ function applyFilters() {
       @search="filters.flushSearch()"
     />
     <CspButton
+      ref="filtersButton"
       :label="activeFiltersCount ? `Filtres (${activeFiltersCount})` : 'Filtres'"
       variant="tertiary"
       icon="ri:filter-line"
