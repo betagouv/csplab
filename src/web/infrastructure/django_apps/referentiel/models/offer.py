@@ -3,13 +3,14 @@ from collections.abc import Collection, Iterable
 from datetime import timedelta
 from functools import reduce
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models import Exists, F, OuterRef, Q, Subquery
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Now
 from django.utils import timezone
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
@@ -35,6 +36,7 @@ from infrastructure.django_apps.referentiel.models.emploi_reference import (
 )
 from infrastructure.django_apps.utils.models import BaseDatedModel, related_model
 
+PARIS = ZoneInfo("Europe/Paris")
 SEARCH_CONFIG = "french"
 KEYWORDS_SEARCH_WEIGHTS = {
     "A": ("title",),
@@ -54,15 +56,27 @@ API_LONG_FIELDS = {
 }
 
 
+class OfferStatus(models.TextChoices):
+    DRAFT = "brouillon", "Brouillon"
+    PUBLISHED = "publiee", "Publiée"
+    UNPUBLISHED = "depubliee", "Dépubliée"
+    ARCHIVED = "archivee", "Archivée"
+
+
+class UnpublicationReason(models.TextChoices):
+    PAUSED = "pause", "En pause"
+    ENDED = "date_fin", "Publication terminée"
+
+
 class OfferQuerySet(models.QuerySet):
     def by_source(self, source_id: UUID) -> "OfferQuerySet":
         return self.filter(source_id=source_id)
 
     def actives(self) -> "OfferQuerySet":
-        return self.filter(archived_at__isnull=True)
+        return self.filter(status__in=[OfferStatus.PUBLISHED, OfferStatus.UNPUBLISHED])
 
     def archived(self) -> "OfferQuerySet":
-        return self.filter(archived_at__isnull=False)
+        return self.filter(status=OfferStatus.ARCHIVED)
 
     def by_references(self, references: Iterable[str]) -> "OfferQuerySet":
         return self.filter(reference__in=references)
@@ -161,7 +175,7 @@ class OfferQuerySet(models.QuerySet):
         radius_km: int | None = None,
         keywords: str | None = None,
     ) -> "OfferQuerySet":
-        qs = self.filter(archived_at__isnull=active)
+        qs = self.actives() if active else self.archived()
         for lookup, values in (
             ("categories__overlap", [c.value for c in category or []]),
             ("verse__in", [v.value for v in verse or []]),
@@ -274,6 +288,17 @@ class OfferModel(BaseDatedModel):
     processed_at = models.DateTimeField(null=True, blank=True)
     archived_at = models.DateTimeField(null=True, blank=True)
 
+    status = models.CharField(
+        max_length=20,
+        choices=OfferStatus.choices,
+        default=OfferStatus.PUBLISHED,
+        db_default=OfferStatus.PUBLISHED,
+    )
+    status_changed_at = models.DateTimeField(default=timezone.now, db_default=Now())
+    unpublication_reason = models.CharField(
+        max_length=20, choices=UnpublicationReason.choices, null=True, blank=True
+    )
+
     objects = OfferQuerySet.as_manager()
 
     class Meta:
@@ -309,6 +334,25 @@ class OfferModel(BaseDatedModel):
                 condition=Q(job_vacancy__in=list(JobVacancyStatus.__members__)),
                 name="offer_job_vacancy_valid",
             ),
+            models.CheckConstraint(
+                condition=Q(
+                    status__in=[OfferStatus.DRAFT, OfferStatus.PUBLISHED],
+                    archived_at__isnull=True,
+                    unpublication_reason__isnull=True,
+                )
+                | Q(
+                    status=OfferStatus.UNPUBLISHED,
+                    archived_at__isnull=True,
+                    unpublication_reason__isnull=False,
+                    unpublication_reason__in=UnpublicationReason.values,
+                )
+                | Q(
+                    status=OfferStatus.ARCHIVED,
+                    archived_at__isnull=False,
+                    unpublication_reason__isnull=True,
+                ),
+                name="offer_status_consistent",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -317,3 +361,10 @@ class OfferModel(BaseDatedModel):
     @property
     def main_category(self) -> str | None:
         return self.categories[0] if self.categories else None
+
+    @property
+    def publication_ended(self) -> bool:
+        end = self.end_publication_date
+        return end is not None and timezone.localdate(end, PARIS) < timezone.localdate(
+            timezone=PARIS
+        )

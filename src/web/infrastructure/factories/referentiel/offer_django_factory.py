@@ -7,7 +7,7 @@ from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
 from referentiel.value_objects.verse import Verse
 
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import OfferModel, OfferStatus
 from infrastructure.django_apps.referentiel.models.offer_localisation import (
     OfferLocalisationModel,
 )
@@ -47,6 +47,11 @@ class OfferDjangoFactory(DjangoModelFactory):
     processing = False
     processed_at = None
     archived_at = None
+    status = factory.LazyAttribute(
+        lambda offer: (
+            OfferStatus.ARCHIVED if offer.archived_at else OfferStatus.PUBLISHED
+        )
+    )
 
     @classmethod
     def _build(cls, model_class, *args, **kwargs):

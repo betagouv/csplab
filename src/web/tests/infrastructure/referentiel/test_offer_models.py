@@ -1,6 +1,10 @@
+from datetime import UTC, datetime
+
 import pytest
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
+from infrastructure.django_apps.referentiel.models.offer import OfferStatus
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
@@ -10,6 +14,8 @@ from infrastructure.factories.ingestion.talentsoft_organisme_django_factory impo
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
 )
+
+NOW = datetime(2026, 12, 23, tzinfo=UTC)
 
 
 def test_offer_without_category_is_rejected(db):
@@ -101,3 +107,39 @@ def test_localisation_with_subdivision_inconsistent_with_country_is_rejected(
         transaction.atomic(),
     ):
         OfferDjangoFactory(localisations=[localisation])
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"status": "inconnu"},
+        {"status": OfferStatus.PUBLISHED, "archived_at": NOW},
+        {"status": OfferStatus.PUBLISHED, "unpublication_reason": "pause"},
+        {"status": OfferStatus.UNPUBLISHED},
+        {"status": OfferStatus.UNPUBLISHED, "unpublication_reason": "inconnu"},
+        {"status": OfferStatus.ARCHIVED},
+    ],
+)
+def test_offer_with_inconsistent_status_is_rejected(db, fields):
+    with (
+        pytest.raises(IntegrityError, match="offer_status_consistent"),
+        transaction.atomic(),
+    ):
+        OfferDjangoFactory(**fields)
+
+
+@pytest.mark.parametrize(
+    ("end_publication_date", "ended"),
+    [
+        (None, False),
+        (datetime(2026, 12, 22, 22, 59, tzinfo=UTC), True),
+        (datetime(2026, 12, 22, 23, 0, tzinfo=UTC), False),
+    ],
+)
+def test_publication_ends_after_the_last_day_in_paris(
+    monkeypatch, end_publication_date, ended
+):
+    monkeypatch.setattr(timezone, "now", lambda: datetime(2026, 12, 23, 12, tzinfo=UTC))
+    offer = OfferDjangoFactory.build(end_publication_date=end_publication_date)
+
+    assert offer.publication_ended is ended
