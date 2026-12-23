@@ -2,8 +2,19 @@ import re
 from collections.abc import Sequence
 from uuid import UUID, uuid4
 
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
-from django.db.models import Count, OuterRef, Prefetch, Q, Subquery, Value
+from django.db.models import (
+    Count,
+    Exists,
+    F,
+    Func,
+    OuterRef,
+    Prefetch,
+    Q,
+    Subquery,
+    Value,
+)
 from django.db.models.functions import Coalesce, Greatest
 from referentiel.value_objects.verse import Verse
 
@@ -30,6 +41,23 @@ def _count_subquery(queryset: models.QuerySet) -> Coalesce:
         ),
         0,
     )
+
+
+class _TreePath(Func):
+    output_field = ArrayField(models.TextField())
+    template = """(
+        WITH RECURSIVE tree (next_id, referentiels, path, height) AS (
+            SELECT %(expressions)s, ARRAY[]::text[], 0
+            UNION ALL
+            SELECT node.parent_id, referentiels,
+                ARRAY[node.nom::text, node.id::text] || path, height + 1
+            FROM organisme node
+            JOIN tree ON node.id = tree.next_id
+            WHERE node.supprime_le IS NULL AND node.referentiel = ANY(referentiels)
+                AND height < 10
+        )
+        SELECT path FROM tree ORDER BY height DESC LIMIT 1
+    )"""
 
 
 class OrganismeQuerySet(models.QuerySet):
@@ -101,6 +129,11 @@ class OrganismeQuerySet(models.QuerySet):
             return self
         return self.filter(siret__startswith="".join(siret.split()))
 
+    def by_partial_siret(self, siret: str | None) -> "OrganismeQuerySet":
+        if not siret:
+            return self
+        return self.filter(siret__contains="".join(siret.split()))
+
     def search(self, term: str | None) -> "OrganismeQuerySet":
         term = (term or "").strip()
         if len("".join(term.split())) < SEUIL_RECHERCHE:
@@ -114,6 +147,11 @@ class OrganismeQuerySet(models.QuerySet):
             return self
         return self.filter(localisation__department=department)
 
+    def by_departments(self, departments: Sequence[str] | None) -> "OrganismeQuerySet":
+        if not departments:
+            return self
+        return self.filter(localisation__department__in=departments)
+
     def by_referentiels(self, referentiels: Sequence[str]) -> "OrganismeQuerySet":
         return self.filter(referentiel__in=referentiels)
 
@@ -121,6 +159,21 @@ class OrganismeQuerySet(models.QuerySet):
         if not referentiel:
             return self
         return self.filter(referentiel=referentiel)
+
+    def descendants_of(self, parent: "OrganismeModel | None") -> "OrganismeQuerySet":
+        if parent is None:
+            return self
+        return self.filter(
+            parent_id__isnull=False, tree_path__contains=[str(parent.pk)]
+        ).exclude(pk=parent.pk)
+
+    def with_children(self) -> "OrganismeQuerySet":
+        children = OrganismeModel.objects.actives().filter(parent_id=OuterRef("pk"))
+        return self.filter(Exists(children))
+
+    def tree_order(self, referentiels: Sequence[str]) -> "OrganismeQuerySet":
+        value = Value(list(referentiels), ArrayField(models.TextField()))
+        return self.annotate(tree_path=_TreePath(F("pk"), value)).order_by("tree_path")
 
     def etapes_of(self, organisme_id) -> "OrganismeQuerySet":
         return self.filter(pk=organisme_id).only("id", "etapes")
