@@ -996,13 +996,14 @@ class ConversationDocumentSerializer(serializers.ModelSerializer):
 
 
 class ConversationMessageSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="id")
     content = serializers.CharField(source="contenu")
     author = serializers.CharField(source="auteur.get_full_name")
     documents = ConversationDocumentSerializer(source="pieces_jointes", many=True)
 
     class Meta:
         model = MessageModel
-        fields = ["content", "author", "created_at", "documents"]
+        fields = ["uuid", "content", "author", "created_at", "documents"]
 
 
 # ---------------------------------------------------------------------------
