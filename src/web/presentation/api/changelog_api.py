@@ -89,6 +89,10 @@ class FragmentError(ValueError):
         super().__init__(f"{path.name} : {' ; '.join(errors)}")
 
 
+# `Fragment.date` hides the `date` type from the fields that follow it.
+OptionalDate = date | None
+
+
 @dataclass(frozen=True)
 class Fragment:
     path: Path
@@ -100,7 +104,7 @@ class Fragment:
     entry: str
     subsections: tuple[tuple[str, str], ...]
     routes: tuple[str, ...] = ()
-    echeance: date | None = None
+    echeance: OptionalDate = None
 
     @property
     def slug(self) -> str:
