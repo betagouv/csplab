@@ -7,6 +7,9 @@
     <div class="fr-container fr-py-6w">
         {% dsfr_breadcrumb breadcrumb_data %}
         <h1>Sources</h1>
+        <p>
+            <a class="fr-link" href="{% url 'fret:organismes' %}">Consulter le référentiel des organismes</a>
+        </p>
         {% if table.content %}
             {% dsfr_table table %}
             {% if page_obj.paginator.num_pages > 1 %}

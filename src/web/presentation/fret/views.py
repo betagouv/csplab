@@ -1,11 +1,15 @@
 import logging
+from itertools import batched
 
 from django.conf import settings
 from django.http import Http404
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.utils.html import format_html
+from django.views.decorators.vary import vary_on_headers
 from django.views.generic import DetailView, ListView
+from referentiel.value_objects.department import Department
 
 from application.ingestion.errors.application_errors_ingestion import (
     OffreIntrouvable,
@@ -14,9 +18,13 @@ from application.ingestion.errors.application_errors_ingestion import (
 from application.ingestion.services.get_offer_by_source import get_offer_by_source
 from application.ingestion.services.get_source import get_source
 from application.ingestion.services.list_offers_by_source import list_offers_by_source
+from application.ingestion.services.list_public_organismes_tree import (
+    list_public_organismes_tree,
+)
 from application.ingestion.services.list_sources import list_sources
 from config.logger_names import LoggerName
 from presentation.commons.markdown import render_markdown
+from presentation.fret.forms import OrganismeFilterForm
 from presentation.fret.offre_rows import offre_rows
 
 logger = logging.getLogger(LoggerName.INGESTION.value)
@@ -147,6 +155,54 @@ class OffreDetailView(FretEnabledMixin, DetailView):
             table={
                 "caption": "Données de l'offre",
                 "content": offre_rows(offre),
+            },
+        )
+        return context
+
+
+def _department_label(organisme) -> str:
+    code = (organisme.localisation or {}).get("department")
+    return f"{Department.NAMES.get(code, code)} ({code})" if code else ""
+
+
+def _organisme_rows(organismes) -> list[dict]:
+    rows: dict[str, dict] = {}
+    for organisme in organismes:
+        for level, (name, organisme_id) in enumerate(batched(organisme.tree_path, 2)):
+            rows.setdefault(organisme_id, {"level": level, "name": name})
+        rows[str(organisme.pk)].update(
+            organisme=organisme, department=_department_label(organisme)
+        )
+    return list(rows.values())
+
+
+@method_decorator(
+    vary_on_headers("HX-Request", "HX-History-Restore-Request"), name="get"
+)
+class OrganismeListView(FretEnabledMixin, ListView):
+    template_name = "fret/organismes.html"
+    paginate_by = PAGINATE_BY
+
+    def get_template_names(self):
+        htmx = self.request.htmx
+        if htmx and not htmx.history_restore_request:
+            return [f"{self.template_name}#results"]
+        return [self.template_name]
+
+    def get_queryset(self):
+        self.form = OrganismeFilterForm(self.request.GET)
+        self.form.is_valid()
+        return list_public_organismes_tree(**self.form.cleaned_data)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            form=self.form,
+            rows=_organisme_rows(context["page_obj"]),
+            ticket_form_url=settings.CSPLAB_TICKET_FORM_URL,
+            breadcrumb_data={
+                "links": [{"url": reverse("fret:sources"), "title": "Sources"}],
+                "current": "Référentiel des organismes",
             },
         )
         return context

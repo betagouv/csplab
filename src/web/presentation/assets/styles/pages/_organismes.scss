@@ -1,0 +1,16 @@
+@use '../abstracts' as *;
+
+#checkboxes-id_departments {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.csplab-organisme {
+  @for $level from 1 through 5 {
+    &[data-level='#{$level}'] {
+      margin-left: ($level - 1) * $sp-3w;
+      padding-left: $sp-2w;
+      border-left: 2px solid var(--border-action-high-blue-france);
+    }
+  }
+}

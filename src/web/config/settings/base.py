@@ -370,6 +370,8 @@ ROBOTS_INDEXING = env.bool("ROBOTS_INDEXING")
 # FRET
 # ---------------------------------------
 FRET_ENABLED = env.bool("FRET_ENABLED")
+if FRET_ENABLED:
+    INSTALLED_APPS.append("widget_tweaks")
 
 # CSP
 # ---------------------------------------
