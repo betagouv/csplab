@@ -6,6 +6,12 @@ class AgentOrganismeRole(Enum):
     AGENT = "agent"
 
 
+class AgentOffreRole(Enum):
+    PUBLICATEUR = "publicateur"
+    REDACTEUR = "redacteur"
+    LECTEUR = "lecteur"
+
+
 class AgentRecrutementRole(Enum):
     RESPONSABLE = "responsable"
     RECRUTEUR = "recruteur"
