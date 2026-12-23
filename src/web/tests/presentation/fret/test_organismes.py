@@ -1,4 +1,7 @@
 from http import HTTPStatus
+from io import BytesIO
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 import pytest
 from django.urls import reverse
@@ -6,9 +9,10 @@ from django.urls import reverse
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
-from presentation.fret.views import PAGINATE_BY
+from presentation.fret.views import EXPORT_HEADER, PAGINATE_BY
 
 URL = reverse("fret:organismes")
+EXPORT_URL = reverse("fret:organismes_export")
 
 
 def _organisme(**kwargs):
@@ -32,10 +36,11 @@ def _rows(response):
     ]
 
 
-def test_page_is_not_found_when_fret_is_disabled(client, db, settings):
+@pytest.mark.parametrize("url", [URL, EXPORT_URL])
+def test_pages_are_not_found_when_fret_is_disabled(client, db, settings, url):
     settings.FRET_ENABLED = False
 
-    assert client.get(URL).status_code == HTTPStatus.NOT_FOUND
+    assert client.get(url).status_code == HTTPStatus.NOT_FOUND
 
 
 def test_anonymous_sees_organismes_under_their_parent(client, ministry, archives):
@@ -148,3 +153,43 @@ def test_unknown_filter_value_is_ignored_with_an_error(client, ministry):
 
 def test_page_links_to_the_ticket_form(client, db, settings):
     assert settings.CSPLAB_TICKET_FORM_URL in client.get(URL).content.decode()
+
+
+def test_export_contains_every_filtered_organisme_as_text(client, ministry):
+    for index in range(PAGINATE_BY + 1):
+        _organisme(nom=f"=Service {index}", parent_id=ministry.id)
+    leading_zero = _organisme(
+        nom="=1+1",
+        siret="00580017900016",
+        parent_id=ministry.id,
+        localisation={"department": "2B"},
+    )
+
+    response = client.get(EXPORT_URL, {"name": "="})
+
+    assert response["Content-Disposition"] == 'attachment; filename="organismes.xlsx"'
+    with ZipFile(BytesIO(response.getvalue())) as workbook:
+        sheet = ElementTree.fromstring(  # noqa: S314
+            workbook.read("xl/worksheets/sheet1.xml")
+        )
+    header, *rows = [
+        ["".join(cell.itertext()) for cell in row]
+        for row in sheet.iterfind(".//{*}row")
+    ]
+    assert header == EXPORT_HEADER
+    assert len(rows) == PAGINATE_BY + 2
+    assert [
+        leading_zero.nom,
+        "00580017900016",
+        "FPE",
+        "DILA",
+        "Haute-Corse (2B)",
+        "2",
+        ministry.nom,
+    ] in rows
+
+
+def test_export_link_keeps_the_filters(client, ministry):
+    response = client.get(URL, {"name": "culture"})
+
+    assert f"{EXPORT_URL}?name=culture" in response.content.decode()

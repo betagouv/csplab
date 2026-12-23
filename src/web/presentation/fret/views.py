@@ -1,8 +1,10 @@
 import logging
+from io import BytesIO
 from itertools import batched
 
+import xlsxwriter
 from django.conf import settings
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
@@ -30,6 +32,15 @@ from presentation.fret.offre_rows import offre_rows
 logger = logging.getLogger(LoggerName.INGESTION.value)
 
 PAGINATE_BY = 50
+EXPORT_HEADER = [
+    "Nom",
+    "SIRET",
+    "Versant",
+    "Référentiel",
+    "Département",
+    "Niveau",
+    "Organismes parents",
+]
 
 
 class FretEnabledMixin:
@@ -206,3 +217,30 @@ class OrganismeListView(FretEnabledMixin, ListView):
             },
         )
         return context
+
+
+class OrganismeExportView(OrganismeListView):
+    def get(self, request, *args, **kwargs):
+        content = BytesIO()
+        with xlsxwriter.Workbook(
+            content, {"constant_memory": True, "strings_to_formulas": False}
+        ) as workbook:
+            sheet = workbook.add_worksheet("Organismes")
+            sheet.write_row(0, 0, EXPORT_HEADER)
+            for index, organisme in enumerate(self.get_queryset().iterator(), 1):
+                ancestors = organisme.ancestor_path[::2]
+                sheet.write_row(
+                    index,
+                    0,
+                    [
+                        organisme.nom,
+                        organisme.siret,
+                        organisme.versant,
+                        organisme.referentiel,
+                        _department_label(organisme),
+                        len(ancestors) + 1,
+                        " > ".join(ancestors),
+                    ],
+                )
+        content.seek(0)
+        return FileResponse(content, as_attachment=True, filename="organismes.xlsx")
