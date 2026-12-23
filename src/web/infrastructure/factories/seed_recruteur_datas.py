@@ -460,6 +460,8 @@ def _delete_seed_data() -> None:
 
 
 def seed_recruteur_datas(force: bool = False) -> dict:
+    if os.environ.get("SCALEWAY_ENV") == "prod":
+        return {"status": "production"}
     if UserModel.objects.filter(email=_SEED_SENTINEL_EMAIL).exists():
         if not force:
             return {"status": "already_seeded"}

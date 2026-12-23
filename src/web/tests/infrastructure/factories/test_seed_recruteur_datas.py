@@ -2,7 +2,9 @@ import secrets
 from uuid import UUID
 
 import filetype
+import pytest
 from django.contrib.auth import authenticate
+from django.core.management import CommandError, call_command
 from django.db import models
 
 from domain.candidate.value_objects.statut_candidature import StatutCandidature
@@ -35,6 +37,22 @@ SEED_EMAILS = [
 
 
 class TestSeedRecruteurDatas:
+    def test_refuses_to_run_in_production(self, db, monkeypatch):
+        seed_recruteur_datas()
+        ids_before = set(
+            UserModel.objects.filter(email__in=SEED_EMAILS).values_list("pk", flat=True)
+        )
+        monkeypatch.setenv("SCALEWAY_ENV", "prod")
+
+        with pytest.raises(CommandError, match="production"):
+            call_command("seed_recruteur_datas", "--force")
+
+        ids_after = set(
+            UserModel.objects.filter(email__in=SEED_EMAILS).values_list("pk", flat=True)
+        )
+        assert ids_after == ids_before
+        assert len(ids_before) == len(SEED_EMAILS)
+
     def test_accounts_log_in_with_the_configured_password(self, db, monkeypatch):
         password = secrets.token_urlsafe()
         monkeypatch.setenv("SEED_USER_PASSWORD", password)
