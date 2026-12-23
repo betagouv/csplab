@@ -77,6 +77,18 @@ for var in DB_BACKUP_SCALINGO_API_TOKEN DB_BACKUP_SCALINGO_POSTGRESQL_ADDON_ID D
   fi
 done
 
+# `scalingo login` hides a revoked token behind an unclear error: check it first.
+token_status=$(printf 'user = ":%s"\n' "$DB_BACKUP_SCALINGO_API_TOKEN" |
+  curl -sS -K - -o /dev/null -w '%{http_code}' -X POST https://auth.scalingo.com/v1/tokens/exchange || true)
+if [[ "$token_status" == "401" ]]; then
+  echo "❌ DB_BACKUP_SCALINGO_API_TOKEN no longer exists (HTTP 401 from auth.scalingo.com): it was revoked, expired, or its owner lost their Scalingo access." >&2
+  echo "   A csplab-ops member creates an API token on their Scalingo account and stores it as DB_BACKUP_SCALINGO_API_TOKEN in Scaleway Secret Manager (/${SERVICE}/${SCALEWAY_ENV:-<env>})." >&2
+  if [[ -n "${CRON_REPORT_REASON_FILE:-}" ]]; then
+    echo scalingo_token_revoked >"$CRON_REPORT_REASON_FILE"
+  fi
+  exit 1
+fi
+
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
 

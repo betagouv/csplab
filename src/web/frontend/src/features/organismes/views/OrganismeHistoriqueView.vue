@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import ActivityHistorySection from '@/features/activities/components/ActivityHistorySection.vue'
 import { useOrganismeActivities } from '../composables/useOrganismeActivities'
 
@@ -7,6 +8,11 @@ const props = defineProps<{
 }>()
 
 const { page, activities, count, pending, error } = useOrganismeActivities(() => props)
+
+const scope = computed(() => ({
+  organismeUuid: props.organismeUuid,
+  canCustomizeRecrutementEtapes: true,
+}))
 </script>
 
 <template>
@@ -16,6 +22,7 @@ const { page, activities, count, pending, error } = useOrganismeActivities(() =>
     description="Retrouvez les actions effectuées dans l'ATS pour assurer la traçabilité des modifications, des accès et des opérations réalisées par les utilisateurs."
     empty-title="Aucune activité sur cet organisme."
     context="organisme"
+    :scope="scope"
     :activities="activities"
     :count="count"
     :pending="pending"

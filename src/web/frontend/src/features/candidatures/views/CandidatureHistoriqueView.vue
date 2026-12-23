@@ -5,6 +5,7 @@ import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import ActivityList from '@/features/activities/components/ActivityList.vue'
 import { pluralize } from '@/utils/format'
+import { useActivityLinkScope } from '../composables/useActivityLinkScope'
 import { useCandidatureActivites } from '../composables/useCandidatureActivites'
 import { ACTIVITIES_EMPTY_TITLE } from '../constants/candidature'
 
@@ -17,6 +18,8 @@ const HISTORIQUE_SKELETON_COUNT = 5
 const { activites, total, pending, error } = useCandidatureActivites(() => props.candidature)
 
 const showSkeleton = useMinimumPending(pending)
+
+const { scope } = useActivityLinkScope(() => props.candidature)
 
 const title = computed(() => `${total.value} ${pluralize(total.value, 'activité récente', 'activités récentes')}`)
 </script>
@@ -42,6 +45,7 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'activité
       :skeleton-count="HISTORIQUE_SKELETON_COUNT"
       :empty-title="ACTIVITIES_EMPTY_TITLE"
       context="candidature"
+      :scope="scope"
     />
   </section>
 </template>

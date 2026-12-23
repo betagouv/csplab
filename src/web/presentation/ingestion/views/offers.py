@@ -22,9 +22,6 @@ from application.ingestion.interfaces.archive_offer_by_reference_input import (
 )
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
 from application.ingestion.services.list_offers import list_offers
-from application.ingestion.services.offer_references import (
-    unknown_generated_references,
-)
 from application.ingestion.services.offres_par_source import list_source_offers
 from application.ingestion.services.source_has_feature import source_has_feature
 from application.ingestion.services.upsert_offers import upsert_offers
@@ -76,13 +73,22 @@ UNKNOWN_GENERATED_REFERENCE = (
     "format CSP-AAAA-NNNNNN sont générées par CSPLab : utilisez `auto` pour créer "
     "une offre."
 )
+DUPLICATED_REFERENCE = (
+    "Cette référence figure plusieurs fois dans l'envoi : aucune de ces offres n'a "
+    "été enregistrée. Envoyez chaque référence une seule fois."
+)
 UNREADABLE_OFFER = "Erreur inattendue : l'offre n'a pas été enregistrée."
 
 STATUTS_OFFRE = {"created": "creee", "updated": "mise_a_jour"}
+REJECTED_REFERENCE_ERRORS = {
+    "duplicated": DUPLICATED_REFERENCE,
+    "unknown_generated": UNKNOWN_GENERATED_REFERENCE,
+}
 
 LIST_OFFERS_DEFAULT_FIELDS = (
     "reference,source_id,titre,organisation,organisation_siret,versant,categories,"
-    "nature_offre,type_contrat,vacance_poste,profession,url_offre,localisation,"
+    "nature_offre,type_contrat,vacance_poste,nombre_postes,profession,url_offre,"
+    "localisation,"
     "debut_publication,fin_publication,debut_contrat,fin_candidature,"
     "debut_vacance_poste,date_archivage,"
     "conditions{salaire_titulaire,salaire_contractuel}"
@@ -377,37 +383,38 @@ class OffersUpsertView(PublicApiMixin, APIView):
                     }
                 )
 
-        unknown = unknown_generated_references(
-            source_id, [pending.offer.reference for pending in valid_offers]
-        )
-        if unknown:
-            kept = []
-            for index, pending in zip(valid_indexes, valid_offers, strict=True):
-                if pending.offer.reference in unknown:
+        try:
+            sent_references = [
+                str(reference).strip()
+                for offer_data in request.data["offres"]
+                if isinstance(identification := offer_data.get("identification"), dict)
+                and isinstance(
+                    reference := identification.get("reference"), str | int | float
+                )
+                and not isinstance(reference, bool)
+            ]
+            result = upsert_offers(
+                source_id, valid_offers, request.user, sent_references
+            )
+            offres = []
+            for index, outcome in zip(valid_indexes, result["offres"], strict=True):
+                if outcome["statut"] in REJECTED_REFERENCE_ERRORS:
+                    message = REJECTED_REFERENCE_ERRORS[outcome["statut"]]
                     errors.append(
                         {
                             "index": index,
                             "offre": request.data["offres"][index]["identification"],
-                            "error": {"reference": [UNKNOWN_GENERATED_REFERENCE]},
+                            "error": {"reference": [message]},
                         }
                     )
-                else:
-                    kept.append((index, pending))
-            valid_indexes = [index for index, _ in kept]
-            valid_offers = [pending for _, pending in kept]
-
-        try:
-            result = upsert_offers(source_id, valid_offers, request.user)
-            offres = [
-                {
-                    "index": index,
-                    "reference": offer_status["reference"],
-                    "statut": STATUTS_OFFRE[offer_status["statut"]],
-                }
-                for index, offer_status in zip(
-                    valid_indexes, result["offres"], strict=True
+                    continue
+                offres.append(
+                    {
+                        "index": index,
+                        "reference": outcome["reference"],
+                        "statut": STATUTS_OFFRE[outcome["statut"]],
+                    }
                 )
-            ]
             return Response(
                 {
                     "creees": result["created"],

@@ -150,6 +150,12 @@ class AuditDetailCause(models.TextChoices):
     REVOCATION = "revocation", "Révocation du membre"
 
 
+class AuditChangedField(models.TextChoices):
+    NAME = "nom", "Nom"
+    VERSANT = "versant", "Versant"
+    GESTION_ATS = "gestion_ats", "Gestion dans l'ATS"
+
+
 class AuditEventType(models.TextChoices):
     CANDIDATURE_ETAPES = "candidature_etapes", "Étapes des candidatures"
     MESSAGES = "messages", "Messages"
@@ -207,10 +213,8 @@ ACTIONS_BY_EVENT_TYPE: dict[AuditEventType, frozenset[AuditAction]] = {
             AuditAction.ETAPE_RENAMED,
             AuditAction.ETAPE_REORDERED,
             AuditAction.ETAPE_DELETED,
-            AuditAction.RECRUTEMENT_ETAPES_UPDATED,
             AuditAction.RECRUTEMENT_ETAPES_RESET,
             AuditAction.ORGANISME_ETAPES_INITIALIZED,
-            AuditAction.ORGANISME_ETAPES_UPDATED,
             AuditAction.ORGANISME_CREATED,
             AuditAction.ORGANISME_UPDATED,
         }

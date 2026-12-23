@@ -10,7 +10,12 @@ from application.identite.context_services.permission_service import (
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.value_objects.permission_action import PermissionAction
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditChangedField,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -37,6 +42,24 @@ def update_organisme(
             )
         except OrganismeModel.DoesNotExist as error:
             raise OrganismeNexistePas(str(organisme_id)) from error
+
+        # NULL means "no", as in the list of organismes
+        old_values = {
+            AuditChangedField.NAME: organisme.nom,
+            AuditChangedField.VERSANT: organisme.versant,
+            AuditChangedField.GESTION_ATS: bool(organisme.gestion_ats),
+        }
+        new_values = {
+            AuditChangedField.NAME: nom,
+            AuditChangedField.VERSANT: versant.value,
+            AuditChangedField.GESTION_ATS: gestion_ats,
+        }
+        changed_fields = [
+            field for field, value in new_values.items() if old_values[field] != value
+        ]
+        if not changed_fields:
+            return organisme
+
         organisme.nom = nom
         organisme.versant = versant.value
         organisme.gestion_ats = gestion_ats
@@ -56,5 +79,6 @@ def update_organisme(
             object_type=ObjectType.ORGANISME,
             object_id=organisme.id,
             action=AuditAction.ORGANISME_UPDATED,
+            details={"changed_fields": changed_fields},
         )
     return organisme

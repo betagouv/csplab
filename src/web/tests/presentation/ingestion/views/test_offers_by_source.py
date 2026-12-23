@@ -190,6 +190,7 @@ class TestOffersBySourceViewDbVerified:
                 "nature_offre": None,
                 "type_contrat": None,
                 "vacance_poste": None,
+                "nombre_postes": 1,
                 "profession": {
                     "referentiel": None,
                     "domaine": None,
@@ -245,7 +246,8 @@ class TestOffersBySourceViewDbVerified:
             job_vacancy_date=datetime(2024, 7, 1, tzinfo=UTC),
             offer_nature=OfferNature.TERRITORIAL.value,
             contract_kind=ContractKind.CDD_CDI.name,
-            job_vacancy="1",
+            job_vacancy="VACANT",
+            position_count=3,
             offer_url=HttpUrl("https://exemple.gouv.fr/offres/e2e-1"),
             application_url=HttpUrl("https://exemple.gouv.fr/candidature/e2e-1"),
             location_label="Paris",
@@ -287,6 +289,7 @@ class TestOffersBySourceViewDbVerified:
                 "nature_offre": offer.offer_nature,
                 "type_contrat": ContractKind.CDD_CDI.value,
                 "vacance_poste": offer.job_vacancy,
+                "nombre_postes": offer.position_count,
                 "profession": {
                     "referentiel": "RMFPv2",
                     "domaine": metier.domaine_fonctionnel_code,
