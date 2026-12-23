@@ -10,7 +10,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { formatElapsedTime } from '@/utils/date'
 import { formatPersonName } from '@/utils/format'
-import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE } from '../constants/activity'
+import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE, SYSTEM_AUTHOR } from '../constants/activity'
 import { activityLocation } from '../utils/activityLocation'
 import { activityPhrase } from '../utils/activityPhrase'
 
@@ -38,6 +38,9 @@ function icon(activity: Activity): string {
 }
 
 function author(activity: Activity): string {
+  if (activity.actor_type === 'system') {
+    return SYSTEM_AUTHOR
+  }
   return formatPersonName({ prenom: activity.utilisateur_prenom, nom: activity.utilisateur_nom })
 }
 </script>
@@ -86,7 +89,7 @@ function author(activity: Activity): string {
     >
       <li
         v-for="activity in activities"
-        :key="`${activity.event_name}-${activity.occurred_at}`"
+        :key="`${activity.event_name}-${activity.object_id}-${activity.occurred_at}`"
         class="activity-list__item"
       >
         <span class="activity-list__icon">
