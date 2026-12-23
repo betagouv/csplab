@@ -1,0 +1,60 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /src/web
+    schedule:
+      interval: weekly
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build(tooling)
+    # leaves time to spot a compromised package
+    cooldown:
+      default-days: 7
+    ignore:
+      # follows the Node version of mise.toml
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # package.json only allows its patches
+      - dependency-name: reka-ui
+        update-types: ["version-update:semver-minor"]
+      # vue-tsc and typescript-eslint need the JS API that TypeScript 7 removes
+      - dependency-name: typescript
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # version 2 requires Vite DevTools
+      - dependency-name: "@pinia/colada-devtools"
+        update-types: ["version-update:semver-major"]
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+      vue:
+        update-types: [major]
+        patterns: [vue, vue-router, vue-tsc, vue-component-meta, pinia, "@pinia/*", "@unhead/vue"]
+      vite:
+        update-types: [major]
+        patterns: [vite, vite-plugin-checker, "@vitejs/*"]
+      vitest:
+        update-types: [major]
+        patterns: [vitest, "@vitest/*", jsdom, "@stryker-mutator/*"]
+      msw:
+        update-types: [major]
+        patterns: [msw, openapi-msw]
+      storybook:
+        update-types: [major]
+        patterns: [storybook, "@storybook/*", eslint-plugin-storybook]
+      eslint:
+        update-types: [major]
+        patterns: [eslint, "eslint-plugin-*", "@antfu/eslint-config"]
+      drag-and-drop:
+        update-types: [major]
+        patterns: ["@atlaskit/*"]
+      iconify:
+        update-types: [major]
+        patterns: ["@iconify/*", "@iconify-icons/*"]
+      openapi:
+        update-types: [major]
+        patterns: [openapi-fetch, openapi-typescript]

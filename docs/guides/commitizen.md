@@ -6,6 +6,7 @@
 
 - Au commit, le hook `commit-msg` vérifie le message.
 - Sur une PR, la CI vérifie le titre. À la fusion, GitHub reprend ce titre, ou le message du commit quand la PR n'en a qu'un.
+- La CI ne vérifie pas le titre des PR de [Dependabot](pnpm.md), qu'il écrit en anglais.
 - À la publication, [git-cliff](https://git-cliff.org/docs/) range le changelog à partir de ces messages, selon `src/web/cliff.toml`.
 
 `mise x -- cz commit` pose les questions une par une et compose le message. `mise x --` lance `cz` à la version installée par [mise](mise.md).
