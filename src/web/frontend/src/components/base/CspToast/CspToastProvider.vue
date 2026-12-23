@@ -4,6 +4,7 @@ import {
   ToastProvider,
   ToastViewport,
 } from 'reka-ui'
+import { onMounted, onUnmounted, useTemplateRef } from 'vue'
 
 export interface CspToastProviderProps {
   label?: string
@@ -18,6 +19,17 @@ withDefaults(defineProps<CspToastProviderProps>(), {
   swipeDirection: 'right',
   disableSwipe: false,
 })
+
+const viewport = useTemplateRef<InstanceType<typeof ToastViewport>>('viewport')
+
+// A modal drawer listens for focus events on the document to bring back any focus that leaves it.
+function letFocusEnterViewport(event: FocusEvent): void {
+  if (viewport.value?.$el.contains(event.relatedTarget)) {
+    event.stopPropagation()
+  }
+}
+onMounted(() => document.addEventListener('focusout', letFocusEnterViewport, { capture: true }))
+onUnmounted(() => document.removeEventListener('focusout', letFocusEnterViewport, { capture: true }))
 </script>
 
 <template>
@@ -30,7 +42,13 @@ withDefaults(defineProps<CspToastProviderProps>(), {
     <slot />
 
     <ToastPortal>
-      <ToastViewport class="csp-toast-viewport" />
+      <!-- A modal drawer hides the rest of the page from screen readers, except aria-live elements. -->
+      <ToastViewport
+        ref="viewport"
+        class="csp-toast-viewport"
+        aria-live="off"
+        @focusin.stop
+      />
     </ToastPortal>
   </ToastProvider>
 </template>
@@ -50,5 +68,6 @@ withDefaults(defineProps<CspToastProviderProps>(), {
   padding: 0;
   list-style: none;
   outline: none;
+  pointer-events: auto;
 }
 </style>

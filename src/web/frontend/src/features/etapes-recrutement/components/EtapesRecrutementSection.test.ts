@@ -114,7 +114,7 @@ describe('etapesRecrutementSection', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
     await submitName(user, 'Test technique', 'Ajouter')
 
-    expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'étape a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'étape a échoué' })).toBeInTheDocument()
     const dialog = screen.getByRole('dialog', { name: 'Ajouter une étape' })
     expect(within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })).toHaveValue('Test technique')
     expect(displayedNoms()).toEqual(ETAPES.map(({ nom }) => nom))
@@ -140,7 +140,7 @@ describe('etapesRecrutementSection', () => {
     await chooseAction(user, ENTRETIEN, 'Renommer')
     await submitName(user, 'Entretien RH', 'Renommer')
 
-    expect(await screen.findByRole('heading', { name: 'Le renommage de l\'étape a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Le renommage de l\'étape a échoué' })).toBeInTheDocument()
     const dialog = screen.getByRole('dialog', { name: 'Renommer l\'étape' })
     expect(within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })).toHaveValue('Entretien RH')
   })
@@ -164,7 +164,7 @@ describe('etapesRecrutementSection', () => {
     await confirmDeletion(user, ENTRETIEN)
 
     expect(await screen.findByText(REFUSAL_REASON)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'La suppression de l\'étape a échoué', hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'La suppression de l\'étape a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Supprimer l\'étape' })).toBeInTheDocument()
     expect(displayedNoms()).toEqual(ETAPES.map(({ nom }) => nom))
   })
@@ -251,7 +251,7 @@ describe('etapesRecrutementSection', () => {
 
     await confirmReset(user)
 
-    expect(await screen.findByRole('heading', { name: 'La réinitialisation des étapes a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La réinitialisation des étapes a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Réinitialiser les étapes' })).toBeInTheDocument()
     expect(displayedNoms()).toEqual(ETAPES.map(({ nom }) => nom))
   })

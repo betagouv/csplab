@@ -140,7 +140,7 @@ describe('equipeRecrutementView', () => {
     await searchNewAgent(user)
     await user.click(await screen.findByRole('button', { name: 'Ajouter le membre' }))
 
-    expect(await screen.findByRole('heading', { name: 'L\'ajout du membre a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'L\'ajout du membre a échoué' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })
 
@@ -206,7 +206,7 @@ describe('equipeRecrutementView', () => {
     await chooseAction(user, 'Retirer de l\'équipe')
     await user.click(await screen.findByRole('button', { name: 'Retirer de l’équipe' }))
 
-    expect(await screen.findByRole('heading', { name: 'Cet agent ne fait plus partie de l\'équipe', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Cet agent ne fait plus partie de l\'équipe' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })
 
