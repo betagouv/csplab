@@ -40,6 +40,7 @@ Un refus de lecture répond aussi 404, avec le même corps qu'un organisme absen
 |---|---|---|
 | `siret_already_exists` | 409 | `OrganismeSiretExisteDeja` |
 | `agent_already_attached` | 409 | `AgentDejaRattache` |
+| `agent_revoked` | 409 | `AgentOrganismeRevoque` |
 
 Un SIRET invalide n'a pas de code propre : `CreateOrganismeSerializer` répond `invalid`, avec `fields.siret`.
 
