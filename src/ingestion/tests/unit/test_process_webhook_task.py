@@ -288,7 +288,7 @@ def test_no_retry_on_value_error(mock_get_container, mock_retry):
 def sentry_events():
     events: list = []
     sentry_sdk.init(
-        dsn="https://key@o123.ingest.sentry.io/123",
+        dsn="https://key@example.com/123",
         integrations=[CeleryIntegration()],
         default_integrations=False,
         transport=events.append,

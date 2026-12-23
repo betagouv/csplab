@@ -85,7 +85,7 @@ export function candidatureDetail(candidatureUuid: string): CandidatureDetail {
   const candidature = etape.candidatures.find(({ uuid }) => uuid === candidatureUuid)!
   return {
     uuid: candidatureUuid,
-    candidat: { ...candidature.candidat, email: 'candidat@example.fr' },
+    candidat: { ...candidature.candidat, email: 'candidat@example.com' },
     recrutement_intitule: 'Chargé de mission',
     etapes: KANBAN_COLUMNS.map(({ uuid, nom }) => ({ uuid, nom })),
     etape_actuelle: { uuid: etape.uuid, nom: etape.nom },

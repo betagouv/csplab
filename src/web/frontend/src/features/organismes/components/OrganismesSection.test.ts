@@ -36,7 +36,7 @@ const INVITATION: AgentSummary = {
   uuid: 'aaaaaaaa-0002-0002-0002-000000000002',
   prenom: '',
   nom: '',
-  email: 'paul.bernard@example.gouv.fr',
+  email: 'paul.bernard@example.com',
   pending: true,
 }
 

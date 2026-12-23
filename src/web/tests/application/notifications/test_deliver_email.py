@@ -30,7 +30,7 @@ TEMPLATE_PARAMS = {"organisme_name": "DINUM", "url": "https://csplab.example/x"}
 @pytest.fixture(name="sent_email")
 def sent_email_fixture(db):
     return SentEmailDjangoFactory(
-        recipient="agent@beta.gouv.fr", template_params=TEMPLATE_PARAMS
+        recipient="agent@example.com", template_params=TEMPLATE_PARAMS
     )
 
 
@@ -47,7 +47,7 @@ def test_sends_rendered_email_and_records_scaleway_id(sent_email, scaleway_api):
     assert sent_email.scaleway_email_id == scaleway_email_id
     assert sent_email.sent_at is not None
     payload = json.loads(scaleway_api.call_args.kwargs["data"])
-    assert payload["to"] == [{"email": "agent@beta.gouv.fr"}]
+    assert payload["to"] == [{"email": "agent@example.com"}]
     assert payload["subject"] == "Invitation à rejoindre DINUM"
     assert "https://csplab.example/x" in payload["html"]
 

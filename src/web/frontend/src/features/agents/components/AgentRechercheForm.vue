@@ -54,7 +54,7 @@ function handleSearch(value: string): void {
     :label="label"
     hint="Saisissez le courriel complet du compte."
     name="email"
-    placeholder="prenom.nom@exemple.gouv.fr"
+    placeholder="prenom.nom@example.com"
     :disabled="searching"
     :error="Boolean(error)"
     :error-message="error"

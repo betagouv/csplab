@@ -8,7 +8,7 @@ export const MEMBRE_EQUIPE: MembreEquipe = {
   nom: 'Dupont',
   prenom: 'Jeanne',
   poste: 'Responsable recrutement',
-  email: 'jeanne.dupont@example.gouv.fr',
+  email: 'jeanne.dupont@example.com',
   pending: false,
   recrutement_role: 'recruteur',
   tags: [],

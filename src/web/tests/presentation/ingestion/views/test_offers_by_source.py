@@ -258,8 +258,8 @@ class TestOffersBySourceViewDbVerified:
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "Jean Dupont : jean.dupont@example.gouv.fr",
-                    "emails": ["jean.dupont@example.gouv.fr"],
+                    "texte": "Jean Dupont : jean.dupont@example.com",
+                    "emails": ["jean.dupont@example.com"],
                 }
             ],
             beginning_date=datetime(2024, 6, 1, tzinfo=UTC),
@@ -315,8 +315,8 @@ class TestOffersBySourceViewDbVerified:
                 "contacts": [
                     {
                         "role": "principal",
-                        "texte": "Jean Dupont : jean.dupont@example.gouv.fr",
-                        "emails": ["jean.dupont@example.gouv.fr"],
+                        "texte": "Jean Dupont : jean.dupont@example.com",
+                        "emails": ["jean.dupont@example.com"],
                     }
                 ],
                 "debut_publication": "2024-01-15T00:00:00Z",

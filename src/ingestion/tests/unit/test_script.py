@@ -7,7 +7,7 @@ from infrastructure.observability.script import run_script
 def test_run_script_initializes_sentry_then_runs_coroutine(
     mock_sentry_init, monkeypatch
 ):
-    monkeypatch.setenv("SENTRY_DSN", "https://key@o123.ingest.sentry.io/123")
+    monkeypatch.setenv("SENTRY_DSN", "https://key@example.com/123")
     job = AsyncMock()
 
     run_script(job())

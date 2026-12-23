@@ -74,7 +74,7 @@ describe('candidaturePanelView', () => {
     expect(await within(panel).findByRole('heading', { name: 'Alice Dupont' })).toBeInTheDocument()
     expect(within(panel).getByText('Chargé de mission')).toBeInTheDocument()
     expect(within(panel).getByText(/Candidature il y a \d+ jours/)).toBeInTheDocument()
-    expect(within(panel).getByText('candidat@example.fr')).toBeInTheDocument()
+    expect(within(panel).getByText('candidat@example.com')).toBeInTheDocument()
     expect(within(panel).getByText('Réception des candidatures')).toBeInTheDocument()
   })
 

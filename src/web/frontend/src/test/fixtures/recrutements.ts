@@ -2,7 +2,7 @@ import type { AgentSummary } from '@/features/agents/types'
 import type { RecrutementsActifs, RecrutementsArchives } from '@/features/recrutements/types'
 
 export function responsable(prenom: string, nom: string): AgentSummary {
-  const email = `${prenom}.${nom}@example.gouv.fr`.toLowerCase()
+  const email = `${prenom}.${nom}@example.com`.toLowerCase()
   return { uuid: `agent-${email}`, prenom, nom, email, pending: false }
 }
 

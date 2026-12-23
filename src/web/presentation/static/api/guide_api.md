@@ -624,13 +624,13 @@ Exemple :
 "contacts": [
   {
     "role": "principal",
-    "texte": "Camille Martin, cheffe du bureau RH : camille.martin@exemple.gouv.fr",
-    "emails": ["camille.martin@exemple.gouv.fr"]
+    "texte": "Camille Martin, cheffe du bureau RH : camille.martin@example.com",
+    "emails": ["camille.martin@example.com"]
   },
   {
     "role": "autre",
-    "texte": "recrutement@exemple.gouv.fr",
-    "emails": ["recrutement@exemple.gouv.fr"]
+    "texte": "recrutement@example.com",
+    "emails": ["recrutement@example.com"]
   }
 ]
 ```

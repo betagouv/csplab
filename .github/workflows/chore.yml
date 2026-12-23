@@ -22,6 +22,10 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-mise
+      - name: Check the absence of personal data and dumps
+        run: |
+          uvx pytest@9.2.0 .github/scripts
+          python3 .github/scripts/check_personal_data.py
       - name: Check every file with hk
         run: mise run lint:files
       - name: Check absence of fixup commits

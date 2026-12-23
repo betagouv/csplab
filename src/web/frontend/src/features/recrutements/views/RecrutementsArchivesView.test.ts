@@ -11,7 +11,7 @@ describe('recrutementsArchivesView', () => {
   it('shows the responsables apart from their invitations', async () => {
     const [archive] = RECRUTEMENTS_ARCHIVES
     server.use(recrutementsArchives([
-      { ...archive, responsables: [responsable('Camille', 'Durand'), invitation('paul.bernard@example.gouv.fr')] },
+      { ...archive, responsables: [responsable('Camille', 'Durand'), invitation('paul.bernard@example.com')] },
     ]))
     await renderWithApp(RecrutementsArchivesView, { props: { organismeUuid: ORGANISME_UUID } })
 

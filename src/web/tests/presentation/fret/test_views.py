@@ -217,8 +217,8 @@ class TestOffreDetailView:
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "jean.dupont@exemple.gouv.fr",
-                    "emails": ["jean.dupont@exemple.gouv.fr"],
+                    "texte": "jean.dupont@example.com",
+                    "emails": ["jean.dupont@example.com"],
                 }
             ],
             location_label="Paris",
@@ -239,7 +239,7 @@ class TestOffreDetailView:
             "ERNUM001",
             "https://exemple.gouv.fr/offres/1",
             "Master",
-            "Personne à contacter : jean.dupont@exemple.gouv.fr",
+            "Personne à contacter : jean.dupont@example.com",
             "Paris",
             "15/05/2024",
             f"Mairie de Test ({organisme.entity_code})",
@@ -296,13 +296,13 @@ class TestOffreDetailView:
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "Camille Martin <RH> : a@exemple.gouv.fr ; 01 23 45",
-                    "emails": ["a@exemple.gouv.fr"],
+                    "texte": "Camille Martin <RH> : a@example.com ; 01 23 45",
+                    "emails": ["a@example.com"],
                 },
                 {
                     "role": "autre",
                     "texte": "Bureau RH",
-                    "emails": ["b@exemple.gouv.fr"],
+                    "emails": ["b@example.com"],
                 },
             ],
         )
@@ -310,11 +310,11 @@ class TestOffreDetailView:
         content = client.get(self.url(source, offer)).content.decode()
 
         assert (
-            "Personne à contacter : Camille Martin &lt;RH&gt; : a@exemple.gouv.fr"
+            "Personne à contacter : Camille Martin &lt;RH&gt; : a@example.com"
             " ; 01 23 45<br>"
-            "E-mails : a@exemple.gouv.fr<br>"
+            "E-mails : a@example.com<br>"
             "Autre personne à contacter : Bureau RH<br>"
-            "E-mails : b@exemple.gouv.fr"
+            "E-mails : b@example.com"
         ) in content
         assert "mailto:" not in content
         assert "&quot;texte&quot;" not in content  # plus de JSON brut

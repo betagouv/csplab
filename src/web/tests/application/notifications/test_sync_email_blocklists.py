@@ -36,15 +36,15 @@ def _blocklist(email: str, type_: str, ends_at=None, blocklist_id=None):
 def test_copies_scaleway_blocklists(db, api):
     ends_at = timezone.now() + timedelta(days=7)
     api.list_blocklists_all.return_value = [
-        _blocklist("Agent@Beta.Gouv.fr", "mailbox_full", ends_at=ends_at),
-        _blocklist("unknown@beta.gouv.fr", "unknown_type"),
+        _blocklist("Agent@Example.com", "mailbox_full", ends_at=ends_at),
+        _blocklist("unknown@example.com", "unknown_type"),
     ]
 
     sync_email_blocklists()
 
     api.list_blocklists_all.assert_called_once_with(domain_id=DOMAIN_ID)
     entry = EmailBlocklistEntryModel.objects.get()
-    assert entry.email == "agent@beta.gouv.fr"
+    assert entry.email == "agent@example.com"
     assert entry.reason == BlocklistReason.MAILBOX_FULL
     assert entry.ends_at == ends_at
 
@@ -82,15 +82,15 @@ def test_does_nothing_without_a_domain(db, tem_api):
 def test_active_ignores_expired_entries(db):
     now = timezone.now()
     EmailBlocklistEntryDjangoFactory(
-        email="expired@beta.gouv.fr", ends_at=now - timedelta(minutes=1)
+        email="expired@example.com", ends_at=now - timedelta(minutes=1)
     )
-    EmailBlocklistEntryDjangoFactory(email="blocked@beta.gouv.fr", ends_at=None)
+    EmailBlocklistEntryDjangoFactory(email="blocked@example.com", ends_at=None)
 
     active = EmailBlocklistEntryModel.objects.active(now)
 
-    assert list(active.values_list("email", flat=True)) == ["blocked@beta.gouv.fr"]
+    assert list(active.values_list("email", flat=True)) == ["blocked@example.com"]
 
 
 def test_email_is_stored_lowercase(db):
     with pytest.raises(IntegrityError), transaction.atomic():
-        EmailBlocklistEntryDjangoFactory(email="Agent@beta.gouv.fr")
+        EmailBlocklistEntryDjangoFactory(email="Agent@example.com")
