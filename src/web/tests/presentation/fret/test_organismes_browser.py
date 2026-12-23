@@ -27,6 +27,25 @@ def test_results_follow_the_filters_without_submitting(organismes_page):
     assert "name=archives" in organismes_page.url
 
 
+@pytest.mark.e2e
+def test_mobile_menu_leads_to_organismes(page: Page, live_server):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{live_server.url}{reverse('fret:home')}")
+
+    page.get_by_role("button", name="Menu", exact=True).click()
+    page.get_by_role("navigation", name="Menu principal").get_by_role(
+        "link", name="Organismes"
+    ).click()
+
+    expect(page).to_have_url(f"{live_server.url}{reverse('fret:organismes')}")
+
+
+@pytest.mark.accessibility
+def test_home_has_no_axe_violation(page: Page, live_server):
+    page.goto(f"{live_server.url}{reverse('fret:home')}")
+    assert_no_axe_violations(page)
+
+
 @pytest.mark.accessibility
 def test_page_has_no_axe_violation(organismes_page):
     assert_no_axe_violations(organismes_page)

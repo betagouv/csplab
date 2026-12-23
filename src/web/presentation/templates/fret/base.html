@@ -1,0 +1,12 @@
+{% extends "layouts/base.html" %}
+{% load dsfr_tags %}
+{% block header %}
+    {% include "fret/_header.html" %}
+{% endblock header %}
+{% block main %}
+    <div class="fr-container fr-pb-6w">
+        {% dsfr_breadcrumb breadcrumb_data %}
+        {% block fret %}
+        {% endblock fret %}
+    </div>
+{% endblock main %}

@@ -10,7 +10,7 @@ from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.utils.html import format_html
 from django.views.decorators.vary import vary_on_headers
-from django.views.generic import DetailView, ListView
+from django.views.generic import DetailView, ListView, TemplateView
 from referentiel.value_objects.department import Department
 
 from application.ingestion.errors.application_errors_ingestion import (
@@ -43,11 +43,26 @@ EXPORT_HEADER = [
 ]
 
 
+def _breadcrumb(current: str, *links: tuple[str, str]) -> dict:
+    return {
+        "links": [
+            {"title": title, "url": url}
+            for title, url in (("Fret", reverse("fret:home")), *links)
+        ],
+        "current": current,
+    }
+
+
 class FretEnabledMixin:
     def dispatch(self, request, *args, **kwargs):
         if not settings.FRET_ENABLED:
             raise Http404
         return super().dispatch(request, *args, **kwargs)
+
+
+class HomeView(FretEnabledMixin, TemplateView):
+    template_name = "fret/home.html"
+    extra_context = {"breadcrumb_data": {"current": "Fret"}}
 
 
 class SourceListView(FretEnabledMixin, ListView):
@@ -74,7 +89,7 @@ class SourceListView(FretEnabledMixin, ListView):
                 for source in context["sources"]
             ],
         }
-        context["breadcrumb_data"] = {"current": "Sources"}
+        context["breadcrumb_data"] = _breadcrumb("Offres")
         return context
 
 
@@ -100,10 +115,9 @@ class OffreListView(FretEnabledMixin, ListView):
         context.update(
             source=self.source,
             search=self.search,
-            breadcrumb_data={
-                "links": [{"url": reverse("fret:sources"), "title": "Sources"}],
-                "current": self.source.slug,
-            },
+            breadcrumb_data=_breadcrumb(
+                self.source.slug, ("Offres", reverse("fret:sources"))
+            ),
             table={
                 "header": ["Référence", "Titre", "Organisme", "Publication"],
                 "content": [
@@ -153,16 +167,14 @@ class OffreDetailView(FretEnabledMixin, DetailView):
             source=offre.source,
             mission=render_markdown(offre.mission, top_heading_level=3),
             profile=render_markdown(offre.profile, top_heading_level=3),
-            breadcrumb_data={
-                "links": [
-                    {"url": reverse("fret:sources"), "title": "Sources"},
-                    {
-                        "url": reverse("fret:offres", args=[offre.source.source_id]),
-                        "title": offre.source.slug,
-                    },
-                ],
-                "current": offre.reference,
-            },
+            breadcrumb_data=_breadcrumb(
+                offre.reference,
+                ("Offres", reverse("fret:sources")),
+                (
+                    offre.source.slug,
+                    reverse("fret:offres", args=[offre.source.source_id]),
+                ),
+            ),
             table={
                 "caption": "Données de l'offre",
                 "content": offre_rows(offre),
@@ -211,10 +223,7 @@ class OrganismeListView(FretEnabledMixin, ListView):
             form=self.form,
             rows=_organisme_rows(context["page_obj"]),
             ticket_form_url=settings.CSPLAB_TICKET_FORM_URL,
-            breadcrumb_data={
-                "links": [{"url": reverse("fret:sources"), "title": "Sources"}],
-                "current": "Référentiel des organismes",
-            },
+            breadcrumb_data=_breadcrumb("Organismes"),
         )
         return context
 

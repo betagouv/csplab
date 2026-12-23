@@ -1,0 +1,32 @@
+{% extends "partials/header.html" %}
+{% block main_menu %}
+    {% with page=request.resolver_match.url_name %}
+        <div class="fr-header__menu fr-modal"
+             id="fr-menu-mobile"
+             aria-labelledby="fr-btn-menu-mobile">
+            <div class="fr-container">
+                <button class="fr-btn--close fr-btn" aria-controls="fr-menu-mobile">Fermer</button>
+                <div class="fr-header__menu-links"></div>
+                <nav class="fr-nav" aria-label="Menu principal">
+                    <ul class="fr-nav__list">
+                        <li class="fr-nav__item">
+                            <a class="fr-nav__link"
+                               href="{% url 'fret:home' %}"
+                               {% if page == "home" %}aria-current="page"{% endif %}>Fret</a>
+                        </li>
+                        <li class="fr-nav__item">
+                            <a class="fr-nav__link"
+                               href="{% url 'fret:sources' %}"
+                               {% if page != "home" and page != "organismes" %}aria-current="true"{% endif %}>Offres</a>
+                        </li>
+                        <li class="fr-nav__item">
+                            <a class="fr-nav__link"
+                               href="{% url 'fret:organismes' %}"
+                               {% if page == "organismes" %}aria-current="page"{% endif %}>Organismes</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    {% endwith %}
+{% endblock main_menu %}
