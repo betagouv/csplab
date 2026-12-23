@@ -12,6 +12,8 @@ import {
   organismeAgents,
   organismeAgentUpdate,
   organismeAgentUpdateFailure,
+  soleResponsableRecrutements,
+  soleResponsableRecrutementsFailure,
 } from '@/test/handlers/organismes'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
@@ -71,6 +73,14 @@ async function chooseAction(user: ReturnType<typeof setupUser>, action: string) 
   await user.click(screen.getByRole('button', { name: 'Actions pour Jeanne Dupont' }))
   await user.click(await screen.findByRole('menuitem', { name: action }))
 }
+
+async function openRevocation(user: ReturnType<typeof setupUser>) {
+  await chooseAction(user, 'Révoquer')
+  return screen.findByRole('dialog', { name: 'Révoquer les accès' })
+}
+
+const ACCUEIL = { uuid: '22222222-2222-2222-2222-222222222222', title: 'Chargé d\'accueil' }
+const SECRETARIAT = { uuid: '33333333-3333-3333-3333-333333333333', title: 'Secrétaire de mairie' }
 
 describe('organismeAgentsView', () => {
   it('lists the accounts of the organisme', async () => {
@@ -268,6 +278,64 @@ describe('organismeAgentsView', () => {
       date_revocation: expect.any(String),
     })
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
+  })
+
+  it('warns with their count and titles when the account is the sole responsable of several recrutements, without loading them for the list', async () => {
+    const user = setupUser()
+    const loads = vi.fn()
+    server.use(soleResponsableRecrutements([ACCUEIL, SECRETARIAT], loads))
+    await renderView()
+    expect(loads).not.toHaveBeenCalled()
+
+    const dialog = await openRevocation(user)
+
+    await vi.waitFor(() => expect(dialog).toHaveAccessibleDescription(expect.stringContaining(
+      'Jeanne Dupont est le seul responsable de 2 recrutements : Chargé d\'accueil, Secrétaire de mairie. Ils n\'auront plus de responsable.',
+    )))
+    expect(loads).toHaveBeenCalledWith(MTE_UUID, AGENT_ORGANISME.uuid)
+  })
+
+  it('warns in the singular when the account is the sole responsable of one recrutement', async () => {
+    const user = setupUser()
+    server.use(soleResponsableRecrutements([ACCUEIL]))
+    await renderView()
+
+    const dialog = await openRevocation(user)
+
+    await vi.waitFor(() => expect(dialog).toHaveAccessibleDescription(expect.stringContaining(
+      'Jeanne Dupont est le seul responsable du recrutement Chargé d\'accueil. Il n\'aura plus de responsable.',
+    )))
+  })
+
+  it('keeps the revocation dialog unchanged when the account is the sole responsable of no recrutement', async () => {
+    const user = setupUser()
+    const loads = vi.fn()
+    server.use(soleResponsableRecrutements([], loads))
+    await renderView()
+
+    const dialog = await openRevocation(user)
+
+    await vi.waitFor(() => expect(loads).toHaveBeenCalled())
+    expect(dialog).toHaveAccessibleDescription(
+      'Jeanne Dupont sera retiré de cet organisme et perdra immédiatement l\'accès à ses recrutements. '
+      + 'Son compte restera actif et pourra être rattaché à nouveau ultérieurement.',
+    )
+  })
+
+  it('says the check failed and still revokes the account when the recrutements cannot be loaded', async () => {
+    const user = setupUser()
+    const sent = updateSpy()
+    server.use(soleResponsableRecrutementsFailure(500), organismeAgentUpdate(AGENT_ORGANISME, sent))
+    await renderView()
+
+    const dialog = await openRevocation(user)
+    await vi.waitFor(() => expect(dialog).toHaveAccessibleDescription(expect.stringContaining(
+      'Impossible de vérifier si Jeanne Dupont est le seul responsable de recrutements en cours.',
+    )))
+    await user.click(screen.getByRole('button', { name: 'Révoquer les accès' }))
+
+    expect(await screen.findByRole('heading', { name: 'Utilisateur révoqué' })).toBeInTheDocument()
+    expect(sent).toHaveBeenCalled()
   })
 
   it('shows a pending account as an invitation and names it by its email in its actions, the revocation dialog and the toast', async () => {

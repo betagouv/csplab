@@ -7,6 +7,7 @@ import type {
   OrganismeRecherche,
   OrganismesList,
   SetAgentRolePayload,
+  SoleResponsableRecrutement,
   UpdateAgentRolePayload,
   UpdateOrganismePayload,
 } from '@/features/organismes/types'
@@ -18,6 +19,7 @@ const ORGANISMES_PATH = '/recruteur/organismes'
 const SEARCH_PATH = '/recruteur/organismes/recherche'
 const ORGANISME_PATH = '/recruteur/organismes/{organisme_uuid}'
 const AGENTS_PATH = '/recruteur/organismes/{organisme_uuid}/parametres/agents'
+const SOLE_RESPONSABLE_PATH = '/recruteur/organismes/{organisme_uuid}/parametres/agents/{agent_uuid}/recrutements-sole-responsable'
 const ACTIVITIES_PATH = '/recruteur/organismes/{organisme_uuid}/logs'
 
 const FIXED_SEGMENTS = ['recherche']
@@ -138,6 +140,20 @@ export function organismeAgentUpdateFailure(status: number) {
   return http.put(AGENTS_PATH, ({ response }) => response.untyped(failure(status)))
 }
 
+export function soleResponsableRecrutements(
+  recrutements: SoleResponsableRecrutement[] = [],
+  onRequest?: (organismeUuid: string, agentUuid: string) => void,
+) {
+  return http.get(SOLE_RESPONSABLE_PATH, ({ params, response }) => {
+    onRequest?.(params.organisme_uuid, params.agent_uuid)
+    return response(200).json(recrutements)
+  })
+}
+
+export function soleResponsableRecrutementsFailure(status: number) {
+  return http.get(SOLE_RESPONSABLE_PATH, ({ response }) => response.untyped(failure(status)))
+}
+
 export function organismeActivities(results: Activity[] = []) {
   return http.get(ACTIVITIES_PATH, ({ response }) => response(200).json({ count: results.length, results }))
 }
@@ -151,5 +167,6 @@ export const organismesHandlers = [
   organismeAgents(),
   organismeAgentAddition(),
   organismeAgentUpdate(),
+  soleResponsableRecrutements(),
   organismeActivities(),
 ]

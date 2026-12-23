@@ -1,4 +1,4 @@
-import type { CandidatureParams, ConversationParams, DocumentParams, OrganismeParams, RecrutementParams } from './params'
+import type { CandidatureParams, ConversationParams, DocumentParams, OrganismeAgentParams, OrganismeParams, RecrutementParams } from './params'
 
 export const organismeKeys = {
   all: ['organismes'] as const,
@@ -19,6 +19,9 @@ export const organismeKeys = {
   },
   agents: (params: OrganismeParams) => {
     return [...organismeKeys.root(params), 'parametres', 'agents'] as const
+  },
+  soleResponsableRecrutements: (params: OrganismeAgentParams) => {
+    return [...organismeKeys.agents(params), params.agentUuid, 'recrutements-sole-responsable'] as const
   },
   etapes: (params: OrganismeParams) => {
     return [...organismeKeys.root(params), 'parametres', 'etapes'] as const
