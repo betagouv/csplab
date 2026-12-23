@@ -26,6 +26,6 @@ def list_public_organismes_tree(
         .search_name(name)
         .by_departments(departments)
         .by_referentiel(referentiel)
-        .tree_order()
+        .tree_order(PUBLIC_ORGANISME_REFERENTIELS)
         .descendants_of(parent)
     )

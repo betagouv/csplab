@@ -31,6 +31,10 @@ def _names(organismes):
     return [organisme.nom for organisme in organismes]
 
 
+def _names_in_path(organismes):
+    return [organisme.tree_path[::2] for organisme in organismes]
+
+
 @pytest.fixture
 def ministry(db):
     return _organisme("Ministère de la Culture")
@@ -61,21 +65,15 @@ class TestTreeOrder:
             "Zoo",
         ]
 
-    def test_ancestor_path_goes_from_the_root_to_the_parent(
+    def test_tree_path_goes_from_the_root_to_the_organisme(
         self, ministry, directorate, service
     ):
-        paths = {o.id: o.ancestor_path for o in list_public_organismes_tree()}
+        paths = [o.tree_path for o in list_public_organismes_tree()]
 
-        assert paths == {
-            ministry.id: [],
-            directorate.id: [ministry.nom, str(ministry.id)],
-            service.id: [
-                ministry.nom,
-                str(ministry.id),
-                directorate.nom,
-                str(directorate.id),
-            ],
-        }
+        path = []
+        for organisme in (ministry, directorate, service):
+            path += [organisme.nom, str(organisme.id)]
+        assert paths == [path[:2], path[:4], path]
 
     def test_children_of_homonyms_stay_with_their_own_parent(self, db):
         parents = [_organisme("Préfecture"), _organisme("Préfecture")]
@@ -88,15 +86,27 @@ class TestTreeOrder:
         assert organismes[1].parent_id == organismes[0].id
         assert organismes[3].parent_id == organismes[2].id
 
-    def test_deleted_or_unknown_parent_makes_a_root(self, db):
-        deleted = _organisme("Supprimé", supprime_le=datetime(2026, 1, 1, tzinfo=UTC))
-        _organisme("Orphelin", deleted)
+    def test_unknown_parent_makes_a_root(self, db):
         OrganismeDjangoFactory(nom="Perdu", referentiel="DILA", parent_id=uuid4())
 
-        organismes = list(list_public_organismes_tree())
+        assert _names_in_path(list_public_organismes_tree()) == [["Perdu"]]
 
-        assert _names(organismes) == ["Orphelin", "Perdu"]
-        assert [o.ancestor_path for o in organismes] == [[], []]
+    @pytest.mark.parametrize(
+        "hidden",
+        [{"supprime_le": datetime(2026, 1, 1, tzinfo=UTC)}, {"referentiel": None}],
+        ids=["deleted", "non_public"],
+    )
+    def test_tree_path_stops_at_a_hidden_organisme(self, db, hidden):
+        root = _organisme("Racine")
+        grandparent = _organisme("Masqué", root, **hidden)
+        parent = _organisme("Direction", grandparent)
+        _organisme("Service", parent)
+
+        assert _names_in_path(list_public_organismes_tree()) == [
+            ["Direction"],
+            ["Direction", "Service"],
+            ["Racine"],
+        ]
 
     def test_cycle_does_not_loop(self, ministry, directorate):
         ministry.parent_id = directorate.id

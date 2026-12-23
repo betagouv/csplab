@@ -15,7 +15,7 @@ from django.db.models import (
     Subquery,
     Value,
 )
-from django.db.models.functions import Cast, Coalesce, Greatest
+from django.db.models.functions import Coalesce, Greatest
 from referentiel.value_objects.verse import Verse
 
 from domain.recruteur.errors.organisme_recruteur_errors import (
@@ -43,23 +43,21 @@ def _count_subquery(queryset: models.QuerySet) -> Coalesce:
     )
 
 
-class _AncestorPath(Func):
+class _TreePath(Func):
     output_field = ArrayField(models.TextField())
-    template = """COALESCE((
-        WITH RECURSIVE ancestors AS (
-            SELECT direct.parent_id, ARRAY[direct.nom::text, direct.id::text] AS path,
-                1 AS height
-            FROM organisme direct
-            WHERE direct.id = %(expressions)s AND direct.supprime_le IS NULL
+    template = """(
+        WITH RECURSIVE tree (next_id, referentiels, path, height) AS (
+            SELECT %(expressions)s, ARRAY[]::text[], 0
             UNION ALL
-            SELECT parent.parent_id, ARRAY[parent.nom::text, parent.id::text] || path,
-                height + 1
-            FROM organisme parent
-            JOIN ancestors ON parent.id = ancestors.parent_id
-            WHERE parent.supprime_le IS NULL AND height < 10
+            SELECT node.parent_id, referentiels,
+                ARRAY[node.nom::text, node.id::text] || path, height + 1
+            FROM organisme node
+            JOIN tree ON node.id = tree.next_id
+            WHERE node.supprime_le IS NULL AND node.referentiel = ANY(referentiels)
+                AND height < 10
         )
-        SELECT path FROM ancestors ORDER BY height DESC LIMIT 1
-    ), ARRAY[]::text[])"""
+        SELECT path FROM tree ORDER BY height DESC LIMIT 1
+    )"""
 
 
 class OrganismeQuerySet(models.QuerySet):
@@ -166,25 +164,16 @@ class OrganismeQuerySet(models.QuerySet):
         if parent is None:
             return self
         return self.filter(
-            parent_id__isnull=False, ancestor_path__contains=[str(parent.pk)]
-        )
+            parent_id__isnull=False, tree_path__contains=[str(parent.pk)]
+        ).exclude(pk=parent.pk)
 
     def with_children(self) -> "OrganismeQuerySet":
         children = OrganismeModel.objects.actives().filter(parent_id=OuterRef("pk"))
         return self.filter(Exists(children))
 
-    def tree_order(self) -> "OrganismeQuerySet":
-        return self.annotate(ancestor_path=_AncestorPath(F("parent_id"))).order_by(
-            Func(
-                F("ancestor_path"),
-                Func(
-                    F("nom"),
-                    Cast("id", models.TextField()),
-                    template="ARRAY[%(expressions)s]",
-                ),
-                function="array_cat",
-            )
-        )
+    def tree_order(self, referentiels: Sequence[str]) -> "OrganismeQuerySet":
+        value = Value(list(referentiels), ArrayField(models.TextField()))
+        return self.annotate(tree_path=_TreePath(F("pk"), value)).order_by("tree_path")
 
     def etapes_of(self, organisme_id) -> "OrganismeQuerySet":
         return self.filter(pk=organisme_id).only("id", "etapes")
