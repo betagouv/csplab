@@ -15,4 +15,4 @@ offres déjà enregistrées sont converties, sans que leur `date_mise_a_jour` ch
 ### Compatibilité
 
 À la lecture, `OUI` et `NON` ne sont plus renvoyés. À l'envoi, ils sont dépréciés :
-encore acceptés, ils sont convertis.
+convertis jusqu'au 30 juin 2027, ils feront rejeter l'offre à partir du 1er juillet 2027.
