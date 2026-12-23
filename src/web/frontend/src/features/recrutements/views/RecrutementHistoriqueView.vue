@@ -14,7 +14,7 @@ const props = defineProps<{
 
 const { page, eventTypes } = useActivityFilters(RECRUTEMENT_EVENT_TYPES)
 
-const { activities, count, pending, error } = useRecrutementActivities(() => ({
+const { activities, count, motifLabels, pending, error } = useRecrutementActivities(() => ({
   ...props,
   page: page.value,
   eventTypes: eventTypes.value,
@@ -38,6 +38,7 @@ const scope = computed(() => ({
     empty-title="Aucune activité sur ce recrutement."
     context="recrutement"
     :scope="scope"
+    :motif-labels="motifLabels"
     :available-types="RECRUTEMENT_EVENT_TYPES"
     :activities="activities"
     :count="count"

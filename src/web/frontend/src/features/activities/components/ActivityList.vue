@@ -2,7 +2,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { Activity } from '../types'
 import type { ActivityLinkScope } from '../utils/activityLocation'
-import type { ActivityContext, ActivityPhrasePart } from '../utils/activityPhrase'
+import type { ActivityContext, ActivityPhrasePart, MotifRefusLabels } from '../utils/activityPhrase'
 import { RouterLink } from 'vue-router'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
@@ -18,6 +18,7 @@ const props = defineProps<{
   activities: Activity[]
   context: ActivityContext
   scope: ActivityLinkScope
+  motifLabels: MotifRefusLabels
   pending: boolean
   error: unknown
   skeletonCount: number
@@ -29,7 +30,7 @@ interface DisplayedPart extends ActivityPhrasePart {
 }
 
 function phrase(activity: Activity): DisplayedPart[] {
-  const parts = activityPhrase(activity, props.context) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
+  const parts = activityPhrase(activity, props.context, props.motifLabels) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
   return parts.map(part => ({ ...part, to: part.link && activityLocation(part.link, props.scope) }))
 }
 

@@ -2,7 +2,7 @@ import type { MaybeRefOrGetter } from 'vue'
 import type { Candidat, MotifRefus, RecrutementListe } from '../types'
 import { useQuery } from '@pinia/colada'
 import { computed, shallowRef, toValue } from 'vue'
-import { motifsRefusQuery } from '../queries'
+import { motifsRefusQuery } from '@/stores/motifsRefus'
 
 interface PendingRefus {
   candidats: Candidat[]

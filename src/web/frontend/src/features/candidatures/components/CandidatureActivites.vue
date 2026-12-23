@@ -14,7 +14,7 @@ const props = defineProps<{
   historiqueRouteName: string
 }>()
 
-const { activites, pending, error } = useCandidatureActivites(() => props.candidature, LATEST_ACTIVITES_LIMIT)
+const { activites, motifLabels, pending, error } = useCandidatureActivites(() => props.candidature, LATEST_ACTIVITES_LIMIT)
 
 const showSkeleton = useMinimumPending(pending)
 const titleId = useId()
@@ -48,6 +48,7 @@ const historiqueLocation = computed(() => ({
       :empty-title="ACTIVITIES_EMPTY_TITLE"
       context="candidature"
       :scope="scope"
+      :motif-labels="motifLabels"
     />
   </section>
 </template>

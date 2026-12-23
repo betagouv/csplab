@@ -1,16 +1,18 @@
 import type { Activity } from '../types'
 import type { ActivityContext } from './activityPhrase'
 import { describe, expect, it } from 'vitest'
-import { ACTIVITE, CANDIDATURE_ALICE, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
+import { ACTIVITE, CANDIDATURE_ALICE, MOTIFS_REFUS, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
 import { CONVERSATION_UUID } from '@/test/fixtures/messages'
 import { activityPhrase } from './activityPhrase'
 
+const MOTIF_LABELS = new Map(MOTIFS_REFUS.map(({ value, label }) => [value as string, label]))
+
 function phrase(activity: Partial<Activity>, context: ActivityContext = 'candidature'): string | undefined {
-  return activityPhrase({ ...ACTIVITE, ...activity }, context)?.map(part => part.strong ? `[${part.text}]` : part.text).join('')
+  return activityPhrase({ ...ACTIVITE, ...activity }, context, MOTIF_LABELS)?.map(part => part.strong ? `[${part.text}]` : part.text).join('')
 }
 
 function link(activity: Partial<Activity>, context: ActivityContext = 'candidature') {
-  return activityPhrase({ ...ACTIVITE, ...activity }, context)?.find(part => part.link)?.link
+  return activityPhrase({ ...ACTIVITE, ...activity }, context, MOTIF_LABELS)?.find(part => part.link)?.link
 }
 
 describe('activityPhrase', () => {
@@ -99,7 +101,18 @@ describe('activityPhrase', () => {
     expect(phrase({ event_name: 'NoteUnshared' })).toBe('a passé une note d\'équipe en note personnelle')
   })
 
-  it('says that the motif de refus changed', () => {
+  it('gives the motif of a refus', () => {
+    expect(phrase({ event_name: 'CandidatureEtapeModifiee', details: { name: 'Refus', old_name: 'Entretien', rejection_reason: 'experience_insuffisante' } }))
+      .toBe('a déplacé la candidature d\'[Entretien] vers [Refus] pour le motif «\u00A0Expérience insuffisante\u00A0»')
+  })
+
+  it('gives the former and new motifs de refus, as far as they are known', () => {
+    const details = { rejection_reason: 'autre', old_rejection_reason: 'experience_insuffisante' } as const
+
+    expect(phrase({ event_name: 'MotifRefusModifie', details }))
+      .toBe('a remplacé le [motif de refus] «\u00A0Expérience insuffisante\u00A0» par «\u00A0Autre\u00A0»')
+    expect(phrase({ event_name: 'MotifRefusModifie', details: { ...details, old_rejection_reason: 'motif_retire' } }))
+      .toBe('a choisi le [motif de refus] «\u00A0Autre\u00A0»')
     expect(phrase({ event_name: 'MotifRefusModifie' })).toBe('a modifié le [motif de refus]')
   })
 
@@ -109,7 +122,7 @@ describe('activityPhrase', () => {
 
   describe('in the recrutement history', () => {
     it('leads the candidat to their candidature', () => {
-      const parts = activityPhrase({ ...ACTIVITE, event_name: 'CandidatureEtiquettePosee', details: { name: 'Expert' } }, 'recrutement')
+      const parts = activityPhrase({ ...ACTIVITE, event_name: 'CandidatureEtiquettePosee', details: { name: 'Expert' } }, 'recrutement', MOTIF_LABELS)
 
       expect(parts?.find(part => part.text === 'Alice Dupont')?.link).toEqual({ target: 'candidature', candidatureUuid: CANDIDATURE_ALICE })
     })
@@ -120,7 +133,7 @@ describe('activityPhrase', () => {
       ['MessageCree', { related_type: 'conversation', related_id: CONVERSATION_UUID }, 'message'],
       ['DocumentAjoute', {}, 'document'],
     ] as const)('leaves the candidat of %s without a link, since the line has one', (event_name, details, linked) => {
-      const parts = activityPhrase({ ...ACTIVITE, event_name, details }, 'recrutement')
+      const parts = activityPhrase({ ...ACTIVITE, event_name, details }, 'recrutement', MOTIF_LABELS)
 
       expect(parts?.filter(part => part.link).map(part => part.text)).toEqual([linked])
       expect(parts?.map(part => part.text)).toContain('Alice Dupont')
@@ -129,6 +142,13 @@ describe('activityPhrase', () => {
     it('names the candidat moved from one etape to another', () => {
       expect(phrase({ event_name: 'CandidatureEtapeModifiee', details: { name: 'Entretien', old_name: 'Pré-qualification' } }, 'recrutement'))
         .toBe('a déplacé [Alice Dupont] de [Pré-qualification] vers [Entretien]')
+    })
+
+    it('names the candidat refused and the one whose motif changed', () => {
+      expect(phrase({ event_name: 'CandidatureEtapeModifiee', details: { name: 'Refus', old_name: 'Entretien', rejection_reason: 'autre' } }, 'recrutement'))
+        .toBe('a déplacé [Alice Dupont] d\'[Entretien] vers [Refus] pour le motif «\u00A0Autre\u00A0»')
+      expect(phrase({ event_name: 'MotifRefusModifie', details: { rejection_reason: 'autre', old_rejection_reason: 'experience_insuffisante' } }, 'recrutement'))
+        .toBe('a remplacé le [motif de refus] «\u00A0Expérience insuffisante\u00A0» par «\u00A0Autre\u00A0» pour [Alice Dupont]')
     })
 
     it('elides the preposition before a candidat starting with a vowel', () => {
