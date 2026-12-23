@@ -80,6 +80,11 @@ class AuditLogQuerySet(models.QuerySet):
             .order_by("-occurred_at", "-id")
         )
 
+    def by_offre(self, offre_id: UUID) -> "AuditLogQuerySet":
+        return self.filter(object_type=ObjectType.OFFRE, object_id=offre_id).order_by(
+            "-occurred_at", "-id"
+        )
+
     def by_organisme(self, object_ids: models.QuerySet) -> "AuditLogQuerySet":
         return (
             self.filter(

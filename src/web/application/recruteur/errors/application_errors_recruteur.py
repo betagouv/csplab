@@ -15,3 +15,8 @@ class CandidatureInaccessible(ApplicationError):
 
     def __init__(self) -> None:
         super().__init__(self.MESSAGE)
+
+
+class OffreNotFound(ApplicationError):
+    def __init__(self, offre_id: UUID):
+        super().__init__(f"L'offre {offre_id} est introuvable dans cet organisme")
