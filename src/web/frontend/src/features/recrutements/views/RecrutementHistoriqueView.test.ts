@@ -95,6 +95,47 @@ describe('recrutementHistoriqueView', () => {
     expect(router.currentRoute.value.query).toEqual({ event_type: ['messages', 'tags'] })
   })
 
+  it('stays on the page when the filters are applied unchanged', async () => {
+    const requested = vi.fn()
+    server.use(recrutementDetail(READABLE_RECRUTEMENT), recrutementActivities([ACTIVITE], 51, requested))
+    const user = setupUser()
+    const { router } = await renderWithApp(RouterView, { route: `${HISTORIQUE_ROUTE}?event_type=messages&page=2` })
+
+    await user.click(await screen.findByRole('button', { name: 'Filtres (1)' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Filtres' })
+    await user.click(within(drawer).getByRole('button', { name: 'Appliquer les filtres' }))
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(router.currentRoute.value.query).toEqual({ event_type: 'messages', page: '2' })
+    expect(requested).toHaveBeenCalledExactlyOnceWith('2', '50', ['messages'])
+  })
+
+  it('goes back to the page and the filters it was left with', async () => {
+    const requested = vi.fn()
+    server.use(recrutementDetail(READABLE_RECRUTEMENT), recrutementActivities([ACTIVITE], 51, requested))
+    const user = setupUser()
+    const { router } = await renderWithApp(RouterView, { route: `${HISTORIQUE_ROUTE}?event_type=messages` })
+    await user.click(await screen.findByTitle('Page 2'))
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({ event_type: 'messages', page: '2' }))
+
+    await router.push('/')
+    router.back()
+
+    expect(await screen.findByTitle('Page 2')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Filtres (1)' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(requested).toHaveBeenCalledTimes(3))
+    expect(requested.mock.calls.map(([page]) => page)).toEqual(['1', '2', '2'])
+  })
+
+  it.each(['-1', 'deux'])('opens the first page when the address asks for page %s', async (page) => {
+    const requested = vi.fn()
+    server.use(recrutementDetail(READABLE_RECRUTEMENT), recrutementActivities([ACTIVITE], 51, requested))
+    await renderWithApp(RouterView, { route: `${HISTORIQUE_ROUTE}?page=${page}` })
+
+    expect(await screen.findByTitle('Page 1')).toHaveAttribute('aria-current', 'page')
+    expect(requested).toHaveBeenCalledExactlyOnceWith('1', '50', [])
+  })
+
   it('waits for the filtered activities before counting them', async () => {
     const filteredActivities = deferredActivities()
     server.use(
