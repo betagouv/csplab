@@ -772,9 +772,15 @@ Les trois formats du changelog acceptent les mêmes filtres :
 
 | Filtre | Effet |
 |---|---|
+| `depreciation` | `a_venir` : seulement les dépréciations dont l'échéance n'est pas passée |
 | `depuis` | Changements publiés à partir de cette date (`AAAA-MM-JJ`) |
 | `route` | Changements qui citent cette route, avec sa méthode (ex. `POST /api/v1/offres/creer_modifier`). Une route citée par aucun changement renvoie une erreur `400` |
 | `type` | Type de changement, répétable (`?type=ajoute&type=corrige`) : `ajoute`, `corrige`, `modifie`, `non_retrocompatible`, `retire` |
+
+Une **dépréciation** annonce ce qui sera retiré ou rejeté à une date fixée, son échéance.
+Les dépréciations à venir ont leur section dans la
+[référence technique Redoc](/api/schema/redoc#tag/depreciations). Pour les suivre depuis
+un outil : `/api/changelog.json?depreciation=a_venir`, où `echeance` donne la date.
 
 La [référence technique Redoc](/api/schema/redoc) et le
 [schéma OpenAPI](/static/api/schema.yaml) décrivent chaque route en détail.

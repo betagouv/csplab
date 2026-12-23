@@ -8785,6 +8785,7 @@ components:
 x-tagGroups:
 - name: Présentation
   tags:
+  - depreciations
   - changelog
   - contact
 - name: Référence des routes

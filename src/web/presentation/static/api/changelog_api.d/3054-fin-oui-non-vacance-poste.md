@@ -3,6 +3,7 @@ titre: "Offres : `vacance_poste` rejettera `OUI` et `NON` à partir du 1er juill
 type: modifie
 date: 2026-12-23
 pr: 3138
+echeance: 2027-07-01
 liens:
   - https://github.com/betagouv/csplab/issues/3054
 ---
