@@ -12,6 +12,8 @@ from config.app_config import AppConfig
 from domain.ingestion.exceptions.vector_deletion_error import VectorDeletionError
 from infrastructure.di.ingestion.ingestion_container import IngestionContainer
 from infrastructure.di.shared.shared_container import SharedContainer
+from infrastructure.django_apps.commons.enums import ActorType
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
 )
@@ -66,6 +68,17 @@ class TestArchiveOfferByReferenceUsecase:
         )
         offer = offers_repository.get_by_reference_and_source_id(REFERENCE, SOURCE_ID)
         assert offer.archived_at is not None
+
+    def test_logs_a_single_system_action_when_archived_twice(self, db, use_case):
+        offer = OfferDjangoFactory(reference=REFERENCE, source__source_id=SOURCE_ID)
+        for _ in range(2):
+            use_case.execute(
+                ArchiveOfferByReferenceInput(reference=REFERENCE, source_id=SOURCE_ID)
+            )
+
+        log = AuditLogModel.objects.get(object_id=offer.id)
+        assert (log.actor_id, log.actor_type) == (None, ActorType.SYSTEM)
+        assert log.details == {"status": "archivee", "old_status": "publiee"}
 
     def test_deletes_vectors_for_offer(self, db, use_case, vector_repository):
         offer = _mapper.to_domain(

@@ -11,7 +11,6 @@ from infrastructure.django_apps.referentiel.models.offer import (
     OfferStatus,
     UnpublicationReason,
 )
-from infrastructure.django_apps.users.models import UserModel
 
 
 # TODO(#3008): authorize the caller once the offre roles of #3114 are available.
@@ -20,7 +19,7 @@ def change_offre_status(
     *,
     offre_id: UUID,
     status: OfferStatus,
-    utilisateur: UserModel,
+    actor_id: UUID | None,
     unpublication_reason: UnpublicationReason | None = None,
     end_publication_date: datetime | None = None,
 ) -> OfferModel:
@@ -45,8 +44,8 @@ def change_offre_status(
     if unpublication_reason:
         details["motif_depublication"] = unpublication_reason
     log_action(
-        actor_id=utilisateur.username,
-        actor_type=ActorType.AGENT,
+        actor_id=actor_id,
+        actor_type=ActorType.AGENT if actor_id else ActorType.SYSTEM,
         object_type=ObjectType.OFFRE,
         object_id=offre.id,
         action=AuditAction.OFFRE_STATUS_CHANGED,

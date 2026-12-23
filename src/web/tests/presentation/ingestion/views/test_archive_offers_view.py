@@ -14,6 +14,8 @@ from domain.ingestion.exceptions.source_authorization_error import (
     SourceAuthorizationError,
 )
 from domain.ingestion.exceptions.vector_deletion_error import VectorDeletionError
+from infrastructure.django_apps.commons.enums import ActorType
+from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.factories.ingestion.source_django_factory import (
     SourceDjangoFactory,
 )
@@ -120,7 +122,7 @@ class TestArchiveOffersViewDbVerified:
         return None
 
     def test_archives_the_persisted_offer(
-        self, authenticated_client_with_source, source
+        self, authenticated_client_with_source, source, test_user
     ):
         offer = OfferDjangoFactory(source=source, reference=REFERENCE, archived_at=None)
 
@@ -130,3 +132,5 @@ class TestArchiveOffersViewDbVerified:
         assert response.data == {"statut": "ok"}
         offer.refresh_from_db()
         assert offer.archived_at is not None
+        log = AuditLogModel.objects.get(object_id=offer.id)
+        assert (log.actor_id, log.actor_type) == (test_user.username, ActorType.AGENT)
