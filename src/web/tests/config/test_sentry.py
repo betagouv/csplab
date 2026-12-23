@@ -102,7 +102,7 @@ def test_transaction_query_string_is_scrubbed(init_sentry):
         kwargs={"organisme_uuid": uuid4()},
     )
 
-    _call(RequestFactory().get(url, {"email": "camille.exemple@example.org"}))
+    _call(RequestFactory().get(url, {"email": "camille.exemple@example.com"}))
 
     (event,) = _sent_events(transport)
     assert event["type"] == "transaction"
