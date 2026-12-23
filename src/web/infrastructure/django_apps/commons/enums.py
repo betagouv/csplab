@@ -16,6 +16,7 @@ class Resultat(models.TextChoices):
 class ActorType(models.TextChoices):
     AGENT = "agent", "Agent"
     CANDIDAT = "candidat", "Candidat"
+    SYSTEM = "system", "Système"
 
 
 class ObjectType(models.TextChoices):

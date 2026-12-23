@@ -53,4 +53,6 @@ export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
 
 export const DEFAULT_ACTIVITY_PHRASE = 'a effectué une action'
 
+export const SYSTEM_AUTHOR = 'Système'
+
 export const ROLE_LABELS: Partial<Record<string, string>> = { ...RECRUTEMENT_ROLE_LABELS, ...ORGANISME_ROLE_LABELS }

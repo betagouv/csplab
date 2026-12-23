@@ -9,7 +9,11 @@ from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
-from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    ObjectType,
+)
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
     create_recrutement_and_candidature_for_agent,
@@ -367,6 +371,20 @@ class TestRecrutementLogsView:
 
         (log,) = response.json()["results"]
         assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
+
+    def test_a_system_log_has_no_author(self, authenticated_client, test_user):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        _recrutement_log(recrutement, actor_type=ActorType.SYSTEM, actor_id=None)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        (log,) = response.json()["results"]
+        assert log["actor_type"] == "system"
+        assert log["utilisateur_id"] is None
+        assert (log["utilisateur_prenom"], log["utilisateur_nom"]) == ("", "")
 
     def test_exposes_an_empty_name_for_an_unknown_member(
         self, authenticated_client, test_user
