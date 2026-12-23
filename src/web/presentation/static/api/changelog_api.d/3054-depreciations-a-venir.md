@@ -7,10 +7,7 @@ liens:
   - https://github.com/betagouv/csplab/issues/3054
 ---
 
-La documentation de référence a une section « Dépréciations à venir », qui liste ce qui
-sera retiré ou rejeté à une date déjà fixée, avec son échéance.
-
-`GET /api/changelog.md`, `GET /api/changelog.json`, `GET /api/changelog.atom` et la page
-du changelog acceptent le filtre `depreciation=a_venir`, qui ne garde que ces
-changements. Dans `GET /api/changelog.json`, chaque entrée a un champ `echeance`, `null`
-si le changement n'annonce pas de dépréciation.
+La documentation de référence liste les dépréciations à venir. Le filtre
+`depreciation=a_venir` de `GET /api/changelog.md`, `GET /api/changelog.json`,
+`GET /api/changelog.atom` et de la page du changelog ne garde qu'elles. Le JSON a un
+nouveau champ `echeance`, `null` hors dépréciation.
