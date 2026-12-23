@@ -372,7 +372,7 @@ _LIST_OFFERS_EXAMPLE_OFFER = {
     "categories": ["A"],
     "nature_offre": "TITULAIRE_CONTRACTUEL",
     "type_contrat": "CDD ou CDI",
-    "vacance_poste": "1",
+    "vacance_poste": "VACANT",
     "profession": {
         "referentiel": "RMFPv2",
         "domaine": "FIN",

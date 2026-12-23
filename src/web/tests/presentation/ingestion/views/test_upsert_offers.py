@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from faker import Faker
 from pydantic import HttpUrl
-from referentiel.value_objects.offer_conditions import JobVacancy
+from referentiel.value_objects.offer_conditions import JobVacancyStatus
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -91,7 +91,7 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     url_candidature="https://example.com/candidature",
     categories=["B", "A"],
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "profil": "",
         "mission": "",
@@ -1973,8 +1973,14 @@ class TestOffersUpsertViewDbVerified:
     @pytest.mark.parametrize(
         "vacance_poste,expected",
         [({}, None), ({"vacance_poste": None}, None)]
-        + [({"vacance_poste": v.name}, v.name) for v in JobVacancy],
-        ids=["missing", "null"] + [v.name for v in JobVacancy],
+        + [({"vacance_poste": v.name}, v.name) for v in JobVacancyStatus]
+        + [
+            ({"vacance_poste": "OUI"}, "VACANT"),
+            ({"vacance_poste": "NON"}, "SUSCEPTIBLE_VACANT"),
+        ],
+        ids=["missing", "null"]
+        + [v.name for v in JobVacancyStatus]
+        + ["deprecated-OUI", "deprecated-NON"],
     )
     def test_persists_vacance_poste(
         self, authenticated_client_with_source, vacance_poste, expected
@@ -2183,7 +2189,7 @@ class TestOffersUpsertViewDbVerified:
         OfferDjangoFactory(
             source=source,
             reference="REF-MAJ",
-            job_vacancy="OUI",
+            job_vacancy="VACANT",
             long_title="Titre long envoyé lors de la création",
             criteria={"diplome_niveau": 3},
         )
@@ -2507,7 +2513,7 @@ FULL_OFFER = PayloadOfferFactory.create(
     url_offre="https://example.com/offre",
     profession={"code_emploi_local": "LOC-42"},
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "mission": "Missions",
         "profil": "Profil",

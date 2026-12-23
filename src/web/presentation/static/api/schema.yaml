@@ -3577,7 +3577,7 @@ paths:
                       - A
                       nature_offre: TITULAIRE_CONTRACTUEL
                       type_contrat: CDD ou CDI
-                      vacance_poste: '1'
+                      vacance_poste: VACANT
                       profession:
                         referentiel: RMFPv2
                         domaine: FIN
@@ -3621,7 +3621,7 @@ paths:
                       - A
                       nature_offre: TITULAIRE_CONTRACTUEL
                       type_contrat: CDD ou CDI
-                      vacance_poste: '1'
+                      vacance_poste: VACANT
                       profession:
                         referentiel: RMFPv2
                         domaine: FIN
@@ -7311,10 +7311,13 @@ components:
         vacance_poste:
           nullable: true
           description: |-
-            `OUI` si le poste est vacant, `NON` s'il est susceptible d'être vacant. Omis ou `null` si l'information n'est pas connue.
+            Statut du poste : `VACANT` (poste vacant), `SUSCEPTIBLE_VACANT` (poste susceptible d'être vacant), `CREATION` (création de poste). Omis ou `null` si l'information n'est pas connue. Ne pas utiliser `OUI` ni `NON` : ces valeurs sont dépréciées et seront retirées. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`.
 
-            * `OUI` - Poste vacant
-            * `NON` - Poste susceptible d'être vacant
+            * `VACANT` - Poste vacant
+            * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+            * `CREATION` - Création de poste
+            * `OUI` - Déprécié, utiliser VACANT
+            * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
           oneOf:
           - $ref: '#/components/schemas/VacancePosteEnum'
           - $ref: '#/components/schemas/NullEnum'
@@ -8236,12 +8239,18 @@ components:
       - updated
     VacancePosteEnum:
       enum:
+      - VACANT
+      - SUSCEPTIBLE_VACANT
+      - CREATION
       - OUI
       - NON
       type: string
       description: |-
-        * `OUI` - Poste vacant
-        * `NON` - Poste susceptible d'être vacant
+        * `VACANT` - Poste vacant
+        * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+        * `CREATION` - Création de poste
+        * `OUI` - Déprécié, utiliser VACANT
+        * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
     ValidationError:
       type: object
       properties:
