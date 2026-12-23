@@ -505,7 +505,7 @@ longueur et de valeurs autorisées**.
 #### Catégorie et contrat
 | Champ | Règle |
 |---|---|
-| `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Toutes les catégories sont enregistrées, dans l'ordre d'envoi (doublons retirés). |
+| `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Une seule catégorie par offre : au-delà, l'offre est rejetée. Seules les sources autorisées par CSPLab peuvent en envoyer plusieurs, enregistrées dans l'ordre d'envoi. Une offre qui répète une même catégorie est rejetée. |
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
 | `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et une offre qui les utilise sera rejetée à partir du 1er juillet 2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |

@@ -1,5 +1,6 @@
 from uuid import uuid4
 
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.db import models
 from referentiel.entities.source import Source
@@ -7,6 +8,10 @@ from referentiel.exceptions.source_errors import MissingTalentsoftFieldsError
 from referentiel.value_objects.source_type import SourceType
 
 from infrastructure.django_apps.utils.models import BaseDatedModel
+
+
+class SourceFeature(models.TextChoices):
+    MULTIPLE_CATEGORIES = "multiple_categories", "Plusieurs catégories par offre"
 
 
 class SourceModel(BaseDatedModel):
@@ -20,6 +25,11 @@ class SourceModel(BaseDatedModel):
     client_id_back = models.CharField(max_length=255, blank=True, null=True)
     base_url_front = models.URLField(blank=True, null=True)
     base_url_back = models.URLField(blank=True, null=True)
+    features = ArrayField(
+        models.CharField(max_length=50, choices=SourceFeature.choices),
+        blank=True,
+        default=list,
+    )
 
     class Meta:
         db_table = "sources"

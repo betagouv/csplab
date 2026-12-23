@@ -7320,9 +7320,10 @@ components:
           items:
             $ref: '#/components/schemas/CategoriesEnum'
           description: 'Catégories hiérarchiques de l''offre, au moins une, enregistrées
-            dans l''ordre d''envoi (doublons retirés) : `APLUS` (Catégorie A+), `A`
-            (Catégorie A (cadre)), `B` (Catégorie B (profession intermédiaire)), `C`
-            (Catégorie C (employé)), `HORS_CATEGORIE` (Hors catégorie).'
+            dans l''ordre d''envoi, sans doublon : `APLUS` (Catégorie A+), `A` (Catégorie
+            A (cadre)), `B` (Catégorie B (profession intermédiaire)), `C` (Catégorie
+            C (employé)), `HORS_CATEGORIE` (Hors catégorie). Une seule catégorie par
+            offre, sauf pour les sources autorisées à en envoyer plusieurs.'
         nature_offre:
           allOf:
           - $ref: '#/components/schemas/NatureOffreEnum'

@@ -21,6 +21,7 @@ from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from config.logger_names import LoggerName
+from infrastructure.django_apps.ingestion.models.source import SourceFeature
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -45,11 +46,13 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 )
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 from presentation.ingestion.serializers import (
+    DUPLICATE_CATEGORY,
     DUPLICATE_LANGUAGE,
     INVALID_APPLICATION_URL,
     INVALID_LANGUAGE_CODE,
     INVALID_SIRET,
     MISSING_SIRET,
+    MULTIPLE_CATEGORIES_NOT_ALLOWED,
     SIRET_WITH_TALENTSOFT_ORGANISME,
     UNKNOWN_SIRET,
     ConditionsInputSerializer,
@@ -90,7 +93,7 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     organisation={"nom": fake.company(), "siret": fake.siret().replace(" ", "")},
     url_offre="https://example.com/offre",
     url_candidature="https://example.com/candidature",
-    categories=["B", "A"],
+    categories=["B"],
     type_contrat="CDD_CDI",
     vacance_poste="VACANT",
     description={
@@ -1098,6 +1101,8 @@ def test_invalid_bases_legales_are_rejected(
         (None, ["Ce champ est obligatoire."]),
         ([], ["Au moins une catégorie est obligatoire."]),
         ([""], ["«\xa0\xa0» n'est pas un choix valide."]),
+        (["B", "B"], [DUPLICATE_CATEGORY]),
+        (["B", "A"], [MULTIPLE_CATEGORIES_NOT_ALLOWED]),
     ],
 )
 def test_invalid_categories_are_rejected(
@@ -1125,6 +1130,25 @@ def test_invalid_categories_are_rejected(
             "error": {"categories": expected_error},
         }
     ]
+
+
+def test_multiple_categories_allowed_for_another_source_are_rejected(
+    authenticated_client_with_source,
+):
+    SourceDjangoFactory(features=[SourceFeature.MULTIPLE_CATEGORIES])
+    offer = {**MINIMAL_VALID_OFFER, "categories": ["B", "A"]}
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert [e["error"] for e in response.json()["errors"]] == [
+        {"categories": [MULTIPLE_CATEGORIES_NOT_ALLOWED]}
+    ]
+    assert not OfferModel.objects.exists()
 
 
 def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source):
@@ -2132,12 +2156,14 @@ class TestOffersUpsertViewDbVerified:
         ).exists()
 
     def test_persists_all_categories_in_sent_order(
-        self, authenticated_client_with_source
+        self, authenticated_client_with_source, source
     ):
+        source.features = [SourceFeature.MULTIPLE_CATEGORIES]
+        source.save()
         MetierDjangoFactory(
             offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
         )
-        offre = {**MINIMAL_VALID_OFFER, "categories": ["B", "A", "B"]}
+        offre = {**MINIMAL_VALID_OFFER, "categories": ["B", "A"]}
 
         response = authenticated_client_with_source.post(
             URL,

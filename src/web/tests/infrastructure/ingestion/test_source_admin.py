@@ -3,12 +3,19 @@ from uuid import uuid4
 
 import pytest
 from django.contrib import admin
+from django.forms import CheckboxSelectMultiple, model_to_dict
 from django.test import RequestFactory
 from referentiel.exceptions.source_errors import MissingTalentsoftFieldsError
 from referentiel.value_objects.source_type import SourceType
 
 from infrastructure.django_apps.ingestion.admin import SourceAdmin
-from infrastructure.django_apps.ingestion.models.source import SourceModel
+from infrastructure.django_apps.ingestion.models.source import (
+    SourceFeature,
+    SourceModel,
+)
+from infrastructure.factories.ingestion.source_django_factory import (
+    SourceDjangoFactory,
+)
 
 
 @pytest.fixture
@@ -80,3 +87,29 @@ def test_save_valid_source_is_persisted(source_admin, request_, overrides):
     source_admin.save_model(request_, source, form=None, change=False)
 
     source.save.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "features,is_valid",
+    [
+        ([], True),
+        ([SourceFeature.MULTIPLE_CATEGORIES.value], True),
+        (["unknown"], False),
+    ],
+)
+def test_features_are_edited_with_checkboxes(
+    db, source_admin, request_, features, is_valid
+):
+    source = SourceDjangoFactory()
+    form_class = source_admin.get_form(request_, source, change=True)
+
+    form = form_class(
+        data={**model_to_dict(source), "features": features}, instance=source
+    )
+
+    assert isinstance(form.fields["features"].widget, CheckboxSelectMultiple)
+    assert form.is_valid() is is_valid
+    if is_valid:
+        form.save()
+        source.refresh_from_db()
+        assert source.features == features
