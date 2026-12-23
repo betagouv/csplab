@@ -12,6 +12,7 @@ export const AGENT_ORGANISME: AgentOrganisme = {
   pending: false,
   poste: 'Chargée de recrutement',
   role: 'agent',
+  offre_role: 'lecteur',
   date_derniere_activite: null,
   date_creation_compte: '2026-01-01T00:00:00Z',
 }

@@ -27,6 +27,8 @@ class AuditLogDetails(TypedDict, total=False):
     related_id: UUID
     role: str
     old_role: str
+    offre_role: str
+    old_offre_role: str
     old_id: UUID
     old_name: str
     old_color: str

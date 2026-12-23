@@ -13,6 +13,7 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.roles import (
+    AgentOffreRole,
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
@@ -522,6 +523,9 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
     )
+    offre_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentOffreRole]
+    )
     date_derniere_activite = serializers.DateTimeField(
         source="agent.utilisateur.last_login", allow_null=True
     )
@@ -541,6 +545,7 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
             "pending",
             "poste",
             "role",
+            "offre_role",
             "date_derniere_activite",
             "date_creation_compte",
             "date_revocation",
@@ -552,13 +557,23 @@ class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
     )
-
-
-class UpdateAgentOrganismeSerializer(serializers.Serializer):
-    agent_id = serializers.UUIDField()
-    role = serializers.ChoiceField(
-        choices=[(r.value, r.value) for r in AgentOrganismeRole]
+    offre_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentOffreRole], required=False
     )
+
+    def validate(self, attrs):
+        offre_role = attrs.get("offre_role", AgentOffreRole.LECTEUR.value)
+        if (
+            attrs["role"] == AgentOrganismeRole.SUPERVISEUR.value
+            and offre_role != AgentOffreRole.LECTEUR.value
+        ):
+            raise serializers.ValidationError(
+                {"offre_role": "Le rôle sur les offres ne concerne que les agents."}
+            )
+        return attrs
+
+
+class UpdateAgentOrganismeSerializer(SetAgentRoleOnOrganismeSerializer):
     date_revocation = serializers.DateTimeField(required=False)
 
 
@@ -880,6 +895,10 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     related_id = serializers.CharField(required=False)
     role = serializers.CharField(required=False)
     old_role = serializers.CharField(required=False)
+    offre_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentOffreRole], required=False
+    )
+    old_offre_role = serializers.CharField(required=False)
     old_id = serializers.CharField(required=False)
     old_name = serializers.CharField(required=False)
     old_color = serializers.CharField(required=False)

@@ -177,6 +177,7 @@ def test_api_error_declares_the_error_codes(ats_schema):
         "error",
         "siret_already_exists",
         "agent_already_attached",
+        "agent_revoked",
         "own_role_not_modifiable",
     }
     assert "fields" in schemas["ApiError"]["properties"]

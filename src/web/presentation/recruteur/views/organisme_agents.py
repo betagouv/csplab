@@ -16,7 +16,7 @@ from application.recruteur.services.revoke_organisme_agent import (
 from application.recruteur.services.update_organisme_agent import (
     update_organisme_agent,
 )
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from domain.recruteur.value_objects.roles import AgentOffreRole, AgentOrganismeRole
 from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.api.serializers import ApiErrorSerializer
 from presentation.commons.conditional_get import ConditionalGetMixin
@@ -46,7 +46,10 @@ from presentation.recruteur.serializers import (
         summary="Modifier ou revoquer un agent d'un organisme",
         tags=["recruteur"],
         request=UpdateAgentOrganismeSerializer,
-        responses={200: AgentOrganismeSerializer},
+        responses={
+            200: AgentOrganismeSerializer,
+            409: ApiErrorSerializer,
+        },
     ),
 )
 class OrganismeAgentsView(
@@ -67,6 +70,9 @@ class OrganismeAgentsView(
             organisme_id=organisme_uuid,
             agent_id=data["agent_id"],
             role=AgentOrganismeRole(data["role"]),
+            offre_role=AgentOffreRole(
+                data.get("offre_role", AgentOffreRole.LECTEUR.value)
+            ),
             utilisateur=request.user,
         )
         return Response(
@@ -90,6 +96,9 @@ class OrganismeAgentsView(
                 organisme_id=organisme_uuid,
                 agent_id=data["agent_id"],
                 role=AgentOrganismeRole(data["role"]),
+                offre_role=(
+                    AgentOffreRole(data["offre_role"]) if "offre_role" in data else None
+                ),
                 utilisateur=request.user,
             )
         return Response(AgentOrganismeSerializer(liaison).data)
