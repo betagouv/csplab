@@ -7535,6 +7535,12 @@ components:
           $ref: '#/components/schemas/MotifRefusEnum'
         old_rejection_reason:
           type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        old_status:
+          type: string
+        unpublication_reason:
+          $ref: '#/components/schemas/UnpublicationReasonEnum'
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -8299,6 +8305,7 @@ components:
       - AgentOrganismeRoleModifie
       - AgentOrganismeRoleOffreModifie
       - AgentOrganismeRoleRevoque
+      - OffreStatutModifie
       - ProfilAgentCree
       - ProfilCandidatCree
       - CompteApiDesactive
@@ -8345,6 +8352,7 @@ components:
         * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
         * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
         * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+        * `OffreStatutModifie` - Statut de l'offre modifié
         * `ProfilAgentCree` - Profil agent créé
         * `ProfilCandidatCree` - Profil candidat créé
         * `CompteApiDesactive` - Compte API désactivé
@@ -9718,6 +9726,18 @@ components:
       required:
       - title
       - uuid
+    StatusEnum:
+      enum:
+      - brouillon
+      - publiee
+      - depubliee
+      - archivee
+      type: string
+      description: |-
+        * `brouillon` - Brouillon
+        * `publiee` - Publiée
+        * `depubliee` - Dépubliée
+        * `archivee` - Archivée
     StatutEnum:
       enum:
       - brouillon
@@ -9836,6 +9856,14 @@ components:
         * `lettre_motivation` - Lettre de motivation
         * `piece_justificative` - Pièce justificative
         * `autre` - Autre
+    UnpublicationReasonEnum:
+      enum:
+      - pause
+      - date_fin
+      type: string
+      description: |-
+        * `pause` - En pause
+        * `date_fin` - Publication terminée
     UpdateAgentOrganisme:
       type: object
       properties:
