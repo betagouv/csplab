@@ -52,6 +52,14 @@ def test_offer_linked_to_an_organisme_and_a_talentsoft_organisme_is_rejected(db)
         )
 
 
+def test_offer_with_deprecated_job_vacancy_is_rejected(db):
+    with (
+        pytest.raises(IntegrityError, match="offer_job_vacancy_valid"),
+        transaction.atomic(),
+    ):
+        OfferDjangoFactory(job_vacancy="OUI")
+
+
 def test_duplicate_localisation_abroad_is_rejected(db):
     berlin = {
         "area": "EU",
