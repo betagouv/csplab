@@ -162,8 +162,8 @@ class OffersListView(PublicApiMixin, APIView):
             )
         except NotFound:
             raise
-        except Exception as e:
-            logger.error("Unexpected error in OffersListView: %s", str(e))
+        except Exception:
+            logger.exception("OffersListView: unexpected error")
             serializer = GenericErrorSerializer({"error": "Unexpected error"})
             return Response(
                 serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -208,8 +208,8 @@ class OffersBySourceView(PublicApiMixin, APIView):
             )
         except NotFound:
             raise
-        except Exception as e:
-            logger.error("Unexpected error in OffersBySourceView: %s", str(e))
+        except Exception:
+            logger.exception("OffersBySourceView: unexpected error")
             return Response(
                 {"error": "Unexpected error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -423,8 +423,8 @@ class OffersUpsertView(PublicApiMixin, APIView):
                 {"detail": f"Cannot edit offers with this source: {source_ids}."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        except Exception as e:
-            logger.error("OffersUpsertView: unexpected error %s", str(e))
+        except Exception:
+            logger.exception("OffersUpsertView: unexpected error")
             return Response(
                 {"error": "Unexpected error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

@@ -3,6 +3,7 @@ from unittest.mock import patch
 from uuid import UUID
 
 import pytest
+from django.db import DatabaseError
 from django.urls import reverse
 from pydantic import HttpUrl
 from referentiel.value_objects.contract_kind import ContractKind
@@ -14,6 +15,7 @@ from referentiel.value_objects.offer_nature import OfferNature
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from config.logger_names import LoggerName
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
@@ -143,12 +145,15 @@ class TestOffersBySourceView:
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert "detail" in response.json()
 
-    def test_returns_error_500(self, authenticated_client_with_source):
+    def test_returns_error_500(self, authenticated_client_with_source, caplog):
         with patch.object(
-            OfferModel.objects, "by_source", side_effect=Exception("db error")
+            OfferModel.objects, "by_source", side_effect=DatabaseError("db error")
         ):
             response = authenticated_client_with_source.get(URL)
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+        assert record.getMessage() == "OffersBySourceView: unexpected error"
+        assert record.exc_info[0] is DatabaseError
 
 
 class TestOffersBySourceViewDbVerified:
