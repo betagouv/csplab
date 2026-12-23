@@ -255,7 +255,7 @@ jobs:
         run: mise run web:test:a11y -- tests/presentation/ats
 
   deploy-web:
-    needs: [check-changes, lint-web, test-front, test-web]
+    needs: [check-changes, lint-web, test-front, test-web, test-web-a11y]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check-changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
     environment: production
