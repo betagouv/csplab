@@ -6824,6 +6824,8 @@ components:
           type: string
         recrutement_title:
           type: string
+        is_note_accessible:
+          type: boolean
       required:
       - actor_type
       - candidat_nom
@@ -6832,6 +6834,7 @@ components:
       - details
       - document_name
       - event_name
+      - is_note_accessible
       - membre_nom
       - membre_prenom
       - object_id
@@ -7341,6 +7344,9 @@ components:
     ConversationMessage:
       type: object
       properties:
+        uuid:
+          type: string
+          format: uuid
         content:
           type: string
         author:
@@ -7358,6 +7364,7 @@ components:
       - content
       - created_at
       - documents
+      - uuid
     CreateAgent:
       type: object
       properties:
