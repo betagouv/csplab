@@ -6822,6 +6822,10 @@ components:
           type: string
         conversation_subject:
           type: string
+        recrutement_title:
+          type: string
+        is_note_accessible:
+          type: boolean
       required:
       - actor_type
       - candidat_nom
@@ -6830,11 +6834,13 @@ components:
       - details
       - document_name
       - event_name
+      - is_note_accessible
       - membre_nom
       - membre_prenom
       - object_id
       - object_type
       - occurred_at
+      - recrutement_title
       - utilisateur_id
       - utilisateur_nom
       - utilisateur_prenom
@@ -6865,10 +6871,18 @@ components:
           type: string
         old_color:
           type: string
+        changed_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangedFieldsEnum'
         cause:
           $ref: '#/components/schemas/CauseEnum'
         is_private:
           type: boolean
+        rejection_reason:
+          $ref: '#/components/schemas/MotifRefusEnum'
+        old_rejection_reason:
+          type: string
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -7185,6 +7199,16 @@ components:
       description: |-
         * `suppression` - Suppression de l'étiquette
         * `revocation` - Révocation du membre
+    ChangedFieldsEnum:
+      enum:
+      - nom
+      - versant
+      - gestion_ats
+      type: string
+      description: |-
+        * `nom` - Nom
+        * `versant` - Versant
+        * `gestion_ats` - Gestion dans l'ATS
     ChangerEtapeResultat:
       type: object
       properties:
@@ -7217,6 +7241,7 @@ components:
       - error
       - siret_already_exists
       - agent_already_attached
+      - own_role_not_modifiable
       type: string
       description: |-
         * `invalid` - invalid
@@ -7234,6 +7259,7 @@ components:
         * `error` - error
         * `siret_already_exists` - siret_already_exists
         * `agent_already_attached` - agent_already_attached
+        * `own_role_not_modifiable` - own_role_not_modifiable
     ColorEnum:
       enum:
       - vert
@@ -7318,6 +7344,9 @@ components:
     ConversationMessage:
       type: object
       properties:
+        uuid:
+          type: string
+          format: uuid
         content:
           type: string
         author:
@@ -7335,6 +7364,7 @@ components:
       - content
       - created_at
       - documents
+      - uuid
     CreateAgent:
       type: object
       properties:
@@ -8762,6 +8792,7 @@ components:
 x-tagGroups:
 - name: Présentation
   tags:
+  - depreciations
   - changelog
   - contact
 - name: Référence des routes

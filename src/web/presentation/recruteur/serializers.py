@@ -21,6 +21,7 @@ from infrastructure.django_apps.candidate.models.candidature import CandidatureM
 from infrastructure.django_apps.candidate.models.document import DocumentModel
 from infrastructure.django_apps.commons.enums import (
     AuditAction,
+    AuditChangedField,
     AuditDetailCause,
     AuditDetailType,
     AuditEventType,
@@ -882,8 +883,16 @@ class AuditLogDetailsSerializer(serializers.Serializer):
     old_id = serializers.CharField(required=False)
     old_name = serializers.CharField(required=False)
     old_color = serializers.CharField(required=False)
+    changed_fields = serializers.ListField(
+        child=serializers.ChoiceField(choices=AuditChangedField.choices),
+        required=False,
+    )
     cause = serializers.ChoiceField(choices=AuditDetailCause.choices, required=False)
     is_private = serializers.BooleanField(required=False)
+    rejection_reason = serializers.ChoiceField(
+        choices=MotifRefus.choices, required=False
+    )
+    old_rejection_reason = serializers.CharField(required=False)
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
@@ -897,6 +906,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
     membre_nom = serializers.CharField()
     document_name = serializers.CharField()
     conversation_subject = serializers.CharField()
+    recrutement_title = serializers.CharField()
+    is_note_accessible = serializers.BooleanField()
     details = AuditLogDetailsSerializer()
 
     class Meta:
@@ -917,6 +928,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "membre_nom",
             "document_name",
             "conversation_subject",
+            "recrutement_title",
+            "is_note_accessible",
         ]
 
 
@@ -983,13 +996,14 @@ class ConversationDocumentSerializer(serializers.ModelSerializer):
 
 
 class ConversationMessageSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="id")
     content = serializers.CharField(source="contenu")
     author = serializers.CharField(source="auteur.get_full_name")
     documents = ConversationDocumentSerializer(source="pieces_jointes", many=True)
 
     class Meta:
         model = MessageModel
-        fields = ["content", "author", "created_at", "documents"]
+        fields = ["uuid", "content", "author", "created_at", "documents"]
 
 
 # ---------------------------------------------------------------------------

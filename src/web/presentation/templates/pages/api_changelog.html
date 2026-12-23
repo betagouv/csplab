@@ -82,6 +82,19 @@
                                name="depuis"
                                value="{{ filters.since|date:'Y-m-d' }}">
                     </div>
+                    <fieldset class="fr-fieldset" id="filtre-depreciation">
+                        <legend class="fr-fieldset__legend fr-text--regular">Dépréciation</legend>
+                        <div class="fr-fieldset__element">
+                            <div class="fr-checkbox-group fr-checkbox-group--sm">
+                                <input type="checkbox"
+                                       id="depreciation"
+                                       name="depreciation"
+                                       value="a_venir"
+                                       {% if filters.upcoming_deprecation %}checked{% endif %}>
+                                <label class="fr-label" for="depreciation">Dépréciations à venir</label>
+                            </div>
+                        </div>
+                    </fieldset>
                     <ul class="fr-btns-group fr-btns-group--sm">
                         <li>
                             <button class="fr-btn" type="submit">Filtrer</button>

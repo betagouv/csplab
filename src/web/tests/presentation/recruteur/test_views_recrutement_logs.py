@@ -47,9 +47,7 @@ def _url(organisme_uuid, recrutement_uuid):
     )
 
 
-def _recrutement_log(
-    recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED, **kwargs
-):
+def _recrutement_log(recrutement, action=AuditAction.ETAPE_ADDED, **kwargs):
     return AuditLogDjangoFactory(
         object_type=ObjectType.RECRUTEMENT,
         object_id=recrutement.pk,
@@ -95,7 +93,7 @@ def _one_log_of_each_event_type(test_user):
     ):
         _candidature_log(candidature, action=action)
     _recrutement_log(recrutement, action=AuditAction.RECRUTEMENT_AGENT_ADDED)
-    _recrutement_log(recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED)
+    _recrutement_log(recrutement, action=AuditAction.ETAPE_ADDED)
     return organisme, recrutement
 
 
@@ -265,14 +263,19 @@ class TestRecrutementLogsView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["count"] == 0
 
-    def test_excludes_the_summary_of_a_candidatures_etape_change(
-        self, authenticated_client, test_user
-    ):
+    @pytest.mark.parametrize(
+        "action",
+        [
+            AuditAction.CANDIDATURES_ETAPE_CHANGED,
+            AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+        ],
+    )
+    def test_excludes_the_summary_logs(self, authenticated_client, test_user, action):
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
         _candidature_log(candidature)
-        _recrutement_log(recrutement, action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+        _recrutement_log(recrutement, action=action)
 
         response = authenticated_client.get(_url(organisme.id, recrutement.pk))
 
@@ -396,6 +399,17 @@ class TestRecrutementLogsView:
         assert log["object_type"] == ObjectType.RECRUTEMENT
         assert (log["candidat_prenom"], log["candidat_nom"]) == ("", "")
 
+    def test_recrutement_title_is_empty(self, authenticated_client, test_user):
+        _, organisme, recrutement, _ = create_recrutement_and_candidature_for_agent(
+            utilisateur=test_user
+        )
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.id, recrutement.pk))
+
+        (log,) = response.json()["results"]
+        assert log["recrutement_title"] == ""
+
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
@@ -445,7 +459,7 @@ class TestRecrutementLogsView:
             ("notes_documents", AuditAction.NOTE_ADDED),
             ("tags", AuditAction.CANDIDATURE_TAG_ATTACHED),
             ("members", AuditAction.RECRUTEMENT_AGENT_ADDED),
-            ("settings", AuditAction.RECRUTEMENT_ETAPES_UPDATED),
+            ("settings", AuditAction.ETAPE_ADDED),
         ],
     )
     def test_event_type_param_keeps_only_the_logs_of_that_type(

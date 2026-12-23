@@ -181,13 +181,13 @@ const meta = {
       return { args, value, handleUpdate }
     },
     template: `
-      <div class="w-96">
+      <StoryExamples narrow>
         <CspInput
           v-bind="args"
           :model-value="value"
           @update:model-value="handleUpdate"
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -214,20 +214,19 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-col gap-6">
-        <div
+      <StoryExamples narrow>
+        <StoryExample
           v-for="s in sizes"
           :key="s"
-          class="w-96"
+          :label="s"
         >
-          <p class="mb-2">{{ s }}</p>
           <CspInput
             v-bind="args"
             :size="s"
             :model-value="'Texte'"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -239,20 +238,19 @@ export const Types: Story = {
       return { types: TYPES, args }
     },
     template: `
-      <div class="flex flex-col gap-6">
-        <div
+      <StoryExamples narrow>
+        <StoryExample
           v-for="t in types"
           :key="t"
-          class="w-96"
+          :label="t"
         >
-          <p class="mb-2">{{ t }}</p>
           <CspInput
             v-bind="args"
             :type="t"
             :model-value="t === 'password' ? 'secret' : 'Texte'"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -279,13 +277,13 @@ export const WithError: Story = {
       return { args, value }
     },
     template: `
-      <div class="w-96">
+      <StoryExamples narrow>
         <CspInput
           v-bind="args"
           :model-value="value"
           @update:model-value="value = $event"
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }

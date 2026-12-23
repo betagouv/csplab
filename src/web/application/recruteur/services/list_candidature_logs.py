@@ -24,9 +24,12 @@ def list_candidature_logs(
 
     return (
         AuditLogModel.objects.by_candidature(candidature_id)
+        .note_tags_visible_to(utilisateur.username)
         .with_actor_names()
         .with_candidat_names()
         .with_member_names()
         .with_document_names()
         .with_conversation_subjects()
+        .without_recrutement_titles()
+        .with_note_access(utilisateur.username)
     )

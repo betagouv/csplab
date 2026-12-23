@@ -9,6 +9,7 @@ const meta = {
   component: CspTooltip,
   tags: ['autodocs'],
   parameters: {
+    layout: 'centered',
     controls: {
       include: ['content', 'side', 'align', 'sideOffset', 'delayDuration', 'disabled'],
     },
@@ -147,11 +148,9 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="flex justify-center p-16">
-        <CspTooltip v-bind="args">
-          <CspButton label="Survolez-moi" />
-        </CspTooltip>
-      </div>
+      <CspTooltip v-bind="args">
+        <CspButton label="Survolez-moi" />
+      </CspTooltip>
     `,
   }),
 }
@@ -171,24 +170,20 @@ export const Positions: Story = {
       return { sides: SIDES, args }
     },
     template: `
-      <div class="flex flex-wrap gap-12 justify-center p-16">
-        <div
+      <StoryExamples direction="row">
+        <CspTooltip
           v-for="side in sides"
           :key="side"
-          class="flex flex-col items-center gap-2"
+          v-bind="args"
+          :side="side"
+          :content="\`Position \${side}\`"
         >
-          <CspTooltip
-            v-bind="args"
-            :side="side"
-            :content="\`Position \${side}\`"
-          >
-            <CspButton
-              :label="side"
-              variant="secondary"
-            />
-          </CspTooltip>
-        </div>
-      </div>
+          <CspButton
+            :label="side"
+            variant="secondary"
+          />
+        </CspTooltip>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -203,25 +198,21 @@ export const Alignments: Story = {
       return { aligns: ALIGNS, args }
     },
     template: `
-      <div class="flex flex-wrap gap-12 justify-center p-16">
-        <div
+      <StoryExamples direction="row">
+        <CspTooltip
           v-for="align in aligns"
           :key="align"
-          class="flex flex-col items-center gap-2"
+          v-bind="args"
+          side="bottom"
+          :align="align"
+          :content="\`Alignement \${align}\`"
         >
-          <CspTooltip
-            v-bind="args"
-            side="bottom"
-            :align="align"
-            :content="\`Alignement \${align}\`"
-          >
-            <CspButton
-              :label="align"
-              variant="tertiary"
-            />
-          </CspTooltip>
-        </div>
-      </div>
+          <CspButton
+            :label="align"
+            variant="tertiary"
+          />
+        </CspTooltip>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -252,13 +243,12 @@ export const Delays: Story = {
       }
     },
     template: `
-      <div class="flex flex-wrap gap-12 justify-center p-16">
-        <div
+      <StoryExamples direction="row">
+        <StoryExample
           v-for="delay in delays"
           :key="delay"
-          class="flex flex-col items-center gap-2"
+          :label="delay + ' ms'"
         >
-          <p class="text-sm">{{ delay }} ms</p>
           <CspTooltip
             v-bind="args"
             :delay-duration="delay"
@@ -269,8 +259,8 @@ export const Delays: Story = {
               variant="tertiary"
             />
           </CspTooltip>
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {

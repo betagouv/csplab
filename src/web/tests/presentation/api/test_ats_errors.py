@@ -23,6 +23,7 @@ from domain.identite.errors.organisme_permission_errors import (
 from domain.recruteur.errors.organisme_agent_errors import (
     AgentDejaRattache,
     AgentNonRattache,
+    RoleOrganismePropreNonModifiable,
 )
 from infrastructure.authentication.session_authentication import (
     CsrfFailed,
@@ -60,6 +61,14 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "agent_already_attached",
             "Cet agent est déjà rattaché à l'organisme.",
             id="agent-deja-rattache",
+        ),
+        pytest.param(
+            RoleOrganismePropreNonModifiable(uuid4()),
+            403,
+            "own_role_not_modifiable",
+            "Vous ne pouvez pas modifier votre propre rôle. "
+            "Adressez-vous à un autre superviseur.",
+            id="role-organisme-propre",
         ),
         pytest.param(
             OrganismeSiretExisteDeja("12345678901234"),

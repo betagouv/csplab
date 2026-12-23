@@ -22,4 +22,5 @@ export const ERROR_TEXTS: Record<ApiErrorCode, string> = {
   error: UNEXPECTED_ERROR_TEXT,
   siret_already_exists: 'Ce SIRET est déjà utilisé par un autre organisme.',
   agent_already_attached: 'Cet utilisateur est déjà rattaché à l\'organisme.',
+  own_role_not_modifiable: 'Vous ne pouvez pas modifier votre propre rôle. Adressez-vous à un autre superviseur.',
 }

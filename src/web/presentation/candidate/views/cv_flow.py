@@ -48,11 +48,7 @@ class CVUploadView(BreadcrumbMixin, FormView):
 
     def form_valid(self, form: CVUploadForm) -> HttpResponse:
         cv_file = form.cleaned_data["cv_file"]
-        self.logger.info(
-            "CV upload validated: filename=%s, size=%d",
-            cv_file.name,
-            cv_file.size,
-        )
+        self.logger.info("CV upload validated: size=%d", cv_file.size)
 
         # Initialize CV metadata
         initialize_cv_metadata_usecase = self.container.initialize_cv_metadata_usecase()

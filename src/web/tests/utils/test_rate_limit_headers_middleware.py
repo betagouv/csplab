@@ -71,6 +71,17 @@ class TestRateLimitHeadersMiddleware:
 
         assert "X-RateLimit-Limit" not in mock_response.headers
 
+    def test_does_not_add_headers_for_non_ascii_api_key(
+        self, rf, mock_response, settings
+    ):
+        settings.INGESTION_API_KEY = "secret-key"
+        middleware, _ = make_middleware(mock_response)
+        request = rf.get("/api/v1/offres", HTTP_AUTHORIZATION="Api-Key secret-keé")
+
+        middleware(request)
+
+        assert "X-RateLimit-Limit" not in mock_response.headers
+
     def test_does_not_add_headers_for_invalid_jwt(self, rf, mock_response, settings):
         settings.INGESTION_API_KEY = "secret-key"
         middleware, _ = make_middleware(mock_response)

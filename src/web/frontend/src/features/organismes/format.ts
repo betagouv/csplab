@@ -1,6 +1,6 @@
 import type { Role } from './types'
-import { ROLE_LABELS } from './constants/organisme'
+import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 
 export function formatAgentRole(role: Role): string {
-  return ROLE_LABELS[role]
+  return ORGANISME_ROLE_LABELS[role]
 }

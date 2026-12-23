@@ -15,8 +15,16 @@ from infrastructure.external_gateways.constants.ocr_cv_prompts import (
 )
 from infrastructure.external_gateways.dtos.albert_types import (
     AlbertCompletionResponse,
-    AlbertErrorResponse,
 )
+
+
+def _summarize(error: ValidationError) -> str:
+    return ", ".join(
+        f"{'.'.join(map(str, detail['loc']))} ({detail['type']})"
+        for detail in error.errors(
+            include_url=False, include_context=False, include_input=False
+        )
+    )
 
 
 class AlbertTextFormatter(ITextFormatter):
@@ -46,15 +54,8 @@ class AlbertTextFormatter(ITextFormatter):
 
         # Handle error responses
         if response.status_code != HTTPStatus.OK:
-            try:
-                error_data = response.json()
-                error_response = AlbertErrorResponse.model_validate(error_data)
-                error_message = error_response.detail
-            except Exception:
-                error_message = f"Albert completion API error: {response.status_code}"
-
             raise ExternalApiError(
-                error_message,
+                f"Albert completion API error: {response.status_code}",
                 status_code=response.status_code,
                 api_name="Albert chat completion",
                 details={
@@ -71,14 +72,14 @@ class AlbertTextFormatter(ITextFormatter):
 
         except ValidationError as e:
             raise ExternalApiError(
-                f"Invalid Albert completion response structure: {e}",
+                f"Invalid Albert completion response structure: {_summarize(e)}",
                 api_name="Albert",
                 details={
                     "method": "POST",
                     "endpoint": "/v1/chat/completions",
                     "response_data": str(response_data),
                 },
-            ) from e
+            ) from None
 
         # Extract the completion content
         if not albert_response.choices:
@@ -97,10 +98,15 @@ class AlbertTextFormatter(ITextFormatter):
         # Parse the JSON response from Albert
         try:
             cv_data = json.loads(completion_content)
-            return CVExtractionResult.model_validate(cv_data)
         except json.JSONDecodeError:
             cv_data = self._extract_json_from_fenced_content(completion_content)
+        try:
             return CVExtractionResult.model_validate(cv_data)
+        except ValidationError as e:
+            raise ExternalApiError(
+                f"Invalid Albert CV extraction structure: {_summarize(e)}",
+                api_name="Albert",
+            ) from None
 
     def _extract_json_from_fenced_content(self, text: str) -> Dict[str, Any]:
         try:

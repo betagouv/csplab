@@ -178,13 +178,13 @@ describe('candidaturePanelView', () => {
     await user.type(suivi.getByRole('textbox', { name: 'Ajouter une note' }), 'À rappeler')
     await user.click(suivi.getByRole('button', { name: 'Enregistrer la note' }))
 
-    expect(await suivi.findByText('Note ajoutée')).toBeInTheDocument()
+    expect(await suivi.findByRole('listitem')).toHaveTextContent('Marie Dupont a ajouté une note')
   })
 
   it('refreshes the latest activities once a tag is added to the candidature', async () => {
     server.use(
       candidature(candidatureUuid => ({ ...candidatureDetail(candidatureUuid), authorized_actions: ['manage_tag_on_application'] })),
-      candidatureTagAddition(() => server.use(candidatureActivites([ACTIVITE]))),
+      candidatureTagAddition(() => server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'CandidatureEtiquettePosee', details: { name: TAG_TO_RECALL.name } }]))),
     )
     const user = setupUser()
     const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}`])
@@ -194,14 +194,14 @@ describe('candidaturePanelView', () => {
     await user.click(await suivi.findByRole('button', { name: 'Ajouter une étiquette à la candidature' }))
     await user.click(await screen.findByRole('button', { name: `Ajouter l'étiquette ${TAG_TO_RECALL.name}` }))
 
-    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+    expect(await suivi.findByRole('listitem')).toHaveTextContent(`Marie Dupont a ajouté l'étiquette ${TAG_TO_RECALL.name}`)
   })
 
   it('refreshes the latest activities once a tag is added to a note', async () => {
     server.use(
       candidatureNotes([NOTE]),
       tags([TAG_SYNTHESIS]),
-      noteTagAddition(() => server.use(candidatureActivites([ACTIVITE]))),
+      noteTagAddition(() => server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'NoteEtiquettePosee', details: { name: TAG_SYNTHESIS.name } }]))),
     )
     const user = setupUser()
     const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/notes`])
@@ -212,11 +212,11 @@ describe('candidaturePanelView', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Ajouter une étiquette' }))
     await user.click(await screen.findByRole('button', { name: `Ajouter l'étiquette ${TAG_SYNTHESIS.name}` }))
 
-    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+    expect(await suivi.findByRole('listitem')).toHaveTextContent(`Marie Dupont a ajouté l'étiquette ${TAG_SYNTHESIS.name} à une note`)
   })
 
   it('refreshes the latest activities once a conversation is opened with the candidat', async () => {
-    server.use(conversationCreation(CONVERSATION, () => server.use(candidatureActivites([ACTIVITE]))))
+    server.use(conversationCreation(CONVERSATION, () => server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'ConversationCreee', conversation_subject: 'Convocation' }]))))
     const user = setupUser()
     const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/nouveau`])
     await within(panel).findByText('La candidature n\'a aucune activité')
@@ -228,11 +228,11 @@ describe('candidaturePanelView', () => {
     await user.click(within(panel).getByRole('tab', { name: 'Candidature' }))
 
     const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
-    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+    expect(await suivi.findByRole('listitem')).toHaveTextContent('Marie Dupont a ouvert le fil « Convocation »')
   })
 
   it('refreshes the latest activities once a reply is sent to the candidat', async () => {
-    server.use(reply(REPLY, () => server.use(candidatureActivites([ACTIVITE]))))
+    server.use(reply(REPLY, () => server.use(candidatureActivites([{ ...ACTIVITE, event_name: 'MessageCree', conversation_subject: CONVERSATION.objet }]))))
     const user = setupUser()
     const { panel } = await renderPanel([`${KANBAN_PATH}/candidatures/${CANDIDATURE_ALICE}/messages/${CONVERSATION.uuid}`])
     await within(panel).findByText('La candidature n\'a aucune activité')
@@ -243,7 +243,7 @@ describe('candidaturePanelView', () => {
     await user.click(within(panel).getByRole('tab', { name: 'Candidature' }))
 
     const suivi = within(await within(panel).findByRole('complementary', { name: 'Suivi de la candidature' }))
-    expect(await suivi.findByText('par Marie Dupont')).toBeInTheDocument()
+    expect(await suivi.findByRole('listitem')).toHaveTextContent(`Marie Dupont a envoyé un message dans le fil « ${CONVERSATION.objet} »`)
   })
 
   it('loads the next candidature of the column ahead and moves to it from the bottom bar', async () => {

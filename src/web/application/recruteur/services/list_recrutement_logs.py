@@ -43,11 +43,14 @@ def list_recrutement_logs(
     )
     logs = (
         AuditLogModel.objects.by_recrutement(object_ids)
+        .without_personal_notes()
         .with_actor_names()
         .with_candidat_names()
         .with_member_names()
         .with_document_names()
         .with_conversation_subjects()
+        .without_recrutement_titles()
+        .with_note_access(utilisateur.username)
     )
     if event_types:
         logs = logs.of_event_types(event_types)

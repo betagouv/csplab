@@ -13,6 +13,7 @@ from rest_framework_simplejwt.exceptions import AuthenticationFailed, TokenError
 from infrastructure.authentication.api_key_authentication import (
     ApiKeyRateThrottle,
     ApiKeyRateThrottleDaily,
+    is_ingestion_api_key,
 )
 from infrastructure.authentication.jwt_token import get_validated_jwt
 from infrastructure.authentication.rate_throttle import (
@@ -31,7 +32,7 @@ def _is_authenticated_api_key_request(request: HttpRequest) -> bool:
     auth_header = request.headers.get("Authorization", "")
     if not auth_header.startswith("Api-Key "):
         return False
-    return auth_header[len("Api-Key ") :] == settings.INGESTION_API_KEY
+    return is_ingestion_api_key(auth_header[len("Api-Key ") :])
 
 
 def _authenticate_jwt_user(request: HttpRequest) -> Optional[AbstractBaseUser]:

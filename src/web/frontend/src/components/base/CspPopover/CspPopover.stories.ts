@@ -97,7 +97,7 @@ const meta = {
           />
         </template>
 
-        <p class="text-sm">Contenu libre du popover.</p>
+        <p>Contenu libre du popover.</p>
       </CspPopover>
     `,
   }),
@@ -125,25 +125,25 @@ export const Sides: Story = {
       return { args, sides }
     },
     template: `
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 justify-items-center">
-        <div v-for="s in sides" :key="s.value" class="p-8">
-          <CspPopover
-            v-bind="args"
-            :side="s.value"
-          >
-            <template #trigger>
-              <CspButton
-                :label="(controlledOpen ? 'Fermer' : 'Ouvrir') + ' le popover côté ' + s.label.toLowerCase()"
-                variant="secondary"
-                icon="ri:settings-3-line"
-                :is-icon-left="true"
-              />
-            </template>
+      <StoryExamples direction="row">
+        <CspPopover
+          v-for="s in sides"
+          :key="s.value"
+          v-bind="args"
+          :side="s.value"
+        >
+          <template #trigger>
+            <CspButton
+              :label="'Ouvrir le popover côté ' + s.label.toLowerCase()"
+              variant="secondary"
+              icon="ri:settings-3-line"
+              :is-icon-left="true"
+            />
+          </template>
 
-            <p class="text-sm">Contenu libre du popover</p>
-          </CspPopover>
-        </div>
-      </div>
+          <p>Contenu libre du popover</p>
+        </CspPopover>
+      </StoryExamples>
     `,
   }),
 }
@@ -162,24 +162,24 @@ export const Alignments: Story = {
       return { args, alignments }
     },
     template: `
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 justify-items-center">
-        <div v-for="a in alignments" :key="a.value" class="p-8">
-          <CspPopover
-            v-bind="args"
-            :align="a.value"
-          >
-            <template #trigger>
-              <CspButton
-                :label="(controlledOpen ? 'Fermer' : 'Ouvrir') + ' le popover aligné ' + a.label.toLowerCase()"
-                variant="secondary"
-                icon="ri:settings-3-line"
-                :is-icon-left="true"
-              />
-            </template>
-            <p class="text-sm">Contenu libre du popover</p>
-          </CspPopover>
-        </div>
-      </div>
+      <StoryExamples direction="row">
+        <CspPopover
+          v-for="a in alignments"
+          :key="a.value"
+          v-bind="args"
+          :align="a.value"
+        >
+          <template #trigger>
+            <CspButton
+              :label="'Ouvrir le popover aligné ' + a.label.toLowerCase()"
+              variant="secondary"
+              icon="ri:settings-3-line"
+              :is-icon-left="true"
+            />
+          </template>
+          <p>Contenu libre du popover</p>
+        </CspPopover>
+      </StoryExamples>
     `,
   }),
 }
@@ -194,15 +194,15 @@ export const Anchored: Story = {
       return { args, open, handleUpdateOpen }
     },
     template: `
-      <div class="flex gap-4 items-center">
+      <StoryExamples direction="row">
         <CspButton label="Ouvrir le popover" variant="secondary" @click="handleUpdateOpen(true)" />
         <CspPopover v-bind="args" :open="open" @update:open="handleUpdateOpen">
           <template #anchor>
-            <span class="text-sm">Élément d'ancrage</span>
+            <span>Élément d'ancrage</span>
           </template>
-          <p class="text-sm">Contenu libre du popover.</p>
+          <p>Contenu libre du popover.</p>
         </CspPopover>
-      </div>
+      </StoryExamples>
     `,
   }),
 }

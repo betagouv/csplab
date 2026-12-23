@@ -37,6 +37,13 @@ AGENTS_URL = reverse(
 SENT_DATE = "2001-01-01T00:00:00Z"
 LIST_QUERY_COUNT = 6
 NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+OWN_ROLE_NOT_MODIFIABLE = {
+    "code": "own_role_not_modifiable",
+    "message": (
+        "Vous ne pouvez pas modifier votre propre rôle. "
+        "Adressez-vous à un autre superviseur."
+    ),
+}
 
 
 def _assert_invalid(response, field):
@@ -762,7 +769,7 @@ class TestOrganismeAgentsView:
         membre_etiquete = RecrutementAgentDjangoFactory(
             recrutement__organisme=organisme, agent=autre_agent
         )
-        pose = RecrutementAgentTagDjangoFactory(recrutement_agent=membre_etiquete)
+        RecrutementAgentTagDjangoFactory(recrutement_agent=membre_etiquete)
         membre_simple = RecrutementAgentDjangoFactory(
             recrutement__organisme=organisme, agent=autre_agent
         )
@@ -814,19 +821,6 @@ class TestOrganismeAgentsView:
                     "AgentRecrutementRevoque",
                     test_user.username,
                     {"type": "agent", "id": agent_id, "cause": "revocation"},
-                ),
-                (
-                    "recrutement",
-                    membre_etiquete.recrutement_id,
-                    "AgentRecrutementEtiquetteRetiree",
-                    test_user.username,
-                    {
-                        "type": "tag",
-                        "id": str(pose.tag_id),
-                        "name": pose.tag.name,
-                        "related_type": "agent",
-                        "related_id": agent_id,
-                    },
                 ),
             ],
         )
@@ -955,4 +949,157 @@ class TestOrganismeAgentsView:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json() == NOT_FOUND
+        assert _audit_logs() == []
+
+    def test_update_own_role_is_forbidden(self, authenticated_client, test_user):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        _vieillir_liaison(organisme.id, test_user.username)
+        liaison = OrganismeAgentModel.objects.get(
+            organisme_id=organisme.id, agent_id=test_user.username
+        )
+        liaisons_before = _liaisons()
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(test_user.username),
+                "role": AgentOrganismeRole.AGENT.value,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == OWN_ROLE_NOT_MODIFIABLE
+        assert _liaisons() == liaisons_before
+        updated_at = liaison.updated_at
+        liaison.refresh_from_db()
+        assert liaison.updated_at == updated_at
+        assert _audit_logs() == []
+
+    def test_revoke_own_role_is_forbidden(self, authenticated_client, test_user):
+        agent, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        membre = RecrutementAgentDjangoFactory(
+            recrutement__organisme=organisme, agent=agent
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(test_user.username),
+                "role": AgentOrganismeRole.SUPERVISEUR.value,
+                "date_revocation": SENT_DATE,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.json() == OWN_ROLE_NOT_MODIFIABLE
+        assert OrganismeAgentModel.objects.filter(
+            organisme_id=organisme.id,
+            agent_id=test_user.username,
+            role=AgentOrganismeRole.SUPERVISEUR.value,
+            date_revocation__isnull=True,
+        ).exists()
+        membre.refresh_from_db()
+        assert membre.date_revocation is None
+        assert _audit_logs() == []
+
+    def test_superviseur_demotes_another_superviseur(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        autre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.SUPERVISEUR.value
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(autre.agent_id),
+                "role": AgentOrganismeRole.AGENT.value,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        autre.refresh_from_db()
+        assert autre.role == AgentOrganismeRole.AGENT.value
+
+    def test_superviseur_revokes_another_superviseur(
+        self, authenticated_client, test_user
+    ):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=test_user,
+        )
+        autre = OrganismeAgentDjangoFactory(
+            organisme=organisme, role=AgentOrganismeRole.SUPERVISEUR.value
+        )
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(autre.agent_id),
+                "role": AgentOrganismeRole.SUPERVISEUR.value,
+                "date_revocation": SENT_DATE,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        autre.refresh_from_db()
+        assert autre.date_revocation is not None
+
+    def test_staff_updates_own_role(self, api_client):
+        staff = UtilisateurDjangoFactory(is_staff=True)
+        api_client.force_login(staff)
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.SUPERVISEUR,
+            utilisateur=staff,
+        )
+
+        response = api_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(staff.username),
+                "role": AgentOrganismeRole.AGENT.value,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert OrganismeAgentModel.objects.filter(
+            organisme_id=organisme.id,
+            agent_id=staff.username,
+            role=AgentOrganismeRole.AGENT.value,
+        ).exists()
+
+    def test_update_own_role_hidden_from_membre(self, authenticated_client, test_user):
+        _, organisme = create_organisme_with_agent(
+            role=AgentOrganismeRole.AGENT,
+            utilisateur=test_user,
+        )
+        liaisons_before = _liaisons()
+
+        response = authenticated_client.put(
+            _url(organisme.id),
+            data={
+                "agent_id": str(test_user.username),
+                "role": AgentOrganismeRole.SUPERVISEUR.value,
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+        assert _liaisons() == liaisons_before
         assert _audit_logs() == []

@@ -784,6 +784,8 @@ export interface components {
             membre_nom: string;
             document_name: string;
             conversation_subject: string;
+            recrutement_title: string;
+            is_note_accessible: boolean;
         };
         AuditLogDetails: {
             type?: components["schemas"]["AuditDetailTypeEnum"];
@@ -798,8 +800,11 @@ export interface components {
             old_id?: string;
             old_name?: string;
             old_color?: string;
+            changed_fields?: components["schemas"]["ChangedFieldsEnum"][];
             cause?: components["schemas"]["CauseEnum"];
             is_private?: boolean;
+            rejection_reason?: components["schemas"]["MotifRefusEnum"];
+            old_rejection_reason?: string;
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -946,6 +951,13 @@ export interface components {
          * @enum {string}
          */
         CauseEnum: "suppression" | "revocation";
+        /**
+         * @description * `nom` - Nom
+         *     * `versant` - Versant
+         *     * `gestion_ats` - Gestion dans l'ATS
+         * @enum {string}
+         */
+        ChangedFieldsEnum: "nom" | "versant" | "gestion_ats";
         ChangerEtapeResultat: {
             reussites: string[];
             echecs: components["schemas"]["CandidatureEchec"][];
@@ -966,9 +978,10 @@ export interface components {
          *     * `error` - error
          *     * `siret_already_exists` - siret_already_exists
          *     * `agent_already_attached` - agent_already_attached
+         *     * `own_role_not_modifiable` - own_role_not_modifiable
          * @enum {string}
          */
-        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached";
+        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached" | "own_role_not_modifiable";
         /**
          * @description * `vert` - Vert
          *     * `menthe` - Menthe
@@ -1005,6 +1018,8 @@ export interface components {
             taille: number;
         };
         ConversationMessage: {
+            /** Format: uuid */
+            uuid: string;
             content: string;
             author: string;
             /** Format: date-time */

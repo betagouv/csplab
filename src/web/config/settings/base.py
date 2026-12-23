@@ -57,6 +57,15 @@ env = environ.Env(
     WEB_S3_SECRET_ACCESS_KEY=(str, "rustfsadmin"),
     WEB_S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME=(str, "csplab-candidature-documents-dev"),
     WEB_HEALTHCHECK_TOKEN=(str, ""),
+    WEB_EMAIL_BACKEND=(str, "django.core.mail.backends.console.EmailBackend"),
+    WEB_DEFAULT_FROM_EMAIL=(str, "CSPLab <notifications@csplab.incubateur.net>"),
+    WEB_SCALEWAY_TEM_SECRET_KEY=(str, ""),
+    WEB_SCALEWAY_TEM_PROJECT_ID=(str, ""),
+    WEB_SCALEWAY_TEM_ACCESS_KEY=(str, ""),
+    WEB_SCALEWAY_TEM_SNS_TOPIC_ARN=(str, ""),
+    WEB_SCALEWAY_TEM_DOMAIN_ID=(str, ""),
+    WEB_SCALEWAY_TEM_WEBHOOK_ID=(str, ""),
+    WEB_EMAIL_RECIPIENT_ALLOWED_DOMAINS=(list, []),
 )
 env.prefix = "WEB_"
 
@@ -124,6 +133,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "django_htmx",
     "huey.contrib.djhuey",
+    "anymail",
     "dsfr",
     "django_otp",
     "django_otp.plugins.otp_totp",
@@ -136,12 +146,14 @@ INSTALLED_APPS = [
     "infrastructure.django_apps.tag",
     "infrastructure.django_apps.users",
     "infrastructure.django_apps.commons",
+    "infrastructure.django_apps.notifications",
     "presentation.ingestion",
     "presentation.candidate",
     "presentation.identite",
     "presentation.recruteur",
     "presentation.ats",
     "presentation.commons",
+    "presentation.notifications",
 ]
 
 MIDDLEWARE = [
@@ -338,6 +350,11 @@ LOGGING = {
             "level": LOG_LEVEL,
             "propagate": False,
         },
+        LoggerName.NOTIFICATIONS.value: {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
     },
 }
 
@@ -526,6 +543,22 @@ OCR_BASE_URL = env.str("OCR_BASE_URL")
 OPIK_API_KEY = env.str("OPIK_API_KEY")
 
 HEALTHCHECK_TOKEN = env.str("HEALTHCHECK_TOKEN")
+
+# Emails (Scaleway Transactional Email)
+EMAIL_BACKEND = env.str("EMAIL_BACKEND")
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
+SCALEWAY_TEM_ACCESS_KEY = env.str("SCALEWAY_TEM_ACCESS_KEY")
+SCALEWAY_TEM_SECRET_KEY = env.str("SCALEWAY_TEM_SECRET_KEY")
+SCALEWAY_TEM_PROJECT_ID = env.str("SCALEWAY_TEM_PROJECT_ID")
+SCALEWAY_TEM_DOMAIN_ID = env.str("SCALEWAY_TEM_DOMAIN_ID")
+SCALEWAY_TEM_WEBHOOK_ID = env.str("SCALEWAY_TEM_WEBHOOK_ID")
+ANYMAIL = {
+    "SCALEWAY_SECRET_KEY": SCALEWAY_TEM_SECRET_KEY,
+    "SCALEWAY_PROJECT_ID": SCALEWAY_TEM_PROJECT_ID,
+    "REQUESTS_TIMEOUT": 10,
+}
+EMAIL_RECIPIENT_ALLOWED_DOMAINS = env.list("EMAIL_RECIPIENT_ALLOWED_DOMAINS")
+SCALEWAY_TEM_SNS_TOPIC_ARN = env.str("SCALEWAY_TEM_SNS_TOPIC_ARN")
 
 # ProConnect (OIDC login for public-sector agents)
 PROCONNECT_CLIENT_ID = env.str("PROCONNECT_CLIENT_ID")

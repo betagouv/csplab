@@ -18,6 +18,7 @@ ESLint impose l'ordre des blocs d'un composant et de ses macros, les imports en 
 - Les props et les événements sont typés par `defineProps<T>()` et `defineEmits<T>()`. Un événement porte le nom de l'action (`save`, `remove`), pas celui de l'événement du DOM.
 - Un formulaire ouvert dans un `CspDrawer` ou un `CspPopover` est un composant à part, placé dans leur slot : il est démonté à la fermeture et repart de ses props à chaque ouverture. Le parent remet à zéro l'état qu'il possède, comme une erreur du serveur, dans la fonction qui ouvre ou ferme. Le formulaire calcule ses erreurs par `computed`, et reçoit le refus du serveur par une prop (`emailError`).
 - La phrase d'une boîte de dialogue de confirmation va dans la prop ou le slot `description` de `CspDialog`, qui la relie par `aria-describedby`.
+- Une story dispose ses exemples avec `StoryExamples`, en pile ou en rangée, et place un libellé au-dessus de chacun avec `StoryExample`. Storybook enregistre ces deux composants pour toutes les stories. Une story n'écrit ni classe utilitaire, ni attribut `style`, ni bloc `<style>` : elle emploie les composants du kit.
 
 ## Composables
 

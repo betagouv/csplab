@@ -44,7 +44,8 @@ withDefaults(defineProps<CspSeparatorProps>(), {
 }
 
 .csp-separator--vertical {
-  height: 100%;
+  align-self: stretch;
+  min-height: 100%;
   width: var(--csp-separator-size);
 }
 

@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from collections.abc import Iterable
 from uuid import UUID
 
@@ -29,3 +30,7 @@ def unknown_generated_references(
         .values_list("reference", flat=True)
     )
     return generated - set(existing)
+
+
+def duplicated_references(references: Iterable[str]) -> set[str]:
+    return {reference for reference, count in Counter(references).items() if count > 1}

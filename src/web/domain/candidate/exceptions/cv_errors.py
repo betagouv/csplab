@@ -13,10 +13,10 @@ class InvalidPDFError(CVError):
 
 
 class TextExtractionError(CVError):
-    def __init__(self, filename: str, reason: str = "Failed to extract text"):
-        self.filename = filename
+    def __init__(self, cv_id: str, reason: str = "Failed to extract text"):
+        self.cv_id = cv_id
         self.reason = reason
-        super().__init__(f"Text extraction failed for '{filename}': {reason}")
+        super().__init__(f"Text extraction failed for CV {cv_id}: {reason}")
 
 
 class QueryBuildingError(CVError):
