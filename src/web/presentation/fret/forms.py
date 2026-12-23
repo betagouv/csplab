@@ -13,7 +13,7 @@ from application.ingestion.services.list_public_parent_organismes import (
 
 class OrganismeChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, obj):
-        return obj.nom
+        return f"{obj.nom} ({obj.siret})"
 
 
 class OrganismeFilterForm(DsfrBaseForm):

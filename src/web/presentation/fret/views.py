@@ -4,8 +4,10 @@ from itertools import batched
 from django.conf import settings
 from django.http import Http404
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.utils.html import format_html
+from django.views.decorators.vary import vary_on_headers
 from django.views.generic import DetailView, ListView
 from referentiel.value_objects.department import Department
 
@@ -164,21 +166,28 @@ def _department_label(organisme) -> str:
 
 
 def _organisme_rows(organismes) -> list[dict]:
-    rows = []
-    shown = set()
+    rows: dict[str, dict] = {}
     for organisme in organismes:
-        path = [*organisme.ancestor_path, organisme.nom, str(organisme.pk)]
-        for level, (name, organisme_id) in enumerate(batched(path, 2)):
-            if organisme_id not in shown:
-                shown.add(organisme_id)
-                rows.append({"level": level, "name": name})
-        rows[-1].update(organisme=organisme, department=_department_label(organisme))
-    return rows
+        for level, (name, organisme_id) in enumerate(batched(organisme.tree_path, 2)):
+            rows.setdefault(organisme_id, {"level": level, "name": name})
+        rows[str(organisme.pk)].update(
+            organisme=organisme, department=_department_label(organisme)
+        )
+    return list(rows.values())
 
 
+@method_decorator(
+    vary_on_headers("HX-Request", "HX-History-Restore-Request"), name="get"
+)
 class OrganismeListView(FretEnabledMixin, ListView):
     template_name = "fret/organismes.html"
     paginate_by = PAGINATE_BY
+
+    def get_template_names(self):
+        htmx = self.request.htmx
+        if htmx and not htmx.history_restore_request:
+            return [f"{self.template_name}#results"]
+        return [self.template_name]
 
     def get_queryset(self):
         self.form = OrganismeFilterForm(self.request.GET)

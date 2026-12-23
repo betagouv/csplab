@@ -21,7 +21,6 @@
                   hx-trigger="input delay:300ms, submit"
                   hx-sync="this:replace"
                   hx-target="#results-zone"
-                  hx-select="#results-zone > *"
                   hx-replace-url="true">
                 {{ form }}
                 <noscript>
@@ -30,58 +29,60 @@
                 <a class="fr-link" href="{% url 'fret:organismes' %}">Réinitialiser les filtres</a>
             </form>
             <div class="fr-col-12 fr-col-lg-9" id="results-zone">
-                <h2 class="fr-h6">
-                    {{ page_obj.paginator.count|floatformat:"0g" }} organisme{{ page_obj.paginator.count|pluralize }}
-                </h2>
-                {% if rows %}
-                    <div class="fr-table fr-table--sm">
-                        <div class="fr-table__wrapper">
-                            <div class="fr-table__container">
-                                <div class="fr-table__content">
-                                    <table>
-                                        <caption class="fr-sr-only">Organismes, chacun sous son organisme parent</caption>
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Nom</th>
-                                                <th scope="col">SIRET</th>
-                                                <th scope="col">Versant</th>
-                                                <th scope="col">Référentiel</th>
-                                                <th scope="col">Département</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {% for row in rows %}
+                {% partialdef results inline %}
+                    <h2 class="fr-h6">
+                        {{ page_obj.paginator.count|floatformat:"0g" }} organisme{{ page_obj.paginator.count|pluralize }}
+                    </h2>
+                    {% if rows %}
+                        <div class="fr-table fr-table--sm">
+                            <div class="fr-table__wrapper">
+                                <div class="fr-table__container">
+                                    <div class="fr-table__content">
+                                        <table>
+                                            <caption class="fr-sr-only">Organismes, chacun sous son organisme parent</caption>
+                                            <thead>
                                                 <tr>
-                                                    <td class="fr-cell--multiline"
-                                                        {% if not row.organisme %}colspan="5"{% endif %}>
-                                                        <div class="csplab-organisme" data-level="{{ row.level }}">
-                                                            {% if row.organisme %}
-                                                                {{ row.name }}
-                                                            {% else %}
-                                                                <em>{{ row.name }} (parent)</em>
-                                                            {% endif %}
-                                                        </div>
-                                                    </td>
-                                                    {% if row.organisme %}
-                                                        <td>{{ row.organisme.siret }}</td>
-                                                        <td>{{ row.organisme.versant }}</td>
-                                                        <td>{{ row.organisme.referentiel }}</td>
-                                                        <td>{{ row.department }}</td>
-                                                    {% endif %}
+                                                    <th scope="col">Nom</th>
+                                                    <th scope="col">SIRET</th>
+                                                    <th scope="col">Versant</th>
+                                                    <th scope="col">Référentiel</th>
+                                                    <th scope="col">Département</th>
                                                 </tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
+                                            </thead>
+                                            <tbody>
+                                                {% for row in rows %}
+                                                    <tr>
+                                                        <td class="fr-cell--multiline"
+                                                            {% if not row.organisme %}colspan="5"{% endif %}>
+                                                            <div class="csplab-organisme" data-level="{{ row.level }}">
+                                                                {% if row.organisme %}
+                                                                    {{ row.name }}
+                                                                {% else %}
+                                                                    <em>{{ row.name }} (parent)</em>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                        {% if row.organisme %}
+                                                            <td>{{ row.organisme.siret }}</td>
+                                                            <td>{{ row.organisme.versant }}</td>
+                                                            <td>{{ row.organisme.referentiel }}</td>
+                                                            <td>{{ row.department }}</td>
+                                                        {% endif %}
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    {% if page_obj.paginator.num_pages > 1 %}
-                        {% dsfr_pagination page_obj %}
+                        {% if page_obj.paginator.num_pages > 1 %}
+                            {% dsfr_pagination page_obj %}
+                        {% endif %}
+                    {% else %}
+                        {% dsfr_callout text="Aucun organisme ne correspond à votre recherche." %}
                     {% endif %}
-                {% else %}
-                    {% dsfr_callout text="Aucun organisme ne correspond à votre recherche." %}
-                {% endif %}
+                {% endpartialdef results %}
             </div>
             <div id="results-live-region" class="fr-sr-only" role="status"></div>
         </div>

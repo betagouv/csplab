@@ -99,6 +99,45 @@ def test_parent_filter(client, ministry, archives):
     assert list(response.context["page_obj"]) == [archives]
 
 
+def test_parent_choices_show_the_siret(client, ministry, archives):
+    content = client.get(URL).content.decode()
+
+    assert f"{ministry.nom} ({ministry.siret})" in content
+
+
+def test_htmx_request_returns_only_the_results(client, ministry, archives):
+    response = client.get(URL, {"name": "archives"}, headers={"HX-Request": "true"})
+
+    content = response.content.decode()
+    assert content.strip().startswith("<h2")
+    assert archives.siret in content
+    assert "<form" not in content
+    assert "HX-Request" in response["Vary"]
+
+
+def test_htmx_history_restore_returns_the_whole_page(client, ministry):
+    response = client.get(
+        URL,
+        headers={"HX-Request": "true", "HX-History-Restore-Request": "true"},
+    )
+
+    assert "<form" in response.content.decode()
+
+
+def test_cycle_keeps_each_organisme_on_its_own_row(client, db):
+    alpha = _organisme(nom="Alpha")
+    beta = _organisme(nom="Beta", parent_id=alpha.id)
+    alpha.parent_id = beta.id
+    alpha.save()
+
+    response = client.get(URL, {"name": "alpha"})
+
+    assert {row["name"]: row.get("organisme") for row in response.context["rows"]} == {
+        "Alpha": alpha,
+        "Beta": None,
+    }
+
+
 def test_unknown_filter_value_is_ignored_with_an_error(client, ministry):
     response = client.get(URL, {"parent": "inconnu", "departments": "999"})
 
