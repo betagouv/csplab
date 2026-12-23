@@ -65,21 +65,22 @@ const modalMode = ref<ModalMode>('add')
 const modalNom = ref('')
 const modalEtapeUuid = ref<string | null>(null)
 const modalInsertIndex = ref<number | null>(null)
-const modalNomError = ref('')
+const modalNameError = ref('')
 
 watch(modalNom, () => {
-  modalNomError.value = ''
+  modalNameError.value = ''
 })
 
-const NOM_DEJA_UTILISE = 'Une étape portant ce nom existe déjà dans le processus.'
-const REGLE_NOM_UNIQUE = 'Chaque couple (nom, catégorie) doit être unique'
+const NAME_TAKEN_MESSAGE = 'Une étape portant ce nom existe déjà dans le processus.'
+const UNIQUE_NAME_RULE = 'Chaque couple (nom, catégorie) doit être unique'
 
-function isNomDejaUtilise(nom: string): boolean {
-  return etapes.value.some(etape => etape.nom === nom && etape.uuid !== modalEtapeUuid.value)
+function isNameTaken(nom: string): boolean {
+  const namesakes = etapes.value.filter(etape => etape.nom === nom)
+  return namesakes.length > 0 && !namesakes.some(etape => etape.uuid === modalEtapeUuid.value)
 }
 
-function isRefusNomDejaUtilise(failure: unknown): boolean {
-  return failure instanceof ValidationError && Boolean(failure.fieldErrors.error?.[0]?.includes(REGLE_NOM_UNIQUE))
+function isNameTakenRejection(failure: unknown): boolean {
+  return failure instanceof ValidationError && Boolean(failure.fieldErrors.error?.[0]?.includes(UNIQUE_NAME_RULE))
 }
 
 const modalTitle: Record<ModalMode, string> = {
@@ -139,7 +140,7 @@ async function handleResetConfirm() {
 function openAddModal() {
   modalMode.value = 'add'
   modalNom.value = ''
-  modalNomError.value = ''
+  modalNameError.value = ''
   modalEtapeUuid.value = null
   modalInsertIndex.value = null
   modalOpen.value = true
@@ -148,7 +149,7 @@ function openAddModal() {
 function openAddAtModal(index: number) {
   modalMode.value = 'add-at'
   modalNom.value = ''
-  modalNomError.value = ''
+  modalNameError.value = ''
   modalEtapeUuid.value = null
   modalInsertIndex.value = index
   modalOpen.value = true
@@ -157,7 +158,7 @@ function openAddAtModal(index: number) {
 function openRenameModal(etape: EtapeRecrutement) {
   modalMode.value = 'rename'
   modalNom.value = etape.nom
-  modalNomError.value = ''
+  modalNameError.value = ''
   modalEtapeUuid.value = etape.uuid
   modalInsertIndex.value = null
   modalOpen.value = true
@@ -168,8 +169,8 @@ async function handleModalConfirm() {
   if (!nom) {
     return
   }
-  if (isNomDejaUtilise(nom)) {
-    modalNomError.value = NOM_DEJA_UTILISE
+  if (isNameTaken(nom)) {
+    modalNameError.value = NAME_TAKEN_MESSAGE
     return
   }
 
@@ -186,8 +187,8 @@ async function handleModalConfirm() {
     modalOpen.value = false
   }
   catch (saveError) {
-    if (isRefusNomDejaUtilise(saveError)) {
-      modalNomError.value = NOM_DEJA_UTILISE
+    if (isNameTakenRejection(saveError)) {
+      modalNameError.value = NAME_TAKEN_MESSAGE
     }
     else {
       toastFailure(modalFailureTitle[modalMode.value], saveError)
@@ -342,8 +343,8 @@ function getMenuSections(
         v-model="modalNom"
         label="Nom de l'étape"
         placeholder="Ex: Entretien technique"
-        :error="Boolean(modalNomError)"
-        :error-message="modalNomError"
+        :error="Boolean(modalNameError)"
+        :error-message="modalNameError"
         @keydown.enter="handleModalConfirm"
       />
       <template #footer>
