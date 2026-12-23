@@ -254,6 +254,11 @@ DSFR_USE_INTEGRITY_CHECKSUMS = False
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "static_collected"
 
+# Replaces WhiteNoise's own test, so it covers both the Vite and the Django hashed names
+WHITENOISE_IMMUTABLE_FILE_TEST = (
+    rf"^{STATIC_URL}(frontend/assets/.+|.+\.[0-9a-f]{{12}}\.[^/]+)$"
+)
+
 VITE_DEV_ORIGIN = env.str("VITE_DEV_ORIGIN", default="http://localhost:5173")
 
 STORAGES = {
