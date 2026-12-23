@@ -70,7 +70,12 @@ class AuditLogQuerySet(models.QuerySet):
                 object_type__in=[ObjectType.RECRUTEMENT, ObjectType.CANDIDATURE],
                 object_id__in=object_ids,
             )
-            .exclude(action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+            .exclude(
+                action__in=[
+                    AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                    AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+                ]
+            )
             .order_by("-occurred_at", "-id")
         )
 
@@ -83,7 +88,9 @@ class AuditLogQuerySet(models.QuerySet):
             .exclude(
                 action__in=[
                     AuditAction.ORGANISME_AGENTS_LISTED,
+                    AuditAction.ORGANISME_ETAPES_UPDATED,
                     AuditAction.CANDIDATURES_ETAPE_CHANGED,
+                    AuditAction.RECRUTEMENT_ETAPES_UPDATED,
                 ]
             )
             .order_by("-occurred_at", "-id")
