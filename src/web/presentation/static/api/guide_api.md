@@ -389,7 +389,7 @@ Le corps de la requête contient deux champs :
 > à chaque mise à jour, pas seulement les champs qui changent :
 > - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
 >   déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent
->   leur valeur par défaut (`nombre_postes` s'omet, mais refuse `null`) ;
+>   leur valeur par défaut ;
 > - les lieux de `localisation` remplacent tous les lieux enregistrés ;
 > - une offre archivée renvoyée est réactivée : elle redevient active, et son
 >   `date_archivage` est vidé.
@@ -454,8 +454,7 @@ longueur et de valeurs autorisées**.
 > **Règle métier : champs facultatifs.** Dans les tableaux ci-dessous :
 > - un champ marqué **Facultatif** s'omet, ou vaut `null`, quand il n'a pas de
 >   valeur : les deux formes signifient « pas de valeur ». Il en va de même pour les
->   blocs `localisation`, `criteres`, `conditions` et `contacts`. Seule exception :
->   `nombre_postes` s'omet, mais refuse `null` ;
+>   blocs `localisation`, `criteres`, `conditions` et `contacts` ;
 > - un champ qui n'est pas marqué Facultatif doit figurer dans l'offre avec une
 >   valeur, sinon l'offre est rejetée, sauf exception indiquée dans sa ligne
 >   (`region` et `departement` valent `null` hors de France ;
@@ -504,7 +503,7 @@ longueur et de valeurs autorisées**.
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
 | `vacance_poste` | Facultatif. **OUI** = poste vacant ; **NON** = poste susceptible d'être vacant ; omis ou `null` si l'information n'est pas connue. |
-| `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis, il vaut **1**, y compris lors d'une mise à jour. **`null` est refusé** : l'offre est alors rejetée. |
+| `nombre_postes` | Facultatif. Nombre de postes à pourvoir avec cette offre : nombre entier **entre 1 et 10**. Omis ou `null`, il vaut **1**, y compris lors d'une mise à jour. |
 
 #### Bloc « Description » (`description`) — obligatoire
 Le bloc est obligatoire, mais tous ses champs sont facultatifs.
@@ -1009,7 +1008,7 @@ Cette annexe s'adresse aux employeurs qui publient aujourd'hui leurs offres dans
 
 Notation : `a.b` désigne un objet imbriqué, `a[]` une liste. Les champs `…Id` contiennent le code client d'une liste Talentsoft (colonne « Codeclient » du fichier DGAFP), converti selon la section « [Valeurs des listes Talentsoft](#valeurs-des-listes-talentsoft) ». Un texte HTML (`…HTML`) doit être converti en Markdown : l'API v1 rejette les balises HTML (voir le bloc « Description »). Les dates sont envoyées à l'API v1 au format ISO 8601 avec l'heure (`2026-11-05T00:00:00Z`).
 
-Un champ facultatif sans valeur s'omet ou vaut `null`, sauf `nombre_postes`, qui refuse `null` (voir la [règle des champs facultatifs](#structure-dune-offre-et-contraintes-sur-les-champs)). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
+Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champs facultatifs](#structure-dune-offre-et-contraintes-sur-les-champs)). Une mise à jour remplace toute l'offre : envoyez-la complète. Le bloc `conditions` exige `temps_travail` et `lieu_de_travail` : envoyez `NON_DEFINI` si le champ Talentsoft est vide.
 
 ### Champs de l'offre vacancies
 

@@ -660,6 +660,7 @@ class FakeTsOfferDetailSerializer(FakeTsOfferSummarySerializer):
 
 
 MAX_LOCALISATIONS_PER_OFFER = 50
+DEFAULT_POSITIONS_PER_OFFER = 1
 MAX_POSITIONS_PER_OFFER = 10
 
 INVALID_APPLICATION_URL = "Saisissez une URL http ou https valide."
@@ -1609,9 +1610,11 @@ class OffersInputSerializer(serializers.Serializer):
     nombre_postes = serializers.IntegerField(
         min_value=1,
         max_value=MAX_POSITIONS_PER_OFFER,
-        default=1,
+        default=DEFAULT_POSITIONS_PER_OFFER,
+        allow_null=True,
         help_text="Nombre de postes à pourvoir avec cette offre, de 1 à "
-        f"{MAX_POSITIONS_PER_OFFER}. Facultatif : omis, il vaut 1. `null` est refusé.",
+        f"{MAX_POSITIONS_PER_OFFER}. Omis ou `null`, il vaut "
+        f"{DEFAULT_POSITIONS_PER_OFFER}.",
     )
 
     description = DescriptionInputSerializer(
@@ -1652,6 +1655,9 @@ class OffersInputSerializer(serializers.Serializer):
     publication = PublicationInputSerializer(
         help_text="Dates de publication et de candidature de l'offre.",
     )
+
+    def validate_nombre_postes(self, value: int | None) -> int:
+        return DEFAULT_POSITIONS_PER_OFFER if value is None else value
 
     def validate_url_candidature(self, value: str | None) -> str | None:
         if not value:

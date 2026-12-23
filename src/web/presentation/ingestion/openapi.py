@@ -621,8 +621,7 @@ effacé (sauf `profession.domaine`, déduit du métier, et `profession.referenti
 `nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés \
 remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
 - Une offre archivée renvoyée est réactivée.
-- Un champ facultatif sans valeur s'omet ou vaut `null`, sauf `nombre_postes`, qui \
-refuse `null`.
+- Un champ facultatif sans valeur s'omet ou vaut `null`.
 
 ### Référence générée automatiquement
 

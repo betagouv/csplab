@@ -239,7 +239,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
         "application_email": payload.get("email_candidature"),
         "contract_kind": payload.get("type_contrat") or None,
         "job_vacancy": payload.get("vacance_poste"),
-        "position_count": payload.get("nombre_postes", 1),
+        "position_count": payload.get("nombre_postes") or 1,
         "criteria": criteria,
         "conditions": conditions,
         "contacts": list(payload["contacts"]) if payload.get("contacts") else None,
@@ -1897,8 +1897,13 @@ class TestOffersUpsertViewDbVerified:
 
     @pytest.mark.parametrize(
         "nombre_postes,expected",
-        [({}, 1), ({"nombre_postes": 1}, 1), ({"nombre_postes": 10}, 10)],
-        ids=["missing", "min", "max"],
+        [
+            ({}, 1),
+            ({"nombre_postes": None}, 1),
+            ({"nombre_postes": 1}, 1),
+            ({"nombre_postes": 10}, 10),
+        ],
+        ids=["missing", "null", "min", "max"],
     )
     def test_nombre_postes_is_persisted_and_read_back(
         self, authenticated_client_with_source, nombre_postes, expected
@@ -1925,12 +1930,11 @@ class TestOffersUpsertViewDbVerified:
     @pytest.mark.parametrize(
         "nombre_postes,error",
         [
-            (None, "Ce champ ne peut être nul."),
             (0, "Assurez-vous que cette valeur est supérieure ou égale à\xa01."),
             (11, "Assurez-vous que cette valeur est inférieure ou égale à 10."),
             ("", "Un nombre entier valide est requis."),
         ],
-        ids=["null", "zero", "above_max", "empty"],
+        ids=["zero", "above_max", "empty"],
     )
     def test_invalid_nombre_postes_is_rejected(
         self, authenticated_client_with_source, nombre_postes, error
