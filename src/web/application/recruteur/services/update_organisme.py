@@ -43,15 +43,19 @@ def update_organisme(
         except OrganismeModel.DoesNotExist as error:
             raise OrganismeNexistePas(str(organisme_id)) from error
 
+        # NULL means "no", as in the list of organismes
+        old_values = {
+            AuditChangedField.NAME: organisme.nom,
+            AuditChangedField.VERSANT: organisme.versant,
+            AuditChangedField.GESTION_ATS: bool(organisme.gestion_ats),
+        }
         new_values = {
             AuditChangedField.NAME: nom,
             AuditChangedField.VERSANT: versant.value,
             AuditChangedField.GESTION_ATS: gestion_ats,
         }
         changed_fields = [
-            field
-            for field, value in new_values.items()
-            if getattr(organisme, field.value) != value
+            field for field, value in new_values.items() if old_values[field] != value
         ]
         if not changed_fields:
             return organisme

@@ -311,6 +311,22 @@ class TestOrganismeDetailView:
             )
         ]
 
+    def test_update_ignores_a_gestion_ats_never_filled_in(
+        self, authenticated_client, test_user
+    ):
+        organisme = _staff_without_liaison(test_user)
+        OrganismeModel.objects.filter(pk=organisme.pk).update(gestion_ats=None)
+        body = {
+            **_unchanged_body(organisme),
+            "nom": "Commune de Paris",
+            "gestion_ats": False,
+        }
+
+        response = authenticated_client.put(ORGANISME_URL, body)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert AuditLogModel.objects.get().details == {"changed_fields": ["nom"]}
+
     def test_update_without_change_writes_nothing(
         self, authenticated_client, test_user
     ):
