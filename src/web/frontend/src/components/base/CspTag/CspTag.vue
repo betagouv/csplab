@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PrimitiveProps } from 'reka-ui'
-import type { CspTagSize } from './tag'
+import type { CspTagSize, CspTagTone } from './tag'
 import { Primitive, Toggle, ToggleGroupItem } from 'reka-ui'
 import { computed } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
@@ -31,6 +31,7 @@ type CspTagProps = {
   })
   | {
     variant: 'dismissible'
+    tone?: CspTagTone
     dismissLabel?: string
   }
 )
@@ -51,6 +52,7 @@ const resolvedSize = computed<CspTagSize>(() => props.size ?? group?.size ?? 'md
 const resolvedDisabled = computed(() => props.disabled ?? group?.disabled ?? false)
 
 const isInteractive = computed(() => variant.value !== 'static' && variant.value !== 'dismissible')
+const isNeutral = computed(() => 'tone' in props && props.tone === 'neutral')
 const isGroupItem = computed(() => variant.value === 'selectable' && group !== null)
 
 const iconName = computed(() => ('icon' in props ? props.icon : undefined))
@@ -137,6 +139,7 @@ const root = computed(() => {
       {
         'csp-tag--interactive': isInteractive,
         'csp-tag--dismissible': variant === 'dismissible',
+        'csp-tag--neutral': isNeutral,
       },
     ]"
   >
@@ -271,6 +274,10 @@ const root = computed(() => {
 }
 
 .csp-tag--dismissible {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
   cursor: pointer;
   padding-right: var(--csp-tag-padding-x-sm, 0.5rem);
   background-color: var(--background-action-high-blue-france);
@@ -293,6 +300,19 @@ const root = computed(() => {
     cursor: not-allowed;
     background-color: var(--background-disabled-grey);
     color: var(--text-disabled-grey);
+  }
+}
+
+.csp-tag--dismissible.csp-tag--neutral:not(:disabled) {
+  background-color: var(--csp-neutral-background);
+  color: var(--text-label-grey);
+
+  &:hover {
+    background-color: var(--background-contrast-grey-hover);
+  }
+
+  &:active {
+    background-color: var(--background-contrast-grey-active);
   }
 }
 
