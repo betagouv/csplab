@@ -453,6 +453,7 @@ function onActivate(id: string): void {
 
 <style scoped lang="scss">
 @use '@/styles/breakpoints' as bp;
+@use '@/styles/forced-colors';
 @use './table-sizes' as table;
 
 .csp-table-wrapper {
@@ -571,6 +572,8 @@ function onActivate(id: string): void {
 .csp-table__row--current {
   outline: 2px solid var(--border-plain-info);
   outline-offset: -2px;
+
+  @include forced-colors.contour(2px, Highlight);
 }
 
 .csp-table__row--selected {

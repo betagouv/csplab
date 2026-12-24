@@ -54,6 +54,8 @@ watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-tabs__list {
   --csp-tabs-trigger-padding-inline: var(--csp-space-4);
 
@@ -74,6 +76,8 @@ watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
 }
 
 .csp-tabs__trigger {
+  --csp-tabs-trigger-line-color: transparent;
+
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -87,7 +91,7 @@ watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
   color: var(--text-action-high-grey);
   background: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2px solid var(--csp-tabs-trigger-line-color);
   cursor: pointer;
   transition: background-color var(--csp-motion-duration-state);
 
@@ -100,8 +104,9 @@ watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
   }
 
   &[data-state='active'] {
+    --csp-tabs-trigger-line-color: var(--border-action-high-blue-france);
+
     color: var(--text-action-high-blue-france);
-    border-bottom-color: var(--border-action-high-blue-france);
   }
 
   &[data-disabled] {
@@ -117,12 +122,7 @@ watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
   &[data-orientation='vertical'] {
     justify-content: flex-start;
     border-bottom: none;
-    border-right: 2px solid transparent;
-
-    &[data-state='active'] {
-      border-bottom-color: transparent;
-      border-right-color: var(--border-action-high-blue-france);
-    }
+    border-right: 2px solid var(--csp-tabs-trigger-line-color);
   }
 }
 
@@ -132,11 +132,24 @@ watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
   flex-shrink: 0;
   border-radius: 50%;
   background-color: var(--background-action-high-blue-france);
+
+  @include forced-colors.fill;
 }
 
 .csp-tabs__icon {
   width: 1.125em;
   height: 1.125em;
   flex-shrink: 0;
+}
+
+// High contrast mode shows transparent borders
+@media (forced-colors: active) {
+  .csp-tabs__trigger {
+    --csp-tabs-trigger-line-color: Canvas;
+  }
+
+  .csp-tabs__trigger[data-state='active'] {
+    --csp-tabs-trigger-line-color: Highlight;
+  }
 }
 </style>

@@ -86,6 +86,8 @@ function conversationLocation(conversationUuid: string) {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .conversations-list {
   display: flex;
   flex-direction: column;
@@ -114,8 +116,9 @@ function conversationLocation(conversationUuid: string) {
 }
 
 .conversations-list__item[aria-current='page'] {
+  border-inline-start: 0.25rem solid var(--border-active-blue-france);
   background-color: var(--background-open-blue-france);
-  box-shadow: inset 0.25rem 0 0 var(--border-active-blue-france);
+  padding-inline-start: calc(var(--csp-space-4) - 0.25rem);
 }
 
 .conversations-list__heading {
@@ -131,6 +134,8 @@ function conversationLocation(conversationUuid: string) {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--background-action-high-blue-france);
+
+  @include forced-colors.fill;
 }
 
 .conversations-list__objet {

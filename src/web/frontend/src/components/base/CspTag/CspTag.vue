@@ -157,6 +157,8 @@ const root = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-tag {
   // White disc + blue-france (#000091) check, readable over any background.
   --csp-tag-check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='white'/%3E%3Cpath fill='%23000091' d='M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-.997-4L6.76 11.757l1.414-1.414 2.829 2.829 5.657-5.657 1.414 1.414L11.003 16z'/%3E%3C/svg%3E");
@@ -176,6 +178,8 @@ const root = computed(() => {
   cursor: default;
   margin: 0;
   text-decoration: none;
+
+  @include forced-colors.contour;
 }
 
 .csp-tag--sm {
@@ -241,6 +245,8 @@ const root = computed(() => {
   background-color: var(--background-action-high-blue-france);
   color: var(--text-inverted-blue-france);
 
+  @include forced-colors.fill;
+
   // Check badge overhanging the top-right corner (DSFR spec).
   &::after {
     content: '';
@@ -267,6 +273,8 @@ const root = computed(() => {
   &[data-disabled] {
     background-color: var(--background-disabled-grey);
     color: var(--text-disabled-grey);
+
+    @include forced-colors.fill(GrayText, Canvas);
   }
 }
 

@@ -52,6 +52,8 @@ const model = defineModel<boolean>({ required: true })
 
 <style scoped lang="scss">
 @use '@/styles/field';
+@use '@/styles/forced-colors';
+
 .csp-switch {
   display: inline-flex;
   align-items: center;
@@ -114,12 +116,18 @@ const model = defineModel<boolean>({ required: true })
   cursor: inherit;
   transition: background-color var(--csp-motion-duration-state) ease;
 
+  @include forced-colors.contour;
+
   &[data-state='checked'] {
     background: var(--background-active-blue-france);
+
+    @include forced-colors.contour($color: Highlight);
   }
 
   &[data-disabled][data-state='checked'] {
     background: var(--background-disabled-grey);
+
+    @include forced-colors.contour($color: GrayText);
   }
 
   &:focus-visible {
@@ -140,6 +148,8 @@ const model = defineModel<boolean>({ required: true })
   color: var(--text-active-blue-france);
   transition: transform var(--csp-motion-duration-state) ease;
   will-change: transform;
+
+  @include forced-colors.contour;
 
   &[data-state='checked'] {
     transform: translateX(calc(var(--csp-switch-track-width) - var(--csp-switch-track-height)));
@@ -181,28 +191,5 @@ const model = defineModel<boolean>({ required: true })
 .csp-switch__label {
   line-height: 1.25;
   user-select: none;
-}
-
-@media (forced-colors: active) {
-  .csp-switch__root,
-  .csp-switch__thumb {
-    box-sizing: border-box;
-    border: 1px solid ButtonText;
-  }
-
-  .csp-switch__root[data-state='checked'] {
-    border-color: Highlight;
-  }
-
-  .csp-switch__thumb {
-    margin: -1px;
-  }
-
-  .csp-switch--disabled {
-    .csp-switch__root,
-    .csp-switch__thumb {
-      border-color: GrayText;
-    }
-  }
 }
 </style>

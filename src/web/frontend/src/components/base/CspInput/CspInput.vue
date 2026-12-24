@@ -85,6 +85,8 @@ const inputAttrs = computed(() => {
 
 <style scoped lang="scss">
 @use '@/styles/field';
+@use '@/styles/forced-colors';
+
 .csp-input {
   width: 100%;
   appearance: none;
@@ -100,6 +102,8 @@ const inputAttrs = computed(() => {
   --csp-input-bg: var(--csp-field-background);
   --csp-input-text: var(--text-default-grey);
   --csp-input-border: var(--csp-field-border-color);
+
+  @include forced-colors.contour;
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);

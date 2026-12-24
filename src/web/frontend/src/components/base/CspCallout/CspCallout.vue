@@ -77,6 +77,8 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-callout {
   --csp-callout-bg: var(--background-alt-grey);
   --csp-callout-border: var(--border-default-grey);
@@ -106,6 +108,8 @@ const resolvedIcon = computed(() => props.icon ?? iconByVariant[props.variant])
     width: 4px;
     border-radius: var(--csp-surface-radius) 0 0 var(--csp-surface-radius);
     background-color: var(--csp-callout-accent);
+
+    @include forced-colors.fill(CanvasText);
   }
 }
 
