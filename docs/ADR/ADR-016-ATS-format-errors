@@ -1,0 +1,66 @@
+---
+status: proposé
+date: 2026-11-30
+decision-makers: vincentporte
+consulted: smdsgn, ShallowRed
+amends: ADR-009
+---
+
+# ADR-016 : Format des erreurs de l'API de l'ATS
+
+## Contexte et problème
+
+Comment l'API de l'ATS décrit-elle ses erreurs pour que le front écrive ses propres textes, sans dépendre du statut HTTP ni du nom d'une classe d'exception ? La recette écrit les textes pour l'écran, et le front sait où l'erreur s'affiche. Une ressource refusée doit être indiscernable d'une ressource absente (#1152).
+
+Le relevé de l'existant est dans l'issue [#2597](https://github.com/betagouv/csplab/issues/2597).
+
+## Décision
+
+Toute erreur d'une vue de l'ATS a un corps `{ "code": ..., "message": ... }`. Une erreur de formulaire ajoute `fields`.
+
+```json
+{ "code": "tag_already_exists", "message": "L'étiquette « Urgent » existe déjà dans cette catégorie." }
+```
+
+```json
+{
+  "code": "invalid",
+  "message": "Les données envoyées ne sont pas valides.",
+  "fields": { "siret": ["Ce champ est obligatoire."] }
+}
+```
+
+- `code` : stable, en anglais, indépendant du nom de la classe, pour survivre aux renommages. Pour les cas génériques, on reprend les codes de DRF (`not_found`, `permission_denied`, `not_authenticated`), plus `invalid`, `server_error` et `csrf_failed`.
+- `message` : sert aux logs, le front ne l'affiche pas.
+- `fields` : présent seulement pour `invalid`, de forme `{champ: [messages]}`, sans aplatir les champs en chaîne. Une erreur qui ne vise aucun champ va sous `non_field_errors`.
+- Une ressource refusée, supprimée ou inconnue répond 404, avec le même `code` (`not_found`) et le même `message`. « Refusée » couvre aussi un rôle insuffisant : l'utilisateur ne peut pas savoir si la ressource existe.
+- Le 403 est réservé aux refus qui ne visent aucune ressource : l'échec CSRF (`csrf_failed`) et la permission Django d'une vue (`permission_denied`).
+- Le front écrit ses textes à partir de `code`. Le statut HTTP ne lui sert que pour le 401, les pages 403 et 404, et la décision de réessayer.
+- Un seul gestionnaire (`config/exception_handler.py`) construit ces corps depuis une table exception → (statut, code). Les vues laissent remonter les exceptions : elles ne redéfinissent pas `handle_exception`.
+- Une exception absente de la table est loggée, envoyée à Sentry, et renvoie un 500 `server_error`.
+- Une vue de l'ATS adopte ce format par un mixin dédié, ajouté ensemble par ensemble. Les vues de l'API publique (`/api`, `/api/v1`) ne sont pas concernées et gardent leur format.
+
+## Options considérées
+
+1. Le back écrit les textes affichés : écarté. Le front connaît l'emplacement de l'erreur, et la recette change les textes sans toucher au back.
+2. Garder `{error: "<texte>"}` défini par chaque vue : écarté. La même exception donne aujourd'hui des statuts différents selon la vue.
+3. RFC 9457 (`application/problem+json`) : à discuter en équipe. Plus standard, mais impose `type` en URI et un format de plus à côté de celui de l'API publique.
+4. Un format unique pour l'API publique et l'ATS : écarté. Les intégrateurs de l'API publique dépendent de son format actuel.
+
+## Conséquences
+
+- Le front lit `code` et `fields` à la place des statuts ([#2601](https://github.com/betagouv/csplab/issues/2601), [#2602](https://github.com/betagouv/csplab/issues/2602)).
+- Le schéma OpenAPI interne déclare `ApiError` et l'enum des codes.
+- Les codes deviennent un contrat : en renommer un est un changement cassant.
+- Le format de l'ATS et celui de l'API publique coexistent, et le CSRF a deux chemins voulus : le corps standard dans l'ATS, la page 403 dans les vues Django.
+- On migre les vues par ensemble (organismes, recrutement, candidatures, notes, tags), une PR par ensemble.
+
+## Confirmation
+
+Un test échoue si une vue qui adopte le mixin redéfinit `handle_exception`, ou si une vue de l'ATS migrée déclare encore `generic_response_format` ou `TokenErrorSerializer`. La liste d'exemption des vues non migrées se réduit à chaque PR. Un test garde l'ordre des bases du mixin, dont dépend l'opt-in. Le relecteur vérifie à la main l'ajout d'un `code`.
+
+## Questions ouvertes
+
+- Faut-il adopter RFC 9457 plutôt qu'un format maison ?
+- Un rôle insuffisant doit-il vraiment répondre 404 ? C'est un choix produit, à valider avec l'équipe.
+- Qui accepte la décision : les personnes de `decision-makers` par leur approbation de la PR, ou l'équipe en rétrospective (question de la PR #2652) ?
