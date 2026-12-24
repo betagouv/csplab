@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CspTabItem } from './CspTabs.vue'
-import { TabsList, TabsTrigger } from 'reka-ui'
+import { injectTabsRootContext, TabsList, TabsTrigger } from 'reka-ui'
 import { onMounted, useTemplateRef, watch } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
@@ -8,26 +8,34 @@ const props = defineProps<{
   tabs: CspTabItem[]
 }>()
 
+const root = injectTabsRootContext()
 const list = useTemplateRef<InstanceType<typeof TabsList>>('list')
 
-async function showActiveTab(): Promise<void> {
-  await document.fonts.ready
-  const row: HTMLElement | undefined = list.value?.$el
-  const activeTab = row?.querySelector('[data-state="active"]')
-  if (!row || !activeTab) {
-    return
-  }
-  row.scrollLeft += Math.max(0, activeTab.getBoundingClientRect().right - row.getBoundingClientRect().right)
+function showTab(tab: Element): void {
+  const row: HTMLElement = list.value?.$el
+  const rowBox = row.getBoundingClientRect()
+  const tabBox = tab.getBoundingClientRect()
+  row.scrollLeft += Math.max(0, tabBox.right - rowBox.right) + Math.min(0, tabBox.left - rowBox.left)
 }
 
-onMounted(showActiveTab)
-watch(() => props.tabs.length, showActiveTab, { flush: 'post' })
+async function showCurrentTab(): Promise<void> {
+  await document.fonts.ready
+  const row: HTMLElement | undefined = list.value?.$el
+  const tab = row?.querySelector(':focus') ?? row?.querySelector('[data-state="active"]')
+  if (tab) {
+    showTab(tab)
+  }
+}
+
+onMounted(showCurrentTab)
+watch([root.modelValue, () => props.tabs], showCurrentTab, { flush: 'post' })
 </script>
 
 <template>
   <TabsList
     ref="list"
     class="csp-tabs__list"
+    @focusin="showTab($event.target)"
   >
     <TabsTrigger
       v-for="tab in tabs"
