@@ -161,10 +161,13 @@ const selectedUuidsModel = computed({
   color: var(--text-title-grey);
 }
 
+/* the padding leaves room for the focus ring of a tag, which this scrolling area clips; the margin keeps the tags aligned */
 .changer-etape-drawer__tags {
   max-height: 12rem;
   overflow-y: auto;
-  padding-top: var(--csp-space-2);
+  padding: var(--csp-space-2) var(--csp-space-1) var(--csp-space-1);
+  margin: 0 calc(-1 * var(--csp-space-1)) calc(-1 * var(--csp-space-1));
+  scroll-padding-block: var(--csp-space-1);
 }
 
 .changer-etape-drawer__footer {
