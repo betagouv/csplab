@@ -43,6 +43,8 @@ const initials = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-avatar {
   width: var(--csp-avatar-size);
   height: var(--csp-avatar-size);
@@ -62,6 +64,8 @@ const initials = computed(() => {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   user-select: none;
+
+  @include forced-colors.contour;
 }
 
 .csp-avatar__initials {

@@ -212,3 +212,10 @@
     --csp-motion-notification-exit: initial;
   }
 }
+
+/* High contrast mode keeps the colours of the system only: a disabled text takes the grey of the system */
+@media (forced-colors: active) {
+  :root {
+    --text-disabled-grey: GrayText;
+  }
+}

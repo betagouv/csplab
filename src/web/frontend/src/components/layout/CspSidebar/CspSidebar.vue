@@ -116,6 +116,8 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-sidebar-overlay {
   position: fixed;
   inset: 0;
@@ -159,6 +161,8 @@ const { state, isExpanded, isMobile, isMobileOpen, setMobileOpen, toggle } = use
     max-width: calc(100vw - 3rem);
     z-index: var(--csp-z-modal);
     box-shadow: var(--csp-lifted-shadow);
+
+    @include forced-colors.contour;
 
     &[data-state='open'] {
       animation: var(--csp-motion-drawer-enter);

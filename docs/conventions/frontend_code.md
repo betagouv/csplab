@@ -84,6 +84,7 @@ Les largeurs et la gouttière sont les variables `--csp-page-container-*` de `st
 - Les classes suivent un BEM allégé (`__element`, `--modifier`). Les classes du kit ont le préfixe `csp-`.
 - Hors de ces blocs, seul `styles/` contient des styles globaux.
 - L'imbrication SCSS s'arrête à deux niveaux. `&` sert pour les modificateurs et les pseudo-classes, et une classe BEM à plat remplace un niveau de plus.
+- En contraste élevé (`forced-colors: active`), le navigateur retire les ombres et donne aux fonds la couleur de la page. Un contour tracé par une ombre reçoit le mixin `contour` de `styles/forced-colors.scss`, un état marqué par un fond reçoit le mixin `fill`.
 
 ### Variables CSS
 

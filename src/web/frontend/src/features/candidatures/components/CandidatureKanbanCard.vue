@@ -113,6 +113,8 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .candidature-kanban-card {
   --candidature-kanban-card-shadow: var(--csp-raised-shadow);
 
@@ -148,6 +150,8 @@ const { isDragging, isJustMoved, isDropWaiting } = useDraggableKanbanCard({
   box-shadow:
     var(--candidature-kanban-card-shadow),
     inset 0 0 0 2px var(--border-plain-info);
+
+  @include forced-colors.contour(2px, Highlight);
 }
 
 /* above its neighbours while it plays the drop motion */
