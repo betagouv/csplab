@@ -111,6 +111,12 @@ function conversationLocation(conversationUuid: string) {
   &:where([href]):hover {
     background-color: var(--background-alt-grey);
   }
+
+  /* inset: the scrolling pane clips an outline drawn outside the row */
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+  }
 }
 
 .conversations-list__item[aria-current='page'] {

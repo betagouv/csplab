@@ -70,9 +70,10 @@ watch(root.modelValue, (value, previous) => {
     padding-left: 1rem;
   }
 
+  /* inset: the scrolling page or drawer clips an outline drawn outside the panel */
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 }
 </style>
