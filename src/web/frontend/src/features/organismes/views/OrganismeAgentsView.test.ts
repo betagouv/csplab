@@ -1,5 +1,5 @@
-import type { AgentOrganisme, SetAgentRolePayload, UpdateAgentRolePayload } from '../types'
-import { screen } from '@testing-library/vue'
+import type { AgentOrganisme, SetAgentRolePayload, SoleResponsableRecrutement, UpdateAgentRolePayload } from '../types'
+import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { AGENT_RECHERCHE, CREATED_AGENT, NOUVEL_AGENT } from '@/test/fixtures/agents'
 import { AGENT_ORGANISME } from '@/test/fixtures/organismes'
@@ -77,6 +77,23 @@ async function chooseAction(user: ReturnType<typeof setupUser>, action: string) 
 async function openRevocation(user: ReturnType<typeof setupUser>) {
   await chooseAction(user, 'Révoquer')
   return screen.findByRole('dialog', { name: 'Révoquer les accès' })
+}
+
+async function findEnabledRevokeButton() {
+  const button = await screen.findByRole('button', { name: 'Révoquer les accès' })
+  await vi.waitFor(() => expect(button).toBeEnabled())
+  return button
+}
+
+function holdSoleResponsableCheck(recrutements: SoleResponsableRecrutement[] = []) {
+  let finish: (() => void) | undefined
+  server.use(soleResponsableRecrutements(recrutements, () => new Promise((resolve) => {
+    finish = resolve
+  })))
+  return {
+    started: () => vi.waitFor(() => expect(finish).toBeDefined()),
+    finish: () => finish!(),
+  }
 }
 
 const ACCUEIL = { uuid: '22222222-2222-2222-2222-222222222222', title: 'Chargé d\'accueil' }
@@ -269,7 +286,7 @@ describe('organismeAgentsView', () => {
     await renderView()
 
     await chooseAction(user, 'Révoquer')
-    await user.click(await screen.findByRole('button', { name: 'Révoquer les accès' }))
+    await user.click(await findEnabledRevokeButton())
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur révoqué' })).toBeInTheDocument()
     expect(sent).toHaveBeenCalledWith(MTE_UUID, {
@@ -289,9 +306,9 @@ describe('organismeAgentsView', () => {
 
     const dialog = await openRevocation(user)
 
-    await vi.waitFor(() => expect(dialog).toHaveAccessibleDescription(expect.stringContaining(
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Jeanne Dupont est le seul responsable de 2 recrutements : Chargé d\'accueil, Secrétaire de mairie. Ils n\'auront plus de responsable.',
-    )))
+    )
     expect(loads).toHaveBeenCalledWith(MTE_UUID, AGENT_ORGANISME.uuid)
   })
 
@@ -302,9 +319,9 @@ describe('organismeAgentsView', () => {
 
     const dialog = await openRevocation(user)
 
-    await vi.waitFor(() => expect(dialog).toHaveAccessibleDescription(expect.stringContaining(
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Jeanne Dupont est le seul responsable du recrutement Chargé d\'accueil. Il n\'aura plus de responsable.',
-    )))
+    )
   })
 
   it('keeps the revocation dialog unchanged when the account is the sole responsable of no recrutement', async () => {
@@ -314,12 +331,48 @@ describe('organismeAgentsView', () => {
     await renderView()
 
     const dialog = await openRevocation(user)
+    await findEnabledRevokeButton()
 
-    await vi.waitFor(() => expect(loads).toHaveBeenCalled())
+    expect(loads).toHaveBeenCalled()
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
     expect(dialog).toHaveAccessibleDescription(
       'Jeanne Dupont sera retiré de cet organisme et perdra immédiatement l\'accès à ses recrutements. '
       + 'Son compte restera actif et pourra être rattaché à nouveau ultérieurement.',
     )
+  })
+
+  it('keeps the revoke button disabled until the check answers', async () => {
+    const user = setupUser()
+    const check = holdSoleResponsableCheck([ACCUEIL])
+    await renderView()
+
+    const dialog = await openRevocation(user)
+    await check.started()
+    expect(within(dialog).getByRole('button', { name: 'Révoquer les accès' })).toBeDisabled()
+
+    check.finish()
+
+    await findEnabledRevokeButton()
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('disables the revoke button again when the dialog reopens, although the previous answer is cached', async () => {
+    const user = setupUser()
+    server.use(soleResponsableRecrutements([ACCUEIL]))
+    await renderView()
+    await openRevocation(user)
+    await findEnabledRevokeButton()
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    const check = holdSoleResponsableCheck([ACCUEIL])
+
+    const dialog = await openRevocation(user)
+    await check.started()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(ACCUEIL.title)
+    expect(within(dialog).getByRole('button', { name: 'Révoquer les accès' })).toBeDisabled()
+
+    check.finish()
+
+    await findEnabledRevokeButton()
   })
 
   it('says the check failed and still revokes the account when the recrutements cannot be loaded', async () => {
@@ -329,10 +382,11 @@ describe('organismeAgentsView', () => {
     await renderView()
 
     const dialog = await openRevocation(user)
-    await vi.waitFor(() => expect(dialog).toHaveAccessibleDescription(expect.stringContaining(
+    const revokeButton = await findEnabledRevokeButton()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
       'Impossible de vérifier si Jeanne Dupont est le seul responsable de recrutements en cours.',
-    )))
-    await user.click(screen.getByRole('button', { name: 'Révoquer les accès' }))
+    )
+    await user.click(revokeButton)
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur révoqué' })).toBeInTheDocument()
     expect(sent).toHaveBeenCalled()
@@ -350,7 +404,7 @@ describe('organismeAgentsView', () => {
     expect(await screen.findByRole('dialog', { name: 'Révoquer les accès' })).toHaveAccessibleDescription(
       expect.stringContaining(`${pending.email} sera retiré de cet organisme`),
     )
-    await user.click(screen.getByRole('button', { name: 'Révoquer les accès' }))
+    await user.click(await findEnabledRevokeButton())
 
     expect(await screen.findByText(`${pending.email} n'a plus accès à l'organisme.`)).toBeInTheDocument()
   })

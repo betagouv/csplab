@@ -12,6 +12,7 @@ export function useSoleResponsableRecrutements(organismeUuid: string, agent: May
 
   return {
     recrutements: computed(() => query.data.value ?? []),
+    checking: query.isLoading,
     error: computed(() => query.error.value),
   }
 }

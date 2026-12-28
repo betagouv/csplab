@@ -142,10 +142,10 @@ export function organismeAgentUpdateFailure(status: number) {
 
 export function soleResponsableRecrutements(
   recrutements: SoleResponsableRecrutement[] = [],
-  onRequest?: (organismeUuid: string, agentUuid: string) => void,
+  onRequest?: (organismeUuid: string, agentUuid: string) => void | Promise<void>,
 ) {
-  return http.get(SOLE_RESPONSABLE_PATH, ({ params, response }) => {
-    onRequest?.(params.organisme_uuid, params.agent_uuid)
+  return http.get(SOLE_RESPONSABLE_PATH, async ({ params, response }) => {
+    await onRequest?.(params.organisme_uuid, params.agent_uuid)
     return response(200).json(recrutements)
   })
 }

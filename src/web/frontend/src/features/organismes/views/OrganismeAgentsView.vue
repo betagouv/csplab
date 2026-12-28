@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { errorText } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import { TABLE_PAGE_SIZE } from '@/components/base/CspDataTable/table'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
@@ -202,10 +203,13 @@ async function handleRevocation(): Promise<void> {
         {{ formatAgentLabel(revocation.requested) }} sera retiré de cet organisme et perdra
         immédiatement l'accès à ses recrutements. Son compte restera actif et pourra
         être rattaché à nouveau ultérieurement.
-        <template v-if="soleResponsableWarning">
-          {{ soleResponsableWarning }}
-        </template>
       </template>
+
+      <CspCallout
+        v-if="soleResponsableWarning"
+        variant="warning"
+        :description="soleResponsableWarning"
+      />
 
       <template #footer>
         <CspButton
@@ -215,7 +219,7 @@ async function handleRevocation(): Promise<void> {
         />
         <CspButton
           label="Révoquer les accès"
-          :disabled="revoking"
+          :disabled="revoking || soleResponsable.checking.value"
           @click="handleRevocation"
         />
       </template>
