@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { ACTIVITE, CANDIDATURE_ALICE, ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID } from '@/test/fixtures/candidatures'
 import { CONVERSATION_UUID } from '@/test/fixtures/messages'
+import { motifsRefus, motifsRefusFailure } from '@/test/handlers/candidatures'
 import { recrutementActivities, recrutementActivitiesByType, recrutementActivitiesFailure, recrutementDetail } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
@@ -21,6 +22,9 @@ function deferredActivities() {
   })
   return { promise, resolve }
 }
+
+const REFUS = { ...ACTIVITE, event_name: 'CandidatureEtapeModifiee', details: { name: 'Refus', rejection_reason: 'autre' } } as const
+const LONGER_THAN_MINIMUM_SKELETON_MS = 500
 
 describe('recrutementHistoriqueView', () => {
   it('shows the activity count and requests the next page of 50', async () => {
@@ -47,6 +51,29 @@ describe('recrutementHistoriqueView', () => {
 
     await vi.waitFor(() => expect(requested).toHaveBeenLastCalledWith('2', '50', []))
     expect(screen.getByText('51 activités')).toBeInTheDocument()
+  })
+
+  it('waits for the motifs de refus to show the activities and their count', async () => {
+    server.use(motifsRefus(undefined, () => delay(LONGER_THAN_MINIMUM_SKELETON_MS)), recrutementActivities([REFUS], 1))
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+
+    expect(await screen.findByText('1 activité')).toBeInTheDocument()
+    expect(screen.getByText(/pour le motif « Autre »/)).toBeInTheDocument()
+  })
+
+  it('reports a loading failure without waiting for the motifs de refus', async () => {
+    server.use(motifsRefus(undefined, () => delay('infinite')), recrutementActivitiesFailure(500))
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+
+    expect(await screen.findByText('Les activités n\'ont pas pu être chargées.')).toBeInTheDocument()
+  })
+
+  it('lists the activities without their motif when the motifs de refus cannot be loaded', async () => {
+    server.use(motifsRefusFailure(500), recrutementActivities([REFUS], 1))
+    await renderWithApp(RecrutementHistoriqueView, { props: { organismeUuid: ORGANISME_UUID, recrutementUuid: RECRUTEMENT_UUID } })
+
+    expect(await screen.findByText(/^a déplacé/)).toBeInTheDocument()
+    expect(screen.queryByText(/pour le motif/)).not.toBeInTheDocument()
   })
 
   it('opens the conversation of a message in the panel of its candidature', async () => {

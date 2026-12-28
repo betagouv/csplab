@@ -33,6 +33,7 @@ from presentation.recruteur.views.notes import (
 from presentation.recruteur.views.offre_logs import OffreLogsView
 from presentation.recruteur.views.organisme_agents import (
     OrganismeAgentsView,
+    SoleResponsableRecrutementsView,
 )
 from presentation.recruteur.views.organisme_detail import (
     EtapesRecrutementOrganismeView,
@@ -131,6 +132,11 @@ urlpatterns = [
         "organismes/<uuid:organisme_uuid>/parametres/agents/recherche",
         AgentRechercheView.as_view(),
         name="organisme_parametres_agents_recherche",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/parametres/agents/<uuid:agent_uuid>/recrutements-sole-responsable",
+        SoleResponsableRecrutementsView.as_view(),
+        name="organisme_parametres_agent_sole_responsable_recrutements",
     ),
     path(
         "organismes/<uuid:organisme_uuid>/parametres/tags",

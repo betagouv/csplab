@@ -1640,7 +1640,7 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
 
 
 def test_database_error_returns_500_and_saves_nothing(
-    authenticated_client_with_source,
+    authenticated_client_with_source, caplog
 ):
     with patch.object(
         OfferModel.objects, "bulk_create", side_effect=DatabaseError("détail interne")
@@ -1654,6 +1654,9 @@ def test_database_error_returns_500_and_saves_nothing(
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert response.json() == {"error": "Unexpected error"}
     assert not OfferModel.objects.exists()
+    [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+    assert record.getMessage() == "OffersUpsertView: unexpected error"
+    assert record.exc_info[0] is DatabaseError
 
 
 def test_duplicated_reference_is_rejected_and_others_saved(

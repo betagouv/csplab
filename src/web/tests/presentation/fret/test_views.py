@@ -37,18 +37,53 @@ def ingestion_logs(caplog):
 
 @pytest.mark.parametrize(
     "url_name",
-    ["fret:sources", "fret:offres", "fret:offre"],
+    ["fret:home", "fret:sources", "fret:offres", "fret:offre"],
 )
 def test_pages_are_not_found_when_fret_is_disabled(client, settings, source, url_name):
     settings.FRET_ENABLED = False
     offer = OfferDjangoFactory(source=source)
     args = {
+        "fret:home": [],
         "fret:sources": [],
         "fret:offres": [source.source_id],
         "fret:offre": [source.source_id, offer.id],
     }[url_name]
 
     assert client.get(reverse(url_name, args=args)).status_code == HTTPStatus.NOT_FOUND
+
+
+def test_home_links_to_offers_and_organismes(client, db):
+    response = client.get(reverse("fret:home"))
+
+    assert response.status_code == HTTPStatus.OK
+    content = response.content.decode()
+    for url_name in ("fret:sources", "fret:organismes"):
+        assert reverse(url_name) in content
+
+
+@pytest.mark.parametrize(
+    ("url_name", "trail"),
+    [
+        ("fret:sources", ["Fret", "Offres"]),
+        ("fret:offres", ["Fret", "Offres", "ma-source"]),
+        ("fret:offre", ["Fret", "Offres", "ma-source", "REF-1"]),
+        ("fret:organismes", ["Fret", "Organismes"]),
+    ],
+)
+def test_breadcrumb_goes_back_to_the_section(client, db, url_name, trail):
+    source = SourceDjangoFactory(slug="ma-source")
+    offer = OfferDjangoFactory(source=source, reference="REF-1")
+    args = {
+        "fret:offres": [source.source_id],
+        "fret:offre": [source.source_id, offer.id],
+    }.get(url_name, [])
+
+    breadcrumb = client.get(reverse(url_name, args=args)).context["breadcrumb_data"]
+
+    assert [
+        *(link["title"] for link in breadcrumb["links"]),
+        breadcrumb["current"],
+    ] == trail
 
 
 class TestSourceListView:

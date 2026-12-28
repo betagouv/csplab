@@ -450,7 +450,7 @@ Exemple de réponse :
 
 > **Consulter les offres transmises :** sur l'environnement de démonstration
 > uniquement, les offres transmises peuvent être consultées dans l'interface « Fret » :
-> [https://demo.csplab.incubateur.net/fret](https://demo.csplab.incubateur.net/fret).
+> [https://demo.csplab.incubateur.net/fret/offres](https://demo.csplab.incubateur.net/fret/offres).
 
 ### Structure d'une offre et contraintes sur les champs
 
@@ -708,6 +708,11 @@ avec une clé d'API.
 
 Les valeurs `nom` et `siret` d'un organisme sont celles à reprendre dans le bloc
 `organisation` d'une offre envoyée avec `POST /api/v1/offres/creer_modifier`.
+
+> **Consulter le référentiel sans l'API :** sur l'environnement de démonstration
+> uniquement, l'interface « Fret » permet de filtrer les organismes, de voir leurs
+> rattachements, de les exporter en tableur et de signaler un écart :
+> [https://demo.csplab.incubateur.net/fret/organismes](https://demo.csplab.incubateur.net/fret/organismes).
 
 ### Filtres disponibles
 

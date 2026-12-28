@@ -189,7 +189,7 @@ describe('organismesSection', () => {
     await fillCreationForm(user)
     await user.click(screen.getByRole('button', { name: 'Créer l\'organisme' }))
 
-    expect(await screen.findByRole('heading', { name: 'La création de l\'organisme a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La création de l\'organisme a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Créer l\'organisme' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })

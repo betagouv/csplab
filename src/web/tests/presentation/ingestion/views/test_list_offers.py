@@ -4,6 +4,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 from django.core.cache import cache
+from django.db import DatabaseError
 from django.urls import reverse
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.category import Category
@@ -15,6 +16,7 @@ from referentiel.value_objects.offer_nature import OfferNature
 from referentiel.value_objects.verse import Verse
 from rest_framework import status
 
+from config.logger_names import LoggerName
 from infrastructure.authentication.rejection import AuthRejectionRateThrottle
 from infrastructure.django_apps.commons.models import AuditLoginLogModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
@@ -407,13 +409,16 @@ def test_out_of_range_lat_lon_returns_400(jwt_client, params):
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-def test_returns_error_500(jwt_client):
+def test_returns_error_500(jwt_client, caplog):
     with patch.object(
-        OfferModel.objects, "filtered", side_effect=Exception("db error")
+        OfferModel.objects, "filtered", side_effect=DatabaseError("db error")
     ):
         response = jwt_client.get(URL)
 
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+    assert record.getMessage() == "OffersListView: unexpected error"
+    assert record.exc_info[0] is DatabaseError
 
 
 def test_pagination_page_arg(jwt_client):

@@ -1,7 +1,8 @@
+import type { MotifRefusOption } from '@/api/organismes'
 import type { CandidatureParams } from '@/api/params'
 import type { UserOrganisme } from '@/api/utilisateur'
 import type { Activity } from '@/features/activities/types'
-import type { Candidat, CandidatureDetail, CandidatureListe, DocumentListe, KanbanColumn, MotifRefus, MotifRefusOption, Note, RecrutementListe } from '@/features/candidatures/types'
+import type { Candidat, CandidatureDetail, CandidatureListe, DocumentListe, KanbanColumn, MotifRefus, Note, RecrutementListe } from '@/features/candidatures/types'
 import type { RecrutementDetail } from '@/features/recrutements/types'
 import type { components } from '@/types/api'
 

@@ -1,10 +1,10 @@
 import type { QueryCache } from '@pinia/colada'
 import type { OrganismeActivitiesParams, OrganismesPageParams } from './types'
-import type { OrganismeParams } from '@/api/params'
+import type { OrganismeAgentParams, OrganismeParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { organismeKeys } from '@/api/queryKeys'
 import { isPageOfSameList } from '@/features/activities/utils/previousPage'
-import { getOrganismeActivities, getOrganismeAgents, getOrganismesPage, searchOrganismes } from './api'
+import { getOrganismeActivities, getOrganismeAgents, getOrganismesPage, getSoleResponsableRecrutements, searchOrganismes } from './api'
 
 export const organismesPageQuery = defineQueryOptions((params: OrganismesPageParams) => {
   return {
@@ -25,6 +25,15 @@ export const organismeAgentsQuery = defineQueryOptions((params: OrganismeParams)
   return {
     key: organismeKeys.agents(params),
     query: () => getOrganismeAgents(params),
+  }
+})
+
+export const soleResponsableRecrutementsQuery = defineQueryOptions((params: OrganismeAgentParams) => {
+  return {
+    key: organismeKeys.soleResponsableRecrutements(params),
+    query: () => getSoleResponsableRecrutements(params),
+    // the teams change from the recrutement pages, so the check runs each time the dialog opens
+    staleTime: 0,
   }
 })
 

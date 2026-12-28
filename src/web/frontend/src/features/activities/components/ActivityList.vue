@@ -2,7 +2,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { Activity } from '../types'
 import type { ActivityLinkScope } from '../utils/activityLocation'
-import type { ActivityContext, ActivityPhrasePart } from '../utils/activityPhrase'
+import type { ActivityContext, ActivityPhrasePart, MotifRefusLabels } from '../utils/activityPhrase'
 import { RouterLink } from 'vue-router'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
@@ -10,7 +10,7 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { formatElapsedTime } from '@/utils/date'
 import { formatPersonName } from '@/utils/format'
-import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE } from '../constants/activity'
+import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON, DEFAULT_ACTIVITY_PHRASE, SYSTEM_AUTHOR } from '../constants/activity'
 import { activityLocation } from '../utils/activityLocation'
 import { activityPhrase } from '../utils/activityPhrase'
 
@@ -18,6 +18,7 @@ const props = defineProps<{
   activities: Activity[]
   context: ActivityContext
   scope: ActivityLinkScope
+  motifLabels: MotifRefusLabels
   pending: boolean
   error: unknown
   skeletonCount: number
@@ -29,7 +30,7 @@ interface DisplayedPart extends ActivityPhrasePart {
 }
 
 function phrase(activity: Activity): DisplayedPart[] {
-  const parts = activityPhrase(activity, props.context) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
+  const parts = activityPhrase(activity, props.context, props.motifLabels) ?? [{ text: DEFAULT_ACTIVITY_PHRASE }]
   return parts.map(part => ({ ...part, to: part.link && activityLocation(part.link, props.scope) }))
 }
 
@@ -38,6 +39,9 @@ function icon(activity: Activity): string {
 }
 
 function author(activity: Activity): string {
+  if (activity.actor_type === 'systeme') {
+    return SYSTEM_AUTHOR
+  }
   return formatPersonName({ prenom: activity.utilisateur_prenom, nom: activity.utilisateur_nom })
 }
 </script>
@@ -93,7 +97,7 @@ function author(activity: Activity): string {
     >
       <li
         v-for="activity in activities"
-        :key="`${activity.event_name}-${activity.occurred_at}`"
+        :key="`${activity.event_name}-${activity.object_id}-${activity.occurred_at}`"
         class="activity-list__item"
       >
         <span class="activity-list__icon">

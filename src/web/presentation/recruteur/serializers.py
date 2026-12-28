@@ -547,6 +547,15 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
         ]
 
 
+class SoleResponsableRecrutementSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="offre_id")
+    title = serializers.CharField(source="offre.title")
+
+    class Meta:
+        model = RecrutementModel
+        fields = ["uuid", "title"]
+
+
 class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
     agent_id = serializers.UUIDField()
     role = serializers.ChoiceField(
@@ -896,7 +905,7 @@ class AuditLogDetailsSerializer(serializers.Serializer):
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
-    utilisateur_id = serializers.UUIDField(source="actor_id")
+    utilisateur_id = serializers.UUIDField(source="actor_id", allow_null=True)
     event_name = serializers.ChoiceField(source="action", choices=AuditAction.choices)
     utilisateur_prenom = serializers.CharField()
     utilisateur_nom = serializers.CharField()

@@ -1,9 +1,9 @@
 import type { ActivitesParams } from './types'
-import type { CandidatureParams, DocumentParams, OrganismeParams, RecrutementParams } from '@/api/params'
+import type { CandidatureParams, DocumentParams, RecrutementParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { checkCandidatureDocument } from '@/api/documents'
-import { candidatureKeys, organismeKeys, recrutementKeys } from '@/api/queryKeys'
-import { getCandidatureActivites, getCandidatureDetail, getCandidatureDocuments, getCandidatureListe, getCandidatureNotes, getMotifsRefus } from './api'
+import { candidatureKeys, recrutementKeys } from '@/api/queryKeys'
+import { getCandidatureActivites, getCandidatureDetail, getCandidatureDocuments, getCandidatureListe, getCandidatureNotes } from './api'
 
 export const candidatureListeQuery = defineQueryOptions((params: RecrutementParams) => {
   return {
@@ -16,13 +16,6 @@ export const candidatureDetailQuery = defineQueryOptions((params: CandidaturePar
   return {
     key: candidatureKeys.detail(params),
     query: () => getCandidatureDetail(params),
-  }
-})
-
-export const motifsRefusQuery = defineQueryOptions((params: OrganismeParams) => {
-  return {
-    key: organismeKeys.motifsRefus(params),
-    query: () => getMotifsRefus(params),
   }
 })
 

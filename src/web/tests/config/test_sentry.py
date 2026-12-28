@@ -3,7 +3,9 @@ from uuid import uuid4
 
 import pytest
 import sentry_sdk
+from django.core.signals import request_finished, request_started
 from django.core.wsgi import get_wsgi_application
+from django.db import close_old_connections
 from django.http import HttpRequest, HttpResponse
 from django.test import RequestFactory, override_settings
 from django.urls import include, path, reverse
@@ -44,7 +46,12 @@ def init_sentry():
         client.transport = transport
         return transport
 
+    # Same as django.test.Client: an earlier test may have left a connection open.
+    request_started.disconnect(close_old_connections)
+    request_finished.disconnect(close_old_connections)
     yield init
+    request_started.connect(close_old_connections)
+    request_finished.connect(close_old_connections)
     sentry_sdk.init(dsn="")
 
 

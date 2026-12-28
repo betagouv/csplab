@@ -575,6 +575,13 @@ Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le
 
 Une page au-delà de la dernière renvoie une erreur `404`.
 
+### Consulter le référentiel sans l'API
+
+Sur l'environnement de démonstration uniquement, l'interface
+[Fret](https://demo.csplab.incubateur.net/fret/organismes) permet de filtrer les
+organismes, de voir leurs rattachements, de les exporter en tableur et de signaler
+un écart.
+
 [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 """
 
@@ -665,7 +672,7 @@ retrouvent avec [`GET /api/v1/organismes`][organismes] (filtres `nom` et `siret`
 ### Consulter les offres transmises
 
 Sur l'environnement de démonstration uniquement, les offres transmises peuvent être \
-consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret).
+consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret/offres).
 
 [organismes]: #tag/organismes/operation/v1_organismes_list
 """
