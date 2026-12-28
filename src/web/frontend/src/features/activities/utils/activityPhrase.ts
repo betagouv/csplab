@@ -237,7 +237,7 @@ const PHRASES: Partial<Record<ActivityEventName, PhraseBuilder>> = {
   AgentRecrutementModifie: membreRoleChange,
   AgentRecrutementRoleModifie: membreRoleChange,
   AgentRecrutementRevoque: (activity, context) => {
-    const revoked = activity.details.cause === 'revocation' && context === 'recrutement' && activity.actor_type !== 'system'
+    const revoked = activity.details.cause === 'revocation' && context === 'recrutement' && activity.actor_type !== 'systeme'
     return [text('a retiré '), ...membre(activity), text(revoked ? ' de l\'organisme' : ' de l\'équipe')]
   },
   AgentRecrutementEtiquettePosee: activity => tagChange('a attribué', activity, [text(' à '), ...membre(activity)]),

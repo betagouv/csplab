@@ -22,14 +22,14 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='auditlogmodel',
             name='actor_type',
-            field=models.CharField(choices=[('agent', 'Agent'), ('candidat', 'Candidat'), ('system', 'Système')], max_length=10),
+            field=models.CharField(choices=[('agent', 'Agent'), ('candidat', 'Candidat'), ('systeme', 'Système')], max_length=10),
         ),
         migrations.AddConstraint(
             model_name='auditlogmodel',
-            constraint=models.CheckConstraint(condition=models.Q(('actor_type__in', ['agent', 'candidat', 'system'])), name='audit_logs_actor_type_valid'),
+            constraint=models.CheckConstraint(condition=models.Q(('actor_type__in', ['agent', 'candidat', 'systeme'])), name='audit_logs_actor_type_valid'),
         ),
         migrations.AddConstraint(
             model_name='auditlogmodel',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('actor_id__isnull', True), ('actor_type', 'system')), models.Q(models.Q(('actor_type', 'system'), _negated=True), ('actor_id__isnull', False)), _connector='OR'), name='audit_logs_actor_id_matches_type'),
+            constraint=models.CheckConstraint(condition=models.Q(models.Q(('actor_id__isnull', True), ('actor_type', 'systeme')), models.Q(models.Q(('actor_type', 'systeme'), _negated=True), ('actor_id__isnull', False)), _connector='OR'), name='audit_logs_actor_id_matches_type'),
         ),
     ]

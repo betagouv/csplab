@@ -6736,12 +6736,12 @@ components:
       enum:
       - agent
       - candidat
-      - system
+      - systeme
       type: string
       description: |-
         * `agent` - Agent
         * `candidat` - Candidat
-        * `system` - Système
+        * `systeme` - Système
     AddTag:
       type: object
       properties:

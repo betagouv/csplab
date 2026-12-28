@@ -172,7 +172,7 @@ describe('activityPhrase', () => {
     })
 
     it('says the system removed a member already revoked from the equipe only', () => {
-      expect(phrase({ event_name: 'AgentRecrutementRevoque', actor_type: 'system', membre_prenom: 'Abbu', membre_nom: 'Daï', details: { cause: 'revocation' } }, 'recrutement'))
+      expect(phrase({ event_name: 'AgentRecrutementRevoque', actor_type: 'systeme', membre_prenom: 'Abbu', membre_nom: 'Daï', details: { cause: 'revocation' } }, 'recrutement'))
         .toBe('a retiré [Abbu Daï] de l\'équipe')
     })
 

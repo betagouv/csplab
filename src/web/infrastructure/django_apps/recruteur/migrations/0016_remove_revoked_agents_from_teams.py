@@ -49,7 +49,7 @@ def remove_revoked_agents_from_teams(apps, schema_editor):
                 id=uuid4(),
                 occurred_at=removed_at,
                 actor_id=None,
-                actor_type="system",
+                actor_type="systeme",
                 object_type="recrutement",
                 object_id=member.recrutement_id,
                 action="AgentRecrutementRevoque",

@@ -39,7 +39,7 @@ function icon(activity: Activity): string {
 }
 
 function author(activity: Activity): string {
-  if (activity.actor_type === 'system') {
+  if (activity.actor_type === 'systeme') {
     return SYSTEM_AUTHOR
   }
   return formatPersonName({ prenom: activity.utilisateur_prenom, nom: activity.utilisateur_nom })

@@ -711,10 +711,10 @@ export interface components {
         /**
          * @description * `agent` - Agent
          *     * `candidat` - Candidat
-         *     * `system` - Système
+         *     * `systeme` - Système
          * @enum {string}
          */
-        ActorTypeEnum: "agent" | "candidat" | "system";
+        ActorTypeEnum: "agent" | "candidat" | "systeme";
         AddTag: {
             /** Format: uuid */
             tag_uuid: string;

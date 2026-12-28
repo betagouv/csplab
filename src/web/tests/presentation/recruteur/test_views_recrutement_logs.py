@@ -382,7 +382,7 @@ class TestRecrutementLogsView:
 
         assert response.status_code == status.HTTP_200_OK
         (log,) = response.json()["results"]
-        assert log["actor_type"] == "system"
+        assert log["actor_type"] == "systeme"
         assert log["utilisateur_id"] is None
         assert (log["utilisateur_prenom"], log["utilisateur_nom"]) == ("", "")
 
