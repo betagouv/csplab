@@ -727,6 +727,108 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}:
+    get:
+      operationId: recruteur_organismes_offres_retrieve
+      summary: Détail d'une offre
+      parameters:
+      - in: path
+        name: offre_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OffreDetail'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          description: Non authentifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          description: Accès refusé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          description: Ressource introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Trop de requêtes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          description: Erreur inattendue.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
   /recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}/logs:
     get:
       operationId: recruteur_organismes_offres_logs_list
@@ -7127,6 +7229,7 @@ components:
       - update_organisme
       - list_organisme_agents
       - list_organisme_logs
+      - get_offre
       - list_offre_logs
       - search_agent
       - attach_organisme_agent
@@ -7176,6 +7279,7 @@ components:
         * `update_organisme` - update_organisme
         * `list_organisme_agents` - list_organisme_agents
         * `list_organisme_logs` - list_organisme_logs
+        * `get_offre` - get_offre
         * `list_offre_logs` - list_offre_logs
         * `search_agent` - search_agent
         * `attach_organisme_agent` - attach_organisme_agent
@@ -7913,6 +8017,16 @@ components:
         * `ProfilCandidatCree` - Profil candidat créé
         * `CompteApiDesactive` - Compte API désactivé
         * `JetonsApiRevoques` - Jetons API révoqués
+    ExperienceEnum:
+      enum:
+      - DEBUTANT
+      - CONFIRME
+      - EXPERT
+      type: string
+      description: |-
+        * `DEBUTANT` - Débutant
+        * `CONFIRME` - Confirmé
+        * `EXPERT` - Expert
     GenericError:
       type: object
       properties:
@@ -7920,6 +8034,24 @@ components:
           type: string
       required:
       - error
+    LieuDeTravailEnum:
+      enum:
+      - NON_DEFINI
+      - SUR_SITE
+      - TELETRAVAIL
+      type: string
+      description: |-
+        * `NON_DEFINI` - Non défini
+        * `SUR_SITE` - Sur site
+        * `TELETRAVAIL` - Télétravail
+    ManagementEnum:
+      enum:
+      - SANS
+      - AVEC
+      type: string
+      description: |-
+        * `SANS` - Sans management
+        * `AVEC` - Avec management
     MotifRefus:
       type: object
       properties:
@@ -7958,6 +8090,22 @@ components:
         * `TITULAIRE_CONTRACTUEL` - TITULAIRE_CONTRACTUEL
         * `CONTRACTUEL` - CONTRACTUEL
         * `TERRITORIAL` - TERRITORIAL
+    NiveauEnum:
+      enum:
+      - A1
+      - A2
+      - B1
+      - B2
+      - C1
+      - C2
+      type: string
+      description: |-
+        * `A1` - A1
+        * `A2` - A2
+        * `B1` - B1
+        * `B2` - B2
+        * `C1` - C1
+        * `C2` - C2
     Note:
       type: object
       properties:
@@ -8056,6 +8204,189 @@ components:
         * `offre` - Offre
         * `utilisateur` - Utilisateur
         * `legacy` - Ancien journal
+    OffreConditions:
+      type: object
+      properties:
+        temps_travail:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/TempsTravailEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        lieu_de_travail:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LieuDeTravailEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        management:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ManagementEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        bases_legales:
+          type: string
+          nullable: true
+        note_ouverture_poste_url:
+          type: string
+          format: uri
+          nullable: true
+        salaire_titulaire:
+          type: string
+          nullable: true
+        salaire_contractuel:
+          type: string
+          nullable: true
+      required:
+      - bases_legales
+      - lieu_de_travail
+      - management
+      - note_ouverture_poste_url
+      - salaire_contractuel
+      - salaire_titulaire
+      - temps_travail
+    OffreCriteres:
+      type: object
+      properties:
+        competences_requises:
+          type: string
+          nullable: true
+        experience:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ExperienceEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        diplome_niveau:
+          type: integer
+          nullable: true
+        diplome:
+          type: string
+          nullable: true
+        specialisations:
+          type: array
+          items:
+            type: string
+          nullable: true
+        langues:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreLangue'
+          nullable: true
+      required:
+      - competences_requises
+      - diplome
+      - diplome_niveau
+      - experience
+      - langues
+      - specialisations
+    OffreDetail:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          maxLength: 100
+        intitule:
+          type: string
+        nombre_postes:
+          type: integer
+        nature_offre:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/NatureOffreEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategorieOffreEnum'
+        localisations:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreLocalisation'
+        date_creation:
+          type: string
+          format: date-time
+        date_publication:
+          type: string
+          format: date-time
+        date_fin_publication:
+          type: string
+          format: date-time
+          nullable: true
+        nombre_candidatures:
+          type: integer
+          nullable: true
+          description: null si l'offre n'a pas de recrutement.
+        metier:
+          $ref: '#/components/schemas/OffreMetier'
+        mission:
+          type: string
+        profil:
+          type: string
+        employeur:
+          type: string
+          nullable: true
+        conditions_exercice:
+          type: string
+          nullable: true
+        complements:
+          type: string
+          nullable: true
+        vacance_poste:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/VacancePosteEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        date_vacance_poste:
+          type: string
+          format: date-time
+          nullable: true
+        type_contrat:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/TypeContratEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        criteres:
+          allOf:
+          - $ref: '#/components/schemas/OffreCriteres'
+          nullable: true
+        conditions:
+          allOf:
+          - $ref: '#/components/schemas/OffreConditions'
+          nullable: true
+      required:
+      - categories
+      - complements
+      - conditions
+      - conditions_exercice
+      - criteres
+      - date_creation
+      - date_fin_publication
+      - date_publication
+      - date_vacance_poste
+      - employeur
+      - intitule
+      - localisations
+      - metier
+      - mission
+      - nature_offre
+      - nombre_candidatures
+      - nombre_postes
+      - profil
+      - reference
+      - type_contrat
+      - uuid
+      - vacance_poste
+    OffreLangue:
+      type: object
+      properties:
+        iso_code:
+          type: string
+        niveau:
+          $ref: '#/components/schemas/NiveauEnum'
+      required:
+      - iso_code
+      - niveau
     OffreLocalisation:
       type: object
       properties:
@@ -8087,6 +8418,18 @@ components:
       - pays
       - region
       - zone_geographique
+    OffreMetier:
+      type: object
+      properties:
+        code:
+          type: string
+          nullable: true
+        libelle:
+          type: string
+          nullable: true
+      required:
+      - code
+      - libelle
     Organisme:
       type: object
       properties:
@@ -8863,6 +9206,16 @@ components:
       - name
       - usage_count
       - uuid
+    TempsTravailEnum:
+      enum:
+      - NON_DEFINI
+      - TEMPS_PLEIN
+      - TEMPS_PARTIEL
+      type: string
+      description: |-
+        * `NON_DEFINI` - Non défini
+        * `TEMPS_PLEIN` - Temps plein
+        * `TEMPS_PARTIEL` - Temps non complet
     TokenError:
       type: object
       properties:
@@ -8891,6 +9244,20 @@ components:
       - message
       - token_class
       - token_type
+    TypeContratEnum:
+      enum:
+      - CDD
+      - CDI
+      - CDD_CDI
+      - CONTRAT_PROJET
+      - VACATION
+      type: string
+      description: |-
+        * `CDD` - CDD
+        * `CDI` - CDI
+        * `CDD_CDI` - CDD ou CDI
+        * `CONTRAT_PROJET` - Contrat de projet
+        * `VACATION` - Payés à l'acte
     TypeEnum:
       enum:
       - cv
@@ -8996,6 +9363,16 @@ components:
       - authorized_actions
       - nom
       - uuid
+    VacancePosteEnum:
+      enum:
+      - VACANT
+      - SUSCEPTIBLE_VACANT
+      - CREATION
+      type: string
+      description: |-
+        * `VACANT` - Poste vacant
+        * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+        * `CREATION` - Création de poste
     VersantEnum:
       enum:
       - FPT
