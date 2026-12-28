@@ -151,6 +151,11 @@ describe('activityPhrase', () => {
         .toBe('a retiré [Abbu Daï] de l\'organisme')
     })
 
+    it('says the system removed a member already revoked from the equipe only', () => {
+      expect(phrase({ event_name: 'AgentRecrutementRevoque', actor_type: 'system', membre_prenom: 'Abbu', membre_nom: 'Daï', details: { cause: 'revocation' } }, 'recrutement'))
+        .toBe('a retiré [Abbu Daï] de l\'équipe')
+    })
+
     it('says who loses a tag deleted from the organisme', () => {
       const deleted: Partial<Activity> = { membre_prenom: 'Abbu', membre_nom: 'Daï', details: { name: 'Expert', cause: 'suppression' } }
 
