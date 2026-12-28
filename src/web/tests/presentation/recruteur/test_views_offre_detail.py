@@ -1,0 +1,328 @@
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+from django.urls import reverse
+from referentiel.value_objects.job_family_referential import JobFamilyReferential
+from rest_framework import status
+
+from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.factories.candidate.candidature_django_factory import (
+    CandidatureDjangoFactory,
+)
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeDjangoFactory,
+    create_organisme_with_agent,
+)
+from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
+    TalentsoftOrganismeDjangoFactory,
+)
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementDjangoFactory,
+)
+from infrastructure.factories.referentiel.emploi_reference_django_factory import (
+    EmploiReferenceDjangoFactory,
+)
+from infrastructure.factories.referentiel.offer_django_factory import (
+    OfferDjangoFactory,
+)
+
+CANDIDATURES_COUNT = 2
+EXPECTED_QUERY_COUNT = (
+    2  # authentification
+    + 1  # organisme
+    + 1  # agent's role in the organisme
+    + 1  # offre
+    + 1  # localisations
+)
+
+
+def _url(organisme_uuid, offre_uuid):
+    return reverse(
+        "recruteur:organisme_offre",
+        kwargs={"organisme_uuid": organisme_uuid, "offre_uuid": offre_uuid},
+    )
+
+
+def _organisme_of(test_user, role=AgentOrganismeRole.SUPERVISEUR):
+    _, organisme = create_organisme_with_agent(role=role, utilisateur=test_user)
+    return organisme
+
+
+def _superviseur(test_user):
+    return _organisme_of(test_user)
+
+
+def _agent_without_recrutement(test_user):
+    return _organisme_of(test_user, role=AgentOrganismeRole.AGENT)
+
+
+def _staff(test_user):
+    test_user.is_staff = True
+    test_user.save(update_fields=["is_staff"])
+    return OrganismeDjangoFactory()
+
+
+def _revoked_member(test_user):
+    organisme = _organisme_of(test_user)
+    organisme.agents_liaisons.update(date_revocation=datetime.now(tz=UTC))
+    return organisme.pk, OfferDjangoFactory(organisme=organisme).pk
+
+
+def _superviseur_of_another_organisme(test_user):
+    _organisme_of(test_user)
+    organisme = OrganismeDjangoFactory()
+    return organisme.pk, OfferDjangoFactory(organisme=organisme).pk
+
+
+def _offre_of_another_organisme_via_talentsoft(test_user):
+    talentsoft_organisme = TalentsoftOrganismeDjangoFactory(
+        organisme=OrganismeDjangoFactory()
+    )
+    offre = OfferDjangoFactory(talentsoft_organisme_entity_code=talentsoft_organisme)
+    return _organisme_of(test_user).pk, offre.pk
+
+
+def _offre_without_organisme(test_user):
+    return _organisme_of(test_user).pk, OfferDjangoFactory().pk
+
+
+def _unknown_offre(test_user):
+    return _organisme_of(test_user).pk, uuid4()
+
+
+def _name(prepare):
+    return prepare.__name__.removeprefix("_")
+
+
+def _offre_with_candidatures(organisme, **kwargs):
+    offre = OfferDjangoFactory(organisme=organisme, **kwargs)
+    recrutement = RecrutementDjangoFactory(offre=offre, organisme=organisme)
+    for _ in range(CANDIDATURES_COUNT):
+        CandidatureDjangoFactory(etape__recrutement=recrutement)
+    return offre
+
+
+class TestOffreDetailView:
+    def test_anonymous_access_is_unauthorized(self, api_client):
+        response = api_client.get(_url(uuid4(), uuid4()))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    @pytest.mark.parametrize(
+        "prepare", [_superviseur, _agent_without_recrutement, _staff], ids=_name
+    )
+    def test_reads_the_offre(self, authenticated_client, test_user, prepare):
+        organisme = prepare(test_user)
+        offre = OfferDjangoFactory(organisme=organisme)
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["uuid"] == str(offre.pk)
+
+    def test_reads_an_archived_offre(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(
+            organisme=organisme, archived_at=datetime.now(tz=UTC)
+        )
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.parametrize(
+        "prepare",
+        [
+            _revoked_member,
+            _superviseur_of_another_organisme,
+            _offre_of_another_organisme_via_talentsoft,
+            _offre_without_organisme,
+            _unknown_offre,
+        ],
+        ids=_name,
+    )
+    def test_is_not_found(self, authenticated_client, test_user, prepare):
+        organisme_uuid, offre_uuid = prepare(test_user)
+
+        response = authenticated_client.get(_url(organisme_uuid, offre_uuid))
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == {
+            "code": "not_found",
+            "message": "Ressource introuvable.",
+        }
+
+    def test_exposes_a_complete_offre(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        EmploiReferenceDjangoFactory(code="ERNUM001", label="Développeur")
+        offre = OfferDjangoFactory(
+            organisme=organisme,
+            reference="REF-1",
+            title="Développeuse",
+            code_emploi_csp="ERNUM001",
+            job_family_referential=JobFamilyReferential.RMFPV2,
+            categories=["A", "B"],
+            offer_nature="TITULAIRE_CONTRACTUEL",
+            contract_kind="CDD_CDI",
+            job_vacancy="SUSCEPTIBLE_VACANT",
+            job_vacancy_date=datetime(2024, 3, 1, tzinfo=UTC),
+            position_count=3,
+            mission="Développer",
+            profile="Curieuse",
+            employer="Une administration",
+            exercise_conditions="Astreintes",
+            complements="Restaurant collectif",
+            publication_date=datetime(2024, 1, 15, tzinfo=UTC),
+            end_publication_date=datetime(2024, 2, 15, tzinfo=UTC),
+            location_label="Paris",
+            latitude=48.85,
+            longitude=2.35,
+            contacts=[{"role": "principal", "texte": "Une personne", "emails": []}],
+            application_email="candidature@example.com",
+            criteria={
+                "diplome_niveau": 7,
+                "diplome": "Diplôme d'ingénieur",
+                "experience": "CONFIRME",
+                "specialisations": ["Informatique"],
+                "documents_requis": ["CV"],
+                "documents_optionnels": [],
+                "competences_requises": "Python",
+                "langues": [{"iso_code": "EN", "niveau": "B2"}],
+            },
+            conditions={
+                "salaire_titulaire": "Selon grille",
+                "salaire_contractuel": "3 000 €",
+                "duree_contrat": "3 ans",
+                "temps_travail": "TEMPS_PLEIN",
+                "ouvert_aux_militaires": "OUI",
+                "lieu_de_travail": "TELETRAVAIL",
+                "management": "SANS",
+                "bases_legales": "Article L332-2",
+                "note_ouverture_poste_url": "https://www.legifrance.gouv.fr/jorf/id/1",
+            },
+        )
+        OfferModel.objects.filter(pk=offre.pk).update(
+            created_at=datetime(2024, 1, 10, tzinfo=UTC)
+        )
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == {
+            "uuid": str(offre.pk),
+            "reference": "REF-1",
+            "intitule": "Développeuse",
+            "nombre_postes": 3,
+            "nature_offre": "TITULAIRE_CONTRACTUEL",
+            "categories": ["A", "B"],
+            "localisations": [
+                {
+                    "zone_geographique": "EU",
+                    "pays": "FRA",
+                    "region": "11",
+                    "departement": "75",
+                    "localisation_label": "Paris",
+                    "latitude": 48.85,
+                    "longitude": 2.35,
+                }
+            ],
+            "date_creation": "2024-01-10T00:00:00Z",
+            "date_publication": "2024-01-15T00:00:00Z",
+            "date_fin_publication": "2024-02-15T00:00:00Z",
+            "nombre_candidatures": None,
+            "metier": {"code": "ERNUM001", "libelle": "Développeur"},
+            "mission": "Développer",
+            "profil": "Curieuse",
+            "employeur": "Une administration",
+            "conditions_exercice": "Astreintes",
+            "complements": "Restaurant collectif",
+            "vacance_poste": "SUSCEPTIBLE_VACANT",
+            "date_vacance_poste": "2024-03-01T00:00:00Z",
+            "type_contrat": "CDD_CDI",
+            "criteres": {
+                "competences_requises": "Python",
+                "experience": "CONFIRME",
+                "diplome_niveau": 7,
+                "diplome": "Diplôme d'ingénieur",
+                "specialisations": ["Informatique"],
+                "langues": [{"iso_code": "EN", "niveau": "B2"}],
+            },
+            "conditions": {
+                "temps_travail": "TEMPS_PLEIN",
+                "lieu_de_travail": "TELETRAVAIL",
+                "management": "SANS",
+                "bases_legales": "Article L332-2",
+                "note_ouverture_poste_url": "https://www.legifrance.gouv.fr/jorf/id/1",
+                "salaire_titulaire": "Selon grille",
+                "salaire_contractuel": "3 000 €",
+            },
+        }
+
+    def test_exposes_missing_values_as_null(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(
+            organisme=organisme,
+            end_publication_date=None,
+            criteria=None,
+            conditions={"temps_travail": "TEMPS_PLEIN", "lieu_de_travail": "SUR_SITE"},
+        )
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        body = response.json()
+        assert {name for name, value in body.items() if value is None} == {
+            "nature_offre",
+            "date_fin_publication",
+            "nombre_candidatures",
+            "employeur",
+            "conditions_exercice",
+            "complements",
+            "vacance_poste",
+            "date_vacance_poste",
+            "type_contrat",
+            "criteres",
+        }
+        assert body["metier"] == {"code": None, "libelle": None}
+        assert body["conditions"] == {
+            "temps_travail": "TEMPS_PLEIN",
+            "lieu_de_travail": "SUR_SITE",
+            "management": None,
+            "bases_legales": None,
+            "note_ouverture_poste_url": None,
+            "salaire_titulaire": None,
+            "salaire_contractuel": None,
+        }
+
+    def test_counts_the_candidatures(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        offre = _offre_with_candidatures(organisme)
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["nombre_candidatures"] == CANDIDATURES_COUNT
+
+    def test_does_not_trigger_n_plus_one_queries(
+        self, authenticated_client, test_user, django_assert_num_queries
+    ):
+        organisme = _superviseur(test_user)
+        offre = _offre_with_candidatures(
+            organisme,
+            localisations=[
+                {
+                    "area": "EU",
+                    "country": "FRA",
+                    "region": "11",
+                    "department": department,
+                }
+                for department in ("75", "92")
+            ],
+        )
+
+        with django_assert_num_queries(EXPECTED_QUERY_COUNT):
+            response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK

@@ -3,6 +3,15 @@ from datetime import datetime
 from django.conf import settings
 from drf_spectacular.utils import extend_schema_field
 from referentiel.value_objects.category import Category
+from referentiel.value_objects.contract_kind import ContractKind
+from referentiel.value_objects.experience_level import ExperienceLevel
+from referentiel.value_objects.language_level import LanguageLevel
+from referentiel.value_objects.offer_conditions import (
+    JobVacancyStatus,
+    Management,
+    WorkingPlace,
+    WorkingTime,
+)
 from referentiel.value_objects.offer_nature import OfferNature
 from referentiel.value_objects.siret import SIRET
 from referentiel.value_objects.verse import Verse
@@ -47,6 +56,7 @@ from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
     RecrutementModel,
 )
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.django_apps.referentiel.models.offer_localisation import (
     OfferLocalisationModel,
 )
@@ -367,6 +377,119 @@ class OffreLocalisationSerializer(serializers.ModelSerializer):
             "localisation_label",
             "latitude",
             "longitude",
+        ]
+
+
+class OffreMetierSerializer(serializers.Serializer):
+    code = serializers.CharField(source="code_emploi_csp", allow_null=True)
+    libelle = serializers.CharField(source="metier_libelle", allow_null=True)
+
+
+class OffreLangueSerializer(serializers.Serializer):
+    iso_code = serializers.CharField()
+    niveau = serializers.ChoiceField(choices=[(c.name, c.value) for c in LanguageLevel])
+
+
+class OffreCriteresSerializer(serializers.Serializer):
+    competences_requises = serializers.CharField(allow_null=True)
+    experience = serializers.ChoiceField(
+        choices=[(c.name, c.value) for c in ExperienceLevel], allow_null=True
+    )
+    diplome_niveau = serializers.IntegerField(allow_null=True)
+    diplome = serializers.CharField(allow_null=True)
+    specialisations = serializers.ListField(
+        child=serializers.CharField(), allow_null=True
+    )
+    langues = OffreLangueSerializer(many=True, allow_null=True)
+
+
+class OffreConditionsSerializer(serializers.Serializer):
+    temps_travail = serializers.ChoiceField(
+        choices=[(c.name, c.value) for c in WorkingTime], allow_null=True
+    )
+    lieu_de_travail = serializers.ChoiceField(
+        choices=[(c.name, c.value) for c in WorkingPlace], allow_null=True
+    )
+    management = serializers.ChoiceField(
+        choices=[(c.name, c.value) for c in Management], allow_null=True
+    )
+    bases_legales = serializers.CharField(allow_null=True)
+    note_ouverture_poste_url = serializers.URLField(allow_null=True)
+    salaire_titulaire = serializers.CharField(allow_null=True)
+    salaire_contractuel = serializers.CharField(allow_null=True)
+
+
+class OffreDetailSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="id")
+    intitule = serializers.CharField(source="title")
+    nombre_postes = serializers.IntegerField(source="position_count")
+    nature_offre = serializers.ChoiceField(
+        source="offer_nature",
+        choices=[(c.name, c.value) for c in OfferNature],
+        allow_null=True,
+    )
+    categories = serializers.ListField(
+        child=serializers.ChoiceField(choices=[(c.name, c.value) for c in Category])
+    )
+    localisations = OffreLocalisationSerializer(many=True)
+    date_creation = serializers.DateTimeField(source="created_at")
+    date_publication = serializers.DateTimeField(source="publication_date")
+    date_fin_publication = serializers.DateTimeField(
+        source="end_publication_date", allow_null=True
+    )
+    nombre_candidatures = serializers.IntegerField(
+        source="candidatures_total",
+        allow_null=True,
+        help_text="null si l'offre n'a pas de recrutement.",
+    )
+    metier = OffreMetierSerializer(source="*")
+    profil = serializers.CharField(source="profile")
+    employeur = serializers.CharField(source="employer", allow_null=True)
+    conditions_exercice = serializers.CharField(
+        source="exercise_conditions", allow_null=True
+    )
+    complements = serializers.CharField(allow_null=True)
+    vacance_poste = serializers.ChoiceField(
+        source="job_vacancy",
+        choices=[(c.name, c.value) for c in JobVacancyStatus],
+        allow_null=True,
+    )
+    date_vacance_poste = serializers.DateTimeField(
+        source="job_vacancy_date", allow_null=True
+    )
+    type_contrat = serializers.ChoiceField(
+        source="contract_kind",
+        choices=[(c.name, c.value) for c in ContractKind],
+        allow_null=True,
+    )
+    criteres = OffreCriteresSerializer(source="criteria", allow_null=True)
+    conditions = OffreConditionsSerializer(allow_null=True)
+
+    class Meta:
+        model = OfferModel
+        fields = [
+            "uuid",
+            "reference",
+            "intitule",
+            "nombre_postes",
+            "nature_offre",
+            "categories",
+            "localisations",
+            "date_creation",
+            "date_publication",
+            "date_fin_publication",
+            "nombre_candidatures",
+            "metier",
+            "mission",
+            "profil",
+            "employeur",
+            "conditions_exercice",
+            "complements",
+            "vacance_poste",
+            "date_vacance_poste",
+            "type_contrat",
+            "criteres",
+            "conditions",
         ]
 
 
