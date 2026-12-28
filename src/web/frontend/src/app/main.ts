@@ -4,6 +4,7 @@ import { createHead } from '@unhead/vue/client'
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import { reloadOnMissingChunk } from '@/router/missingChunk'
 import { routes } from '@/router/routes'
 import App from './App.vue'
 import '@/app/icons'
@@ -15,6 +16,7 @@ const router = createRouter({
   history: createWebHistory('/ats/'),
   routes,
 })
+reloadOnMissingChunk(router)
 
 const app = createApp(App)
 const pinia = createPinia()
