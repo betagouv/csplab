@@ -38,11 +38,9 @@ def custom_exception_handler(exc, context):
         logger = domain_logger
     logger.error(*_diagnostic(exc, error_type, context))
 
-    status_code = getattr(exc, "status_code", status.HTTP_500_INTERNAL_SERVER_ERROR)
-
     return Response(
         {"status": "error", "message": "Une erreur inattendue est survenue."},
-        status=status_code,
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )
 
 

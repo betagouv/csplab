@@ -3,11 +3,9 @@ class ApplicationError(Exception):
         self,
         message: str,
         details: dict | None = None,
-        status_code: int | None = None,
     ):
         self.message = message
         self.details = details or {}
-        self.status_code = status_code
         super().__init__(self.message)
 
     @property

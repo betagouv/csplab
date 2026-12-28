@@ -16,7 +16,7 @@ from application.recruteur.errors.application_errors_recruteur import (
 )
 from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
 from infrastructure.authentication.session_authentication import SESSION_AUTH_SCHEME
-from infrastructure.exceptions.exceptions import DatabaseError
+from infrastructure.exceptions.exceptions import DatabaseError, ExternalApiError
 from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 
 ACTIVE_USER = SimpleNamespace(is_active=True, is_authenticated=True)
@@ -187,6 +187,7 @@ def test_global_handler_answers_a_generic_body_and_logs_the_error_type(
 
     response, records = call_global_handler(caplog, error)
 
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert response.data == {
         "status": "error",
         "message": "Une erreur inattendue est survenue.",
@@ -197,6 +198,17 @@ def test_global_handler_answers_a_generic_body_and_logs_the_error_type(
         f"(test_ats_exception_handler.py:{line}, raise_error)"
     )
     assert records == [(logger_name, logging.ERROR, expected)]
+
+
+@pytest.mark.parametrize("external_status", [None, status.HTTP_404_NOT_FOUND])
+def test_global_handler_never_answers_the_status_of_an_external_api(
+    caplog, external_status
+):
+    error = ExternalApiError("boom", status_code=external_status)
+
+    response, _ = call_global_handler(caplog, error)
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
 
 
 def test_global_handler_logs_the_cause_class_only(caplog, marker):
