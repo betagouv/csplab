@@ -6736,10 +6736,12 @@ components:
       enum:
       - agent
       - candidat
+      - systeme
       type: string
       description: |-
         * `agent` - Agent
         * `candidat` - Candidat
+        * `systeme` - Système
     AddTag:
       type: object
       properties:
@@ -6896,6 +6898,7 @@ components:
         utilisateur_id:
           type: string
           format: uuid
+          nullable: true
         utilisateur_prenom:
           type: string
         utilisateur_nom:
