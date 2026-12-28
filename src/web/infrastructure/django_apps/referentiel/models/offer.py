@@ -67,6 +67,15 @@ class OfferQuerySet(models.QuerySet):
     def by_references(self, references: Iterable[str]) -> "OfferQuerySet":
         return self.filter(reference__in=references)
 
+    def by_organisme(self, organisme_id: UUID) -> "OfferQuerySet":
+        direct = self.model.objects.filter(organisme_id=organisme_id)
+        via_talentsoft = self.model.objects.filter(
+            talentsoft_organisme_entity_code__organisme_id=organisme_id
+        )
+        return self.filter(
+            pk__in=direct.values("pk").union(via_talentsoft.values("pk"), all=True)
+        )
+
     def with_localisations(self) -> "OfferQuerySet":
         return self.prefetch_related("localisations")
 

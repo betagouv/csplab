@@ -20,9 +20,15 @@ from infrastructure.factories.identite.organisme_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
+from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
+    TalentsoftOrganismeDjangoFactory,
+)
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
+)
+from infrastructure.factories.referentiel.offer_django_factory import (
+    OfferDjangoFactory,
 )
 
 LIMITED_PAGE_SIZE = 2
@@ -55,6 +61,24 @@ def _recrutement_log(recrutement, action=AuditAction.ETAPE_ADDED, **kwargs):
         action=action,
         **kwargs,
     )
+
+
+def _offre_log(offre, **kwargs):
+    return AuditLogDjangoFactory(
+        object_type=ObjectType.OFFRE, object_id=offre.pk, **kwargs
+    )
+
+
+def _direct_link(organisme):
+    return {"organisme": organisme}
+
+
+def _talentsoft_link(organisme):
+    return {
+        "talentsoft_organisme_entity_code": TalentsoftOrganismeDjangoFactory(
+            organisme=organisme
+        )
+    }
 
 
 def _superviseur(test_user):
@@ -176,6 +200,44 @@ class TestOrganismeLogsView:
         response = authenticated_client.get(_url(organisme.pk))
 
         assert _object_ids(response) == []
+
+    @pytest.mark.parametrize("link", [_direct_link, _talentsoft_link])
+    def test_includes_the_logs_of_its_offres(
+        self, authenticated_client, test_user, link
+    ):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(**link(organisme))
+        _offre_log(offre)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert _object_ids(response) == [str(offre.pk)]
+
+    def test_does_not_mix_an_offre_with_the_recrutement_sharing_its_id(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        other_organisme = OrganismeDjangoFactory()
+        own_offre = OfferDjangoFactory(organisme=organisme)
+        _offre_log(own_offre)
+        _recrutement_log(
+            RecrutementDjangoFactory(offre=own_offre, organisme=other_organisme)
+        )
+        other_offre = OfferDjangoFactory(organisme=other_organisme)
+        _offre_log(other_offre)
+        _recrutement_log(
+            RecrutementDjangoFactory(offre=other_offre, organisme=organisme)
+        )
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert {
+            (log["object_type"], log["object_id"]) for log in response.json()["results"]
+        } == {
+            ("offre", str(own_offre.pk)),
+            ("recrutement", str(other_offre.pk)),
+        }
 
     @pytest.mark.parametrize(
         "action",
@@ -354,6 +416,25 @@ class TestOrganismeLogsView:
         (log,) = response.json()["results"]
         assert log["recrutement_title"] == "Chargé de mission"
 
+    @pytest.mark.parametrize(
+        ("write_log", "expected"),
+        [
+            pytest.param(_offre_log, ("Chargé de mission", ""), id="offre"),
+            pytest.param(_recrutement_log, ("", "Chargé de mission"), id="recrutement"),
+        ],
+    )
+    def test_only_exposes_the_title_of_its_own_object(
+        self, authenticated_client, test_user, write_log, expected
+    ):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(organisme=organisme, title="Chargé de mission")
+        write_log(RecrutementDjangoFactory(offre=offre, organisme=organisme))
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["offre_title"], log["recrutement_title"]) == expected
+
     def test_an_organisme_log_has_an_empty_recrutement_title(
         self, authenticated_client, test_user
     ):
@@ -429,6 +510,7 @@ class TestOrganismeLogsView:
         for _ in range(LOGS_COUNT):
             _organisme_log(organisme)
             _recrutement_log(recrutement)
+            _offre_log(OfferDjangoFactory(organisme=organisme))
 
         with django_assert_num_queries(EXPECTED_QUERY_COUNT):
             response = authenticated_client.get(_url(organisme.pk))

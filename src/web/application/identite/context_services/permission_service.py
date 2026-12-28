@@ -89,6 +89,9 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
     ),
     PermissionAction.LIST_ORGANISME_AGENTS: frozenset({AgentOrganismeRole.SUPERVISEUR}),
     PermissionAction.LIST_ORGANISME_LOGS: frozenset({AgentOrganismeRole.SUPERVISEUR}),
+    PermissionAction.LIST_OFFRE_LOGS: frozenset(
+        {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
+    ),
     PermissionAction.SEARCH_AGENT: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
@@ -180,6 +183,7 @@ _MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
     PermissionAction.UPDATE_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
     PermissionAction.REVOKE_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
     PermissionAction.SEARCH_AGENT: PermissionAction.SEARCH_AGENT,
+    PermissionAction.LIST_OFFRE_LOGS: PermissionAction.LIST_OFFRE_LOGS,
 }
 
 _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(
@@ -193,6 +197,7 @@ _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(
 _SANS_ROLE_RECRUTEMENT_REQUIS: frozenset[PermissionAction] = frozenset(
     {
         PermissionAction.LIST_RECRUTEMENTS,
+        PermissionAction.LIST_OFFRE_LOGS,
         PermissionAction.GET_MOTIFS_REFUS,
         PermissionAction.LIST_TAGS,
     }

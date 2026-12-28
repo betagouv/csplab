@@ -9,6 +9,7 @@ from infrastructure.django_apps.commons.enums import AuditEventType
 from infrastructure.django_apps.commons.models import AuditLogModel, AuditLogQuerySet
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.django_apps.users.models import UserModel
 
 
@@ -30,14 +31,16 @@ def list_organisme_logs(
         .values("pk")
         .union(recrutement_ids.order_by())
     )
+    offre_ids = OfferModel.objects.by_organisme(organisme_id).values("pk")
     logs = (
-        AuditLogModel.objects.by_organisme(object_ids)
+        AuditLogModel.objects.by_organisme(object_ids, offre_ids)
         .with_actor_names()
         .without_candidat_names()
         .with_member_names()
         .with_document_names()
         .with_conversation_subjects()
         .with_recrutement_titles()
+        .with_offre_titles()
         .without_note_access()
     )
     if event_types:

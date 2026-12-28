@@ -1,10 +1,17 @@
 from datetime import datetime, timezone
 
+import pytest
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
 
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeDjangoFactory,
+)
 from infrastructure.factories.ingestion.source_django_factory import (
     SourceDjangoFactory,
+)
+from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
+    TalentsoftOrganismeDjangoFactory,
 )
 from infrastructure.factories.referentiel.emploi_reference_django_factory import (
     EmploiReferenceDjangoFactory,
@@ -48,6 +55,37 @@ def test_by_references(db):
     offers = OfferModel.objects.by_references(["REF-1", "REF-3"])
 
     assert list(offers) == [offer]
+
+
+@pytest.mark.parametrize(
+    ("linked_to", "via_talentsoft", "expected"),
+    [
+        pytest.param("organisme", False, True, id="direct"),
+        pytest.param("organisme", True, True, id="via_talentsoft"),
+        pytest.param("other_organisme", False, False, id="other_organisme"),
+        pytest.param(None, False, False, id="without_organisme"),
+    ],
+)
+def test_by_organisme(db, linked_to, via_talentsoft, expected):
+    organismes = {
+        "organisme": OrganismeDjangoFactory(),
+        "other_organisme": OrganismeDjangoFactory(),
+        None: None,
+    }
+    organisme = organismes[linked_to]
+    offer = (
+        OfferDjangoFactory(
+            talentsoft_organisme_entity_code=TalentsoftOrganismeDjangoFactory(
+                organisme=organisme
+            )
+        )
+        if via_talentsoft
+        else OfferDjangoFactory(organisme=organisme)
+    )
+
+    offers = OfferModel.objects.by_organisme(organismes["organisme"].pk)
+
+    assert list(offers) == ([offer] if expected else [])
 
 
 def test_with_metier_libelle_takes_the_emploi_reference_label(db):

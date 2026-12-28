@@ -21,7 +21,7 @@ from presentation.recruteur.serializers import (
 
 @extend_schema_view(
     get=extend_schema(
-        summary="Journal d'activité d'un organisme et de ses recrutements",
+        summary="Journal d'activité d'un organisme, ses offres et ses recrutements",
         tags=["recruteur"],
         parameters=[AuditLogListQuerySerializer],
         responses={

@@ -23,6 +23,7 @@ class ObjectType(models.TextChoices):
     ORGANISME = "organisme", "Organisme"
     RECRUTEMENT = "recrutement", "Recrutement"
     CANDIDATURE = "candidature", "Candidature"
+    OFFRE = "offre", "Offre"
     USER = "utilisateur", "Utilisateur"
     LEGACY = "legacy", "Ancien journal"
 
