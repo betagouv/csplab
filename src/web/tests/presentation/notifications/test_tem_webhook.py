@@ -153,8 +153,15 @@ def test_confirms_the_subscription(client, db):
     get.assert_called_once_with(SUBSCRIBE_URL, timeout=5)
 
 
-def test_does_not_confirm_a_subscription_outside_scaleway(client, db):
-    message = _subscription_confirmation("https://attacker.example/?Action=Confirm")
+@pytest.mark.parametrize(
+    "subscribe_url",
+    [
+        "https://attacker.example/?Action=Confirm",
+        "https://sns.mnq.fr-par.scaleway.com.attacker.example/?Action=Confirm",
+    ],
+)
+def test_does_not_confirm_a_subscription_outside_scaleway(client, db, subscribe_url):
+    message = _subscription_confirmation(subscribe_url)
 
     with patch("requests.get") as get:
         response = _post(client, message)

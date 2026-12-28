@@ -18,6 +18,7 @@ SUBSCRIBE_URL_PREFIX = "https://sns.mnq.fr-par.scaleway.com/"
 SIGNING_CERT_URL_PATTERN = re.compile(
     re.escape(SIGNING_CERT_URL_PREFIX) + r"[A-Za-z0-9_-][A-Za-z0-9._-]*"
 )
+SUBSCRIBE_URL_PATTERN = re.compile(re.escape(SUBSCRIBE_URL_PREFIX) + r".*")
 TRUST_CHAIN_URL = f"{SIGNING_CERT_URL_PREFIX}sns-trust-chain.pem"
 ROOT_CERTIFICATE_PATH = Path(__file__).with_name("scaleway_sns_root.pem")
 MAX_MESSAGE_AGE = timedelta(hours=1)
@@ -215,6 +216,6 @@ def _check_chain(
 
 
 def confirm_subscription(subscribe_url: str) -> None:
-    if not subscribe_url.startswith(SUBSCRIBE_URL_PREFIX):
+    if not SUBSCRIBE_URL_PATTERN.fullmatch(subscribe_url):
         raise InvalidSnsMessage("unexpected subscribe URL")
     requests.get(subscribe_url, timeout=DOWNLOAD_TIMEOUT_SECONDS).raise_for_status()
