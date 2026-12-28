@@ -43,6 +43,7 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   OrganismeEtapesInitialises: SETTINGS_ICON,
   AgentOrganismeRoleAttache: TEAM_ICON,
   AgentOrganismeRoleModifie: TEAM_ICON,
+  AgentOrganismeRoleOffreModifie: TEAM_ICON,
   AgentOrganismeRoleRevoque: TEAM_ICON,
   TagCree: TAG_ICON,
   TagModifie: TAG_ICON,

@@ -9,6 +9,7 @@ from application.identite.context_services.permission_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_agent_errors import AgentNonRattache
+from domain.recruteur.value_objects.roles import AgentOffreRole
 from infrastructure.django_apps.commons.enums import (
     ActorType,
     AuditAction,
@@ -44,7 +45,11 @@ def revoke_organisme_agent(
     )
     with transaction.atomic():
         now = timezone.now()
-        if liaisons.active().update(date_revocation=now, updated_at=now):
+        if liaisons.active().update(
+            date_revocation=now,
+            offre_role=AgentOffreRole.LECTEUR.value,
+            updated_at=now,
+        ):
             log_action(
                 actor_id=utilisateur.username,
                 actor_type=ActorType.AGENT,

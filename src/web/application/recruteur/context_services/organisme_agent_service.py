@@ -20,6 +20,32 @@ def get_profil_agent(agent_id: UUID) -> ProfilAgentModel:
         raise ProfilAgentNexistePas(agent_id) from error
 
 
+def log_offre_role_change(
+    *,
+    organisme_id: UUID,
+    agent_id: UUID,
+    old_offre_role: str,
+    offre_role: str,
+    utilisateur: UserModel,
+) -> None:
+    """
+    Must be called inside a transaction
+    """
+    log_action(
+        actor_id=utilisateur.username,
+        actor_type=ActorType.AGENT,
+        object_type=ObjectType.ORGANISME,
+        object_id=organisme_id,
+        action=AuditAction.ORGANISME_AGENT_OFFRE_ROLE_UPDATED,
+        details={
+            "type": AuditDetailType.AGENT,
+            "id": agent_id,
+            "offre_role": offre_role,
+            "old_offre_role": old_offre_role,
+        },
+    )
+
+
 def attach_agent_to_organisme(
     *, organisme_id: UUID, agent: ProfilAgentModel, utilisateur: UserModel
 ) -> None:

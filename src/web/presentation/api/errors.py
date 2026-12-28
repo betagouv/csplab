@@ -23,6 +23,7 @@ from domain.identite.errors.organisme_permission_errors import (
 from domain.recruteur.errors.organisme_agent_errors import (
     AgentDejaRattache,
     AgentNonRattache,
+    AgentOrganismeRevoque,
     RoleOrganismePropreNonModifiable,
 )
 from infrastructure.authentication.session_authentication import CsrfFailed
@@ -44,6 +45,7 @@ class ErrorCode(StrEnum):
     ERROR = "error"
     SIRET_ALREADY_EXISTS = "siret_already_exists"
     AGENT_ALREADY_ATTACHED = "agent_already_attached"
+    AGENT_REVOKED = "agent_revoked"
     OWN_ROLE_NOT_MODIFIABLE = "own_role_not_modifiable"
 
 
@@ -108,6 +110,7 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (ProfilAgentNexistePas, 404, ErrorCode.NOT_FOUND),
     (AgentNonRattache, 404, ErrorCode.NOT_FOUND),
     (AgentDejaRattache, 409, ErrorCode.AGENT_ALREADY_ATTACHED),
+    (AgentOrganismeRevoque, 409, ErrorCode.AGENT_REVOKED),
     (RoleOrganismePropreNonModifiable, 403, ErrorCode.OWN_ROLE_NOT_MODIFIABLE),
     (OrganismeSiretExisteDeja, 409, ErrorCode.SIRET_ALREADY_EXISTS),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
@@ -121,6 +124,7 @@ _FIXED_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.NOT_FOUND: "Ressource introuvable.",
     ErrorCode.SIRET_ALREADY_EXISTS: "Un organisme avec ce SIRET existe déjà.",
     ErrorCode.AGENT_ALREADY_ATTACHED: "Cet agent est déjà rattaché à l'organisme.",
+    ErrorCode.AGENT_REVOKED: "Cet agent a été retiré de l'organisme.",
     ErrorCode.OWN_ROLE_NOT_MODIFIABLE: (
         "Vous ne pouvez pas modifier votre propre rôle. "
         "Adressez-vous à un autre superviseur."
