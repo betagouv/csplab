@@ -12,9 +12,6 @@ from application.recruteur.context_services.candidature_agent_service import (
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.recruteur.models.note import NoteModel
-from infrastructure.django_apps.recruteur.models.recrutement import (
-    RecrutementAgentModel,
-)
 from infrastructure.django_apps.users.models import UserModel
 
 _ACTIONS_SUR_SA_NOTE = frozenset(
@@ -42,19 +39,19 @@ def list_notes(
         .visibles_par(utilisateur.username)
         .with_tags()
         .with_organisme_role(organisme_role)
+        .with_recrutement_role(recrutement_id, utilisateur.username)
     )
 
 
 def with_authorized_actions(
-    notes: Iterable[NoteModel], *, recrutement_id: UUID, utilisateur: UserModel
+    notes: Iterable[NoteModel], *, utilisateur: UserModel
 ) -> list[NoteModel]:
     page = list(notes)
     if not page:
         return page
     actions_sur_sa_note = _actions_on_own_note(
         organisme_role=AgentOrganismeRole(page[0].organisme_role),  # type: ignore[attr-defined]
-        recrutement_id=recrutement_id,
-        utilisateur=utilisateur,
+        recrutement_role=page[0].recrutement_role,  # type: ignore[attr-defined]
     )
     for note in page:
         note.authorized_actions = (  # type: ignore[attr-defined]
@@ -64,18 +61,8 @@ def with_authorized_actions(
 
 
 def _actions_on_own_note(
-    *,
-    organisme_role: AgentOrganismeRole,
-    recrutement_id: UUID,
-    utilisateur: UserModel,
+    *, organisme_role: AgentOrganismeRole, recrutement_role: str | None
 ) -> list[str]:
-    recrutement_role = (
-        RecrutementAgentModel.objects.by_recrutement_and_agent(
-            recrutement_id, utilisateur.username
-        )
-        .values_list("role", flat=True)
-        .first()
-    )
     return [
         action
         for action in authorized_actions_of_recrutement(
