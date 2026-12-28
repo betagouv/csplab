@@ -179,6 +179,19 @@ class TestOffreLogsView:
             "same-instant-1",
         ]
 
+    def test_excludes_the_logs_of_another_offre(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(organisme=organisme)
+        _offre_log(offre)
+        _offre_log(OfferDjangoFactory(organisme=organisme))
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["object_id"] for log in response.json()["results"]] == [
+            str(offre.pk)
+        ]
+
     def test_excludes_the_logs_of_its_recrutement(
         self, authenticated_client, test_user
     ):
