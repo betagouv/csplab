@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('commons', '0009_auditlog_note_unshared'),
+        ('commons', '0010_auditlog_system_actor'),
     ]
 
     operations = [
