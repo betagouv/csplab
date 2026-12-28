@@ -42,8 +42,8 @@ audit_log_fails = patch.object(
 _save_origine = AuditLogModel.save
 
 
-def _fail_on_tag_detached(self, *args, **kwargs):
-    if self.action == AuditAction.RECRUTEMENT_AGENT_TAG_DETACHED:
+def _fail_on_member_revoked(self, *args, **kwargs):
+    if self.action == AuditAction.RECRUTEMENT_AGENT_REVOKED:
         raise RuntimeError("audit log write failed")
     return _save_origine(self, *args, **kwargs)
 
@@ -130,8 +130,8 @@ def test_revoke_rolls_back_revocation_when_audit_fails(db):
     assert liaison.date_revocation is None
 
 
-@patch.object(AuditLogModel, "save", new=_fail_on_tag_detached)
-def test_revoke_rolls_back_cascade_when_tag_audit_fails(db):
+@patch.object(AuditLogModel, "save", new=_fail_on_member_revoked)
+def test_revoke_rolls_back_cascade_when_member_audit_fails(db):
     superviseur, organisme, liaison = _organisme_with_agent()
     membre = RecrutementAgentDjangoFactory(
         recrutement__organisme=organisme, agent=liaison.agent

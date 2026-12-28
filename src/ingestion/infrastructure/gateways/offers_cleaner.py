@@ -23,7 +23,7 @@ from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.limit_date import LimitDate
 from referentiel.value_objects.localisation import FRANCE, Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
     WorkingTime,
@@ -715,9 +715,9 @@ class OffersCleaner:
 
         return self._MANAGEMENT_MAPPING.get(client_code.lower())
 
-    _JOB_VACANCY_MAPPING: dict[str, JobVacancy] = {
-        "STATUT01": JobVacancy.OUI,
-        "STATUT02": JobVacancy.NON,
+    _JOB_VACANCY_MAPPING: dict[str, JobVacancyStatus] = {
+        "STATUT01": JobVacancyStatus.VACANT,
+        "STATUT02": JobVacancyStatus.SUSCEPTIBLE_VACANT,
     }
 
     def _map_application_channel(
@@ -745,7 +745,9 @@ class OffersCleaner:
         ]
         return [contact for contact in candidates if contact is not None]
 
-    def _map_job_vacancy(self, client_code: Optional[str]) -> Optional[JobVacancy]:
+    def _map_job_vacancy(
+        self, client_code: Optional[str]
+    ) -> Optional[JobVacancyStatus]:
         if not client_code:
             return None
 

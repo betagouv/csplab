@@ -1,10 +1,10 @@
+import type { MotifRefusOption } from '@/api/organismes'
 import type { Activity } from '@/features/activities/types'
 import type {
   CandidatureDetail,
   ChangerEtapeResultat,
   CreateNotePayload,
   DocumentListe,
-  MotifRefusOption,
   Note,
   NoteVisibilitePayload,
   RecrutementListe,
@@ -99,8 +99,15 @@ export function motifRefusUpdate(onRequest?: (candidatureUuid: string, payload: 
   })
 }
 
-export function motifsRefus(motifs: MotifRefusOption[] = MOTIFS_REFUS) {
-  return http.get(MOTIFS, ({ response }) => response(200).json(motifs))
+export function motifsRefus(motifs: MotifRefusOption[] = MOTIFS_REFUS, onRequest?: () => void | Promise<void>) {
+  return http.get(MOTIFS, async ({ response }) => {
+    await onRequest?.()
+    return response(200).json(motifs)
+  })
+}
+
+export function motifsRefusFailure(status: number) {
+  return http.get(MOTIFS, ({ response }) => response.untyped(failure(status)))
 }
 
 export function candidatureDocuments(results: DocumentListe[] = []) {

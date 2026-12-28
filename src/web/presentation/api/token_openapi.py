@@ -105,7 +105,7 @@ obtain_token_schema = extend_schema(
     examples=[
         _example(
             "Identifiants",
-            {"email": "prenom.nom@exemple.fr", "password": "<mot de passe>"},
+            {"email": "prenom.nom@example.com", "password": "<mot de passe>"},
             request=True,
         ),
     ],

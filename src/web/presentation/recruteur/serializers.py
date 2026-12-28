@@ -916,6 +916,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
     document_name = serializers.CharField()
     conversation_subject = serializers.CharField()
     recrutement_title = serializers.CharField()
+    is_note_accessible = serializers.BooleanField()
     details = AuditLogDetailsSerializer()
 
     class Meta:
@@ -937,6 +938,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "document_name",
             "conversation_subject",
             "recrutement_title",
+            "is_note_accessible",
         ]
 
 
@@ -1003,13 +1005,14 @@ class ConversationDocumentSerializer(serializers.ModelSerializer):
 
 
 class ConversationMessageSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="id")
     content = serializers.CharField(source="contenu")
     author = serializers.CharField(source="auteur.get_full_name")
     documents = ConversationDocumentSerializer(source="pieces_jointes", many=True)
 
     class Meta:
         model = MessageModel
-        fields = ["content", "author", "created_at", "documents"]
+        fields = ["uuid", "content", "author", "created_at", "documents"]
 
 
 # ---------------------------------------------------------------------------

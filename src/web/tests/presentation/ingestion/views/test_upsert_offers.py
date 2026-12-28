@@ -9,17 +9,19 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import pytest
+import time_machine
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import DatabaseError
 from django.urls import reverse
 from django.utils import timezone
 from faker import Faker
 from pydantic import HttpUrl
-from referentiel.value_objects.offer_conditions import JobVacancy
+from referentiel.value_objects.offer_conditions import JobVacancyStatus
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from config.logger_names import LoggerName
+from infrastructure.django_apps.ingestion.models.source import SourceFeature
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -44,11 +46,13 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 )
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 from presentation.ingestion.serializers import (
+    DUPLICATE_CATEGORY,
     DUPLICATE_LANGUAGE,
     INVALID_APPLICATION_URL,
     INVALID_LANGUAGE_CODE,
     INVALID_SIRET,
     MISSING_SIRET,
+    MULTIPLE_CATEGORIES_NOT_ALLOWED,
     SIRET_WITH_TALENTSOFT_ORGANISME,
     UNKNOWN_SIRET,
     ConditionsInputSerializer,
@@ -89,9 +93,9 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     organisation={"nom": fake.company(), "siret": fake.siret().replace(" ", "")},
     url_offre="https://example.com/offre",
     url_candidature="https://example.com/candidature",
-    categories=["B", "A"],
+    categories=["B"],
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "profil": "",
         "mission": "",
@@ -133,8 +137,8 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille Martin, bureau RH : camille.martin@exemple.gouv.fr",
-            "emails": ["camille.martin@exemple.gouv.fr"],
+            "texte": "Camille Martin, bureau RH : camille.martin@example.com",
+            "emails": ["camille.martin@example.com"],
         },
         {"role": "autre", "texte": "Bureau RH", "emails": []},
     ],
@@ -241,6 +245,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
         "application_email": payload.get("email_candidature"),
         "contract_kind": payload.get("type_contrat") or None,
         "job_vacancy": payload.get("vacance_poste"),
+        "position_count": payload.get("nombre_postes") or 1,
         "criteria": criteria,
         "conditions": conditions,
         "contacts": list(payload["contacts"]) if payload.get("contacts") else None,
@@ -558,8 +563,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         contacts=[
             {
                 "role": "autre",
-                "texte": "  rh@exemple.gouv.fr ; rh@exemple.gouv.fr  ",
-                "emails": ["rh@exemple.gouv.fr", "rh@exemple.gouv.fr"],
+                "texte": "  rh@example.com ; rh@example.com  ",
+                "emails": ["rh@example.com", "rh@example.com"],
             },
             {"role": "principal", "texte": "Camille Martin", "emails": []},
         ],
@@ -577,8 +582,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         {"role": "principal", "texte": "Camille Martin", "emails": []},
         {
             "role": "autre",
-            "texte": "rh@exemple.gouv.fr ; rh@exemple.gouv.fr",
-            "emails": ["rh@exemple.gouv.fr"],
+            "texte": "rh@example.com ; rh@example.com",
+            "emails": ["rh@example.com"],
         },
     ]
 
@@ -633,7 +638,7 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
             },
         ),
         (
-            [{"email": "camille.martin@exemple.gouv.fr"}],
+            [{"email": "camille.martin@example.com"}],
             {
                 "contacts": {
                     "0": {
@@ -1096,6 +1101,8 @@ def test_invalid_bases_legales_are_rejected(
         (None, ["Ce champ est obligatoire."]),
         ([], ["Au moins une catégorie est obligatoire."]),
         ([""], ["«\xa0\xa0» n'est pas un choix valide."]),
+        (["B", "B"], [DUPLICATE_CATEGORY]),
+        (["B", "A"], [MULTIPLE_CATEGORIES_NOT_ALLOWED]),
     ],
 )
 def test_invalid_categories_are_rejected(
@@ -1125,11 +1132,30 @@ def test_invalid_categories_are_rejected(
     ]
 
 
+def test_multiple_categories_allowed_for_another_source_are_rejected(
+    authenticated_client_with_source,
+):
+    SourceDjangoFactory(features=[SourceFeature.MULTIPLE_CATEGORIES])
+    offer = {**MINIMAL_VALID_OFFER, "categories": ["B", "A"]}
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert [e["error"] for e in response.json()["errors"]] == [
+        {"categories": [MULTIPLE_CATEGORIES_NOT_ALLOWED]}
+    ]
+    assert not OfferModel.objects.exists()
+
+
 def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source):
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-008", "versant": "FPT"},
         url_candidature=None,
-        email_candidature="rh@exemple.gouv.fr",
+        email_candidature="rh@example.com",
     )
 
     response = authenticated_client_with_source.post(
@@ -1140,7 +1166,7 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
 
     assert response.status_code == status.HTTP_201_CREATED
     offers = _upserted_offers()
-    assert offers[0].application_email == "rh@exemple.gouv.fr"
+    assert offers[0].application_email == "rh@example.com"
     assert offers[0].application_url is None
 
 
@@ -1157,7 +1183,7 @@ APPLICATION_CHANNEL_ERROR = {
         (
             {
                 "url_candidature": "https://exemple.gouv.fr/candidature",
-                "email_candidature": "rh@exemple.gouv.fr",
+                "email_candidature": "rh@example.com",
             },
             APPLICATION_CHANNEL_ERROR,
         ),
@@ -1614,7 +1640,7 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
 
 
 def test_database_error_returns_500_and_saves_nothing(
-    authenticated_client_with_source,
+    authenticated_client_with_source, caplog
 ):
     with patch.object(
         OfferModel.objects, "bulk_create", side_effect=DatabaseError("détail interne")
@@ -1628,6 +1654,9 @@ def test_database_error_returns_500_and_saves_nothing(
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert response.json() == {"error": "Unexpected error"}
     assert not OfferModel.objects.exists()
+    [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+    assert record.getMessage() == "OffersUpsertView: unexpected error"
+    assert record.exc_info[0] is DatabaseError
 
 
 def test_duplicated_reference_is_rejected_and_others_saved(
@@ -1973,8 +2002,8 @@ class TestOffersUpsertViewDbVerified:
     @pytest.mark.parametrize(
         "vacance_poste,expected",
         [({}, None), ({"vacance_poste": None}, None)]
-        + [({"vacance_poste": v.name}, v.name) for v in JobVacancy],
-        ids=["missing", "null"] + [v.name for v in JobVacancy],
+        + [({"vacance_poste": v.name}, v.name) for v in JobVacancyStatus],
+        ids=["missing", "null"] + [v.name for v in JobVacancyStatus],
     )
     def test_persists_vacance_poste(
         self, authenticated_client_with_source, vacance_poste, expected
@@ -1998,6 +2027,94 @@ class TestOffersUpsertViewDbVerified:
             reference="REF-001", source_id=UUID(SOURCE_UUID)
         )
         assert offer_model.job_vacancy == expected
+
+    @pytest.mark.parametrize(
+        "nombre_postes,expected",
+        [
+            ({}, 1),
+            ({"nombre_postes": None}, 1),
+            ({"nombre_postes": 1}, 1),
+            ({"nombre_postes": 10}, 10),
+        ],
+        ids=["missing", "null", "min", "max"],
+    )
+    def test_nombre_postes_is_persisted_and_read_back(
+        self, authenticated_client_with_source, nombre_postes, expected
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        response = authenticated_client_with_source.post(
+            URL,
+            data={
+                "source_id": SOURCE_UUID,
+                "offres": [MINIMAL_VALID_OFFER | nombre_postes],
+            },
+            content_type="application/json",
+        )
+
+        assert response.json()["errors"] == []
+        assert OfferModel.objects.get(reference="REF-001").position_count == expected
+        offers = authenticated_client_with_source.get(
+            reverse("ingestion:offers_by_source", kwargs={"source_id": SOURCE_UUID})
+        )
+        assert offers.json()["results"][0]["nombre_postes"] == expected
+
+    @pytest.mark.parametrize(
+        "nombre_postes,error",
+        [
+            (0, "Assurez-vous que cette valeur est supérieure ou égale à\xa01."),
+            (11, "Assurez-vous que cette valeur est inférieure ou égale à 10."),
+            ("", "Un nombre entier valide est requis."),
+        ],
+        ids=["zero", "above_max", "empty"],
+    )
+    def test_invalid_nombre_postes_is_rejected(
+        self, authenticated_client_with_source, nombre_postes, error
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        offer = MINIMAL_VALID_OFFER | {"nombre_postes": nombre_postes}
+
+        response = authenticated_client_with_source.post(
+            URL,
+            data={"source_id": SOURCE_UUID, "offres": [offer]},
+            content_type="application/json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["errors"][0]["error"] == {"nombre_postes": [error]}
+        assert not OfferModel.objects.filter(reference="REF-001").exists()
+
+    @pytest.mark.parametrize(
+        "deprecated,replacement",
+        [("OUI", "VACANT"), ("NON", "SUSCEPTIBLE_VACANT")],
+    )
+    def test_deprecated_vacance_poste_is_converted_until_its_end_date(
+        self, deprecated, replacement
+    ):
+        serializer = OffersInputSerializer(
+            data=MINIMAL_VALID_OFFER | {"vacance_poste": deprecated}
+        )
+
+        with time_machine.travel("2027-06-30T23:59:59+02:00", tick=False):
+            assert serializer.is_valid(), serializer.errors
+        assert serializer.validated_data["vacance_poste"] == replacement
+
+        serializer = OffersInputSerializer(
+            data=MINIMAL_VALID_OFFER | {"vacance_poste": deprecated}
+        )
+        with time_machine.travel("2027-07-01T00:00:00+02:00", tick=False):
+            assert not serializer.is_valid()
+        assert serializer.errors == {
+            "vacance_poste": [
+                (
+                    f"`{deprecated}` n'est plus accepté depuis le 01/07/2027 : "
+                    f"utiliser `{replacement}`."
+                )
+            ]
+        }
 
     def test_empty_vacance_poste_is_rejected(self, authenticated_client_with_source):
         MetierDjangoFactory(
@@ -2042,12 +2159,14 @@ class TestOffersUpsertViewDbVerified:
         ).exists()
 
     def test_persists_all_categories_in_sent_order(
-        self, authenticated_client_with_source
+        self, authenticated_client_with_source, source
     ):
+        source.features = [SourceFeature.MULTIPLE_CATEGORIES]
+        source.save()
         MetierDjangoFactory(
             offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
         )
-        offre = {**MINIMAL_VALID_OFFER, "categories": ["B", "A", "B"]}
+        offre = {**MINIMAL_VALID_OFFER, "categories": ["B", "A"]}
 
         response = authenticated_client_with_source.post(
             URL,
@@ -2183,7 +2302,8 @@ class TestOffersUpsertViewDbVerified:
         OfferDjangoFactory(
             source=source,
             reference="REF-MAJ",
-            job_vacancy="OUI",
+            job_vacancy="VACANT",
+            position_count=3,
             long_title="Titre long envoyé lors de la création",
             criteria={"diplome_niveau": 3},
         )
@@ -2206,9 +2326,10 @@ class TestOffersUpsertViewDbVerified:
         )
         assert (
             offer_model.job_vacancy,
+            offer_model.position_count,
             offer_model.long_title,
             offer_model.criteria,
-        ) == (None, None, None)
+        ) == (None, 1, None, None)
 
     def test_offer_without_localisation_has_none(
         self, authenticated_client_with_source
@@ -2507,7 +2628,7 @@ FULL_OFFER = PayloadOfferFactory.create(
     url_offre="https://example.com/offre",
     profession={"code_emploi_local": "LOC-42"},
     type_contrat="CDD_CDI",
-    vacance_poste="OUI",
+    vacance_poste="VACANT",
     description={
         "mission": "Missions",
         "profil": "Profil",
@@ -2553,8 +2674,8 @@ FULL_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille : camille@exemple.gouv.fr",
-            "emails": ["camille@exemple.gouv.fr"],
+            "texte": "Camille : camille@example.com",
+            "emails": ["camille@example.com"],
         }
     ],
     publication={
@@ -2721,7 +2842,7 @@ class TestOptionalFieldsWithoutValue:
     @pytest.mark.parametrize(
         "field,other",
         [
-            ("url_candidature", {"email_candidature": "rh@exemple.gouv.fr"}),
+            ("url_candidature", {"email_candidature": "rh@example.com"}),
             ("email_candidature", {"url_candidature": "https://example.com/c"}),
         ],
     )

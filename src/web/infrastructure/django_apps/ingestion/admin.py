@@ -1,5 +1,6 @@
 """Django admin configuration for ingestion models."""
 
+from django import forms
 from django.contrib import admin
 
 from infrastructure.django_apps.ingestion.models.api_log import ApiLogModel
@@ -7,7 +8,10 @@ from infrastructure.django_apps.ingestion.models.api_log_daily_aggregation impor
     ApiLogDailyAggregationModel,
 )
 from infrastructure.django_apps.ingestion.models.raw_document import RawDocument
-from infrastructure.django_apps.ingestion.models.source import SourceModel
+from infrastructure.django_apps.ingestion.models.source import (
+    SourceFeature,
+    SourceModel,
+)
 from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
     TalentsoftOrganismeModel,
 )
@@ -40,8 +44,18 @@ class ApiLogDailyAggregationAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     search_fields = ("path",)
 
 
+class SourceAdminForm(forms.ModelForm):
+    features = forms.MultipleChoiceField(
+        choices=SourceFeature.choices,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label="Fonctionnalités",
+    )
+
+
 @admin.register(SourceModel)
 class SourceAdmin(admin.ModelAdmin):
+    form = SourceAdminForm
     list_display = (
         "source_id",
         "slug",

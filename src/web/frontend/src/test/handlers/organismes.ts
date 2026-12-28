@@ -154,8 +154,11 @@ export function soleResponsableRecrutementsFailure(status: number) {
   return http.get(SOLE_RESPONSABLE_PATH, ({ response }) => response.untyped(failure(status)))
 }
 
-export function organismeActivities(results: Activity[] = []) {
-  return http.get(ACTIVITIES_PATH, ({ response }) => response(200).json({ count: results.length, results }))
+export function organismeActivities(results: Activity[] = [], onRequest?: (eventTypes: string[]) => void | Promise<void>) {
+  return http.get(ACTIVITIES_PATH, async ({ query, response }) => {
+    await onRequest?.(query.getAll('event_type'))
+    return response(200).json({ count: results.length, results })
+  })
 }
 
 export const organismesHandlers = [

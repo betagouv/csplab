@@ -23,6 +23,7 @@ from application.ingestion.interfaces.archive_offer_by_reference_input import (
 from application.ingestion.interfaces.list_offers_input import GetFilteredOffersInput
 from application.ingestion.services.list_offers import list_offers
 from application.ingestion.services.offres_par_source import list_source_offers
+from application.ingestion.services.source_has_feature import source_has_feature
 from application.ingestion.services.upsert_offers import upsert_offers
 from config.logger_names import LoggerName
 from domain.ingestion.exceptions.source_authorization_error import (
@@ -30,6 +31,7 @@ from domain.ingestion.exceptions.source_authorization_error import (
 )
 from domain.ingestion.exceptions.vector_deletion_error import VectorDeletionError
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
+from infrastructure.django_apps.ingestion.models.source import SourceFeature
 from infrastructure.django_apps.users.models import UserModel
 from presentation.api.authentication import PublicApiMixin
 from presentation.api.errors import validation_message
@@ -85,7 +87,8 @@ REJECTED_REFERENCE_ERRORS = {
 
 LIST_OFFERS_DEFAULT_FIELDS = (
     "reference,source_id,titre,organisation,organisation_siret,versant,categories,"
-    "nature_offre,type_contrat,vacance_poste,profession,url_offre,localisation,"
+    "nature_offre,type_contrat,vacance_poste,nombre_postes,profession,url_offre,"
+    "localisation,"
     "debut_publication,fin_publication,debut_contrat,fin_candidature,"
     "debut_vacance_poste,date_archivage,"
     "conditions{salaire_titulaire,salaire_contractuel}"
@@ -162,8 +165,8 @@ class OffersListView(PublicApiMixin, APIView):
             )
         except NotFound:
             raise
-        except Exception as e:
-            logger.error("Unexpected error in OffersListView: %s", str(e))
+        except Exception:
+            logger.exception("OffersListView: unexpected error")
             serializer = GenericErrorSerializer({"error": "Unexpected error"})
             return Response(
                 serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -208,8 +211,8 @@ class OffersBySourceView(PublicApiMixin, APIView):
             )
         except NotFound:
             raise
-        except Exception as e:
-            logger.error("Unexpected error in OffersBySourceView: %s", str(e))
+        except Exception:
+            logger.exception("OffersBySourceView: unexpected error")
             return Response(
                 {"error": "Unexpected error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -340,6 +343,9 @@ class OffersUpsertView(PublicApiMixin, APIView):
         errors = []
         jwt_authenticated = isinstance(request.user, UserModel)
         offer_organismes = OfferOrganismes()
+        allow_multiple_categories = source_has_feature(
+            source_id, SourceFeature.MULTIPLE_CATEGORIES
+        )
 
         for index, offer_data in enumerate(request.data["offres"]):
             serializer = OffersInputSerializer(
@@ -348,6 +354,7 @@ class OffersUpsertView(PublicApiMixin, APIView):
                     "check_metier": True,
                     "allow_talentsoft_organisme": not jwt_authenticated,
                     "offer_organismes": offer_organismes,
+                    "allow_multiple_categories": allow_multiple_categories,
                 },
             )
             if not serializer.is_valid():
@@ -423,8 +430,8 @@ class OffersUpsertView(PublicApiMixin, APIView):
                 {"detail": f"Cannot edit offers with this source: {source_ids}."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        except Exception as e:
-            logger.error("OffersUpsertView: unexpected error %s", str(e))
+        except Exception:
+            logger.exception("OffersUpsertView: unexpected error")
             return Response(
                 {"error": "Unexpected error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

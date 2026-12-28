@@ -95,7 +95,7 @@ def test_response_matches_db_record_field_by_field(jwt_client):
         publication_date=datetime(2024, 3, 1, 9, 0, tzinfo=UTC),
         beginning_date=datetime(2024, 6, 1, tzinfo=UTC),
         conditions={"duree_contrat": "36 mois"},
-        job_vacancy="OUI",
+        job_vacancy="VACANT",
     )
 
     response = jwt_client.get(URL)

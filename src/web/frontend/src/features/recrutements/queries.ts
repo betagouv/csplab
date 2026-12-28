@@ -7,6 +7,7 @@ import type {
 import type { OrganismeParams, RecrutementParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { organismeKeys, recrutementKeys } from '@/api/queryKeys'
+import { isPageOfSameList } from '@/features/activities/utils/previousPage'
 import {
   getRecrutementActivities,
   getRecrutementDetail,
@@ -22,12 +23,13 @@ export const recrutementDetailQuery = defineQueryOptions((params: RecrutementPar
 })
 
 export const recrutementActivitiesQuery = defineQueryOptions((params: RecrutementActivitiesParams) => {
+  const key = recrutementKeys.activitiesPage(params)
   return {
-    key: recrutementKeys.activitiesPage(params),
+    key,
     query: () => getRecrutementActivities(params),
     // any action adds a line, so the history is fetched each time it opens
     staleTime: 0,
-    placeholderData: previous => previous,
+    placeholderData: (previous, previousEntry) => isPageOfSameList(key, previousEntry?.key) ? previous : undefined,
   }
 })
 

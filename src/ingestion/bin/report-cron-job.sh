@@ -11,14 +11,20 @@ source "$(dirname "${BASH_SOURCE[0]}")/inject_scaleway_env.sh" || {
   exit 1
 }
 
+# The job may write a short failure code to this file, sent to n8n as "reason".
+CRON_REPORT_REASON_FILE=$(mktemp)
+export CRON_REPORT_REASON_FILE
+trap 'rm -f "$CRON_REPORT_REASON_FILE"' EXIT
+
 started_at=$(date +%s)
 "$@"
 exit_code=$?
 duration=$(($(date +%s) - started_at))
+reason=$(head -c 64 "$CRON_REPORT_REASON_FILE" | tr -cd 'a-z0-9_')
 
 if [ -n "${CRON_REPORT_WEBHOOK_URL:-}" ]; then
-  printf '{"app":"%s","job":"%s","exitCode":%d,"durationSeconds":%d}' \
-    "${APP:-unknown}" "$JOB" "$exit_code" "$duration" |
+  printf '{"app":"%s","job":"%s","exitCode":%d,"durationSeconds":%d,"reason":"%s"}' \
+    "${APP:-unknown}" "$JOB" "$exit_code" "$duration" "$reason" |
     curl -fsS --max-time 10 -X POST \
       -H "Content-Type: application/json" \
       -H "X-Webhook-Token: ${CRON_REPORT_WEBHOOK_TOKEN:-}" \

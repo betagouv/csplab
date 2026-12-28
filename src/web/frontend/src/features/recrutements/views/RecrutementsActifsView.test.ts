@@ -146,8 +146,8 @@ describe('recrutementsActifsView', () => {
 
   it('shows the responsables apart from their invitations, and offers to assign one while only invitations are pending', async () => {
     server.use(recrutementsActifs([
-      { ...FIRST_RECRUTEMENT, responsables: [responsable('Camille', 'Durand'), invitation('paul.bernard@example.gouv.fr')] },
-      { ...SECOND_RECRUTEMENT, responsables: [invitation('lea.martin@example.gouv.fr')] },
+      { ...FIRST_RECRUTEMENT, responsables: [responsable('Camille', 'Durand'), invitation('paul.bernard@example.com')] },
+      { ...SECOND_RECRUTEMENT, responsables: [invitation('lea.martin@example.com')] },
     ]))
     await renderWithApp(RouterView, { route: RECRUTEMENTS_PATH })
 

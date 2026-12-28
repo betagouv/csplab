@@ -28,7 +28,7 @@ modes qu'elle accepte dans sa ligne « Authentification ».
 # 1. Obtenir les jetons
 curl -X POST https://csplab.beta.gouv.fr/api/token \
   -H "Content-Type: application/json" \
-  -d '{"email": "prenom.nom@exemple.fr", "password": "<mot de passe>"}'
+  -d '{"email": "prenom.nom@example.com", "password": "<mot de passe>"}'
 
 # 2. Appeler l'API avec le jeton d'accès
 curl https://csplab.beta.gouv.fr/api/v1/offres \

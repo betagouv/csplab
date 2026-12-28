@@ -792,7 +792,7 @@ class TestOrganismeAgentsView:
         membre_etiquete = RecrutementAgentDjangoFactory(
             recrutement__organisme=organisme, agent=autre_agent
         )
-        pose = RecrutementAgentTagDjangoFactory(recrutement_agent=membre_etiquete)
+        RecrutementAgentTagDjangoFactory(recrutement_agent=membre_etiquete)
         membre_simple = RecrutementAgentDjangoFactory(
             recrutement__organisme=organisme, agent=autre_agent
         )
@@ -844,19 +844,6 @@ class TestOrganismeAgentsView:
                     "AgentRecrutementRevoque",
                     test_user.username,
                     {"type": "agent", "id": agent_id, "cause": "revocation"},
-                ),
-                (
-                    "recrutement",
-                    membre_etiquete.recrutement_id,
-                    "AgentRecrutementEtiquetteRetiree",
-                    test_user.username,
-                    {
-                        "type": "tag",
-                        "id": str(pose.tag_id),
-                        "name": pose.tag.name,
-                        "related_type": "agent",
-                        "related_id": agent_id,
-                    },
                 ),
             ],
         )

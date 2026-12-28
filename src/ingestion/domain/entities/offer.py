@@ -11,7 +11,7 @@ from referentiel.value_objects.language import Language
 from referentiel.value_objects.limit_date import LimitDate
 from referentiel.value_objects.localisation import Localisation
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
     WorkingTime,
@@ -63,6 +63,6 @@ class Offer:
     working_time: WorkingTime = WorkingTime.NON_DEFINI
     management: Optional[Management] = None
     contacts: list[Contact] = field(default_factory=list)
-    job_vacancy: Optional[JobVacancy] = None
+    job_vacancy: Optional[JobVacancyStatus] = None
     talentsoft_organisme_entity_code: str = ""
     id: UUID = field(default_factory=uuid4)

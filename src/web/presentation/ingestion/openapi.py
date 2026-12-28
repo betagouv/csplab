@@ -21,6 +21,12 @@ REDOC_SETTINGS = {
     ),
     "TAGS": [
         {
+            "name": "depreciations",
+            "x-displayName": "Dépréciations à venir",
+            "x-traitTag": True,
+            # Description added by PublicSchemaView from changelog_api.d/.
+        },
+        {
             "name": "changelog",
             "x-displayName": "Derniers changements",
             "x-traitTag": True,
@@ -84,7 +90,7 @@ REDOC_SETTINGS = {
     # Menu groups in Redoc: a tag left out of every group is hidden.
     "EXTENSIONS_ROOT": {
         "x-tagGroups": [
-            {"name": "Présentation", "tags": ["changelog", "contact"]},
+            {"name": "Présentation", "tags": ["depreciations", "changelog", "contact"]},
             {
                 "name": "Référence des routes",
                 "tags": [
@@ -354,7 +360,8 @@ LIST_OFFERS_X_FIELDS_DESCRIPTION = (
     "`reference,titre,localisation{departement,pays},criteres{experience}`. "
     "Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, "
     "`organisation_siret`, `versant`, `categories`, `nature_offre`, "
-    "`type_contrat`, `vacance_poste`, `profession`, `url_offre`, `localisation`, "
+    "`type_contrat`, `vacance_poste`, `nombre_postes`, `profession`, `url_offre`, "
+    "`localisation`, "
     "`debut_publication`, `fin_publication`, `debut_contrat`, `fin_candidature`, "
     "`debut_vacance_poste`, `date_archivage` et "
     "`conditions{salaire_titulaire,salaire_contractuel}`. "
@@ -372,7 +379,8 @@ _LIST_OFFERS_EXAMPLE_OFFER = {
     "categories": ["A"],
     "nature_offre": "TITULAIRE_CONTRACTUEL",
     "type_contrat": "CDD ou CDI",
-    "vacance_poste": "1",
+    "vacance_poste": "VACANT",
+    "nombre_postes": 1,
     "profession": {
         "referentiel": "RMFPv2",
         "domaine": "FIN",
@@ -567,6 +575,13 @@ Les champs `nom` et `siret` d'un organisme sont les valeurs à reprendre dans le
 
 Une page au-delà de la dernière renvoie une erreur `404`.
 
+### Consulter le référentiel sans l'API
+
+Sur l'environnement de démonstration uniquement, l'interface
+[Fret](https://demo.csplab.incubateur.net/fret/organismes) permet de filtrer les
+organismes, de voir leurs rattachements, de les exporter en tableur et de signaler
+un écart.
+
 [creer_modifier]: #tag/offres/operation/v1_offres_creer_modifier_create
 """
 
@@ -615,9 +630,9 @@ Crée ou met à jour entre 1 et 100 offres d'emploi à la fois, via un payload J
 de l'appel.
 - Une offre existante est mise à jour, une offre inconnue est créée.
 - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est \
-effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, \
-qui reprend sa valeur par défaut), et les lieux envoyés remplacent les lieux \
-enregistrés. Envoyez l'offre complète à chaque mise à jour.
+effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel` et \
+`nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés \
+remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
 - Une offre archivée renvoyée est réactivée.
 - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
@@ -657,7 +672,7 @@ retrouvent avec [`GET /api/v1/organismes`][organismes] (filtres `nom` et `siret`
 ### Consulter les offres transmises
 
 Sur l'environnement de démonstration uniquement, les offres transmises peuvent être \
-consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret).
+consultées dans l'interface [Fret](https://demo.csplab.incubateur.net/fret/offres).
 
 [organismes]: #tag/organismes/operation/v1_organismes_list
 """

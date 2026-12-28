@@ -264,7 +264,7 @@ et des champs, en Markdown
 - [Changelog]({url(reverse("api:changelog_markdown"))}): changements de l'API, du plus \
 récent au plus ancien, en Markdown. Filtres : `type` (répétable : \
 {", ".join(TYPE_LABELS)}), `route` (ex. `POST /api/v1/offres/creer_modifier`), \
-`depuis` (AAAA-MM-JJ)
+`depuis` (AAAA-MM-JJ), `depreciation` (`a_venir` : dépréciations à venir)
 - [Changelog en JSON]({url(reverse("api:changelog_json"))}): une entrée par \
 changement, avec ses routes, sa PR et ses tickets ; mêmes filtres
 

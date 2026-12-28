@@ -69,13 +69,13 @@ def test_ignores_an_event_for_an_unknown_email(db):
 
 
 def test_spam_blocks_the_recipient(db):
-    sent_email = SentEmailDjangoFactory(queued=True, recipient="Agent@beta.gouv.fr")
+    sent_email = SentEmailDjangoFactory(queued=True, recipient="Agent@example.com")
 
     handle_tem_event(_event(sent_email, "email_spam"))
     handle_tem_event(_event(sent_email, "email_spam"))
 
     entry = EmailBlocklistEntryModel.objects.get()
-    assert entry.email == "agent@beta.gouv.fr"
+    assert entry.email == "agent@example.com"
     assert entry.reason == BlocklistReason.SPAM
     assert entry.ends_at is None
 
@@ -85,7 +85,7 @@ def test_blocklist_created_syncs_blocklists(db, tem_api, huey_immediate):
     tem_api.list_blocklists_all.return_value = [
         SimpleNamespace(
             id=str(uuid4()),
-            email="agent@beta.gouv.fr",
+            email="agent@example.com",
             type_="mailbox_full",
             ends_at=None,
         )

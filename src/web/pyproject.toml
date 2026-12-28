@@ -43,6 +43,7 @@ dependencies = [
     "markdown-it-py>=4.2.0",
     "nh3>=0.3.7",
     "django-anymail>=15.3,<16",
+    "xlsxwriter>=3.2.0,<4.0.0",
 ]
 
 [build-system]

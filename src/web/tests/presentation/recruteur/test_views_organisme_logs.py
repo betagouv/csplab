@@ -48,9 +48,7 @@ def _organisme_log(organisme, **kwargs):
     )
 
 
-def _recrutement_log(
-    recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED, **kwargs
-):
+def _recrutement_log(recrutement, action=AuditAction.ETAPE_ADDED, **kwargs):
     return AuditLogDjangoFactory(
         object_type=ObjectType.RECRUTEMENT,
         object_id=recrutement.pk,
@@ -179,22 +177,33 @@ class TestOrganismeLogsView:
 
         assert _object_ids(response) == []
 
-    def test_excludes_the_consultation_of_the_members_list(
-        self, authenticated_client, test_user
+    @pytest.mark.parametrize(
+        "action",
+        [AuditAction.ORGANISME_AGENTS_LISTED, AuditAction.ORGANISME_ETAPES_UPDATED],
+    )
+    def test_excludes_the_organisme_logs_outside_the_history(
+        self, authenticated_client, test_user, action
     ):
         organisme = _superviseur(test_user)
-        _organisme_log(organisme, action=AuditAction.ORGANISME_AGENTS_LISTED)
+        _organisme_log(organisme, action=action)
 
         response = authenticated_client.get(_url(organisme.pk))
 
         assert _object_ids(response) == []
 
-    def test_excludes_the_summary_of_a_candidatures_etape_change(
-        self, authenticated_client, test_user
+    @pytest.mark.parametrize(
+        "action",
+        [
+            AuditAction.CANDIDATURES_ETAPE_CHANGED,
+            AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+        ],
+    )
+    def test_excludes_the_summary_logs_of_a_recrutement(
+        self, authenticated_client, test_user, action
     ):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)
-        _recrutement_log(recrutement, action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+        _recrutement_log(recrutement, action=action)
 
         response = authenticated_client.get(_url(organisme.pk))
 
@@ -370,6 +379,20 @@ class TestOrganismeLogsView:
             (log["candidat_prenom"], log["candidat_nom"])
             for log in response.json()["results"]
         ] == [("", ""), ("", "")]
+
+    def test_no_log_gives_access_to_a_note(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _organisme_log(organisme)
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["is_note_accessible"] for log in response.json()["results"]] == [
+            False,
+            False,
+        ]
 
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)

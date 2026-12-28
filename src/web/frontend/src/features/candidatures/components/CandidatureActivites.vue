@@ -4,6 +4,7 @@ import { computed, useId } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import ActivityList from '@/features/activities/components/ActivityList.vue'
+import { useActivityLinkScope } from '../composables/useActivityLinkScope'
 import { useCandidatureActivites } from '../composables/useCandidatureActivites'
 import { ACTIVITIES_EMPTY_TITLE, LATEST_ACTIVITES_LIMIT } from '../constants/candidature'
 import CandidatureAsideTitle from './CandidatureAsideTitle.vue'
@@ -13,10 +14,12 @@ const props = defineProps<{
   historiqueRouteName: string
 }>()
 
-const { activites, pending, error } = useCandidatureActivites(() => props.candidature, LATEST_ACTIVITES_LIMIT)
+const { activites, motifLabels, pending, error } = useCandidatureActivites(() => props.candidature, LATEST_ACTIVITES_LIMIT)
 
 const showSkeleton = useMinimumPending(pending)
 const titleId = useId()
+
+const { scope } = useActivityLinkScope(() => props.candidature)
 
 const historiqueLocation = computed(() => ({
   name: props.historiqueRouteName,
@@ -44,6 +47,8 @@ const historiqueLocation = computed(() => ({
       :skeleton-count="LATEST_ACTIVITES_LIMIT"
       :empty-title="ACTIVITIES_EMPTY_TITLE"
       context="candidature"
+      :scope="scope"
+      :motif-labels="motifLabels"
     />
   </section>
 </template>

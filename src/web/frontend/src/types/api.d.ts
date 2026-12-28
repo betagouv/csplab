@@ -802,6 +802,7 @@ export interface components {
             document_name: string;
             conversation_subject: string;
             recrutement_title: string;
+            is_note_accessible: boolean;
         };
         AuditLogDetails: {
             type?: components["schemas"]["AuditDetailTypeEnum"];
@@ -1034,6 +1035,8 @@ export interface components {
             taille: number;
         };
         ConversationMessage: {
+            /** Format: uuid */
+            uuid: string;
             content: string;
             author: string;
             /** Format: date-time */

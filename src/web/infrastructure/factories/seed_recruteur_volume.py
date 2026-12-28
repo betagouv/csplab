@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from itertools import cycle
 
@@ -61,6 +62,8 @@ def _delete_volume_data() -> None:
 
 
 def seed_recruteur_volume(force: bool = False) -> dict:
+    if os.environ.get("SCALEWAY_ENV") == "prod":
+        return {"status": "production"}
     recrutements = RecrutementModel.objects.filter(
         offre__reference__in=_VOLUMES_BY_OFFER_REFERENCE
     ).select_related("offre")

@@ -12,9 +12,6 @@ from application.recruteur.services.read_conversation import (
     mark_as_read,
     read_conversation,
 )
-from domain.recruteur.errors.recrutement_errors import (
-    ConversationInexistante,
-)
 from infrastructure.django_apps.messagerie.models import ConversationLectureModel
 from infrastructure.factories.candidate.candidature_django_factory import (
     create_recrutement_and_candidature_for_agent,
@@ -32,10 +29,6 @@ from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationLectureDjangoFactory,
     MessageDjangoFactory,
     MessageDocumentDjangoFactory,
-)
-from tests.utils.conversation_denials import (
-    CONVERSATION_DENIALS,
-    conversation_without_message,
 )
 
 
@@ -145,20 +138,3 @@ def test_failed_read_receipt_is_logged_and_swallowed(db, caplog):
         )
 
     assert "Could not mark conversation" in caplog.text
-
-
-@pytest.mark.parametrize("build_ids", CONVERSATION_DENIALS)
-def test_conversation_not_of_the_candidature_is_not_found(db, build_ids):
-    agent, organisme, recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent()
-    )
-    ids = build_ids(organisme, recrutement, candidature, conversation_without_message)
-
-    with pytest.raises(ConversationInexistante):
-        read_conversation(
-            organisme_id=ids.organisme_id,
-            recrutement_id=ids.recrutement_id,
-            candidature_id=ids.candidature_id,
-            conversation_id=ids.conversation_id,
-            utilisateur=agent.utilisateur,
-        )

@@ -23,6 +23,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         context = seed_recruteur_volume(force=options["force"])
+        if context["status"] == "production":
+            raise CommandError("Seed refusé en production (SCALEWAY_ENV=prod).")
         if context["status"] == "base_missing":
             raise CommandError(
                 "Recrutements du seed absents : lancer seed_recruteur_datas d'abord."

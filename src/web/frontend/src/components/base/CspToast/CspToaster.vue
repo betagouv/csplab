@@ -9,19 +9,22 @@ const { toasts, dismissToast } = useToast()
 <template>
   <CspToastProvider>
     <slot />
-    <CspToast
-      v-for="toast in toasts"
-      :key="toast.id"
-      :open="true"
-      :variant="toast.variant"
-      :title="toast.title ?? null"
-      :description="toast.description ?? null"
-      :duration="toast.duration"
-      :action-label="toast.action?.label ?? null"
-      :action-icon="toast.action?.icon ?? null"
-      :action-alt-text="toast.action?.label"
-      @action="toast.action?.onSelect()"
-      @update:open="(value) => !value && dismissToast(toast.id)"
-    />
+    <!-- Each toast announces its text here, where a modal drawer must not hide it. -->
+    <div aria-live="off">
+      <CspToast
+        v-for="toast in toasts"
+        :key="toast.id"
+        :open="true"
+        :variant="toast.variant"
+        :title="toast.title ?? null"
+        :description="toast.description ?? null"
+        :duration="toast.duration"
+        :action-label="toast.action?.label ?? null"
+        :action-icon="toast.action?.icon ?? null"
+        :action-alt-text="toast.action?.label"
+        @action="toast.action?.onSelect()"
+        @update:open="(value) => !value && dismissToast(toast.id)"
+      />
+    </div>
   </CspToastProvider>
 </template>

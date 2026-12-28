@@ -60,6 +60,13 @@ class ChangelogEntrySerializer(serializers.Serializer):
         )
     )
     date = serializers.DateField()
+    echeance = serializers.DateField(
+        allow_null=True,
+        help_text=(
+            "Date à partir de laquelle ce qui est déprécié est retiré ou rejeté. "
+            "`null` si le changement n'annonce pas de dépréciation."
+        ),
+    )
     type = serializers.ChoiceField(choices=TypeChangement.choices)
     libelle_type = serializers.SerializerMethodField()
     routes = serializers.ListField(child=serializers.CharField())

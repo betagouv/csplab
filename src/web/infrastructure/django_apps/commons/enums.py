@@ -213,10 +213,8 @@ ACTIONS_BY_EVENT_TYPE: dict[AuditEventType, frozenset[AuditAction]] = {
             AuditAction.ETAPE_RENAMED,
             AuditAction.ETAPE_REORDERED,
             AuditAction.ETAPE_DELETED,
-            AuditAction.RECRUTEMENT_ETAPES_UPDATED,
             AuditAction.RECRUTEMENT_ETAPES_RESET,
             AuditAction.ORGANISME_ETAPES_INITIALIZED,
-            AuditAction.ORGANISME_ETAPES_UPDATED,
             AuditAction.ORGANISME_CREATED,
             AuditAction.ORGANISME_UPDATED,
         }

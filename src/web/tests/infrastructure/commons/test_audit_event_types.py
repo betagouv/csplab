@@ -6,6 +6,8 @@ from infrastructure.django_apps.commons.enums import (
 
 ACTIONS_OUTSIDE_THE_HISTORIES = {
     AuditAction.CANDIDATURES_ETAPE_CHANGED,
+    AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+    AuditAction.ORGANISME_ETAPES_UPDATED,
     AuditAction.ORGANISME_AGENTS_LISTED,
     AuditAction.AGENT_PROFILE_CREATED,
     AuditAction.CANDIDAT_PROFILE_CREATED,
