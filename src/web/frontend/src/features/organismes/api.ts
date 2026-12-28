@@ -1,5 +1,5 @@
-import type { AgentOrganisme, CreateOrganismePayload, OrganismeActivitiesParams, OrganismeDetail, OrganismeRecherche, OrganismesPageParams, PaginatedOrganismesListList, SetAgentRolePayload, UpdateAgentRolePayload, UpdateOrganismePayload } from './types'
-import type { OrganismeParams } from '@/api/params'
+import type { AgentOrganisme, CreateOrganismePayload, OrganismeActivitiesParams, OrganismeDetail, OrganismeRecherche, OrganismesPageParams, PaginatedOrganismesListList, SetAgentRolePayload, SoleResponsableRecrutement, UpdateAgentRolePayload, UpdateOrganismePayload } from './types'
+import type { OrganismeAgentParams, OrganismeParams } from '@/api/params'
 import type { PaginatedActivityList } from '@/features/activities/types'
 import { api } from '@/api/client'
 import { ACTIVITIES_PAGE_SIZE } from '@/features/activities/constants/activity'
@@ -60,6 +60,15 @@ export async function updateAgentRole(
   const { data } = await api.PUT('/recruteur/organismes/{organisme_uuid}/parametres/agents', {
     params: { path: { organisme_uuid: organismeUuid } },
     body: payload,
+  })
+  return data!
+}
+
+export async function getSoleResponsableRecrutements(
+  { organismeUuid, agentUuid }: OrganismeAgentParams,
+): Promise<SoleResponsableRecrutement[]> {
+  const { data } = await api.GET('/recruteur/organismes/{organisme_uuid}/parametres/agents/{agent_uuid}/recrutements-sole-responsable', {
+    params: { path: { organisme_uuid: organismeUuid, agent_uuid: agentUuid } },
   })
   return data!
 }
