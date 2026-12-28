@@ -6,7 +6,7 @@ from api.config import Settings
 from infrastructure.di import bootstrap
 from infrastructure.observability.sentry import strip_sentry_sensitive_data
 
-DSN = "https://key@o123.ingest.sentry.io/123"
+DSN = "https://key@example.com/123"
 
 
 @patch("infrastructure.di.bootstrap.init_container")

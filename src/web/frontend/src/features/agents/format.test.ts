@@ -6,7 +6,7 @@ describe('agentSearchKeys', () => {
     expect(agentSearchKeys({
       prenom: 'Jeanne',
       nom: 'Dupont',
-      email: 'jeanne.dupont@example.gouv.fr',
-    })).toEqual(['Jeanne Dupont', 'Dupont Jeanne', 'jeanne.dupont@example.gouv.fr'])
+      email: 'jeanne.dupont@example.com',
+    })).toEqual(['Jeanne Dupont', 'Dupont Jeanne', 'jeanne.dupont@example.com'])
   })
 })

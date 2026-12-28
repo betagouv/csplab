@@ -106,7 +106,7 @@ export const Sizes: Story = {
 export const Copyable: Story = {
   name: 'Copiable',
   args: {
-    label: 'candidat@example.fr',
+    label: 'candidat@example.com',
     icon: 'ri:mail-line',
     srLabel: 'Courriel',
     copy: { action: 'Copier le courriel', confirmation: 'Courriel copié dans le presse-papier' },

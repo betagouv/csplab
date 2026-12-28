@@ -450,7 +450,7 @@ Exemple de réponse :
 
 > **Consulter les offres transmises :** sur l'environnement de démonstration
 > uniquement, les offres transmises peuvent être consultées dans l'interface « Fret » :
-> [https://demo.csplab.incubateur.net/fret](https://demo.csplab.incubateur.net/fret).
+> [https://demo.csplab.incubateur.net/fret/offres](https://demo.csplab.incubateur.net/fret/offres).
 
 ### Structure d'une offre et contraintes sur les champs
 
@@ -505,7 +505,7 @@ longueur et de valeurs autorisées**.
 #### Catégorie et contrat
 | Champ | Règle |
 |---|---|
-| `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Toutes les catégories sont enregistrées, dans l'ordre d'envoi (doublons retirés). |
+| `categories` | Obligatoire. Liste d'au moins une valeur : une offre sans catégorie est rejetée. Valeurs autorisées : **APLUS, A, B, C, HORS_CATEGORIE**. Une seule catégorie par offre : au-delà, l'offre est rejetée. Seules les sources autorisées par CSPLab peuvent en envoyer plusieurs, enregistrées dans l'ordre d'envoi. Une offre qui répète une même catégorie est rejetée. |
 | `nature_offre` | Obligatoire. Public visé par l'offre. Valeurs autorisées : **TITULAIRE_CONTRACTUEL, CONTRACTUEL, TERRITORIAL**. |
 | `type_contrat` | Facultatif. Une seule valeur parmi **CDD, CDI, CDD_CDI, CONTRAT_PROJET, VACATION** (omis ou `null` si l'offre n'est pas soumise à contractualisation). |
 | `vacance_poste` | Facultatif. Statut du poste : **VACANT** = poste vacant ; **SUSCEPTIBLE_VACANT** = poste susceptible d'être vacant ; **CREATION** = création de poste ; omis ou `null` si l'information n'est pas connue. N'utilisez pas `OUI` ni `NON` : ces valeurs sont dépréciées et une offre qui les utilise sera rejetée à partir du 1er juillet 2027. D'ici là, elles sont converties en `VACANT` et `SUSCEPTIBLE_VACANT`, et relues sous cette forme. |
@@ -624,13 +624,13 @@ Exemple :
 "contacts": [
   {
     "role": "principal",
-    "texte": "Camille Martin, cheffe du bureau RH : camille.martin@exemple.gouv.fr",
-    "emails": ["camille.martin@exemple.gouv.fr"]
+    "texte": "Camille Martin, cheffe du bureau RH : camille.martin@example.com",
+    "emails": ["camille.martin@example.com"]
   },
   {
     "role": "autre",
-    "texte": "recrutement@exemple.gouv.fr",
-    "emails": ["recrutement@exemple.gouv.fr"]
+    "texte": "recrutement@example.com",
+    "emails": ["recrutement@example.com"]
   }
 ]
 ```
@@ -708,6 +708,11 @@ avec une clé d'API.
 
 Les valeurs `nom` et `siret` d'un organisme sont celles à reprendre dans le bloc
 `organisation` d'une offre envoyée avec `POST /api/v1/offres/creer_modifier`.
+
+> **Consulter le référentiel sans l'API :** sur l'environnement de démonstration
+> uniquement, l'interface « Fret » permet de filtrer les organismes, de voir leurs
+> rattachements, de les exporter en tableur et de signaler un écart :
+> [https://demo.csplab.incubateur.net/fret/organismes](https://demo.csplab.incubateur.net/fret/organismes).
 
 ### Filtres disponibles
 

@@ -8,7 +8,7 @@ export const AGENT_ORGANISME: AgentOrganisme = {
   organisme_id: MTE_UUID,
   nom: 'Dupont',
   prenom: 'Jeanne',
-  email: 'jeanne.dupont@example.gouv.fr',
+  email: 'jeanne.dupont@example.com',
   pending: false,
   poste: 'Chargée de recrutement',
   role: 'agent',

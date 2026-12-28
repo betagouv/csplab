@@ -1,0 +1,34 @@
+{% extends "fret/base.html" %}
+{% block page_title %}
+    Fret
+{% endblock page_title %}
+{% block fret %}
+    <h1>Fret, les données de CSPLab à la loupe</h1>
+    <p class="fr-text--lead">L'interface de contrôle de l'environnement de démonstration : vérifiez ce que CSPLab a reçu, sans passer par l'API.</p>
+    <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6">
+            <div class="fr-tile fr-enlarge-link">
+                <div class="fr-tile__body">
+                    <div class="fr-tile__content">
+                        <h2 class="fr-tile__title">
+                            <a href="{% url 'fret:sources' %}">Offres</a>
+                        </h2>
+                        <p class="fr-tile__desc">Les offres transmises par chaque source, champ par champ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6">
+            <div class="fr-tile fr-enlarge-link">
+                <div class="fr-tile__body">
+                    <div class="fr-tile__content">
+                        <h2 class="fr-tile__title">
+                            <a href="{% url 'fret:organismes' %}">Organismes</a>
+                        </h2>
+                        <p class="fr-tile__desc">Le référentiel des employeurs publics : SIRET, rattachements et export</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock fret %}

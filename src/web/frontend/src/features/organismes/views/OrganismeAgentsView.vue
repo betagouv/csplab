@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { errorText } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import { TABLE_PAGE_SIZE } from '@/components/base/CspDataTable/table'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
@@ -23,7 +24,9 @@ import { ORGANISME_AGENTS_COLUMNS } from '../columns'
 import AttachAgentDrawer from '../components/AttachAgentDrawer.vue'
 import { provideAgentActions } from '../composables/useAgentActions'
 import { useOrganismeAgents } from '../composables/useOrganismeAgents'
+import { useSoleResponsableRecrutements } from '../composables/useSoleResponsableRecrutements'
 import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
+import { formatSoleResponsableWarning } from '../format'
 
 const props = defineProps<{
   organismeUuid: string
@@ -39,6 +42,19 @@ const page = ref(1)
 const revocationDialogOpen = useRequestOpen(revocation)
 const attachDrawerOpen = ref(false)
 const roleDrawerOpen = useRequestOpen(roleChange)
+
+const soleResponsable = useSoleResponsableRecrutements(props.organismeUuid, () => revocation.requested)
+const soleResponsableWarning = computed(() => {
+  const agent = revocation.requested
+  if (!agent) {
+    return null
+  }
+  const agentLabel = formatAgentLabel(agent)
+  if (soleResponsable.error.value) {
+    return `Impossible de vérifier si ${agentLabel} est le seul responsable de recrutements en cours.`
+  }
+  return formatSoleResponsableWarning(agentLabel, soleResponsable.recrutements.value)
+})
 
 const rows = computed(() => agents.value ?? [])
 
@@ -189,6 +205,12 @@ async function handleRevocation(): Promise<void> {
         être rattaché à nouveau ultérieurement.
       </template>
 
+      <CspCallout
+        v-if="soleResponsableWarning"
+        variant="warning"
+        :description="soleResponsableWarning"
+      />
+
       <template #footer>
         <CspButton
           label="Annuler"
@@ -197,7 +219,7 @@ async function handleRevocation(): Promise<void> {
         />
         <CspButton
           label="Révoquer les accès"
-          :disabled="revoking"
+          :disabled="revoking || soleResponsable.checking.value"
           @click="handleRevocation"
         />
       </template>

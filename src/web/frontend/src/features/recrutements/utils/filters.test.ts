@@ -51,7 +51,7 @@ describe('matchesFilters', () => {
 
 describe('responsableOptions', () => {
   it('offers the responsables with an account only', () => {
-    const rows = [makeRow({ responsables: [responsable('Léa', 'Martin'), invitation('paul.bernard@example.gouv.fr')] })]
+    const rows = [makeRow({ responsables: [responsable('Léa', 'Martin'), invitation('paul.bernard@example.com')] })]
     expect(responsableOptions(rows)).toEqual([{ value: 'Léa Martin', label: 'Léa Martin' }])
   })
 })
@@ -71,8 +71,8 @@ describe('recrutementSearchableText', () => {
   })
 
   it('finds an invitation by its email', () => {
-    const fields = recrutementSearchableText(makeRow({ responsables: [invitation('paul.bernard@example.gouv.fr')] }))
-    expect(fields).toContain('paul.bernard@example.gouv.fr')
+    const fields = recrutementSearchableText(makeRow({ responsables: [invitation('paul.bernard@example.com')] }))
+    expect(fields).toContain('paul.bernard@example.com')
   })
 
   it('includes the recruited person on archived offers', () => {

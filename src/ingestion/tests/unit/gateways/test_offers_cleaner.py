@@ -1818,7 +1818,7 @@ def test_clean_prefers_url_redirection_applicant_as_application_url(cleaner):
         urlRedirectionApplicant="https://redirect.example.com/job/123",
         applicationUrl="https://apply.example.com/job/123",
         customFields=TalentsoftCustomFieldsFactory.build(
-            origin=TalentsoftDynamicField(shortText1="candidature@exemple.gouv.fr")
+            origin=TalentsoftDynamicField(shortText1="candidature@example.com")
         ),
     )
 
@@ -1834,14 +1834,14 @@ def test_clean_prefers_application_email_over_application_url(cleaner):
         applicationUrl="https://apply.example.com/job/123",
         customFields=TalentsoftCustomFieldsFactory.build(
             origin=TalentsoftDynamicField(
-                shortText1="Madame la Directrice ; rh@exemple.gouv.fr, dg@exemple.fr"
+                shortText1="Madame la Directrice ; rh@example.com, dg@example.com"
             )
         ),
     )
 
     offer = cleaner.clean(raw_offer)
 
-    assert offer.application_email == "rh@exemple.gouv.fr"
+    assert offer.application_email == "rh@example.com"
     assert offer.application_url is None
 
 
@@ -2267,8 +2267,8 @@ def test_clean_maps_contacts_from_origin(cleaner):
     raw_offer = _make_raw_offer(
         customFields=TalentsoftCustomFieldsFactory.build(
             origin=TalentsoftDynamicField(
-                shortText1="candidature@exemple.gouv.fr",
-                shortText2=" Camille Martin : camille.martin@exemple.gouv.fr ",
+                shortText1="candidature@example.com",
+                shortText2=" Camille Martin : camille.martin@example.com ",
                 shortText3="Service RH",
             )
         )
@@ -2279,8 +2279,8 @@ def test_clean_maps_contacts_from_origin(cleaner):
     assert offer.contacts == [
         Contact(
             role=ContactRole.PRINCIPAL,
-            text="Camille Martin : camille.martin@exemple.gouv.fr",
-            emails=["camille.martin@exemple.gouv.fr"],
+            text="Camille Martin : camille.martin@example.com",
+            emails=["camille.martin@example.com"],
         ),
         Contact(role=ContactRole.AUTRE, text="Service RH"),
     ]
@@ -2289,14 +2289,16 @@ def test_clean_maps_contacts_from_origin(cleaner):
 def test_clean_ignores_contacts_without_letter_or_digit(cleaner):
     raw_offer = _make_raw_offer(
         customFields=TalentsoftCustomFieldsFactory.build(
-            origin=TalentsoftDynamicField(shortText2=".", shortText3="rh@exemple.fr")
+            origin=TalentsoftDynamicField(shortText2=".", shortText3="rh@example.com")
         )
     )
 
     offer = cleaner.clean(raw_offer)
 
     assert offer.contacts == [
-        Contact(role=ContactRole.AUTRE, text="rh@exemple.fr", emails=["rh@exemple.fr"])
+        Contact(
+            role=ContactRole.AUTRE, text="rh@example.com", emails=["rh@example.com"]
+        )
     ]
 
 

@@ -1,4 +1,4 @@
-import type { CandidatureParams, ConversationParams, DocumentParams, OrganismeParams, RecrutementParams } from './params'
+import type { CandidatureParams, ConversationParams, DocumentParams, OrganismeAgentParams, OrganismeParams, RecrutementParams } from './params'
 
 export const organismeKeys = {
   all: ['organismes'] as const,
@@ -20,6 +20,9 @@ export const organismeKeys = {
   agents: (params: OrganismeParams) => {
     return [...organismeKeys.root(params), 'parametres', 'agents'] as const
   },
+  soleResponsableRecrutements: (params: OrganismeAgentParams) => {
+    return [...organismeKeys.agents(params), params.agentUuid, 'recrutements-sole-responsable'] as const
+  },
   etapes: (params: OrganismeParams) => {
     return [...organismeKeys.root(params), 'parametres', 'etapes'] as const
   },
@@ -38,8 +41,8 @@ export const organismeKeys = {
   activities: (params: OrganismeParams) => {
     return [...organismeKeys.root(params), 'logs'] as const
   },
-  activitiesPage: (params: OrganismeParams & { page: number }) => {
-    return [...organismeKeys.activities(params), params.page] as const
+  activitiesPage: (params: OrganismeParams & { page: number, eventTypes: string[] }) => {
+    return [...organismeKeys.activities(params), params.eventTypes, params.page] as const
   },
 }
 
@@ -62,8 +65,8 @@ export const recrutementKeys = {
   activities: (params: RecrutementParams) => {
     return [...recrutementKeys.root(params), 'logs'] as const
   },
-  activitiesPage: (params: RecrutementParams & { page: number }) => {
-    return [...recrutementKeys.activities(params), params.page] as const
+  activitiesPage: (params: RecrutementParams & { page: number, eventTypes: string[] }) => {
+    return [...recrutementKeys.activities(params), params.eventTypes, params.page] as const
   },
 }
 

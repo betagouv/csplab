@@ -21,6 +21,7 @@ from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from config.logger_names import LoggerName
+from infrastructure.django_apps.ingestion.models.source import SourceFeature
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
@@ -45,11 +46,13 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 )
 from presentation.commons.serializers import INVALID_COUNTRY_CODE
 from presentation.ingestion.serializers import (
+    DUPLICATE_CATEGORY,
     DUPLICATE_LANGUAGE,
     INVALID_APPLICATION_URL,
     INVALID_LANGUAGE_CODE,
     INVALID_SIRET,
     MISSING_SIRET,
+    MULTIPLE_CATEGORIES_NOT_ALLOWED,
     SIRET_WITH_TALENTSOFT_ORGANISME,
     UNKNOWN_SIRET,
     ConditionsInputSerializer,
@@ -90,7 +93,7 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     organisation={"nom": fake.company(), "siret": fake.siret().replace(" ", "")},
     url_offre="https://example.com/offre",
     url_candidature="https://example.com/candidature",
-    categories=["B", "A"],
+    categories=["B"],
     type_contrat="CDD_CDI",
     vacance_poste="VACANT",
     description={
@@ -134,8 +137,8 @@ COMPLETE_VALID_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille Martin, bureau RH : camille.martin@exemple.gouv.fr",
-            "emails": ["camille.martin@exemple.gouv.fr"],
+            "texte": "Camille Martin, bureau RH : camille.martin@example.com",
+            "emails": ["camille.martin@example.com"],
         },
         {"role": "autre", "texte": "Bureau RH", "emails": []},
     ],
@@ -560,8 +563,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         contacts=[
             {
                 "role": "autre",
-                "texte": "  rh@exemple.gouv.fr ; rh@exemple.gouv.fr  ",
-                "emails": ["rh@exemple.gouv.fr", "rh@exemple.gouv.fr"],
+                "texte": "  rh@example.com ; rh@example.com  ",
+                "emails": ["rh@example.com", "rh@example.com"],
             },
             {"role": "principal", "texte": "Camille Martin", "emails": []},
         ],
@@ -579,8 +582,8 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
         {"role": "principal", "texte": "Camille Martin", "emails": []},
         {
             "role": "autre",
-            "texte": "rh@exemple.gouv.fr ; rh@exemple.gouv.fr",
-            "emails": ["rh@exemple.gouv.fr"],
+            "texte": "rh@example.com ; rh@example.com",
+            "emails": ["rh@example.com"],
         },
     ]
 
@@ -635,7 +638,7 @@ def test_contacts_are_sorted_by_role_with_deduplicated_emails(
             },
         ),
         (
-            [{"email": "camille.martin@exemple.gouv.fr"}],
+            [{"email": "camille.martin@example.com"}],
             {
                 "contacts": {
                     "0": {
@@ -1098,6 +1101,8 @@ def test_invalid_bases_legales_are_rejected(
         (None, ["Ce champ est obligatoire."]),
         ([], ["Au moins une catégorie est obligatoire."]),
         ([""], ["«\xa0\xa0» n'est pas un choix valide."]),
+        (["B", "B"], [DUPLICATE_CATEGORY]),
+        (["B", "A"], [MULTIPLE_CATEGORIES_NOT_ALLOWED]),
     ],
 )
 def test_invalid_categories_are_rejected(
@@ -1127,11 +1132,30 @@ def test_invalid_categories_are_rejected(
     ]
 
 
+def test_multiple_categories_allowed_for_another_source_are_rejected(
+    authenticated_client_with_source,
+):
+    SourceDjangoFactory(features=[SourceFeature.MULTIPLE_CATEGORIES])
+    offer = {**MINIMAL_VALID_OFFER, "categories": ["B", "A"]}
+
+    response = authenticated_client_with_source.post(
+        URL,
+        data={"source_id": SOURCE_UUID, "offres": [offer]},
+        content_type="application/json",
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert [e["error"] for e in response.json()["errors"]] == [
+        {"categories": [MULTIPLE_CATEGORIES_NOT_ALLOWED]}
+    ]
+    assert not OfferModel.objects.exists()
+
+
 def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source):
     offer = PayloadOfferFactory.create(
         identification={"reference": "REF-008", "versant": "FPT"},
         url_candidature=None,
-        email_candidature="rh@exemple.gouv.fr",
+        email_candidature="rh@example.com",
     )
 
     response = authenticated_client_with_source.post(
@@ -1142,7 +1166,7 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
 
     assert response.status_code == status.HTTP_201_CREATED
     offers = _upserted_offers()
-    assert offers[0].application_email == "rh@exemple.gouv.fr"
+    assert offers[0].application_email == "rh@example.com"
     assert offers[0].application_url is None
 
 
@@ -1159,7 +1183,7 @@ APPLICATION_CHANNEL_ERROR = {
         (
             {
                 "url_candidature": "https://exemple.gouv.fr/candidature",
-                "email_candidature": "rh@exemple.gouv.fr",
+                "email_candidature": "rh@example.com",
             },
             APPLICATION_CHANNEL_ERROR,
         ),
@@ -1616,7 +1640,7 @@ def test_country_code_abroad_is_accepted(authenticated_client_with_source, pays)
 
 
 def test_database_error_returns_500_and_saves_nothing(
-    authenticated_client_with_source,
+    authenticated_client_with_source, caplog
 ):
     with patch.object(
         OfferModel.objects, "bulk_create", side_effect=DatabaseError("détail interne")
@@ -1630,6 +1654,9 @@ def test_database_error_returns_500_and_saves_nothing(
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert response.json() == {"error": "Unexpected error"}
     assert not OfferModel.objects.exists()
+    [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+    assert record.getMessage() == "OffersUpsertView: unexpected error"
+    assert record.exc_info[0] is DatabaseError
 
 
 def test_duplicated_reference_is_rejected_and_others_saved(
@@ -2132,12 +2159,14 @@ class TestOffersUpsertViewDbVerified:
         ).exists()
 
     def test_persists_all_categories_in_sent_order(
-        self, authenticated_client_with_source
+        self, authenticated_client_with_source, source
     ):
+        source.features = [SourceFeature.MULTIPLE_CATEGORIES]
+        source.save()
         MetierDjangoFactory(
             offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
         )
-        offre = {**MINIMAL_VALID_OFFER, "categories": ["B", "A", "B"]}
+        offre = {**MINIMAL_VALID_OFFER, "categories": ["B", "A"]}
 
         response = authenticated_client_with_source.post(
             URL,
@@ -2645,8 +2674,8 @@ FULL_OFFER = PayloadOfferFactory.create(
     contacts=[
         {
             "role": "principal",
-            "texte": "Camille : camille@exemple.gouv.fr",
-            "emails": ["camille@exemple.gouv.fr"],
+            "texte": "Camille : camille@example.com",
+            "emails": ["camille@example.com"],
         }
     ],
     publication={
@@ -2813,7 +2842,7 @@ class TestOptionalFieldsWithoutValue:
     @pytest.mark.parametrize(
         "field,other",
         [
-            ("url_candidature", {"email_candidature": "rh@exemple.gouv.fr"}),
+            ("url_candidature", {"email_candidature": "rh@example.com"}),
             ("email_candidature", {"url_candidature": "https://example.com/c"}),
         ],
     )

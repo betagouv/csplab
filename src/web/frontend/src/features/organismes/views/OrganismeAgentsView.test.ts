@@ -1,5 +1,5 @@
-import type { AgentOrganisme, SetAgentRolePayload, UpdateAgentRolePayload } from '../types'
-import { screen } from '@testing-library/vue'
+import type { AgentOrganisme, SetAgentRolePayload, SoleResponsableRecrutement, UpdateAgentRolePayload } from '../types'
+import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { AGENT_RECHERCHE, CREATED_AGENT, NOUVEL_AGENT } from '@/test/fixtures/agents'
 import { AGENT_ORGANISME } from '@/test/fixtures/organismes'
@@ -12,6 +12,8 @@ import {
   organismeAgents,
   organismeAgentUpdate,
   organismeAgentUpdateFailure,
+  soleResponsableRecrutements,
+  soleResponsableRecrutementsFailure,
 } from '@/test/handlers/organismes'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
@@ -71,6 +73,31 @@ async function chooseAction(user: ReturnType<typeof setupUser>, action: string) 
   await user.click(screen.getByRole('button', { name: 'Actions pour Jeanne Dupont' }))
   await user.click(await screen.findByRole('menuitem', { name: action }))
 }
+
+async function openRevocation(user: ReturnType<typeof setupUser>) {
+  await chooseAction(user, 'Révoquer')
+  return screen.findByRole('dialog', { name: 'Révoquer les accès' })
+}
+
+async function findEnabledRevokeButton() {
+  const button = await screen.findByRole('button', { name: 'Révoquer les accès' })
+  await vi.waitFor(() => expect(button).toBeEnabled())
+  return button
+}
+
+function holdSoleResponsableCheck(recrutements: SoleResponsableRecrutement[] = []) {
+  let finish: (() => void) | undefined
+  server.use(soleResponsableRecrutements(recrutements, () => new Promise((resolve) => {
+    finish = resolve
+  })))
+  return {
+    started: () => vi.waitFor(() => expect(finish).toBeDefined()),
+    finish: () => finish!(),
+  }
+}
+
+const ACCUEIL = { uuid: '22222222-2222-2222-2222-222222222222', title: 'Chargé d\'accueil' }
+const SECRETARIAT = { uuid: '33333333-3333-3333-3333-333333333333', title: 'Secrétaire de mairie' }
 
 describe('organismeAgentsView', () => {
   it('lists the accounts of the organisme', async () => {
@@ -171,7 +198,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, AGENT_RECHERCHE.email)
 
-    expect(await screen.findByRole('heading', { name: 'La recherche a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La recherche a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: /^Courriel/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' })).toBeDisabled()
   })
@@ -183,7 +210,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
 
-    expect(await screen.findByRole('heading', { name: 'La recherche a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La recherche a échoué' })).toBeInTheDocument()
     expect(screen.queryByText(/Aucun compte ne correspond à ce courriel/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Créer et ajouter' })).not.toBeInTheDocument()
   })
@@ -197,7 +224,7 @@ describe('organismeAgentsView', () => {
 
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
     await user.click(await screen.findByRole('button', { name: 'Créer et ajouter' }))
-    expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'utilisateur a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'utilisateur a échoué' })).toBeInTheDocument()
     expect(screen.queryByText(/Aucun compte ne correspond à ce courriel/)).not.toBeInTheDocument()
 
     server.use(organismeAgentAddition(CREATED_AGENT_ORGANISME, sent))
@@ -259,7 +286,7 @@ describe('organismeAgentsView', () => {
     await renderView()
 
     await chooseAction(user, 'Révoquer')
-    await user.click(await screen.findByRole('button', { name: 'Révoquer les accès' }))
+    await user.click(await findEnabledRevokeButton())
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur révoqué' })).toBeInTheDocument()
     expect(sent).toHaveBeenCalledWith(MTE_UUID, {
@@ -268,6 +295,101 @@ describe('organismeAgentsView', () => {
       date_revocation: expect.any(String),
     })
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
+  })
+
+  it('warns with their count and titles when the account is the sole responsable of several recrutements, without loading them for the list', async () => {
+    const user = setupUser()
+    const loads = vi.fn()
+    server.use(soleResponsableRecrutements([ACCUEIL, SECRETARIAT], loads))
+    await renderView()
+    expect(loads).not.toHaveBeenCalled()
+
+    const dialog = await openRevocation(user)
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Jeanne Dupont est le seul responsable de 2 recrutements : Chargé d\'accueil, Secrétaire de mairie. Ils n\'auront plus de responsable.',
+    )
+    expect(loads).toHaveBeenCalledWith(MTE_UUID, AGENT_ORGANISME.uuid)
+  })
+
+  it('warns in the singular when the account is the sole responsable of one recrutement', async () => {
+    const user = setupUser()
+    server.use(soleResponsableRecrutements([ACCUEIL]))
+    await renderView()
+
+    const dialog = await openRevocation(user)
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Jeanne Dupont est le seul responsable du recrutement Chargé d\'accueil. Il n\'aura plus de responsable.',
+    )
+  })
+
+  it('keeps the revocation dialog unchanged when the account is the sole responsable of no recrutement', async () => {
+    const user = setupUser()
+    const loads = vi.fn()
+    server.use(soleResponsableRecrutements([], loads))
+    await renderView()
+
+    const dialog = await openRevocation(user)
+    await findEnabledRevokeButton()
+
+    expect(loads).toHaveBeenCalled()
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
+    expect(dialog).toHaveAccessibleDescription(
+      'Jeanne Dupont sera retiré de cet organisme et perdra immédiatement l\'accès à ses recrutements. '
+      + 'Son compte restera actif et pourra être rattaché à nouveau ultérieurement.',
+    )
+  })
+
+  it('keeps the revoke button disabled until the check answers', async () => {
+    const user = setupUser()
+    const check = holdSoleResponsableCheck([ACCUEIL])
+    await renderView()
+
+    const dialog = await openRevocation(user)
+    await check.started()
+    expect(within(dialog).getByRole('button', { name: 'Révoquer les accès' })).toBeDisabled()
+
+    check.finish()
+
+    await findEnabledRevokeButton()
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('disables the revoke button again when the dialog reopens, although the previous answer is cached', async () => {
+    const user = setupUser()
+    server.use(soleResponsableRecrutements([ACCUEIL]))
+    await renderView()
+    await openRevocation(user)
+    await findEnabledRevokeButton()
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    const check = holdSoleResponsableCheck([ACCUEIL])
+
+    const dialog = await openRevocation(user)
+    await check.started()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(ACCUEIL.title)
+    expect(within(dialog).getByRole('button', { name: 'Révoquer les accès' })).toBeDisabled()
+
+    check.finish()
+
+    await findEnabledRevokeButton()
+  })
+
+  it('says the check failed and still revokes the account when the recrutements cannot be loaded', async () => {
+    const user = setupUser()
+    const sent = updateSpy()
+    server.use(soleResponsableRecrutementsFailure(500), organismeAgentUpdate(AGENT_ORGANISME, sent))
+    await renderView()
+
+    const dialog = await openRevocation(user)
+    const revokeButton = await findEnabledRevokeButton()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Impossible de vérifier si Jeanne Dupont est le seul responsable de recrutements en cours.',
+    )
+    await user.click(revokeButton)
+
+    expect(await screen.findByRole('heading', { name: 'Utilisateur révoqué' })).toBeInTheDocument()
+    expect(sent).toHaveBeenCalled()
   })
 
   it('shows a pending account as an invitation and names it by its email in its actions, the revocation dialog and the toast', async () => {
@@ -282,7 +404,7 @@ describe('organismeAgentsView', () => {
     expect(await screen.findByRole('dialog', { name: 'Révoquer les accès' })).toHaveAccessibleDescription(
       expect.stringContaining(`${pending.email} sera retiré de cet organisme`),
     )
-    await user.click(screen.getByRole('button', { name: 'Révoquer les accès' }))
+    await user.click(await findEnabledRevokeButton())
 
     expect(await screen.findByText(`${pending.email} n'a plus accès à l'organisme.`)).toBeInTheDocument()
   })
@@ -318,7 +440,7 @@ describe('organismeAgentsView', () => {
     await user.click(await screen.findByRole('radio', { name: /^Superviseur/ }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
 
-    expect(await screen.findByRole('heading', { name: 'La modification du rôle a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La modification du rôle a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })

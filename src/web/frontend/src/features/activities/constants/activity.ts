@@ -1,4 +1,4 @@
-import type { ActivityEventName } from '../types'
+import type { ActivityEventName, ActivityEventType } from '../types'
 import { ORGANISME_ROLE_LABELS, RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
 
 export const ACTIVITIES_PAGE_SIZE = 50
@@ -48,6 +48,19 @@ export const ACTIVITY_ICONS: Partial<Record<ActivityEventName, string>> = {
   TagModifie: TAG_ICON,
   TagSupprime: TAG_ICON,
 }
+
+export const EVENT_TYPE_LABELS: Record<ActivityEventType, string> = {
+  candidature_etapes: 'Étapes des candidatures',
+  messages: 'Messages',
+  notes_documents: 'Notes et documents',
+  tags: 'Étiquettes',
+  members: 'Membres et accès',
+  settings: 'Paramétrage',
+}
+
+export const RECRUTEMENT_EVENT_TYPES = Object.keys(EVENT_TYPE_LABELS) as ActivityEventType[]
+
+export const ORGANISME_EVENT_TYPES: ActivityEventType[] = ['tags', 'members', 'settings']
 
 export const DEFAULT_ACTIVITY_ICON = 'ri:history-line'
 

@@ -7,9 +7,6 @@ from faker import Faker
 
 from application.recruteur.services.reply_conversation import reply_conversation
 from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
-from domain.recruteur.errors.recrutement_errors import (
-    ConversationInexistante,
-)
 from infrastructure.django_apps.candidate.models.document import DocumentModel
 from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
@@ -19,10 +16,6 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 )
 from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationDjangoFactory,
-)
-from tests.utils.conversation_denials import (
-    CONVERSATION_DENIALS,
-    conversation_without_message,
 )
 from tests.utils.message_documents import PDF_BYTES
 
@@ -126,22 +119,3 @@ def test_nothing_is_persisted_when_the_audit_log_fails(db):
         )
 
     assert not MessageModel.objects.exists()
-
-
-@pytest.mark.parametrize("build_ids", CONVERSATION_DENIALS)
-def test_conversation_not_of_the_candidature_is_not_found(db, build_ids):
-    agent, organisme, recrutement, candidature = (
-        create_recrutement_and_candidature_for_agent()
-    )
-    ids = build_ids(organisme, recrutement, candidature, conversation_without_message)
-
-    with pytest.raises(ConversationInexistante):
-        reply_conversation(
-            organisme_id=ids.organisme_id,
-            recrutement_id=ids.recrutement_id,
-            candidature_id=ids.candidature_id,
-            conversation_id=ids.conversation_id,
-            content=fake.sentence(nb_words=30),
-            documents=[],
-            utilisateur=agent.utilisateur,
-        )

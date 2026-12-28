@@ -78,7 +78,7 @@ export const HiddenLabel: Story = {
 
 export const WithHint: Story = {
   name: 'Avec indication',
-  args: { label: 'Adresse email', hint: 'Adresse complète du compte', placeholder: 'prenom.nom@exemple.gouv.fr' },
+  args: { label: 'Adresse email', hint: 'Adresse complète du compte', placeholder: 'prenom.nom@example.com' },
   render,
 }
 

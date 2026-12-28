@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { MotifRefus, MotifRefusOption } from '../types'
+import type { MotifRefus } from '../types'
+import type { MotifRefusOption } from '@/api/organismes'
 import { computed, ref, watch } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'

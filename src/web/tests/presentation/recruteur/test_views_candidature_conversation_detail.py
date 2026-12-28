@@ -147,16 +147,18 @@ class TestCandidatureConversationDetailView:
             role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
         )
         recrutement, candidature = create_recrutement_with_candidature(organisme)
+        ids = build_ids(organisme, recrutement, candidature, _conversation_of)
+        messages_before = MessageModel.objects.count()
 
-        response = _call(
-            authenticated_client,
-            method,
-            _url(*build_ids(organisme, recrutement, candidature, _conversation_of)),
-        )
+        response = _call(authenticated_client, method, _url(*ids))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json() == {"error": "Cette candidature n'est pas accessible."}
         assert not ConversationLectureModel.objects.exists()
+        assert MessageModel.objects.count() == messages_before
+        assert not AuditLogModel.objects.filter(
+            action=AuditAction.MESSAGE_CREATED
+        ).exists()
 
     @pytest.mark.parametrize(
         "method,queryset_method", [("get", "by_conversation"), ("post", "create")]

@@ -12,12 +12,12 @@ def test_delivers_the_email_after_commit(
 ):
     scaleway_email_id = uuid4()
     scaleway_api.return_value = scaleway_response(
-        200, accepted("agent@beta.gouv.fr", scaleway_email_id)
+        200, accepted("agent@example.com", scaleway_email_id)
     )
 
     with django_capture_on_commit_callbacks(execute=True):
         sent_email = send_email(
-            recipient="agent@beta.gouv.fr",
+            recipient="agent@example.com",
             template_name="test_notification",
             template_params={"organisme_name": "DINUM"},
         )

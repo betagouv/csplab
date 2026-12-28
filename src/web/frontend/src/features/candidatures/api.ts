@@ -1,5 +1,6 @@
-import type { ActivitesParams, CandidatureDetail, ChangerEtapeResultat, CreateNotePayload, MotifRefus, MotifRefusOption, NoteVisibilitePayload, PaginatedActiviteList, PaginatedDocumentListeList, PaginatedNoteList, RecrutementListe, UpdateNotePayload } from './types'
-import type { CandidatureParams, CandidatureTagParams, NoteParams, NoteTagParams, OrganismeParams, RecrutementParams } from '@/api/params'
+import type { ActivitesParams, CandidatureDetail, ChangerEtapeResultat, CreateNotePayload, MotifRefus, NoteVisibilitePayload, PaginatedActiviteList, PaginatedDocumentListeList, PaginatedNoteList, RecrutementListe, UpdateNotePayload } from './types'
+import type { MotifRefusOption } from '@/api/organismes'
+import type { CandidatureParams, CandidatureTagParams, NoteParams, NoteTagParams, RecrutementParams } from '@/api/params'
 import { api } from '@/api/client'
 
 const MAX_PAGE_SIZE = 1_000
@@ -66,20 +67,6 @@ export async function patchMotifRefus(candidature: CandidatureParams, motifRefus
     },
   )
   return data as MotifRefusOption
-}
-
-export async function getMotifsRefus({ organismeUuid }: OrganismeParams): Promise<MotifRefusOption[]> {
-  const { data } = await api.GET(
-    '/recruteur/organismes/{organisme_uuid}/parametres/motifs-refus',
-    {
-      params: {
-        path: {
-          organisme_uuid: organismeUuid,
-        },
-      },
-    },
-  )
-  return data as MotifRefusOption[]
 }
 
 function candidaturePath({ organismeUuid, recrutementUuid, candidatureUuid }: CandidatureParams) {

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {
+  injectToastProviderContext,
   ToastAction,
   ToastClose,
   ToastDescription,
   ToastRoot,
   ToastTitle,
 } from 'reka-ui'
-import { computed, useAttrs } from 'vue'
+import { computed, nextTick, onUnmounted, useAttrs } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
@@ -60,6 +61,17 @@ const iconByVariant: Record<NonNullable<CspToastProps['variant']>, string> = {
 }
 
 const resolvedIcon = computed(() => iconByVariant[props.variant])
+
+// The last toast can go while the countdown is paused, and the next ones would then never close.
+// Fixed in reka-ui 2.12.0: https://github.com/unovue/reka-ui/pull/3051
+const { toastCount, isClosePausedRef } = injectToastProviderContext()
+onUnmounted(async () => {
+  // A toast that replaces this one is counted once the update is over.
+  await nextTick()
+  if (toastCount.value === 0) {
+    isClosePausedRef.value = false
+  }
+})
 </script>
 
 <template>

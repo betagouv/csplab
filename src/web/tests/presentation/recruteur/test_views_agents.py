@@ -65,18 +65,18 @@ def test_creates_the_agent_and_logs_the_caller(authenticated_client, test_user):
 def test_reuses_an_existing_account_whatever_the_case(authenticated_client, test_user):
     organisme = _organisme_supervise_par(test_user)
     existing = UtilisateurDjangoFactory(
-        email="marie.martin@gouv.fr", first_name="Marie", last_name="Martin"
+        email="marie.martin@example.com", first_name="Marie", last_name="Martin"
     )
 
     response = authenticated_client.post(
         AGENTS_URL,
-        {"email": "Marie.MARTIN@gouv.fr", "organisme_id": str(organisme.id)},
+        {"email": "Marie.MARTIN@example.com", "organisme_id": str(organisme.id)},
     )
 
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json()["uuid"] == str(existing.username)
     assert (response.json()["prenom"], response.json()["nom"]) == ("Marie", "Martin")
-    assert UserModel.objects.filter(email="marie.martin@gouv.fr").count() == 1
+    assert UserModel.objects.filter(email="marie.martin@example.com").count() == 1
 
 
 def test_refuses_a_second_agent_profile(authenticated_client, test_user):
