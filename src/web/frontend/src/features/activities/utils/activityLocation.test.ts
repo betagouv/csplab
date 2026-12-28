@@ -26,6 +26,7 @@ describe('activityLocation', () => {
     [{ target: 'conversation', candidatureUuid: CANDIDATURE_UUID, conversationUuid: CONVERSATION_UUID }, `${CANDIDATURE}/messages/${CONVERSATION_UUID}`],
     [{ target: 'documents', candidatureUuid: CANDIDATURE_UUID }, `${CANDIDATURE}/documents`],
     [{ target: 'candidature', candidatureUuid: CANDIDATURE_UUID }, CANDIDATURE],
+    [{ target: 'recrutement', recrutementUuid: OTHER_RECRUTEMENT_UUID }, `${ORGANISME}/recrutements/${OTHER_RECRUTEMENT_UUID}`],
     [{ target: 'recrutementEtapes', recrutementUuid: OTHER_RECRUTEMENT_UUID }, `${ORGANISME}/recrutements/${OTHER_RECRUTEMENT_UUID}/etapes-recrutement`],
     [{ target: 'organismeEtapes' }, `${ORGANISME}/etapes`],
     [{ target: 'organismeTags' }, `${ORGANISME}/etiquettes`],
