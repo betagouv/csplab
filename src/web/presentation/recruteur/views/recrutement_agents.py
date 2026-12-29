@@ -49,6 +49,7 @@ from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import (
+    AddRecrutementAgentSerializer,
     RecrutementAgentRoleSerializer,
     RecrutementAgentSerializer,
     SetRecrutementsResponsableResultatSerializer,
@@ -68,7 +69,7 @@ from presentation.recruteur.serializers import (
     post=extend_schema(
         summary="Ajouter un membre à l'équipe de recrutement",
         tags=["recruteur"],
-        request=RecrutementAgentRoleSerializer,
+        request=AddRecrutementAgentSerializer,
         responses={
             **generic_response_format,
             201: RecrutementAgentSerializer,
@@ -112,7 +113,7 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
     def post(
         self, request: Request, organisme_uuid: UUID, recrutement_uuid: UUID
     ) -> Response:
-        serializer = RecrutementAgentRoleSerializer(data=request.data)
+        serializer = AddRecrutementAgentSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(
                 GenericErrorSerializer({"error": str(serializer.errors)}).data,
@@ -121,7 +122,7 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
         recrutement_agent = add_recrutement_agent(
             organisme_id=organisme_uuid,
             recrutement_id=recrutement_uuid,
-            agent_id=serializer.validated_data["agent_id"],
+            email=serializer.validated_data["email"],
             role=serializer.validated_data["recrutement_role"],
             utilisateur=request.user,
         )

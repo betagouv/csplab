@@ -812,6 +812,13 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
         ]
 
 
+class AddRecrutementAgentSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    recrutement_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentRecrutementRole]
+    )
+
+
 class RecrutementAgentRoleSerializer(serializers.Serializer):
     agent_id = serializers.UUIDField()
     recrutement_role = serializers.ChoiceField(

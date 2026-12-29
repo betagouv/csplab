@@ -367,7 +367,7 @@ class TestReinstatedMemberTag:
         reintegration = authenticated_client.post(
             url,
             {
-                "agent_id": agent_id,
+                "email": agent.utilisateur.email,
                 "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
             },
             format="json",
