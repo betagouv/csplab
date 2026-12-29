@@ -24,13 +24,21 @@ export const ROLE_OPTIONS: (CspRadioGroupOption & { value: Role })[] = [
   {
     value: 'superviseur',
     label: ORGANISME_ROLE_LABELS.superviseur,
-    hint: 'Administre son organisme, invite des utilisateurs et attribue les responsables des recrutements.',
+    hint: 'A tous les droits sur l\'organisme.',
   },
   {
     value: 'agent',
     label: ORGANISME_ROLE_LABELS.agent,
-    hint: 'Accède à l\'espace de l\'organisme et participe aux recrutements auxquels il est rattaché.',
+    hint: 'Participe aux recrutements auxquels il est rattaché.',
   },
+]
+
+export const ROLE_PERMISSIONS: { label: string, grants: Record<Role, boolean> }[] = [
+  { label: 'Accéder à l\'espace de l\'organisme', grants: { superviseur: true, agent: true } },
+  { label: 'Participer aux recrutements auxquels il est rattaché', grants: { superviseur: true, agent: true } },
+  { label: 'Inviter des utilisateurs', grants: { superviseur: true, agent: false } },
+  { label: 'Attribuer les responsables des recrutements', grants: { superviseur: true, agent: false } },
+  { label: 'Paramétrer l\'organisme (étapes, étiquettes)', grants: { superviseur: true, agent: false } },
 ]
 
 export const ORGANISME_TAB_LABELS = {

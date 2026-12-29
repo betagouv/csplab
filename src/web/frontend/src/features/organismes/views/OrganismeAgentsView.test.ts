@@ -409,7 +409,7 @@ describe('organismeAgentsView', () => {
     expect(await screen.findByText(`${pending.email} n'a plus accès à l'organisme.`)).toBeInTheDocument()
   })
 
-  it('changes the role from the access rights drawer, then shows the new role among the accounts', async () => {
+  it('changes the role from the role drawer, then shows the new role among the accounts', async () => {
     const user = setupUser()
     const sent = updateSpy()
     server.use(organismeAgentUpdate({ ...AGENT_ORGANISME, role: 'superviseur' }, (...args) => {
@@ -418,7 +418,7 @@ describe('organismeAgentsView', () => {
     }))
     await renderView()
 
-    await chooseAction(user, 'Modifier les droits d\'accès')
+    await chooseAction(user, 'Modifier le rôle')
     const save = await screen.findByRole('button', { name: 'Enregistrer les modifications' })
     expect(save).toBeDisabled()
 
@@ -436,7 +436,7 @@ describe('organismeAgentsView', () => {
     server.use(organismeAgentUpdateFailure(500))
     await renderView()
 
-    await chooseAction(user, 'Modifier les droits d\'accès')
+    await chooseAction(user, 'Modifier le rôle')
     await user.click(await screen.findByRole('radio', { name: /^Superviseur/ }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
 

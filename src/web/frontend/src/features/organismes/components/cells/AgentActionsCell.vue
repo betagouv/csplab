@@ -18,7 +18,7 @@ const sections = computed(() => [
   {
     items: [
       {
-        label: 'Modifier les droits d\'accès',
+        label: 'Modifier le rôle',
         icon: 'ri:shield-user-line',
         onSelect: () => roleChange.request(props.row),
       },

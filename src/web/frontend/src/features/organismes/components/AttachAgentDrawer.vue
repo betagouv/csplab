@@ -60,7 +60,7 @@ async function handleAdd(role: Role): Promise<void> {
   <CspDrawer
     v-model:open="open"
     :title="title"
-    size="md"
+    :size="role ? 'md' : 'xl'"
   >
     <AttachAgentForm
       :status="status"

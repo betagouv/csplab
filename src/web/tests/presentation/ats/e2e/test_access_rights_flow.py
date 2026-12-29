@@ -114,10 +114,8 @@ class TestAccessRightsFlow:
             )
         ).to_be_visible()
 
-        open_row_action(
-            page, AGENT_NAMES[AGENT_WITHOUT_ORGANISME], "Modifier les droits d'accès"
-        )
-        drawer = page.get_by_role("dialog", name="Modifier les droits d'accès")
+        open_row_action(page, AGENT_NAMES[AGENT_WITHOUT_ORGANISME], "Modifier le rôle")
+        drawer = page.get_by_role("dialog", name="Modifier le rôle")
         drawer.get_by_role("radio", name="Superviseur").check()
         drawer.get_by_role("button", name="Enregistrer les modifications").click()
         expect(notifications(page)).to_contain_text("Rôle modifié")
