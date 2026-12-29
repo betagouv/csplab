@@ -1243,6 +1243,12 @@ export interface components {
          * @enum {string}
          */
         ManagementEnum: "SANS" | "AVEC";
+        /**
+         * @description * `pause` - En pause
+         *     * `date_fin` - Publication terminée
+         * @enum {string}
+         */
+        MotifDepublicationEnum: "pause" | "date_fin";
         MotifRefus: {
             value: components["schemas"]["MotifRefusEnum"];
             label: string;
@@ -1340,6 +1346,14 @@ export interface components {
             uuid: string;
             reference: string;
             intitule: string;
+            statut: components["schemas"]["StatutEnum"];
+            /**
+             * @description null si l'offre n'est pas dépubliée.
+             *
+             *     * `pause` - En pause
+             *     * `date_fin` - Publication terminée
+             */
+            motif_depublication: (components["schemas"]["MotifDepublicationEnum"] | components["schemas"]["NullEnum"]) | null;
             nombre_postes: number;
             nature_offre: (components["schemas"]["NatureOffreEnum"] | components["schemas"]["NullEnum"]) | null;
             categories: components["schemas"]["CategorieOffreEnum"][];
@@ -1730,6 +1744,14 @@ export interface components {
             uuid: string;
             title: string;
         };
+        /**
+         * @description * `brouillon` - Brouillon
+         *     * `publiee` - Publiée
+         *     * `depubliee` - Dépubliée
+         *     * `archivee` - Archivée
+         * @enum {string}
+         */
+        StatutEnum: "brouillon" | "publiee" | "depubliee" | "archivee";
         Tag: {
             /** Format: uuid */
             uuid: string;

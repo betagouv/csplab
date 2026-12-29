@@ -8076,6 +8076,14 @@ components:
       description: |-
         * `SANS` - Sans management
         * `AVEC` - Avec management
+    MotifDepublicationEnum:
+      enum:
+      - pause
+      - date_fin
+      type: string
+      description: |-
+        * `pause` - En pause
+        * `date_fin` - Publication terminée
     MotifRefus:
       type: object
       properties:
@@ -8312,6 +8320,18 @@ components:
           maxLength: 100
         intitule:
           type: string
+        statut:
+          $ref: '#/components/schemas/StatutEnum'
+        motif_depublication:
+          nullable: true
+          description: |-
+            null si l'offre n'est pas dépubliée.
+
+            * `pause` - En pause
+            * `date_fin` - Publication terminée
+          oneOf:
+          - $ref: '#/components/schemas/MotifDepublicationEnum'
+          - $ref: '#/components/schemas/NullEnum'
         nombre_postes:
           type: integer
         nature_offre:
@@ -8393,11 +8413,13 @@ components:
       - localisations
       - metier
       - mission
+      - motif_depublication
       - nature_offre
       - nombre_candidatures
       - nombre_postes
       - profil
       - reference
+      - statut
       - type_contrat
       - uuid
       - vacance_poste
@@ -9200,6 +9222,18 @@ components:
       required:
       - title
       - uuid
+    StatutEnum:
+      enum:
+      - brouillon
+      - publiee
+      - depubliee
+      - archivee
+      type: string
+      description: |-
+        * `brouillon` - Brouillon
+        * `publiee` - Publiée
+        * `depubliee` - Dépubliée
+        * `archivee` - Archivée
     Tag:
       type: object
       properties:

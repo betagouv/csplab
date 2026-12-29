@@ -7,7 +7,11 @@ from referentiel.value_objects.job_family_referential import JobFamilyReferentia
 from rest_framework import status
 
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+    UnpublicationReason,
+)
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
 )
@@ -122,15 +126,49 @@ class TestOffreDetailView:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["uuid"] == str(offre.pk)
 
-    def test_reads_an_archived_offre(self, authenticated_client, test_user):
+    @pytest.mark.parametrize(
+        ("offre_kwargs", "statut", "motif_depublication"),
+        [
+            pytest.param({}, "publiee", None, id="published"),
+            pytest.param(
+                {
+                    "status": OfferStatus.UNPUBLISHED,
+                    "unpublication_reason": UnpublicationReason.PAUSED,
+                },
+                "depubliee",
+                "pause",
+                id="paused",
+            ),
+            pytest.param(
+                {
+                    "status": OfferStatus.UNPUBLISHED,
+                    "unpublication_reason": UnpublicationReason.ENDED,
+                },
+                "depubliee",
+                "date_fin",
+                id="ended",
+            ),
+            pytest.param({"status": OfferStatus.DRAFT}, "brouillon", None, id="draft"),
+            pytest.param(
+                {"archived_at": datetime(2024, 3, 1, tzinfo=UTC)},
+                "archivee",
+                None,
+                id="archived",
+            ),
+        ],
+    )
+    def test_exposes_the_statut(
+        self, authenticated_client, test_user, offre_kwargs, statut, motif_depublication
+    ):
         organisme = _superviseur(test_user)
-        offre = OfferDjangoFactory(
-            organisme=organisme, archived_at=datetime.now(tz=UTC)
-        )
+        offre = OfferDjangoFactory(organisme=organisme, **offre_kwargs)
 
         response = authenticated_client.get(_url(organisme.pk, offre.pk))
 
         assert response.status_code == status.HTTP_200_OK
+        body = response.json()
+        assert body["statut"] == statut
+        assert body["motif_depublication"] == motif_depublication
 
     @pytest.mark.parametrize(
         "prepare",
@@ -214,6 +252,8 @@ class TestOffreDetailView:
             "uuid": str(offre.pk),
             "reference": "REF-1",
             "intitule": "Développeuse",
+            "statut": "publiee",
+            "motif_depublication": None,
             "nombre_postes": 3,
             "nature_offre": "TITULAIRE_CONTRACTUEL",
             "categories": ["A", "B"],
@@ -274,6 +314,7 @@ class TestOffreDetailView:
         assert response.status_code == status.HTTP_200_OK
         body = response.json()
         assert {name for name, value in body.items() if value is None} == {
+            "motif_depublication",
             "nature_offre",
             "date_fin_publication",
             "nombre_candidatures",

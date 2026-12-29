@@ -57,7 +57,11 @@ from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
     RecrutementModel,
 )
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+    UnpublicationReason,
+)
 from infrastructure.django_apps.referentiel.models.offer_localisation import (
     OfferLocalisationModel,
 )
@@ -423,6 +427,13 @@ class OffreConditionsSerializer(serializers.Serializer):
 class OffreDetailSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(source="id")
     intitule = serializers.CharField(source="title")
+    statut = serializers.ChoiceField(source="status", choices=OfferStatus.choices)
+    motif_depublication = serializers.ChoiceField(
+        source="unpublication_reason",
+        choices=UnpublicationReason.choices,
+        allow_null=True,
+        help_text="null si l'offre n'est pas dépubliée.",
+    )
     nombre_postes = serializers.IntegerField(source="position_count")
     nature_offre = serializers.ChoiceField(
         source="offer_nature",
@@ -472,6 +483,8 @@ class OffreDetailSerializer(serializers.ModelSerializer):
             "uuid",
             "reference",
             "intitule",
+            "statut",
+            "motif_depublication",
             "nombre_postes",
             "nature_offre",
             "categories",
