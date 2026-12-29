@@ -5,12 +5,12 @@ from django.db import transaction
 from django.utils import timezone
 
 from application.commons.services.log_action import AuditLogDetails, log_action
+from application.identite.context_services.agent_service import get_or_create_agent
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.context_services.organisme_agent_service import (
     attach_agent_to_organisme,
-    get_profil_agent,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import RecrutementInexistant
@@ -42,7 +42,7 @@ def set_recrutements_responsable(
     *,
     organisme_id: UUID,
     recrutement_ids: list[UUID],
-    agent_id: UUID,
+    email: str,
     utilisateur: UserModel,
 ) -> SetRecrutementsResponsableResult:
     PermissionService().authorize(
@@ -52,17 +52,32 @@ def set_recrutements_responsable(
     )
 
     with transaction.atomic():
-        agent = get_profil_agent(agent_id)
-        attach_agent_to_organisme(
-            organisme_id=organisme_id,
-            agent=agent,
-            utilisateur=utilisateur,
-        )
-
         existing_recrutement_ids = set(
             RecrutementModel.objects.by_organisme_and_recrutements(
                 organisme_id, recrutement_ids
             ).values_list("pk", flat=True)
+        )
+
+        failures: list[RecrutementResponsableFailure] = [
+            {"recrutement_id": rid, "raison": str(RecrutementInexistant(rid))}
+            for rid in recrutement_ids
+            if rid not in existing_recrutement_ids
+        ]
+        successes: list[UUID] = [
+            rid for rid in recrutement_ids if rid in existing_recrutement_ids
+        ]
+
+        if not successes:
+            return {"reussites": [], "echecs": failures}
+
+        agent = get_or_create_agent(
+            email=email, organisme_id=organisme_id, user=utilisateur
+        )
+        agent_id = agent.utilisateur_id
+        attach_agent_to_organisme(
+            organisme_id=organisme_id,
+            agent=agent,
+            utilisateur=utilisateur,
         )
 
         existing_agent_roles = {
@@ -82,15 +97,6 @@ def set_recrutements_responsable(
             for recrutement_id, recrutement_agent in existing_agent_roles.items()
             if recrutement_agent.date_revocation is not None
         }
-
-        failures: list[RecrutementResponsableFailure] = [
-            {"recrutement_id": rid, "raison": str(RecrutementInexistant(rid))}
-            for rid in recrutement_ids
-            if rid not in existing_recrutement_ids
-        ]
-        successes: list[UUID] = [
-            rid for rid in recrutement_ids if rid in existing_recrutement_ids
-        ]
 
         roles_to_update = list(existing_agent_roles.values())
         for recrutement_agent in roles_to_update:

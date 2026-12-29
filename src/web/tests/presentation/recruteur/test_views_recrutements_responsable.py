@@ -11,6 +11,9 @@ from domain.recruteur.value_objects.roles import (
 )
 from infrastructure.django_apps.commons.enums import ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
+from infrastructure.django_apps.recruteur.models.recrutement import (
+    RecrutementAgentModel,
+)
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -25,6 +28,8 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 
+NEW_AGENT_EMAIL = "marie.martin@example.com"
+
 
 def _url(organisme_uuid):
     return reverse(
@@ -35,20 +40,20 @@ def _url(organisme_uuid):
 
 class TestRecrutementsResponsableView:
     def test_anonymous_access_is_unauthorized(self, api_client):
-        payload = {"recrutement_ids": [], "agent_id": ""}
+        payload = {"recrutement_ids": [], "email": ""}
 
         response = api_client.put(_url(uuid4()), payload, format="json")
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     def test_returns_400_for_empty_recrutement_ids(self, authenticated_client):
-        payload = {"recrutement_ids": [], "agent_id": str(uuid4())}
+        payload = {"recrutement_ids": [], "email": NEW_AGENT_EMAIL}
 
         response = authenticated_client.put(_url(uuid4()), payload, format="json")
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-    def test_returns_400_for_missing_agent_id(self, authenticated_client):
+    def test_returns_400_for_missing_email(self, authenticated_client):
         payload = {"recrutement_ids": [str(uuid4())]}
 
         response = authenticated_client.put(_url(uuid4()), payload, format="json")
@@ -56,7 +61,7 @@ class TestRecrutementsResponsableView:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
     def test_returns_400_for_non_uuid_recrutement_id(self, authenticated_client):
-        payload = {"recrutement_ids": ["not-a-uuid"], "agent_id": str(uuid4())}
+        payload = {"recrutement_ids": ["not-a-uuid"], "email": NEW_AGENT_EMAIL}
 
         response = authenticated_client.put(_url(uuid4()), payload, format="json")
 
@@ -72,7 +77,7 @@ class TestRecrutementsResponsableView:
         recrutements = [RecrutementDjangoFactory(organisme=organisme) for _ in range(2)]
         payload = {
             "recrutement_ids": [str(r.pk) for r in recrutements],
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
@@ -109,7 +114,7 @@ class TestRecrutementsResponsableView:
             )
         payload = {
             "recrutement_ids": [str(recrutement.pk)],
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
@@ -142,7 +147,7 @@ class TestRecrutementsResponsableView:
         )
         payload = {
             "recrutement_ids": [str(recrutement.pk)],
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
@@ -168,7 +173,7 @@ class TestRecrutementsResponsableView:
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
             "recrutement_ids": [str(recrutement.pk)],
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
         }
 
         response = api_client.put(_url(organisme.id), payload, format="json")
@@ -192,7 +197,7 @@ class TestRecrutementsResponsableView:
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
             "recrutement_ids": [str(recrutement.pk)],
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
@@ -200,7 +205,7 @@ class TestRecrutementsResponsableView:
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
     def test_returns_404_for_unknown_organisme(self, authenticated_client):
-        payload = {"recrutement_ids": [str(uuid4())], "agent_id": str(uuid4())}
+        payload = {"recrutement_ids": [str(uuid4())], "email": NEW_AGENT_EMAIL}
 
         response = authenticated_client.put(_url(uuid4()), payload, format="json")
 
@@ -220,7 +225,7 @@ class TestRecrutementsResponsableView:
         invalide = RecrutementDjangoFactory(organisme=autre_organisme)
         payload = {
             "recrutement_ids": [str(valide.pk), str(invalide.pk)],
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
@@ -241,7 +246,7 @@ class TestRecrutementsResponsableView:
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
             "recrutement_ids": [str(recrutement.pk)],
-            "agent_id": str(bare_agent.utilisateur_id),
+            "email": bare_agent.utilisateur.email,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
@@ -249,7 +254,7 @@ class TestRecrutementsResponsableView:
         assert response.status_code == status.HTTP_200_OK
         assert response.data["reussites"] == [str(recrutement.pk)]
 
-    def test_returns_404_when_agent_does_not_exist(
+    def test_superviseur_sets_a_person_without_account_as_responsable(
         self, authenticated_client, test_user
     ):
         _, organisme = create_organisme_with_agent(
@@ -258,9 +263,16 @@ class TestRecrutementsResponsableView:
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
             "recrutement_ids": [str(recrutement.pk)],
-            "agent_id": str(uuid4()),
+            "email": NEW_AGENT_EMAIL,
         }
 
         response = authenticated_client.put(_url(organisme.id), payload, format="json")
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data["reussites"] == [str(recrutement.pk)]
+        assert (
+            RecrutementAgentModel.objects.get(
+                recrutement=recrutement, agent__utilisateur__email=NEW_AGENT_EMAIL
+            ).role
+            == AgentRecrutementRole.RESPONSABLE.value
+        )

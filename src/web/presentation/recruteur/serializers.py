@@ -830,10 +830,10 @@ class RecrutementAgentRoleSerializer(serializers.Serializer):
 
 
 class SetRecrutementsResponsableSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
     recrutement_ids = serializers.ListField(
         child=serializers.UUIDField(), allow_empty=False
     )
-    agent_id = serializers.UUIDField()
 
 
 class RecrutementEchecSerializer(serializers.Serializer):

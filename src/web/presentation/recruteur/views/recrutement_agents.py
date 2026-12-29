@@ -234,7 +234,7 @@ class RecrutementsResponsableView(SessionApiMixin, APIView):
         resultat = set_recrutements_responsable(
             organisme_id=organisme_uuid,
             recrutement_ids=data["recrutement_ids"],
-            agent_id=data["agent_id"],
+            email=data["email"],
             utilisateur=request.user,
         )
         return Response(
