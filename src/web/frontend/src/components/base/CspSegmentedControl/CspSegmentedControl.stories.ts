@@ -110,10 +110,14 @@ export const Sizes: Story = {
       return { md, sm, options: ICON_OPTIONS }
     },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem; align-items: flex-start;">
-        <CspSegmentedControl v-model="md" :options="options" legend="Taille md" inline-legend />
-        <CspSegmentedControl v-model="sm" :options="options" legend="Taille sm" inline-legend size="sm" />
-      </div>
+      <StoryExamples>
+        <StoryExample label="md">
+          <CspSegmentedControl v-model="md" :options="options" legend="Affichage" hide-legend />
+        </StoryExample>
+        <StoryExample label="sm">
+          <CspSegmentedControl v-model="sm" :options="options" legend="Affichage" hide-legend size="sm" />
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -128,10 +132,14 @@ export const States: Story = {
       return { partial, disabled, options, DEFAULT_OPTIONS }
     },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem; align-items: flex-start;">
-        <CspSegmentedControl v-model="partial" :options="options" legend="Une option désactivée" inline-legend />
-        <CspSegmentedControl v-model="disabled" :options="DEFAULT_OPTIONS" legend="Groupe désactivé" inline-legend disabled />
-      </div>
+      <StoryExamples>
+        <StoryExample label="Une option désactivée">
+          <CspSegmentedControl v-model="partial" :options="options" legend="Affichage" hide-legend />
+        </StoryExample>
+        <StoryExample label="Groupe désactivé">
+          <CspSegmentedControl v-model="disabled" :options="DEFAULT_OPTIONS" legend="Affichage" hide-legend disabled />
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }

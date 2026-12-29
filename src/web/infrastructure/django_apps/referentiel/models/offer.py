@@ -16,7 +16,11 @@ from referentiel.value_objects.category import Category
 from referentiel.value_objects.country import Country
 from referentiel.value_objects.department import Department
 from referentiel.value_objects.experience_level import ExperienceLevel
-from referentiel.value_objects.offer_conditions import Management, WorkingPlace
+from referentiel.value_objects.offer_conditions import (
+    JobVacancyStatus,
+    Management,
+    WorkingPlace,
+)
 from referentiel.value_objects.offer_nature import OfferNature
 from referentiel.value_objects.region import Region
 from referentiel.value_objects.verse import Verse
@@ -62,6 +66,15 @@ class OfferQuerySet(models.QuerySet):
 
     def by_references(self, references: Iterable[str]) -> "OfferQuerySet":
         return self.filter(reference__in=references)
+
+    def by_organisme(self, organisme_id: UUID) -> "OfferQuerySet":
+        direct = self.model.objects.filter(organisme_id=organisme_id)
+        via_talentsoft = self.model.objects.filter(
+            talentsoft_organisme_entity_code__organisme_id=organisme_id
+        )
+        return self.filter(
+            pk__in=direct.values("pk").union(via_talentsoft.values("pk"), all=True)
+        )
 
     def with_localisations(self) -> "OfferQuerySet":
         return self.prefetch_related("localisations")
@@ -251,6 +264,7 @@ class OfferModel(BaseDatedModel):
     application_email = models.EmailField(null=True, blank=True)
     contract_kind = models.CharField(max_length=20, null=True, blank=True)
     job_vacancy = models.CharField(max_length=50, null=True, blank=True)
+    position_count = models.PositiveSmallIntegerField(default=1, db_default=1)
     employer = models.TextField(null=True, blank=True)
     complements = models.TextField(null=True, blank=True)
     exercise_conditions = models.TextField(null=True, blank=True)
@@ -295,6 +309,14 @@ class OfferModel(BaseDatedModel):
                 condition=Q(talentsoft_organisme_entity_code__isnull=True)
                 | Q(organisme__isnull=True),
                 name="offer_single_organisme_link",
+            ),
+            models.CheckConstraint(
+                condition=Q(position_count__gte=1),
+                name="offer_position_count_at_least_one",
+            ),
+            models.CheckConstraint(
+                condition=Q(job_vacancy__in=list(JobVacancyStatus.__members__)),
+                name="offer_job_vacancy_valid",
             ),
         ]
 

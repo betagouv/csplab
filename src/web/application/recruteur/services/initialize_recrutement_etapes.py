@@ -17,7 +17,12 @@ from domain.recruteur.errors.recrutement_errors import (
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.etape import (
     EtapeModel,
     etapes_ordonnees,
@@ -79,7 +84,11 @@ def initialize_recrutement_etapes(
                 object_type=ObjectType.RECRUTEMENT,
                 object_id=recrutement.pk,
                 action=event_name,
-                details={"type": "etape", "id": etape.id, "name": etape.nom},
+                details={
+                    "type": AuditDetailType.ETAPE,
+                    "id": etape.id,
+                    "name": etape.nom,
+                },
             )
         log_action(
             actor_id=utilisateur.username,

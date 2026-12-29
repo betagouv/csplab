@@ -5,10 +5,19 @@ inputs:
   branch:
     description: Target branch to push to (e.g. main-ocr)
     required: true
+  ssh-key:
+    description: Private key of the deploy key allowed to push to the deploy branches
+    required: true
 
 runs:
   using: composite
   steps:
     - name: Push to deploy branch
       shell: bash
-      run: git push origin HEAD:refs/heads/${{ inputs.branch }}
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+      run: |
+        key_file="$(mktemp -p "$RUNNER_TEMP")"
+        trap 'rm -f "$key_file"' EXIT
+        printf '%s\n' "$SSH_KEY" > "$key_file"
+        GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes" git push "git@github.com:${GITHUB_REPOSITORY}.git" HEAD:refs/heads/${{ inputs.branch }}

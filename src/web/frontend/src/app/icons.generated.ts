@@ -31,6 +31,7 @@ import riCloseLine from '@iconify-icons/ri/close-line'
 import riCompass3Line from '@iconify-icons/ri/compass-3-line'
 import riDashboardLine from '@iconify-icons/ri/dashboard-line'
 import riDeleteBinLine from '@iconify-icons/ri/delete-bin-line'
+import riDraftLine from '@iconify-icons/ri/draft-line'
 import riDraggable from '@iconify-icons/ri/draggable'
 import riEditLine from '@iconify-icons/ri/edit-line'
 import riErrorWarningFill from '@iconify-icons/ri/error-warning-fill'
@@ -62,7 +63,6 @@ import riInformationLine from '@iconify-icons/ri/information-line'
 import riLayoutColumnLine from '@iconify-icons/ri/layout-column-line'
 import riLayoutGridLine from '@iconify-icons/ri/layout-grid-line'
 import riLightbulbLine from '@iconify-icons/ri/lightbulb-line'
-import riListCheck from '@iconify-icons/ri/list-check'
 import riListUnordered from '@iconify-icons/ri/list-unordered'
 import riLockLine from '@iconify-icons/ri/lock-line'
 import riLoginBoxLine from '@iconify-icons/ri/login-box-line'
@@ -76,6 +76,7 @@ import riMailUnreadLine from '@iconify-icons/ri/mail-unread-line'
 import riMapPin2Line from '@iconify-icons/ri/map-pin-2-line'
 import riMapPinLine from '@iconify-icons/ri/map-pin-line'
 import riMenuLine from '@iconify-icons/ri/menu-line'
+import riMessage2Line from '@iconify-icons/ri/message-2-line'
 import riMoneyEuroCircleLine from '@iconify-icons/ri/money-euro-circle-line'
 import riMoonLine from '@iconify-icons/ri/moon-line'
 import riMore2Fill from '@iconify-icons/ri/more-2-fill'
@@ -142,6 +143,7 @@ addIcon('ri:close-line', riCloseLine)
 addIcon('ri:compass-3-line', riCompass3Line)
 addIcon('ri:dashboard-line', riDashboardLine)
 addIcon('ri:delete-bin-line', riDeleteBinLine)
+addIcon('ri:draft-line', riDraftLine)
 addIcon('ri:draggable', riDraggable)
 addIcon('ri:edit-line', riEditLine)
 addIcon('ri:error-warning-fill', riErrorWarningFill)
@@ -173,7 +175,6 @@ addIcon('ri:information-line', riInformationLine)
 addIcon('ri:layout-column-line', riLayoutColumnLine)
 addIcon('ri:layout-grid-line', riLayoutGridLine)
 addIcon('ri:lightbulb-line', riLightbulbLine)
-addIcon('ri:list-check', riListCheck)
 addIcon('ri:list-unordered', riListUnordered)
 addIcon('ri:lock-line', riLockLine)
 addIcon('ri:login-box-line', riLoginBoxLine)
@@ -187,6 +188,7 @@ addIcon('ri:mail-unread-line', riMailUnreadLine)
 addIcon('ri:map-pin-2-line', riMapPin2Line)
 addIcon('ri:map-pin-line', riMapPinLine)
 addIcon('ri:menu-line', riMenuLine)
+addIcon('ri:message-2-line', riMessage2Line)
 addIcon('ri:money-euro-circle-line', riMoneyEuroCircleLine)
 addIcon('ri:moon-line', riMoonLine)
 addIcon('ri:more-2-fill', riMore2Fill)

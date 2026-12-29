@@ -1,11 +1,12 @@
 from referentiel.value_objects.area import GeographicalArea
 from referentiel.value_objects.country import Country
 
-# Area of each ISO 3166-1 alpha-3 country. Follows the zones Talentsoft gave
-# to offers abroad (Georgia in Europe, Kazakhstan in Asia, Mauritania in
-# Africa). `MO` is the "Afrique du Nord et Moyen-Orient" directorate of the
-# French foreign ministry; Turkey and the Caucasus stay in Europe. Overseas
-# territories follow their geography, like `zone_pour_departement`.
+# Area of each ISO 3166-1 alpha-3 country and of Kosovo. Follows the zones
+# Talentsoft gave to offers abroad (Georgia in Europe, Kazakhstan in Asia,
+# Mauritania in Africa). `MO` is the "Afrique du Nord et Moyen-Orient"
+# directorate of the French foreign ministry; Turkey and the Caucasus stay in
+# Europe. Overseas territories follow their geography, like
+# `zone_pour_departement`.
 _COUNTRIES_BY_AREA: dict[GeographicalArea, frozenset[str]] = {
     GeographicalArea.AFRIQUE: frozenset(
         {
@@ -32,7 +33,7 @@ _COUNTRIES_BY_AREA: dict[GeographicalArea, frozenset[str]] = {
             "IMN", "IRL", "ISL", "ITA", "JEY", "LIE", "LTU", "LUX", "LVA",
             "MCO", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT",
             "ROU", "RUS", "SJM", "SMR", "SRB", "SVK", "SVN", "SWE", "TUR",
-            "UKR", "VAT",
+            "UKR", "VAT", "XKX",
         }
     ),
     GeographicalArea.ASIE: frozenset(

@@ -47,10 +47,10 @@ function render(args: CspSearchBarProps) {
       return { args, value, submitted }
     },
     template: `
-      <div style="max-width: 32rem;">
+      <StoryExamples narrow>
         <CspSearchBar v-bind="args" v-model="value" @search="submitted = $event" />
-        <p v-if="submitted" style="margin-top: 1rem; font-size: 0.875rem; color: var(--text-mention-grey);">Recherche lancée : {{ submitted }}</p>
-      </div>
+        <p v-if="submitted">Recherche lancée : {{ submitted }}</p>
+      </StoryExamples>
     `,
   }
 }
@@ -78,7 +78,7 @@ export const HiddenLabel: Story = {
 
 export const WithHint: Story = {
   name: 'Avec indication',
-  args: { label: 'Adresse email', hint: 'Adresse complète du compte', placeholder: 'prenom.nom@exemple.gouv.fr' },
+  args: { label: 'Adresse email', hint: 'Adresse complète du compte', placeholder: 'prenom.nom@example.com' },
   render,
 }
 

@@ -41,6 +41,17 @@ def test_reports_the_job_exit_code(webhook, exit_code):
     assert payload["job"] == "backup-db"
     assert payload["exitCode"] == exit_code
     assert payload["durationSeconds"] >= 0
+    assert payload["reason"] == ""
+
+
+def test_reports_the_failure_reason_written_by_the_job(webhook):
+    url, received = webhook
+    job = 'printf \'scalingo_token_revoked"}\' > "$CRON_REPORT_REASON_FILE"; exit 1'
+
+    assert run("bash", "-c", job, webhook_url=url) == 1
+
+    [(payload, _)] = received
+    assert payload["reason"] == "scalingo_token_revoked"
 
 
 def test_runs_the_job_without_a_webhook_configured():

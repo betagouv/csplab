@@ -45,22 +45,22 @@ def test_creates_user_and_profile_and_logs(db):
 
 def test_stores_the_normalized_email(db):
     profil = create_candidat(
-        email="  Marie.MARTIN@GOUV.FR  ",
+        email="  Marie.MARTIN@example.com  ",
         prenom=fake.first_name(),
         nom=fake.last_name(),
         resume=fake.text(max_nb_chars=200),
     )
 
-    assert profil.utilisateur.email == "marie.martin@gouv.fr"
+    assert profil.utilisateur.email == "marie.martin@example.com"
 
 
 def test_attaches_profile_to_existing_user_whatever_the_case(db):
     existing = UtilisateurDjangoFactory(
-        email="marie.martin@gouv.fr", first_name="Marie", last_name="Martin"
+        email="marie.martin@example.com", first_name="Marie", last_name="Martin"
     )
 
     profil = create_candidat(
-        email="Marie.MARTIN@gouv.fr",
+        email="Marie.MARTIN@example.com",
         prenom="Autre",
         nom="Nom",
         resume=fake.text(max_nb_chars=200),

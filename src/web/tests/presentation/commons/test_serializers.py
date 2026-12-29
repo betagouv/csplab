@@ -26,7 +26,7 @@ def test_localisation_serializer_accepts_valid_payload():
     assert serializer.is_valid(), serializer.errors
 
 
-@pytest.mark.parametrize("pays", ["FRA", "USA", "DEU"])
+@pytest.mark.parametrize("pays", ["FRA", "USA", "DEU", "XKX"])
 def test_localisation_serializer_accepts_valid_alpha3_country_codes(pays):
     serializer = LocalisationSerializer(data=_payload(pays=pays))
 
@@ -41,7 +41,7 @@ def test_localisation_serializer_rejects_invalid_alpha3_country_codes(pays):
     assert "pays" in serializer.errors
 
 
-@pytest.mark.parametrize("pays", ["fra", "Fra", "frA"])
+@pytest.mark.parametrize("pays", ["fra", "Fra", "frA", "xkx"])
 def test_localisation_serializer_rejects_country_codes_not_in_uppercase(pays):
     serializer = LocalisationSerializer(data=_payload(pays=pays))
 

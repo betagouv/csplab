@@ -8,7 +8,12 @@ from application.recruteur.context_services.candidature_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotFound
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.tag.models import CandidatureTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -42,5 +47,5 @@ def add_candidature_tag(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
             action=AuditAction.CANDIDATURE_TAG_ATTACHED,
-            details={"type": "tag", "id": tag.id, "name": tag.name},
+            details={"type": AuditDetailType.TAG, "id": tag.id, "name": tag.name},
         )

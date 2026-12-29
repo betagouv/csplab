@@ -1,3 +1,5 @@
+import type { OrganismeParams } from '@/api/params'
+import type { ActivityPageParams } from '@/features/activities/types'
 import type { components } from '@/types/api'
 
 export type OrganismesList = components['schemas']['OrganismesList']
@@ -31,3 +33,7 @@ export type Role = components['schemas']['RoleEnum']
 export type SetAgentRolePayload = components['schemas']['SetAgentRoleOnOrganisme']
 
 export type UpdateAgentRolePayload = components['schemas']['UpdateAgentOrganisme']
+
+export type SoleResponsableRecrutement = components['schemas']['SoleResponsableRecrutement']
+
+export type OrganismeActivitiesParams = OrganismeParams & ActivityPageParams

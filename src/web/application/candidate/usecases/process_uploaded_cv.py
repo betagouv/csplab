@@ -69,7 +69,7 @@ class ProcessUploadedCVUsecase:
             cv_metadata.updated_at = datetime.now(timezone.utc)
             await self.async_cv_metadata_repository.save(cv_metadata)
             raise TextExtractionError(
-                cv_metadata.filename, "No structured content found in PDF"
+                str(cv_uuid), "No structured content found in PDF"
             )
 
         self.logger.info(

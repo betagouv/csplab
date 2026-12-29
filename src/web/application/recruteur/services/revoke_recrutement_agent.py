@@ -11,7 +11,12 @@ from application.recruteur.context_services.recrutement_agent_service import (
     RecrutementAgentService,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
@@ -57,7 +62,7 @@ def revoke_recrutement_agent(
             object_type=ObjectType.RECRUTEMENT,
             object_id=recrutement_id,
             action=AuditAction.RECRUTEMENT_AGENT_REVOKED,
-            details={"type": "agent", "id": agent_id},
+            details={"type": AuditDetailType.AGENT, "id": agent_id},
         )
 
     return recrutement_agent

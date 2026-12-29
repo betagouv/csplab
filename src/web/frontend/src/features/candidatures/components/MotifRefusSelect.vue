@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { MotifRefus, MotifRefusOption } from '../types'
+import type { MotifRefus } from '../types'
+import type { MotifRefusOption } from '@/api/organismes'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 
 defineProps<{

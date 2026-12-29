@@ -19,7 +19,12 @@ from application.recruteur.services.list_recrutement_agents import (
 from domain.identite.errors.organisme_permission_errors import OperationOrganismeRefusee
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
@@ -73,7 +78,7 @@ def add_recrutement_agent(
             action=AuditAction.RECRUTEMENT_AGENT_ADDED
             if created
             else AuditAction.RECRUTEMENT_AGENT_REINSTATED,
-            details={"type": "agent", "id": agent_id, "role": role},
+            details={"type": AuditDetailType.AGENT, "id": agent_id, "role": role},
         )
 
     recrutement_agent.authorized_actions = authorized_actions_of_member(  # type: ignore[attr-defined]

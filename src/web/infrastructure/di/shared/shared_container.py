@@ -27,7 +27,6 @@ from infrastructure.repositories.shared.postgres_api_log_daily_agg_repository im
 from infrastructure.repositories.shared.postgres_api_log_repository import (
     PostgresApiLogRepository,
 )
-from infrastructure.repositories.shared.qdrant_repository import QdrantRepository
 
 
 # Containers are created per request: cached so the warning is logged once
@@ -45,6 +44,10 @@ def _create_vector_repository(
 ) -> IVectorRepository:
     if not config.url:
         return _null_vector_repository()
+    from infrastructure.repositories.shared.qdrant_repository import (  # noqa: PLC0415
+        QdrantRepository,
+    )
+
     return QdrantRepository(config=config, logger=logger)
 
 

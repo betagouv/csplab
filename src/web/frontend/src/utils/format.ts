@@ -11,6 +11,10 @@ export function formatPersonName({ prenom, nom }: PersonName): string {
   return `${prenom} ${nom}`.trim()
 }
 
+export function prepositionOf(name: string): string {
+  return /^[aeiouyhàâäéèêëîïôöùûü]/i.test(name) ? 'd\'' : 'de '
+}
+
 export function quote(text: string): string {
   return `«\u00A0${text}\u00A0»`
 }

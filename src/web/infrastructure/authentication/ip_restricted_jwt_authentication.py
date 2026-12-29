@@ -55,3 +55,12 @@ class IpRestrictedJWTScheme(SimpleJWTScheme):
         "infrastructure.authentication.ip_restricted_jwt_authentication"
         ".IpRestrictedJWTAuthentication"
     )
+
+    def get_security_definition(self, auto_schema):
+        return {
+            **super().get_security_definition(auto_schema),
+            "description": (
+                "Jeton d'accès obtenu avec `POST /api/token`, à envoyer dans l'en-tête "
+                "`Authorization: Bearer <jeton>`."
+            ),
+        }

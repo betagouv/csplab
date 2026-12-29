@@ -3,7 +3,12 @@ from uuid import UUID, uuid4
 from application.commons.services.log_action import log_action
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
 
@@ -13,6 +18,32 @@ def get_profil_agent(agent_id: UUID) -> ProfilAgentModel:
         return ProfilAgentModel.objects.get(utilisateur__username=agent_id)
     except ProfilAgentModel.DoesNotExist as error:
         raise ProfilAgentNexistePas(agent_id) from error
+
+
+def log_offre_role_change(
+    *,
+    organisme_id: UUID,
+    agent_id: UUID,
+    old_offre_role: str,
+    offre_role: str,
+    utilisateur: UserModel,
+) -> None:
+    """
+    Must be called inside a transaction
+    """
+    log_action(
+        actor_id=utilisateur.username,
+        actor_type=ActorType.AGENT,
+        object_type=ObjectType.ORGANISME,
+        object_id=organisme_id,
+        action=AuditAction.ORGANISME_AGENT_OFFRE_ROLE_UPDATED,
+        details={
+            "type": AuditDetailType.AGENT,
+            "id": agent_id,
+            "offre_role": offre_role,
+            "old_offre_role": old_offre_role,
+        },
+    )
 
 
 def attach_agent_to_organisme(
@@ -45,7 +76,7 @@ def attach_agent_to_organisme(
         object_id=organisme_id,
         action=AuditAction.ORGANISME_AGENT_ATTACHED,
         details={
-            "type": "agent",
+            "type": AuditDetailType.AGENT,
             "id": agent.utilisateur_id,
             "role": AgentOrganismeRole.AGENT.value,
         },

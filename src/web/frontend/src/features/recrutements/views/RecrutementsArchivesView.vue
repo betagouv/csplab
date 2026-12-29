@@ -12,6 +12,7 @@ import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useDisclosure } from '@/composables/ui/useDisclosure'
+import AgentSummaryList from '@/features/agents/components/AgentSummaryList.vue'
 import { CANDIDATURES_LAYOUT_ROUTE_NAMES } from '@/router/names'
 import { pluralize } from '@/utils/format'
 import { RECRUTEMENTS_ARCHIVES_COLUMNS } from '../columns'
@@ -121,7 +122,18 @@ const archivesCountLabel = computed(() => {
         empty-label="Aucun recrutement terminé"
         :page-size="TABLE_PAGE_SIZE"
         @activate="openOffre"
-      />
+      >
+        <template #cell-responsables="{ row }">
+          <AgentSummaryList
+            :agents="row.responsables"
+            :subject="row.intitule"
+          >
+            <template #empty>
+              -
+            </template>
+          </AgentSummaryList>
+        </template>
+      </CspDataTable>
     </CspAsyncSection>
   </template>
 </template>

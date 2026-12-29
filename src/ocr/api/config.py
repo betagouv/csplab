@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     sentry_dsn: HttpUrl | None = None
     sentry_profiles_sample_rate: float | None = 0.1
     sentry_traces_sample_rate: float | None = 0.1
+    container_version: str | None = None
 
 
 class TestSettings(Settings):

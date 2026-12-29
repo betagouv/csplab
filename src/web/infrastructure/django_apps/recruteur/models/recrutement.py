@@ -5,6 +5,7 @@ from django.db.models import (
     BooleanField,
     Case,
     Count,
+    Exists,
     F,
     Max,
     OuterRef,
@@ -52,6 +53,14 @@ def _version_of(
         .values(recrutement_path)
         .annotate(version=JSONObject(**aggregates))
         .values("version")
+    )
+
+
+def recrutement_role_of(recrutement_id, agent_id) -> Subquery:
+    return Subquery(
+        RecrutementAgentModel.objects.by_recrutement_and_agent(
+            recrutement_id, agent_id
+        ).values("role")[:1]
     )
 
 
@@ -126,6 +135,14 @@ class RecrutementQuerySet(models.QuerySet):
         return self.filter(
             agents_liaisons__agent_id=str(agent_id),
             agents_liaisons__date_revocation__isnull=True,
+        )
+
+    def by_sole_responsable(self, agent_id) -> "RecrutementQuerySet":
+        responsables = RecrutementAgentModel.objects.responsables().filter(
+            recrutement=OuterRef("pk")
+        )
+        return self.filter(Exists(responsables.filter(agent_id=agent_id))).exclude(
+            Exists(responsables.exclude(agent_id=agent_id))
         )
 
     def with_offre(self) -> "RecrutementQuerySet":
@@ -206,11 +223,7 @@ class RecrutementQuerySet(models.QuerySet):
 
     def with_role_of(self, agent_id) -> "RecrutementQuerySet":
         return self.annotate(
-            recrutement_role=Subquery(
-                RecrutementAgentModel.objects.by_recrutement_and_agent(
-                    OuterRef("pk"), agent_id
-                ).values("role")[:1]
-            )
+            recrutement_role=recrutement_role_of(OuterRef("pk"), agent_id)
         )
 
     def with_organisme_role(self, role: AgentOrganismeRole) -> "RecrutementQuerySet":
@@ -342,7 +355,3 @@ class RecrutementAgentModel(TaggedModelMixin, BaseDatedModel):
 
     def __str__(self) -> str:
         return str(self.id)
-
-    @property
-    def nom(self) -> str:
-        return self.agent.utilisateur.get_full_name() or self.agent.utilisateur.email

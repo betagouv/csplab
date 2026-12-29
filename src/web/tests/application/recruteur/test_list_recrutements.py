@@ -77,27 +77,8 @@ class TestListRecrutements:
 
         items = lister(organisme_id=organisme.id, utilisateur=agent.utilisateur)
 
-        assert [r.nom for r in items[0].responsables] == [
-            responsable.utilisateur.get_full_name()
-        ]
-
-    def test_responsable_without_identity_falls_back_on_email(self):
-        agent, organisme = self._supervisor()
-        sans_identite = AgentDjangoFactory(
-            utilisateur__first_name="", utilisateur__last_name=""
-        )
-        RecrutementDjangoFactory(
-            organisme=organisme,
-            agent_link__agent=sans_identite,
-            agent_link__role=AgentRecrutementRole.RESPONSABLE.value,
-        )
-
-        items = list_actives_recrutements(
-            organisme_id=organisme.id, utilisateur=agent.utilisateur
-        )
-
-        assert [r.nom for r in items[0].responsables] == [
-            sans_identite.utilisateur.email
+        assert [r.agent_id for r in items[0].responsables] == [
+            responsable.utilisateur_id
         ]
 
     def test_actif_without_candidature_falls_back_on_publication_date(self):

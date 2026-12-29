@@ -3,6 +3,7 @@ from unittest.mock import patch
 from uuid import UUID
 
 import pytest
+from django.db import DatabaseError
 from django.urls import reverse
 from pydantic import HttpUrl
 from referentiel.value_objects.contract_kind import ContractKind
@@ -14,6 +15,7 @@ from referentiel.value_objects.offer_nature import OfferNature
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from config.logger_names import LoggerName
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
@@ -143,12 +145,15 @@ class TestOffersBySourceView:
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert "detail" in response.json()
 
-    def test_returns_error_500(self, authenticated_client_with_source):
+    def test_returns_error_500(self, authenticated_client_with_source, caplog):
         with patch.object(
-            OfferModel.objects, "by_source", side_effect=Exception("db error")
+            OfferModel.objects, "by_source", side_effect=DatabaseError("db error")
         ):
             response = authenticated_client_with_source.get(URL)
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        [record] = [r for r in caplog.records if r.name == LoggerName.INGESTION.value]
+        assert record.getMessage() == "OffersBySourceView: unexpected error"
+        assert record.exc_info[0] is DatabaseError
 
 
 class TestOffersBySourceViewDbVerified:
@@ -190,6 +195,7 @@ class TestOffersBySourceViewDbVerified:
                 "nature_offre": None,
                 "type_contrat": None,
                 "vacance_poste": None,
+                "nombre_postes": 1,
                 "profession": {
                     "referentiel": None,
                     "domaine": None,
@@ -245,7 +251,8 @@ class TestOffersBySourceViewDbVerified:
             job_vacancy_date=datetime(2024, 7, 1, tzinfo=UTC),
             offer_nature=OfferNature.TERRITORIAL.value,
             contract_kind=ContractKind.CDD_CDI.name,
-            job_vacancy="1",
+            job_vacancy="VACANT",
+            position_count=3,
             offer_url=HttpUrl("https://exemple.gouv.fr/offres/e2e-1"),
             application_url=HttpUrl("https://exemple.gouv.fr/candidature/e2e-1"),
             location_label="Paris",
@@ -256,8 +263,8 @@ class TestOffersBySourceViewDbVerified:
             contacts=[
                 {
                     "role": "principal",
-                    "texte": "Jean Dupont : jean.dupont@example.gouv.fr",
-                    "emails": ["jean.dupont@example.gouv.fr"],
+                    "texte": "Jean Dupont : jean.dupont@example.com",
+                    "emails": ["jean.dupont@example.com"],
                 }
             ],
             beginning_date=datetime(2024, 6, 1, tzinfo=UTC),
@@ -287,6 +294,7 @@ class TestOffersBySourceViewDbVerified:
                 "nature_offre": offer.offer_nature,
                 "type_contrat": ContractKind.CDD_CDI.value,
                 "vacance_poste": offer.job_vacancy,
+                "nombre_postes": offer.position_count,
                 "profession": {
                     "referentiel": "RMFPv2",
                     "domaine": metier.domaine_fonctionnel_code,
@@ -312,8 +320,8 @@ class TestOffersBySourceViewDbVerified:
                 "contacts": [
                     {
                         "role": "principal",
-                        "texte": "Jean Dupont : jean.dupont@example.gouv.fr",
-                        "emails": ["jean.dupont@example.gouv.fr"],
+                        "texte": "Jean Dupont : jean.dupont@example.com",
+                        "emails": ["jean.dupont@example.com"],
                     }
                 ],
                 "debut_publication": "2024-01-15T00:00:00Z",

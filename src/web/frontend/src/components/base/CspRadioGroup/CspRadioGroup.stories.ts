@@ -196,19 +196,19 @@ export const Sizes: Story = {
       return { sizes, selected }
     },
     template: `
-      <div class="flex flex-row gap-12">
-        <CspRadioGroup
-          v-for="size in sizes"
-          :key="size"
-          v-model="selected"
-          :options="[
-            { value: 'option-1', label: 'Option 1' },
-            { value: 'option-2', label: 'Option 2' },
-            { value: 'option-3', label: 'Option 3' },
-          ]"
-          :size="size"
-        />
-      </div>
+      <StoryExamples direction="row">
+        <StoryExample v-for="size in sizes" :key="size" :label="size">
+          <CspRadioGroup
+            v-model="selected"
+            :options="[
+              { value: 'option-1', label: 'Option 1' },
+              { value: 'option-2', label: 'Option 2' },
+              { value: 'option-3', label: 'Option 3' },
+            ]"
+            :size="size"
+          />
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }

@@ -22,6 +22,12 @@ const testRoutes: RouteRecordRaw[] = [
   { path: '/mal-declare', name: 'mal-declare', component: stub, meta: { tab: 'onglet-inconnu' } },
   { path: '/fiche/:id', name: 'fiche-liste', component: stub, meta: { tab: 'liste' } },
   { path: '/fiche/:id/archives', name: 'fiche-archives', component: stub, meta: { tab: 'archives' } },
+  {
+    path: '/parent',
+    component: stub,
+    meta: { tab: 'liste' },
+    children: [{ path: 'panneau', component: stub, meta: { tab: 'archives' } }],
+  },
 ]
 
 const ROUTE_NAMES_FICHE: Record<Onglet, string> = {
@@ -54,6 +60,11 @@ describe('useRouteTab', () => {
   it('reads the tab from the current route', async () => {
     const { tab } = await mountRouteTab('/demo/archives')
     expect(tab.value).toBe('archives')
+  })
+
+  it('keeps its own tab when a nested route declares a tab of the same name', async () => {
+    const { tab } = await mountRouteTab('/parent/panneau')
+    expect(tab.value).toBe('liste')
   })
 
   it('navigates when the tab is set', async () => {

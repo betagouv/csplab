@@ -7,7 +7,12 @@ from application.recruteur.context_services.candidature_agent_service import (
     CandidatureAgentService,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.tag.models import NoteTagModel
 from infrastructure.django_apps.users.models import UserModel
@@ -50,6 +55,10 @@ def create_note(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
             action=AuditAction.NOTE_ADDED,
-            details={"type": "note", "id": note.id},
+            details={
+                "type": AuditDetailType.NOTE,
+                "id": note.id,
+                "is_private": note.est_privee,
+            },
         )
     return note

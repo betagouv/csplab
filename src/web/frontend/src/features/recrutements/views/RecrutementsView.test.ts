@@ -1,9 +1,10 @@
+import type { AgentSummary } from '@/features/agents/types'
 import { screen } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
 import { ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
-import { RECRUTEMENTS_ACTIFS, RECRUTEMENTS_ARCHIVES } from '@/test/fixtures/recrutements'
+import { RECRUTEMENTS_ACTIFS, RECRUTEMENTS_ARCHIVES, responsable } from '@/test/fixtures/recrutements'
 import { makeUser } from '@/test/fixtures/utilisateur'
 import { equipe, membreUpdate } from '@/test/handlers/equipe-recrutement'
 import {
@@ -44,17 +45,17 @@ describe('recrutementsView', () => {
       tab: 'en cours',
       path: RECRUTEMENTS_PATH,
       intitule: FIRST_RECRUTEMENT.intitule,
-      list: (responsables: { nom: string }[]) => recrutementsActifs([{ ...FIRST_RECRUTEMENT, uuid: RECRUTEMENT_UUID, responsables }]),
+      list: (responsables: AgentSummary[]) => recrutementsActifs([{ ...FIRST_RECRUTEMENT, uuid: RECRUTEMENT_UUID, responsables }]),
     },
     {
       tab: 'terminés',
       path: `${RECRUTEMENTS_PATH}/archives`,
       intitule: FIRST_ARCHIVE.intitule,
-      list: (responsables: { nom: string }[]) => recrutementsArchives([{ ...FIRST_ARCHIVE, uuid: RECRUTEMENT_UUID, responsables }]),
+      list: (responsables: AgentSummary[]) => recrutementsArchives([{ ...FIRST_ARCHIVE, uuid: RECRUTEMENT_UUID, responsables }]),
     },
   ])('removes from the recrutements $tab the responsable who left the équipe', async ({ path, intitule, list }) => {
     server.use(
-      list([{ nom: 'Jeanne Dupont' }]),
+      list([responsable('Jeanne', 'Dupont')]),
       recrutementDetail({ ...RECRUTEMENT_DETAIL, authorized_actions: ['list_recrutement_agents', 'revoke_recrutement_agent'] }),
       membreUpdate(() => server.use(list([]), equipe([]))),
     )

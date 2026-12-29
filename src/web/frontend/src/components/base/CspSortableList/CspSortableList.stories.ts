@@ -16,7 +16,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Liste réordonnable par drag and drop. Accessible via les fonctions `moveUp`/`moveDown` exposées dans le slot.',
+        component: 'Liste réordonnable par drag and drop. Accessible via les fonctions `moveUp`/`moveDown` exposées dans les slots `item` et `item-actions`. Le slot `item-actions` place les actions de chaque élément à droite.',
       },
     },
   },
@@ -151,7 +151,7 @@ export const Default: Story = {
         @reorder="onReorder"
       >
         <template #item="{ item }">
-          <span style="flex: 1;">{{ item.label }}</span>
+          <span>{{ item.label }}</span>
         </template>
       </CspSortableList>
     `,
@@ -202,7 +202,7 @@ export const WithPinnedItems: Story = {
         @reorder="onReorder"
       >
         <template #item="{ item }">
-          <span style="flex: 1;">{{ item.label }}</span>
+          <span>{{ item.label }}</span>
         </template>
       </CspSortableList>
     `,
@@ -259,8 +259,10 @@ export const WithActions: Story = {
         :get-item-label="getItemLabel"
         @reorder="onReorder"
       >
-        <template #item="{ item, canMoveUp, canMoveDown, moveUp, moveDown }">
-          <span style="flex: 1;">{{ item.label }}</span>
+        <template #item="{ item }">
+          <span>{{ item.label }}</span>
+        </template>
+        <template #item-actions="{ item, canMoveUp, canMoveDown, moveUp, moveDown }">
           <CspDropdownMenu
             :sections="getMenuSections(canMoveUp, canMoveDown, moveUp, moveDown, item.id)"
             side="bottom"

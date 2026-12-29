@@ -1,6 +1,7 @@
 import pytest
 
 from application.ingestion.services.offer_references import (
+    duplicated_references,
     format_reference,
     is_generated_reference,
     unknown_generated_references,
@@ -54,3 +55,16 @@ def test_unknown_generated_references(db):
 def test_no_query_without_generated_reference(db, django_assert_num_queries):
     with django_assert_num_queries(0):
         assert unknown_generated_references(None, ["REF-001", "auto"]) == set()
+
+
+@pytest.mark.parametrize(
+    "references,expected",
+    [
+        (["REF-001", "REF-002"], set()),
+        (["REF-001", "REF-002", "REF-001", "REF-001"], {"REF-001"}),
+        (["REF-001", "ref-001"], set()),
+        ([], set()),
+    ],
+)
+def test_duplicated_references(references, expected):
+    assert duplicated_references(references) == expected

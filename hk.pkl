@@ -38,7 +38,12 @@ hooks {
   ["pre-commit"] {
     fix = true
     stash = "git"
-    steps = linters
+    steps {
+      ...linters
+      ["personal-data"] {
+        check = "python3 .github/scripts/check_personal_data.py"
+      }
+    }
   }
   ["commit-msg"] {
     steps {

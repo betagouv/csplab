@@ -1,6 +1,6 @@
 import logging
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from config.logger_names import LoggerName
 from infrastructure.factories.seed_recruteur_datas import seed_recruteur_datas
@@ -26,6 +26,8 @@ class Command(BaseCommand):
         suffix = " (--force activé)" if force else ""
         self.logger.info("Seeding recruteur data...%s", suffix)
         context = seed_recruteur_datas(force=force)
+        if context["status"] == "production":
+            raise CommandError("Seed refusé en production (SCALEWAY_ENV=prod).")
         if context.get("status") == "already_seeded":
             self.logger.warning("⚠️  Data already seeded, skipping.")
         else:

@@ -3,6 +3,8 @@ from collections import Counter
 from http import HTTPStatus
 
 import pytest
+import time_machine
+from django.conf import settings
 from django.test import Client
 from django.urls import reverse
 from dsfr.models import DsfrConfig
@@ -113,6 +115,18 @@ class TestApiChangelogView:
         checked = [t["value"] for t in response.context["types"] if t["checked"]]
         assert checked == ["retire"]
 
+    @time_machine.travel("2027-06-30T12:00:00+02:00")
+    def test_filters_upcoming_deprecations(self, db, client: Client):
+        response = client.get(
+            reverse("pages:api_changelog"), {"depreciation": "a_venir"}
+        )
+
+        content = response.content.decode()
+        assert 0 < response.context["count"] < response.context["total"]
+        assert 'id="3054-fin-oui-non-vacance-poste"' in content
+        assert 'href="/api/changelog.json?depreciation=a_venir"' in content
+        assert re.search(r'id="depreciation"[^>]*checked', content)
+
     @pytest.mark.parametrize(
         "query", [{"depuis": "hier"}, {"route": "GET /api/v1/zzz-injecte"}]
     )
@@ -138,6 +152,14 @@ class TestApiChangelogView:
         assert checked == ["retire"]
         assert "Valeur de filtre ignorée" in content
         assert "zzz-injecte" not in content
+
+
+@pytest.mark.parametrize("url", ["/pages/guide_api", "/api/guide.md"])
+def test_api_guide_links_to_tchap(db, client: Client, url):
+    content = client.get(url).content.decode()
+
+    assert settings.CSPLAB_TCHAP_URL in content
+    assert "{{CSPLAB_TCHAP_URL}}" not in content
 
 
 def test_llms_txt_lists_the_api_documents(db, client: Client):

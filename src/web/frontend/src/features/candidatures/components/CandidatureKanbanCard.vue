@@ -29,12 +29,12 @@ const route = useRoute()
 
 const panelLocation = computed(() => ({
   name: CANDIDATURE_PANEL_ROUTE_NAMES.kanban.tabs.candidature,
-  params: { ...route.params, candidatureUuid: props.candidature.uuid },
+  params: { candidatureUuid: props.candidature.uuid },
 }))
 
 const messagesLocation = computed(() => ({
   name: CANDIDATURE_PANEL_ROUTE_NAMES.kanban.tabs.messages,
-  params: { ...route.params, candidatureUuid: props.candidature.uuid },
+  params: { candidatureUuid: props.candidature.uuid },
 }))
 
 const isCurrent = computed(() => route.params.candidatureUuid === props.candidature.uuid)

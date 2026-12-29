@@ -8,7 +8,12 @@ from application.recruteur.context_services.candidature_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.tag_errors import TagNotOnCandidature
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.tag.models import CandidatureTagModel, TagModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -46,7 +51,7 @@ def remove_candidature_tag(
             object_id=candidature_id,
             action=AuditAction.CANDIDATURE_TAG_DETACHED,
             details={
-                "type": "tag",
+                "type": AuditDetailType.TAG,
                 "id": tag_id,
                 "name": TagModel.objects.by_id(organisme_id, tag_id)
                 .values_list("name", flat=True)

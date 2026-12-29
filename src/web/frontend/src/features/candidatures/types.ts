@@ -19,8 +19,6 @@ export type ChangerEtapeResultat = components['schemas']['ChangerEtapeResultat']
 
 export type MotifRefus = components['schemas']['MotifRefusEnum']
 
-export type MotifRefusOption = components['schemas']['MotifRefus'] & { value: MotifRefus }
-
 export type DocumentListe = components['schemas']['DocumentListe']
 
 export type PaginatedDocumentListeList = components['schemas']['PaginatedDocumentListeList']
@@ -34,8 +32,6 @@ export type CreateNotePayload = components['schemas']['CreateNote']
 export type UpdateNotePayload = Required<components['schemas']['PatchedUpdateNote']>
 
 export type NoteVisibilitePayload = components['schemas']['NoteVisibilite']
-
-export type Activite = components['schemas']['AuditLog']
 
 export type PaginatedActiviteList = components['schemas']['PaginatedAuditLogList']
 

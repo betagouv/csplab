@@ -1,9 +1,10 @@
 import type { QueryCache } from '@pinia/colada'
-import type { OrganismesPageParams } from './types'
-import type { OrganismeParams } from '@/api/params'
+import type { OrganismeActivitiesParams, OrganismesPageParams } from './types'
+import type { OrganismeAgentParams, OrganismeParams } from '@/api/params'
 import { defineQueryOptions } from '@pinia/colada'
 import { organismeKeys } from '@/api/queryKeys'
-import { getOrganismeAgents, getOrganismesPage, searchOrganismes } from './api'
+import { isPageOfSameList } from '@/features/activities/utils/previousPage'
+import { getOrganismeActivities, getOrganismeAgents, getOrganismesPage, getSoleResponsableRecrutements, searchOrganismes } from './api'
 
 export const organismesPageQuery = defineQueryOptions((params: OrganismesPageParams) => {
   return {
@@ -27,6 +28,15 @@ export const organismeAgentsQuery = defineQueryOptions((params: OrganismeParams)
   }
 })
 
+export const soleResponsableRecrutementsQuery = defineQueryOptions((params: OrganismeAgentParams) => {
+  return {
+    key: organismeKeys.soleResponsableRecrutements(params),
+    query: () => getSoleResponsableRecrutements(params),
+    // the teams change from the recrutement pages, so the check runs each time the dialog opens
+    staleTime: 0,
+  }
+})
+
 export function invalidateOrganisme(queryCache: QueryCache, params: OrganismeParams) {
   return Promise.all([
     queryCache.invalidateQueries({ key: organismeKeys.list() }),
@@ -34,3 +44,14 @@ export function invalidateOrganisme(queryCache: QueryCache, params: OrganismePar
     queryCache.invalidateQueries({ key: organismeKeys.agents(params) }),
   ])
 }
+
+export const organismeActivitiesQuery = defineQueryOptions((params: OrganismeActivitiesParams) => {
+  const key = organismeKeys.activitiesPage(params)
+  return {
+    key,
+    query: () => getOrganismeActivities(params),
+    // any action adds a line, so the history is fetched each time it opens
+    staleTime: 0,
+    placeholderData: (previous, previousEntry) => isPageOfSameList(key, previousEntry?.key) ? previous : undefined,
+  }
+})

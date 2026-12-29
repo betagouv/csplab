@@ -99,7 +99,7 @@ class CreateOrganismeAdminForm(forms.ModelForm):
 class OrganismeAgentInline(ReadOnlyInlineMixin, admin.TabularInline):
     model = OrganismeAgentModel
     fk_name = "organisme"
-    fields = ("agent", "role", "created_at")
+    fields = ("agent", "role", "offre_role", "created_at")
     extra = 0
 
 

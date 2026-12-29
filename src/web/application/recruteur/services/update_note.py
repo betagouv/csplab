@@ -8,7 +8,12 @@ from application.recruteur.context_services.candidature_agent_service import (
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.note_errors import NoteIntrouvable
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -49,14 +54,22 @@ def update_note(
         if est_privee is not None:
             note.est_privee = est_privee
         note.save(update_fields=["message", "est_privee", "updated_at"])
+        if note.est_privee == was_private:
+            action = AuditAction.NOTE_EDITED
+        elif note.est_privee:
+            action = AuditAction.NOTE_UNSHARED
+        else:
+            action = AuditAction.NOTE_SHARED
         log_action(
             actor_id=utilisateur.username,
             actor_type=ActorType.AGENT,
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature_id,
-            action=AuditAction.NOTE_SHARED
-            if was_private and not note.est_privee
-            else AuditAction.NOTE_EDITED,
-            details={"type": "note", "id": note.id},
+            action=action,
+            details={
+                "type": AuditDetailType.NOTE,
+                "id": note.id,
+                "is_private": note.est_privee,
+            },
         )
     return note

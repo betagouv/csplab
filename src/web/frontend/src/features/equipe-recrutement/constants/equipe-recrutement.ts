@@ -1,11 +1,6 @@
 import type { RecrutementRole } from '../types'
 import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
-
-export const RECRUTEMENT_ROLE_LABELS: Record<RecrutementRole, string> = {
-  responsable: 'Responsable',
-  recruteur: 'Recruteur',
-  contributeur: 'Contributeur',
-}
+import { RECRUTEMENT_ROLE_LABELS } from '@/features/agents/constants/agent'
 
 const RECRUTEMENT_ROLE_HINTS: Record<RecrutementRole, string> = {
   responsable: 'Pilote ce recrutement. Il configure les étapes de recrutement, constitue l\'équipe et dispose de tous les droits sur le traitement des candidatures.',

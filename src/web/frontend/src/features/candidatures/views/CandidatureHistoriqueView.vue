@@ -3,9 +3,11 @@ import type { CandidatureParams } from '@/api/params'
 import { computed } from 'vue'
 import CspSkeleton from '@/components/base/CspSkeleton/CspSkeleton.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
+import ActivityList from '@/features/activities/components/ActivityList.vue'
 import { pluralize } from '@/utils/format'
-import CandidatureActivitesList from '../components/CandidatureActivitesList.vue'
+import { useActivityLinkScope } from '../composables/useActivityLinkScope'
 import { useCandidatureActivites } from '../composables/useCandidatureActivites'
+import { ACTIVITIES_EMPTY_TITLE } from '../constants/candidature'
 
 const props = defineProps<{
   candidature: CandidatureParams
@@ -13,9 +15,11 @@ const props = defineProps<{
 
 const HISTORIQUE_SKELETON_COUNT = 5
 
-const { activites, total, pending, error } = useCandidatureActivites(() => props.candidature)
+const { activites, total, motifLabels, pending, error } = useCandidatureActivites(() => props.candidature)
 
 const showSkeleton = useMinimumPending(pending)
+
+const { scope } = useActivityLinkScope(() => props.candidature)
 
 const title = computed(() => `${total.value} ${pluralize(total.value, 'activité récente', 'activités récentes')}`)
 </script>
@@ -34,11 +38,15 @@ const title = computed(() => `${total.value} ${pluralize(total.value, 'activité
     >
       {{ title }}
     </h3>
-    <CandidatureActivitesList
-      :activites="activites"
+    <ActivityList
+      :activities="activites"
       :pending="showSkeleton"
       :error="error"
       :skeleton-count="HISTORIQUE_SKELETON_COUNT"
+      :empty-title="ACTIVITIES_EMPTY_TITLE"
+      context="candidature"
+      :scope="scope"
+      :motif-labels="motifLabels"
     />
   </section>
 </template>

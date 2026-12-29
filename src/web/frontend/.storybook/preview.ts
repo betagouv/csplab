@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/vue3'
 import { setup } from '@storybook/vue3'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import StoryExample from '../src/stories/StoryExample.vue'
+import StoryExamples from '../src/stories/StoryExamples.vue'
 import '../src/app/icons'
 import '../src/styles/index.css'
 import './storybook.css'
@@ -12,6 +14,8 @@ const storybookRouter = createRouter({
 
 setup((app) => {
   app.use(storybookRouter)
+  app.component('StoryExamples', StoryExamples)
+  app.component('StoryExample', StoryExample)
 })
 
 function applyTheme(theme: string) {
@@ -52,7 +56,7 @@ const preview: Preview = {
           'Système de design',
           [
             'Introduction',
-            'DDR',
+            'UIDR',
           ],
           'Fondations',
           'Éléments',

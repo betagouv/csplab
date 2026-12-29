@@ -134,14 +134,14 @@ export const States: Story = {
       return { unchecked, checked }
     },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <StoryExamples>
         <CspSwitch v-model="unchecked" label="Non activé" />
         <CspSwitch v-model="checked" label="Activé" />
         <CspSwitch :model-value="false" :disabled="true" label="Non modifiable" />
         <CspSwitch :model-value="true" :disabled="true" label="Non modifiable activé" />
         <CspSwitch :model-value="false" :error="true" label="Erreur" />
         <CspSwitch :model-value="true" :error="true" label="Erreur activé" />
-      </div>
+      </StoryExamples>
     `,
   }),
   parameters: {
@@ -159,20 +159,17 @@ export const Sizes: Story = {
       return { a, b, c }
     },
     template: `
-      <div style="display: flex; gap: 3rem; align-items: flex-start;">
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; color: var(--text-mention-grey);">sm</span>
+      <StoryExamples direction="row">
+        <StoryExample label="sm">
           <CspSwitch v-model="a" label="Option" size="sm" />
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; color: var(--text-mention-grey);">md</span>
+        </StoryExample>
+        <StoryExample label="md">
           <CspSwitch v-model="b" label="Option" size="md" />
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; color: var(--text-mention-grey);">lg</span>
+        </StoryExample>
+        <StoryExample label="lg">
           <CspSwitch v-model="c" label="Option" size="lg" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: {

@@ -56,8 +56,8 @@ describe('useEtapeChangeMutation', () => {
     })
     server.use(candidatureListe(CANDIDATURE_LISTE, () => reloading))
 
-    const first = context.changeEtape({ etapeCibleUuid: ETAPE_ENTRETIEN, candidatureUuids: [CANDIDATURE_ALICE] }, [CANDIDAT_ALICE])
-    const second = context.changeEtape({ etapeCibleUuid: ETAPE_REFUS, candidatureUuids: [CANDIDATURE_BRUNO] }, [CANDIDAT_BRUNO])
+    const first = context.changeEtape({ etapeCibleUuid: ETAPE_ENTRETIEN, candidatureUuids: [CANDIDATURE_ALICE] }, { candidats: [CANDIDAT_ALICE] })
+    const second = context.changeEtape({ etapeCibleUuid: ETAPE_REFUS, candidatureUuids: [CANDIDATURE_BRUNO] }, { candidats: [CANDIDAT_BRUNO] })
     await vi.waitFor(() => expect(answers.size).toBe(2))
     answers.get(ETAPE_ENTRETIEN)?.()
 
@@ -85,7 +85,7 @@ describe('useEtapeChangeMutation', () => {
     })
     await vi.waitFor(() => expect(loads).toHaveBeenCalledOnce())
 
-    await context.changeEtape({ etapeCibleUuid: ETAPE_ENTRETIEN, candidatureUuids: [CANDIDATURE_ALICE] }, [CANDIDAT_ALICE])
+    await context.changeEtape({ etapeCibleUuid: ETAPE_ENTRETIEN, candidatureUuids: [CANDIDATURE_ALICE] }, { candidats: [CANDIDAT_ALICE] })
 
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })

@@ -581,8 +581,28 @@ paths:
   /recruteur/organismes/{organisme_uuid}/logs:
     get:
       operationId: recruteur_organismes_logs_list
-      summary: Journal d'activité d'un organisme et de ses recrutements
+      summary: Journal d'activité d'un organisme, ses offres et ses recrutements
       parameters:
+      - in: query
+        name: event_type
+        schema:
+          type: array
+          items:
+            enum:
+            - candidature_etapes
+            - messages
+            - notes_documents
+            - tags
+            - members
+            - settings
+            type: string
+            description: |-
+              * `candidature_etapes` - Étapes des candidatures
+              * `messages` - Messages
+              * `notes_documents` - Notes et documents
+              * `tags` - Étiquettes
+              * `members` - Membres et accès
+              * `settings` - Paramétrage
       - name: limit
         required: false
         in: query
@@ -675,7 +695,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericError'
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
           description: ''
           headers:
             X-RateLimit-Limit:
@@ -697,6 +721,120 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}/logs:
+    get:
+      operationId: recruteur_organismes_offres_logs_list
+      summary: Historique d'activité d'une offre
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: path
+        name: offre_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          description: Non authentifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          description: Accès refusé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          description: Ressource introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Trop de requêtes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          description: Erreur inattendue.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
             X-RateLimit-Remaining:
@@ -974,12 +1112,129 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
         '400':
           description: Données envoyées invalides.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          description: Non authentifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          description: Accès refusé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          description: Ressource introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Trop de requêtes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          description: Erreur inattendue.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/parametres/agents/{agent_uuid}/recrutements-sole-responsable:
+    get:
+      operationId: recruteur_organismes_parametres_agents_recrutements_sole_responsable_list
+      summary: Recrutements actifs dont un agent est le seul responsable
+      parameters:
+      - in: path
+        name: agent_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SoleResponsableRecrutement'
+          description: ''
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5491,6 +5746,26 @@ paths:
       operationId: recruteur_organismes_recrutements_logs_list
       summary: Journal d'activité d'un recrutement et de ses candidatures
       parameters:
+      - in: query
+        name: event_type
+        schema:
+          type: array
+          items:
+            enum:
+            - candidature_etapes
+            - messages
+            - notes_documents
+            - tags
+            - members
+            - settings
+            type: string
+            description: |-
+              * `candidature_etapes` - Étapes des candidatures
+              * `messages` - Messages
+              * `notes_documents` - Notes et documents
+              * `tags` - Étiquettes
+              * `members` - Membres et accès
+              * `settings` - Paramétrage
       - name: limit
         required: false
         in: query
@@ -5589,7 +5864,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericError'
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
           description: ''
           headers:
             X-RateLimit-Limit:
@@ -6580,6 +6859,16 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Reset'
 components:
   schemas:
+    ActorTypeEnum:
+      enum:
+      - agent
+      - candidat
+      - systeme
+      type: string
+      description: |-
+        * `agent` - Agent
+        * `candidat` - Candidat
+        * `systeme` - Système
     AddTag:
       type: object
       properties:
@@ -6625,10 +6914,14 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         poste:
           type: string
         role:
           $ref: '#/components/schemas/RoleEnum'
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
         date_derniere_activite:
           type: string
           format: date-time
@@ -6645,7 +6938,9 @@ components:
       - date_derniere_activite
       - email
       - nom
+      - offre_role
       - organisme_id
+      - pending
       - poste
       - prenom
       - role
@@ -6672,6 +6967,27 @@ components:
       - nom
       - prenom
       - uuid
+    AgentSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        email:
+          type: string
+          format: email
+        pending:
+          type: boolean
+      required:
+      - email
+      - nom
+      - pending
+      - prenom
+      - uuid
     ApiError:
       type: object
       properties:
@@ -6688,57 +7004,129 @@ components:
       required:
       - code
       - message
+    AuditDetailTypeEnum:
+      enum:
+      - tag
+      - agent
+      - etape
+      - note
+      - message
+      - document
+      - conversation
+      type: string
+      description: |-
+        * `tag` - Étiquette
+        * `agent` - Membre
+        * `etape` - Étape
+        * `note` - Note
+        * `message` - Message
+        * `document` - Document
+        * `conversation` - Conversation
     AuditLog:
       type: object
       properties:
         utilisateur_id:
           type: string
           format: uuid
+          nullable: true
         utilisateur_prenom:
           type: string
         utilisateur_nom:
           type: string
+        actor_type:
+          $ref: '#/components/schemas/ActorTypeEnum'
         occurred_at:
           type: string
           format: date-time
         event_name:
-          type: string
-          maxLength: 255
-        type:
-          type: string
-          nullable: true
-        related_type:
-          type: string
-          nullable: true
-        name:
-          type: string
-          nullable: true
+          $ref: '#/components/schemas/EventNameEnum'
         object_type:
           $ref: '#/components/schemas/ObjectTypeEnum'
         object_id:
           type: string
           format: uuid
         details:
-          type: object
-          additionalProperties: {}
+          $ref: '#/components/schemas/AuditLogDetails'
         candidat_prenom:
           type: string
         candidat_nom:
           type: string
+        membre_prenom:
+          type: string
+        membre_nom:
+          type: string
+        document_name:
+          type: string
+        conversation_subject:
+          type: string
+        recrutement_title:
+          type: string
+        offre_title:
+          type: string
+        is_note_accessible:
+          type: boolean
       required:
+      - actor_type
       - candidat_nom
       - candidat_prenom
+      - conversation_subject
       - details
+      - document_name
       - event_name
-      - name
+      - is_note_accessible
+      - membre_nom
+      - membre_prenom
       - object_id
       - object_type
       - occurred_at
-      - related_type
-      - type
+      - offre_title
+      - recrutement_title
       - utilisateur_id
       - utilisateur_nom
       - utilisateur_prenom
+    AuditLogDetails:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AuditDetailTypeEnum'
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        related_type:
+          $ref: '#/components/schemas/RelatedTypeEnum'
+        related_id:
+          type: string
+        role:
+          type: string
+        old_role:
+          type: string
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
+        old_offre_role:
+          type: string
+        old_id:
+          type: string
+        old_name:
+          type: string
+        old_color:
+          type: string
+        changed_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangedFieldsEnum'
+        cause:
+          $ref: '#/components/schemas/CauseEnum'
+        is_private:
+          type: boolean
+        rejection_reason:
+          $ref: '#/components/schemas/MotifRefusEnum'
+        old_rejection_reason:
+          type: string
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -6759,6 +7147,7 @@ components:
       - update_organisme
       - list_organisme_agents
       - list_organisme_logs
+      - list_offre_logs
       - search_agent
       - attach_organisme_agent
       - update_organisme_agent
@@ -6807,6 +7196,7 @@ components:
         * `update_organisme` - update_organisme
         * `list_organisme_agents` - list_organisme_agents
         * `list_organisme_logs` - list_organisme_logs
+        * `list_offre_logs` - list_offre_logs
         * `search_agent` - search_agent
         * `attach_organisme_agent` - attach_organisme_agent
         * `update_organisme_agent` - update_organisme_agent
@@ -7047,6 +7437,24 @@ components:
         * `candidature` - Candidature
         * `recrutement_agent` - Membre recrutement
         * `note` - Note
+    CauseEnum:
+      enum:
+      - suppression
+      - revocation
+      type: string
+      description: |-
+        * `suppression` - Suppression de l'étiquette
+        * `revocation` - Révocation du membre
+    ChangedFieldsEnum:
+      enum:
+      - nom
+      - versant
+      - gestion_ats
+      type: string
+      description: |-
+        * `nom` - Nom
+        * `versant` - Versant
+        * `gestion_ats` - Gestion dans l'ATS
     ChangerEtapeResultat:
       type: object
       properties:
@@ -7079,6 +7487,8 @@ components:
       - error
       - siret_already_exists
       - agent_already_attached
+      - agent_revoked
+      - own_role_not_modifiable
       type: string
       description: |-
         * `invalid` - invalid
@@ -7096,6 +7506,8 @@ components:
         * `error` - error
         * `siret_already_exists` - siret_already_exists
         * `agent_already_attached` - agent_already_attached
+        * `agent_revoked` - agent_revoked
+        * `own_role_not_modifiable` - own_role_not_modifiable
     ColorEnum:
       enum:
       - vert
@@ -7180,6 +7592,9 @@ components:
     ConversationMessage:
       type: object
       properties:
+        uuid:
+          type: string
+          format: uuid
         content:
           type: string
         author:
@@ -7197,6 +7612,7 @@ components:
       - content
       - created_at
       - documents
+      - uuid
     CreateAgent:
       type: object
       properties:
@@ -7429,6 +7845,98 @@ components:
       - motif_refus_required
       - nom
       - uuid
+    EventNameEnum:
+      enum:
+      - NoteAjoutee
+      - NoteEditee
+      - NotePartagee
+      - NoteUnshared
+      - NoteSupprimee
+      - CandidatureEtiquettePosee
+      - CandidatureEtiquetteRetiree
+      - NoteEtiquettePosee
+      - NoteEtiquetteRetiree
+      - AgentRecrutementEtiquettePosee
+      - AgentRecrutementEtiquetteRetiree
+      - TagCree
+      - TagModifie
+      - TagSupprime
+      - ConversationCreee
+      - MessageCree
+      - DocumentAjoute
+      - CandidatureEtapeModifiee
+      - EtapeCandidaturesChangees
+      - MotifRefusModifie
+      - EtapeAjoutee
+      - EtapeRenommee
+      - EtapeReordonnee
+      - EtapeSupprimee
+      - RecrutementEtapesMisesAJour
+      - RecrutementEtapesReinitialisees
+      - AgentRecrutementAjoute
+      - AgentRecrutementReintegre
+      - AgentRecrutementModifie
+      - AgentRecrutementRoleModifie
+      - AgentRecrutementRevoque
+      - OrganismeCree
+      - OrganismeModifie
+      - OrganismeEtapesInitialises
+      - OrganismeEtapesMisesAJour
+      - OrganismeAgentsConsultes
+      - AgentOrganismeRoleAttache
+      - AgentOrganismeRoleModifie
+      - AgentOrganismeRoleOffreModifie
+      - AgentOrganismeRoleRevoque
+      - ProfilAgentCree
+      - ProfilCandidatCree
+      - CompteApiDesactive
+      - JetonsApiRevoques
+      type: string
+      description: |-
+        * `NoteAjoutee` - Note ajoutée
+        * `NoteEditee` - Note modifiée
+        * `NotePartagee` - Note partagée
+        * `NoteUnshared` - Note rendue personnelle
+        * `NoteSupprimee` - Note supprimée
+        * `CandidatureEtiquettePosee` - Étiquette posée sur la candidature
+        * `CandidatureEtiquetteRetiree` - Étiquette retirée de la candidature
+        * `NoteEtiquettePosee` - Étiquette posée sur la note
+        * `NoteEtiquetteRetiree` - Étiquette retirée de la note
+        * `AgentRecrutementEtiquettePosee` - Étiquette posée sur un agent du recrutement
+        * `AgentRecrutementEtiquetteRetiree` - Étiquette retirée d'un agent du recrutement
+        * `TagCree` - Étiquette créée
+        * `TagModifie` - Étiquette modifiée
+        * `TagSupprime` - Étiquette supprimée
+        * `ConversationCreee` - Conversation créée
+        * `MessageCree` - Message créé
+        * `DocumentAjoute` - Document ajouté
+        * `CandidatureEtapeModifiee` - Étape de la candidature modifiée
+        * `EtapeCandidaturesChangees` - Étape de plusieurs candidatures modifiée
+        * `MotifRefusModifie` - Motif de refus modifié
+        * `EtapeAjoutee` - Étape ajoutée
+        * `EtapeRenommee` - Étape renommée
+        * `EtapeReordonnee` - Étape réordonnée
+        * `EtapeSupprimee` - Étape supprimée
+        * `RecrutementEtapesMisesAJour` - Étapes du recrutement mises à jour
+        * `RecrutementEtapesReinitialisees` - Étapes du recrutement réinitialisées
+        * `AgentRecrutementAjoute` - Agent ajouté au recrutement
+        * `AgentRecrutementReintegre` - Agent réintégré au recrutement
+        * `AgentRecrutementModifie` - Agent du recrutement modifié
+        * `AgentRecrutementRoleModifie` - Rôle de l'agent dans le recrutement modifié
+        * `AgentRecrutementRevoque` - Agent retiré du recrutement
+        * `OrganismeCree` - Organisme créé
+        * `OrganismeModifie` - Organisme modifié
+        * `OrganismeEtapesInitialises` - Étapes de l'organisme initialisées
+        * `OrganismeEtapesMisesAJour` - Étapes de l'organisme mises à jour
+        * `OrganismeAgentsConsultes` - Agents de l'organisme consultés
+        * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
+        * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
+        * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
+        * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+        * `ProfilAgentCree` - Profil agent créé
+        * `ProfilCandidatCree` - Profil candidat créé
+        * `CompteApiDesactive` - Compte API désactivé
+        * `JetonsApiRevoques` - Jetons API révoqués
     GenericError:
       type: object
       properties:
@@ -7561,6 +8069,7 @@ components:
       - organisme
       - recrutement
       - candidature
+      - offre
       - utilisateur
       - legacy
       type: string
@@ -7568,6 +8077,7 @@ components:
         * `organisme` - Organisme
         * `recrutement` - Recrutement
         * `candidature` - Candidature
+        * `offre` - Offre
         * `utilisateur` - Utilisateur
         * `legacy` - Ancien journal
     OffreLocalisation:
@@ -7601,6 +8111,16 @@ components:
       - pays
       - region
       - zone_geographique
+    OffreRoleEnum:
+      enum:
+      - publicateur
+      - redacteur
+      - lecteur
+      type: string
+      description: |-
+        * `publicateur` - publicateur
+        * `redacteur` - redacteur
+        * `lecteur` - lecteur
     Organisme:
       type: object
       properties:
@@ -7631,9 +8151,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7651,7 +8168,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRead:
@@ -7673,9 +8189,6 @@ components:
           readOnly: true
           maxLength: 14
           minLength: 14
-        superviseurs:
-          type: string
-          readOnly: true
         gestion_ats:
           type: boolean
           readOnly: true
@@ -7699,7 +8212,6 @@ components:
       - gestion_ats
       - nom
       - siret
-      - superviseurs
       - uuid
       - versant
     OrganismeRecherche:
@@ -7734,7 +8246,9 @@ components:
           maxLength: 14
           minLength: 14
         superviseurs:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
           readOnly: true
         gestion_ats:
           type: boolean
@@ -8032,6 +8546,8 @@ components:
         email:
           type: string
           format: email
+        pending:
+          type: boolean
         recrutement_role:
           $ref: '#/components/schemas/RecrutementRoleEnum'
         tags:
@@ -8048,6 +8564,7 @@ components:
       - authorized_actions
       - email
       - nom
+      - pending
       - poste
       - prenom
       - recrutement_role
@@ -8189,7 +8706,8 @@ components:
         responsables:
           type: array
           items:
-            $ref: '#/components/schemas/Responsable'
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
         authorized_actions:
           type: array
           items:
@@ -8237,7 +8755,8 @@ components:
         responsables:
           type: array
           items:
-            $ref: '#/components/schemas/Responsable'
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
         authorized_actions:
           type: array
           items:
@@ -8265,13 +8784,18 @@ components:
       - responsables
       - unread_conversations
       - uuid
-    Responsable:
-      type: object
-      properties:
-        nom:
-          type: string
-      required:
-      - nom
+    RelatedTypeEnum:
+      enum:
+      - note
+      - agent
+      - conversation
+      - message
+      type: string
+      description: |-
+        * `note` - Note
+        * `agent` - Membre
+        * `conversation` - Conversation
+        * `message` - Message
     RoleEnum:
       enum:
       - superviseur
@@ -8288,6 +8812,8 @@ components:
           format: uuid
         role:
           $ref: '#/components/schemas/RoleEnum'
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
       required:
       - agent_id
       - role
@@ -8320,6 +8846,17 @@ components:
       required:
       - echecs
       - reussites
+    SoleResponsableRecrutement:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        title:
+          type: string
+      required:
+      - title
+      - uuid
     Tag:
       type: object
       properties:
@@ -8410,6 +8947,8 @@ components:
           format: uuid
         role:
           $ref: '#/components/schemas/RoleEnum'
+        offre_role:
+          $ref: '#/components/schemas/OffreRoleEnum'
         date_revocation:
           type: string
           format: date-time
@@ -8530,6 +9069,7 @@ components:
 x-tagGroups:
 - name: Présentation
   tags:
+  - depreciations
   - changelog
   - contact
 - name: Référence des routes

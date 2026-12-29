@@ -1,3 +1,6 @@
+import pytest
+from django.core.management import CommandError, call_command
+
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.recruteur.models.etape import EtapeModel
 from infrastructure.factories.messagerie.conversation_django_factory import (
@@ -31,6 +34,15 @@ def _annotate_one_volume_candidature():
 
 
 class TestSeedRecruteurVolume:
+    def test_refuses_to_run_in_production(self, db, monkeypatch):
+        seed_recruteur_datas()
+        monkeypatch.setenv("SCALEWAY_ENV", "prod")
+
+        with pytest.raises(CommandError, match="production"):
+            call_command("seed_recruteur_volume", "--force")
+
+        assert not _volume_candidatures().exists()
+
     def test_requires_the_base_seed(self, db):
         assert seed_recruteur_volume() == {"status": "base_missing"}
 

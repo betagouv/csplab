@@ -64,8 +64,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Journal d'activité d'un organisme et de ses recrutements */
+        /** Journal d'activité d'un organisme, ses offres et ses recrutements */
         get: operations["recruteur_organismes_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historique d'activité d'une offre */
+        get: operations["recruteur_organismes_offres_logs_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -87,6 +104,23 @@ export interface paths {
         put: operations["recruteur_organismes_parametres_agents_update"];
         /** Rattacher un agent à un organisme */
         post: operations["recruteur_organismes_parametres_agents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recruteur/organismes/{organisme_uuid}/parametres/agents/{agent_uuid}/recrutements-sole-responsable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recrutements actifs dont un agent est le seul responsable */
+        get: operations["recruteur_organismes_parametres_agents_recrutements_sole_responsable_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -691,6 +725,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `agent` - Agent
+         *     * `candidat` - Candidat
+         *     * `systeme` - Système
+         * @enum {string}
+         */
+        ActorTypeEnum: "agent" | "candidat" | "systeme";
         AddTag: {
             /** Format: uuid */
             tag_uuid: string;
@@ -713,8 +754,10 @@ export interface components {
             prenom: string;
             /** Format: email */
             email: string;
+            pending: boolean;
             poste: string;
             role: components["schemas"]["RoleEnum"];
+            offre_role: components["schemas"]["OffreRoleEnum"];
             /** Format: date-time */
             date_derniere_activite: string | null;
             /** Format: date-time */
@@ -731,6 +774,15 @@ export interface components {
             nom: string;
             intitule_poste: string;
         };
+        AgentSummary: {
+            /** Format: uuid */
+            uuid: string;
+            prenom: string;
+            nom: string;
+            /** Format: email */
+            email: string;
+            pending: boolean;
+        };
         ApiError: {
             code: components["schemas"]["CodeEnum"];
             message: string;
@@ -738,25 +790,60 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /**
+         * @description * `tag` - Étiquette
+         *     * `agent` - Membre
+         *     * `etape` - Étape
+         *     * `note` - Note
+         *     * `message` - Message
+         *     * `document` - Document
+         *     * `conversation` - Conversation
+         * @enum {string}
+         */
+        AuditDetailTypeEnum: "tag" | "agent" | "etape" | "note" | "message" | "document" | "conversation";
         AuditLog: {
             /** Format: uuid */
-            utilisateur_id: string;
+            utilisateur_id: string | null;
             utilisateur_prenom: string;
             utilisateur_nom: string;
+            actor_type: components["schemas"]["ActorTypeEnum"];
             /** Format: date-time */
             occurred_at: string;
-            event_name: string;
-            type: string | null;
-            related_type: string | null;
-            name: string | null;
+            event_name: components["schemas"]["EventNameEnum"];
             object_type: components["schemas"]["ObjectTypeEnum"];
             /** Format: uuid */
             object_id: string;
-            details: {
-                [key: string]: unknown;
-            };
+            details: components["schemas"]["AuditLogDetails"];
             candidat_prenom: string;
             candidat_nom: string;
+            membre_prenom: string;
+            membre_nom: string;
+            document_name: string;
+            conversation_subject: string;
+            recrutement_title: string;
+            offre_title: string;
+            is_note_accessible: boolean;
+        };
+        AuditLogDetails: {
+            type?: components["schemas"]["AuditDetailTypeEnum"];
+            id?: string;
+            name?: string;
+            color?: string;
+            category?: components["schemas"]["CategoryEnum"];
+            related_type?: components["schemas"]["RelatedTypeEnum"];
+            related_id?: string;
+            role?: string;
+            old_role?: string;
+            offre_role?: components["schemas"]["OffreRoleEnum"];
+            old_offre_role?: string;
+            old_id?: string;
+            old_name?: string;
+            old_color?: string;
+            changed_fields?: components["schemas"]["ChangedFieldsEnum"][];
+            cause?: components["schemas"]["CauseEnum"];
+            is_private?: boolean;
+            rejection_reason?: components["schemas"]["MotifRefusEnum"];
+            old_rejection_reason?: string;
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -777,6 +864,7 @@ export interface components {
          *     * `update_organisme` - update_organisme
          *     * `list_organisme_agents` - list_organisme_agents
          *     * `list_organisme_logs` - list_organisme_logs
+         *     * `list_offre_logs` - list_offre_logs
          *     * `search_agent` - search_agent
          *     * `attach_organisme_agent` - attach_organisme_agent
          *     * `update_organisme_agent` - update_organisme_agent
@@ -807,7 +895,7 @@ export interface components {
          *     * `manage_tag_on_member` - manage_tag_on_member
          * @enum {string}
          */
-        AuthorizedActionsEnum: "get_organisme" | "initialize_organisme_steps" | "update_organisme_steps" | "list_recrutements" | "get_recrutement" | "list_recrutement_logs" | "get_candidature" | "list_candidature_logs" | "change_etape_candidatures" | "update_motif_refus" | "get_recrutement_etapes" | "update_recrutement_etapes" | "init_recrutement_etapes" | "create_organisme" | "list_organismes" | "update_organisme" | "list_organisme_agents" | "list_organisme_logs" | "search_agent" | "attach_organisme_agent" | "update_organisme_agent" | "revoke_organisme_agent" | "create_agent" | "list_recrutement_agents" | "add_recrutement_agent" | "update_recrutement_agent" | "revoke_recrutement_agent" | "grant_recrutement_responsable" | "set_recrutements_responsable" | "get_motifs_refus" | "read_document" | "list_documents" | "list_notes" | "create_note" | "update_note" | "delete_note" | "list_conversations" | "read_conversation" | "create_conversation" | "reply_conversation" | "list_tags" | "create_tag" | "update_tag" | "delete_tag" | "manage_tag_on_application" | "manage_tag_on_member";
+        AuthorizedActionsEnum: "get_organisme" | "initialize_organisme_steps" | "update_organisme_steps" | "list_recrutements" | "get_recrutement" | "list_recrutement_logs" | "get_candidature" | "list_candidature_logs" | "change_etape_candidatures" | "update_motif_refus" | "get_recrutement_etapes" | "update_recrutement_etapes" | "init_recrutement_etapes" | "create_organisme" | "list_organismes" | "update_organisme" | "list_organisme_agents" | "list_organisme_logs" | "list_offre_logs" | "search_agent" | "attach_organisme_agent" | "update_organisme_agent" | "revoke_organisme_agent" | "create_agent" | "list_recrutement_agents" | "add_recrutement_agent" | "update_recrutement_agent" | "revoke_recrutement_agent" | "grant_recrutement_responsable" | "set_recrutements_responsable" | "get_motifs_refus" | "read_document" | "list_documents" | "list_notes" | "create_note" | "update_note" | "delete_note" | "list_conversations" | "read_conversation" | "create_conversation" | "reply_conversation" | "list_tags" | "create_tag" | "update_tag" | "delete_tag" | "manage_tag_on_application" | "manage_tag_on_member";
         Candidat: {
             /** Format: uuid */
             uuid: string;
@@ -897,6 +985,19 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "candidature" | "recrutement_agent" | "note";
+        /**
+         * @description * `suppression` - Suppression de l'étiquette
+         *     * `revocation` - Révocation du membre
+         * @enum {string}
+         */
+        CauseEnum: "suppression" | "revocation";
+        /**
+         * @description * `nom` - Nom
+         *     * `versant` - Versant
+         *     * `gestion_ats` - Gestion dans l'ATS
+         * @enum {string}
+         */
+        ChangedFieldsEnum: "nom" | "versant" | "gestion_ats";
         ChangerEtapeResultat: {
             reussites: string[];
             echecs: components["schemas"]["CandidatureEchec"][];
@@ -917,9 +1018,11 @@ export interface components {
          *     * `error` - error
          *     * `siret_already_exists` - siret_already_exists
          *     * `agent_already_attached` - agent_already_attached
+         *     * `agent_revoked` - agent_revoked
+         *     * `own_role_not_modifiable` - own_role_not_modifiable
          * @enum {string}
          */
-        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached";
+        CodeEnum: "invalid" | "not_authenticated" | "authentication_failed" | "permission_denied" | "csrf_failed" | "not_found" | "method_not_allowed" | "not_acceptable" | "unsupported_media_type" | "parse_error" | "throttled" | "server_error" | "error" | "siret_already_exists" | "agent_already_attached" | "agent_revoked" | "own_role_not_modifiable";
         /**
          * @description * `vert` - Vert
          *     * `menthe` - Menthe
@@ -956,6 +1059,8 @@ export interface components {
             taille: number;
         };
         ConversationMessage: {
+            /** Format: uuid */
+            uuid: string;
             content: string;
             author: string;
             /** Format: date-time */
@@ -1049,6 +1154,54 @@ export interface components {
             readonly categorie: components["schemas"]["CategorieEnum"];
             readonly motif_refus_required: boolean;
         };
+        /**
+         * @description * `NoteAjoutee` - Note ajoutée
+         *     * `NoteEditee` - Note modifiée
+         *     * `NotePartagee` - Note partagée
+         *     * `NoteUnshared` - Note rendue personnelle
+         *     * `NoteSupprimee` - Note supprimée
+         *     * `CandidatureEtiquettePosee` - Étiquette posée sur la candidature
+         *     * `CandidatureEtiquetteRetiree` - Étiquette retirée de la candidature
+         *     * `NoteEtiquettePosee` - Étiquette posée sur la note
+         *     * `NoteEtiquetteRetiree` - Étiquette retirée de la note
+         *     * `AgentRecrutementEtiquettePosee` - Étiquette posée sur un agent du recrutement
+         *     * `AgentRecrutementEtiquetteRetiree` - Étiquette retirée d'un agent du recrutement
+         *     * `TagCree` - Étiquette créée
+         *     * `TagModifie` - Étiquette modifiée
+         *     * `TagSupprime` - Étiquette supprimée
+         *     * `ConversationCreee` - Conversation créée
+         *     * `MessageCree` - Message créé
+         *     * `DocumentAjoute` - Document ajouté
+         *     * `CandidatureEtapeModifiee` - Étape de la candidature modifiée
+         *     * `EtapeCandidaturesChangees` - Étape de plusieurs candidatures modifiée
+         *     * `MotifRefusModifie` - Motif de refus modifié
+         *     * `EtapeAjoutee` - Étape ajoutée
+         *     * `EtapeRenommee` - Étape renommée
+         *     * `EtapeReordonnee` - Étape réordonnée
+         *     * `EtapeSupprimee` - Étape supprimée
+         *     * `RecrutementEtapesMisesAJour` - Étapes du recrutement mises à jour
+         *     * `RecrutementEtapesReinitialisees` - Étapes du recrutement réinitialisées
+         *     * `AgentRecrutementAjoute` - Agent ajouté au recrutement
+         *     * `AgentRecrutementReintegre` - Agent réintégré au recrutement
+         *     * `AgentRecrutementModifie` - Agent du recrutement modifié
+         *     * `AgentRecrutementRoleModifie` - Rôle de l'agent dans le recrutement modifié
+         *     * `AgentRecrutementRevoque` - Agent retiré du recrutement
+         *     * `OrganismeCree` - Organisme créé
+         *     * `OrganismeModifie` - Organisme modifié
+         *     * `OrganismeEtapesInitialises` - Étapes de l'organisme initialisées
+         *     * `OrganismeEtapesMisesAJour` - Étapes de l'organisme mises à jour
+         *     * `OrganismeAgentsConsultes` - Agents de l'organisme consultés
+         *     * `AgentOrganismeRoleAttache` - Agent rattaché à l'organisme
+         *     * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
+         *     * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
+         *     * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+         *     * `ProfilAgentCree` - Profil agent créé
+         *     * `ProfilCandidatCree` - Profil candidat créé
+         *     * `CompteApiDesactive` - Compte API désactivé
+         *     * `JetonsApiRevoques` - Jetons API révoqués
+         * @enum {string}
+         */
+        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleOffreModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
         GenericError: {
             error: string;
         };
@@ -1110,11 +1263,12 @@ export interface components {
          * @description * `organisme` - Organisme
          *     * `recrutement` - Recrutement
          *     * `candidature` - Candidature
+         *     * `offre` - Offre
          *     * `utilisateur` - Utilisateur
          *     * `legacy` - Ancien journal
          * @enum {string}
          */
-        ObjectTypeEnum: "organisme" | "recrutement" | "candidature" | "utilisateur" | "legacy";
+        ObjectTypeEnum: "organisme" | "recrutement" | "candidature" | "offre" | "utilisateur" | "legacy";
         OffreLocalisation: {
             zone_geographique: string;
             pays: string;
@@ -1126,6 +1280,13 @@ export interface components {
             /** Format: double */
             longitude: number | null;
         };
+        /**
+         * @description * `publicateur` - publicateur
+         *     * `redacteur` - redacteur
+         *     * `lecteur` - lecteur
+         * @enum {string}
+         */
+        OffreRoleEnum: "publicateur" | "redacteur" | "lecteur";
         Organisme: {
             nom: string;
             siret: string;
@@ -1136,7 +1297,6 @@ export interface components {
             readonly nom: string;
             readonly versant: components["schemas"]["VersantEnum"];
             readonly siret: string;
-            readonly superviseurs: string;
             readonly gestion_ats: boolean;
             /** Format: date-time */
             readonly date_derniere_activite: string;
@@ -1149,7 +1309,6 @@ export interface components {
             readonly nom: string;
             readonly versant: components["schemas"]["VersantEnum"];
             readonly siret: string;
-            readonly superviseurs: string;
             readonly gestion_ats: boolean;
             /** Format: date-time */
             readonly date_derniere_activite: string;
@@ -1169,7 +1328,7 @@ export interface components {
             nom: string;
             versant: components["schemas"]["VersantEnum"];
             siret: string;
-            readonly superviseurs: string;
+            readonly superviseurs: components["schemas"]["AgentSummary"][];
             gestion_ats: boolean;
             /** Format: date-time */
             date_derniere_activite: string;
@@ -1349,6 +1508,7 @@ export interface components {
             poste: string;
             /** Format: email */
             email: string;
+            pending: boolean;
             recrutement_role: components["schemas"]["RecrutementRoleEnum"];
             readonly tags: components["schemas"]["Tag"][];
             readonly authorized_actions: components["schemas"]["AuthorizedActionsEnum"][];
@@ -1409,7 +1569,7 @@ export interface components {
             intitule: string;
             reference_csp: string;
             nature_offre: (components["schemas"]["NatureOffreEnum"] | components["schemas"]["NullEnum"]) | null;
-            responsables: components["schemas"]["Responsable"][];
+            readonly responsables: components["schemas"]["AgentSummary"][];
             readonly authorized_actions: components["schemas"]["AuthorizedActionsEnum"][];
             /** Format: date-time */
             date_publication: string;
@@ -1424,7 +1584,7 @@ export interface components {
             intitule: string;
             reference_csp: string;
             nature_offre: (components["schemas"]["NatureOffreEnum"] | components["schemas"]["NullEnum"]) | null;
-            responsables: components["schemas"]["Responsable"][];
+            readonly responsables: components["schemas"]["AgentSummary"][];
             readonly authorized_actions: components["schemas"]["AuthorizedActionsEnum"][];
             /** Format: date-time */
             date_archivage: string;
@@ -1432,9 +1592,14 @@ export interface components {
             recrute: string | null;
             candidatures: components["schemas"]["CandidaturesTotal"];
         };
-        Responsable: {
-            nom: string;
-        };
+        /**
+         * @description * `note` - Note
+         *     * `agent` - Membre
+         *     * `conversation` - Conversation
+         *     * `message` - Message
+         * @enum {string}
+         */
+        RelatedTypeEnum: "note" | "agent" | "conversation" | "message";
         /**
          * @description * `superviseur` - superviseur
          *     * `agent` - agent
@@ -1445,6 +1610,7 @@ export interface components {
             /** Format: uuid */
             agent_id: string;
             role: components["schemas"]["RoleEnum"];
+            offre_role?: components["schemas"]["OffreRoleEnum"];
         };
         SetRecrutementsResponsable: {
             recrutement_ids: string[];
@@ -1454,6 +1620,11 @@ export interface components {
         SetRecrutementsResponsableResultat: {
             reussites: string[];
             echecs: components["schemas"]["RecrutementEchec"][];
+        };
+        SoleResponsableRecrutement: {
+            /** Format: uuid */
+            uuid: string;
+            title: string;
         };
         Tag: {
             /** Format: uuid */
@@ -1492,6 +1663,7 @@ export interface components {
             /** Format: uuid */
             agent_id: string;
             role: components["schemas"]["RoleEnum"];
+            offre_role?: components["schemas"]["OffreRoleEnum"];
             /** Format: date-time */
             date_revocation?: string;
         };
@@ -2041,6 +2213,7 @@ export interface operations {
     recruteur_organismes_logs_list: {
         parameters: {
             query?: {
+                event_type?: ("candidature_etapes" | "messages" | "notes_documents" | "tags" | "members" | "settings")[];
                 /** @description Nombre de résultats à retourner par page. */
                 limit?: number;
                 /** @description Un numéro de page de l'ensemble des résultats. */
@@ -2073,7 +2246,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
             401: {
@@ -2134,6 +2309,97 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GenericError"];
+                };
+            };
+        };
+    };
+    recruteur_organismes_offres_logs_list: {
+        parameters: {
+            query?: {
+                /** @description Nombre de résultats à retourner par page. */
+                limit?: number;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                offre_uuid: string;
+                organisme_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAuditLogList"];
+                };
+            };
+            /** @description Non authentifié. */
+            401: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Accès refusé. */
+            403: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Trop de requêtes. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["Retry-After"];
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Erreur inattendue. */
+            500: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
@@ -2299,6 +2565,17 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            409: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description Trop de requêtes. */
             429: {
                 headers: {
@@ -2403,6 +2680,92 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Trop de requêtes. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["Retry-After"];
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Erreur inattendue. */
+            500: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    recruteur_organismes_parametres_agents_recrutements_sole_responsable_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_uuid: string;
+                organisme_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoleResponsableRecrutement"][];
+                };
+            };
+            /** @description Non authentifié. */
+            401: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Accès refusé. */
+            403: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
                     "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
@@ -5835,6 +6198,7 @@ export interface operations {
     recruteur_organismes_recrutements_logs_list: {
         parameters: {
             query?: {
+                event_type?: ("candidature_etapes" | "messages" | "notes_documents" | "tags" | "members" | "settings")[];
                 /** @description Nombre de résultats à retourner par page. */
                 limit?: number;
                 /** @description Un numéro de page de l'ensemble des résultats. */
@@ -5868,7 +6232,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
             401: {

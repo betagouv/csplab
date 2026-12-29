@@ -8,7 +8,6 @@ const meta = {
   component: CspSkeletonKanban,
   tags: ['autodocs'],
   parameters: {
-    layout: 'fullscreen',
     controls: {
       include: ['columns', 'cards'],
     },
@@ -51,15 +50,4 @@ type Story = StoryObj<CspSkeletonKanbanProps>
 
 export const Default: Story = {
   name: 'Par défaut',
-  render: (args: CspSkeletonKanbanProps) => ({
-    components: { CspSkeletonKanban },
-    setup() {
-      return { args }
-    },
-    template: `
-      <div style="height: 100vh; display: flex; padding: 1rem; box-sizing: border-box;">
-        <CspSkeletonKanban v-bind="args" />
-      </div>
-    `,
-  }),
 }

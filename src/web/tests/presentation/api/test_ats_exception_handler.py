@@ -3,16 +3,20 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from ddd.domain_errors import DomainError
+from django.db import IntegrityError
 from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
+from application.exceptions import ApplicationError
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
 )
 from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
 from infrastructure.authentication.session_authentication import SESSION_AUTH_SCHEME
+from infrastructure.exceptions.exceptions import DatabaseError
 from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 
 ACTIVE_USER = SimpleNamespace(is_active=True, is_authenticated=True)
@@ -127,3 +131,84 @@ def test_unexpected_exception_is_logged_and_answers_500_server_error(caplog):
 def test_view_without_the_mixin_keeps_the_global_handler():
     with pytest.raises(RuntimeError):
         call(PlainView)
+
+
+def raise_error(error: Exception) -> None:
+    raise error
+
+
+def raise_from(error: Exception, cause: Exception) -> None:
+    raise error from cause
+
+
+class GlobalHandlerView(SessionApiMixin, APIView):
+    throttle_classes: list = []
+    error: Exception = RuntimeError("boom")
+    cause: Exception | None = None
+
+    def get(self, request):
+        if self.cause is not None:
+            raise_from(self.error, self.cause)
+        raise_error(self.error)
+
+
+def call_global_handler(caplog, error, cause=None):
+    web_logger = logging.getLogger("web")
+    web_logger.addHandler(caplog.handler)
+    try:
+        response = call(GlobalHandlerView, error=error, cause=cause)
+    finally:
+        web_logger.removeHandler(caplog.handler)
+    return response, [
+        (record.name, record.levelno, record.getMessage()) for record in caplog.records
+    ]
+
+
+@pytest.fixture
+def marker():
+    return "mq" + uuid4().hex[:6]
+
+
+@pytest.mark.parametrize(
+    "error_class, logger_name",
+    [
+        (DomainError, "web.DOMAIN"),
+        (ApplicationError, "web.APPLICATION"),
+        (DatabaseError, "web.INFRASTRUCTURE"),
+    ],
+    ids=["domain", "application", "infrastructure"],
+)
+def test_global_handler_answers_a_generic_body_and_logs_the_error_type(
+    caplog, marker, error_class, logger_name
+):
+    error = error_class(marker, details={"field": [marker]})
+    assert marker in error.message
+    assert error.details == {"field": [marker]}
+
+    response, records = call_global_handler(caplog, error)
+
+    assert response.data == {
+        "status": "error",
+        "message": "Une erreur inattendue est survenue.",
+    }
+    line = raise_error.__code__.co_firstlineno + 1
+    expected = (
+        f"{error.error_type} in GlobalHandlerView "
+        f"(test_ats_exception_handler.py:{line}, raise_error)"
+    )
+    assert records == [(logger_name, logging.ERROR, expected)]
+
+
+def test_global_handler_logs_the_cause_class_only(caplog, marker):
+    cause = IntegrityError(marker)
+    assert marker in str(cause)
+
+    _, records = call_global_handler(caplog, DatabaseError(), cause=cause)
+
+    line = raise_from.__code__.co_firstlineno + 1
+    expected = (
+        "InfrastructureError::DatabaseError in GlobalHandlerView "
+        f"(test_ats_exception_handler.py:{line}, raise_from) "
+        "caused by IntegrityError"
+    )
+    assert records == [("web.INFRASTRUCTURE", logging.ERROR, expected)]

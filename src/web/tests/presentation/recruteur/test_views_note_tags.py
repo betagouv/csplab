@@ -240,6 +240,7 @@ class TestCandidatureNoteTagsView:
             "name": tag.name,
             "related_type": "note",
             "related_id": str(note.id),
+            "is_private": est_privee,
         }
 
 
@@ -325,13 +326,16 @@ class TestCandidatureNoteTagDetailView:
         }
         assert _note_events(candidature.id, note.id) == []
 
+    @pytest.mark.parametrize("est_privee", [False, True])
     def test_removes_only_this_tag_from_this_note(
-        self, authenticated_client, test_user
+        self, authenticated_client, test_user, est_privee
     ):
         agent, organisme, recrutement, candidature = (
             create_recrutement_and_candidature_for_agent(utilisateur=test_user)
         )
-        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
+        note = NoteDjangoFactory(
+            candidature=candidature, publie_par=agent, est_privee=est_privee
+        )
         pose = NoteTagDjangoFactory(note=note)
         autre_etiquette = NoteTagDjangoFactory(note=note)
         autre_note = NoteTagDjangoFactory(
@@ -359,4 +363,5 @@ class TestCandidatureNoteTagDetailView:
             "name": pose.tag.name,
             "related_type": "note",
             "related_id": str(note.id),
+            "is_private": est_privee,
         }

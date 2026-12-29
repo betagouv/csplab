@@ -17,5 +17,8 @@ run = "true"
 [tasks."services:rustfs"]
 run = "true"
 
+[tasks."services:mailpit"]
+run = "true"
+
 [settings]
 disable_tools = ["scaleway-cli"]

@@ -456,7 +456,15 @@ class TestRecrutementsActifsView:
         assert result["intitule"] == offer.title
         assert result["reference_csp"] == (offer.code_emploi_csp or "")
         assert result["nature_offre"] == offer.offer_nature
-        assert result["responsables"] == [{"nom": membre.utilisateur.get_full_name()}]
+        assert result["responsables"] == [
+            {
+                "uuid": str(membre.utilisateur_id),
+                "prenom": membre.utilisateur.first_name,
+                "nom": membre.utilisateur.last_name,
+                "email": membre.utilisateur.email,
+                "pending": False,
+            }
+        ]
         assert result["candidatures"] == {"total": 2, "a_traiter": 1, "en_cours": 1}
         assert result["unread_conversations"] == 0
         assert "date_publication" in result
@@ -513,7 +521,15 @@ class TestRecrutementsArchivesView:
         assert result["intitule"] == offer.title
         assert result["reference_csp"] == (offer.code_emploi_csp or "")
         assert result["nature_offre"] == offer.offer_nature
-        assert result["responsables"] == [{"nom": membre.utilisateur.get_full_name()}]
+        assert result["responsables"] == [
+            {
+                "uuid": str(membre.utilisateur_id),
+                "prenom": membre.utilisateur.first_name,
+                "nom": membre.utilisateur.last_name,
+                "email": membre.utilisateur.email,
+                "pending": False,
+            }
+        ]
         assert result["finalise"] is True
         assert result["recrute"] == candidature.candidat.utilisateur.get_full_name()
         assert result["candidatures"] == {"total": 1}

@@ -13,12 +13,21 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.roles import (
+    AgentOffreRole,
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.candidate.models.document import DocumentModel
+from infrastructure.django_apps.commons.enums import (
+    AuditAction,
+    AuditChangedField,
+    AuditDetailCause,
+    AuditDetailType,
+    AuditEventType,
+    AuditRelatedType,
+)
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.messagerie.models import (
     ConversationModel,
@@ -72,9 +81,19 @@ class ListOrganismesFiltersSerializer(serializers.Serializer):
     )
 
 
+class AgentSummarySerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(source="agent_id")
+    prenom = serializers.CharField(source="agent.utilisateur.first_name")
+    nom = serializers.CharField(source="agent.utilisateur.last_name")
+    email = serializers.EmailField(source="agent.utilisateur.email")
+    pending = serializers.BooleanField(source="agent.pending")
+
+
 class OrganismesListSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(source="id")
-    superviseurs = serializers.SerializerMethodField()
+    superviseurs = AgentSummarySerializer(
+        source="superviseurs_actifs", many=True, read_only=True
+    )
     gestion_ats = serializers.BooleanField(source="managed_ats")
     date_derniere_activite = serializers.DateTimeField(source="last_activity_date")
     date_creation = serializers.DateTimeField(source="created_at")
@@ -98,12 +117,6 @@ class OrganismesListSerializer(serializers.ModelSerializer):
             "authorized_actions",
         )
         extra_kwargs = {"siret": {"min_length": 14}}
-
-    def get_superviseurs(self, organisme) -> str:
-        return ", ".join(
-            liaison.agent.utilisateur.get_full_name()
-            for liaison in organisme.superviseurs_actifs
-        )
 
 
 class CreateOrganismeSerializer(serializers.ModelSerializer):
@@ -129,9 +142,6 @@ class OrganismeDetailSerializer(serializers.ModelSerializer):
     gestion_ats = serializers.BooleanField(read_only=True)
     date_derniere_activite = serializers.DateTimeField(read_only=True)
     date_creation = serializers.DateTimeField(read_only=True)
-    # TODO : fill with the active superviseurs (comma-separated, as in
-    # OrganismesListSerializer) ; the detail view now passes the model
-    superviseurs = serializers.SerializerMethodField()
 
     class Meta:
         model = OrganismeModel
@@ -140,15 +150,11 @@ class OrganismeDetailSerializer(serializers.ModelSerializer):
             "nom",
             "versant",
             "siret",
-            "superviseurs",
             "gestion_ats",
             "date_derniere_activite",
             "date_creation",
         ]
         read_only_fields = fields
-
-    def get_superviseurs(self, organisme) -> str:
-        return ""
 
 
 class OrganismeReadSerializer(OrganismeDetailSerializer):
@@ -196,10 +202,6 @@ class UpdateMotifRefusSerializer(serializers.Serializer):
     motif_refus = serializers.ChoiceField(choices=MotifRefus.choices)
 
 
-class ResponsableSerializer(serializers.Serializer):
-    nom = serializers.CharField()
-
-
 class CandidaturesActivesSerializer(serializers.Serializer):
     total = serializers.IntegerField(source="candidatures_total", allow_null=True)
     a_traiter = serializers.IntegerField(
@@ -229,7 +231,7 @@ class RecrutementsSerializer(serializers.ModelSerializer):
         choices=[(c.name, c.value) for c in OfferNature],
         allow_null=True,
     )
-    responsables = ResponsableSerializer(many=True)
+    responsables = AgentSummarySerializer(many=True, read_only=True)
     authorized_actions = authorized_actions_field()
 
     def to_representation(self, instance: RecrutementModel) -> dict:
@@ -516,9 +518,13 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
     nom = serializers.CharField(source="agent.utilisateur.last_name")
     prenom = serializers.CharField(source="agent.utilisateur.first_name")
     email = serializers.EmailField(source="agent.utilisateur.email")
+    pending = serializers.BooleanField(source="agent.pending")
     poste = serializers.CharField(source="agent.intitule_poste")
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
+    )
+    offre_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentOffreRole]
     )
     date_derniere_activite = serializers.DateTimeField(
         source="agent.utilisateur.last_login", allow_null=True
@@ -536,12 +542,23 @@ class AgentOrganismeSerializer(serializers.ModelSerializer):
             "nom",
             "prenom",
             "email",
+            "pending",
             "poste",
             "role",
+            "offre_role",
             "date_derniere_activite",
             "date_creation_compte",
             "date_revocation",
         ]
+
+
+class SoleResponsableRecrutementSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="offre_id")
+    title = serializers.CharField(source="offre.title")
+
+    class Meta:
+        model = RecrutementModel
+        fields = ["uuid", "title"]
 
 
 class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
@@ -549,13 +566,23 @@ class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
     )
-
-
-class UpdateAgentOrganismeSerializer(serializers.Serializer):
-    agent_id = serializers.UUIDField()
-    role = serializers.ChoiceField(
-        choices=[(r.value, r.value) for r in AgentOrganismeRole]
+    offre_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentOffreRole], required=False
     )
+
+    def validate(self, attrs):
+        offre_role = attrs.get("offre_role", AgentOffreRole.LECTEUR.value)
+        if (
+            attrs["role"] == AgentOrganismeRole.SUPERVISEUR.value
+            and offre_role != AgentOffreRole.LECTEUR.value
+        ):
+            raise serializers.ValidationError(
+                {"offre_role": "Le rôle sur les offres ne concerne que les agents."}
+            )
+        return attrs
+
+
+class UpdateAgentOrganismeSerializer(SetAgentRoleOnOrganismeSerializer):
     date_revocation = serializers.DateTimeField(required=False)
 
 
@@ -627,6 +654,7 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
     prenom = serializers.CharField(source="agent.utilisateur.first_name")
     poste = serializers.CharField(source="agent.intitule_poste")
     email = serializers.EmailField(source="agent.utilisateur.email")
+    pending = serializers.BooleanField(source="agent.pending")
     recrutement_role = serializers.ChoiceField(
         source="role", choices=[(r.value, r.value) for r in AgentRecrutementRole]
     )
@@ -641,6 +669,7 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
             "prenom",
             "poste",
             "email",
+            "pending",
             "recrutement_role",
             "tags",
             "authorized_actions",
@@ -863,17 +892,52 @@ class CandidatureDetailSerializer(serializers.Serializer):
 # ---------------------------------------------------------------------------
 
 
+class AuditLogDetailsSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=AuditDetailType.choices, required=False)
+    id = serializers.CharField(required=False)
+    name = serializers.CharField(required=False)
+    color = serializers.CharField(required=False)
+    category = serializers.ChoiceField(choices=TagCategory.choices, required=False)
+    related_type = serializers.ChoiceField(
+        choices=AuditRelatedType.choices, required=False
+    )
+    related_id = serializers.CharField(required=False)
+    role = serializers.CharField(required=False)
+    old_role = serializers.CharField(required=False)
+    offre_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentOffreRole], required=False
+    )
+    old_offre_role = serializers.CharField(required=False)
+    old_id = serializers.CharField(required=False)
+    old_name = serializers.CharField(required=False)
+    old_color = serializers.CharField(required=False)
+    changed_fields = serializers.ListField(
+        child=serializers.ChoiceField(choices=AuditChangedField.choices),
+        required=False,
+    )
+    cause = serializers.ChoiceField(choices=AuditDetailCause.choices, required=False)
+    is_private = serializers.BooleanField(required=False)
+    rejection_reason = serializers.ChoiceField(
+        choices=MotifRefus.choices, required=False
+    )
+    old_rejection_reason = serializers.CharField(required=False)
+
+
 class AuditLogSerializer(serializers.ModelSerializer):
-    utilisateur_id = serializers.UUIDField(source="actor_id")
-    event_name = serializers.CharField(source="action", max_length=255)
+    utilisateur_id = serializers.UUIDField(source="actor_id", allow_null=True)
+    event_name = serializers.ChoiceField(source="action", choices=AuditAction.choices)
     utilisateur_prenom = serializers.CharField()
     utilisateur_nom = serializers.CharField()
     candidat_prenom = serializers.CharField()
     candidat_nom = serializers.CharField()
-    details = serializers.DictField()
-    type = serializers.CharField(source="details.type", allow_null=True)
-    related_type = serializers.CharField(source="details.related_type", allow_null=True)
-    name = serializers.CharField(source="details.name", allow_null=True)
+    membre_prenom = serializers.CharField()
+    membre_nom = serializers.CharField()
+    document_name = serializers.CharField()
+    conversation_subject = serializers.CharField()
+    recrutement_title = serializers.CharField()
+    offre_title = serializers.CharField()
+    is_note_accessible = serializers.BooleanField()
+    details = AuditLogDetailsSerializer()
 
     class Meta:
         model = AuditLogModel
@@ -881,17 +945,28 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "utilisateur_id",
             "utilisateur_prenom",
             "utilisateur_nom",
+            "actor_type",
             "occurred_at",
             "event_name",
-            "type",
-            "related_type",
-            "name",
             "object_type",
             "object_id",
             "details",
             "candidat_prenom",
             "candidat_nom",
+            "membre_prenom",
+            "membre_nom",
+            "document_name",
+            "conversation_subject",
+            "recrutement_title",
+            "offre_title",
+            "is_note_accessible",
         ]
+
+
+class AuditLogListQuerySerializer(serializers.Serializer):
+    event_type = serializers.MultipleChoiceField(
+        choices=AuditEventType.choices, required=False
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -951,13 +1026,14 @@ class ConversationDocumentSerializer(serializers.ModelSerializer):
 
 
 class ConversationMessageSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="id")
     content = serializers.CharField(source="contenu")
     author = serializers.CharField(source="auteur.get_full_name")
     documents = ConversationDocumentSerializer(source="pieces_jointes", many=True)
 
     class Meta:
         model = MessageModel
-        fields = ["content", "author", "created_at", "documents"]
+        fields = ["uuid", "content", "author", "created_at", "documents"]
 
 
 # ---------------------------------------------------------------------------

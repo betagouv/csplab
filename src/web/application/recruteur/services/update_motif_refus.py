@@ -17,6 +17,7 @@ from domain.recruteur.errors.recrutement_errors import (
 )
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.recruteur.enums.motif_refus import MotifRefus
 from infrastructure.django_apps.users.models import UserModel
 
 
@@ -25,7 +26,7 @@ def update_motif_refus(
     organisme_id: UUID,
     recrutement_id: UUID,
     candidature_id: UUID,
-    motif_refus: str,
+    motif_refus: MotifRefus,
     utilisateur: UserModel,
 ) -> CandidatureModel:
     PermissionService().authorize(
@@ -51,6 +52,7 @@ def update_motif_refus(
         if candidature.motif_refus == motif_refus:
             return candidature
 
+        old_rejection_reason = candidature.motif_refus
         candidature.motif_refus = motif_refus
         candidature.updated_by_recruteur = datetime.now(tz=timezone.utc)
         candidature.save(
@@ -62,5 +64,9 @@ def update_motif_refus(
             object_type=ObjectType.CANDIDATURE,
             object_id=candidature.id,
             action=AuditAction.MOTIF_REFUS_UPDATED,
+            details={
+                "rejection_reason": motif_refus,
+                "old_rejection_reason": old_rejection_reason,
+            },
         )
     return candidature

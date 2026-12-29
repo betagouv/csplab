@@ -10,12 +10,17 @@ import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
 import CspSkeletonTable from '@/components/base/CspSkeleton/CspSkeletonTable.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
+import { createRequest } from '@/composables/ui/useRequest'
+import { useRequestOpen } from '@/composables/ui/useRequestOpen'
 import { useToast } from '@/composables/ui/useToast'
+import AgentSummaryList from '@/features/agents/components/AgentSummaryList.vue'
+import { can } from '@/utils/authorizedActions'
 import { pluralize } from '@/utils/format'
 import { ORGANISMES_LIST_COLUMNS } from '../columns'
 import { provideOrganismeEdition } from '../composables/useOrganismeEdition'
 import { useOrganismes } from '../composables/useOrganismes'
 import { ORGANISMES_PAGE_SIZE } from '../constants/organisme'
+import AttachAgentDrawer from './AttachAgentDrawer.vue'
 import OrganismeForm from './OrganismeForm.vue'
 
 const { page, search, organismes, count, pending, error, create, creating, update, updating } = useOrganismes()
@@ -25,6 +30,8 @@ const showSkeleton = useMinimumPending(pending)
 
 const creationOpen = ref(false)
 const siretRejection = ref<SiretRejection | null>(null)
+const superviseurAddition = createRequest<string>()
+const superviseurDrawerOpen = useRequestOpen(superviseurAddition)
 
 const drawerOpen = computed({
   get: () => creationOpen.value || edition.requested !== null,
@@ -124,7 +131,29 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
         caption="Organismes"
         empty-label="Aucun organisme"
         :page-size="ORGANISMES_PAGE_SIZE"
-      />
+      >
+        <template #cell-superviseurs="{ row }">
+          <AgentSummaryList
+            :agents="row.superviseurs"
+            :subject="row.nom"
+          >
+            <template #empty>
+              <CspButton
+                v-if="can(row.authorized_actions, 'attach_organisme_agent')"
+                label="Ajouter un superviseur"
+                variant="secondary"
+                size="sm"
+                :aria-label="`Ajouter un superviseur à ${row.nom}`"
+                @click="superviseurAddition.request(row.uuid)"
+              />
+              <span
+                v-else
+                class="organismes-section__aucun-superviseur"
+              >Aucun superviseur</span>
+            </template>
+          </AgentSummaryList>
+        </template>
+      </CspDataTable>
     </CspAsyncSection>
 
     <CspDrawer
@@ -141,5 +170,17 @@ async function handleUpdate(payload: UpdateOrganismePayload): Promise<void> {
         @cancel="drawerOpen = false"
       />
     </CspDrawer>
+
+    <AttachAgentDrawer
+      v-model:open="superviseurDrawerOpen"
+      :organisme-uuid="superviseurAddition.requested ?? ''"
+      role="superviseur"
+    />
   </section>
 </template>
+
+<style scoped lang="scss">
+.organismes-section__aucun-superviseur {
+  color: var(--text-mention-grey);
+}
+</style>

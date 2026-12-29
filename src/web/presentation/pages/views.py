@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 from html import escape
 from itertools import groupby
 
@@ -6,12 +7,15 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 from django.views.generic import TemplateView
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
+from config.api_docs import read_api_doc
 from presentation.api.changelog_api import (
+    REPO_URL,
     TYPE_LABELS,
     Filters,
     entry_html,
@@ -22,6 +26,7 @@ from presentation.api.changelog_api import (
 from presentation.api.navigation import ApiDocumentationMixin
 
 _TOC_MAX_LEVEL = 3
+_SECURITY_TXT_VALIDITY = timedelta(days=3)
 _MARKDOWN_TOC_TITLE = "Sommaire"
 _ROUTE = re.compile(r"^(GET|POST|PUT|PATCH|DELETE) (/\S*)$")
 _METHOD_BADGES = {
@@ -183,7 +188,7 @@ class ApiGuideView(ApiDocumentationMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["content"], context["toc_items"] = _render_guide(
-            (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
+            read_api_doc(settings.STATIC_DIR / "api" / "guide_api.md")
         )
         return context
 
@@ -259,7 +264,7 @@ et des champs, en Markdown
 - [Changelog]({url(reverse("api:changelog_markdown"))}): changements de l'API, du plus \
 récent au plus ancien, en Markdown. Filtres : `type` (répétable : \
 {", ".join(TYPE_LABELS)}), `route` (ex. `POST /api/v1/offres/creer_modifier`), \
-`depuis` (AAAA-MM-JJ)
+`depuis` (AAAA-MM-JJ), `depreciation` (`a_venir` : dépréciations à venir)
 - [Changelog en JSON]({url(reverse("api:changelog_json"))}): une entrée par \
 changement, avec ses routes, sa PR et ses tickets ; mêmes filtres
 
@@ -273,8 +278,11 @@ changement, avec ses routes, sa PR et ses tickets ; mêmes filtres
 
 
 def security_txt(request):
+    expires = timezone.now() + _SECURITY_TXT_VALIDITY
     content = (
         f"Contact: mailto:{settings.SECURITY_CONTACT_EMAIL}\n"
+        f"Expires: {expires:%Y-%m-%dT%H:%M:%SZ}\n"
+        f"Policy: {REPO_URL}/blob/main/SECURITY.md\n"
         "Preferred-Languages: fr, en\n"
     )
     return HttpResponse(content, content_type="text/plain; charset=utf-8")

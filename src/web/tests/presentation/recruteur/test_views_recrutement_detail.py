@@ -1389,7 +1389,7 @@ class TestRecrutementCandidaturesEtapeView:
         }
 
     def test_persists_motif_refus(self, authenticated_client, test_user):
-        organisme, recrutement, _, _, candidatures = _recrutement_et_candidatures(
+        organisme, recrutement, origine, _, candidatures = _recrutement_et_candidatures(
             test_user
         )
         refus = EtapeModel.objects.get(
@@ -1406,6 +1406,30 @@ class TestRecrutementCandidaturesEtapeView:
         assert set(CandidatureModel.objects.values_list("etape_id", "motif_refus")) == {
             (refus.id, "autre")
         }
+        etape_refus = {"type": "etape", "id": str(refus.id), "name": refus.nom}
+        assert _audit() == [
+            (
+                "candidature",
+                UUID(reussite),
+                "CandidatureEtapeModifiee",
+                test_user.username,
+                {
+                    **etape_refus,
+                    "old_id": str(origine.id),
+                    "old_name": origine.nom,
+                    "rejection_reason": "autre",
+                },
+            )
+            for reussite in response.json()["reussites"]
+        ] + [
+            (
+                "recrutement",
+                recrutement.pk,
+                "EtapeCandidaturesChangees",
+                test_user.username,
+                etape_refus,
+            )
+        ]
 
     def test_reports_absent_and_foreign_candidatures_as_identical_echecs(
         self, authenticated_client, test_user

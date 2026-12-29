@@ -86,16 +86,11 @@ export const Sizes: Story = {
       return { sizes: ['sm', 'md', 'lg'] as const, args }
     },
     template: `
-      <div class="flex items-end gap-8">
-        <div
-          v-for="s in sizes"
-          :key="s"
-          class="flex flex-col items-center gap-2"
-        >
+      <StoryExamples direction="row">
+        <StoryExample v-for="s in sizes" :key="s" :label="s">
           <CspAvatar v-bind="args" :size="s" />
-          <p class="text-sm">{{ s }}</p>
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }

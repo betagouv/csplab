@@ -1,3 +1,5 @@
+import hmac
+
 from django.conf import settings
 from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from rest_framework.authentication import BaseAuthentication
@@ -29,13 +31,17 @@ def _reject(reason: str, message: str, request) -> AuthenticationFailed | Thrott
     )
 
 
+def is_ingestion_api_key(key: str) -> bool:
+    return hmac.compare_digest(key.encode(), settings.INGESTION_API_KEY.encode())
+
+
 class ApiKeyAuthentication(BaseAuthentication):
     def authenticate(self, request):
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.startswith("Api-Key "):
             return None
         key = auth_header[len("Api-Key ") :]
-        if key != settings.INGESTION_API_KEY:
+        if not is_ingestion_api_key(key):
             raise _reject("invalid key", INVALID_API_KEY_MESSAGE, request)
         allowed_ranges = settings.INGESTION_API_KEY_ALLOWED_IP_RANGES
         if allowed_ranges and not ip_in_networks(
@@ -58,7 +64,10 @@ class ApiKeyAuthenticationScheme(OpenApiAuthenticationExtension):
             "type": "apiKey",
             "in": "header",
             "name": "Authorization",
-            "description": "API key authentication. Use the format: `Api-Key <key>`.",
+            "description": (
+                "Clé d'API fournie par l'équipe CSPLab, à envoyer dans l'en-tête "
+                "`Authorization: Api-Key <clé>`."
+            ),
         }
 
 

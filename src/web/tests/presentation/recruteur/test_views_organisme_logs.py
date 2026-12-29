@@ -20,9 +20,15 @@ from infrastructure.factories.identite.organisme_django_factory import (
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
 )
+from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
+    TalentsoftOrganismeDjangoFactory,
+)
 from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementAgentDjangoFactory,
     RecrutementDjangoFactory,
+)
+from infrastructure.factories.referentiel.offer_django_factory import (
+    OfferDjangoFactory,
 )
 
 LIMITED_PAGE_SIZE = 2
@@ -48,15 +54,31 @@ def _organisme_log(organisme, **kwargs):
     )
 
 
-def _recrutement_log(
-    recrutement, action=AuditAction.RECRUTEMENT_ETAPES_UPDATED, **kwargs
-):
+def _recrutement_log(recrutement, action=AuditAction.ETAPE_ADDED, **kwargs):
     return AuditLogDjangoFactory(
         object_type=ObjectType.RECRUTEMENT,
         object_id=recrutement.pk,
         action=action,
         **kwargs,
     )
+
+
+def _offre_log(offre, **kwargs):
+    return AuditLogDjangoFactory(
+        object_type=ObjectType.OFFRE, object_id=offre.pk, **kwargs
+    )
+
+
+def _direct_link(organisme):
+    return {"organisme": organisme}
+
+
+def _talentsoft_link(organisme):
+    return {
+        "talentsoft_organisme_entity_code": TalentsoftOrganismeDjangoFactory(
+            organisme=organisme
+        )
+    }
 
 
 def _superviseur(test_user):
@@ -115,6 +137,22 @@ def _assert_not_found(response):
     assert response.json() == {"error": "Not found."}
 
 
+def _one_log_of_each_event_type(test_user):
+    organisme = _superviseur(test_user)
+    for action in (
+        AuditAction.TAG_CREATED,
+        AuditAction.ORGANISME_AGENT_ATTACHED,
+        AuditAction.ORGANISME_UPDATED,
+    ):
+        _organisme_log(organisme, action=action)
+    return organisme
+
+
+def _event_names(response):
+    assert response.status_code == status.HTTP_200_OK
+    return [log["event_name"] for log in response.json()["results"]]
+
+
 class TestOrganismeLogsView:
     def test_anonymous_access_is_unauthorized(self, api_client):
         response = api_client.get(_url(uuid4()))
@@ -163,22 +201,71 @@ class TestOrganismeLogsView:
 
         assert _object_ids(response) == []
 
-    def test_excludes_the_consultation_of_the_members_list(
+    @pytest.mark.parametrize("link", [_direct_link, _talentsoft_link])
+    def test_includes_the_logs_of_its_offres(
+        self, authenticated_client, test_user, link
+    ):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(**link(organisme))
+        _offre_log(offre)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert _object_ids(response) == [str(offre.pk)]
+
+    def test_does_not_mix_an_offre_with_the_recrutement_sharing_its_id(
         self, authenticated_client, test_user
     ):
         organisme = _superviseur(test_user)
-        _organisme_log(organisme, action=AuditAction.ORGANISME_AGENTS_LISTED)
+        other_organisme = OrganismeDjangoFactory()
+        own_offre = OfferDjangoFactory(organisme=organisme)
+        _offre_log(own_offre)
+        _recrutement_log(
+            RecrutementDjangoFactory(offre=own_offre, organisme=other_organisme)
+        )
+        other_offre = OfferDjangoFactory(organisme=other_organisme)
+        _offre_log(other_offre)
+        _recrutement_log(
+            RecrutementDjangoFactory(offre=other_offre, organisme=organisme)
+        )
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert {
+            (log["object_type"], log["object_id"]) for log in response.json()["results"]
+        } == {
+            ("offre", str(own_offre.pk)),
+            ("recrutement", str(other_offre.pk)),
+        }
+
+    @pytest.mark.parametrize(
+        "action",
+        [AuditAction.ORGANISME_AGENTS_LISTED, AuditAction.ORGANISME_ETAPES_UPDATED],
+    )
+    def test_excludes_the_organisme_logs_outside_the_history(
+        self, authenticated_client, test_user, action
+    ):
+        organisme = _superviseur(test_user)
+        _organisme_log(organisme, action=action)
 
         response = authenticated_client.get(_url(organisme.pk))
 
         assert _object_ids(response) == []
 
-    def test_excludes_the_summary_of_a_candidatures_etape_change(
-        self, authenticated_client, test_user
+    @pytest.mark.parametrize(
+        "action",
+        [
+            AuditAction.CANDIDATURES_ETAPE_CHANGED,
+            AuditAction.RECRUTEMENT_ETAPES_UPDATED,
+        ],
+    )
+    def test_excludes_the_summary_logs_of_a_recrutement(
+        self, authenticated_client, test_user, action
     ):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)
-        _recrutement_log(recrutement, action=AuditAction.CANDIDATURES_ETAPE_CHANGED)
+        _recrutement_log(recrutement, action=action)
 
         response = authenticated_client.get(_url(organisme.pk))
 
@@ -276,6 +363,90 @@ class TestOrganismeLogsView:
 
         _assert_not_found(response)
 
+    def test_exposes_the_name_of_an_attached_member(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        membre = UtilisateurDjangoFactory(first_name="Abbu", last_name="Daï")
+        _organisme_log(
+            organisme,
+            action=AuditAction.ORGANISME_AGENT_ATTACHED,
+            details={"type": "agent", "id": str(membre.username), "role": "agent"},
+        )
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["membre_prenom"], log["membre_nom"]) == ("Abbu", "Daï")
+
+    def test_exposes_the_changed_fields_when_the_log_has_them(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        now = datetime.now(tz=timezone.utc)
+        _organisme_log(
+            organisme,
+            occurred_at=now,
+            details={"changed_fields": ["nom", "gestion_ats"]},
+        )
+        _organisme_log(organisme, occurred_at=now - timedelta(days=1))
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["details"] for log in response.json()["results"]] == [
+            {"changed_fields": ["nom", "gestion_ats"]},
+            {},
+        ]
+
+    @pytest.mark.parametrize("offre_archivee", [False, True], ids=["open", "archived"])
+    def test_exposes_the_title_of_the_recrutement(
+        self, authenticated_client, test_user, offre_archivee
+    ):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(
+            organisme=organisme,
+            offre_archivee=offre_archivee,
+            offre__title="Chargé de mission",
+        )
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert log["recrutement_title"] == "Chargé de mission"
+
+    @pytest.mark.parametrize(
+        ("write_log", "expected"),
+        [
+            pytest.param(_offre_log, ("Chargé de mission", ""), id="offre"),
+            pytest.param(_recrutement_log, ("", "Chargé de mission"), id="recrutement"),
+        ],
+    )
+    def test_only_exposes_the_title_of_its_own_object(
+        self, authenticated_client, test_user, write_log, expected
+    ):
+        organisme = _superviseur(test_user)
+        offre = OfferDjangoFactory(organisme=organisme, title="Chargé de mission")
+        write_log(RecrutementDjangoFactory(offre=offre, organisme=organisme))
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert (log["offre_title"], log["recrutement_title"]) == expected
+
+    def test_an_organisme_log_has_an_empty_recrutement_title(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        RecrutementDjangoFactory(organisme=organisme)
+        _organisme_log(organisme)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        (log,) = response.json()["results"]
+        assert log["recrutement_title"] == ""
+
     def test_candidat_names_are_empty(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
         recrutement = RecrutementDjangoFactory(organisme=organisme)
@@ -289,6 +460,20 @@ class TestOrganismeLogsView:
             (log["candidat_prenom"], log["candidat_nom"])
             for log in response.json()["results"]
         ] == [("", ""), ("", "")]
+
+    def test_no_log_gives_access_to_a_note(self, authenticated_client, test_user):
+        organisme = _superviseur(test_user)
+        recrutement = RecrutementDjangoFactory(organisme=organisme)
+        _organisme_log(organisme)
+        _recrutement_log(recrutement)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [log["is_note_accessible"] for log in response.json()["results"]] == [
+            False,
+            False,
+        ]
 
     def test_limit_param_caps_page_size(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)
@@ -325,8 +510,52 @@ class TestOrganismeLogsView:
         for _ in range(LOGS_COUNT):
             _organisme_log(organisme)
             _recrutement_log(recrutement)
+            _offre_log(OfferDjangoFactory(organisme=organisme))
 
         with django_assert_num_queries(EXPECTED_QUERY_COUNT):
             response = authenticated_client.get(_url(organisme.pk))
 
         assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.parametrize(
+        ("event_type", "action"),
+        [
+            ("tags", AuditAction.TAG_CREATED),
+            ("members", AuditAction.ORGANISME_AGENT_ATTACHED),
+            ("settings", AuditAction.ORGANISME_UPDATED),
+        ],
+    )
+    def test_event_type_param_keeps_only_the_logs_of_that_type(
+        self, authenticated_client, test_user, event_type, action
+    ):
+        organisme = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"event_type": event_type}
+        )
+
+        assert _event_names(response) == [action.value]
+        assert response.json()["count"] == 1
+
+    def test_several_event_types_keep_the_logs_of_each(
+        self, authenticated_client, test_user
+    ):
+        organisme = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"event_type": ["tags", "settings"]}
+        )
+
+        assert sorted(_event_names(response)) == sorted(
+            [AuditAction.TAG_CREATED.value, AuditAction.ORGANISME_UPDATED.value]
+        )
+
+    def test_unknown_event_type_is_a_bad_request(self, authenticated_client, test_user):
+        organisme = _one_log_of_each_event_type(test_user)
+
+        response = authenticated_client.get(
+            _url(organisme.pk), {"event_type": "unknown"}
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert list(response.json()) == ["event_type"]

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from typing import cast
 
 from config.settings.base import *  # noqa E402 F403
@@ -56,6 +57,8 @@ PROCONNECT_LOGIN_FLAG = True
 PROCONNECT_LOGIN_ENABLED = True
 
 FRET_ENABLED = True
+if "widget_tweaks" not in INSTALLED_APPS:  # noqa: F405
+    INSTALLED_APPS.append("widget_tweaks")  # noqa: F405
 
 INGESTION_API_KEY = "test-ingestion-api-key"
 # A None rate disables the throttle. Otherwise every test rejecting a key would
@@ -65,6 +68,11 @@ _throttle_rates = cast(dict[str, str | None], REST_FRAMEWORK["DEFAULT_THROTTLE_R
 _throttle_rates["auth_rejection"] = None
 
 SENTRY_DNS = "example.com"
+
+EMAIL_BACKEND = "anymail.backends.test.EmailBackend"
+EMAIL_RECIPIENT_ALLOWED_DOMAINS = ["*"]
+_template_dirs = cast(list[Path], TEMPLATES[0]["DIRS"])  # noqa: F405
+_template_dirs.append(BASE_DIR / "tests" / "templates")  # noqa: F405
 
 # Huey namespaces its Redis keys (queue, schedule, task locks) by `name`, so
 # give each pytest-xdist worker its own to keep parallel workers from

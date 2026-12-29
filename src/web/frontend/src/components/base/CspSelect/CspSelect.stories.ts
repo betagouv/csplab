@@ -133,9 +133,9 @@ const meta = {
       return { args, value }
     },
     template: `
-      <div class="max-w-xs">
+      <StoryExamples narrow>
         <CspSelect v-bind="args" v-model="value" />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -157,12 +157,11 @@ export const Sizes: Story = {
       return { args, sizes: SIZES, options: DEMO_OPTIONS }
     },
     template: `
-      <div class="flex flex-col gap-6 max-w-xs">
-        <div v-for="s in sizes" :key="s">
-          <p class="mb-2 text-xs text-text-mention-grey">{{ s }}</p>
+      <StoryExamples narrow>
+        <StoryExample v-for="s in sizes" :key="s" :label="s">
           <CspSelect v-bind="args" :size="s" :options="options" />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: { controls: { disable: true } },
@@ -176,21 +175,17 @@ export const States: Story = {
       return { options: DEMO_OPTIONS }
     },
     template: `
-      <div class="flex flex-col gap-8 max-w-xs">
-        <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Par défaut</p>
+      <StoryExamples narrow>
+        <StoryExample label="Par défaut">
           <CspSelect label="Libellé sélecteur" :options="options" placeholder="Sélectionner…" />
-        </div>
-        <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Sélecteur avec valeur sélectionnée</p>
+        </StoryExample>
+        <StoryExample label="Sélecteur avec valeur sélectionnée">
           <CspSelect label="Libellé sélecteur" :options="options" model-value="option-1" />
-        </div>
-        <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Désactivé</p>
+        </StoryExample>
+        <StoryExample label="Désactivé">
           <CspSelect label="Libellé sélecteur" :options="options" placeholder="Désactivé" :disabled="true" />
-        </div>
-        <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Obligatoire, avec aide</p>
+        </StoryExample>
+        <StoryExample label="Obligatoire, avec aide">
           <CspSelect
             label="Libellé sélecteur"
             hint="Texte d'aide du sélecteur."
@@ -198,9 +193,8 @@ export const States: Story = {
             :required="true"
             placeholder="Sélectionner…"
           />
-        </div>
-        <div>
-          <p class="text-xs mb-4 text-text-mention-grey">Erreur</p>
+        </StoryExample>
+        <StoryExample label="Erreur">
           <CspSelect
             label="Libellé sélecteur"
             :options="options"
@@ -208,8 +202,8 @@ export const States: Story = {
             error-message="Ce champ est requis."
             placeholder="Sélectionner…"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
   parameters: { controls: { disable: true } },

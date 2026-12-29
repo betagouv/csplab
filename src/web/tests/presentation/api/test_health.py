@@ -41,6 +41,8 @@ def test_returns_200_when_every_check_passes(db, api_client):
         "s3": "ok",
         "worker": "ok",
         "disk": "ok",
+        "emails": "ok",
+        "details": {},
         "commit": "9c287bfa3",
     }
 
@@ -58,6 +60,7 @@ def test_returns_503_when_a_check_fails(db, api_client):
 
     assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
     assert response.data["worker"] == "error"
+    assert response.data["details"] == {"worker": "no heartbeat recorded"}
 
 
 @override_settings(HEALTHCHECK_TOKEN=PROBE_CREDENTIAL)

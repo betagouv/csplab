@@ -20,7 +20,8 @@ export function useRouteTab<T extends string>(
   }
 
   return computed<T>({
-    get: () => (isTab(route.meta.tab) ? route.meta.tab : fallback),
+    // route.meta merges nested routes, where a panel can have a tab of the same name
+    get: () => route.matched.map(({ meta }) => meta.tab).find(isTab) ?? fallback,
     set: (tab) => {
       void router.push({ name: toValue(routeNames)[tab] })
     },

@@ -91,23 +91,23 @@ class TestContact:
     def test_from_text_strips_text_and_extracts_emails(self):
         contact = Contact.from_text(
             ContactRole.PRINCIPAL,
-            "  Camille Martin : camille.martin@exemple.gouv.fr ; 01 23 45 67 89 ",
+            "  Camille Martin : camille.martin@example.com ; 01 23 45 67 89 ",
         )
 
         assert contact == Contact(
             role=ContactRole.PRINCIPAL,
-            text="Camille Martin : camille.martin@exemple.gouv.fr ; 01 23 45 67 89",
-            emails=["camille.martin@exemple.gouv.fr"],
+            text="Camille Martin : camille.martin@example.com ; 01 23 45 67 89",
+            emails=["camille.martin@example.com"],
         )
 
     def test_from_text_extracts_several_emails_without_duplicates(self):
         contact = Contact.from_text(
             ContactRole.AUTRE,
-            "rh@exemple.fr;camille.martin@exemple.fr ; rh@exemple.fr",
+            "rh@example.com;camille.martin@example.com ; rh@example.com",
         )
 
         assert contact is not None
-        assert contact.emails == ["rh@exemple.fr", "camille.martin@exemple.fr"]
+        assert contact.emails == ["rh@example.com", "camille.martin@example.com"]
 
     def test_from_text_returns_no_email_for_name_only(self):
         contact = Contact.from_text(ContactRole.PRINCIPAL, "Camille Martin")
@@ -118,12 +118,15 @@ class TestContact:
     @pytest.mark.parametrize(
         "text, expected",
         [
-            ("chg.tj-paris@justice.fr-Camille MARTIN", ["chg.tj-paris@justice.fr"]),
-            ("(camille.martin@exemple.gouv.fr)", ["camille.martin@exemple.gouv.fr"]),
-            ("mail : rh@exemple.gouv.fr.", ["rh@exemple.gouv.fr"]),
-            ("hélène.martin@exemple.fr", []),
-            ("camille.martin@@exemple.fr", []),
-            ("camille.martin.@exemple.fr", []),
+            (
+                "bureau.rh-paris@example.com-Camille MARTIN",
+                ["bureau.rh-paris@example.com"],
+            ),
+            ("(camille.martin@example.com)", ["camille.martin@example.com"]),
+            ("mail : rh@example.com.", ["rh@example.com"]),
+            ("hélène.martin@example.com", []),
+            ("camille.martin@@example.com", []),
+            ("camille.martin.@example.com", []),
             ("camille.martin@exemple", []),
         ],
     )

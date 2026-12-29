@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { BREAKPOINTS } from './breakpoints'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OWNER = 'styles/csp-variables.css'
@@ -28,6 +29,12 @@ describe('csp variables', () => {
       .filter(name => !isDeclared(name))
       .map(name => `${name} in ${file}: declare it in ${OWNER}, or in the component that owns it`))
     expect(undeclared).toEqual([])
+  })
+
+  it('takes the widths of its media queries from the breakpoints', () => {
+    const widths = [...readFileSync(join(SRC, OWNER), 'utf8').matchAll(/@media \(width [<>]=? ([\d.]+em)\)/g)].map(([, width]) => width)
+    expect(widths.length).toBeGreaterThan(0)
+    expect(widths.filter(width => !(Object.values(BREAKPOINTS) as string[]).includes(width))).toEqual([])
   })
 
   it('declares the variables of csp-variables.css in the stylesheets of styles/ only', () => {

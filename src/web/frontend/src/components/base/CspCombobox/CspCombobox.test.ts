@@ -4,8 +4,8 @@ import { setupUser } from '@/test/render'
 import CspCombobox from './CspCombobox.vue'
 
 const OPTIONS = [
-  { value: 'one', label: 'Premier élément', description: 'premier@exemple.fr' },
-  { value: 'two', label: 'Deuxième élément', description: 'deuxieme@exemple.fr' },
+  { value: 'one', label: 'Premier élément', description: 'premier@example.com' },
+  { value: 'two', label: 'Deuxième élément', description: 'deuxieme@example.com' },
 ]
 
 function renderCombobox(props: Record<string, unknown> = {}) {
@@ -38,7 +38,7 @@ describe('cspCombobox', () => {
     const listbox = await openList(user, input)
 
     expect(listbox).toHaveTextContent('Premier élément')
-    expect(listbox).toHaveTextContent('premier@exemple.fr')
+    expect(listbox).toHaveTextContent('premier@example.com')
   })
 
   it('opens the full list as soon as the input takes focus', async () => {

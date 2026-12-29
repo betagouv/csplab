@@ -78,7 +78,7 @@ def test_without_headings_keeps_the_rest_of_the_rendering():
     [
         "https://www.education.gouv.fr",
         "http://cisirh.monportail.alize/page",
-        "mailto:rh@exemple.gouv.fr",
+        "mailto:rh@example.com",
     ],
 )
 def test_links_open_in_a_new_tab(url):
@@ -145,9 +145,9 @@ def test_blockquotes_and_code_stay_text(text, expected):
     [
         "Salaire < 2000 € et > 1500 €",
         "\\<script\\>",
-        "[Site](https://exemple.gouv.fr) et [RH](mailto:rh@exemple.gouv.fr)",
+        "[Site](https://exemple.gouv.fr) et [RH](mailto:rh@example.com)",
         "<https://exemple.gouv.fr>",
-        "<rh@exemple.gouv.fr>",
+        "<rh@example.com>",
         "[Intranet](http://cisirh.monportail.alize/page)",
     ],
 )

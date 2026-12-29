@@ -2,15 +2,17 @@
 import type { Role } from '../types'
 import type { AgentSearchStatus } from '@/features/agents/composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '@/features/agents/types'
+import { computed } from 'vue'
 import AgentAddForm from '@/features/agents/components/AgentAddForm.vue'
 import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
 
-defineProps<{
+const props = defineProps<{
   status: AgentSearchStatus
   agent?: AgentRecherche | null
   searching?: boolean
   submitting?: boolean
   emailError?: string
+  role?: Role
 }>()
 
 const emit = defineEmits<{
@@ -19,6 +21,8 @@ const emit = defineEmits<{
   reset: []
   cancel: []
 }>()
+
+const roleOptions = computed(() => props.role ? ROLE_OPTIONS.filter(option => option.value === props.role) : ROLE_OPTIONS)
 </script>
 
 <template>
@@ -30,8 +34,8 @@ const emit = defineEmits<{
     :email-error="emailError"
     email-label="Courriel"
     :role-label="ROLE_FIELD_LABEL"
-    :role-options="ROLE_OPTIONS"
-    default-role="agent"
+    :role-options="roleOptions"
+    :default-role="role ?? 'agent'"
     submit-label="Ajouter l'utilisateur"
     @search="emit('search', $event)"
     @add="emit('add', $event)"

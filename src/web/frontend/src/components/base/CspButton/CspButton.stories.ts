@@ -170,19 +170,19 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-row gap-12">
-        <div
+      <StoryExamples direction="row">
+        <StoryExample
           v-for="v in variants"
           :key="v"
+          :label="v"
         >
-          <p class="mb-2">{{ v }}</p>
           <CspButton
             v-bind="args"
             :variant="v"
             label="Label"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -194,19 +194,19 @@ export const Sizes: Story = {
       return { sizes: SIZES, args }
     },
     template: `
-      <div class="flex flex-row gap-12">
-        <div
+      <StoryExamples direction="row">
+        <StoryExample
           v-for="s in sizes"
           :key="s"
+          :label="s"
         >
-          <p class="mb-2">{{ s }}</p>
           <CspButton
             v-bind="args"
             :size="s"
             label="Label"
           />
-        </div>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -248,26 +248,26 @@ export const Icons: Story = {
       return { args, iconVariants, sizes: SIZES }
     },
     template: `
-      <div class="flex flex-col gap-12">
-        <div
+      <StoryExamples>
+        <StoryExample
           v-for="s in sizes"
           :key="s"
+          :label="s"
         >
-          <p>{{ s }}</p>
-          <div class="flex flex-row gap-12">
-            <div
+          <StoryExamples direction="row">
+            <StoryExample
               v-for="v in iconVariants"
               :key="v.description"
+              :label="v.description"
             >
-              <p class="mb-2">{{ v.description }}</p>
               <CspButton
                 v-bind="{ ...args, ...v.props }"
                 :size="s"
               />
-            </div>
-          </div>
-        </div>
-      </div>
+            </StoryExample>
+          </StoryExamples>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }
@@ -279,26 +279,27 @@ export const States: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-3">
-        <div
+      <StoryExamples>
+        <StoryExample
           v-for="v in variants"
           :key="v"
-          class="flex gap-3 items-center"
+          :label="v"
         >
-          <p class="w-24">{{ v }}</p>
-          <CspButton
-            v-bind="args"
-            :variant="v"
-            label="Activé"
-          />
-          <CspButton
-            v-bind="args"
-            :variant="v"
-            :disabled="true"
-            label="Désactivé"
-          />
-        </div>
-      </div>
+          <StoryExamples direction="row">
+            <CspButton
+              v-bind="args"
+              :variant="v"
+              label="Activé"
+            />
+            <CspButton
+              v-bind="args"
+              :variant="v"
+              :disabled="true"
+              label="Désactivé"
+            />
+          </StoryExamples>
+        </StoryExample>
+      </StoryExamples>
     `,
   }),
 }

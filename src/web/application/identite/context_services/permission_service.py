@@ -13,6 +13,9 @@ from domain.identite.errors.organisme_permission_errors import (
     OrganismePermissionError,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
+from domain.recruteur.errors.organisme_agent_errors import (
+    RoleOrganismePropreNonModifiable,
+)
 from domain.recruteur.errors.recrutement_agent_errors import (
     MembreRecrutementNonModifiable,
     RoleRecrutementNonAutorise,
@@ -86,6 +89,9 @@ _ROLES_REQUIS: dict[PermissionAction, frozenset[AgentOrganismeRole]] = {
     ),
     PermissionAction.LIST_ORGANISME_AGENTS: frozenset({AgentOrganismeRole.SUPERVISEUR}),
     PermissionAction.LIST_ORGANISME_LOGS: frozenset({AgentOrganismeRole.SUPERVISEUR}),
+    PermissionAction.LIST_OFFRE_LOGS: frozenset(
+        {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
+    ),
     PermissionAction.SEARCH_AGENT: frozenset(
         {AgentOrganismeRole.SUPERVISEUR, AgentOrganismeRole.AGENT}
     ),
@@ -177,6 +183,7 @@ _MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
     PermissionAction.UPDATE_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
     PermissionAction.REVOKE_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,
     PermissionAction.SEARCH_AGENT: PermissionAction.SEARCH_AGENT,
+    PermissionAction.LIST_OFFRE_LOGS: PermissionAction.LIST_OFFRE_LOGS,
 }
 
 _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(
@@ -190,6 +197,7 @@ _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(
 _SANS_ROLE_RECRUTEMENT_REQUIS: frozenset[PermissionAction] = frozenset(
     {
         PermissionAction.LIST_RECRUTEMENTS,
+        PermissionAction.LIST_OFFRE_LOGS,
         PermissionAction.GET_MOTIFS_REFUS,
         PermissionAction.LIST_TAGS,
     }
@@ -398,6 +406,12 @@ class PermissionService:
         ):
             raise RoleRecrutementNonAutorise(role)
 
+    def check_not_own_organisme_role(
+        self, *, utilisateur: UserModel, agent_id: UUID
+    ) -> None:
+        if not utilisateur.is_staff and agent_id == _agent_id(utilisateur):
+            raise RoleOrganismePropreNonModifiable(agent_id)
+
     def authorize(
         self,
         *,
@@ -458,9 +472,6 @@ class PermissionService:
         if utilisateur.is_staff and action in _ACTIONS_SANS_ORGANISME:
             return None
 
-        # TODO : duplicate query — callers passing organisme_id typically also fetch the
-        # full Organisme/OrganismeRecruteur row via their repository right around this
-        # call (application/*/usecases/*.py); dedupe when refactoring to ADR-009
         if organisme_id and not OrganismeModel.objects.by_id(organisme_id).exists():
             raise OrganismeNexistePas(str(organisme_id))
 
@@ -478,10 +489,6 @@ class PermissionService:
         ):
             return AgentOrganismeRole.SUPERVISEUR
 
-        # TODO : duplicate query — agent-attach/update/revoke usecases run
-        # near-identical OrganismeAgentModel lookups for the *target* agent right next
-        # to this call (application/recruteur/usecases/{attach,update,revoke}
-        # _organisme_agent.py); dedupe when refactoring to ADR-009
         agent_id = _agent_id(utilisateur)
         liaison = OrganismeAgentModel.objects.by_organisme_and_agent(
             organisme_id, agent_id
@@ -505,10 +512,6 @@ class PermissionService:
             if recrutement_id is None:
                 raise AccesRecrutementInconnu()
 
-            # TODO : duplicate query — overlaps the
-            # recrutement_repository.get_by_id(...) call usecases already made just
-            # above (application/recruteur/usecases/{init,update}
-            # _recrutement_etapes.py); dedupe when refactoring to ADR-009
             recrutement_liaison = (
                 RecrutementAgentModel.objects.by_recrutement_and_agent(
                     recrutement_id, agent_id

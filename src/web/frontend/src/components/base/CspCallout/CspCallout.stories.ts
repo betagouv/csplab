@@ -89,9 +89,9 @@ const meta = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCallout v-bind="args" />
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -122,7 +122,7 @@ export const WithRichContent: Story = {
       return { args }
     },
     template: `
-      <div class="max-w-xl">
+      <StoryExamples narrow>
         <CspCallout v-bind="args">
           <ul>
             <li>Premier élément de la liste</li>
@@ -130,7 +130,7 @@ export const WithRichContent: Story = {
             <li>Troisième élément de la liste</li>
           </ul>
         </CspCallout>
-      </div>
+      </StoryExamples>
     `,
   }),
 }
@@ -142,7 +142,7 @@ export const Variants: Story = {
       return { variants: VARIANTS, args }
     },
     template: `
-      <div class="flex flex-col gap-4 max-w-xl">
+      <StoryExamples narrow>
         <CspCallout
           v-for="v in variants"
           :key="v"
@@ -151,7 +151,7 @@ export const Variants: Story = {
           :title="'Titre du callout (' + v + ')'"
           description="Description du callout avec des informations complémentaires."
         />
-      </div>
+      </StoryExamples>
     `,
   }),
 }

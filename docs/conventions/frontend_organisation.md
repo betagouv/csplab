@@ -35,7 +35,7 @@ On range le code du front par feature. Une feature est une partie de l'ATS (`rec
 
 Règles que la personne qui relit vérifie :
 
-- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf les clés de requête et les paramètres de chemin, dans `api/`, l'utilisateur connecté, l'organisme et les documents d'une candidature, dans `api/` et `stores/`, et les textes des erreurs de l'API, dans `constants/`.
+- Le code métier est dans sa feature. Les dossiers racine contiennent du code sans métier, sauf les clés de requête et les paramètres de chemin, dans `api/`, l'utilisateur connecté, l'organisme, ses motifs de refus et les documents d'une candidature, dans `api/` et `stores/`, et les textes des erreurs de l'API, dans `constants/`.
 - Le dossier `features/shared/` est exclu. Un code commun à plusieurs features reste dans la feature qui le possède, qui l'expose à l'autre : `candidatures` importe `EtapeRecrutement` de `etapes-recrutement`. Un code commun sans métier va dans un dossier racine.
 - Un composable technique, dans `composables/`, ne nomme aucune notion métier. Dès qu'il parle de recrutement, d'étape ou de candidature, il va dans une feature.
 - Un nouveau fichier est dans le dossier que ce document lui donne.
@@ -51,7 +51,7 @@ Règles qu'ESLint impose (`no-restricted-imports`, hors des tests) :
 Selon l'[ADR-013](../architecture-decisions/ADR-013-frontend-screen-granularity.md), on compose l'interface utilisateur avec des vues.
 
 - Une vue est un composant que le routeur monte. Elle est dans le dossier `views/` de sa feature, et son nom finit par `View`. Son rôle dépend de sa place dans l'arbre des routes :
-  - une page est montée par une route du cadre de l'application, et rend `CspPageHeader` et `CspPageContainer`, selon la décision [« Ossature de page pilotée par la configuration »](../user-interface-decisions/DDR-002-configured-page-frame.md), avec une largeur de la décision [« Largeur de contenu des pages »](../user-interface-decisions/DDR-005-page-content-width.md) ;
+  - une page est montée par une route du cadre de l'application, et rend `CspPageHeader` et `CspPageContainer`, avec une largeur de la décision [« Largeur de contenu des pages »](../user-interface-decisions/UIDR-005-page-content-width.md) ;
   - un onglet est monté par une route enfant dans le `<router-view>` d'une page ou d'un panneau ;
   - un panneau est monté par une route enfant qui ouvre un `CspDrawer` par-dessus la page.
 - `router/routes.ts` contient tout l'arbre des routes, et l'imbrication suit l'URL. `router/names.ts` contient les noms des routes, que les vues, les composants et la navigation importent. Une fonction construit un ensemble de routes monté sous plusieurs parents, comme `candidaturePanelRoutes` sous le kanban et sous la liste.

@@ -9,7 +9,7 @@ class TestCreateApp:
         self, mock_sentry_init, monkeypatch
     ):
         monkeypatch.setenv("TESTING", "true")
-        monkeypatch.setenv("SENTRY_DSN", "https://key@o123.ingest.sentry.io/123")
+        monkeypatch.setenv("SENTRY_DSN", "https://key@example.com/123")
 
         create_app()
 

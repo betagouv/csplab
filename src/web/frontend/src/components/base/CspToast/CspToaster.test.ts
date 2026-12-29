@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/vue'
-import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import { useToast } from '@/composables/ui/useToast'
-import { setupUser } from '@/test/render'
+import { setupUser, withToaster } from '@/test/render'
 import CspToaster from './CspToaster.vue'
 
 describe('cspToaster', () => {
@@ -15,5 +17,58 @@ describe('cspToaster', () => {
 
     expect(onSelect).toHaveBeenCalledOnce()
     await vi.waitFor(() => expect(screen.queryByRole('heading', { name: 'Élément déplacé' })).not.toBeInTheDocument())
+  })
+
+  it('announces a toast and gives it the keyboard focus while a modal drawer is open', async () => {
+    const user = setupUser()
+    render(withToaster(CspDrawer, { open: true, title: 'Détail' }))
+    await screen.findByRole('dialog', { name: 'Détail' })
+    useToast().addToast({ title: 'Élément déplacé', action: { label: 'Annuler', onSelect: () => {} } })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Élément déplacé')
+    await user.keyboard('{F8}{Tab}{Tab}')
+    expect(screen.getByRole('button', { name: 'Annuler' })).toHaveFocus()
+    await user.keyboard('{Tab}{Tab}')
+    expect(screen.getByRole('button', { name: 'Fermer' })).toHaveFocus()
+  })
+
+  describe('with a toast under the pointer', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    async function renderHoveredToast() {
+      const id = useToast().addToast({ title: 'Premier', action: { label: 'Annuler', onSelect: () => {} } })
+      render(CspToaster)
+      await nextTick()
+      await fireEvent.pointerMove(screen.getByRole('list'))
+      return id
+    }
+
+    // Safari gives no focus to a clicked button, so user.click would hide the paused countdown.
+    it('closes the next toast on time once the first one is clicked in Safari', async () => {
+      await renderHoveredToast()
+      await fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+      await nextTick()
+
+      useToast().addToast({ title: 'Second', duration: 1000 })
+      await vi.advanceTimersByTimeAsync(900)
+      expect(screen.getByRole('heading', { name: 'Second' })).toBeInTheDocument()
+      await vi.advanceTimersByTimeAsync(100)
+
+      expect(screen.queryByRole('heading', { name: 'Second' })).not.toBeInTheDocument()
+    })
+
+    it('closes the toast that replaces it once the pointer leaves', async () => {
+      const { addToast, dismissToast } = useToast()
+      dismissToast(await renderHoveredToast())
+      addToast({ title: 'Second', duration: 1000 })
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(screen.getByRole('heading', { name: 'Second' })).toBeInTheDocument()
+
+      await fireEvent.pointerLeave(screen.getByRole('list'))
+      await vi.advanceTimersByTimeAsync(1000)
+
+      expect(screen.queryByRole('heading', { name: 'Second' })).not.toBeInTheDocument()
+    })
   })
 })

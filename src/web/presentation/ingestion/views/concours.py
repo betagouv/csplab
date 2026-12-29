@@ -1,6 +1,5 @@
 from datetime import datetime
 
-import polars as pl
 from asgiref.sync import async_to_sync
 from drf_spectacular.utils import (
     PolymorphicProxySerializer,
@@ -136,6 +135,8 @@ class ConcoursUploadView(PublicApiKeyOnlyMixin, APIView):
         file_validation_response = self._validate_file(request, logger)
         if file_validation_response:
             return file_validation_response
+
+        import polars as pl  # noqa: PLC0415
 
         csv_file = request.FILES["file"]
         logger.info("Processing CSV file: %s (%d bytes)", csv_file.name, csv_file.size)

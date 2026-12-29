@@ -16,6 +16,7 @@ export const CONVERSATION: Conversation = {
 export const CONVERSATIONS: Conversation[] = [CONVERSATION]
 
 export const MESSAGE: ConversationMessage = {
+  uuid: 'ffffffff-0001-0001-0001-000000000002',
   content: 'Bonjour, je serai disponible',
   author: 'Alice Dupont',
   created_at: '2025-06-12T10:00:00Z',
@@ -25,6 +26,7 @@ export const MESSAGE: ConversationMessage = {
 export const MESSAGES: ConversationMessage[] = [MESSAGE]
 
 export const REPLY: ConversationMessage = {
+  uuid: 'ffffffff-0001-0001-0001-000000000003',
   content: 'Merci, à bientôt',
   author: 'Camille Durand',
   created_at: '2025-06-12T11:00:00Z',

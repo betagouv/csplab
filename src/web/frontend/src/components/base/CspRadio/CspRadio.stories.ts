@@ -112,22 +112,16 @@ export const Sizes: Story = {
       return { sizes, selected }
     },
     template: `
-      <RadioGroupRoot
-        v-model="selected"
-        class="flex flex-row gap-12"
-      >
-      <div
-        v-for="size in sizes"
-        :key="size"
-      >
-        <div class="h-12 flex items-center">
+      <RadioGroupRoot v-model="selected">
+        <StoryExamples direction="row">
+          <StoryExample v-for="size in sizes" :key="size" :label="size">
             <CspRadio
               :value="'option-' + size"
-              :label="'Option ' + size.toUpperCase()"
+              label="Option"
               :size="size"
             />
-          </div>
-        </div>
+          </StoryExample>
+        </StoryExamples>
       </RadioGroupRoot>
     `,
   }),

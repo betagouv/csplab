@@ -1,3 +1,4 @@
+import type { Activity } from '@/features/activities/types'
 import type { AssignationResponsablePayload, AssignationResponsableResultat, RecrutementDetail, RecrutementsActifs, RecrutementsArchives } from '@/features/recrutements/types'
 import { delay } from 'msw'
 import { RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatures'
@@ -8,6 +9,7 @@ const ACTIFS = '/recruteur/organismes/{organisme_uuid}/recrutements/actifs'
 const ARCHIVES = '/recruteur/organismes/{organisme_uuid}/recrutements/archives'
 const DETAIL = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}'
 const RESPONSABLE = '/recruteur/organismes/{organisme_uuid}/recrutements/responsable'
+const ACTIVITIES = '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/logs'
 
 // {recrutement_uuid} also matches the list paths once server.use() puts a detail handler first.
 const LIST_SEGMENTS = ['actifs', 'archives']
@@ -60,9 +62,32 @@ export function responsableAssignment(
   })
 }
 
+export function recrutementActivities(
+  results: Activity[] = [],
+  count = results.length,
+  onRequest?: (page: string | null, limit: string | null, eventTypes: string[]) => void | Promise<void>,
+) {
+  return http.get(ACTIVITIES, async ({ query, response }) => {
+    await onRequest?.(query.get('page'), query.get('limit'), query.getAll('event_type'))
+    return response(200).json({ count, results })
+  })
+}
+
+export function recrutementActivitiesByType(resolve: (eventTypes: string[]) => Activity[] | Promise<Activity[]>) {
+  return http.get(ACTIVITIES, async ({ query, response }) => {
+    const results = await resolve(query.getAll('event_type'))
+    return response(200).json({ count: results.length, results })
+  })
+}
+
+export function recrutementActivitiesFailure(status: number) {
+  return http.get(ACTIVITIES, ({ response }) => response.untyped(failure(status)))
+}
+
 export const recrutementsHandlers = [
   recrutementsActifs(),
   recrutementsArchives(),
   recrutementDetail(),
+  recrutementActivities(),
   responsableAssignment(),
 ]

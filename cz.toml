@@ -6,7 +6,7 @@ message_template = "{{change_type}}({{scope}}): {{subject}}{% if body %}\n\n{{bo
 example = "feat(recruteur): ajoute une nouvelle fonctionnalité"
 schema = "<type>(<scope>): <subject>"
 # The scope list is duplicated in the "scope" question below: keep both in sync.
-schema_pattern = "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\\((recruteur|candidatures|messages|identite|ingestion|referentiel|ocr|notebook|design-system|tooling|release)\\)!?: [A-zÀ-ú].{1,75}(\\n\\n[\\s\\S]*)?$"
+schema_pattern = "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\\((recruteur|candidatures|messages|notifications|identite|ingestion|referentiel|ocr|notebook|design-system|tooling|release)\\)!?: [A-zÀ-ú].{1,75}(\\n\\n[\\s\\S]*)?$"
 
 [[tool.commitizen.customize.questions]]
 type = "list"
@@ -35,6 +35,7 @@ choices = [
     {value = "recruteur", name = "recruteur: ATS, gestion des candidatures comprise"},
     {value = "candidatures", name = "candidatures: site grand public et espace candidat"},
     {value = "messages", name = "messages: messagerie"},
+    {value = "notifications", name = "notifications: notifications par courriel"},
     {value = "identite", name = "identite: authentification et comptes"},
     {value = "ingestion", name = "ingestion: service d'ingestion"},
     {value = "referentiel", name = "referentiel: données de référence"},

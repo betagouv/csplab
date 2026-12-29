@@ -1,6 +1,6 @@
 ---
 status: accepté
-date: 2026-12-04
+date: 2026-12-16
 decision-makers:
   - Amaury Leproux
   - Antoine Augusti
@@ -22,7 +22,7 @@ Un relevé de l'existant à améliorer est consigné dans une [epic dédiée](ht
 Dans `docs/`, on range chaque document dans un des cinq dossiers suivants, d'après sa nature :
 
 - `docs/architecture-decisions/` : les ADR, pour les décisions d'architecture, les choix d'outils que l'équipe juge significatifs et les contrats d'API, au format de l'[ADR-014](ADR-014-recording-decisions.md) ;
-- `docs/user-interface-decisions/` : les décisions de design, sur l'interaction, la composition visuelle, le sens d'un élément graphique ou l'ergonomie, au même format ;
+- `docs/user-interface-decisions/` : les UIDR (User Interface Decision Records), pour les décisions d'interface utilisateur : l'interaction, la composition visuelle, le sens d'un élément graphique ou l'ergonomie, au même format ;
 - `docs/conventions/` : les règles qu'on applique en écrivant le code ;
 - `docs/guides/` : le mode d'emploi ou la référence d'un outil, d'une opération ou de l'API, qui en détaille les opérations utiles dans le contexte du dépôt. Un outil que l'équipe juge architecturalement significatif peut donner lieu à une ADR qui en détaille les raisons et implications.
 - `docs/domain/` : les documents qui éclairent sur les éléments du domaine dont on se sert en écrivant le code.

@@ -101,6 +101,13 @@ describe('equipeRecrutementView', () => {
     expect(loads).toHaveBeenCalledWith(MTE_UUID, RECRUTEMENT_UUID)
   })
 
+  it('shows a pending member as an invitation instead of a name', async () => {
+    server.use(equipe([{ ...SECOND_MEMBRE_EQUIPE, prenom: '', nom: '', pending: true }, MEMBRE_EQUIPE]))
+    await renderView()
+
+    expect(screen.getByText('Invitation en attente')).toBeInTheDocument()
+  })
+
   it('adds the found agent with the chosen role without creating an account, then lists them in the team', async () => {
     const user = setupUser()
     const sent = payloadSpy()
@@ -133,7 +140,7 @@ describe('equipeRecrutementView', () => {
     await searchNewAgent(user)
     await user.click(await screen.findByRole('button', { name: 'Ajouter le membre' }))
 
-    expect(await screen.findByRole('heading', { name: 'L\'ajout du membre a échoué', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'L\'ajout du membre a échoué' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })
 
@@ -199,7 +206,7 @@ describe('equipeRecrutementView', () => {
     await chooseAction(user, 'Retirer de l\'équipe')
     await user.click(await screen.findByRole('button', { name: 'Retirer de l’équipe' }))
 
-    expect(await screen.findByRole('heading', { name: 'Cet agent ne fait plus partie de l\'équipe', hidden: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Cet agent ne fait plus partie de l\'équipe' })).toBeInTheDocument()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
   })
 

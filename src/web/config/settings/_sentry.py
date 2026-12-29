@@ -91,5 +91,8 @@ def sentry_init(dsn, traces_sample_rate, profiles_sample_rate):
         send_default_pii=False,
         # Filter out sensitive data in request
         before_send=strip_sentry_sensitive_data,
+        before_send_transaction=strip_sentry_sensitive_data,
+        include_local_variables=False,
+        max_request_body_size="never",
     )
     ignore_logger("django.security.DisallowedHost")

@@ -73,9 +73,3 @@ class AlbertCompletionResponse(BaseModel):
     model: str
     choices: List[AlbertCompletionChoice]
     usage: AlbertUsage
-
-
-class AlbertErrorResponse(BaseModel):
-    status_code: Optional[int]
-    detail: str
-    headers: Optional[Dict[str, str]] | None = None

@@ -23,13 +23,12 @@ function createGalleryRender(demos: PaginationDemo[]) {
       }
     },
     template: `
-      <div class="flex flex-col gap-12 py-4">
-        <section
+      <StoryExamples>
+        <StoryExample
           v-for="demo in demos"
           :key="demo.name"
-          class="flex flex-col gap-2"
+          :label="demo.name"
         >
-          <p class="text-sm text-(--text-mention-grey)">{{ demo.name }}</p>
           <CspPagination
             v-model:page="demo.page"
             :page-count="demo.pageCount"
@@ -38,8 +37,8 @@ function createGalleryRender(demos: PaginationDemo[]) {
             :show-direction-labels="demo.showDirectionLabels"
             :disabled="demo.disabled"
           />
-        </section>
-      </div>
+        </StoryExample>
+      </StoryExamples>
     `,
   })
 }

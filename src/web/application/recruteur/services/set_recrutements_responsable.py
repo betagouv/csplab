@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 from django.db import transaction
 from django.utils import timezone
 
-from application.commons.services.log_action import log_action
+from application.commons.services.log_action import AuditLogDetails, log_action
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -15,7 +15,12 @@ from application.recruteur.context_services.organisme_agent_service import (
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import RecrutementInexistant
 from domain.recruteur.value_objects.roles import AgentRecrutementRole
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
     RecrutementModel,
@@ -112,8 +117,8 @@ def set_recrutements_responsable(
             RecrutementAgentModel.objects.bulk_create(roles_to_create)
 
         for recrutement_id in successes:
-            details = {
-                "type": "agent",
+            details: AuditLogDetails = {
+                "type": AuditDetailType.AGENT,
                 "id": agent_id,
                 "role": AgentRecrutementRole.RESPONSABLE.value,
             }

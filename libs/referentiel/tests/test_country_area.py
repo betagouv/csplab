@@ -1,8 +1,7 @@
-import pycountry
 import pytest
 
 from referentiel.value_objects.area import GeographicalArea
-from referentiel.value_objects.country import Country
+from referentiel.value_objects.country import COUNTRY_CODES, Country
 from referentiel.value_objects.country_area import _COUNTRIES_BY_AREA, area_for_country
 
 
@@ -10,7 +9,7 @@ def test_every_country_has_exactly_one_area():
     codes = [code for codes in _COUNTRIES_BY_AREA.values() for code in codes]
 
     assert len(codes) == len(set(codes))
-    assert set(codes) == {country.alpha_3 for country in pycountry.countries}
+    assert set(codes) == COUNTRY_CODES
 
 
 @pytest.mark.parametrize(
@@ -56,6 +55,7 @@ def test_every_country_has_exactly_one_area():
         # Others.
         ("FRA", GeographicalArea.EUROPE),
         ("TUR", GeographicalArea.EUROPE),
+        ("XKX", GeographicalArea.EUROPE),
         ("REU", GeographicalArea.AFRIQUE),
         ("ATA", GeographicalArea.ANTARTIQUE),
     ],

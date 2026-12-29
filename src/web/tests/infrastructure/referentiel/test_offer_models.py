@@ -33,6 +33,14 @@ def test_offer_with_long_title_absent_or_different_is_accepted(db, long_title):
     OfferDjangoFactory(title="Développeur", long_title=long_title)
 
 
+def test_offer_without_any_position_is_rejected(db):
+    with (
+        pytest.raises(IntegrityError, match="offer_position_count_at_least_one"),
+        transaction.atomic(),
+    ):
+        OfferDjangoFactory(position_count=0)
+
+
 def test_offer_linked_to_an_organisme_and_a_talentsoft_organisme_is_rejected(db):
     with (
         pytest.raises(IntegrityError, match="offer_single_organisme_link"),
@@ -42,6 +50,14 @@ def test_offer_linked_to_an_organisme_and_a_talentsoft_organisme_is_rejected(db)
             organisme=OrganismeDjangoFactory(),
             talentsoft_organisme_entity_code=TalentsoftOrganismeDjangoFactory(),
         )
+
+
+def test_offer_with_deprecated_job_vacancy_is_rejected(db):
+    with (
+        pytest.raises(IntegrityError, match="offer_job_vacancy_valid"),
+        transaction.atomic(),
+    ):
+        OfferDjangoFactory(job_vacancy="OUI")
 
 
 def test_duplicate_localisation_abroad_is_rejected(db):

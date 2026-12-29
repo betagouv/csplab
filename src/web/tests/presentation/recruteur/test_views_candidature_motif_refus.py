@@ -111,7 +111,11 @@ class TestCandidatureMotifRefusView:
         assert candidature.motif_refus == MotifRefus.AUTRE.value
         assert candidature.etape_id == refus_id
         assert candidature.updated_by_recruteur is not None
-        assert AuditLogModel.objects.filter(object_id=candidature.id).count() == 1
+        log = AuditLogModel.objects.get(object_id=candidature.id)
+        assert log.details == {
+            "rejection_reason": "autre",
+            "old_rejection_reason": INITIAL_MOTIF,
+        }
 
     def test_same_motif_is_a_no_op(self, authenticated_client, test_user):
         organisme, recrutement, candidature = _refused_candidature(

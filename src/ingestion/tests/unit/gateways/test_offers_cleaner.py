@@ -12,7 +12,7 @@ from referentiel.value_objects.experience_level import ExperienceLevel
 from referentiel.value_objects.language import Language
 from referentiel.value_objects.language_level import LanguageLevel
 from referentiel.value_objects.offer_conditions import (
-    JobVacancy,
+    JobVacancyStatus,
     Management,
     WorkingPlace,
     WorkingTime,
@@ -574,6 +574,7 @@ def _make_raw_offer_abroad(
     ("country", "area", "expected_area"),
     [
         ("DEU", "_TS_CO_GeographicalArea_Europe", GeographicalArea.EUROPE),
+        ("XKX", "_TS_CO_GeographicalArea_Europe", GeographicalArea.EUROPE),
         (
             "MAR",
             "_TS_CO_GeographicalArea_MoyenOrientAfriqueduNord",
@@ -1175,8 +1176,8 @@ def test_clean_maps_management(cleaner, management_code, expected):
 @pytest.mark.parametrize(
     "professional_category_code, expected",
     [
-        ("STATUT01", JobVacancy.OUI),
-        ("STATUT02", JobVacancy.NON),
+        ("STATUT01", JobVacancyStatus.VACANT),
+        ("STATUT02", JobVacancyStatus.SUSCEPTIBLE_VACANT),
         ("_TS_CO_ProfessionalCategory_Cadre", None),
         (None, None),
     ],
@@ -1817,7 +1818,7 @@ def test_clean_prefers_url_redirection_applicant_as_application_url(cleaner):
         urlRedirectionApplicant="https://redirect.example.com/job/123",
         applicationUrl="https://apply.example.com/job/123",
         customFields=TalentsoftCustomFieldsFactory.build(
-            origin=TalentsoftDynamicField(shortText1="candidature@exemple.gouv.fr")
+            origin=TalentsoftDynamicField(shortText1="candidature@example.com")
         ),
     )
 
@@ -1833,14 +1834,14 @@ def test_clean_prefers_application_email_over_application_url(cleaner):
         applicationUrl="https://apply.example.com/job/123",
         customFields=TalentsoftCustomFieldsFactory.build(
             origin=TalentsoftDynamicField(
-                shortText1="Madame la Directrice ; rh@exemple.gouv.fr, dg@exemple.fr"
+                shortText1="Madame la Directrice ; rh@example.com, dg@example.com"
             )
         ),
     )
 
     offer = cleaner.clean(raw_offer)
 
-    assert offer.application_email == "rh@exemple.gouv.fr"
+    assert offer.application_email == "rh@example.com"
     assert offer.application_url is None
 
 
@@ -2266,8 +2267,8 @@ def test_clean_maps_contacts_from_origin(cleaner):
     raw_offer = _make_raw_offer(
         customFields=TalentsoftCustomFieldsFactory.build(
             origin=TalentsoftDynamicField(
-                shortText1="candidature@exemple.gouv.fr",
-                shortText2=" Camille Martin : camille.martin@exemple.gouv.fr ",
+                shortText1="candidature@example.com",
+                shortText2=" Camille Martin : camille.martin@example.com ",
                 shortText3="Service RH",
             )
         )
@@ -2278,8 +2279,8 @@ def test_clean_maps_contacts_from_origin(cleaner):
     assert offer.contacts == [
         Contact(
             role=ContactRole.PRINCIPAL,
-            text="Camille Martin : camille.martin@exemple.gouv.fr",
-            emails=["camille.martin@exemple.gouv.fr"],
+            text="Camille Martin : camille.martin@example.com",
+            emails=["camille.martin@example.com"],
         ),
         Contact(role=ContactRole.AUTRE, text="Service RH"),
     ]
@@ -2288,14 +2289,16 @@ def test_clean_maps_contacts_from_origin(cleaner):
 def test_clean_ignores_contacts_without_letter_or_digit(cleaner):
     raw_offer = _make_raw_offer(
         customFields=TalentsoftCustomFieldsFactory.build(
-            origin=TalentsoftDynamicField(shortText2=".", shortText3="rh@exemple.fr")
+            origin=TalentsoftDynamicField(shortText2=".", shortText3="rh@example.com")
         )
     )
 
     offer = cleaner.clean(raw_offer)
 
     assert offer.contacts == [
-        Contact(role=ContactRole.AUTRE, text="rh@exemple.fr", emails=["rh@exemple.fr"])
+        Contact(
+            role=ContactRole.AUTRE, text="rh@example.com", emails=["rh@example.com"]
+        )
     ]
 
 

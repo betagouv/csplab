@@ -2,7 +2,7 @@ import type { Candidat, CandidatureDetail, EtapeRecrutement } from './types'
 import type { CspMetaItem } from '@/components/base/CspMeta/types'
 import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import { formatElapsedDays } from '@/utils/date'
-import { formatPersonName } from '@/utils/format'
+import { formatPersonName, prepositionOf } from '@/utils/format'
 
 export function formatCandidatName(candidat: Candidat): string {
   return formatPersonName(candidat)
@@ -10,8 +10,7 @@ export function formatCandidatName(candidat: Candidat): string {
 
 function formatOfCandidat(candidat: Candidat): string {
   const name = formatCandidatName(candidat)
-  const preposition = /^[aeiouyhàâéèêëîïôûü]/i.test(name) ? 'd\'' : 'de '
-  return `${preposition}${name}`
+  return `${prepositionOf(name)}${name}`
 }
 
 export function formatCandidatTagsLabel(candidat: Candidat): string {

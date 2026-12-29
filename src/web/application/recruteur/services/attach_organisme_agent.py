@@ -9,11 +9,17 @@ from application.identite.context_services.permission_service import (
 )
 from application.recruteur.context_services.organisme_agent_service import (
     get_profil_agent,
+    log_offre_role_change,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.organisme_agent_errors import AgentDejaRattache
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
-from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
+from domain.recruteur.value_objects.roles import AgentOffreRole, AgentOrganismeRole
+from infrastructure.django_apps.commons.enums import (
+    ActorType,
+    AuditAction,
+    AuditDetailType,
+    ObjectType,
+)
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import UserModel
 
@@ -24,6 +30,7 @@ def attach_organisme_agent(
     agent_id: UUID,
     role: AgentOrganismeRole,
     utilisateur: UserModel,
+    offre_role: AgentOffreRole = AgentOffreRole.LECTEUR,
 ) -> OrganismeAgentModel:
     PermissionService().authorize(
         action=PermissionAction.ATTACH_ORGANISME_AGENT,
@@ -37,7 +44,10 @@ def attach_organisme_agent(
     )
     with transaction.atomic():
         if not liaisons.revoked().update(
-            role=role.value, date_revocation=None, updated_at=timezone.now()
+            role=role.value,
+            offre_role=offre_role.value,
+            date_revocation=None,
+            updated_at=timezone.now(),
         ):
             try:
                 OrganismeAgentModel.objects.create(
@@ -45,6 +55,7 @@ def attach_organisme_agent(
                     organisme_id=organisme_id,
                     agent_id=agent_id,
                     role=role.value,
+                    offre_role=offre_role.value,
                 )
             except IntegrityError as error:
                 raise AgentDejaRattache(organisme_id, agent_id) from error
@@ -54,6 +65,14 @@ def attach_organisme_agent(
             object_type=ObjectType.ORGANISME,
             object_id=organisme_id,
             action=AuditAction.ORGANISME_AGENT_ATTACHED,
-            details={"type": "agent", "id": agent_id, "role": role.value},
+            details={"type": AuditDetailType.AGENT, "id": agent_id, "role": role.value},
         )
+        if offre_role != AgentOffreRole.LECTEUR:
+            log_offre_role_change(
+                organisme_id=organisme_id,
+                agent_id=agent_id,
+                old_offre_role=AgentOffreRole.LECTEUR.value,
+                offre_role=offre_role.value,
+                utilisateur=utilisateur,
+            )
         return liaisons.with_agent_profile().get()

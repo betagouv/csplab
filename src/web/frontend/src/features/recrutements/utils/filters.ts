@@ -2,8 +2,9 @@ import type { Ref, WritableComputedRef } from 'vue'
 import type { NatureOffre, RecrutementBase } from '../types'
 import type { CspSelectOption } from '@/components/base/CspSelect/CspSelect.vue'
 import { computed } from 'vue'
+import { agentSearchKeys } from '@/features/agents/format'
 import { labelOptions } from '@/utils/options'
-import { NATURE_OFFRE_LABELS } from '../format'
+import { NATURE_OFFRE_LABELS, responsableNames } from '../format'
 
 export interface RecrutementsFilters extends Record<string, unknown> {
   responsable: string | null
@@ -15,7 +16,7 @@ export function emptyRecrutementsFilters(): RecrutementsFilters {
 }
 
 export function matchesFilters(row: RecrutementBase, filters: RecrutementsFilters): boolean {
-  if (filters.responsable && !row.responsables.some(r => r.nom === filters.responsable)) {
+  if (filters.responsable && !responsableNames(row).includes(filters.responsable)) {
     return false
   }
   if (filters.natureOffre && row.nature_offre !== filters.natureOffre) {
@@ -33,7 +34,7 @@ export function recrutementSearchableText(row: RecrutementBase): Array<string | 
   return [
     row.intitule,
     row.reference_csp,
-    ...row.responsables.map(r => r.nom),
+    ...row.responsables.flatMap(agentSearchKeys),
     recrute,
   ]
 }
@@ -54,7 +55,7 @@ export function selectModel<T extends string>(model: Ref<T | null>): WritableCom
 }
 
 export function responsableOptions(rows: RecrutementBase[]): CspSelectOption[] {
-  const noms = [...new Set(rows.flatMap(row => row.responsables.map(r => r.nom)))]
+  const noms = [...new Set(rows.flatMap(responsableNames))]
   return noms
     .sort((a, b) => a.localeCompare(b, 'fr'))
     .map(nom => ({ value: nom, label: nom }))
