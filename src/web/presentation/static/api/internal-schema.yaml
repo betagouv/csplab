@@ -8566,6 +8566,11 @@ components:
         derniere_activite:
           type: string
           format: date-time
+        offre_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreActionsEnum'
+          readOnly: true
         date_publication:
           type: string
           format: date-time
@@ -8596,9 +8601,28 @@ components:
       - localisations
       - motif_depublication
       - nombre_candidatures
+      - offre_actions
       - reference
       - responsables
       - uuid
+    OffreActionsEnum:
+      enum:
+      - consulter
+      - modifier
+      - dupliquer
+      - publier
+      - mettre_en_pause
+      - prolonger
+      - remettre_en_ligne
+      type: string
+      description: |-
+        * `consulter` - consulter
+        * `modifier` - modifier
+        * `dupliquer` - dupliquer
+        * `publier` - publier
+        * `mettre_en_pause` - mettre_en_pause
+        * `prolonger` - prolonger
+        * `remettre_en_ligne` - remettre_en_ligne
     OffreBrouillonListe:
       type: object
       properties:
@@ -8925,10 +8949,16 @@ components:
         derniere_activite:
           type: string
           format: date-time
+        offre_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreActionsEnum'
+          readOnly: true
       required:
       - derniere_activite
       - intitule
       - localisations
+      - offre_actions
       - reference
       - responsables
       - uuid

@@ -1367,6 +1367,7 @@ export interface components {
             readonly responsables: components["schemas"]["AgentSummary"][];
             /** Format: date-time */
             derniere_activite: string;
+            readonly offre_actions: components["schemas"]["OffreActionsEnum"][];
             /** Format: date-time */
             date_publication: string;
             /** Format: date-time */
@@ -1377,6 +1378,17 @@ export interface components {
             /** @description null si l'offre n'a pas de recrutement. */
             nombre_candidatures: number | null;
         };
+        /**
+         * @description * `consulter` - consulter
+         *     * `modifier` - modifier
+         *     * `dupliquer` - dupliquer
+         *     * `publier` - publier
+         *     * `mettre_en_pause` - mettre_en_pause
+         *     * `prolonger` - prolonger
+         *     * `remettre_en_ligne` - remettre_en_ligne
+         * @enum {string}
+         */
+        OffreActionsEnum: "consulter" | "modifier" | "dupliquer" | "publier" | "mettre_en_pause" | "prolonger" | "remettre_en_ligne";
         OffreBrouillonListe: {
             count: number;
             /** Format: uri */
@@ -1485,6 +1497,7 @@ export interface components {
             readonly responsables: components["schemas"]["AgentSummary"][];
             /** Format: date-time */
             derniere_activite: string;
+            readonly offre_actions: components["schemas"]["OffreActionsEnum"][];
         };
         /**
          * @description * `publicateur` - publicateur
