@@ -19,7 +19,11 @@ from domain.ingestion.exceptions.source_authorization_error import (
 from infrastructure.authentication.api_key_authentication import (
     IngestionApiKeyUser,
 )
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+    UnpublicationReason,
+)
 from infrastructure.django_apps.referentiel.models.offer_localisation import (
     OfferLocalisationModel,
 )
@@ -33,6 +37,7 @@ logger = logging.getLogger(__name__)
 AUTO_REFERENCE = "auto"
 TIMEZONE = ZoneInfo("Europe/Paris")
 
+STATUS_FIELDS = ["status", "status_changed_at", "unpublication_reason"]
 UPDATE_FIELDS = [
     "reference",
     "verse",
@@ -69,6 +74,7 @@ UPDATE_FIELDS = [
     "contacts",
     "talentsoft_organisme_entity_code",
     "organisme",
+    *STATUS_FIELDS,
 ]
 
 
@@ -112,18 +118,22 @@ def upsert_offers(
     logger.info("upsert_offers: upserting %d offers", len(accepted))
 
     with transaction.atomic():
-        existing_ids = dict(
-            OfferModel.objects.by_source(source_id)
+        existing_offers = {
+            offer.reference: offer
+            for offer in OfferModel.objects.by_source(source_id)
             .by_references({pending.offer.reference for pending in accepted})
             .select_for_update(of=("self",))
-            .values_list("reference", "id")
-        )
+            .only("id", "reference", *STATUS_FIELDS)
+        }
         new_offers = []
         updated_offers = []
         for pending in accepted:
             offer = pending.offer
-            if offer.reference in existing_ids:
-                offer.id = existing_ids[offer.reference]
+            if existing := existing_offers.get(offer.reference):
+                offer.id = existing.id
+                if not _is_republished(existing, offer):
+                    for name in STATUS_FIELDS:
+                        setattr(offer, name, getattr(existing, name))
                 offer.updated_at = timezone.now()
                 updated_offers.append(offer)
             else:
@@ -156,12 +166,21 @@ def upsert_offers(
                 "reference": pending.offer.reference,
                 "statut": rejection
                 or (
-                    "updated" if pending.offer.reference in existing_ids else "created"
+                    "updated"
+                    if pending.offer.reference in existing_offers
+                    else "created"
                 ),
             }
             for pending, rejection in zip(pending_offers, rejections, strict=True)
         ],
     }
+
+
+def _is_republished(existing: OfferModel, sent: OfferModel) -> bool:
+    return existing.status == OfferStatus.ARCHIVED or (
+        existing.unpublication_reason == UnpublicationReason.ENDED
+        and not sent.publication_ended
+    )
 
 
 def _generate_auto_references(offers: list[OfferModel]) -> None:
