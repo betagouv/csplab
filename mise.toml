@@ -10,6 +10,7 @@ config_roots = [
   "src/web/frontend",
   "src/ocr",
   "src/ingestion",
+  "src/cms",
   "src/notebook",
   "libs/ddd",
   "libs/referentiel",
@@ -186,6 +187,7 @@ depends = [
   "//src/web:install:playwright",
   "//src/ingestion:migrate",
   "//src/ingestion:db:create-test",
+  "//src/cms:superuser",
   "//src/notebook:jupytext:ipynb",
 ]
 

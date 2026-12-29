@@ -1,0 +1,102 @@
+[env]
+_.file = ["../../env.d/postgresql", "../../env.d/cms"]
+CMS_DATABASE_URL = "psql://{{ env.POSTGRES_USER | default(value='') }}:{{ env.POSTGRES_PASSWORD | default(value='') }}@localhost:{{ env.POSTGRES_PORT | default(value='5432') }}/cms"
+# The venv plugin skips a missing .venv: this path lets the first run find what install just created
+_.path = ".venv/bin"
+_.python.venv = { path = ".venv" }
+
+[tasks.install]
+alias = "cms:install"
+description = "Install Python dependencies (uv sync)"
+sources = ["pyproject.toml", "uv.lock"]
+outputs = { auto = true }
+run = "uv sync --locked"
+
+[tasks."db:create"]
+alias = "cms:db:create"
+description = "Create the cms database"
+depends = ["//:services:postgres"]
+run = "docker exec -i csp_postgresql psql -U $POSTGRES_USER < ../../infra/postgres/create-cms-db.sql"
+
+[tasks.dev]
+alias = "cms:dev"
+description = "Editorial tool dev server (HOST and PORT override the 127.0.0.1:8003 default)"
+depends = ["migrate"]
+shell = "bash -c"
+run = """
+bash -c 'python manage.py runserver "${HOST:-127.0.0.1}:${PORT:-8003}" "$@"' --
+"""
+
+[tasks.migrate]
+alias = "cms:migrate"
+description = "Apply Django migrations"
+depends = ["install", "db:create"]
+run = "python manage.py migrate"
+
+[tasks.migration]
+alias = "cms:migration"
+description = "Generate Django migrations (makemigrations)"
+depends = ["install", "db:create"]
+run = "python manage.py makemigrations"
+
+[tasks.manage]
+alias = "cms:manage"
+description = "Arbitrary manage.py command (e.g. mise run :manage -- shell)"
+depends = ["install", "db:create"]
+raw = true
+run = "python manage.py"
+
+[tasks.superuser]
+alias = "cms:superuser"
+description = "Create the Django superuser when missing"
+depends = ["migrate"]
+run = """
+if python manage.py shell -c "import sys; from django.contrib.auth import get_user_model; sys.exit(0 if get_user_model().objects.filter(is_superuser=True).exists() else 1)"; then
+  echo "Superuser already exists, nothing to do"
+else
+  python manage.py createsuperuser --noinput
+fi
+"""
+
+[tasks.test]
+alias = "cms:test"
+description = "Editorial tool tests"
+depends = ["install", "//:services:postgres"]
+env = { _.file = "env.test" }
+run = "pytest"
+
+[tasks.lint]
+alias = "cms:lint"
+description = "Editorial tool lint: ruff + mypy + migrations in parallel"
+depends = ["lint:ruff", "lint:mypy", "lint:migrations"]
+
+[tasks."lint:ruff"]
+alias = "cms:lint:ruff"
+description = "Lint Python (ruff check + format)"
+depends = ["install"]
+run = ["ruff check .", "ruff format --check ."]
+
+[tasks."lint:mypy"]
+alias = "cms:lint:mypy"
+description = "Type-check Python (mypy)"
+depends = ["install"]
+env = { _.file = "env.test" }
+run = "mypy ."
+
+[tasks."lint:migrations"]
+alias = "cms:lint:migrations"
+description = "Check no Django migration is missing"
+depends = ["install"]
+env = { _.file = "env.test" }
+run = "python manage.py makemigrations --check"
+
+[tasks."lint:fix"]
+alias = "cms:lint:fix"
+description = "Editorial tool lint with autofix (ruff)"
+depends = ["install"]
+run = ["ruff check --fix .", "ruff format ."]
+
+[tasks.check]
+alias = "cms:check"
+description = "Editorial tool: lint + tests"
+depends = ["lint", "test"]
