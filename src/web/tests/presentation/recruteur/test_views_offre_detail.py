@@ -100,10 +100,10 @@ def _name(prepare):
     return prepare.__name__.removeprefix("_")
 
 
-def _offre_with_candidatures(organisme, **kwargs):
+def _offre_with_candidatures(organisme, count=CANDIDATURES_COUNT, **kwargs):
     offre = OfferDjangoFactory(organisme=organisme, **kwargs)
     recrutement = RecrutementDjangoFactory(offre=offre, organisme=organisme)
-    for _ in range(CANDIDATURES_COUNT):
+    for _ in range(count):
         CandidatureDjangoFactory(etape__recrutement=recrutement)
     return offre
 
@@ -256,7 +256,7 @@ class TestOffreDetailView:
             "motif_depublication": None,
             "nombre_postes": 3,
             "nature_offre": "TITULAIRE_CONTRACTUEL",
-            "categories": ["A", "B"],
+            "categorie_offre": "A",
             "localisations": [
                 {
                     "zone_geographique": "EU",
@@ -337,14 +337,16 @@ class TestOffreDetailView:
             "salaire_contractuel": None,
         }
 
-    def test_counts_the_candidatures(self, authenticated_client, test_user):
+    @pytest.mark.parametrize("count", [0, 2])
+    def test_counts_the_candidatures(self, authenticated_client, test_user, count):
         organisme = _superviseur(test_user)
-        offre = _offre_with_candidatures(organisme)
+        offre = _offre_with_candidatures(organisme, count=count)
+        _offre_with_candidatures(organisme, count=1)
 
         response = authenticated_client.get(_url(organisme.pk, offre.pk))
 
         assert response.status_code == status.HTTP_200_OK
-        assert response.json()["nombre_candidatures"] == CANDIDATURES_COUNT
+        assert response.json()["nombre_candidatures"] == count
 
     def test_does_not_trigger_n_plus_one_queries(
         self, authenticated_client, test_user, django_assert_num_queries

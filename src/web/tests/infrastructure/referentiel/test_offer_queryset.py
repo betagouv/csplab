@@ -8,10 +8,6 @@ from infrastructure.django_apps.referentiel.models.offer import (
     OfferStatus,
     UnpublicationReason,
 )
-from infrastructure.factories.candidate.candidature_django_factory import (
-    CandidatureDjangoFactory,
-    create_recrutement_with_candidature,
-)
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
@@ -20,10 +16,6 @@ from infrastructure.factories.ingestion.source_django_factory import (
 )
 from infrastructure.factories.ingestion.talentsoft_organisme_django_factory import (
     TalentsoftOrganismeDjangoFactory,
-)
-from infrastructure.factories.recruteur.recrutement_django_factory import (
-    EtapeDjangoFactory,
-    RecrutementDjangoFactory,
 )
 from infrastructure.factories.referentiel.emploi_reference_django_factory import (
     EmploiReferenceDjangoFactory,
@@ -137,31 +129,3 @@ def test_with_metier_libelle_is_none_without_referential(db):
     (offer,) = OfferModel.objects.with_metier_libelle()
 
     assert offer.metier_libelle is None
-
-
-def test_with_candidatures_total_is_none_without_recrutement(db):
-    OfferDjangoFactory()
-
-    (offer,) = OfferModel.objects.with_candidatures_total()
-
-    assert offer.candidatures_total is None
-
-
-def test_with_candidatures_total_is_zero_without_candidature(db):
-    RecrutementDjangoFactory()
-
-    (offer,) = OfferModel.objects.with_candidatures_total()
-
-    assert offer.candidatures_total == 0
-
-
-def test_with_candidatures_total_counts_every_etape_of_its_recrutement(db):
-    recrutement, _ = create_recrutement_with_candidature()
-    CandidatureDjangoFactory(etape=EtapeDjangoFactory(recrutement=recrutement))
-    other_recrutement, _ = create_recrutement_with_candidature()
-
-    totals = OfferModel.objects.with_candidatures_total().values_list(
-        "pk", "candidatures_total"
-    )
-
-    assert dict(totals) == {recrutement.pk: 2, other_recrutement.pk: 1}

@@ -1356,7 +1356,7 @@ export interface components {
             motif_depublication: (components["schemas"]["MotifDepublicationEnum"] | components["schemas"]["NullEnum"]) | null;
             nombre_postes: number;
             nature_offre: (components["schemas"]["NatureOffreEnum"] | components["schemas"]["NullEnum"]) | null;
-            categories: components["schemas"]["CategorieOffreEnum"][];
+            categorie_offre: components["schemas"]["CategorieOffreEnum"];
             localisations: components["schemas"]["OffreLocalisation"][];
             /** Format: date-time */
             date_creation: string;

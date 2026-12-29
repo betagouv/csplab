@@ -440,8 +440,8 @@ class OffreDetailSerializer(serializers.ModelSerializer):
         choices=[(c.name, c.value) for c in OfferNature],
         allow_null=True,
     )
-    categories = serializers.ListField(
-        child=serializers.ChoiceField(choices=[(c.name, c.value) for c in Category])
+    categorie_offre = serializers.ChoiceField(
+        source="main_category", choices=[(c.name, c.value) for c in Category]
     )
     localisations = OffreLocalisationSerializer(many=True)
     date_creation = serializers.DateTimeField(source="created_at")
@@ -487,7 +487,7 @@ class OffreDetailSerializer(serializers.ModelSerializer):
             "motif_depublication",
             "nombre_postes",
             "nature_offre",
-            "categories",
+            "categorie_offre",
             "localisations",
             "date_creation",
             "date_publication",

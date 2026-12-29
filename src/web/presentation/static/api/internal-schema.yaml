@@ -8339,10 +8339,8 @@ components:
           oneOf:
           - $ref: '#/components/schemas/NatureOffreEnum'
           - $ref: '#/components/schemas/NullEnum'
-        categories:
-          type: array
-          items:
-            $ref: '#/components/schemas/CategorieOffreEnum'
+        categorie_offre:
+          $ref: '#/components/schemas/CategorieOffreEnum'
         localisations:
           type: array
           items:
@@ -8399,7 +8397,7 @@ components:
           - $ref: '#/components/schemas/OffreConditions'
           nullable: true
       required:
-      - categories
+      - categorie_offre
       - complements
       - conditions
       - conditions_exercice
