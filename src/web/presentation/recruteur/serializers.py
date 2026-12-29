@@ -21,7 +21,6 @@ from application.recruteur.services.get_candidature import CandidatureDetail
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
-from domain.recruteur.value_objects.offre_action import OffreAction
 from domain.recruteur.value_objects.roles import (
     AgentOffreRole,
     AgentOrganismeRole,
@@ -74,6 +73,7 @@ from presentation.commons.serializers import (
     OrganismeSerializer,
     authorized_actions_field,
     etape_actions_field,
+    offre_actions_field,
 )
 
 # Single source of choices for every `categorie` field of an etape. drf-spectacular
@@ -666,12 +666,7 @@ class OffreResumeSerializer(serializers.Serializer):
     localisations = OffreLocalisationSerializer(many=True)
     responsables = serializers.SerializerMethodField()
     derniere_activite = serializers.DateTimeField(source="updated_at")
-    offre_actions = serializers.ListField(
-        child=serializers.ChoiceField(
-            choices=[(action.value, action.value) for action in OffreAction]
-        ),
-        read_only=True,
-    )
+    offre_actions = offre_actions_field()
 
     @extend_schema_field(AgentSummarySerializer(many=True))
     def get_responsables(self, offre: OfferModel) -> list:

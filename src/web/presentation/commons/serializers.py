@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.value_objects.etape_action import EtapeAction
+from domain.recruteur.value_objects.offre_action import OffreAction
 
 _country_adapter = TypeAdapter(Country)
 
@@ -57,6 +58,15 @@ def etape_actions_field() -> serializers.ListField:
     return serializers.ListField(
         child=serializers.ChoiceField(
             choices=[(action.value, action.value) for action in EtapeAction]
+        ),
+        read_only=True,
+    )
+
+
+def offre_actions_field() -> serializers.ListField:
+    return serializers.ListField(
+        child=serializers.ChoiceField(
+            choices=[(action.value, action.value) for action in OffreAction]
         ),
         read_only=True,
     )
