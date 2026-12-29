@@ -4,9 +4,10 @@ from uuid import uuid4
 import pytest
 from django.urls import reverse
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
+from referentiel.value_objects.source_type import SourceType
 from rest_framework import status
 
-from domain.recruteur.value_objects.roles import AgentOrganismeRole
+from domain.recruteur.value_objects.roles import AgentOffreRole, AgentOrganismeRole
 from infrastructure.django_apps.referentiel.models.offer import (
     OfferModel,
     OfferStatus,
@@ -39,6 +40,7 @@ EXPECTED_QUERY_COUNT = (
     + 1  # agent's role in the organisme
     + 1  # offre
     + 1  # localisations
+    + 1  # agent's rights on the offres
 )
 
 
@@ -298,7 +300,25 @@ class TestOffreDetailView:
                 "salaire_titulaire": "Selon grille",
                 "salaire_contractuel": "3 000 €",
             },
+            "offre_actions": ["consulter"],
         }
+
+    def test_exposes_the_actions_of_the_user_on_an_ats_offre(
+        self, authenticated_client, test_user
+    ):
+        organisme = _organisme_of(test_user, role=AgentOrganismeRole.AGENT)
+        organisme.agents_liaisons.update(offre_role=AgentOffreRole.PUBLICATEUR.value)
+        offre = OfferDjangoFactory(organisme=organisme, source__type=SourceType.ATS)
+
+        response = authenticated_client.get(_url(organisme.pk, offre.pk))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["offre_actions"] == [
+            "consulter",
+            "dupliquer",
+            "mettre_en_pause",
+            "prolonger",
+        ]
 
     def test_exposes_missing_values_as_null(self, authenticated_client, test_user):
         organisme = _superviseur(test_user)

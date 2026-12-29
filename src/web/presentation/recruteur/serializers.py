@@ -478,6 +478,7 @@ class OffreDetailSerializer(serializers.ModelSerializer):
     )
     criteres = OffreCriteresSerializer(source="criteria", allow_null=True)
     conditions = OffreConditionsSerializer(allow_null=True)
+    offre_actions = offre_actions_field()
 
     class Meta:
         model = OfferModel
@@ -506,6 +507,7 @@ class OffreDetailSerializer(serializers.ModelSerializer):
             "type_contrat",
             "criteres",
             "conditions",
+            "offre_actions",
         ]
 
 
