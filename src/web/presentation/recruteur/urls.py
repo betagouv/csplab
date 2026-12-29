@@ -1,7 +1,6 @@
 from django.urls import path
 
 from presentation.recruteur.views.agent_search import AgentRechercheView
-from presentation.recruteur.views.agents import AgentsView
 from presentation.recruteur.views.candidature_conversation_detail import (
     CandidatureConversationDetailView,
 )
@@ -79,11 +78,6 @@ from presentation.recruteur.views.tags import (
 app_name = "recruteur"
 
 urlpatterns = [
-    path(
-        "agents",
-        AgentsView.as_view(),
-        name="agents",
-    ),
     path(
         "organismes",
         OrganismesView.as_view(),

@@ -626,24 +626,6 @@ class RecrutementListeSerializer(serializers.Serializer):
 
 
 # ---------------------------------------------------------------------------
-# Serializers pour la création d'un profil agent
-# ---------------------------------------------------------------------------
-
-
-class CreateAgentSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    organisme_id = serializers.UUIDField()
-
-
-class AgentSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField(source="utilisateur.username")
-    email = serializers.EmailField(source="utilisateur.email")
-    prenom = serializers.CharField(source="utilisateur.first_name")
-    nom = serializers.CharField(source="utilisateur.last_name")
-    intitule_poste = serializers.CharField()
-
-
-# ---------------------------------------------------------------------------
 # Serializers pour les agents rattachés à un organisme
 # ---------------------------------------------------------------------------
 

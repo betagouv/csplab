@@ -13,7 +13,6 @@ from application.recruteur.errors.application_errors_recruteur import (
     OffreNotFound,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
 from domain.identite.errors.organisme_permission_errors import (
     OperationOrganismeRefusee,
@@ -107,7 +106,6 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (OrganismePermissionError, 403, ErrorCode.PERMISSION_DENIED),
     (OperationOrganismeRefusee, 403, ErrorCode.PERMISSION_DENIED),
     (OrganismeNexistePas, 404, ErrorCode.NOT_FOUND),
-    (ProfilAgentNexistePas, 404, ErrorCode.NOT_FOUND),
     (AgentNonRattache, 404, ErrorCode.NOT_FOUND),
     (AgentDejaRattache, 409, ErrorCode.AGENT_ALREADY_ATTACHED),
     (AgentOrganismeRevoque, 409, ErrorCode.AGENT_REVOKED),

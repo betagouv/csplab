@@ -24,7 +24,6 @@ from application.recruteur.services.update_recrutement_agent import (
     update_recrutement_agent,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_permission_errors import (
     AccesOrganismeRefuse,
     AccesRecrutementInconnu,
@@ -186,7 +185,6 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
             (
                 OrganismeNexistePas,
                 RecrutementInexistant,
-                ProfilAgentNexistePas,
                 AgentNonRattache,
                 AgentNonMembreRecrutement,
             ),
@@ -259,13 +257,7 @@ class RecrutementsResponsableView(SessionApiMixin, APIView):
                 GenericErrorSerializer({"error": str(exc)}).data,
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if isinstance(
-            exc,
-            (
-                OrganismeNexistePas,
-                ProfilAgentNexistePas,
-            ),
-        ):
+        if isinstance(exc, OrganismeNexistePas):
             return Response(
                 GenericErrorSerializer({"error": str(exc)}).data,
                 status=status.HTTP_404_NOT_FOUND,

@@ -11,7 +11,6 @@ from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
 from domain.identite.errors.organisme_permission_errors import (
     AccesOrganismeRefuse,
@@ -51,7 +50,6 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             OrganismeInaccessible(uuid4()), *ABSENT, id="organisme-inaccessible"
         ),
         pytest.param(OrganismeNexistePas("organisme-42"), *ABSENT, id="organisme"),
-        pytest.param(ProfilAgentNexistePas(uuid4()), *ABSENT, id="profil-agent"),
         pytest.param(AgentNonRattache(uuid4(), uuid4()), *ABSENT, id="agent"),
         pytest.param(Http404(), *ABSENT, id="http404"),
         pytest.param(Http404("Recrutement 42"), *ABSENT, id="http404-text"),

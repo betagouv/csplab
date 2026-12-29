@@ -1,7 +1,6 @@
 from uuid import UUID, uuid4
 
 from application.commons.services.log_action import log_action
-from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.commons.enums import (
     ActorType,
@@ -11,13 +10,6 @@ from infrastructure.django_apps.commons.enums import (
 )
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
-
-
-def get_profil_agent(agent_id: UUID) -> ProfilAgentModel:
-    try:
-        return ProfilAgentModel.objects.get(utilisateur__username=agent_id)
-    except ProfilAgentModel.DoesNotExist as error:
-        raise ProfilAgentNexistePas(agent_id) from error
 
 
 def log_offre_role_change(
