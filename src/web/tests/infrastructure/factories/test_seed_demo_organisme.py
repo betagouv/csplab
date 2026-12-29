@@ -49,6 +49,8 @@ from infrastructure.factories.seed_demo_specs import RecrutementSpec, SpecOrgani
 
 # miroir de _SOURCE_DEMO_UUID au 27/10
 SOURCE_DEMO_ID = UUID("00000000-0000-0000-0000-000000001945")
+SOURCE_ATS_DEMO_ID = UUID("00000000-0000-0000-0000-000000001946")
+SOURCE_DEMO_IDS = (SOURCE_DEMO_ID, SOURCE_ATS_DEMO_ID)
 
 # miroir de SPECS_DEMO au 02/11
 CLES_DEMO = [
@@ -135,14 +137,14 @@ def _seed(*options, stdout=None):
 def _candidatures_demo(organisme_id):
     return CandidatureModel.objects.filter(
         etape__recrutement__organisme_id=organisme_id,
-        etape__recrutement__offre__source_id=SOURCE_DEMO_ID,
+        etape__recrutement__offre__source_id__in=SOURCE_DEMO_IDS,
     )
 
 
 def _comptes(organisme_id):
     candidatures = _candidatures_demo(organisme_id)
     recrutements = RecrutementModel.objects.filter(
-        organisme_id=organisme_id, offre__source_id=SOURCE_DEMO_ID
+        organisme_id=organisme_id, offre__source_id__in=SOURCE_DEMO_IDS
     )
     return {
         "offres": OfferModel.objects.filter(recrutement__in=recrutements).count(),
@@ -211,8 +213,8 @@ def _notes(organisme_id):
 
 
 def _rien_ecrit():
-    assert not OfferModel.objects.filter(source_id=SOURCE_DEMO_ID).exists()
-    assert not SourceModel.objects.filter(source_id=SOURCE_DEMO_ID).exists()
+    assert not OfferModel.objects.filter(source_id__in=SOURCE_DEMO_IDS).exists()
+    assert not SourceModel.objects.filter(source_id__in=SOURCE_DEMO_IDS).exists()
     assert not UserModel.objects.filter(email__endswith="@demo.candidat.fr").exists()
 
 
@@ -235,11 +237,17 @@ class TestSeedDemoOrganisme:
         )
         assert [nom for *nom, _ in identites_a] != [nom for *nom, _ in identites_b]
         assert not {e for *_, e in identites_a} & {e for *_, e in identites_b}
+        assert dict(
+            OfferModel.objects.filter(recrutement__organisme_id=organisme_b.pk)
+            .values("source__type")
+            .annotate(n=Count("id"))
+            .values_list("source__type", "n")
+        ) == {"ats": 2, "api": 1}
         candidatures = CandidatureModel.objects.filter(
-            etape__recrutement__offre__source_id=SOURCE_DEMO_ID
+            etape__recrutement__offre__source_id__in=SOURCE_DEMO_IDS
         )
         assert (
-            not OfferModel.objects.filter(source_id=SOURCE_DEMO_ID)
+            not OfferModel.objects.filter(source_id__in=SOURCE_DEMO_IDS)
             .exclude(organisme_id=F("recrutement__organisme_id"))
             .exists()
         )
