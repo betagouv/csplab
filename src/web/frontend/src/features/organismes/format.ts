@@ -1,8 +1,16 @@
-import type { Role, SoleResponsableRecrutement } from './types'
+import type { AgentRoles, SoleResponsableRecrutement } from './types'
 import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 
-export function formatAgentRole(role: Role): string {
-  return ORGANISME_ROLE_LABELS[role]
+export function formatAgentRole({ role, offre_role }: AgentRoles): string {
+  const label = ORGANISME_ROLE_LABELS[role]
+  switch (offre_role) {
+    case 'redacteur':
+      return `${label} · rédige les offres`
+    case 'publicateur':
+      return `${label} · rédige et publie les offres`
+    default:
+      return label
+  }
 }
 
 export function formatSoleResponsableWarning(agentLabel: string, recrutements: SoleResponsableRecrutement[]): string | null {

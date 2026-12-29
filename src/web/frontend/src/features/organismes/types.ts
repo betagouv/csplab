@@ -32,6 +32,8 @@ export type Role = components['schemas']['RoleEnum']
 
 export type SetAgentRolePayload = components['schemas']['SetAgentRoleOnOrganisme']
 
+export type AgentRoles = Pick<SetAgentRolePayload, 'role' | 'offre_role'>
+
 export type UpdateAgentRolePayload = components['schemas']['UpdateAgentOrganisme']
 
 export type SoleResponsableRecrutement = components['schemas']['SoleResponsableRecrutement']

@@ -18,7 +18,7 @@ export const ORGANISMES_PAGE_SIZE = 200
 export const ESPACE_ADMINISTRATEUR_LABEL = 'Espace administrateur'
 export const ORGANISME_LABEL = 'Organisme'
 
-export const ROLE_FIELD_LABEL = 'Type d\'utilisateur'
+export const ROLE_FIELD_LABEL = 'Rôle dans l\'organisme'
 
 export const ROLE_OPTIONS: (CspRadioGroupOption & { value: Role })[] = [
   {
