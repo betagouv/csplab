@@ -2,7 +2,8 @@
 import type { Role } from '../types'
 import type { AgentSearchStatus } from '@/features/agents/composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '@/features/agents/types'
-import { computed } from 'vue'
+import { ref } from 'vue'
+import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import AgentAddForm from '@/features/agents/components/AgentAddForm.vue'
 import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
 
@@ -22,7 +23,7 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-const roleOptions = computed(() => props.role ? ROLE_OPTIONS.filter(option => option.value === props.role) : ROLE_OPTIONS)
+const selectedRole = ref<Role>(props.role ?? 'agent')
 </script>
 
 <template>
@@ -33,13 +34,20 @@ const roleOptions = computed(() => props.role ? ROLE_OPTIONS.filter(option => op
     :submitting="submitting"
     :email-error="emailError"
     email-label="Courriel"
-    :role-label="ROLE_FIELD_LABEL"
-    :role-options="roleOptions"
-    :default-role="role ?? 'agent'"
     submit-label="Ajouter l'utilisateur"
     @search="emit('search', $event)"
-    @add="emit('add', $event)"
+    @add="emit('add', selectedRole)"
     @reset="emit('reset')"
     @cancel="emit('cancel')"
-  />
+  >
+    <template #fields>
+      <CspRadioGroup
+        v-if="!role"
+        v-model="selectedRole"
+        :label="ROLE_FIELD_LABEL"
+        name="role"
+        :options="ROLE_OPTIONS"
+      />
+    </template>
+  </AgentAddForm>
 </template>

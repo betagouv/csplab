@@ -4,6 +4,7 @@ import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRad
 import type { AgentSearchStatus } from '@/features/agents/composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '@/features/agents/types'
 import { ref } from 'vue'
+import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import AgentAddForm from '@/features/agents/components/AgentAddForm.vue'
 import TagSelect from '@/features/tags/components/TagSelect.vue'
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
+const role = ref<RecrutementRole>('contributeur')
 const tagUuid = ref<string | null>(null)
 </script>
 
@@ -35,16 +37,20 @@ const tagUuid = ref<string | null>(null)
     :searching="searching"
     :submitting="submitting"
     :email-error="emailError"
-    role-label="Rôle dans le recrutement"
-    :role-options="options"
-    default-role="contributeur"
     submit-label="Ajouter le membre"
     @search="emit('search', $event)"
-    @add="emit('add', $event, tagUuid)"
+    @add="emit('add', role, tagUuid)"
     @reset="emit('reset')"
     @cancel="emit('cancel')"
   >
     <template #fields>
+      <CspRadioGroup
+        v-if="options.length > 1"
+        v-model="role"
+        label="Rôle dans le recrutement"
+        name="role"
+        :options="options"
+      />
       <TagSelect
         v-if="tagsEditable"
         v-model="tagUuid"

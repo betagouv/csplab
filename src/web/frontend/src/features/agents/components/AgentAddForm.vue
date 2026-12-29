@@ -1,11 +1,9 @@
-<script setup lang="ts" generic="R extends string">
+<script setup lang="ts">
 import type { AgentSearchStatus } from '../composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '../types'
-import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
-import { computed, ref, shallowRef, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDrawerFooter from '@/components/base/CspDrawer/CspDrawerFooter.vue'
-import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import AgentRechercheForm from './AgentRechercheForm.vue'
 
 const props = defineProps<{
@@ -15,25 +13,21 @@ const props = defineProps<{
   submitting?: boolean
   emailError?: string
   emailLabel?: string
-  roleLabel: string
-  roleOptions: CspRadioGroupOption<R>[]
-  defaultRole: R
   submitLabel: string
 }>()
 
 const emit = defineEmits<{
   search: [email: string]
-  add: [role: R]
+  add: []
   reset: []
   cancel: []
 }>()
 
 defineSlots<{
-  fields?: () => unknown
+  fields: () => unknown
 }>()
 
 const email = ref('')
-const role = shallowRef<R>(props.defaultRole)
 
 const isSearched = computed(() => props.status !== 'idle')
 
@@ -41,7 +35,7 @@ const submitButtonLabel = computed(() => props.status === 'not-found' ? 'Créer 
 
 function handleSubmit(): void {
   if (isSearched.value) {
-    emit('add', role.value)
+    emit('add')
   }
 }
 
@@ -66,17 +60,10 @@ const formId = useId()
       @reset="emit('reset')"
     />
 
-    <template v-if="isSearched">
-      <CspRadioGroup
-        v-if="roleOptions.length > 1"
-        :model-value="role"
-        :label="roleLabel"
-        name="role"
-        :options="roleOptions"
-        @update:model-value="role = $event"
-      />
-      <slot name="fields" />
-    </template>
+    <slot
+      v-if="isSearched"
+      name="fields"
+    />
   </form>
 
   <CspDrawerFooter>
