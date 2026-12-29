@@ -697,8 +697,7 @@ class SoleResponsableRecrutementSerializer(serializers.ModelSerializer):
         fields = ["uuid", "title"]
 
 
-class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
-    agent_id = serializers.UUIDField()
+class AgentOrganismeRoleSerializer(serializers.Serializer):
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
     )
@@ -718,7 +717,12 @@ class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
         return attrs
 
 
-class UpdateAgentOrganismeSerializer(SetAgentRoleOnOrganismeSerializer):
+class SetAgentRoleOnOrganismeSerializer(AgentOrganismeRoleSerializer):
+    email = serializers.EmailField(max_length=254)
+
+
+class UpdateAgentOrganismeSerializer(AgentOrganismeRoleSerializer):
+    agent_id = serializers.UUIDField()
     date_revocation = serializers.DateTimeField(required=False)
 
 

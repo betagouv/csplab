@@ -72,7 +72,7 @@ class OrganismeAgentsView(
         data = serializer.validated_data
         liaison = attach_organisme_agent(
             organisme_id=organisme_uuid,
-            agent_id=data["agent_id"],
+            email=data["email"],
             role=AgentOrganismeRole(data["role"]),
             offre_role=AgentOffreRole(
                 data.get("offre_role", AgentOffreRole.LECTEUR.value)

@@ -14,6 +14,7 @@ from domain.recruteur.value_objects.roles import (
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel
+from infrastructure.django_apps.users.models import ProfilAgentModel
 from infrastructure.factories.identite.agent_django_factory import (
     AgentDjangoFactory,
 )
@@ -48,6 +49,7 @@ OWN_ROLE_NOT_MODIFIABLE = {
         "Adressez-vous à un autre superviseur."
     ),
 }
+NEW_AGENT_EMAIL = "nouvel.agent@example.com"
 RESPONSABLE = AgentRecrutementRole.RESPONSABLE.value
 
 
@@ -242,7 +244,7 @@ class TestOrganismeAgentsView:
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(bare_agent.utilisateur_id),
+                "email": bare_agent.utilisateur.email,
                 "role": AgentOrganismeRole.AGENT.value,
             },
             format="json",
@@ -294,7 +296,7 @@ class TestOrganismeAgentsView:
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(revoked.agent_id),
+                "email": revoked.agent.utilisateur.email,
                 "role": AgentOrganismeRole.SUPERVISEUR.value,
             },
             format="json",
@@ -330,7 +332,7 @@ class TestOrganismeAgentsView:
         response = api_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(bare_agent.utilisateur_id),
+                "email": bare_agent.utilisateur.email,
                 "role": AgentOrganismeRole.SUPERVISEUR.value,
             },
             format="json",
@@ -367,7 +369,7 @@ class TestOrganismeAgentsView:
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(bare_agent.utilisateur_id),
+                "email": bare_agent.utilisateur.email,
                 "role": AgentOrganismeRole.AGENT.value,
             },
             format="json",
@@ -386,7 +388,7 @@ class TestOrganismeAgentsView:
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(bare_agent.utilisateur_id),
+                "email": bare_agent.utilisateur.email,
                 "role": AgentOrganismeRole.AGENT.value,
             },
             format="json",
@@ -413,7 +415,7 @@ class TestOrganismeAgentsView:
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(autre_agent.utilisateur_id),
+                "email": autre_agent.utilisateur.email,
                 "role": AgentOrganismeRole.SUPERVISEUR.value,
             },
             format="json",
@@ -427,23 +429,29 @@ class TestOrganismeAgentsView:
         assert _liaisons() == liaisons_before
         assert _audit_logs() == []
 
-    def test_attach_unknown_agent_returns_404(self, authenticated_client, test_user):
+    def test_attach_creates_the_account_of_an_unknown_person(
+        self, authenticated_client, test_user
+    ):
         _, organisme = create_organisme_with_agent(
             role=AgentOrganismeRole.SUPERVISEUR,
             utilisateur=test_user,
         )
-        liaisons_before = _liaisons()
 
         response = authenticated_client.post(
             _url(organisme.id),
-            data={"agent_id": str(uuid4()), "role": AgentOrganismeRole.AGENT.value},
+            data={"email": NEW_AGENT_EMAIL, "role": AgentOrganismeRole.AGENT.value},
             format="json",
         )
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == NOT_FOUND
-        assert _liaisons() == liaisons_before
-        assert _audit_logs() == []
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["email"] == NEW_AGENT_EMAIL
+        assert response.json()["pending"] is True
+        agent = ProfilAgentModel.objects.get(utilisateur__email=NEW_AGENT_EMAIL)
+        assert response.json()["uuid"] == str(agent.utilisateur_id)
+        assert _logged_actions() == [
+            "AgentOrganismeRoleAttache",
+            "ProfilAgentCree",
+        ]
 
     def test_attach_agent_unknown_organisme_returns_404(self, authenticated_client):
         bare_agent = AgentDjangoFactory()
@@ -451,7 +459,7 @@ class TestOrganismeAgentsView:
         response = authenticated_client.post(
             AGENTS_URL,
             data={
-                "agent_id": str(bare_agent.utilisateur_id),
+                "email": bare_agent.utilisateur.email,
                 "role": AgentOrganismeRole.AGENT.value,
             },
             format="json",
@@ -465,20 +473,20 @@ class TestOrganismeAgentsView:
     def test_set_agent_role_invalid_role(self, authenticated_client):
         response = authenticated_client.post(
             AGENTS_URL,
-            data={"agent_id": str(uuid4()), "role": "not-a-role"},
+            data={"email": NEW_AGENT_EMAIL, "role": "not-a-role"},
             format="json",
         )
 
         _assert_invalid(response, "role")
 
-    def test_set_agent_role_requires_agent_id(self, authenticated_client):
+    def test_set_agent_role_requires_email(self, authenticated_client):
         response = authenticated_client.post(
             AGENTS_URL,
             data={"role": AgentOrganismeRole.AGENT.value},
             format="json",
         )
 
-        _assert_invalid(response, "agent_id")
+        _assert_invalid(response, "email")
 
     def test_anonymous_put_is_unauthorized(self, api_client):
         response = api_client.put(AGENTS_URL, data={}, format="json")
@@ -1163,12 +1171,12 @@ class TestOrganismeAgentsOffreRole:
         self, authenticated_client, test_user
     ):
         organisme = _superviseur_organisme(test_user)
-        agent_id = AgentDjangoFactory().utilisateur_id
+        agent = AgentDjangoFactory()
 
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(agent_id),
+                "email": agent.utilisateur.email,
                 "role": AgentOrganismeRole.AGENT.value,
                 "offre_role": "publicateur",
             },
@@ -1179,19 +1187,24 @@ class TestOrganismeAgentsOffreRole:
         assert response.json()["offre_role"] == "publicateur"
         assert AuditLogModel.objects.get(
             action="AgentOrganismeRoleOffreModifie"
-        ).details == _offre_role_details(agent_id, "lecteur", "publicateur")
+        ).details == _offre_role_details(agent.utilisateur_id, "lecteur", "publicateur")
 
     @pytest.mark.parametrize("method", ["post", "put"])
     def test_superviseur_cannot_be_given_an_offre_role(
         self, authenticated_client, test_user, method
     ):
         organisme = _superviseur_organisme(test_user)
+        agent = AgentDjangoFactory()
+        target = {
+            "post": {"email": agent.utilisateur.email},
+            "put": {"agent_id": str(agent.utilisateur_id)},
+        }[method]
         liaisons_before = _liaisons()
 
         response = getattr(authenticated_client, method)(
             _url(organisme.id),
             data={
-                "agent_id": str(AgentDjangoFactory().utilisateur_id),
+                **target,
                 "role": AgentOrganismeRole.SUPERVISEUR.value,
                 "offre_role": "publicateur",
             },
@@ -1290,7 +1303,7 @@ class TestOrganismeAgentsOffreRole:
         response = authenticated_client.post(
             _url(organisme.id),
             data={
-                "agent_id": str(revoked.agent_id),
+                "email": revoked.agent.utilisateur.email,
                 "role": AgentOrganismeRole.AGENT.value,
                 "offre_role": "publicateur",
             },
