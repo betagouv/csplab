@@ -21,7 +21,7 @@ const TABS = [
 
 function mockActiveTabOutOfRow() {
   return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    return { right: this.getAttribute('data-state') === 'active' ? 300 : 200 } as DOMRect
+    return { left: 0, right: this.getAttribute('data-state') === 'active' ? 300 : 200 } as DOMRect
   })
 }
 
@@ -52,6 +52,52 @@ describe('cspTabs', () => {
     await rerender({ tabs: TABS })
 
     await vi.waitFor(() => expect(screen.getByRole('tablist').scrollLeft).toBe(100))
+    rect.mockRestore()
+  })
+
+  it('scrolls the row again when the active tab gets an indicator', async () => {
+    const rect = mockActiveTabOutOfRow()
+    const { rerender } = render(CspTabs, { props: { tabs: TABS, modelValue: 'b' }, global })
+    const row = screen.getByRole('tablist')
+    await vi.waitFor(() => expect(row.scrollLeft).toBe(100))
+    await rerender({ tabs: TABS.map(tab => ({ ...tab, indicator: 'Non lu' })) })
+
+    await vi.waitFor(() => expect(row.scrollLeft).toBe(200))
+    rect.mockRestore()
+  })
+
+  it('scrolls the row to the tab that becomes active', async () => {
+    const { rerender } = render(CspTabs, { props: { tabs: TABS, modelValue: 'a' }, global })
+    await document.fonts.ready
+    const rect = mockActiveTabOutOfRow()
+    await rerender({ modelValue: 'b' })
+
+    await vi.waitFor(() => expect(screen.getByRole('tablist').scrollLeft).toBe(100))
+    rect.mockRestore()
+  })
+
+  it('scrolls the row to the tab that gets the focus', async () => {
+    render(CspTabs, { props: { tabs: TABS, defaultValue: 'a', activationMode: 'manual' }, global })
+    await document.fonts.ready
+    const focusedTab = screen.getByRole('tab', { name: 'Onglet B' })
+    const rect = vi.spyOn(focusedTab, 'getBoundingClientRect').mockReturnValue({ left: -50, right: 0 } as DOMRect)
+    const row = screen.getByRole('tablist')
+    row.scrollLeft = 80
+    focusedTab.focus()
+
+    expect(row.scrollLeft).toBe(30)
+    rect.mockRestore()
+  })
+
+  it('keeps the focused tab in view when another tab is active and an indicator arrives', async () => {
+    const { rerender } = render(CspTabs, { props: { tabs: TABS, modelValue: 'a', activationMode: 'manual' }, global })
+    await document.fonts.ready
+    screen.getByRole('tab', { name: 'Onglet B' }).focus()
+    const rect = mockActiveTabOutOfRow()
+    await rerender({ tabs: TABS.map(tab => ({ ...tab, indicator: 'Non lu' })) })
+    await new Promise(resolve => setTimeout(resolve))
+
+    expect(screen.getByRole('tablist').scrollLeft).toBe(0)
     rect.mockRestore()
   })
 
