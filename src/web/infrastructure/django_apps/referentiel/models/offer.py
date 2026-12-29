@@ -112,6 +112,9 @@ class OfferQuerySet(models.QuerySet):
     def with_localisations(self) -> "OfferQuerySet":
         return self.prefetch_related("localisations")
 
+    def with_source(self) -> "OfferQuerySet":
+        return self.select_related("source")
+
     def with_organisation_siret(self) -> "OfferQuerySet":
         return self.annotate(
             organisation_siret=Coalesce(
