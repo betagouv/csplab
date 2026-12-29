@@ -17,7 +17,11 @@ from domain.ingestion.exceptions.source_authorization_error import (
 from infrastructure.authentication.api_key_authentication import (
     IngestionApiKeyUser,
 )
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+    UnpublicationReason,
+)
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeDjangoFactory,
 )
@@ -153,7 +157,40 @@ def test_unarchives_offer_and_makes_it_eligible_for_reindexing():
 
     archived.refresh_from_db()
     assert archived.archived_at is None
+    assert archived.status == OfferStatus.PUBLISHED
     assert archived.updated_at > archived.processed_at
+
+
+@pytest.mark.parametrize(
+    ("reason", "days_left", "status"),
+    [
+        (UnpublicationReason.PAUSED, 30, OfferStatus.UNPUBLISHED),
+        (UnpublicationReason.ENDED, 30, OfferStatus.PUBLISHED),
+        (UnpublicationReason.ENDED, -30, OfferStatus.UNPUBLISHED),
+    ],
+)
+def test_republishes_only_an_ended_offer_sent_with_a_later_end(
+    reason, days_left, status
+):
+    changed_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    offer = OfferDjangoFactory(
+        status=OfferStatus.UNPUBLISHED,
+        unpublication_reason=reason,
+        status_changed_at=changed_at,
+    )
+    end = datetime.now(timezone.utc) + relativedelta(days=days_left)
+
+    upsert_offers(
+        offer.source_id,
+        [_pending(offer.source, offer.reference, end_publication_date=end)],
+        user=IngestionApiKeyUser(),
+    )
+
+    offer.refresh_from_db()
+    assert offer.status == status
+    assert (offer.status_changed_at == changed_at) is (
+        status == OfferStatus.UNPUBLISHED
+    )
 
 
 def test_generates_auto_references():

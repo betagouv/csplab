@@ -80,8 +80,8 @@ class OrganismeQuerySet(models.QuerySet):
         return self.annotate(
             number_agents=_count_subquery(agents.active()),
             number_published_offers=_count_subquery(
-                recrutement_model._default_manager.filter(
-                    organisme_id=OuterRef("pk"), offre__archived_at__isnull=True
+                recrutement_model._default_manager.actives().filter(  # type: ignore[attr-defined]
+                    organisme_id=OuterRef("pk")
                 )
             ),
             max_agent_updated=Subquery(

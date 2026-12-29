@@ -3,7 +3,11 @@ from datetime import datetime, timezone
 import pytest
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
 
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+    UnpublicationReason,
+)
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
     create_recrutement_with_candidature,
@@ -45,15 +49,21 @@ def test_by_source_includes_archived_offers(db):
     assert set(offers) == {active_offer, archived_offer}
 
 
-def test_actives_excludes_archived_offers(db):
+def test_actives_excludes_archived_and_draft_offers(db):
     source = SourceDjangoFactory()
     active_offer = OfferDjangoFactory(source=source)
+    paused_offer = OfferDjangoFactory(
+        source=source,
+        status=OfferStatus.UNPUBLISHED,
+        unpublication_reason=UnpublicationReason.PAUSED,
+    )
     OfferDjangoFactory(source=source, archived_at=NOW)
+    OfferDjangoFactory(source=source, status=OfferStatus.DRAFT)
     OfferDjangoFactory()  # other source
 
     offers = OfferModel.objects.by_source(source.source_id).actives()
 
-    assert list(offers) == [active_offer]
+    assert set(offers) == {active_offer, paused_offer}
 
 
 def test_by_references(db):
