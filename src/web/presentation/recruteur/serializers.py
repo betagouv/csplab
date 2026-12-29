@@ -21,6 +21,7 @@ from application.recruteur.services.get_candidature import CandidatureDetail
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
+from domain.recruteur.value_objects.offre_action import OffreAction
 from domain.recruteur.value_objects.roles import (
     AgentOffreRole,
     AgentOrganismeRole,
@@ -665,6 +666,12 @@ class OffreResumeSerializer(serializers.Serializer):
     localisations = OffreLocalisationSerializer(many=True)
     responsables = serializers.SerializerMethodField()
     derniere_activite = serializers.DateTimeField(source="updated_at")
+    offre_actions = serializers.ListField(
+        child=serializers.ChoiceField(
+            choices=[(action.value, action.value) for action in OffreAction]
+        ),
+        read_only=True,
+    )
 
     @extend_schema_field(AgentSummarySerializer(many=True))
     def get_responsables(self, offre: OfferModel) -> list:
