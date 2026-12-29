@@ -3,6 +3,8 @@ status: accepté
 date: 2026-12-29
 decision-makers:
   - Amaury Leproux
+  - Antoine Augusti
+  - Lucas Poulain
   - Vincent Porte
 ---
 
@@ -41,14 +43,14 @@ Wagtail publie avec son propre code : `src/cms` utilise donc ses signaux pour la
 
 ## Conséquences
 
-- Quand l'outil est en panne, le site affiche tout ce qui est déjà publié. Quand le stockage est en panne, les textes restent et des images peuvent manquer.
+- Quand l'outil est en panne, le site affiche tout ce qui est déjà publié. Quand le stockage est en panne, il affiche les textes sans leurs images, et sans image cassée.
 - On met à jour l'outil sans livrer le site.
 - En fonctionnement normal, un contenu publié apparaît sur le site en moins de 10 minutes, et au plus tard 20 minutes après l'heure prévue pour une publication programmée. Un retrait ordinaire suit les mêmes délais.
 - Quand l'envoi d'un contenu vers le stockage échoue, l'outil l'indique comme publié alors que le site n'a pas changé : l'équipe surveille ces échecs.
-- L'équipe a un service de plus à déployer, à sauvegarder et à homologuer avant sa mise en production.
+- L'équipe a un service de plus à déployer, à superviser, à sauvegarder et à homologuer avant sa mise en production.
 - L'équipe garde les gabarits d'aperçu de l'outil proches de ceux du site, pour que l'aperçu reste fidèle.
 - Le retrait d'urgence demande une personne qui peut lancer une commande sur le site.
-- Le site et l'outil partagent le code de connexion par ProConnect dans une bibliothèque commune, `libs/proconnect`. C'est la première du dépôt qui dépend de Django : seuls des services Django l'utilisent, et les autres bibliothèques restent sans Django.
+- Le site et l'outil partagent, dans la bibliothèque `libs/proconnect`, la partie de la connexion par ProConnect qui ne dépend pas de Django. Le reste est écrit dans chaque service : une mise à jour de Django ne demande donc pas de nouvelle version de la bibliothèque.
 
 ## Confirmation
 
