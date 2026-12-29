@@ -1,3 +1,5 @@
+@use './forced-colors';
+
 @mixin field {
   position: relative;
   display: flex;
@@ -26,6 +28,8 @@
   font-size: 0.875rem;
   line-height: 1.25;
   padding: 0.625em 0.875em 0.625em 2.5em;
+
+  @include forced-colors.contour;
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);

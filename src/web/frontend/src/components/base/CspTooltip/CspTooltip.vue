@@ -59,6 +59,8 @@ const isDisabled = computed(() => props.disabled || !props.content)
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-tooltip {
   --csp-tooltip-bg: var(--background-action-high-grey);
   --csp-tooltip-text: var(--text-inverted-grey);
@@ -76,6 +78,8 @@ const isDisabled = computed(() => props.disabled || !props.content)
   pointer-events: none;
   user-select: none;
   overflow-wrap: anywhere;
+
+  @include forced-colors.contour;
 }
 
 :deep(.csp-tooltip__arrow) {

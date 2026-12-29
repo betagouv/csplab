@@ -85,6 +85,8 @@ const open = defineModel<boolean | undefined>('open')
   outline: none;
   transform-origin: var(--reka-popper-transform-origin);
 
+  @include menu.contour;
+
   &[data-state='open'] {
     animation: var(--csp-motion-overlap-enter);
   }

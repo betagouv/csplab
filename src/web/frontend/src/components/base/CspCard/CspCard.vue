@@ -113,6 +113,8 @@ const isNamedRoot = computed(() => NAMED_ROOTS.includes(props.as))
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-card {
   position: relative;
   display: flex;
@@ -134,6 +136,8 @@ const isNamedRoot = computed(() => NAMED_ROOTS.includes(props.as))
   --csp-card-padding: var(--csp-space-4);
   --csp-card-title-size: 1.125rem;
   --csp-card-text-size: 0.875rem;
+
+  @include forced-colors.contour;
 }
 
 .csp-card--alt {

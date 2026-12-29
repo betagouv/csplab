@@ -30,12 +30,16 @@ withDefaults(defineProps<CspSeparatorProps>(), {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-separator {
   flex-shrink: 0;
   background-color: var(--csp-separator-color);
 
   --csp-separator-color: var(--csp-divider-color);
   --csp-separator-size: 1px;
+
+  @include forced-colors.fill(CanvasText);
 }
 
 .csp-separator--horizontal {

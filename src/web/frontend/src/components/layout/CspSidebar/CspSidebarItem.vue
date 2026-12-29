@@ -58,6 +58,8 @@ const { showLabels } = useSidebar()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-sidebar-item {
   --sidebar-item-icon-size: 1rem;
   --sidebar-item-icon-start: calc((var(--sidebar-item-size) - var(--sidebar-item-icon-size)) / 2);
@@ -135,6 +137,8 @@ const { showLabels } = useSidebar()
   width: var(--sidebar-item-marker-width);
   border-radius: 1px;
   background: var(--border-active-blue-france);
+
+  @include forced-colors.fill;
 }
 
 .csp-sidebar-item--active .csp-sidebar-item__label {

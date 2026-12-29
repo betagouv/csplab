@@ -140,6 +140,8 @@ function setHandleRef(element: Element | null) {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-sortable-list-item {
   --sortable-list-item-shadow: var(--csp-raised-shadow);
 
@@ -193,6 +195,8 @@ function setHandleRef(element: Element | null) {
   background-color: var(--csp-raised-background);
   color: var(--text-default-grey);
   font-weight: var(--csp-font-weight-medium);
+
+  @include forced-colors.contour;
 }
 
 .csp-sortable-list-item--static {
@@ -228,6 +232,8 @@ function setHandleRef(element: Element | null) {
   background: var(--background-action-high-blue-france);
   pointer-events: none;
 
+  @include forced-colors.fill;
+
   &::before {
     content: '';
     position: absolute;
@@ -238,6 +244,8 @@ function setHandleRef(element: Element | null) {
     height: 8px;
     border-radius: 50%;
     background: var(--background-action-high-blue-france);
+
+    @include forced-colors.fill;
   }
 }
 

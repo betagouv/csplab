@@ -56,6 +56,8 @@ const isIconOnly = computed(() => Boolean(props.icon) && !props.label)
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-btn {
   display: inline-flex;
   width: fit-content;
@@ -73,6 +75,8 @@ const isIconOnly = computed(() => Boolean(props.icon) && !props.label)
   transition:
     background-color var(--csp-motion-duration-state),
     box-shadow var(--csp-motion-duration-state);
+
+  @include forced-colors.contour;
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);

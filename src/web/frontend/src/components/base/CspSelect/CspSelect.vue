@@ -129,6 +129,7 @@ const model = defineModel<T>()
 
 <style scoped lang="scss">
 @use '@/styles/field';
+@use '@/styles/forced-colors';
 
 .csp-select {
   display: flex;
@@ -145,6 +146,8 @@ const model = defineModel<T>()
   line-height: 1.25;
   padding: var(--csp-select-padding-y) var(--csp-select-padding-x);
   cursor: pointer;
+
+  @include forced-colors.contour;
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);
@@ -243,6 +246,8 @@ const model = defineModel<T>()
   overflow: hidden;
   z-index: var(--csp-z-dropdown);
   transform-origin: var(--reka-popper-transform-origin);
+
+  @include menu.contour;
 
   &[data-state='open'] {
     animation: var(--csp-motion-overlap-enter);

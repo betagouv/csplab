@@ -62,6 +62,8 @@ withDefaults(defineProps<CspSkeletonSortableListProps>(), {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-skeleton-sortable-list {
   display: flex;
   flex-direction: column;
@@ -87,6 +89,8 @@ withDefaults(defineProps<CspSkeletonSortableListProps>(), {
   border-radius: var(--csp-raised-radius);
   box-shadow: inset 0 0 0 1px var(--csp-raised-border-color);
   background-color: var(--csp-raised-background);
+
+  @include forced-colors.contour;
 }
 
 .csp-skeleton-sortable-list__item-end {

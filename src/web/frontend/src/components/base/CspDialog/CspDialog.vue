@@ -125,6 +125,8 @@ const attrs = useAttrs()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-dialog__overlay {
   position: fixed;
   inset: 0;
@@ -164,6 +166,8 @@ const attrs = useAttrs()
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-5);
+
+  @include forced-colors.contour;
 
   &[data-state='open'] {
     animation: var(--csp-motion-dialog-enter);

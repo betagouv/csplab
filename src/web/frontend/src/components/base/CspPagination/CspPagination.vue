@@ -131,6 +131,7 @@ const page = defineModel<number>('page', { required: true })
 
 <style scoped lang="scss">
 @use '@/styles/breakpoints' as bp;
+@use '@/styles/forced-colors';
 
 .csp-pagination {
   display: flex;
@@ -196,6 +197,8 @@ const page = defineModel<number>('page', { required: true })
   background: var(--background-action-high-blue-france);
   color: var(--text-inverted-grey);
   cursor: default;
+
+  @include forced-colors.fill;
 
   &:hover:not(:disabled) {
     background: var(--background-action-high-blue-france-hover);

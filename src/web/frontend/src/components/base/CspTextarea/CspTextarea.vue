@@ -71,6 +71,8 @@ const attrs = useAttrs()
 
 <style scoped lang="scss">
 @use '@/styles/field';
+@use '@/styles/forced-colors';
+
 .csp-textarea {
   width: 100%;
   appearance: none;
@@ -96,6 +98,8 @@ const attrs = useAttrs()
   --csp-textarea-text: var(--text-default-grey);
   --csp-textarea-border: var(--csp-field-border-color);
   --csp-textarea-resize: vertical;
+
+  @include forced-colors.contour;
 
   &::placeholder {
     color: var(--text-mention-grey);

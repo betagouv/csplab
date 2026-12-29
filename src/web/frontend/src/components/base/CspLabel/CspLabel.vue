@@ -79,6 +79,8 @@ const colorStyle = computed(() => ({
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-label {
   display: inline-flex;
   align-items: stretch;
@@ -91,6 +93,8 @@ const colorStyle = computed(() => ({
   font-weight: var(--csp-font-weight-medium);
   line-height: var(--csp-line-height-tight);
   white-space: nowrap;
+
+  @include forced-colors.contour;
 }
 
 .csp-label--bordered {
@@ -180,6 +184,9 @@ const colorStyle = computed(() => ({
   height: 0.5em;
   border-radius: 50%;
   background-color: var(--csp-label-dot);
+
+  /* the colour tells the labels apart: high contrast mode keeps it */
+  forced-color-adjust: none;
 }
 
 .csp-label__text {

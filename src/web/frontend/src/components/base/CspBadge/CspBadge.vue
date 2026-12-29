@@ -74,6 +74,8 @@ const resolvedIcon = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -93,6 +95,8 @@ const resolvedIcon = computed(() => {
   --badge-soft-text: var(--text-mention-grey);
   --badge-outline-border: var(--border-default-grey);
   --badge-outline-text: var(--text-default-grey);
+
+  @include forced-colors.contour;
 }
 
 .badge__label {

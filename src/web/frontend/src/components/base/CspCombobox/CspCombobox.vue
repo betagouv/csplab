@@ -228,6 +228,8 @@ const announcedStatus = useDebounce(statusMessage, 1000)
   z-index: var(--csp-z-dropdown);
   transform-origin: var(--reka-popper-transform-origin);
 
+  @include menu.contour;
+
   &[data-state='open'] {
     animation: var(--csp-motion-overlap-enter);
   }

@@ -50,6 +50,8 @@ withDefaults(defineProps<CspRadioProps>(), {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-radio {
   display: inline-flex;
   align-items: center;
@@ -140,8 +142,12 @@ withDefaults(defineProps<CspRadioProps>(), {
   border-radius: 50%;
   background: var(--background-active-blue-france);
 
+  @include forced-colors.fill;
+
   &[data-disabled] {
     background: var(--background-disabled-grey);
+
+    @include forced-colors.fill(GrayText);
   }
 }
 

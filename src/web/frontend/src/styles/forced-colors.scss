@@ -1,0 +1,23 @@
+// In the high contrast mode of Windows, `forced-colors: active`, the browser removes the shadows and paints the
+// backgrounds in the colour of the page. These mixins draw the contours and the marks with the colours of the system.
+
+// An outline takes no space, and the focus outline replaces it. The system turns the colour of the text grey on a
+// disabled control.
+@mixin contour($width: 1px, $color: currentcolor, $flag: null) {
+  @media (forced-colors: active) {
+    outline: $width solid $color $flag;
+    outline-offset: -$width;
+  }
+}
+
+// `forced-color-adjust` removes the plate that the browser paints behind a text, and brings back the colours and the
+// shadows of the component: `!important` keeps those of the system, on hover too.
+@mixin fill($background: Highlight, $text: HighlightText) {
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    outline-color: $background !important;
+    background: $background !important;
+    box-shadow: none !important;
+    color: $text !important;
+  }
+}

@@ -90,6 +90,8 @@ function focusAnchor(event: Event): void {
 </template>
 
 <style lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-popover {
   min-width: 12rem;
   max-width: min(var(--csp-popover-width), var(--reka-popover-content-available-width));
@@ -102,6 +104,8 @@ function focusAnchor(event: Event): void {
   z-index: var(--csp-z-dropdown);
   outline: none;
   transform-origin: var(--reka-popper-transform-origin);
+
+  @include forced-colors.contour;
 
   &[data-state='open'] {
     animation: var(--csp-motion-overlap-enter);

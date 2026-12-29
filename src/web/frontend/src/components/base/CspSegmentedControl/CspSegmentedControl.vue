@@ -72,6 +72,8 @@ const groupName = props.name ?? useId()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/forced-colors';
+
 .csp-segmented {
   display: inline-flex;
   align-items: center;
@@ -109,6 +111,8 @@ const groupName = props.name ?? useId()
   display: flex;
   border-radius: var(--csp-field-radius);
   box-shadow: inset 0 0 0 1px var(--csp-control-border-color);
+
+  @include forced-colors.contour;
 }
 
 .csp-segmented__element {
@@ -168,6 +172,8 @@ const groupName = props.name ?? useId()
 .csp-segmented__element input:checked ~ label {
   box-shadow: inset 0 0 0 1px var(--border-active-blue-france);
   color: var(--text-active-blue-france);
+
+  @include forced-colors.fill;
 }
 
 .csp-segmented__element input:disabled ~ label,
@@ -179,6 +185,8 @@ const groupName = props.name ?? useId()
 .csp-segmented__element input:checked:disabled ~ label,
 .csp-segmented:disabled input:checked ~ label {
   box-shadow: inset 0 0 0 1px var(--border-disabled-grey);
+
+  @include forced-colors.fill(GrayText, Canvas);
 }
 
 .csp-segmented__element input:focus-visible ~ label {

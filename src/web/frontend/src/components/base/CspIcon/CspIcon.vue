@@ -20,3 +20,12 @@ withDefaults(defineProps<CspIconProps>(), {
     aria-hidden="true"
   />
 </template>
+
+<style scoped lang="scss">
+// High contrast mode keeps the colours of an SVG: the icon takes the colour of its text
+@media (forced-colors: active) {
+  .csp-icon {
+    color: inherit !important;
+  }
+}
+</style>
