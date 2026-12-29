@@ -1,14 +1,12 @@
-from authlib.integrations.base_client.errors import OAuthError
 from authlib.integrations.django_client import OAuth
 from django.conf import settings
-from joserfc import jwt
-from joserfc.jwk import KeySet
-
-AUTHORIZATION_ENDPOINT = "/api/v2/authorize"
-TOKEN_ENDPOINT = "/api/v2/token"  # noqa S105
-USERINFO_ENDPOINT = "/api/v2/userinfo"
-JWKS_ENDPOINT = "/api/v2/jwks"
-END_SESSION_ENDPOINT = "/api/v2/session/end"
+from proconnect.client import (
+    AUTHORIZATION_ENDPOINT,
+    JWKS_ENDPOINT,
+    TOKEN_ENDPOINT,
+    USERINFO_ENDPOINT,
+)
+from proconnect.client import fetch_userinfo_claims as fetch_claims
 
 oauth = OAuth()
 oauth.register(
@@ -24,23 +22,4 @@ oauth.register(
 
 
 def fetch_userinfo_claims(token: dict) -> dict:
-    """Fetch and return the userinfo claims.
-
-    ProConnect returns the userinfo response as a signed JWT rather than
-    plain JSON, so a plain `.json()` read fails; fall back to verifying and
-    decoding it with the same JWKS used for the ID token.
-    """
-    try:
-        resp = oauth.proconnect.get(
-            f"{settings.PROCONNECT_BASE_URL}{USERINFO_ENDPOINT}", token=token
-        )
-        resp.raise_for_status()
-        try:
-            return resp.json()
-        except ValueError:
-            key_set = KeySet.import_key_set(oauth.proconnect.fetch_jwk_set())
-            return dict(jwt.decode(resp.text, key=key_set).claims)
-    except OAuthError:
-        raise
-    except Exception as exc:
-        raise OAuthError(description=f"Invalid userinfo response: {exc}") from exc
+    return fetch_claims(oauth.proconnect, settings.PROCONNECT_BASE_URL, token)
