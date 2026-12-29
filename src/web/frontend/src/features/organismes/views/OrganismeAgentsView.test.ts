@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { AGENT_RECHERCHE, CREATED_AGENT, NOUVEL_AGENT } from '@/test/fixtures/agents'
 import { AGENT_ORGANISME } from '@/test/fixtures/organismes'
 import { MTE_UUID } from '@/test/fixtures/utilisateur'
-import { agentCreation, agentSearch, agentSearchEmpty, agentSearchFailure } from '@/test/handlers/agents'
+import { agentSearch, agentSearchEmpty, agentSearchFailure } from '@/test/handlers/agents'
 import { apiError } from '@/test/handlers/http'
 import {
   organismeAgentAddition,
@@ -125,14 +125,12 @@ describe('organismeAgentsView', () => {
     expect(screen.queryByText('Cet utilisateur est déjà rattaché à l\'organisme.')).not.toBeInTheDocument()
   })
 
-  it('attaches the account found by its email without creating one, then lists it among the accounts', async () => {
+  it('attaches the account found by its email, then lists it among the accounts', async () => {
     const user = setupUser()
     const searched = vi.fn()
-    const created = vi.fn()
     const sent = additionSpy()
     server.use(
       agentSearch(NOUVEL_AGENT, searched),
-      agentCreation(CREATED_AGENT, created),
       organismeAgentAddition(NOUVEL_AGENT_ORGANISME, (...args) => {
         sent(...args)
         listAfterAddition(NOUVEL_AGENT_ORGANISME)
@@ -147,17 +145,14 @@ describe('organismeAgentsView', () => {
     expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
     expect(await screen.findByText(NOUVEL_AGENT.email)).toBeInTheDocument()
     expect(searched).toHaveBeenCalledWith(MTE_UUID, NOUVEL_AGENT.email)
-    expect(created).not.toHaveBeenCalled()
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: NOUVEL_AGENT.uuid, role: 'agent' })
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { email: NOUVEL_AGENT.email, role: 'agent' })
   })
 
-  it('creates the account then attaches it when the email matches nobody', async () => {
+  it('sends the searched email when it matches nobody, then lists the created account', async () => {
     const user = setupUser()
-    const created = vi.fn()
     const sent = additionSpy()
     server.use(
       agentSearchEmpty(),
-      agentCreation(CREATED_AGENT, created),
       organismeAgentAddition(CREATED_AGENT_ORGANISME, (...args) => {
         sent(...args)
         listAfterAddition(CREATED_AGENT_ORGANISME)
@@ -170,8 +165,7 @@ describe('organismeAgentsView', () => {
     await user.click(screen.getByRole('button', { name: 'Créer et ajouter' }))
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
-    expect(created).toHaveBeenCalledWith({ email: CREATED_AGENT.email, organisme_id: MTE_UUID })
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: CREATED_AGENT.uuid, role: 'agent' })
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { email: CREATED_AGENT.email, role: 'agent' })
     await screen.findByRole('cell', { name: CREATED_AGENT.email })
   })
 
@@ -215,35 +209,28 @@ describe('organismeAgentsView', () => {
     expect(screen.queryByRole('button', { name: 'Créer et ajouter' })).not.toBeInTheDocument()
   })
 
-  it('keeps the created account when attaching it fails, and attaches it on retry without a second creation', async () => {
+  it('adds the unknown person on retry after a failure, without a new search', async () => {
     const user = setupUser()
-    const created = vi.fn()
     const sent = additionSpy()
-    server.use(agentSearchEmpty(), agentCreation(CREATED_AGENT, created), organismeAgentAdditionFailure(500))
+    server.use(agentSearchEmpty(), organismeAgentAdditionFailure(500))
     await renderView()
 
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
     await user.click(await screen.findByRole('button', { name: 'Créer et ajouter' }))
     expect(await screen.findByRole('heading', { name: 'L\'ajout de l\'utilisateur a échoué' })).toBeInTheDocument()
-    expect(screen.queryByText(/Aucun compte ne correspond à ce courriel/)).not.toBeInTheDocument()
 
     server.use(organismeAgentAddition(CREATED_AGENT_ORGANISME, sent))
-    await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
+    await user.click(screen.getByRole('button', { name: 'Créer et ajouter' }))
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
-    expect(created).toHaveBeenCalledTimes(1)
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: CREATED_AGENT.uuid, role: 'agent' })
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { email: CREATED_AGENT.email, role: 'agent' })
   })
 
-  it('keeps the add button disabled from the account creation until the account is attached', async () => {
+  it('keeps the add button disabled until the account is attached', async () => {
     const user = setupUser()
-    let finishCreation!: () => void
     let finishAttachment!: () => void
     server.use(
       agentSearchEmpty(),
-      agentCreation(CREATED_AGENT, () => new Promise((resolve) => {
-        finishCreation = resolve
-      })),
       organismeAgentAddition(CREATED_AGENT_ORGANISME, () => new Promise((resolve) => {
         finishAttachment = resolve
       })),
@@ -253,12 +240,8 @@ describe('organismeAgentsView', () => {
     await searchFromAttachDrawer(user, CREATED_AGENT.email)
     const submit = await screen.findByRole('button', { name: 'Créer et ajouter' })
     await user.click(submit)
-    await vi.waitFor(() => expect(finishCreation).toBeDefined())
-    expect(submit).toBeDisabled()
-
-    finishCreation()
     await vi.waitFor(() => expect(finishAttachment).toBeDefined())
-    expect(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' })).toBeDisabled()
+    expect(submit).toBeDisabled()
 
     finishAttachment()
 

@@ -1,4 +1,4 @@
-import type { MembreEquipe, MembreEquipePayload } from '@/features/equipe-recrutement/types'
+import type { AddMembreEquipePayload, MembreEquipe, MembreEquipePayload } from '@/features/equipe-recrutement/types'
 import { EQUIPE, MEMBRE_EQUIPE } from '@/test/fixtures/equipe'
 import { failure, http } from './http'
 
@@ -20,7 +20,7 @@ export function equipeFailure(status: number) {
 
 export function membreAddition(
   membre: MembreEquipe = MEMBRE_EQUIPE,
-  onRequest?: (organismeUuid: string, recrutementUuid: string, payload: MembreEquipePayload) => void,
+  onRequest?: (organismeUuid: string, recrutementUuid: string, payload: AddMembreEquipePayload) => void,
 ) {
   return http.post(EQUIPE_PATH, async ({ params, request, response }) => {
     onRequest?.(params.organisme_uuid, params.recrutement_uuid, await request.json())

@@ -1,4 +1,4 @@
-import type { MembreEquipe, MembreEquipePayload } from './types'
+import type { AddMembreEquipePayload, MembreEquipe, MembreEquipePayload } from './types'
 import type { MembreTagParams, RecrutementParams } from '@/api/params'
 import { api } from '@/api/client'
 
@@ -19,7 +19,7 @@ export async function getEquipeRecrutement({ organismeUuid, recrutementUuid }: R
 
 export async function addMembreEquipe(
   { organismeUuid, recrutementUuid }: RecrutementParams,
-  payload: MembreEquipePayload,
+  payload: AddMembreEquipePayload,
 ): Promise<MembreEquipe> {
   const { data } = await api.POST(
     '/recruteur/organismes/{organisme_uuid}/recrutements/{recrutement_uuid}/parametres/agents',

@@ -8,10 +8,10 @@ export function useAssignResponsable(organismeUuid: MaybeRefOrGetter<string>) {
   const queryCache = useQueryCache()
 
   const { run: assign, ...agentSearch } = useFindOrCreateAgent(organismeUuid, {
-    action: (agent, recrutementIds: string[], organismeId) =>
+    action: (email, recrutementIds: string[], organismeId) =>
       setRecrutementsResponsable({ organismeUuid: organismeId }, {
         recrutement_ids: recrutementIds,
-        agent_id: agent.uuid,
+        email,
       }),
     onSettled: organismeId => Promise.all([
       queryCache.invalidateQueries({ key: organismeKeys.root({ organismeUuid: organismeId }) }),

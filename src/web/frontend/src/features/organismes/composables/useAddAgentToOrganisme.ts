@@ -9,8 +9,8 @@ export function useAddAgentToOrganisme(organismeUuid: MaybeRefOrGetter<string>) 
   const queryCache = useQueryCache()
 
   const { run: add, ...agentSearch } = useFindOrCreateAgent(organismeUuid, {
-    action: (agent, role: Role, organismeId) =>
-      setAgentRole({ organismeUuid: organismeId }, { agent_id: agent.uuid, role }),
+    action: (email, role: Role, organismeId) =>
+      setAgentRole({ organismeUuid: organismeId }, { email, role }),
     onSettled: organismeId => invalidateOrganisme(queryCache, { organismeUuid: organismeId }),
   })
 

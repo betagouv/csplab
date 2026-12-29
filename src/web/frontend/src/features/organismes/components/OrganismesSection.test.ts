@@ -6,7 +6,7 @@ import { getMe } from '@/api/utilisateur'
 import { NOUVEL_AGENT } from '@/test/fixtures/agents'
 import { AGENT_ORGANISME, CREATED_ORGANISME, ORGANISME, ORGANISMES } from '@/test/fixtures/organismes'
 import { makeUser, STAFF_ACTIONS } from '@/test/fixtures/utilisateur'
-import { agentCreation, agentSearch, agentSearchEmpty } from '@/test/handlers/agents'
+import { agentSearch } from '@/test/handlers/agents'
 import { apiError } from '@/test/handlers/http'
 import { organismeAgentAddition, organismeCreation, organismeCreationFailure, organismes, organismesFailure, organismesPending, organismeUpdate } from '@/test/handlers/organismes'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
@@ -130,32 +130,7 @@ describe('organismesSection', () => {
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
     expect(await screen.findByText('Paul Bernard')).toBeInTheDocument()
-    expect(sent).toHaveBeenCalledWith(ORGANISME.uuid, { agent_id: NOUVEL_AGENT.uuid, role: 'superviseur' })
-  })
-
-  it('attaches the account created for a superviseur to its organisme, even if the drawer is closed meanwhile', async () => {
-    const user = setupUser()
-    const attached = vi.fn<(organismeUuid: string) => void>()
-    let release!: () => void
-    const released = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    server.use(
-      organismes([{ ...ORGANISME, authorized_actions: ['attach_organisme_agent'] }]),
-      agentSearchEmpty(),
-      agentCreation(undefined, () => released),
-      organismeAgentAddition(AGENT_ORGANISME, attached),
-    )
-    await renderWithApp(Host)
-
-    await user.click(await screen.findByRole('button', { name: `Ajouter un superviseur à ${ORGANISME.nom}` }))
-    await user.type(await screen.findByRole('searchbox', { name: /^Courriel/ }), NOUVEL_AGENT.email)
-    await user.click(screen.getByRole('button', { name: 'Rechercher' }))
-    await user.click(await screen.findByRole('button', { name: 'Créer et ajouter' }))
-    await user.keyboard('{Escape}')
-    release()
-
-    await vi.waitFor(() => expect(attached).toHaveBeenCalledWith(ORGANISME.uuid, expect.anything()))
+    expect(sent).toHaveBeenCalledWith(ORGANISME.uuid, { email: NOUVEL_AGENT.email, role: 'superviseur' })
   })
 
   it('creates an organisme with the entered details, then lists it', async () => {
