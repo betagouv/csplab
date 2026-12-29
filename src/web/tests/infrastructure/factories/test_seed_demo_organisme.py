@@ -238,6 +238,11 @@ class TestSeedDemoOrganisme:
         candidatures = CandidatureModel.objects.filter(
             etape__recrutement__offre__source_id=SOURCE_DEMO_ID
         )
+        assert (
+            not OfferModel.objects.filter(source_id=SOURCE_DEMO_ID)
+            .exclude(organisme_id=F("recrutement__organisme_id"))
+            .exists()
+        )
         assert not candidatures.filter(
             created_at__lt=F("etape__recrutement__offre__publication_date")
         ).exists()

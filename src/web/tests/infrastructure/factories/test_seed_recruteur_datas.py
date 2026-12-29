@@ -155,6 +155,15 @@ class TestSeedRecruteurDatas:
             lectures__utilisateur__email=agent_email
         ).exists()
 
+    def test_offres_belong_to_the_organisme_of_their_recrutement(self, db):
+        seed_recruteur_datas()
+
+        offres = OfferModel.objects.all()
+        assert offres.exists()
+        assert not offres.exclude(
+            organisme_id=models.F("recrutement__organisme_id")
+        ).exists()
+
     def test_reseed_keeps_only_the_seed_sources(self, db):
         seed_recruteur_datas()
         seed_recruteur_datas(force=True)

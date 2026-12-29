@@ -595,7 +595,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # Offres actives (6)                                             #
         # -------------------------------------------------------------- #
         offres_actives = [
-            OfferDjangoFactory(source=source_mte, **spec)
+            OfferDjangoFactory(source=source_mte, organisme=organisme, **spec)
             for spec in _OFFRES_ACTIVES_SPECS
         ]
 
@@ -603,7 +603,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # Offres archivées (3)                                           #
         # -------------------------------------------------------------- #
         offres_archivees = [
-            OfferDjangoFactory(source=source_mte, **spec)
+            OfferDjangoFactory(source=source_mte, organisme=organisme, **spec)
             for spec in _OFFRES_ARCHIVEES_SPECS
         ]
 
@@ -611,7 +611,11 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # Offres du second organisme                                     #
         # -------------------------------------------------------------- #
         offres_briancon = [
-            OfferDjangoFactory(source=source_briancon, **spec)
+            OfferDjangoFactory(
+                source=source_briancon,
+                organisme=organismes[_BRIANCON_UUID],
+                **spec,
+            )
             for spec in _OFFRES_BRIANCON_SPECS
         ]
 
