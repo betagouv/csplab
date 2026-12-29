@@ -24,9 +24,10 @@ Le site affiche les contenus éditoriaux sans jamais appeler l'outil de rédacti
 - Le site ne copie pas les images : il va les chercher dans le stockage et les sert lui-même, sans exposer le stockage au public.
 - L'outil a le droit d'écrire dans le stockage, le site a seulement le droit de lire.
 
-Il y a deux façons de retirer un contenu :
+Il y a trois façons de retirer un contenu :
 
 - Le retrait ordinaire se fait dans l'outil, et une nouvelle publication remet le contenu en ligne.
+- Le retrait programmé se fait à la date choisie dans l'outil. Passé cette date, le site n'affiche plus le contenu, même si l'outil ou le stockage est en panne.
 - Le retrait d'urgence se fait par une commande côté site, même si l'outil est en panne. Le contenu reste retiré aux lectures suivantes, même s'il est publié à nouveau dans l'outil. Seul un geste volontaire côté site le remet en ligne.
 
 Wagtail publie avec son propre code : `src/cms` utilise donc ses signaux pour lancer l'envoi vers le stockage, une fois la publication enregistrée en base. Un passage programmé rattrape les envois qui ont échoué. L'[ADR-009](ADR-009-idiomatic-django-switch.md) reste vraie : dans `src/web`, la traçabilité passe par un appel explicite, sans signal.
