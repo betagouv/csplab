@@ -1,4 +1,4 @@
-import type { AgentOrganisme, Role } from '../types'
+import type { AgentOrganisme, AgentRoles } from '../types'
 import { useMutation, useQuery, useQueryCache } from '@pinia/colada'
 import { updateAgentRole } from '../api'
 import { invalidateOrganisme, organismeAgentsQuery } from '../queries'
@@ -21,10 +21,10 @@ export function useOrganismeAgents(organismeUuid: string) {
   })
 
   const roleMutation = useMutation({
-    mutation: ({ agent, role }: { agent: AgentOrganisme, role: Role }) =>
+    mutation: ({ agent, roles }: { agent: AgentOrganisme, roles: AgentRoles }) =>
       updateAgentRole({ organismeUuid }, {
         agent_id: agent.uuid,
-        role,
+        ...roles,
       }),
     onSettled: invalidate,
   })

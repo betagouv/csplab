@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Role } from '../types'
+import type { AgentRoles } from '../types'
 import { computed, ref } from 'vue'
 import { errorText } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
@@ -16,7 +16,6 @@ import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useTextSearch } from '@/composables/data/useTextSearch'
 import { useRequestOpen } from '@/composables/ui/useRequestOpen'
 import { useToast } from '@/composables/ui/useToast'
-import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 import { agentSearchKeys, formatAgentLabel } from '@/features/agents/format'
 import { pluralize } from '@/utils/format'
 import { ORGANISME_AGENTS_COLUMNS } from '../columns'
@@ -25,7 +24,7 @@ import OrganismeRoleForm from '../components/OrganismeRoleForm.vue'
 import { provideAgentActions } from '../composables/useAgentActions'
 import { useOrganismeAgents } from '../composables/useOrganismeAgents'
 import { useSoleResponsableRecrutements } from '../composables/useSoleResponsableRecrutements'
-import { formatSoleResponsableWarning } from '../format'
+import { formatAgentRole, formatSoleResponsableWarning } from '../format'
 
 const props = defineProps<{
   organismeUuid: string
@@ -64,17 +63,17 @@ const countLabel = computed(() => {
   return `${count} ${pluralize(count, 'compte utilisateur', 'comptes utilisateurs')}`
 })
 
-async function handleRoleChange(role: Role): Promise<void> {
+async function handleRoleChange(roles: AgentRoles): Promise<void> {
   const agent = roleChange.requested
   if (!agent) {
     return
   }
   try {
-    await changeRole({ agent, role })
+    await changeRole({ agent, roles })
     addToast({
       variant: 'success',
       title: 'Rôle modifié',
-      description: `${formatAgentLabel(agent)} est maintenant ${ORGANISME_ROLE_LABELS[role].toLowerCase()}.`,
+      description: `${formatAgentLabel(agent)} a maintenant le rôle « ${formatAgentRole(roles)} ».`,
     })
     roleDrawerOpen.value = false
   }

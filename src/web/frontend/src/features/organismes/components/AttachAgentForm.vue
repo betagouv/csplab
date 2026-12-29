@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Role } from '../types'
+import type { AgentRoles, OffreRole, Role } from '../types'
 import type { AgentSearchStatus } from '@/features/agents/composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '@/features/agents/types'
 import { ref } from 'vue'
 import AgentAddForm from '@/features/agents/components/AgentAddForm.vue'
+import { toAgentRoles } from '../roles'
 import OrganismeRolePicker from './OrganismeRolePicker.vue'
 
 const props = defineProps<{
@@ -17,12 +18,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   search: [email: string]
-  add: [role: Role]
+  add: [roles: AgentRoles]
   reset: []
   cancel: []
 }>()
 
 const selectedRole = ref<Role>(props.role ?? 'agent')
+const selectedOffreRole = ref<OffreRole>('lecteur')
 </script>
 
 <template>
@@ -35,7 +37,7 @@ const selectedRole = ref<Role>(props.role ?? 'agent')
     email-label="Courriel"
     submit-label="Ajouter l'utilisateur"
     @search="emit('search', $event)"
-    @add="emit('add', selectedRole)"
+    @add="emit('add', toAgentRoles(selectedRole, selectedOffreRole))"
     @reset="emit('reset')"
     @cancel="emit('cancel')"
   >
@@ -43,6 +45,7 @@ const selectedRole = ref<Role>(props.role ?? 'agent')
       <OrganismeRolePicker
         v-if="!role"
         v-model:role="selectedRole"
+        v-model:offre-role="selectedOffreRole"
       />
     </template>
   </AgentAddForm>

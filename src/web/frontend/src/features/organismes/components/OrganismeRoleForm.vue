@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { AgentOrganisme, Role } from '../types'
+import type { AgentOrganisme, AgentRoles, OffreRole, Role } from '../types'
 import { computed, ref, useId } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDrawerFooter from '@/components/base/CspDrawer/CspDrawerFooter.vue'
 import AgentEmail from '@/features/agents/components/AgentEmail.vue'
+import { toAgentRoles } from '../roles'
 import OrganismeRolePicker from './OrganismeRolePicker.vue'
 
 const props = defineProps<{
@@ -12,14 +13,18 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  submit: [role: Role]
+  submit: [roles: AgentRoles]
   cancel: []
 }>()
 
 const formId = useId()
 const selectedRole = ref<Role>(props.agent.role)
+const selectedOffreRole = ref<OffreRole>(props.agent.offre_role)
 
-const changed = computed(() => selectedRole.value !== props.agent.role)
+const changed = computed(() =>
+  selectedRole.value !== props.agent.role
+  || (selectedRole.value === 'agent' && selectedOffreRole.value !== props.agent.offre_role),
+)
 </script>
 
 <template>
@@ -27,11 +32,14 @@ const changed = computed(() => selectedRole.value !== props.agent.role)
     :id="formId"
     class="organisme-role-form"
     novalidate
-    @submit.prevent="emit('submit', selectedRole)"
+    @submit.prevent="emit('submit', toAgentRoles(selectedRole, selectedOffreRole))"
   >
     <AgentEmail :email="agent.email" />
 
-    <OrganismeRolePicker v-model:role="selectedRole" />
+    <OrganismeRolePicker
+      v-model:role="selectedRole"
+      v-model:offre-role="selectedOffreRole"
+    />
   </form>
 
   <CspDrawerFooter>

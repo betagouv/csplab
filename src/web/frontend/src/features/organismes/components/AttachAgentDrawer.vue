@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Role } from '../types'
+import type { AgentRoles, Role } from '../types'
 import { computed, ref, watch } from 'vue'
 import { errorText, hasErrorCode } from '@/api/errors'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
@@ -36,9 +36,9 @@ watch(open, (opened) => {
   }
 })
 
-async function handleAdd(role: Role): Promise<void> {
+async function handleAdd(roles: AgentRoles): Promise<void> {
   try {
-    const agent = await add(role)
+    const agent = await add(roles)
     addToast({
       variant: 'success',
       title: 'Utilisateur ajouté',

@@ -1,4 +1,4 @@
-import type { Role, Versant } from '../types'
+import type { OffreRole, Role, Versant } from '../types'
 import type { CspRadioGroupOption } from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 
@@ -33,13 +33,27 @@ export const ROLE_OPTIONS: (CspRadioGroupOption & { value: Role })[] = [
   },
 ]
 
-export const ROLE_PERMISSIONS: { label: string, grants: Record<Role, boolean> }[] = [
+export type PermissionGrant = boolean | string
+
+export const ROLE_PERMISSIONS: { label: string, grants: Record<Role, PermissionGrant> }[] = [
   { label: 'Accéder à l\'espace de l\'organisme', grants: { superviseur: true, agent: true } },
   { label: 'Participer aux recrutements auxquels il est rattaché', grants: { superviseur: true, agent: true } },
   { label: 'Inviter des utilisateurs', grants: { superviseur: true, agent: false } },
   { label: 'Attribuer les responsables des recrutements', grants: { superviseur: true, agent: false } },
   { label: 'Paramétrer l\'organisme (étapes, étiquettes)', grants: { superviseur: true, agent: false } },
 ]
+
+export const OFFRE_ROLE_OPTIONS: CspRadioGroupOption<OffreRole>[] = [
+  { value: 'lecteur', label: 'Lecture seule' },
+  { value: 'redacteur', label: 'Rédiger les offres' },
+  { value: 'publicateur', label: 'Rédiger et publier les offres' },
+]
+
+export const OFFRE_ROLE_GRANTS: Record<OffreRole, PermissionGrant> = {
+  lecteur: 'Lecture seule',
+  redacteur: 'Rédaction uniquement',
+  publicateur: true,
+}
 
 export const ORGANISME_TAB_LABELS = {
   membres: 'Comptes utilisateurs',

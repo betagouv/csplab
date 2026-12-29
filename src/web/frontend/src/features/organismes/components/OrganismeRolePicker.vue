@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import type { Role } from '../types'
+import type { OffreRole, Role } from '../types'
 import { RadioGroupRoot } from 'reka-ui'
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspRadio from '@/components/base/CspRadio/CspRadio.vue'
-import { ROLE_FIELD_LABEL, ROLE_OPTIONS, ROLE_PERMISSIONS } from '../constants/organisme'
+import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
+import { OFFRE_ROLE_GRANTS, OFFRE_ROLE_OPTIONS, ROLE_FIELD_LABEL, ROLE_OPTIONS, ROLE_PERMISSIONS } from '../constants/organisme'
 
 const role = defineModel<Role>('role', { required: true })
+const offreRole = defineModel<OffreRole>('offreRole', { required: true })
 
 const hintId = useId()
+
+const permissions = computed(() => [
+  ...ROLE_PERMISSIONS,
+  { label: 'Offres d\'emploi', grants: { superviseur: true, agent: OFFRE_ROLE_GRANTS[offreRole.value] } },
+])
 
 function selectRole(value: unknown): void {
   const option = ROLE_OPTIONS.find(candidate => candidate.value === value)
@@ -61,7 +68,7 @@ function selectRole(value: unknown): void {
       </thead>
       <tbody>
         <tr
-          v-for="permission in ROLE_PERMISSIONS"
+          v-for="permission in permissions"
           :key="permission.label"
         >
           <th
@@ -76,7 +83,10 @@ function selectRole(value: unknown): void {
             class="organisme-role-picker__grant"
             :class="{ 'organisme-role-picker__grant--selected': option.value === role }"
           >
-            <template v-if="permission.grants[option.value]">
+            <template v-if="typeof permission.grants[option.value] === 'string'">
+              {{ permission.grants[option.value] }}
+            </template>
+            <template v-else-if="permission.grants[option.value]">
               <CspIcon
                 name="ri:check-line"
                 size="1.25rem"
@@ -96,6 +106,15 @@ function selectRole(value: unknown): void {
       </tbody>
     </table>
   </RadioGroupRoot>
+
+  <CspRadioGroup
+    v-if="role === 'agent'"
+    v-model="offreRole"
+    label="Droits de l'utilisateur sur les offres d'emploi"
+    hint="Une offre d'emploi est l'annonce d'un poste à pourvoir, publiée sur Choisir le service public pour recevoir des candidatures."
+    name="offre-role"
+    :options="OFFRE_ROLE_OPTIONS"
+  />
 </template>
 
 <style scoped lang="scss">
