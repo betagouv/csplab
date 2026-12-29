@@ -14,6 +14,7 @@ config_roots = [
   "src/notebook",
   "libs/ddd",
   "libs/referentiel",
+  "libs/proconnect",
   "libs/scaleway_secrets",
 ]
 
