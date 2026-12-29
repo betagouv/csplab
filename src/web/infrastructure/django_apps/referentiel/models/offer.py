@@ -107,6 +107,16 @@ class OfferQuerySet(models.QuerySet):
         )
         return self.annotate(metier_libelle=Subquery(emplois_reference.values("label")))
 
+    def with_candidatures_total(self) -> "OfferQuerySet":
+        recrutements = related_model(
+            self.model, "recrutement"
+        )._default_manager.with_candidatures_total()  # type: ignore[attr-defined]
+        return self.annotate(
+            candidatures_total=Subquery(
+                recrutements.filter(pk=OuterRef("pk")).values("candidatures_total")
+            )
+        )
+
     def for_api_fields(self, fields: Collection[str]) -> "OfferQuerySet":
         qs = self
         if "localisation" in fields:

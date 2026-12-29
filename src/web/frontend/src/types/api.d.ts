@@ -74,6 +74,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Détail d'une offre */
+        get: operations["recruteur_organismes_offres_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}/logs": {
         parameters: {
             query?: never;
@@ -864,6 +881,7 @@ export interface components {
          *     * `update_organisme` - update_organisme
          *     * `list_organisme_agents` - list_organisme_agents
          *     * `list_organisme_logs` - list_organisme_logs
+         *     * `get_offre` - get_offre
          *     * `list_offre_logs` - list_offre_logs
          *     * `search_agent` - search_agent
          *     * `attach_organisme_agent` - attach_organisme_agent
@@ -895,7 +913,7 @@ export interface components {
          *     * `manage_tag_on_member` - manage_tag_on_member
          * @enum {string}
          */
-        AuthorizedActionsEnum: "get_organisme" | "initialize_organisme_steps" | "update_organisme_steps" | "list_recrutements" | "get_recrutement" | "list_recrutement_logs" | "get_candidature" | "list_candidature_logs" | "change_etape_candidatures" | "update_motif_refus" | "get_recrutement_etapes" | "update_recrutement_etapes" | "init_recrutement_etapes" | "create_organisme" | "list_organismes" | "update_organisme" | "list_organisme_agents" | "list_organisme_logs" | "list_offre_logs" | "search_agent" | "attach_organisme_agent" | "update_organisme_agent" | "revoke_organisme_agent" | "create_agent" | "list_recrutement_agents" | "add_recrutement_agent" | "update_recrutement_agent" | "revoke_recrutement_agent" | "grant_recrutement_responsable" | "set_recrutements_responsable" | "get_motifs_refus" | "read_document" | "list_documents" | "list_notes" | "create_note" | "update_note" | "delete_note" | "list_conversations" | "read_conversation" | "create_conversation" | "reply_conversation" | "list_tags" | "create_tag" | "update_tag" | "delete_tag" | "manage_tag_on_application" | "manage_tag_on_member";
+        AuthorizedActionsEnum: "get_organisme" | "initialize_organisme_steps" | "update_organisme_steps" | "list_recrutements" | "get_recrutement" | "list_recrutement_logs" | "get_candidature" | "list_candidature_logs" | "change_etape_candidatures" | "update_motif_refus" | "get_recrutement_etapes" | "update_recrutement_etapes" | "init_recrutement_etapes" | "create_organisme" | "list_organismes" | "update_organisme" | "list_organisme_agents" | "list_organisme_logs" | "get_offre" | "list_offre_logs" | "search_agent" | "attach_organisme_agent" | "update_organisme_agent" | "revoke_organisme_agent" | "create_agent" | "list_recrutement_agents" | "add_recrutement_agent" | "update_recrutement_agent" | "revoke_recrutement_agent" | "grant_recrutement_responsable" | "set_recrutements_responsable" | "get_motifs_refus" | "read_document" | "list_documents" | "list_notes" | "create_note" | "update_note" | "delete_note" | "list_conversations" | "read_conversation" | "create_conversation" | "reply_conversation" | "list_tags" | "create_tag" | "update_tag" | "delete_tag" | "manage_tag_on_application" | "manage_tag_on_member";
         Candidat: {
             /** Format: uuid */
             uuid: string;
@@ -1202,9 +1220,35 @@ export interface components {
          * @enum {string}
          */
         EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleOffreModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
+        /**
+         * @description * `DEBUTANT` - Débutant
+         *     * `CONFIRME` - Confirmé
+         *     * `EXPERT` - Expert
+         * @enum {string}
+         */
+        ExperienceEnum: "DEBUTANT" | "CONFIRME" | "EXPERT";
         GenericError: {
             error: string;
         };
+        /**
+         * @description * `NON_DEFINI` - Non défini
+         *     * `SUR_SITE` - Sur site
+         *     * `TELETRAVAIL` - Télétravail
+         * @enum {string}
+         */
+        LieuDeTravailEnum: "NON_DEFINI" | "SUR_SITE" | "TELETRAVAIL";
+        /**
+         * @description * `SANS` - Sans management
+         *     * `AVEC` - Avec management
+         * @enum {string}
+         */
+        ManagementEnum: "SANS" | "AVEC";
+        /**
+         * @description * `pause` - En pause
+         *     * `date_fin` - Publication terminée
+         * @enum {string}
+         */
+        MotifDepublicationEnum: "pause" | "date_fin";
         MotifRefus: {
             value: components["schemas"]["MotifRefusEnum"];
             label: string;
@@ -1227,6 +1271,16 @@ export interface components {
          * @enum {string}
          */
         NatureOffreEnum: "TITULAIRE_CONTRACTUEL" | "CONTRACTUEL" | "TERRITORIAL";
+        /**
+         * @description * `A1` - A1
+         *     * `A2` - A2
+         *     * `B1` - B1
+         *     * `B2` - B2
+         *     * `C1` - C1
+         *     * `C2` - C2
+         * @enum {string}
+         */
+        NiveauEnum: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
         Note: {
             /** Format: uuid */
             uuid: string;
@@ -1269,6 +1323,66 @@ export interface components {
          * @enum {string}
          */
         ObjectTypeEnum: "organisme" | "recrutement" | "candidature" | "offre" | "utilisateur" | "legacy";
+        OffreConditions: {
+            temps_travail: (components["schemas"]["TempsTravailEnum"] | components["schemas"]["NullEnum"]) | null;
+            lieu_de_travail: (components["schemas"]["LieuDeTravailEnum"] | components["schemas"]["NullEnum"]) | null;
+            management: (components["schemas"]["ManagementEnum"] | components["schemas"]["NullEnum"]) | null;
+            bases_legales: string | null;
+            /** Format: uri */
+            note_ouverture_poste_url: string | null;
+            salaire_titulaire: string | null;
+            salaire_contractuel: string | null;
+        };
+        OffreCriteres: {
+            competences_requises: string | null;
+            experience: (components["schemas"]["ExperienceEnum"] | components["schemas"]["NullEnum"]) | null;
+            diplome_niveau: number | null;
+            diplome: string | null;
+            specialisations: string[] | null;
+            langues: components["schemas"]["OffreLangue"][] | null;
+        };
+        OffreDetail: {
+            /** Format: uuid */
+            uuid: string;
+            reference: string;
+            intitule: string;
+            statut: components["schemas"]["StatutEnum"];
+            /**
+             * @description null si l'offre n'est pas dépubliée.
+             *
+             *     * `pause` - En pause
+             *     * `date_fin` - Publication terminée
+             */
+            motif_depublication: (components["schemas"]["MotifDepublicationEnum"] | components["schemas"]["NullEnum"]) | null;
+            nombre_postes: number;
+            nature_offre: (components["schemas"]["NatureOffreEnum"] | components["schemas"]["NullEnum"]) | null;
+            categorie_offre: components["schemas"]["CategorieOffreEnum"];
+            localisations: components["schemas"]["OffreLocalisation"][];
+            /** Format: date-time */
+            date_creation: string;
+            /** Format: date-time */
+            date_publication: string;
+            /** Format: date-time */
+            date_fin_publication: string | null;
+            /** @description null si l'offre n'a pas de recrutement. */
+            nombre_candidatures: number | null;
+            metier: components["schemas"]["OffreMetier"];
+            mission: string;
+            profil: string;
+            employeur: string | null;
+            conditions_exercice: string | null;
+            complements: string | null;
+            vacance_poste: (components["schemas"]["VacancePosteEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: date-time */
+            date_vacance_poste: string | null;
+            type_contrat: (components["schemas"]["TypeContratEnum"] | components["schemas"]["NullEnum"]) | null;
+            criteres: components["schemas"]["OffreCriteres"] | null;
+            conditions: components["schemas"]["OffreConditions"] | null;
+        };
+        OffreLangue: {
+            iso_code: string;
+            niveau: components["schemas"]["NiveauEnum"];
+        };
         OffreLocalisation: {
             zone_geographique: string;
             pays: string;
@@ -1279,6 +1393,10 @@ export interface components {
             latitude: number | null;
             /** Format: double */
             longitude: number | null;
+        };
+        OffreMetier: {
+            code: string | null;
+            libelle: string | null;
         };
         /**
          * @description * `publicateur` - publicateur
@@ -1626,6 +1744,14 @@ export interface components {
             uuid: string;
             title: string;
         };
+        /**
+         * @description * `brouillon` - Brouillon
+         *     * `publiee` - Publiée
+         *     * `depubliee` - Dépubliée
+         *     * `archivee` - Archivée
+         * @enum {string}
+         */
+        StatutEnum: "brouillon" | "publiee" | "depubliee" | "archivee";
         Tag: {
             /** Format: uuid */
             uuid: string;
@@ -1641,6 +1767,13 @@ export interface components {
             /** @default 0 */
             readonly usage_count: number;
         };
+        /**
+         * @description * `NON_DEFINI` - Non défini
+         *     * `TEMPS_PLEIN` - Temps plein
+         *     * `TEMPS_PARTIEL` - Temps non complet
+         * @enum {string}
+         */
+        TempsTravailEnum: "NON_DEFINI" | "TEMPS_PLEIN" | "TEMPS_PARTIEL";
         TokenError: {
             detail: string;
             code: string;
@@ -1651,6 +1784,15 @@ export interface components {
             token_type: string;
             message: string;
         };
+        /**
+         * @description * `CDD` - CDD
+         *     * `CDI` - CDI
+         *     * `CDD_CDI` - CDD ou CDI
+         *     * `CONTRAT_PROJET` - Contrat de projet
+         *     * `VACATION` - Payés à l'acte
+         * @enum {string}
+         */
+        TypeContratEnum: "CDD" | "CDI" | "CDD_CDI" | "CONTRAT_PROJET" | "VACATION";
         /**
          * @description * `cv` - CV
          *     * `lettre_motivation` - Lettre de motivation
@@ -1696,6 +1838,13 @@ export interface components {
             nom: string;
             readonly authorized_actions: components["schemas"]["AuthorizedActionsEnum"][];
         };
+        /**
+         * @description * `VACANT` - Poste vacant
+         *     * `SUSCEPTIBLE_VACANT` - Poste susceptible d'être vacant
+         *     * `CREATION` - Création de poste
+         * @enum {string}
+         */
+        VacancePosteEnum: "VACANT" | "SUSCEPTIBLE_VACANT" | "CREATION";
         /**
          * @description * `FPT` - FPT
          *     * `FPE` - FPE
@@ -2309,6 +2458,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GenericError"];
+                };
+            };
+        };
+    };
+    recruteur_organismes_offres_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offre_uuid: string;
+                organisme_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OffreDetail"];
+                };
+            };
+            /** @description Non authentifié. */
+            401: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Accès refusé. */
+            403: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Trop de requêtes. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["Retry-After"];
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Erreur inattendue. */
+            500: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
