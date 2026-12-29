@@ -6,7 +6,7 @@ Chaque service lit sa configuration à deux endroits : `env.d/` contient les ré
 
 - En local, [mise](mise.md) charge `env.d/`, puis les secrets de l'environnement que donne `SCALEWAY_ENV`. Sans cette variable, le service tourne avec ses seuls fichiers `env.d/`.
 - Sur [Scalingo](scalingo.md), `.profile` charge les secrets au démarrage de chaque conteneur, avec les variables `SCALEWAY_ENV` et `SCW_*` de l'application.
-- Pour les tests du web et de l'OCR, `env.test` remplace quelques variables par des valeurs factices. En local, les tests reçoivent aussi les secrets de développement. La CI fonctionne sans accès à Scaleway.
+- Pour les tests du web, de l'OCR et de l'outil éditorial, `env.test` remplace quelques variables par des valeurs factices. En local, les tests du web et de l'OCR reçoivent aussi les secrets de développement ; l'outil éditorial n'en a pas encore. La CI fonctionne sans accès à Scaleway.
 - Les identifiants du notebook sont dans `env.d/notebook`, sur chaque poste.
 
 Une variable déjà renseignée, dans `env.d/` ou dans l'application Scalingo, a priorité sur le secret du même nom. Hors de Scalingo, les secrets de `prod` ne sont pas chargés. Dans la sortie des tâches lancées par `mise run` et dans ses journaux, mise remplace par `[redacted]` la valeur des variables dont le nom contient `SECRET`, `PASSWORD`, `TOKEN` ou `CREDENTIALS`, finit par `_KEY` ou `_DATABASE_URL`, ou vaut `DATABASE_URL`.

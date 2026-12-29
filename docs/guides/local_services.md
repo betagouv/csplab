@@ -6,7 +6,7 @@
 
 - Les [tâches mise](mise.md) démarrent les services dont elles ont besoin, et recréent un conteneur quand sa configuration a changé. `mise run services` les démarre tous.
 - `docker compose ps` affiche leur état, `docker compose logs -f postgresql` les journaux, et `docker compose stop` les arrête.
-- Le web et l'ingestion ont chacun leur base, `web` et `ingestion`, dans le même PostgreSQL.
+- Le web, l'ingestion et l'[outil éditorial](../../src/cms/README.md) ont chacun leur base, `web`, `ingestion` et `cms`, dans le même PostgreSQL.
 - En local, le web et Huey envoient les courriels à Mailpit au lieu de Scaleway. Ils sont lisibles sur http://localhost:8025.
 
 ## Remplir ou remplacer une base
@@ -20,11 +20,11 @@
 
 ## Dans un worktree
 
-Les worktrees utilisent les services et les bases du clone principal, démarrés par `mise run services`. Une migration, une restauration ou une remise à zéro lancée dans un worktree touche donc toutes les branches. Les tests du web et de l'ingestion sont à lancer dans un seul worktree à la fois.
+Les worktrees utilisent les services et les bases du clone principal, démarrés par `mise run services`. Une migration, une restauration ou une remise à zéro lancée dans un worktree touche donc toutes les branches. Les tests du web, de l'ingestion et de l'outil éditorial sont à lancer dans un seul worktree à la fois.
 
 Les tests du web partagent aussi le bucket de test de RustFS. `web:test`, `web:test:cov`, `web:test:e2e` et `web:test:a11y` lancent d'abord `web:s3:purge`, qui en supprime les objets de plus d'une heure.
 
-1. Copier dans le worktree les fichiers `env.d/` du clone principal.
+1. Copier dans le worktree les fichiers `env.d/` du clone principal. `mise run setup` y crée ceux d'un nouveau service, sans toucher aux autres.
 2. Créer dans le worktree un [`mise.local.toml`](https://mise.jdx.dev/configuration.html), qui y désactive le démarrage des services :
 
    ```toml
@@ -38,7 +38,8 @@ Les tests du web partagent aussi le bucket de test de RustFS. `web:test`, `web:t
 
 ## Changer un port
 
-- PostgreSQL : `POSTGRES_PORT` dans `env.d/postgresql`, et le même port dans `WEB_DATABASE_URL`, dans `env.d/web`.
+- PostgreSQL : `POSTGRES_PORT` dans `env.d/postgresql`, et le même port dans `WEB_DATABASE_URL`, dans `env.d/web`. L'ingestion et l'outil éditorial le reprennent seuls.
+- Outil éditorial : `PORT=8010 mise run cms:dev`, au lieu de 8003.
 - Vite : `WEB_VITE_DEV_ORIGIN=http://localhost:5200` dans `env.d/web`, lue par Vite et par Django.
 - Redis : `REDIS_PORT` dans `env.d/redis`, et le même port dans `WEB_REDIS_URL`, dans `env.d/web`, et dans `REDIS_URL`, dans `env.d/ingestion`.
 
