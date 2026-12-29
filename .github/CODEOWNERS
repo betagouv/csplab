@@ -11,6 +11,7 @@
 /src/web/scalingo.json @betagouv/csplab-ops
 
 /src/web/config/settings/ @betagouv/csplab-ops
+/src/cms/config/settings/ @betagouv/csplab-ops
 /src/ingestion/api/config.py @betagouv/csplab-ops
 /src/ocr/api/config.py @betagouv/csplab-ops
 
