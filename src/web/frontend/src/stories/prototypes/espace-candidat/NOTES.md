@@ -3,13 +3,20 @@
 # Notes — Prototype espace candidat
 
 Statut : En exploration
-Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Écrans`, composant `EspaceSuivi.vue`).
+Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Ordinateur` et `…/Téléphone`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
 Décisions actées : connexion FranceConnect obligatoire pour postuler ; candidature depuis l'offre en modale (pleine page sur téléphone), étapes Coordonnées, Documents, Questions, Récapitulatif avec l'indicateur d'étapes DSFR standard ; bouton « Postuler » à trois états selon l'offre (plateforme, site tiers, mail) ; suivi avec la candidature en panneau uniquement, cartes à deux zones de clic ; onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
-Options ouvertes : page d'une candidature d'après les maquettes (`miseEnPage: 'sections'`, stories « Candidature avec conversations… ») ou en onglets comme l'ATS (`miseEnPage: 'onglets'`, stories « Candidature en onglets… ») ; aucune.
+Options ouvertes : aucune.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Mise à jour sur main (29 décembre 2026)
+
+Le prototype reprend les 85 nouveautés de `main` depuis le 21 décembre, dont le ménage de Lucas
+dans le design system (retrait de Tailwind au profit d'un reset CSS, stories des composants
+réorganisées). Aucun fichier du prototype n'a bougé ; proto complet vérifié sur ordinateur et
+téléphone, sans erreur.
 
 ## Écrans rangés par appareil (21 décembre 2026)
 
