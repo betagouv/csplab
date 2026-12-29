@@ -8824,6 +8824,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/OffreConditions'
           nullable: true
+        offre_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreActionsEnum'
+          readOnly: true
       required:
       - categorie_offre
       - complements
@@ -8843,6 +8848,7 @@ components:
       - nature_offre
       - nombre_candidatures
       - nombre_postes
+      - offre_actions
       - profil
       - reference
       - statut
