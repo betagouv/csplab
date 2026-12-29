@@ -43,7 +43,7 @@ L'outil éditorial écrit les contenus, le site les lit. Le format est dans `ent
 
 ### Écriture
 
-L'outil construit les blocs avec les classes du contrat et écrit toutes les clés, à `null` quand la valeur est vide.
+L'outil construit les blocs avec les classes du contrat et écrit toutes les clés. Un champ facultatif vide s'écrit `null`, un corps vide `[]`. Un texte alternatif oublié ne s'écrit pas `null` : l'outil refuse la publication.
 
 ### Empreinte
 

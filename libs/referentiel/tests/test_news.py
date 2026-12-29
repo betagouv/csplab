@@ -137,6 +137,20 @@ def test_datetime_without_timezone_is_refused(data):
         read_news(data | {"published_at": "2026-11-02T09:00:00"})
 
 
+def test_external_url_other_than_http_is_refused(data):
+    with pytest.raises(ValidationError, match="external_url"):
+        read_news(data | {"external_url": "ftp://www.example.com/guide"})
+
+
+def test_link_block_other_than_http_is_refused(data):
+    data["body"] = [
+        {"type": "link", "label": "Guide", "url": "ftp://www.example.com/guide"}
+    ]
+
+    with pytest.raises(ValidationError, match=r"link\.url"):
+        read_news(data)
+
+
 def test_examples_match_their_manifest():
     manifest = Manifest.model_validate_json((EXAMPLES / "manifest.json").read_bytes())
     payloads = {
