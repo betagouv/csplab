@@ -2,6 +2,9 @@ from django.db import models
 
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
+from infrastructure.django_apps.recruteur.models.recrutement import (
+    recrutement_role_of,
+)
 from infrastructure.django_apps.tag.mixins import TaggedModelMixin, TaggedQuerySet
 from infrastructure.django_apps.users.fields import agent_fk
 from infrastructure.django_apps.utils.models import BaseDatedModel
@@ -32,6 +35,11 @@ class NoteQuerySet(TaggedQuerySet):
 
     def with_organisme_role(self, role: AgentOrganismeRole) -> "NoteQuerySet":
         return self.annotate(organisme_role=models.Value(role.value))
+
+    def with_recrutement_role(self, recrutement_id, agent_id) -> "NoteQuerySet":
+        return self.annotate(
+            recrutement_role=recrutement_role_of(recrutement_id, agent_id)
+        )
 
     def by_candidature_and_author(self, candidature_id, agent_id) -> "NoteQuerySet":
         return self.by_candidature(candidature_id).filter(publie_par_id=agent_id)
