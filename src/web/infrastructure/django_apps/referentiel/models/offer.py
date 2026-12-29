@@ -9,7 +9,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
-from django.db.models import Exists, F, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce, Now
 from django.utils import timezone
 from referentiel.value_objects.area import GeographicalArea
@@ -54,6 +54,14 @@ API_LONG_FIELDS = {
     "criteres": "criteria",
     "conditions": "conditions",
 }
+SORT_FIELDS = {
+    "reference": "reference",
+    "date_publication": "publication_date",
+    "activite": "updated_at",
+    "fin_publication": "end_publication_date",
+    "depublication": "status_changed_at",
+    "candidatures": "candidatures_total",
+}
 
 
 class OfferStatus(models.TextChoices):
@@ -77,6 +85,17 @@ class OfferQuerySet(models.QuerySet):
 
     def archived(self) -> "OfferQuerySet":
         return self.filter(status=OfferStatus.ARCHIVED)
+
+    def by_status(self, status: OfferStatus) -> "OfferQuerySet":
+        return self.filter(status=status)
+
+    def status_counts(self) -> dict[str, int]:
+        return self.aggregate(
+            **{
+                status.value: Count("pk", filter=Q(status=status))
+                for status in OfferStatus
+            }
+        )
 
     def by_references(self, references: Iterable[str]) -> "OfferQuerySet":
         return self.filter(reference__in=references)
@@ -116,6 +135,21 @@ class OfferQuerySet(models.QuerySet):
                 recrutements.filter(pk=OuterRef("pk")).values("candidatures_total")
             )
         )
+
+    def with_responsables(self) -> "OfferQuerySet":
+        recrutements = related_model(
+            self.model, "recrutement"
+        )._default_manager.with_responsables()  # type: ignore[attr-defined]
+        return self.prefetch_related(Prefetch("recrutement", queryset=recrutements))
+
+    def sorted_by(self, sort: str) -> "OfferQuerySet":
+        field = F(SORT_FIELDS[sort.removeprefix("-")])
+        ordering = (
+            field.desc(nulls_last=True)
+            if sort.startswith("-")
+            else field.asc(nulls_last=True)
+        )
+        return self.order_by(ordering, "pk")
 
     def for_api_fields(self, fields: Collection[str]) -> "OfferQuerySet":
         qs = self

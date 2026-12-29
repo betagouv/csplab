@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
 import pytest
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
@@ -129,3 +130,12 @@ def test_with_metier_libelle_is_none_without_referential(db):
     (offer,) = OfferModel.objects.with_metier_libelle()
 
     assert offer.metier_libelle is None
+
+
+def test_sorted_by_breaks_ties_on_pk(db):
+    last = OfferDjangoFactory(id=UUID(int=2))
+    first = OfferDjangoFactory(id=UUID(int=1))
+
+    result = OfferModel.objects.sorted_by("fin_publication")
+
+    assert list(result) == [first, last]
