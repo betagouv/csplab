@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "content_type": "news",
+  "id": "9c5d7e18-6f42-4a9b-8d03-1e2f3a4b5c6d",
+  "slug": "decouvrir-les-metiers-du-numerique",
+  "title": "Découvrir les métiers du numérique",
+  "badge": "Métier",
+  "summary": "Un film et un guide pour découvrir les métiers du numérique dans le service public.",
+  "image": {
+    "name": "7d0c43beb087fdf3c6e91475a1b1d85bae31d9d16233b4f77dec955d31b2fab3.png",
+    "width": 1200,
+    "height": 675,
+    "alt": null
+  },
+  "featured": false,
+  "reading_time": 3,
+  "body": [
+    {
+      "type": "paragraph",
+      "html": "<p>Le guide présente les métiers et les façons d'y accéder.</p>"
+    },
+    {
+      "type": "video",
+      "url": "https://www.example.com/film"
+    }
+  ],
+  "external_url": null,
+  "region": null,
+  "published_at": "2026-10-05T08:00:00Z",
+  "expires_at": null
+}

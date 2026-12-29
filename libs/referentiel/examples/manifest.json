@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "content_type": "news",
+      "id": "0b8f6a52-3c1d-4e7f-9a24-5d6c7e8f9012",
+      "digest": "80bdfc1a21ef55af444abb27a204dd73bf0aa7528d4363801d04fc1a5b3fad2b"
+    },
+    {
+      "content_type": "news",
+      "id": "4e2a9c71-8b05-4d36-b1f8-2c3d4e5f6a7b",
+      "digest": "569e77c582ad3a4f7fde09bc6d9118619e23fe383060e95f470f0ceef96ae1b1"
+    },
+    {
+      "content_type": "news",
+      "id": "9c5d7e18-6f42-4a9b-8d03-1e2f3a4b5c6d",
+      "digest": "36ad08fbbde7ebe414e0fae8081a2d65697c281d51cd59030063f6db3a6fa8ba"
+    }
+  ]
+}

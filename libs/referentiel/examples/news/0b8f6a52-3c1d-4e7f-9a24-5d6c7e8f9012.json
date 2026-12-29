@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "content_type": "news",
+  "id": "0b8f6a52-3c1d-4e7f-9a24-5d6c7e8f9012",
+  "slug": "mois-de-l-innovation-publique-en-normandie",
+  "title": "Mois de l'innovation publique en Normandie",
+  "badge": "Événement",
+  "summary": "Du 2 au 30 novembre 2026, les services de l'État en Normandie ouvrent leurs portes.",
+  "image": {
+    "name": "f4d65b2483b34a8d50bcf2c9e053077c4dc7c00b65008ce1988ce4eca45741c8.webp",
+    "width": 1200,
+    "height": 675,
+    "alt": "Des agents publics échangent autour d'une table pendant un atelier"
+  },
+  "featured": true,
+  "body": [
+    {
+      "type": "heading",
+      "text": "Au programme"
+    },
+    {
+      "type": "paragraph",
+      "html": "<p>Des <strong>ateliers</strong> et des visites à Rouen et à Caen.</p>"
+    },
+    {
+      "type": "image",
+      "image": {
+        "name": "623f879b487f0a31afcdd1e0c2a4a8e573d80672d836bce2bb1fb63bf41294e6.jpg",
+        "width": 800,
+        "height": 600,
+        "alt": "Un groupe visite un laboratoire"
+      }
+    },
+    {
+      "type": "link",
+      "label": "Consulter le programme",
+      "url": "https://www.example.com/programme"
+    }
+  ],
+  "external_url": "https://www.example.com/innovation",
+  "region": {
+    "code": "28"
+  },
+  "published_at": "2026-11-02T08:00:00Z",
+  "expires_at": "2099-11-30T23:00:00Z"
+}
