@@ -31,6 +31,10 @@ from presentation.recruteur.views.notes import (
     CandidatureNoteVisibiliteView,
 )
 from presentation.recruteur.views.offre_detail import OffreDetailView
+from presentation.recruteur.views.offre_listes import (
+    OffreBrouillonsView,
+    OffresView,
+)
 from presentation.recruteur.views.offre_logs import OffreLogsView
 from presentation.recruteur.views.organisme_agents import (
     OrganismeAgentsView,
@@ -103,6 +107,16 @@ urlpatterns = [
         "organismes/<uuid:organisme_uuid>/logs",
         OrganismeLogsView.as_view(),
         name="organisme_logs",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/offres",
+        OffresView.as_view(),
+        name="organisme_offres",
+    ),
+    path(
+        "organismes/<uuid:organisme_uuid>/offres/brouillons",
+        OffreBrouillonsView.as_view(),
+        name="organisme_offres_brouillons",
     ),
     path(
         "organismes/<uuid:organisme_uuid>/offres/<uuid:offre_uuid>",

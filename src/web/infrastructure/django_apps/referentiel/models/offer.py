@@ -151,6 +151,9 @@ class OfferQuerySet(models.QuerySet):
         )
         return self.order_by(ordering, "pk")
 
+    def without_long_fields(self) -> "OfferQuerySet":
+        return self.for_api_fields(())
+
     def for_api_fields(self, fields: Collection[str]) -> "OfferQuerySet":
         qs = self
         if "localisation" in fields:

@@ -132,6 +132,15 @@ def test_with_metier_libelle_is_none_without_referential(db):
     assert offer.metier_libelle is None
 
 
+def test_without_long_fields_defers_the_texts(db):
+    OfferDjangoFactory()
+
+    (offer,) = OfferModel.objects.without_long_fields()
+
+    assert {"mission", "profile", "complements"} <= offer.get_deferred_fields()
+    assert "title" not in offer.get_deferred_fields()
+
+
 def test_sorted_by_breaks_ties_on_pk(db):
     last = OfferDjangoFactory(id=UUID(int=2))
     first = OfferDjangoFactory(id=UUID(int=1))

@@ -54,6 +54,11 @@ class PageNumberLimitPagination(PageNumberPagination):
     max_page_size = MAX_PAGE_SIZE
 
 
+class LimitPaginationSchemaDuSerializer(PageNumberLimitPagination):
+    def get_paginated_response_schema(self, schema: dict) -> dict:
+        return schema["items"]
+
+
 class LatestMessagesCursorPagination(CursorPagination):
     """Serves the latest messages, oldest first; `next` leads to older ones."""
 

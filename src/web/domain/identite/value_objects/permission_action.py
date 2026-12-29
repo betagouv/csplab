@@ -21,6 +21,7 @@ class PermissionAction(Enum):
     LIST_ORGANISME_AGENTS = "list_organisme_agents"
     LIST_ORGANISME_LOGS = "list_organisme_logs"
     GET_OFFRE = "get_offre"
+    LIST_OFFRES = "list_offres"
     LIST_OFFRE_LOGS = "list_offre_logs"
     SEARCH_AGENT = "search_agent"
     ATTACH_ORGANISME_AGENT = "attach_organisme_agent"
