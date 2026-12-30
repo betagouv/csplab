@@ -278,12 +278,10 @@ const page = ref(1)
     </template>
 
     <div>
-      <CspTableToolbar :bordered="false">
-        <template #status>
-          <p class="compte">
-            {{ nombre }}
-          </p>
-        </template>
+      <CspTableToolbar
+        :bordered="false"
+        :count="nombre"
+      >
         <CspSearchBar
           v-model="search"
           mode="live"
@@ -385,12 +383,6 @@ const page = ref(1)
 </template>
 
 <style scoped lang="scss">
-.compte {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--text-mention-grey);
-}
-
 .vue-filtree {
   display: flex;
   flex-wrap: wrap;

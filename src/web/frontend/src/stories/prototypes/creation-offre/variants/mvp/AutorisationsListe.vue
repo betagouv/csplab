@@ -81,12 +81,10 @@ const page = ref(1)
     :onglets="onglets"
   >
     <div>
-      <CspTableToolbar :bordered="false">
-        <template #status>
-          <p class="compte">
-            {{ nombre }}
-          </p>
-        </template>
+      <CspTableToolbar
+        :bordered="false"
+        :count="nombre"
+      >
         <CspSearchBar
           v-model="search"
           mode="live"
@@ -113,13 +111,6 @@ const page = ref(1)
 </template>
 
 <style scoped lang="scss">
-.compte {
-  margin: 0;
-  font-size: var(--csp-font-size-base);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-mention-grey);
-}
-
 .recherche {
   min-width: 20rem;
 }

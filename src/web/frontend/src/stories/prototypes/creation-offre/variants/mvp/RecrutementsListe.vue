@@ -118,6 +118,7 @@ function confirmerRetrait() {
     <div>
       <CspTableToolbar
         :bordered="false"
+        :count="compte"
         :selection-count="selection.count.value"
         :selection-label="`${selection.count.value} recrutement${selection.count.value > 1 ? 's sélectionnés' : ' sélectionné'}`"
       >
@@ -127,11 +128,6 @@ function confirmerRetrait() {
             size="sm"
             @click="notifier('Simulation : assignation d\'un responsable non prototypée.')"
           />
-        </template>
-        <template #status>
-          <p class="compte">
-            {{ compte }}
-          </p>
         </template>
         <CspSearchBar
           v-model="search"
@@ -226,12 +222,6 @@ function confirmerRetrait() {
 </template>
 
 <style scoped lang="scss">
-.compte {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--text-mention-grey);
-}
-
 .recherche {
   min-width: 20rem;
 }
