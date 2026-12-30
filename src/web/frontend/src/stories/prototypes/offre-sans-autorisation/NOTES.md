@@ -954,3 +954,7 @@ passait seule sur sa ligne depuis l'harmonisation ; elle reste maintenant sur la
 - Libellés (Alice, 17/12/2026) : « Modifier le rôle » partout, comme décidé le 03/12/2026 ; plus de « droits d'accès ».
 - Champ : « Étiquette membre recrutement », dans les panneaux « Ajouter un membre » et « Modifier le rôle ». C'est le nom du type d'étiquette dans l'application (`TAG_CATEGORY_TEXTS.recrutement_agent.option`). La colonne du tableau reste « Étiquette ».
 - **Pour Lucas** : aucun nouveau composant. `AgentRoleForm` avec un emplacement `fields` comme `AgentAddForm`, et `TagSelect` dedans, avec un titre de champ réglable (« Étiquette » est écrit en dur) ; `MembreTagForm` et `tagChange` ne servent plus. À prévoir : une personne qui a le droit de changer l'étiquette mais pas le rôle (deux droits distincts dans l'application), et l'échec de l'un des deux enregistrements.
+
+### 30/12/2026
+
+- Mes offres d'emploi, recherche (ticket 2938, call du 30/12) : texte d'exemple « Nom d'une offre ou référence ». La recherche porte sur le nom et la référence ; le lieu se cherche seulement dans les filtres.
