@@ -11,6 +11,16 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Bandeau sur chaque écran, état plus compact (30 décembre 2026)
+
+- Bandeau « Voir sur : Ordinateur / Téléphone » en haut de chaque écran des groupes Ordinateur et
+  Téléphone (`shared/BasculeBarre.vue`, ajouté par un décorateur des deux fichiers de stories) : il
+  ouvre le même écran dans l'autre groupe (le proto complet pour « Conversation non lue », qui
+  n'existe que sur téléphone). Masqué dans « Aperçu ordinateur et téléphone ». Storybook se
+  recharge au changement, quelques secondes.
+- Indicateur d'état plus compact (106 → 65 px) : « État de la candidature : » et l'état sur une
+  ligne, marges réduites, barre de 6 px au lieu de 8.
+
 ## Pièce non fournie, « Déjà postulé », état au-dessus des onglets (30 décembre 2026)
 
 - Récapitulatif : une pièce non fournie est une simple ligne grise (« Lettre de motivation : non

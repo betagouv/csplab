@@ -1,10 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import BasculeBarre from './shared/BasculeBarre.vue'
 import EspaceSuivi from './variants/suivi/EspaceSuivi.vue'
 
 // Écrans de l'espace candidat, séparés entre ordinateur et téléphone (demande d'Alice, 21/12/2026).
 const meta = {
   title: 'Prototypes/Espace candidat/Ordinateur',
   component: EspaceSuivi,
+  // Bandeau Ordinateur / Téléphone en haut de chaque écran (Alice, 30/12/2026).
+  decorators: [(story, context) => ({
+    components: { story, BasculeBarre },
+    setup: () => ({ storyId: context.id }),
+    template: '<BasculeBarre :story-id="storyId" /><story />',
+  })],
   parameters: {
     layout: 'fullscreen',
     viewport: {
