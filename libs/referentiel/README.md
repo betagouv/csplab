@@ -8,7 +8,7 @@ Shared Kernel — cross-service objects for the CSPLab monorepo.
 
 - `value_objects/` — `Verse`, `GeographicalArea`, `Category`, `Region`, `Department`, `Country`, `OfferNature`, `ContractKind`, `LimitDate`, `Localisation`, …
 - `entities/` — `Offer`, `Corps`, `Concours`, `Metier`, `Document`, `Organisme`, `News`, `Manifest`, …
-- `examples/` — exemples JSON du contrat des actualités, pour les tests des services
+- `tests/examples/` — exemples JSON du contrat des actualités, pour les tests des services
 - `events/` — événements de domaine partagés
 - `exceptions/` — domain errors partagées
 - `repositories/` — interfaces de repository (protocols)
@@ -23,7 +23,7 @@ Shared Kernel — cross-service objects for the CSPLab monorepo.
 
 ## Contrat des actualités
 
-L'outil éditorial écrit les contenus, le site les lit. Le format est dans `entities/news.py`, des exemples dans `examples/`.
+L'outil éditorial écrit les contenus, le site les lit. Le format est dans `entities/news.py`, des exemples dans `tests/examples/`.
 
 | Fichier | Contenu |
 |---------|---------|
@@ -67,7 +67,7 @@ Dans tous les cas, le site signale l'erreur et réessaie à la lecture suivante.
 
 ### Texte alternatif
 
-La clé `alt` est toujours présente. `null` veut dire « image décorative, déclarée par la personne qui rédige » : le site écrit alors `alt=""`. Une clé absente, un texte vide ou fait d'espaces sont refusés.
+La clé `alt` est toujours présente. `null` veut dire « image décorative, déclarée par la personne qui rédige » : le site écrit alors `alt=""`. Une clé absente, un texte vide ou fait d'espaces sont refusés. Une image qui est le seul contenu d'un lien ne peut pas être décorative.
 
 ### HTML des paragraphes
 

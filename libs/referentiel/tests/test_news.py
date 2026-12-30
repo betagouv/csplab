@@ -4,11 +4,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-import referentiel
 from referentiel.entities.news import Manifest, News, content_digest
 from referentiel.exceptions.news_errors import UnsupportedVersionError
 
-EXAMPLES = Path(referentiel.__file__).parent / "examples"
+EXAMPLES = Path(__file__).parent / "examples"
 COMPLETE_NEWS = EXAMPLES / "news" / "0b8f6a52-3c1d-4e7f-9a24-5d6c7e8f9012.json"
 
 
@@ -118,7 +117,9 @@ def test_manifest_accepts_an_unknown_content_type():
 
 
 @pytest.mark.parametrize(
-    "name", [f"images/{'a' * 64}.webp", "atelier.webp"], ids=["folder", "original_name"]
+    "name",
+    [f"images/{'a' * 64}.webp", "atelier.webp", f"{'a' * 64}.gif"],
+    ids=["folder", "original_name", "extension"],
 )
 def test_image_name_other_than_a_digest_is_refused(data, name):
     data["image"]["name"] = name
@@ -132,9 +133,10 @@ def test_accented_slug_is_refused(data):
         read_news(data | {"slug": "événement"})
 
 
-def test_datetime_without_timezone_is_refused(data):
-    with pytest.raises(ValidationError, match="published_at"):
-        read_news(data | {"published_at": "2026-11-02T09:00:00"})
+@pytest.mark.parametrize("field", ["published_at", "expires_at"])
+def test_datetime_without_timezone_is_refused(data, field):
+    with pytest.raises(ValidationError, match=field):
+        read_news(data | {field: "2026-11-02T09:00:00"})
 
 
 def test_external_url_other_than_http_is_refused(data):
