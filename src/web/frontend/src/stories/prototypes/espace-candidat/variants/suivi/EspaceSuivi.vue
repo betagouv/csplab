@@ -3,6 +3,7 @@ import type { Opportunite } from '../../data/suiviMock'
 import type { ModeCandidature } from '../offre/PageOffre.vue'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
+import CspToaster from '@/components/base/CspToast/CspToaster.vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { offrePrincipale } from '../../data/candidatMock'
 import { ajouterCandidatureEnvoyee, CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
@@ -119,94 +120,97 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
 </script>
 
 <template>
-  <div class="espace">
-    <EnTeteCandidat
-      :connecte="session === 'connecte'"
-      :nom="CANDIDAT"
-      :actif="pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
-      @offres="allerPublique('offre')"
-      @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
-      @espace="changerSession('connexion')"
-      @profil="ouvrirProfil"
-      @suivi="allerEspace()"
-      @deconnexion="changerSession('deconnecte')"
-    />
+  <!-- Notifications du prototype (connexion FranceConnect dans « Postuler »). -->
+  <CspToaster>
+    <div class="espace">
+      <EnTeteCandidat
+        :connecte="session === 'connecte'"
+        :nom="CANDIDAT"
+        :actif="pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
+        @offres="allerPublique('offre')"
+        @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
+        @espace="changerSession('connexion')"
+        @profil="ouvrirProfil"
+        @suivi="allerEspace()"
+        @deconnexion="changerSession('deconnecte')"
+      />
 
-    <main
-      v-if="session === 'connexion' || pagePublique"
-      class="espace__public"
-    >
-      <PageConnexionMobile
-        v-if="session === 'connexion'"
-        sans-marque
-        fc-obligatoire
-        @connecter="changerSession('connecte')"
-      />
-      <PageAccueilPublic
-        v-else-if="pagePublique === 'accueil'"
-        @rechercher="allerPublique('offre')"
-      />
-      <template v-else>
-        <PageOffre
-          v-if="pagePublique === 'offre' || !candidatureEnPage"
-          sans-en-tete
-          :mode-candidature="modeCandidature"
-          @offres="allerPublique('accueil')"
-          @postuler="allerPublique('candidature')"
+      <main
+        v-if="session === 'connexion' || pagePublique"
+        class="espace__public"
+      >
+        <PageConnexionMobile
+          v-if="session === 'connexion'"
+          sans-marque
+          fc-obligatoire
+          @connecter="changerSession('connecte')"
         />
-        <CandidatureOffre
-          v-if="pagePublique === 'candidature'"
-          :connecte="session === 'connecte'"
-          @connecter="session = 'connecte'"
-          @envoyee="ajouterCandidatureEnvoyee"
-          @fermer="allerPublique('offre')"
-          @voir="allerEspace(offrePrincipale.id)"
+        <PageAccueilPublic
+          v-else-if="pagePublique === 'accueil'"
+          @rechercher="allerPublique('offre')"
         />
-      </template>
-    </main>
+        <template v-else>
+          <PageOffre
+            v-if="pagePublique === 'offre' || !candidatureEnPage"
+            sans-en-tete
+            :mode-candidature="modeCandidature"
+            @offres="allerPublique('accueil')"
+            @postuler="allerPublique('candidature')"
+          />
+          <CandidatureOffre
+            v-if="pagePublique === 'candidature'"
+            :connecte="session === 'connecte'"
+            @connecter="session = 'connecte'"
+            @envoyee="ajouterCandidatureEnvoyee"
+            @fermer="allerPublique('offre')"
+            @voir="allerEspace(offrePrincipale.id)"
+          />
+        </template>
+      </main>
 
-    <main
-      v-else
-      class="espace__contenu"
-    >
-      <PageProfil
-        v-if="profil"
-        @retour="aller('')"
-      />
-      <PageConversation
-        v-else-if="opportunite && pageConversation"
-        :key="conversationId"
-        :opportunite="opportunite"
-        :conversation-id="conversationId"
-        @retour="aller(candidatureId)"
-        @ouverte="id => conversationId = id"
-      />
-      <DetailCandidatureOnglets
-        v-else-if="opportunite && !enPanneau"
-        :key="opportunite.id"
+      <main
+        v-else
+        class="espace__contenu"
+      >
+        <PageProfil
+          v-if="profil"
+          @retour="aller('')"
+        />
+        <PageConversation
+          v-else-if="opportunite && pageConversation"
+          :key="conversationId"
+          :opportunite="opportunite"
+          :conversation-id="conversationId"
+          @retour="aller(candidatureId)"
+          @ouverte="id => conversationId = id"
+        />
+        <DetailCandidatureOnglets
+          v-else-if="opportunite && !enPanneau"
+          :key="opportunite.id"
+          v-model:onglet="ongletCourant"
+          :opportunite="opportunite"
+          :conversation="conversation"
+          @retour="aller('')"
+          @ouvrir-conversation="id => conversationId = id"
+          @nouvelle-conversation="conversationId = 'nouvelle'"
+        />
+        <SuiviCandidatures
+          v-else
+          @ouvrir="(id, onglet) => aller(id, '', onglet)"
+        />
+      </main>
+
+      <MenuBasMobile v-if="session === 'connecte' && !pagePublique && !pageConversation" />
+
+      <PanneauCandidature
+        v-if="opportunite && enPanneau"
+        v-model:open="panneauCandidature"
         v-model:onglet="ongletCourant"
         :opportunite="opportunite"
         :conversation="conversation"
-        @retour="aller('')"
-        @ouvrir-conversation="id => conversationId = id"
-        @nouvelle-conversation="conversationId = 'nouvelle'"
       />
-      <SuiviCandidatures
-        v-else
-        @ouvrir="(id, onglet) => aller(id, '', onglet)"
-      />
-    </main>
-
-    <MenuBasMobile v-if="session === 'connecte' && !pagePublique && !pageConversation" />
-
-    <PanneauCandidature
-      v-if="opportunite && enPanneau"
-      v-model:open="panneauCandidature"
-      v-model:onglet="ongletCourant"
-      :opportunite="opportunite"
-      :conversation="conversation"
-    />
-  </div>
+    </div>
+  </CspToaster>
 </template>
 
 <style scoped lang="scss">

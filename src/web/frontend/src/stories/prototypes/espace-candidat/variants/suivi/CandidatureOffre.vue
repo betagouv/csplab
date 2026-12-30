@@ -7,6 +7,7 @@ import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
+import { useToast } from '@/composables/ui/useToast'
 import { offrePrincipale } from '../../data/candidatMock'
 import { QUESTIONS } from '../../data/candidature'
 import EtapesDsfr from '../../shared/suivi/EtapesDsfr.vue'
@@ -73,9 +74,17 @@ const ouvert = computed({
   },
 })
 
+// Retour visible après la connexion FranceConnect, simulée dans le prototype (Alice, 30/12/2026).
+const { addToast } = useToast()
+
 function connecter() {
   connecteIci.value = true
   emit('connecter')
+  addToast({
+    variant: 'success',
+    title: 'Vous êtes connecté',
+    description: 'Connexion avec FranceConnect réussie : vos coordonnées sont remplies.',
+  })
 }
 
 function modifier(cible: number) {

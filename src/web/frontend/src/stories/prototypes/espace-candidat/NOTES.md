@@ -11,6 +11,12 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Notification après la connexion FranceConnect (30 décembre 2026)
+
+Demande d'Alice : un retour visible après la connexion, même simulée. Dans « Postuler », la
+connexion FranceConnect affiche une notification de succès « Vous êtes connecté » (`useToast`,
+`CspToaster` autour de `EspaceSuivi.vue`), en haut à droite sur ordinateur, en haut sur téléphone.
+
 ## Choix d'Alice sur les retours de Marion, bascule ordinateur / téléphone (30 décembre 2026)
 
 - Modale gardée (« plus moderne », la candidature reste en arrière-plan) ; « Étape X sur N » gardé.
