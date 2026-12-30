@@ -71,6 +71,10 @@ const etat = computed(() => {
 })
 // Offre téléversée d'un organisme hors ATS (diffusion, #2931) : lecture seule, aucune action. L'ingestion se modifie.
 const offreVerrouillee = computed(() => verrouillee(o.value))
+// Encadré « Offre en lecture seule » : écrire à l'équipe CSPLab (Alice, 30/12/2026).
+function contacterEquipe() {
+  window.location.href = 'mailto:csplab@beta.gouv.fr'
+}
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.publier))
 const bloquee = computed(() => withAuthorization.value && o.value.validationEtat === 'refusee')
 const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value && !offreVerrouillee.value && (!withAuthorization.value || peutCreer() || aValiderParMoi(o.value)))
@@ -398,6 +402,7 @@ function confirmerRetrait() {
             variant="tertiary-no-outline"
             size="sm"
             icon="ri:arrow-right-line"
+            @click="contacterEquipe"
           />
         </CspCallout>
       </div>
