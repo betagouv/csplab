@@ -18,6 +18,7 @@ import { homeBreadcrumbItem, recrutementsBreadcrumbItem } from '@/router/breadcr
 import { RECRUTEMENT_DETAIL_TAB_ROUTE_NAMES, RECRUTEMENT_ETAPES_ROUTE_NAME, recrutementsListLocation } from '@/router/names'
 import { can } from '@/utils/authorizedActions'
 import ForbiddenView from '@/views/ForbiddenView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import { useRecrutementDetail } from '../composables/useRecrutementDetail'
 import { RECRUTEMENT_DETAIL_TAB_ICONS, RECRUTEMENT_DETAIL_TAB_LABELS } from '../constants/recrutement'
 import { formatRecrutementMeta } from '../format'
@@ -68,7 +69,7 @@ useDocumentTitle(() => RECRUTEMENT_DETAIL_TAB_LABELS[activeTab.value], intitule)
 
 const tabForbidden = computed(() => Boolean(recrutementDetail.value) && !canOpenTab(activeTab.value))
 
-const forbidden = computed(() => isHttpStatus(error.value, 403) || tabForbidden.value)
+const notFound = computed(() => isHttpStatus(error.value, 404))
 
 const canCustomizeEtapes = computed(() =>
   can(recrutementDetail.value?.authorized_actions, 'update_recrutement_etapes'),
@@ -87,7 +88,8 @@ const headerMenuSections = [{
 </script>
 
 <template>
-  <ForbiddenView v-if="forbidden" />
+  <ForbiddenView v-if="tabForbidden" />
+  <NotFoundView v-else-if="notFound" />
   <template v-else>
     <CspPageHeader
       :breadcrumb="breadcrumb"

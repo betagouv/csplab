@@ -11,6 +11,7 @@ import { homeBreadcrumbItem, recrutementsBreadcrumbItem } from '@/router/breadcr
 import { CANDIDATURES_LAYOUT_ROUTE_NAMES } from '@/router/names'
 import { can } from '@/utils/authorizedActions'
 import ForbiddenView from '@/views/ForbiddenView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import EtapesRecrutementSection from '../components/EtapesRecrutementSection.vue'
 import { ETAPES_TEXTS_OFFRE } from '../constants/etape-recrutement'
 
@@ -23,9 +24,9 @@ const { recrutementDetail, intitule, pending, error } = useRecrutementDetail(() 
 const showTitleSkeleton = useMinimumPending(pending)
 
 const forbidden = computed(() =>
-  isHttpStatus(error.value, 403)
-  || (Boolean(recrutementDetail.value) && !can(recrutementDetail.value?.authorized_actions, 'update_recrutement_etapes')),
+  Boolean(recrutementDetail.value) && !can(recrutementDetail.value?.authorized_actions, 'update_recrutement_etapes'),
 )
+const notFound = computed(() => isHttpStatus(error.value, 404))
 
 const candidaturesRoute = computed(() => ({
   name: CANDIDATURES_LAYOUT_ROUTE_NAMES.kanban,
@@ -46,6 +47,7 @@ const breadcrumb = computed<CspBreadcrumbItem[]>(() => [
 
 <template>
   <ForbiddenView v-if="forbidden" />
+  <NotFoundView v-else-if="notFound" />
   <template v-else>
     <CspPageHeader
       :breadcrumb="breadcrumb"

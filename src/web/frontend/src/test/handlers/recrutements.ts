@@ -48,6 +48,10 @@ export function recrutementDetail(recrutement: RecrutementDetail = RECRUTEMENT_D
   return detail(({ response }) => response(200).json(recrutement))
 }
 
+export function recrutementDetailFailure(status: number) {
+  return detail(({ response }) => response.untyped(failure(status)))
+}
+
 export function recrutementDetailPending() {
   return detail(() => delay('infinite'))
 }
