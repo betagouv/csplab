@@ -41,7 +41,7 @@ const props = defineProps<{ filtre?: string }>()
 const { aller } = useNav()
 
 const offres = computed(() => db.offres)
-const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id, o.lieu])
+const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id])
 
 // Onglets par statut (voir plus bas).
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
@@ -289,7 +289,7 @@ const page = ref(1)
           mode="live"
           label="Rechercher une offre"
           hide-label
-          placeholder="Intitulé, lieu, référence"
+          placeholder="Nom d'une offre ou référence"
           class="recherche"
         />
         <CspButton
