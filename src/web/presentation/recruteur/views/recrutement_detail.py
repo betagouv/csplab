@@ -3,9 +3,8 @@ from functools import partial
 from uuid import UUID
 
 from django.db.models import QuerySet
-from django.http import Http404, HttpResponseBase
+from django.http import HttpResponseBase
 from drf_spectacular.utils import extend_schema
-from rest_framework import exceptions, status
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -20,24 +19,13 @@ from application.recruteur.services.get_recrutement import (
 from application.recruteur.services.list_candidatures import (
     list_candidatures,
 )
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    OperationOrganismeRefusee,
-    OrganismePermissionError,
-)
-from domain.recruteur.errors.recrutement_errors import (
-    MotifRefusRequis,
-    RecrutementEtapeInexistante,
-    RecrutementInexistant,
-)
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.recruteur.models.etape import (
     EtapeModel,
     etapes_ordonnees,
 )
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, TokenErrorSerializer
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.commons.pagination import PaginationSchemaDuSerializer
 from presentation.recruteur.serializers import (
@@ -53,55 +41,30 @@ from presentation.recruteur.serializers import (
 @extend_schema(
     summary="Détail d'un recrutement",
     tags=["recruteur"],
-    responses={
-        200: RecrutementDetailSerializer,
-        401: TokenErrorSerializer,
-        403: GenericErrorSerializer,
-        404: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
+    responses={200: RecrutementDetailSerializer},
 )
-class RecrutementDetailView(ConditionalGetMixin, SessionApiMixin, APIView):
+class RecrutementDetailView(
+    ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, APIView
+):
     def get(
         self, request: Request, organisme_uuid: UUID, recrutement_uuid: UUID
     ) -> Response:
-        try:
-            recrutement = get_recrutement(
-                organisme_id=organisme_uuid,
-                recrutement_id=recrutement_uuid,
-                utilisateur=request.user,
-            )
-            return Response(RecrutementDetailSerializer(recrutement).data)
-        except (OrganismePermissionError, OperationOrganismeRefusee):
-            return Response(
-                GenericErrorSerializer({"error": "Forbidden."}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        except (OrganismeNexistePas, RecrutementInexistant):
-            return Response(
-                GenericErrorSerializer({"error": "Not found."}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        recrutement = get_recrutement(
+            organisme_id=organisme_uuid,
+            recrutement_id=recrutement_uuid,
+            utilisateur=request.user,
+        )
+        return Response(RecrutementDetailSerializer(recrutement).data)
 
 
 @extend_schema(
     summary="Détail d'un recrutement — vue liste (paginée)",
     tags=["recruteur"],
-    responses={
-        200: RecrutementListeSerializer,
-        400: GenericErrorSerializer,
-        401: TokenErrorSerializer,
-        403: GenericErrorSerializer,
-        404: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
+    responses={200: RecrutementListeSerializer},
 )
-class RecrutementListeView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
+class RecrutementListeView(
+    ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, ListAPIView
+):
     serializer_class = CandidatureListeSerializer
     pagination_class = PaginationSchemaDuSerializer
     recrutement: RecrutementModel
@@ -130,80 +93,37 @@ class RecrutementListeView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
         ).data
         return response
 
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(exc, OrganismePermissionError):
-            return Response(
-                GenericErrorSerializer({"error": "Forbidden."}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        if isinstance(exc, (OrganismeNexistePas, RecrutementInexistant)):
-            return Response(
-                GenericErrorSerializer({"error": "Not found."}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        if isinstance(exc, (exceptions.APIException, Http404)):
-            return super().handle_exception(exc)
-        return Response(
-            GenericErrorSerializer({"error": "Unexpected error"}).data,
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
-
 
 @extend_schema(
     summary="Changer l'étape d'une ou plusieurs candidatures (batch, statique)",
     tags=["recruteur"],
     request=ChangerEtapeCandidaturesSerializer,
-    responses={
-        200: ChangerEtapeResultatSerializer,
-        400: GenericErrorSerializer,
-        401: TokenErrorSerializer,
-        403: GenericErrorSerializer,
-        404: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
+    responses={200: ChangerEtapeResultatSerializer},
 )
-class RecrutementCandidaturesEtapeView(SessionApiMixin, APIView):
+class RecrutementCandidaturesEtapeView(AtsErrorsMixin, SessionApiMixin, APIView):
     def patch(
         self, request: Request, organisme_uuid: UUID, recrutement_uuid: UUID
     ) -> Response:
         serializer = ChangerEtapeCandidaturesSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         data = serializer.validated_data
-        try:
-            reussites, echecs = change_etape_candidatures(
-                organisme_id=organisme_uuid,
-                recrutement_id=recrutement_uuid,
-                utilisateur=request.user,
-                etape_cible_id=data["etape_cible_uuid"],
-                candidature_ids=[c["candidature_uuid"] for c in data["candidatures"]],
-                motif_refus=data.get("motif_refus"),
-            )
-            return Response(
-                ChangerEtapeResultatSerializer(
-                    {
-                        "reussites": reussites,
-                        "echecs": [
-                            {"candidature_uuid": cid, "raison": reason}
-                            for cid, reason in echecs
-                        ],
-                    }
-                ).data
-            )
-        except OrganismePermissionError:
-            return Response(
-                GenericErrorSerializer({"error": "Forbidden."}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        except (OrganismeNexistePas, RecrutementInexistant) as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_404_NOT_FOUND)
-        except (RecrutementEtapeInexistante, MotifRefusRequis) as e:
-            serializer = GenericErrorSerializer({"error": str(e)})
-            return Response(serializer.data, status=status.HTTP_400_BAD_REQUEST)
-        except Exception:
-            return Response(
-                {"error": "Unexpected error"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+        reussites, echecs = change_etape_candidatures(
+            organisme_id=organisme_uuid,
+            recrutement_id=recrutement_uuid,
+            utilisateur=request.user,
+            etape_cible_id=data["etape_cible_uuid"],
+            candidature_ids=[c["candidature_uuid"] for c in data["candidatures"]],
+            motif_refus=data.get("motif_refus"),
+        )
+        return Response(
+            ChangerEtapeResultatSerializer(
+                {
+                    "reussites": reussites,
+                    "echecs": [
+                        {"candidature_uuid": cid, "raison": reason}
+                        for cid, reason in echecs
+                    ],
+                }
+            ).data
+        )

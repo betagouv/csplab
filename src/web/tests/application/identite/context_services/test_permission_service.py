@@ -142,15 +142,24 @@ RECRUTEMENT_ACTIONS = (
 )
 
 
-ETAPES_RECRUTEMENT_ACTIONS = [
+ACTIONS_RECRUTEMENT_MASQUEES = [
     PermissionAction.GET_RECRUTEMENT_ETAPES,
     PermissionAction.UPDATE_RECRUTEMENT_ETAPES,
     PermissionAction.INIT_RECRUTEMENT_ETAPES,
+    PermissionAction.GET_RECRUTEMENT,
+    PermissionAction.CHANGE_ETAPE_CANDIDATURES,
 ]
 
 
-def _refus(action: PermissionAction, erreur: type[Exception]) -> type[Exception]:
-    return OrganismeInaccessible if action in ETAPES_RECRUTEMENT_ACTIONS else erreur
+def _refus(
+    action: PermissionAction,
+    erreur: type[Exception],
+    *,
+    lecture_permise: bool = False,
+) -> type[Exception]:
+    if action == PermissionAction.CHANGE_ETAPE_CANDIDATURES and lecture_permise:
+        return erreur
+    return OrganismeInaccessible if action in ACTIONS_RECRUTEMENT_MASQUEES else erreur
 
 
 ConstruireUtilisateur = Callable[..., Utilisateur | UserModel]
@@ -402,7 +411,7 @@ class TestSuperviseurOuAgentAvecRecrutementActions:
     ) -> None:
         agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
 
-        with pytest.raises(AccesRecrutementRefuse):
+        with pytest.raises(_refus(action, AccesRecrutementRefuse)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -415,7 +424,7 @@ class TestSuperviseurOuAgentAvecRecrutementActions:
     ) -> None:
         agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
 
-        with pytest.raises(AccesRecrutementInconnu):
+        with pytest.raises(_refus(action, AccesRecrutementInconnu)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -430,7 +439,7 @@ class TestSuperviseurOuAgentAvecRecrutementActions:
             organisme, agent, AgentRecrutementRole.RESPONSABLE, revoked=True
         )
 
-        with pytest.raises(AccesRecrutementRefuse):
+        with pytest.raises(_refus(action, AccesRecrutementRefuse)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -674,7 +683,12 @@ class TestSuperviseurOuAgentAvecResponsableOuRecruteurActions:
                 organisme, agent, recrutement_role
             ).pk
 
-        with pytest.raises(AccesRecrutementRefuse):
+        attendue = _refus(
+            action,
+            AccesRecrutementRefuse,
+            lecture_permise=recrutement_role is not None,
+        )
+        with pytest.raises(attendue):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -687,7 +701,7 @@ class TestSuperviseurOuAgentAvecResponsableOuRecruteurActions:
     ) -> None:
         agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
 
-        with pytest.raises(AccesRecrutementInconnu):
+        with pytest.raises(_refus(action, AccesRecrutementInconnu)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -702,7 +716,7 @@ class TestSuperviseurOuAgentAvecResponsableOuRecruteurActions:
             organisme, agent, AgentRecrutementRole.RECRUTEUR, revoked=True
         )
 
-        with pytest.raises(AccesRecrutementRefuse):
+        with pytest.raises(_refus(action, AccesRecrutementRefuse)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -1198,7 +1212,8 @@ class TestAuthorizedActionsRecrutement:
                     recrutement_id=recrutement.pk,
                 )
             else:
-                with pytest.raises(_refus(action, AccesRecrutementRefuse)):
+                attendue = _refus(action, AccesRecrutementRefuse, lecture_permise=True)
+                with pytest.raises(attendue):
                     call(
                         action=action,
                         utilisateur=agent.utilisateur,

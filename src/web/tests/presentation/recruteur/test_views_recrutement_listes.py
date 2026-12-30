@@ -53,6 +53,12 @@ from presentation.commons.pagination import PageNumberLimitPagination
 
 fake = Faker()
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
+
 ORGANISME_UUID = fake.uuid4()
 
 RECRUTEMENTS_ACTIFS_URL = reverse(
@@ -148,7 +154,7 @@ class TestRecrutementsListViews:
         response = authenticated_client.get(_url(name, uuid4()))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Not found."}
+        assert response.json() == NOT_FOUND
 
     def test_unexpected_error_returns_500(
         self, authenticated_client, organisme, name, archived
@@ -159,14 +165,14 @@ class TestRecrutementsListViews:
             response = authenticated_client.get(_url(name, organisme.id))
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
     @pytest.mark.parametrize(
         ("demandeur", "expected_status"),
         [
             ("actif", status.HTTP_200_OK),
-            ("revoque", status.HTTP_403_FORBIDDEN),
-            ("jamais_rattache", status.HTTP_403_FORBIDDEN),
+            ("revoque", status.HTTP_404_NOT_FOUND),
+            ("jamais_rattache", status.HTTP_404_NOT_FOUND),
         ],
         ids=["actif", "revoque", "jamais_rattache"],
     )
@@ -197,7 +203,7 @@ class TestRecrutementsListViews:
         if expected_status == status.HTTP_200_OK:
             assert response.json()["count"] == 1
         else:
-            assert response.json() == {"error": "Forbidden."}
+            assert response.json() == NOT_FOUND
 
     def test_pagination_second_page(
         self, authenticated_client, organisme, name, archived

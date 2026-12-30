@@ -12,7 +12,7 @@ from application.recruteur.services.list_candidatures import (
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.organisme_permission_errors import (
     AccesOrganismeRefuse,
-    AccesRecrutementRefuse,
+    OrganismeInaccessible,
 )
 from domain.recruteur.errors.recrutement_errors import RecrutementInexistant
 from domain.recruteur.value_objects.roles import AgentOrganismeRole
@@ -60,7 +60,7 @@ def _superviseur_on_recrutement_of_another_organisme():
         ),
         pytest.param(
             _membre_not_assigned_to_recrutement,
-            AccesRecrutementRefuse,
+            OrganismeInaccessible,
             id="membre_not_assigned",
         ),
         pytest.param(

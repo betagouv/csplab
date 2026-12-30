@@ -32,6 +32,8 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
     NomEtapeDejaUtilise,
 )
 from domain.recruteur.errors.recrutement_errors import (
+    MotifRefusRequis,
+    RecrutementEtapeInexistante,
     RecrutementInexistant,
     SupressionEtapeImpossible,
 )
@@ -59,6 +61,8 @@ class ErrorCode(StrEnum):
     ETAPE_NAME_ALREADY_USED = "etape_name_already_used"
     INVALID_ETAPES_CONFIGURATION = "invalid_etapes_configuration"
     ETAPE_HAS_CANDIDATURES = "etape_has_candidatures"
+    UNKNOWN_ETAPE = "unknown_etape"
+    MOTIF_REFUS_REQUIRED = "motif_refus_required"
 
 
 @dataclass(frozen=True)
@@ -130,6 +134,8 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (ConfigurationEtapesInvalide, 400, ErrorCode.INVALID_ETAPES_CONFIGURATION),
     (RecrutementEtapeIncoherents, 400, ErrorCode.INVALID_ETAPES_CONFIGURATION),
     (SupressionEtapeImpossible, 400, ErrorCode.ETAPE_HAS_CANDIDATURES),
+    (RecrutementEtapeInexistante, 400, ErrorCode.UNKNOWN_ETAPE),
+    (MotifRefusRequis, 400, ErrorCode.MOTIF_REFUS_REQUIRED),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
     (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
@@ -154,6 +160,10 @@ _FIXED_MESSAGES: dict[ErrorCode, str] = {
     ),
     ErrorCode.ETAPE_HAS_CANDIDATURES: (
         "Des candidatures sont en cours à une étape à supprimer."
+    ),
+    ErrorCode.UNKNOWN_ETAPE: "Cette étape n'existe pas dans ce recrutement.",
+    ErrorCode.MOTIF_REFUS_REQUIRED: (
+        "Un motif de refus est obligatoire pour cette étape."
     ),
 }
 

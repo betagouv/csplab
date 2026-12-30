@@ -182,6 +182,8 @@ def test_api_error_declares_the_error_codes(ats_schema):
         "etape_name_already_used",
         "invalid_etapes_configuration",
         "etape_has_candidatures",
+        "unknown_etape",
+        "motif_refus_required",
     }
     assert "fields" in schemas["ApiError"]["properties"]
     assert "fields" not in schemas["ApiError"].get("required", [])

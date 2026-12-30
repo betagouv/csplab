@@ -32,6 +32,8 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
     NomEtapeDejaUtilise,
 )
 from domain.recruteur.errors.recrutement_errors import (
+    MotifRefusRequis,
+    RecrutementEtapeInexistante,
     RecrutementInexistant,
     SupressionEtapeImpossible,
 )
@@ -122,6 +124,20 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "etape_has_candidatures",
             "Des candidatures sont en cours à une étape à supprimer.",
             id="etape-avec-candidatures",
+        ),
+        pytest.param(
+            RecrutementEtapeInexistante(uuid4(), uuid4()),
+            400,
+            "unknown_etape",
+            "Cette étape n'existe pas dans ce recrutement.",
+            id="etape-inconnue",
+        ),
+        pytest.param(
+            MotifRefusRequis(uuid4()),
+            400,
+            "motif_refus_required",
+            "Un motif de refus est obligatoire pour cette étape.",
+            id="motif-refus-requis",
         ),
     ],
 )
