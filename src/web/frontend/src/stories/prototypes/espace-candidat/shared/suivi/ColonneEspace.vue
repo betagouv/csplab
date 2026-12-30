@@ -47,6 +47,7 @@ const initiales = (nom: string) => nom.split(' ').map(mot => mot[0]).join('')
     </section>
 
     <nav
+      v-if="props.rubriques.length"
       class="colonne__bloc colonne__menu"
       aria-label="Mon espace candidat"
     >

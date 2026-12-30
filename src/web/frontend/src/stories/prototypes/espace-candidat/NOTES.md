@@ -19,8 +19,9 @@ recruteur — pas une simple vue "candidat" du même outil.
 - Téléphone : menu burger dans l'en-tête (panneau « Menu » : Découvrir le service public qui se
   déplie, Employeurs, Territoires, Actualités), connecté ou non.
 - Menu flottant : Suivi des opportunités (valise), Offres (loupe), Alertes (cloche), Profil.
-  L'onglet Profil ouvre pour l'instant la page « Mon espace » (carte, outils de carrière, liens,
-  déconnexion) : à confirmer avec Alice.
+  L'onglet Profil ouvre la page « Mon espace » (validé par Alice) : carte d'identité, outils de
+  carrière déjà ouverts en cartes (`PageOutilsCarriere` prop `section`), puis « Aide et
+  informations » (ancien « Plus ») avec la déconnexion.
 - « Explorer le site » retiré de l'accueil : le menu burger le remplace.
 - Gardé sans qu'Alice le liste : « Se déconnecter » dans le menu « Espace candidat » ; libellés
   « Recherches sauvegardées » dans le menu d'en-tête, la colonne et le titre de page.

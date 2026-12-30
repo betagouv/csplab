@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import type { RubriqueEspace } from '../../shared/suivi/ColonneEspace.vue'
 import EnTetePage from '../../shared/EnTetePage.vue'
 import ColonneEspace from '../../shared/suivi/ColonneEspace.vue'
 import ListeLiens from '../../shared/suivi/ListeLiens.vue'
+import PageOutilsCarriere from './PageOutilsCarriere.vue'
 
 // « Mon espace » sur téléphone (Alice, 30/12/2026) : l'équivalent de la colonne de gauche de
 // l'accueil connecté sur ordinateur. Carte d'identité avec « Voir mon profil », outils de
-// carrière, puis les liens de service et la déconnexion.
+// carrière déjà ouverts en cartes (Alice, 30/12/2026), puis les liens de service et la
+// déconnexion. Ouverte par l'onglet « Profil » du menu flottant.
 defineProps<{ nom: string }>()
-const emit = defineEmits<{ profil: [], rubrique: [rubrique: RubriqueEspace], deconnexion: [] }>()
+const emit = defineEmits<{ profil: [], deconnexion: [] }>()
 
 const LIENS = [
   { id: 'a-propos', label: 'À propos de Choisir le service public', icon: 'ri:information-line' },
@@ -30,12 +31,12 @@ function choisir(id: string) {
     <ColonneEspace
       model-value="suivi"
       :nom="nom"
-      :rubriques="['outils']"
-      @update:model-value="r => emit('rubrique', r)"
+      :rubriques="[]"
       @profil="emit('profil')"
     />
+    <PageOutilsCarriere section />
     <ListeLiens
-      titre="Plus"
+      titre="Aide et informations"
       :liens="LIENS"
       @choisir="choisir"
     />

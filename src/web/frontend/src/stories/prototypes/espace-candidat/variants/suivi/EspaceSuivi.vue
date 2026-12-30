@@ -249,7 +249,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
               v-else-if="monEspace"
               :nom="CANDIDAT"
               @profil="ouvrirProfil"
-              @rubrique="r => allerRubrique(r)"
               @deconnexion="changerSession('deconnecte')"
             />
             <PageConversation

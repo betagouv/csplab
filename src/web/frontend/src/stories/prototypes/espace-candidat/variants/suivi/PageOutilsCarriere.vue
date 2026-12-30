@@ -5,6 +5,9 @@ import EnTetePage from '../../shared/EnTetePage.vue'
 // Outils de carrière (Alice, 30/12/2026) : rubrique de l'accueil connecté. Reprend les deux
 // outils de sa maquette « Accueil espace candidat », les uns sous les autres (Alice, 30/12/2026) ;
 // ils ne mènent nulle part dans le prototype.
+// `section` : outils affichés dans une autre page, sous un simple titre de section (onglet Profil
+// sur téléphone, Alice 30/12/2026).
+defineProps<{ section?: boolean }>()
 const OUTILS = [
   { id: 'cv', titre: 'Analyse de CV', texte: 'Faites analyser votre CV pour découvrir les métiers du service public qui vous correspondent.', icon: 'ri:file-user-line' },
   { id: 'conseils', titre: 'Conseils aux candidats', texte: 'Retrouvez des conseils pratiques pour préparer votre candidature.', icon: 'ri:lightbulb-line' },
@@ -13,7 +16,14 @@ const OUTILS = [
 
 <template>
   <div class="outils">
+    <h2
+      v-if="section"
+      class="outils__titre-section"
+    >
+      Outils de carrière
+    </h2>
     <EnTetePage
+      v-else
       titre="Outils de carrière"
       introduction="Des outils pour préparer vos candidatures et votre parcours dans le service public."
     />
@@ -51,6 +61,18 @@ const OUTILS = [
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-2);
+}
+
+.outils__titre-section {
+  margin: 0;
+  font-size: var(--csp-font-size-lg);
+  font-weight: var(--csp-font-weight-bold);
+  line-height: 1.75rem;
+  color: var(--text-title-grey);
+}
+
+.outils__titre-section + .outils__liste {
+  margin-top: 0;
 }
 
 .outils__liste {
