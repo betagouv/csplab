@@ -310,10 +310,10 @@ env = { WEB_S3_ENDPOINT_URL = "http://localhost:9000", WEB_S3_REGION_NAME = "us-
 run = """
 python -m config.deposit_news_examples
 python manage.py shell -v 0 -c "
-from infrastructure.django_apps.editorial.models import NewsModel
-from presentation.editorial.tasks import read_news_periodic
-read_news_periodic.call_local()
-print(NewsModel.objects.count(), 'news in the database')
+from infrastructure.django_apps.editorial.models import EditorialContentModel
+from presentation.editorial.tasks import read_editorial_content_periodic
+read_editorial_content_periodic.call_local()
+print(EditorialContentModel.objects.count(), 'contents in the database')
 "
 """
 

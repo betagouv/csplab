@@ -6,10 +6,13 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
 from pydantic import ValidationError
-from referentiel.entities.news import Manifest, News, content_digest
+from referentiel.entities.news import Manifest, content_digest
 
 from config.logger_names import LoggerName
-from infrastructure.django_apps.editorial.models import NewsModel
+from infrastructure.django_apps.editorial.models import (
+    EditorialContentModel,
+    EditorialContentType,
+)
 from infrastructure.external_gateways.editorial_storage import (
     EditorialFileRefused,
     EditorialStorageUnavailable,
@@ -38,55 +41,61 @@ def _reason(error: Exception) -> str:
     return str(error)
 
 
-def _read_manifest() -> dict[UUID, str]:
+def _read_manifest() -> dict[UUID, tuple[EditorialContentType, str]]:
     manifest = Manifest.model_validate_json(read_editorial_file("manifest.json"))
     return {
-        entry.id: entry.digest
+        entry.id: (content_type, entry.digest)
         for entry in manifest.entries
-        if entry.content_type == "news"
+        for content_type in EditorialContentType
+        if entry.content_type == content_type
     }
 
 
-def _read_one(news_id: UUID, digest: str) -> NewsModel:
-    payload = read_editorial_file(f"news/{news_id}.json")
+def _read_one(
+    content_id: UUID, content_type: EditorialContentType, digest: str
+) -> EditorialContentModel:
+    payload = read_editorial_file(f"{content_type.folder}/{content_id}.json")
     if content_digest(payload) != digest:
         raise EditorialFileRefused("digest differs from the manifest")
-    news = News.model_validate_json(payload)
-    return NewsModel(
-        id=news_id,
+    content = content_type.contract.model_validate_json(payload)
+    return EditorialContentModel(
+        id=content_id,
+        content_type=content_type,
         digest=digest,
         payload=payload,
-        slug=news.slug,
-        featured=news.featured,
-        published_at=news.published_at,
-        expires_at=news.expires_at,
+        slug=content.slug,
+        published_at=content.published_at,
+        expires_at=content.expires_at,
     )
 
 
-def _read_changed(digests: dict[UUID, str]) -> list[NewsModel]:
-    known = dict(NewsModel.objects.values_list("id", "digest"))
+def _read_changed(
+    entries: dict[UUID, tuple[EditorialContentType, str]],
+) -> list[EditorialContentModel]:
+    known = dict(EditorialContentModel.objects.values_list("id", "digest"))
     received = []
-    for news_id, digest in digests.items():
-        if known.get(news_id) == digest:
+    for content_id, (content_type, digest) in entries.items():
+        if known.get(content_id) == digest:
             continue
         try:
-            received.append(_read_one(news_id, digest))
+            received.append(_read_one(content_id, content_type, digest))
         except REFUSALS as error:
             _report(
-                f"news:{news_id}:{digest}",
-                "News %s refused: %s",
-                news_id,
+                f"{content_type}:{content_id}:{digest}",
+                "Editorial content %s %s refused: %s",
+                content_type,
+                content_id,
                 _reason(error),
             )
     return received
 
 
-def read_news() -> None:
+def read_editorial_content() -> None:
     if "editorial" not in settings.STORAGES:
         return
     try:
-        digests = _read_manifest()
-        received = _read_changed(digests)
+        entries = _read_manifest()
+        received = _read_changed(entries)
     except EditorialStorageUnavailable as error:
         _report("storage", "Editorial storage unavailable: %s", error)
         return
@@ -98,16 +107,16 @@ def read_news() -> None:
         )
         return
     with transaction.atomic():
-        NewsModel.objects.exclude(id__in=digests).delete()
-        NewsModel.objects.bulk_create(
+        EditorialContentModel.objects.exclude(id__in=entries).delete()
+        EditorialContentModel.objects.bulk_create(
             received,
             update_conflicts=True,
             unique_fields=["id"],
             update_fields=[
+                "content_type",
                 "digest",
                 "payload",
                 "slug",
-                "featured",
                 "published_at",
                 "expires_at",
                 "updated_at",

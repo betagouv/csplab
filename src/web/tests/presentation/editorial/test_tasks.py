@@ -5,11 +5,11 @@ from django.apps import apps
 from huey.contrib.djhuey import lock_task
 from huey.exceptions import TaskLockedException
 
-from presentation.editorial.tasks import read_news_periodic
+from presentation.editorial.tasks import read_editorial_content_periodic
 
 
-def test_news_are_read_every_five_minutes():
-    task = read_news_periodic.task_class()
+def test_editorial_content_is_read_every_five_minutes():
+    task = read_editorial_content_periodic.task_class()
     noon = datetime(2026, 11, 2, 12)
 
     minutes = [
@@ -24,5 +24,5 @@ def test_news_are_read_every_five_minutes():
 
 
 def test_read_is_skipped_while_another_one_runs():
-    with lock_task("read-news"), pytest.raises(TaskLockedException):
-        read_news_periodic.call_local()
+    with lock_task("read-editorial-content"), pytest.raises(TaskLockedException):
+        read_editorial_content_periodic.call_local()

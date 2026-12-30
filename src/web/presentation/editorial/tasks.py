@@ -1,10 +1,10 @@
 from huey import crontab
 from huey.contrib.djhuey import db_periodic_task, lock_task
 
-from application.editorial.services.read_news import read_news
+from application.editorial.services.read_editorial_content import read_editorial_content
 
 
 @db_periodic_task(crontab(minute="*/5"))
-@lock_task("read-news")
-def read_news_periodic():
-    read_news()
+@lock_task("read-editorial-content")
+def read_editorial_content_periodic():
+    read_editorial_content()
