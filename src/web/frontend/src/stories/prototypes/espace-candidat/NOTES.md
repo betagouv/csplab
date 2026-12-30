@@ -11,6 +11,16 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Plus de menu au nom du candidat (30 décembre 2026)
+
+- En-tête connecté : le bouton « Jean Dapel ▾ » et son menu (Suivi des opportunités, Profil, Se
+  déconnecter) sont retirés, sur ordinateur comme sur téléphone. Il ne reste que « Aides ».
+- Le profil s'ouvre par « Voir mon profil », remis dans la carte d'identité de l'accueil connecté.
+- « Se déconnecter » est en bas de la page Profil sur ordinateur (bouton tertiaire petite taille,
+  sous un trait) ; sur téléphone, il reste dans la liste « Plus ».
+- Point d'attention : sur les autres pages (offre, actualités…), plus rien dans l'en-tête ne montre
+  qu'on est connecté ; le retour à l'espace passe par l'accueil (maison) du menu.
+
 ## Harmonie entre les pages, inventaire des composants (30 décembre 2026)
 
 Demande d'Alice : « une vraie harmonie entre les pages », mêmes boutons sur les mêmes structures,
@@ -41,7 +51,7 @@ MessagerieCandidature, ApercuConversation, FilMessages, RedactionMessage).
 Sur le modèle de LinkedIn (capture partagée par Alice) et de sa maquette « Accueil espace
 candidat » :
 - Colonne de gauche (`shared/suivi/ColonneEspace.vue`) : bloc identité (initiales, nom,
-  « Connecté avec FranceConnect » ; lien « Voir mon profil » retiré à la demande d'Alice) et bloc menu : Recherches sauvegardées,
+  « Connecté avec FranceConnect », « Voir mon profil ») et bloc menu : Recherches sauvegardées,
   Suivi des opportunités, Outils de carrière.
 - Colonne de droite : la rubrique choisie. « Suivi des opportunités » par défaut.
   `PageRecherchesSauvegardees.vue` (2 recherches fictives, « Créer une recherche », « Voir les

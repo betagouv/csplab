@@ -177,9 +177,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         @offres="allerPublique('offre')"
         @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
         @espace="changerSession('connexion')"
-        @profil="ouvrirProfil"
-        @suivi="allerEspace()"
-        @deconnexion="changerSession('deconnecte')"
       />
 
       <main
@@ -230,6 +227,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
             v-if="colonnes"
             v-model="rubrique"
             :nom="CANDIDAT"
+            @profil="ouvrirProfil"
           />
           <div class="espace__rubrique">
             <PageProfil
