@@ -82,7 +82,10 @@ def _membre(recrutement, **kwargs):
 
 def _assert_not_found(response):
     assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"error": "Not found."}
+    assert response.json() == {
+        "code": "not_found",
+        "message": "Ressource introuvable.",
+    }
 
 
 def _one_log_of_each_event_type(test_user):
@@ -517,4 +520,5 @@ class TestRecrutementLogsView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert list(response.json()) == ["event_type"]
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["event_type"]

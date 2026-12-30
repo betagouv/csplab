@@ -198,6 +198,8 @@ _MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
     PermissionAction.GET_OFFRE: PermissionAction.GET_OFFRE,
     PermissionAction.LIST_OFFRES: PermissionAction.LIST_OFFRES,
     PermissionAction.LIST_OFFRE_LOGS: PermissionAction.LIST_OFFRE_LOGS,
+    PermissionAction.LIST_RECRUTEMENT_LOGS: PermissionAction.LIST_RECRUTEMENT_LOGS,
+    PermissionAction.LIST_ORGANISME_LOGS: PermissionAction.LIST_ORGANISME_LOGS,
     PermissionAction.LIST_RECRUTEMENTS: PermissionAction.LIST_RECRUTEMENTS,
     PermissionAction.GET_RECRUTEMENT: PermissionAction.GET_RECRUTEMENT,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES: PermissionAction.GET_RECRUTEMENT,
