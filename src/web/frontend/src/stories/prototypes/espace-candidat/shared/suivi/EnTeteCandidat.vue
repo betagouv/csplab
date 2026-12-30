@@ -9,15 +9,14 @@ import marianne from '../../assets/marianne.svg'
 
 // L'accueil de l'espace candidat est le suivi des opportunités (Alice, 19/12/2026).
 // Bouton de l'en-tête (Alice, 30/12/2026) : « Se connecter » déconnecté ; « Mon espace candidat »
-// connecté, avec un menu : Tableau de bord (l'accueil connecté), Suivi des opportunités,
-// Recherches sauvegardées et Se déconnecter. Sur téléphone, le menu du bas fait ce travail.
+// connecté, avec un menu : Suivi des opportunités (l'accueil connecté), Recherches sauvegardées
+// et Se déconnecter. « Tableau de bord » retiré : il menait au même écran que le suivi. Sur téléphone, le menu du bas fait ce travail.
 // `actif` : entrée du menu principal en surbrillance (« Offres » sur l'offre, Alice 19/12/2026).
 const props = withDefaults(defineProps<{ connecte?: boolean, nom?: string, actif?: 'accueil' | 'offres' }>(), { actif: 'accueil' })
 const emit = defineEmits<{
   accueil: []
   offres: []
   espace: []
-  tableau: []
   suivi: []
   recherches: []
   deconnexion: []
@@ -26,7 +25,6 @@ const emit = defineEmits<{
 const menuEspace = [
   {
     items: [
-      { label: 'Tableau de bord', icon: 'ri:dashboard-line', onSelect: () => emit('tableau') },
       { label: 'Suivi des opportunités', icon: 'ri:briefcase-line', onSelect: () => emit('suivi') },
       { label: 'Recherches sauvegardées', icon: 'ri:notification-3-line', onSelect: () => emit('recherches') },
     ],

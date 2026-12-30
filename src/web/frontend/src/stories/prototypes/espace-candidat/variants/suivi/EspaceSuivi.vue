@@ -181,7 +181,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         @offres="allerPublique('offre')"
         @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
         @espace="changerSession('connexion')"
-        @tableau="allerEspace()"
         @suivi="allerEspace()"
         @recherches="allerRubrique('recherches')"
         @deconnexion="changerSession('deconnecte')"

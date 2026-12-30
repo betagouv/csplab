@@ -15,14 +15,14 @@ recruteur — pas une simple vue "candidat" du même outil.
 
 - Alice revient sur le retrait du menu : comme le bouton d'espace est dans l'en-tête, tout y reste.
 - Déconnecté : le bouton s'appelle « Se connecter » (ordinateur et téléphone).
-- Connecté (ordinateur) : « Mon espace candidat ▾ » ouvre un menu Tableau de bord (accueil
-  connecté), Suivi des opportunités, Recherches sauvegardées, puis Se déconnecter. Sur téléphone,
+- Connecté (ordinateur) : « Mon espace candidat ▾ » ouvre un menu Suivi des opportunités,
+  Recherches sauvegardées, puis Se déconnecter. Sur téléphone,
   le menu du bas fait ce travail.
 - « Se déconnecter » retiré du bas du profil sur ordinateur (il est dans le menu).
 - « Voir mon profil » reste dans la carte d'identité de l'accueil connecté : le profil n'est pas
   dans le menu demandé.
-- « Tableau de bord » et « Suivi des opportunités » mènent aujourd'hui au même écran (l'accueil
-  connecté s'ouvre sur le suivi).
+- « Tableau de bord » retiré du menu, à la demande d'Alice : il ouvrait le même écran que le
+  suivi, puisque l'accueil connecté s'ouvre sur le suivi.
 - Menu principal : « Découvrir le service public » se déplie sur Concours, Métiers, Boîte à
   outils (entrées sans destination dans le prototype).
 
