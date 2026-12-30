@@ -2,3 +2,5 @@ CMS_SECRET_KEY=local-only-django-secret-key-never-use-outside-a-developer-machin
 CMS_BASE_URL=http://localhost:8003
 DJANGO_SUPERUSER_EMAIL=admin@example.com
 DJANGO_SUPERUSER_PASSWORD=password
+DJANGO_SUPERUSER_FIRST_NAME=Admin
+DJANGO_SUPERUSER_LAST_NAME=CMS

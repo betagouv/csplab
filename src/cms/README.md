@@ -12,7 +12,7 @@ mise run cms:superuser  # installe, crée la base cms, migre et crée le compte
 mise run cms:dev        # http://localhost:8003/admin/
 ```
 
-L'adresse et le mot de passe du compte sont dans `env.d/cms`. L'adresse se tape en minuscules.
+L'adresse et le mot de passe du compte sont dans `env.d/cms`.
 
 `mise run cms:check` lance le lint et les tests de ce seul service. Les tests utilisent leur propre base, `test_cms`. Les images envoyées en local vont dans `media/`, ignoré par git.
 

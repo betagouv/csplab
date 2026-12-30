@@ -13,6 +13,8 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 
 SESSION_COOKIE_NAME = "cms_sessionid"
 SESSION_COOKIE_SECURE = True
+# RGAA 13.1 : toute limite de temps de session doit être d'au moins 20 h
+SESSION_COOKIE_AGE = 60 * 60 * 24
 CSRF_COOKIE_NAME = "cms_csrftoken"
 CSRF_COOKIE_SECURE = True
 
@@ -64,10 +66,14 @@ DATABASES = {"default": env.db("DATABASE_URL")}
 AUTH_USER_MODEL = "users.User"
 AUTH_PASSWORD_VALIDATORS = [
     {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"  # noqa: E501
+    },
+    {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
         "OPTIONS": {"min_length": 14},
     },
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 LANGUAGE_CODE = "fr"
