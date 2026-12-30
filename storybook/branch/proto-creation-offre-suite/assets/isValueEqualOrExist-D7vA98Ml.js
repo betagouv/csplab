@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t,t as n}from"./is-equal-BbZh4tF3.js";import{n as r}from"./nullish-BANnYtrI.js";function i(e,n){return r(e)?!1:Array.isArray(e)?e.some(e=>t(e,n)):t(e,n)}function a(){return(a=e((()=>{n()})))()}export{i as n,a as t};
