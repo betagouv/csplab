@@ -52,10 +52,11 @@ export const EntreeValideur: StoryObj<{ validatorEntry: ValidatorEntry }> = {
         labels: {
           sidebar: 'Vue dédiée « Autorisations » (barre latérale)',
           tab: 'Onglet « À autoriser » dans Offres d\'emploi',
+          tab_suivi: 'Onglet « À autoriser » avec À traiter / Traitées',
           filter: 'Filtre « À autoriser par moi » dans En préparation',
         },
       },
-      options: ['sidebar', 'tab', 'filter'] satisfies ValidatorEntry[],
+      options: ['sidebar', 'tab', 'tab_suivi', 'filter'] satisfies ValidatorEntry[],
     },
   },
   render: args => ({

@@ -10,6 +10,7 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDataTable from '@/components/base/CspDataTable/CspDataTable.vue'
 import CspFiltersDrawer from '@/components/base/CspFiltersDrawer/CspFiltersDrawer.vue'
 import CspSearchBar from '@/components/base/CspSearchBar/CspSearchBar.vue'
+import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTableToolbar from '@/components/base/CspTableToolbar/CspTableToolbar.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
@@ -23,6 +24,7 @@ import ActiviteOffreCell from './cellules/ActiviteOffreCell.vue'
 import AutresAutorisationsCell from './cellules/AutresAutorisationsCell.vue'
 import CandidaturesCell from './cellules/CandidaturesCell.vue'
 import CompletionCell from './cellules/CompletionCell.vue'
+import DecisionValideurCell from './cellules/DecisionValideurCell.vue'
 import DemandeCell from './cellules/DemandeCell.vue'
 import DepublicationCell from './cellules/DepublicationCell.vue'
 import EtatPreparationCell from './cellules/EtatPreparationCell.vue'
@@ -33,7 +35,7 @@ import StatutLigneCell from './cellules/StatutLigneCell.vue'
 import { useNav, VALIDATOR_ENTRY } from './nav'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
-import { aujourdhui, aValiderParMoi, compte, dateTri, db, joursRestants, peutCreer, plusJours } from './store'
+import { aujourdhui, aValiderParMoi, compte, dateTri, db, decisionValideur, joursRestants, peutCreer, plusJours } from './store'
 import { actionOffre, categorieOffre, dateHorsLigne, derniereActivite, etatPreparation, horsAts, PHASES, responsable, responsables } from './suivi'
 
 // « Mes offres d'emploi » (sans autorisation) : onglets par statut, recherche, filtres, colonnes selon l'onglet (Alice, 25/11/2026).
@@ -47,10 +49,12 @@ const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
 type Onglet = CategorieOffre | 'a_autoriser'
 const validatorEntry = inject(VALIDATOR_ENTRY, ref<ValidatorEntry>('tab'))
-const ongletDe = (o: Offre): Onglet => (validatorEntry.value === 'tab' && db.organisme.validationActive && aValiderParMoi(o) ? 'a_autoriser' : categorieOffre(o))
+// Onglet « À autoriser », avec ou sans le sélecteur « À traiter / Traitées » (piste de Marion, 30/12/2026).
+const enOnglet = computed(() => validatorEntry.value === 'tab' || validatorEntry.value === 'tab_suivi')
+const ongletDe = (o: Offre): Onglet => (enOnglet.value && db.organisme.validationActive && aValiderParMoi(o) ? 'a_autoriser' : categorieOffre(o))
 const valideur = computed(() => db.organisme.validationActive && db.organisme.groupes.some(g => g.valideurs.includes(compte.nom)))
 const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'hors_ligne', en_pause: 'hors_ligne', archivee: 'archivee' }
-const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || (valideur.value && !peutCreer() ? (validatorEntry.value === 'tab' ? 'a_autoriser' : 'brouillon') : 'en_ligne'))
+const onglet = ref<Onglet>((props.filtre && DEPUIS_ACCUEIL[props.filtre]) || (valideur.value && !peutCreer() ? (enOnglet.value ? 'a_autoriser' : 'brouillon') : 'en_ligne'))
 
 // --- Filtres (retour PO, L3), dans un tiroir et appliqués au clic, comme sur les autres listes ---
 // Adaptés aux colonnes de chaque onglet (retour PO, 27/11/2026) : partout Date de publication, Fin de publication,
@@ -159,7 +163,7 @@ const parPhase = computed(() => {
   return m
 })
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
-  ...(valideur.value && validatorEntry.value === 'tab' ? [{ value: 'a_autoriser' as const, label: `À autoriser (${parPhase.value.get('a_autoriser') ?? 0})` }] : []),
+  ...(valideur.value && enOnglet.value ? [{ value: 'a_autoriser' as const, label: `À autoriser (${parPhase.value.get('a_autoriser') ?? 0})` }] : []),
   ...PHASES.map(p => ({ value: p.id, label: `${p.label} (${parPhase.value.get(p.id) ?? 0})` })),
 ])
 
@@ -202,7 +206,23 @@ function basculerFiltreAutoriser() {
   filtres.apply()
 }
 
+// Demandes auxquelles le valideur a déjà répondu, la plus récente d'abord (comme la page « Autorisations »).
+// L'offre reste aussi dans son onglet habituel (En préparation, En ligne…).
+type Suivi = 'a_traiter' | 'traitees'
+const suivi = ref<Suivi>('a_traiter')
+const avecSuivi = computed(() => validatorEntry.value === 'tab_suivi' && onglet.value === 'a_autoriser')
+const traitees = computed(() => filtrees.value
+  .filter(o => !aValiderParMoi(o) && Boolean(decisionValideur(o)))
+  .sort((a, b) => dateTri(decisionValideur(b)?.le ?? '').localeCompare(dateTri(decisionValideur(a)?.le ?? ''))))
+const optionsSuivi = computed(() => [
+  { value: 'a_traiter' as const, label: `À traiter (${parPhase.value.get('a_autoriser') ?? 0})` },
+  { value: 'traitees' as const, label: `Traitées (${traitees.value.length})` },
+])
+
 const lignes = computed(() => {
+  if (avecSuivi.value && suivi.value === 'traitees') {
+    return traitees.value
+  }
   const l = filtrees.value.filter(o => ongletDe(o) === onglet.value)
   if (onglet.value === 'a_autoriser') {
     return [...l].sort((a, b) => dateTri(a.validationDemandeeLe ?? '').localeCompare(dateTri(b.validationDemandeeLe ?? '')))
@@ -214,6 +234,15 @@ const lignes = computed(() => {
 })
 
 const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
+  if (avecSuivi.value && suivi.value === 'traitees') {
+    return [
+      { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
+      { id: 'reference', header: 'Référence', sortable: true, accessor: o => o.id.replace(/-/g, '\u2011'), width: '8.5rem' },
+      { id: 'decision', header: 'Votre décision', sortable: true, accessor: o => dateTri(decisionValideur(o)?.le ?? ''), cellComponent: DecisionValideurCell, width: '13rem' },
+      { id: 'autres', header: 'Autres autorisations', accessor: o => o.id, cellComponent: AutresAutorisationsCell, width: '11rem' },
+      { id: 'actions', header: 'Actions', align: 'end', width: '10rem', cellComponent: ActionsOffreCell },
+    ]
+  }
   if (onglet.value === 'a_autoriser') {
     return [
       { id: 'intitule', header: 'Offre d\'emploi', accessor: o => o.titre, cellComponent: IntituleCell },
@@ -247,7 +276,7 @@ const COLONNES = computed<CspColumnDef<Offre>[]>(() => {
 
 const nombre = computed(() => {
   const n = lignes.value.length
-  return `${n} offre${n > 1 ? 's' : ''}`
+  return `${n} ${onglet.value === 'a_autoriser' ? 'demande' : 'offre'}${n > 1 ? 's' : ''}`
 })
 const page = ref(1)
 </script>
@@ -282,6 +311,16 @@ const page = ref(1)
         :bordered="false"
         :count="nombre"
       >
+        <template #start>
+          <CspSegmentedControl
+            v-if="avecSuivi"
+            v-model="suivi"
+            :options="optionsSuivi"
+            legend="Demandes d'autorisation à afficher"
+            hide-legend
+            size="sm"
+          />
+        </template>
         <CspSearchBar
           v-model="search"
           mode="live"
@@ -331,14 +370,14 @@ const page = ref(1)
         />
       </div>
       <CspDataTable
-        :key="onglet"
+        :key="`${onglet}-${suivi}`"
         v-model:page="page"
         :rows="lignes"
         :columns="COLONNES"
         :row-key="o => o.id"
         activation-mode="cell"
         caption="Mes offres d'emploi"
-        :empty-label="search || nbFiltres ? 'Aucune offre ne correspond à votre recherche.' : onglet === 'a_autoriser' ? 'Aucune demande à vérifier.' : 'Aucune offre.'"
+        :empty-label="search || nbFiltres ? 'Aucune offre ne correspond à votre recherche.' : avecSuivi && suivi === 'traitees' ? 'Aucune demande traitée.' : onglet === 'a_autoriser' ? 'Aucune demande à vérifier.' : 'Aucune offre.'"
         :page-size="10"
         @activate="id => aller({ nom: 'offre', id })"
       />

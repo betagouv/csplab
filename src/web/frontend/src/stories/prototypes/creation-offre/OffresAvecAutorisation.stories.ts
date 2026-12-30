@@ -31,10 +31,11 @@ const meta = {
         labels: {
           sidebar: 'Vue dédiée « Autorisations »',
           tab: 'Onglet « À autoriser »',
+          tab_suivi: 'Onglet « À autoriser » avec À traiter / Traitées',
           filter: 'Filtre dans « En préparation »',
         },
       },
-      options: ['sidebar', 'tab', 'filter'] satisfies ValidatorEntry[],
+      options: ['sidebar', 'tab', 'tab_suivi', 'filter'] satisfies ValidatorEntry[],
     },
     validatorWorkspace: {
       name: 'Poste de décision (valideur)',
@@ -119,6 +120,12 @@ export const Refusee: Story = { name: '8. Refusée', render: story({ nom: 'offre
 export const ValideurListe: Story = {
   name: '9. Valideur : file des demandes à autoriser',
   render: story(args => (args.validatorEntry === 'sidebar' ? { nom: 'autorisations' } : { nom: 'offres' }), VALIDEUR),
+}
+// Piste de Marion (30/12/2026) : voir aussi les demandes déjà traitées, ici dans l'onglet « À autoriser ».
+export const ValideurSuivi: Story = {
+  name: '11. Valideur : demandes à traiter et traitées (onglet avec sélecteur)',
+  args: { validatorEntry: 'tab_suivi' },
+  render: story({ nom: 'offres' }, VALIDEUR),
 }
 export const Valideur: Story = {
   name: '10. Valideur : examiner une demande et décider',

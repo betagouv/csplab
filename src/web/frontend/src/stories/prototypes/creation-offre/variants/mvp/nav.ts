@@ -24,7 +24,7 @@ export interface Nav {
 
 export type AuthorizationMark = 'mention' | 'icon' | 'badge' | 'lock-only' | 'none'
 export type ApprovalPlacement = 'sidebar' | 'top'
-export type ValidatorEntry = 'sidebar' | 'tab' | 'filter'
+export type ValidatorEntry = 'sidebar' | 'tab' | 'tab_suivi' | 'filter'
 export type ValidatorWorkspace = 'integrated' | 'linked'
 export type SectionFraming = 'cards' | 'dividers'
 export type SaveLabelsMode = 'autosave' | 'explicit-save'
