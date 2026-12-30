@@ -38,12 +38,6 @@ const RECHERCHES = [
           </p>
         </div>
         <div class="recherches__actions">
-          <!-- Près du bouton « Voir les offres » (Alice, 30/12/2026). -->
-          <CspTag
-            v-if="recherche.nouvelles"
-            :label="`${recherche.nouvelles} nouvelles offres`"
-            size="sm"
-          />
           <div class="recherches__boutons">
             <CspButton
               variant="primary"
@@ -58,6 +52,12 @@ const RECHERCHES = [
               label="Modifier"
             />
           </div>
+          <!-- Sous « Voir les offres » (Alice, 30/12/2026). -->
+          <CspTag
+            v-if="recherche.nouvelles"
+            :label="`${recherche.nouvelles} nouvelles offres`"
+            size="sm"
+          />
         </div>
       </li>
     </ul>
@@ -118,8 +118,8 @@ const RECHERCHES = [
   gap: var(--csp-space-2);
 }
 
-// L'étiquette « nouvelles offres » est juste avant « Voir les offres » (Alice, 30/12/2026) :
-// au-dessus des boutons sur téléphone, à leur gauche sur ordinateur.
+// L'étiquette « nouvelles offres » est sous les boutons, alignée sur « Voir les offres »
+// (Alice, 30/12/2026).
 .recherches__boutons {
   display: flex;
   flex-wrap: wrap;
@@ -127,11 +127,6 @@ const RECHERCHES = [
 }
 
 @include bp.from(bp.$md) {
-  .recherches__actions {
-    flex-direction: row;
-    align-items: center;
-  }
-
   .recherches__carte {
     flex-direction: row;
     align-items: center;

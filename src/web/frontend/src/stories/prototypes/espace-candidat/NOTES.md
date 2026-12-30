@@ -45,8 +45,8 @@ candidat » :
   Suivi des opportunités, Outils de carrière.
 - Colonne de droite : la rubrique choisie. « Suivi des opportunités » par défaut.
   `PageRecherchesSauvegardees.vue` (2 recherches fictives, « Créer une recherche », « Voir les
-  offres », « Modifier » ; l'étiquette « N nouvelles offres » juste avant « Voir les offres »,
-  au-dessus des boutons sur téléphone) remplace l'écran vide des alertes ; `PageOutilsCarriere.vue` reprend
+  offres », « Modifier » ; l'étiquette « N nouvelles offres » sous « Voir les offres »,
+  alignée sur lui) remplace l'écran vide des alertes ; `PageOutilsCarriere.vue` reprend
   « Analyse de CV » et « Conseils aux candidats », les uns sous les autres.
 - Téléphone : l'onglet « Alertes sauvegardées » du menu du bas devient « Recherches
   sauvegardées » et ouvre la même page.
