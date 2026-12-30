@@ -90,8 +90,8 @@ export function etapesOffreInit(
   })
 }
 
-export function etapesOffreInitFailure(status: number) {
-  return http.post(OFFRE_INIT_PATH, ({ response }) => response.untyped(failure(status)))
+export function etapesOffreInitFailure(status: number, body?: Record<string, unknown>) {
+  return http.post(OFFRE_INIT_PATH, ({ response }) => response.untyped(failure(status, body)))
 }
 
 export const etapesRecrutementHandlers = [

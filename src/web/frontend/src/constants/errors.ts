@@ -24,4 +24,7 @@ export const ERROR_TEXTS: Record<ApiErrorCode, string> = {
   agent_already_attached: 'Cet utilisateur est déjà rattaché à l\'organisme.',
   agent_revoked: 'Cet utilisateur a été retiré de l\'organisme.',
   own_role_not_modifiable: 'Vous ne pouvez pas modifier votre propre rôle. Adressez-vous à un autre superviseur.',
+  etape_name_already_used: 'Une étape portant ce nom existe déjà dans le processus.',
+  invalid_etapes_configuration: 'Cette organisation des étapes n\'est pas autorisée. Rechargez la page, puis réessayez.',
+  etape_has_candidatures: 'Une étape à supprimer contient encore des candidatures.',
 }
