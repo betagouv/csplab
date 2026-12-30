@@ -11,6 +11,22 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Accueil connecté en deux colonnes, sur ordinateur (30 décembre 2026)
+
+Sur le modèle de LinkedIn (capture partagée par Alice) et de sa maquette « Accueil espace
+candidat » :
+- Colonne de gauche (`shared/suivi/ColonneEspace.vue`) : bloc identité (initiales, nom,
+  « Connecté avec FranceConnect », « Voir mon profil ») et bloc menu : Recherches sauvegardées,
+  Suivi des opportunités, Outils de carrière.
+- Colonne de droite : la rubrique choisie. « Suivi des opportunités » par défaut.
+  `PageRecherchesSauvegardees.vue` (2 recherches fictives, « Créer une recherche », « Voir les
+  offres », « Modifier ») remplace l'écran vide des alertes ; `PageOutilsCarriere.vue` reprend
+  « Analyse de CV » et « Conseils aux candidats ».
+- Téléphone : l'onglet « Alertes sauvegardées » du menu du bas devient « Recherches
+  sauvegardées » et ouvre la même page.
+- Pas encore traités : les offres suggérées (absentes du menu de la colonne), le menu du site
+  (Accueil, Offres, Employeurs, Découvrir, Territoires, Actualités) et l'accueil non connecté.
+
 ## Un seul menu sur téléphone (30 décembre 2026)
 
 Question d'Alice : comment garder les rubriques du site (Offres, Découvrir le service public,

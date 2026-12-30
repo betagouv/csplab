@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Opportunite } from '../../data/suiviMock'
+import type { RubriqueEspace } from '../../shared/suivi/ColonneEspace.vue'
 import type { EntreeMenuBas } from '../../shared/suivi/MenuBasMobile.vue'
 import type { ModeCandidature } from '../offre/PageOffre.vue'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
@@ -8,6 +9,7 @@ import CspToaster from '@/components/base/CspToast/CspToaster.vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { offrePrincipale } from '../../data/candidatMock'
 import { ajouterCandidatureEnvoyee, CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
+import ColonneEspace from '../../shared/suivi/ColonneEspace.vue'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
 import PageConnexionMobile from '../mobile/PageConnexionMobile.vue'
@@ -15,9 +17,10 @@ import PageOffre from '../offre/PageOffre.vue'
 import CandidatureOffre from './CandidatureOffre.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageAccueilPublic from './PageAccueilPublic.vue'
-import PageAlertes from './PageAlertes.vue'
 import PageConversation from './PageConversation.vue'
+import PageOutilsCarriere from './PageOutilsCarriere.vue'
 import PageProfil from './PageProfil.vue'
+import PageRecherchesSauvegardees from './PageRecherchesSauvegardees.vue'
 import PanneauCandidature from './PanneauCandidature.vue'
 import SuiviCandidatures from './SuiviCandidatures.vue'
 
@@ -51,8 +54,11 @@ const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
 
 // Page Profil, ouverte depuis le menu du compte.
 const profil = ref(false)
-// Alertes sauvegardées, ouvertes depuis le menu du bas sur téléphone (Alice, 30/12/2026).
-const alertes = ref(false)
+// Rubrique de l'espace connecté (Alice, 30/12/2026) : sur ordinateur, choisie dans la colonne de
+// gauche de l'accueil ; sur téléphone, « Recherches sauvegardées » est un onglet du menu du bas.
+const rubrique = ref<RubriqueEspace>('suivi')
+// Accueil connecté en deux colonnes sur ordinateur, sauf sur la page Profil.
+const colonnes = computed(() => ordinateur.value && !profil.value)
 // Pages du site : l'accueil de Choisir le service public (déconnecté), l'offre et sa candidature
 // (Alice, 19/12/2026). `null` : l'espace candidat, connecté. « Postuler » connecte par
 // FranceConnect au début de la candidature ; à la fermeture de la confirmation, retour à l'offre.
@@ -61,7 +67,7 @@ const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? nul
 
 async function allerPublique(page: PagePublique) {
   profil.value = false
-  alertes.value = false
+  rubrique.value = 'suivi'
   pagePublique.value = page
   await nextTick()
   window.scrollTo({ top: 0 })
@@ -70,7 +76,7 @@ async function allerPublique(page: PagePublique) {
 async function changerSession(etat: Session) {
   session.value = etat
   profil.value = false
-  alertes.value = false
+  rubrique.value = 'suivi'
   pagePublique.value = etat === 'deconnecte' ? 'accueil' : null
   candidatureId.value = ''
   conversationId.value = ''
@@ -109,7 +115,7 @@ const entreeActive = computed<EntreeMenuBas>(() => {
   if (pagePublique.value === 'accueil') {
     return 'recherche'
   }
-  return profil.value ? 'profil' : alertes.value ? 'alertes' : 'suivi'
+  return profil.value ? 'profil' : rubrique.value === 'recherches' ? 'alertes' : 'suivi'
 })
 
 async function allerMenu(entree: EntreeMenuBas) {
@@ -121,7 +127,7 @@ async function allerMenu(entree: EntreeMenuBas) {
   }
   else if (entree === 'alertes') {
     await allerEspace()
-    alertes.value = true
+    rubrique.value = 'recherches'
   }
   else {
     await allerEspace()
@@ -142,7 +148,7 @@ async function ouvrirProfil() {
 
 async function aller(candidature: string, conversation = '', onglet?: OngletCandidature) {
   profil.value = false
-  alertes.value = false
+  rubrique.value = 'suivi'
   if (onglet) {
     ongletCourant.value = onglet
   }
@@ -216,33 +222,47 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         v-else
         class="espace__contenu"
       >
-        <PageProfil
-          v-if="profil"
-          @deconnexion="changerSession('deconnecte')"
-        />
-        <PageAlertes v-else-if="alertes" />
-        <PageConversation
-          v-else-if="opportunite && pageConversation"
-          :key="conversationId"
-          :opportunite="opportunite"
-          :conversation-id="conversationId"
-          @retour="aller(candidatureId)"
-          @ouverte="id => conversationId = id"
-        />
-        <DetailCandidatureOnglets
-          v-else-if="opportunite && !enPanneau"
-          :key="opportunite.id"
-          v-model:onglet="ongletCourant"
-          :opportunite="opportunite"
-          :conversation="conversation"
-          @retour="aller('')"
-          @ouvrir-conversation="id => conversationId = id"
-          @nouvelle-conversation="conversationId = 'nouvelle'"
-        />
-        <SuiviCandidatures
-          v-else
-          @ouvrir="(id, onglet) => aller(id, '', onglet)"
-        />
+        <div
+          class="espace__accueil"
+          :class="{ 'espace__accueil--colonnes': colonnes }"
+        >
+          <ColonneEspace
+            v-if="colonnes"
+            v-model="rubrique"
+            :nom="CANDIDAT"
+            @profil="ouvrirProfil"
+          />
+          <div class="espace__rubrique">
+            <PageProfil
+              v-if="profil"
+              @deconnexion="changerSession('deconnecte')"
+            />
+            <PageConversation
+              v-else-if="opportunite && pageConversation"
+              :key="conversationId"
+              :opportunite="opportunite"
+              :conversation-id="conversationId"
+              @retour="aller(candidatureId)"
+              @ouverte="id => conversationId = id"
+            />
+            <DetailCandidatureOnglets
+              v-else-if="opportunite && !enPanneau"
+              :key="opportunite.id"
+              v-model:onglet="ongletCourant"
+              :opportunite="opportunite"
+              :conversation="conversation"
+              @retour="aller('')"
+              @ouvrir-conversation="id => conversationId = id"
+              @nouvelle-conversation="conversationId = 'nouvelle'"
+            />
+            <PageRecherchesSauvegardees v-else-if="rubrique === 'recherches'" />
+            <PageOutilsCarriere v-else-if="rubrique === 'outils'" />
+            <SuiviCandidatures
+              v-else
+              @ouvrir="(id, onglet) => aller(id, '', onglet)"
+            />
+          </div>
+        </div>
       </main>
 
       <MenuBasMobile
@@ -280,6 +300,19 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
 }
 
 @include bp.from(bp.$md) {
+  .espace__accueil--colonnes {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: var(--csp-space-8);
+    align-items: start;
+  }
+
+  .espace__accueil--colonnes .colonne {
+    position: sticky;
+    top: var(--csp-space-6);
+    margin-top: var(--csp-space-4);
+  }
+
   .espace__contenu {
     max-width: 79rem;
     margin: 0 auto;

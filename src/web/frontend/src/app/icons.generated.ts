@@ -46,6 +46,7 @@ import riFileListLine from '@iconify-icons/ri/file-list-line'
 import riFilePdf2Fill from '@iconify-icons/ri/file-pdf-2-fill'
 import riFileTextFill from '@iconify-icons/ri/file-text-fill'
 import riFileTextLine from '@iconify-icons/ri/file-text-line'
+import riFileUserLine from '@iconify-icons/ri/file-user-line'
 import riFilter3Line from '@iconify-icons/ri/filter-3-line'
 import riFilterLine from '@iconify-icons/ri/filter-line'
 import riFlashlightFill from '@iconify-icons/ri/flashlight-fill'
@@ -107,6 +108,7 @@ import riStickyNoteLine from '@iconify-icons/ri/sticky-note-line'
 import riSunLine from '@iconify-icons/ri/sun-line'
 import riTableLine from '@iconify-icons/ri/table-line'
 import riTeamLine from '@iconify-icons/ri/team-line'
+import riToolsLine from '@iconify-icons/ri/tools-line'
 import riUploadCloud2Line from '@iconify-icons/ri/upload-cloud-2-line'
 import riUserAddLine from '@iconify-icons/ri/user-add-line'
 import riUserLine from '@iconify-icons/ri/user-line'
@@ -159,6 +161,7 @@ addIcon('ri:file-list-line', riFileListLine)
 addIcon('ri:file-pdf-2-fill', riFilePdf2Fill)
 addIcon('ri:file-text-fill', riFileTextFill)
 addIcon('ri:file-text-line', riFileTextLine)
+addIcon('ri:file-user-line', riFileUserLine)
 addIcon('ri:filter-3-line', riFilter3Line)
 addIcon('ri:filter-line', riFilterLine)
 addIcon('ri:flashlight-fill', riFlashlightFill)
@@ -220,6 +223,7 @@ addIcon('ri:sticky-note-line', riStickyNoteLine)
 addIcon('ri:sun-line', riSunLine)
 addIcon('ri:table-line', riTableLine)
 addIcon('ri:team-line', riTeamLine)
+addIcon('ri:tools-line', riToolsLine)
 addIcon('ri:upload-cloud-2-line', riUploadCloud2Line)
 addIcon('ri:user-add-line', riUserAddLine)
 addIcon('ri:user-line', riUserLine)

@@ -11,7 +11,7 @@ const emit = defineEmits<{ aller: [entree: EntreeMenuBas] }>()
 const entrees: { id: EntreeMenuBas, label: string, icon: string }[] = [
   { id: 'suivi', label: 'Suivi des opportunités', icon: 'ri:briefcase-line' },
   { id: 'recherche', label: 'Rechercher des offres', icon: 'ri:search-line' },
-  { id: 'alertes', label: 'Alertes sauvegardées', icon: 'ri:notification-3-line' },
+  { id: 'alertes', label: 'Recherches sauvegardées', icon: 'ri:notification-3-line' },
   { id: 'profil', label: 'Profil', icon: 'ri:account-circle-line' },
 ]
 </script>
