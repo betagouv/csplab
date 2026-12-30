@@ -1,18 +1,48 @@
 <script setup lang="ts">
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import logoChoisir from '../../assets/choisir-le-service-public.svg'
 import devise from '../../assets/devise.svg'
 import marianne from '../../assets/marianne.svg'
 
 // L'accueil de l'espace candidat est le suivi des opportunités (Alice, 19/12/2026).
-// Déconnecté : « Mon espace candidat » mène à la connexion. Connecté : plus de menu au nom du
-// candidat (Alice, 30/12/2026) ; le profil s'ouvre depuis la carte d'identité de l'accueil
-// connecté, et « Se déconnecter » est en bas de la page Profil.
+// Bouton de l'en-tête (Alice, 30/12/2026) : « Se connecter » déconnecté ; « Mon espace candidat »
+// connecté, avec un menu : Tableau de bord (l'accueil connecté), Suivi des opportunités,
+// Recherches sauvegardées et Se déconnecter. Sur téléphone, le menu du bas fait ce travail.
 // `actif` : entrée du menu principal en surbrillance (« Offres » sur l'offre, Alice 19/12/2026).
 const props = withDefaults(defineProps<{ connecte?: boolean, nom?: string, actif?: 'accueil' | 'offres' }>(), { actif: 'accueil' })
-const emit = defineEmits<{ accueil: [], offres: [], espace: [] }>()
+const emit = defineEmits<{
+  accueil: []
+  offres: []
+  espace: []
+  tableau: []
+  suivi: []
+  recherches: []
+  deconnexion: []
+}>()
+
+const menuEspace = [
+  {
+    items: [
+      { label: 'Tableau de bord', icon: 'ri:dashboard-line', onSelect: () => emit('tableau') },
+      { label: 'Suivi des opportunités', icon: 'ri:briefcase-line', onSelect: () => emit('suivi') },
+      { label: 'Recherches sauvegardées', icon: 'ri:notification-3-line', onSelect: () => emit('recherches') },
+    ],
+  },
+  { items: [{ label: 'Se déconnecter', icon: 'ri:logout-box-r-line', onSelect: () => emit('deconnexion') }] },
+]
+
+// Sous-menu de « Découvrir le service public » (Alice, 30/12/2026) ; les entrées ne mènent nulle
+// part dans le prototype.
+const menuDecouvrir = [{
+  items: [
+    { label: 'Concours', onSelect: () => {} },
+    { label: 'Métiers', onSelect: () => {} },
+    { label: 'Boîte à outils', onSelect: () => {} },
+  ],
+}]
 
 const entrees = [
   { label: 'Offres', depliant: false },
@@ -34,7 +64,7 @@ const entrees = [
         v-if="!props.connecte"
         variant="secondary"
         size="sm"
-        label="Espace candidat"
+        label="Se connecter"
         @click="emit('espace')"
       />
     </div>
@@ -86,11 +116,26 @@ const entrees = [
           icon="ri:question-line"
           is-icon-left
         />
+        <CspDropdownMenu
+          v-if="props.connecte"
+          :sections="menuEspace"
+          side="bottom"
+          align="end"
+        >
+          <template #trigger>
+            <CspButton
+              variant="secondary"
+              size="sm"
+              icon="ri:arrow-down-s-line"
+              label="Mon espace candidat"
+            />
+          </template>
+        </CspDropdownMenu>
         <CspButton
-          v-if="!props.connecte"
+          v-else
           variant="secondary"
           size="sm"
-          label="Mon espace candidat"
+          label="Se connecter"
           @click="emit('espace')"
         />
       </div>
@@ -117,7 +162,24 @@ const entrees = [
           v-for="entree in entrees"
           :key="entree.label"
         >
+          <CspDropdownMenu
+            v-if="entree.label === 'Découvrir le service public'"
+            :sections="menuDecouvrir"
+            side="bottom"
+            align="start"
+          >
+            <template #trigger>
+              <button
+                type="button"
+                class="en-tete__entree"
+              >
+                {{ entree.label }}
+                <CspIcon name="ri:arrow-down-s-line" />
+              </button>
+            </template>
+          </CspDropdownMenu>
           <button
+            v-else
             type="button"
             class="en-tete__entree"
             :class="{ 'en-tete__entree--active': props.actif === 'offres' && entree.label === 'Offres' }"

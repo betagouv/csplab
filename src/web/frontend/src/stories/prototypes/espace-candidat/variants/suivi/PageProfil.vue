@@ -87,17 +87,6 @@ function choisir(id: string) {
       </section>
     </div>
 
-    <!-- Ordinateur : « Se déconnecter » en bas du profil, le menu au nom du candidat étant retiré
-         (Alice, 30/12/2026). Sur téléphone, il est dans la liste « Plus ». -->
-    <div class="profil__deconnexion">
-      <CspButton
-        variant="tertiary"
-        size="sm"
-        label="Se déconnecter"
-        @click="emit('deconnexion')"
-      />
-    </div>
-
     <ListeLiens
       class="profil__liens"
       titre="Plus"
@@ -160,17 +149,7 @@ function choisir(id: string) {
   align-self: flex-start;
 }
 
-.profil__deconnexion {
-  display: none;
-}
-
 @include bp.from(bp.$md) {
-  .profil__deconnexion {
-    display: flex;
-    padding-top: var(--csp-space-6);
-    border-top: 1px solid var(--border-default-grey);
-  }
-
   .profil__liens {
     display: none;
   }

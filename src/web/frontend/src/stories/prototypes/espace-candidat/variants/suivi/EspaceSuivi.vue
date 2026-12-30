@@ -126,12 +126,16 @@ async function allerMenu(entree: EntreeMenuBas) {
     await ouvrirProfil()
   }
   else if (entree === 'alertes') {
-    await allerEspace()
-    rubrique.value = 'recherches'
+    await allerRubrique('recherches')
   }
   else {
     await allerEspace()
   }
+}
+
+async function allerRubrique(cible: RubriqueEspace) {
+  await allerEspace()
+  rubrique.value = cible
 }
 
 async function allerEspace(candidature = '') {
@@ -177,6 +181,10 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         @offres="allerPublique('offre')"
         @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
         @espace="changerSession('connexion')"
+        @tableau="allerEspace()"
+        @suivi="allerEspace()"
+        @recherches="allerRubrique('recherches')"
+        @deconnexion="changerSession('deconnecte')"
       />
 
       <main

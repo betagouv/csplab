@@ -11,15 +11,20 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
-## Plus de menu au nom du candidat (30 décembre 2026)
+## Bouton « Mon espace candidat » dans l'en-tête (30 décembre 2026)
 
-- En-tête connecté : le bouton « Jean Dapel ▾ » et son menu (Suivi des opportunités, Profil, Se
-  déconnecter) sont retirés, sur ordinateur comme sur téléphone. Il ne reste que « Aides ».
-- Le profil s'ouvre par « Voir mon profil », remis dans la carte d'identité de l'accueil connecté.
-- « Se déconnecter » est en bas de la page Profil sur ordinateur (bouton tertiaire petite taille,
-  sous un trait) ; sur téléphone, il reste dans la liste « Plus ».
-- Point d'attention : sur les autres pages (offre, actualités…), plus rien dans l'en-tête ne montre
-  qu'on est connecté ; le retour à l'espace passe par l'accueil (maison) du menu.
+- Alice revient sur le retrait du menu : comme le bouton d'espace est dans l'en-tête, tout y reste.
+- Déconnecté : le bouton s'appelle « Se connecter » (ordinateur et téléphone).
+- Connecté (ordinateur) : « Mon espace candidat ▾ » ouvre un menu Tableau de bord (accueil
+  connecté), Suivi des opportunités, Recherches sauvegardées, puis Se déconnecter. Sur téléphone,
+  le menu du bas fait ce travail.
+- « Se déconnecter » retiré du bas du profil sur ordinateur (il est dans le menu).
+- « Voir mon profil » reste dans la carte d'identité de l'accueil connecté : le profil n'est pas
+  dans le menu demandé.
+- « Tableau de bord » et « Suivi des opportunités » mènent aujourd'hui au même écran (l'accueil
+  connecté s'ouvre sur le suivi).
+- Menu principal : « Découvrir le service public » se déplie sur Concours, Métiers, Boîte à
+  outils (entrées sans destination dans le prototype).
 
 ## Harmonie entre les pages, inventaire des composants (30 décembre 2026)
 
