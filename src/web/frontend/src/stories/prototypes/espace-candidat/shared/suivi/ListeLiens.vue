@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 // Liste de liens en lignes, sur téléphone (Alice, 30/12/2026) : un seul menu, celui du bas ; le
@@ -9,10 +10,25 @@ export interface LienListe {
   label: string
   icon: string
   externe?: boolean
+  // Sous-entrées : le lien se déplie au lieu de mener ailleurs (« Découvrir le service public »,
+  // Alice 30/12/2026, comme le menu de l'en-tête sur ordinateur).
+  enfants?: { id: string, label: string }[]
 }
 
 defineProps<{ titre: string, liens: LienListe[] }>()
 const emit = defineEmits<{ choisir: [id: string] }>()
+
+const ouverts = ref<string[]>([])
+
+function cliquer(lien: LienListe) {
+  if (!lien.enfants) {
+    emit('choisir', lien.id)
+    return
+  }
+  ouverts.value = ouverts.value.includes(lien.id)
+    ? ouverts.value.filter(id => id !== lien.id)
+    : [...ouverts.value, lien.id]
+}
 </script>
 
 <template>
@@ -31,7 +47,8 @@ const emit = defineEmits<{ choisir: [id: string] }>()
         <button
           type="button"
           class="liste-liens__lien"
-          @click="emit('choisir', lien.id)"
+          :aria-expanded="lien.enfants ? ouverts.includes(lien.id) : undefined"
+          @click="cliquer(lien)"
         >
           <CspIcon
             :name="lien.icon"
@@ -40,10 +57,33 @@ const emit = defineEmits<{ choisir: [id: string] }>()
           />
           <span class="liste-liens__libelle">{{ lien.label }}</span>
           <CspIcon
-            :name="lien.externe ? 'ri:external-link-line' : 'ri:arrow-right-s-line'"
+            :name="lien.enfants
+              ? (ouverts.includes(lien.id) ? 'ri:arrow-up-s-line' : 'ri:arrow-down-s-line')
+              : lien.externe ? 'ri:external-link-line' : 'ri:arrow-right-s-line'"
             :size="20"
           />
         </button>
+        <ul
+          v-if="lien.enfants && ouverts.includes(lien.id)"
+          class="liste-liens__enfants"
+        >
+          <li
+            v-for="enfant in lien.enfants"
+            :key="enfant.id"
+          >
+            <button
+              type="button"
+              class="liste-liens__lien liste-liens__enfant"
+              @click="emit('choisir', enfant.id)"
+            >
+              <span class="liste-liens__libelle">{{ enfant.label }}</span>
+              <CspIcon
+                name="ri:arrow-right-s-line"
+                :size="20"
+              />
+            </button>
+          </li>
+        </ul>
       </li>
     </ul>
   </nav>
@@ -92,6 +132,17 @@ const emit = defineEmits<{ choisir: [id: string] }>()
     outline: var(--focus-ring);
     outline-offset: var(--csp-focus-ring-offset);
   }
+}
+
+.liste-liens__enfants {
+  margin: 0;
+  padding: 0 0 var(--csp-space-2) var(--csp-space-8);
+  list-style: none;
+}
+
+.liste-liens__enfant {
+  padding: var(--csp-space-2) 0;
+  font-size: var(--csp-font-size-base);
 }
 
 .liste-liens__icone {

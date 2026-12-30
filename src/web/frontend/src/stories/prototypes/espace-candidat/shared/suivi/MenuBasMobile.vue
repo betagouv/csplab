@@ -2,8 +2,9 @@
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 // Menu du bas sur téléphone (Alice, 30/12/2026) : suivi des opportunités, recherche d'offres,
-// alertes sauvegardées et profil. Il remplace l'en-tête du site une fois connecté.
-export type EntreeMenuBas = 'suivi' | 'recherche' | 'alertes' | 'profil'
+// recherches sauvegardées et « Mon espace » (carte d'identité, outils de carrière, liens de
+// service), l'équivalent de la colonne de gauche sur ordinateur. L'en-tête reste au-dessus.
+export type EntreeMenuBas = 'suivi' | 'recherche' | 'alertes' | 'espace'
 
 defineProps<{ actif: EntreeMenuBas }>()
 const emit = defineEmits<{ aller: [entree: EntreeMenuBas] }>()
@@ -12,7 +13,7 @@ const entrees: { id: EntreeMenuBas, label: string, icon: string }[] = [
   { id: 'suivi', label: 'Suivi des opportunités', icon: 'ri:briefcase-line' },
   { id: 'recherche', label: 'Rechercher des offres', icon: 'ri:search-line' },
   { id: 'alertes', label: 'Recherches sauvegardées', icon: 'ri:notification-3-line' },
-  { id: 'profil', label: 'Profil', icon: 'ri:account-circle-line' },
+  { id: 'espace', label: 'Mon espace', icon: 'ri:account-circle-line' },
 ]
 </script>
 

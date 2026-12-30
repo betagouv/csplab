@@ -7,8 +7,8 @@ import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
 import ListeLiens from '../../shared/suivi/ListeLiens.vue'
 
-// `rubriques` (Alice, 30/12/2026) : sur téléphone connecté, sans en-tête, les rubriques du site
-// sont listées sous la recherche.
+// `rubriques` (Alice, 30/12/2026) : sur téléphone, connecté ou non, les rubriques du site sont
+// listées sous la recherche, comme le menu principal sur ordinateur.
 defineProps<{ rubriques?: boolean }>()
 
 // Accueil de Choisir le service public, déconnecté : point de départ du proto complet
@@ -18,7 +18,16 @@ defineProps<{ rubriques?: boolean }>()
 const emit = defineEmits<{ rechercher: [] }>()
 
 const RUBRIQUES = [
-  { id: 'decouvrir', label: 'Découvrir le service public', icon: 'ri:compass-3-line' },
+  {
+    id: 'decouvrir',
+    label: 'Découvrir le service public',
+    icon: 'ri:compass-3-line',
+    enfants: [
+      { id: 'concours', label: 'Concours' },
+      { id: 'metiers', label: 'Métiers' },
+      { id: 'boite-a-outils', label: 'Boîte à outils' },
+    ],
+  },
   { id: 'employeurs', label: 'Employeurs', icon: 'ri:building-line' },
   { id: 'territoires', label: 'Territoires', icon: 'ri:map-pin-line' },
   { id: 'actualites', label: 'Actualités', icon: 'ri:newspaper-line' },

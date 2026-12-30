@@ -54,9 +54,19 @@ const entrees = [
 <template>
   <header class="en-tete">
     <div class="en-tete__mobile">
+      <!-- En-tête compact sur téléphone, connecté ou non (Alice, 30/12/2026) : même marque que
+           sur ordinateur. -->
       <div class="en-tete__mobile-marque">
-        <span class="en-tete__mobile-titre">CSPLab</span>
-        <span class="en-tete__mobile-sous-titre">Espace candidat</span>
+        <img
+          :src="logoChoisir"
+          alt=""
+          width="57"
+          height="32"
+        >
+        <span class="en-tete__mobile-textes">
+          <span class="en-tete__mobile-titre">Choisir le service public</span>
+          <span class="en-tete__mobile-sous-titre">Espace candidat</span>
+        </span>
       </div>
       <CspButton
         v-if="!props.connecte"
@@ -215,13 +225,19 @@ const entrees = [
 
 .en-tete__mobile-marque {
   display: flex;
+  gap: var(--csp-space-2);
+  align-items: center;
+}
+
+.en-tete__mobile-textes {
+  display: flex;
   flex-direction: column;
 }
 
 .en-tete__mobile-titre {
-  font-size: 1.5rem;
-  line-height: 2rem;
-  color: var(--text-title-blue-france);
+  font-size: var(--csp-font-size-md);
+  line-height: 1.5rem;
+  color: var(--text-title-grey);
 }
 
 .en-tete__mobile-sous-titre {

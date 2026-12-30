@@ -11,6 +11,25 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Reprise de la version téléphone (30 décembre 2026)
+
+Alice trouvait le téléphone désaligné de l'ordinateur. Elle garde le menu du bas et revient sur le
+retrait de l'en-tête.
+
+- En-tête compact sur téléphone, connecté ou non : logo et « Choisir le service public / Espace
+  candidat » (au lieu de « CSPLab ») ; « Se connecter » à droite quand on est déconnecté.
+- Menu du bas : Suivi des opportunités, Rechercher, Recherches sauvegardées, « Mon espace »
+  (remplace « Profil »).
+- Nouvelle page `variants/suivi/PageMonEspace.vue` : l'équivalent de la colonne de gauche sur
+  ordinateur (carte d'identité avec « Voir mon profil », Outils de carrière), puis la liste
+  « Plus » (À propos, Aide, Mentions légales, Se déconnecter), retirée du bas du profil.
+  L'onglet reste actif sur le profil et les outils de carrière.
+- `ColonneEspace` prend une prop `rubriques` (entrées du menu à afficher) ; sur téléphone, seule
+  « Outils de carrière ».
+- « Explorer le site » sous la recherche, connecté ou non ; `ListeLiens` accepte des sous-entrées
+  (`enfants`) qui se déplient : « Découvrir le service public » → Concours, Métiers, Boîte à
+  outils, comme le menu de l'en-tête sur ordinateur.
+
 ## Bouton « Mon espace candidat » dans l'en-tête (30 décembre 2026)
 
 - Alice revient sur le retrait du menu : comme le bouton d'espace est dans l'en-tête, tout y reste.

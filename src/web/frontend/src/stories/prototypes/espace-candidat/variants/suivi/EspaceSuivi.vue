@@ -18,6 +18,7 @@ import CandidatureOffre from './CandidatureOffre.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageAccueilPublic from './PageAccueilPublic.vue'
 import PageConversation from './PageConversation.vue'
+import PageMonEspace from './PageMonEspace.vue'
 import PageOutilsCarriere from './PageOutilsCarriere.vue'
 import PageProfil from './PageProfil.vue'
 import PageRecherchesSauvegardees from './PageRecherchesSauvegardees.vue'
@@ -52,8 +53,10 @@ const ongletCourant = ref<OngletCandidature>(props.onglet ?? 'offre')
 type Session = 'deconnecte' | 'connexion' | 'connecte'
 const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
 
-// Page Profil, ouverte depuis le menu du compte.
+// Page Profil, ouverte depuis « Voir mon profil ».
 const profil = ref(false)
+// « Mon espace », onglet du menu du bas sur téléphone (Alice, 30/12/2026).
+const monEspace = ref(false)
 // Rubrique de l'espace connecté (Alice, 30/12/2026) : sur ordinateur, choisie dans la colonne de
 // gauche de l'accueil ; sur téléphone, « Recherches sauvegardées » est un onglet du menu du bas.
 const rubrique = ref<RubriqueEspace>('suivi')
@@ -67,6 +70,7 @@ const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? nul
 
 async function allerPublique(page: PagePublique) {
   profil.value = false
+  monEspace.value = false
   rubrique.value = 'suivi'
   pagePublique.value = page
   await nextTick()
@@ -76,6 +80,7 @@ async function allerPublique(page: PagePublique) {
 async function changerSession(etat: Session) {
   session.value = etat
   profil.value = false
+  monEspace.value = false
   rubrique.value = 'suivi'
   pagePublique.value = etat === 'deconnecte' ? 'accueil' : null
   candidatureId.value = ''
@@ -105,25 +110,28 @@ const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite
 const dejaPostule = computed(() =>
   opportunites.some(o => o.id === offrePrincipale.id && o.statut !== 'sauvegardee'))
 
-// Téléphone, connecté (Alice, 30/12/2026) : le menu du bas remplace l'en-tête du site. Il reste
+// Téléphone, connecté (Alice, 30/12/2026) : menu du bas, sous un en-tête compact. Il reste
 // affiché sur la recherche, mais pas sur l'offre (son bouton Postuler est en bas), la candidature
 // ni une conversation (sa zone de réponse est en bas).
 const menuBas = computed(() => session.value === 'connecte' && !ordinateur.value && !pageConversation.value
   && (pagePublique.value === null || pagePublique.value === 'accueil'))
-const enTete = computed(() => ordinateur.value || session.value !== 'connecte')
 const entreeActive = computed<EntreeMenuBas>(() => {
   if (pagePublique.value === 'accueil') {
     return 'recherche'
   }
-  return profil.value ? 'profil' : rubrique.value === 'recherches' ? 'alertes' : 'suivi'
+  if (profil.value || monEspace.value || rubrique.value === 'outils') {
+    return 'espace'
+  }
+  return rubrique.value === 'recherches' ? 'alertes' : 'suivi'
 })
 
 async function allerMenu(entree: EntreeMenuBas) {
   if (entree === 'recherche') {
     await allerPublique('accueil')
   }
-  else if (entree === 'profil') {
-    await ouvrirProfil()
+  else if (entree === 'espace') {
+    await allerEspace()
+    monEspace.value = true
   }
   else if (entree === 'alertes') {
     await allerRubrique('recherches')
@@ -152,6 +160,7 @@ async function ouvrirProfil() {
 
 async function aller(candidature: string, conversation = '', onglet?: OngletCandidature) {
   profil.value = false
+  monEspace.value = false
   rubrique.value = 'suivi'
   if (onglet) {
     ongletCourant.value = onglet
@@ -174,7 +183,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
   <CspToaster>
     <div class="espace">
       <EnTeteCandidat
-        v-if="enTete"
         :connecte="session === 'connecte'"
         :nom="CANDIDAT"
         :actif="pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
@@ -199,7 +207,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         />
         <PageAccueilPublic
           v-else-if="pagePublique === 'accueil'"
-          :rubriques="menuBas"
+          :rubriques="!ordinateur"
           @rechercher="allerPublique('offre')"
         />
         <template v-else>
@@ -237,8 +245,12 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
             @profil="ouvrirProfil"
           />
           <div class="espace__rubrique">
-            <PageProfil
-              v-if="profil"
+            <PageProfil v-if="profil" />
+            <PageMonEspace
+              v-else-if="monEspace"
+              :nom="CANDIDAT"
+              @profil="ouvrirProfil"
+              @rubrique="r => allerRubrique(r)"
               @deconnexion="changerSession('deconnecte')"
             />
             <PageConversation

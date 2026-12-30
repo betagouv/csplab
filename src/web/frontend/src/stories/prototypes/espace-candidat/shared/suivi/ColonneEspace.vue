@@ -5,7 +5,11 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 // gauche avec la carte d'identité (avec « Voir mon profil », seul accès au profil sur ordinateur, Alice 30/12/2026) et un menu ; la colonne de droite affiche la rubrique choisie.
 export type RubriqueEspace = 'recherches' | 'suivi' | 'outils'
 
-defineProps<{ nom: string }>()
+// `rubriques` : entrées du menu à afficher. Sur téléphone, « Mon espace » ne garde que les outils
+// de carrière, le suivi et les recherches étant dans le menu du bas.
+const props = withDefaults(defineProps<{ nom: string, rubriques?: RubriqueEspace[] }>(), {
+  rubriques: () => ['recherches', 'suivi', 'outils'],
+})
 const emit = defineEmits<{ profil: [] }>()
 const rubrique = defineModel<RubriqueEspace>({ required: true })
 const RUBRIQUES: { id: RubriqueEspace, label: string, icon: string }[] = [
@@ -47,7 +51,7 @@ const initiales = (nom: string) => nom.split(' ').map(mot => mot[0]).join('')
       aria-label="Mon espace candidat"
     >
       <button
-        v-for="entree in RUBRIQUES"
+        v-for="entree in RUBRIQUES.filter(r => props.rubriques.includes(r.id))"
         :key="entree.id"
         type="button"
         class="colonne__entree"
