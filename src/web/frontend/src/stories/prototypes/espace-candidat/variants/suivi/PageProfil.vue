@@ -6,7 +6,7 @@ import CspInput from '@/components/base/CspInput/CspInput.vue'
 // Page Profil, ouverte depuis le menu du compte (demande d'Alice, 19/12/2026 : « simple »).
 // Même structure que « Mon profil » de l'ATS : informations personnelles en lecture seule à
 // gauche, issues de la connexion (FranceConnect ici, ProConnect dans l'ATS), encart d'aide à droite.
-const emit = defineEmits<{ retour: [] }>()
+// Sur téléphone, pas de lien de retour : le menu du bas suffit (Alice, 30/12/2026).
 </script>
 
 <template>
@@ -15,13 +15,6 @@ const emit = defineEmits<{ retour: [] }>()
       class="profil__fil"
       :items="[{ label: 'Suivi des opportunités', to: '/' }, { label: 'Profil' }]"
     />
-    <button
-      type="button"
-      class="profil__retour"
-      @click="emit('retour')"
-    >
-      ← Retour au suivi des opportunités
-    </button>
 
     <header class="profil__entete">
       <h1 class="profil__titre">
@@ -97,23 +90,6 @@ const emit = defineEmits<{ retour: [] }>()
   display: none;
 }
 
-.profil__retour {
-  align-self: flex-start;
-  padding: var(--csp-space-1) 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: var(--csp-font-size-sm);
-  font-weight: var(--csp-font-weight-bold);
-  color: var(--text-action-high-blue-france);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--csp-focus-ring-offset);
-  }
-}
-
 .profil__entete {
   display: flex;
   flex-direction: column;
@@ -178,10 +154,6 @@ const emit = defineEmits<{ retour: [] }>()
   .profil .profil__fil {
     display: block;
     margin: 0;
-  }
-
-  .profil__retour {
-    display: none;
   }
 
   .profil__grille {

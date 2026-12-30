@@ -29,6 +29,7 @@ recruteur — pas une simple vue "candidat" du même outil.
 - Téléphone, connecté : plus d'en-tête du site, le menu du bas le remplace. Il reste sur la
   recherche, mais pas sur l'offre (barre Postuler en bas ; retour par le fil d'Ariane « Offres »),
   la candidature ni une conversation. Sur ordinateur, rien ne change.
+- Profil sur téléphone : lien « ← Retour au suivi des opportunités » retiré, le menu du bas suffit.
 
 ## Bandeau sur chaque écran, état plus compact (30 décembre 2026)
 

@@ -215,10 +215,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         v-else
         class="espace__contenu"
       >
-        <PageProfil
-          v-if="profil"
-          @retour="aller('')"
-        />
+        <PageProfil v-if="profil" />
         <PageAlertes v-else-if="alertes" />
         <PageConversation
           v-else-if="opportunite && pageConversation"
