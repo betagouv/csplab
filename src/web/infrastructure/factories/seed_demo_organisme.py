@@ -186,6 +186,20 @@ def _reference(cle: str, rang: int) -> str:
     return f"DEMO-{cle}-{rang:02d}"
 
 
+def find_seeded_organismes() -> list[tuple[str, UUID]]:
+    recrutements = (
+        RecrutementModel.objects.filter(offre__source_id=_SOURCE_DEMO_UUID)
+        .order_by("offre__reference")
+        .values_list("offre__reference", "organisme_id")
+    )
+    return list(
+        dict.fromkeys(
+            (reference.removeprefix("DEMO-").rpartition("-")[0], organisme_id)
+            for reference, organisme_id in recrutements
+        )
+    )
+
+
 def _planifier(
     spec_organisme: SpecOrganisme, fake: Faker, rng: random.Random
 ) -> list[_RecrutementPlan]:

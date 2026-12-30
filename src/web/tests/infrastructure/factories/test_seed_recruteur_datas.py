@@ -184,7 +184,9 @@ class TestSeedRecruteurDatas:
         ) as error:
             call_command("seed", "base", "--force")
 
-        assert "mise run web:db:reset" in str(error.value)
+        message = str(error.value)
+        assert "démo : python manage.py seed demo --force --dry-run" in message
+        assert "mise run web:db:reset, qui efface toute la base" in message
         assert _state() == before
 
     def test_reseed_refuses_an_organisme_with_another_agent(self, db):

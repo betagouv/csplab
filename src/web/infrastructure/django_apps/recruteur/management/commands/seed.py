@@ -5,7 +5,10 @@ from uuid import UUID
 from django.core.management.base import BaseCommand, CommandError
 
 from config.logger_names import LoggerName
-from infrastructure.factories.seed_demo_organisme import seed_demo_organisme
+from infrastructure.factories.seed_demo_organisme import (
+    find_seeded_organismes,
+    seed_demo_organisme,
+)
 from infrastructure.factories.seed_demo_specs import SPECS_DEMO, SpecOrganisme
 from infrastructure.factories.seed_recruteur_datas import seed_recruteur_datas
 from infrastructure.factories.seed_recruteur_volume import seed_recruteur_volume
@@ -16,8 +19,11 @@ _BASE_ERRORS = {
     "production": "Seed refusé en production (SCALEWAY_ENV=prod).",
     "foreign_data": (
         "Seed refusé : les organismes du seed portent {nb_recrutements} "
-        "recrutement(s) et {nb_agents} agent(s) qui ne viennent pas du seed. "
-        "En local, repartir d'une base vide : mise run web:db:reset"
+        "recrutement(s) et {nb_agents} agent(s) qui ne viennent pas du seed.\n"
+        "Pour remettre à zéro les données de démo : "
+        "python manage.py seed demo --force --dry-run, puis sans --dry-run.\n"
+        "Pour repartir d'une base locale vide : mise run web:db:reset, "
+        "qui efface toute la base."
     ),
 }
 _VOLUME_ERRORS = {
@@ -100,9 +106,11 @@ class Command(BaseCommand):
             "--organisme",
             type=_demo_target,
             action="append",
-            required=True,
             metavar="CLE=UUID",
-            help="Spécification de démo et organisme qui la reçoit. Répétable.",
+            help=(
+                "Spécification de démo et organisme qui la reçoit. Répétable. "
+                "Sans cette option, --force reprend les organismes déjà semés."
+            ),
         )
         demo.add_argument(
             "--force",
@@ -154,14 +162,39 @@ class Command(BaseCommand):
         )
 
     def _seed_demo(self, options):
+        if not options["organisme"] and not options["force"]:
+            raise CommandError(
+                "Préciser --organisme CLE=UUID, ou --force pour reprendre les "
+                "organismes déjà semés."
+            )
         context = seed_demo_organisme(
-            options["organisme"], force=options["force"], dry_run=options["dry_run"]
+            options["organisme"] or self._seeded_targets(),
+            force=options["force"],
+            dry_run=options["dry_run"],
         )
         _raise_on_error(context, _DEMO_ERRORS)
         if options["dry_run"]:
             self.stdout.write("Simulation (--dry-run) : aucune écriture.")
         for result in context["organismes"]:
             self._write_organisme(result)
+
+    def _seeded_targets(self) -> list[tuple[UUID, SpecOrganisme]]:
+        targets = []
+        for cle, organisme_id in find_seeded_organismes():
+            if cle in SPECS_DEMO:
+                targets.append((organisme_id, SPECS_DEMO[cle]))
+            else:
+                self.stdout.write(
+                    self.style.WARNING(
+                        f"Clé {cle} absente du jeu de démo : organisme "
+                        f"{organisme_id} laissé tel quel."
+                    )
+                )
+        if not targets:
+            raise CommandError(
+                "Aucun organisme à reprendre : préciser --organisme CLE=UUID."
+            )
+        return targets
 
     def _write_organisme(self, result):
         self.stdout.write(f"== {result['cle']} ({result['organisme_id']})")
