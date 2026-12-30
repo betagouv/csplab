@@ -17,7 +17,7 @@ const RECHERCHES = [
     <EnTetePage
       titre="Recherches sauvegardées"
       introduction="Retrouvez vos recherches et recevez une alerte quand de nouvelles offres correspondent."
-      :action="{ label: 'Créer une recherche', icon: 'ri:add-line' }"
+      action="Créer une recherche"
     />
 
     <ul class="recherches__liste">

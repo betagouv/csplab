@@ -19,8 +19,8 @@ et savoir quels composants ont été créés.
 - Nouveau `shared/EnTetePage.vue` : titre, introduction et action de page facultative, posé sur
   Suivi des opportunités, Recherches sauvegardées, Outils de carrière et Profil. Mêmes tailles
   (titre 28 puis 32 px, introduction 16 puis 14 px), même position, 24 px avant le contenu.
-  Action de page : un seul style, bouton secondaire taille moyenne avec icône à gauche
-  (« Trouver une offre » était tertiaire grand format, « Créer une recherche » secondaire).
+  Action de page : un seul style, bouton tertiaire petite taille sans picto (choix d'Alice ;
+  « Trouver une offre » était tertiaire grand format, « Créer une recherche » secondaire).
 - Voir un document : bouton tertiaire « Voir » avec l'œil partout (le récapitulatif avait
   « Aperçu » en secondaire, l'onglet Documents « Voir » en tertiaire).
 - Laissé tel quel, structure différente : « Nouveau message » en icône seule dans la liste des

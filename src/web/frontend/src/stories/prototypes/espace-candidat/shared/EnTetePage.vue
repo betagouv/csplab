@@ -4,11 +4,11 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 // En-tête commun aux pages de l'espace candidat (Alice, 30/12/2026 : « une vraie harmonie entre
 // les pages ») : titre, introduction et, au besoin, une action à droite. Mêmes tailles partout
 // (titre 28 px sur téléphone, 32 px sur ordinateur ; introduction 16 px puis 14 px) et un seul
-// style d'action de page : bouton secondaire, taille moyenne, avec icône à gauche.
+// style d'action de page : bouton tertiaire, petite taille, sans picto (Alice, 30/12/2026).
 defineProps<{
   titre: string
   introduction?: string
-  action?: { label: string, icon: string }
+  action?: string
 }>()
 const emit = defineEmits<{ action: [] }>()
 </script>
@@ -22,10 +22,9 @@ const emit = defineEmits<{ action: [] }>()
       <CspButton
         v-if="action"
         class="en-tete-page__action"
-        variant="secondary"
-        :label="action.label"
-        :icon="action.icon"
-        is-icon-left
+        variant="tertiary"
+        size="sm"
+        :label="action"
         @click="emit('action')"
       />
     </div>

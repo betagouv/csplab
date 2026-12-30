@@ -64,7 +64,7 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
     <EnTetePage
       :titre="TITRE"
       introduction="Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs."
-      :action="ordinateur ? { label: 'Trouver une offre', icon: 'ri:search-line' } : undefined"
+      :action="ordinateur ? 'Trouver une offre' : undefined"
     />
 
     <EncartConversations
