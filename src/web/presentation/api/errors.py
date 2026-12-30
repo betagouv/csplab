@@ -21,6 +21,7 @@ from domain.identite.errors.organisme_permission_errors import (
     OrganismeInaccessible,
     OrganismePermissionError,
 )
+from domain.recruteur.errors.note_errors import NoteIntrouvable
 from domain.recruteur.errors.organisme_agent_errors import (
     AgentDejaRattache,
     AgentNonRattache,
@@ -36,6 +37,13 @@ from domain.recruteur.errors.recrutement_errors import (
     RecrutementEtapeInexistante,
     RecrutementInexistant,
     SupressionEtapeImpossible,
+)
+from domain.recruteur.errors.tag_errors import (
+    TagAlreadyOnNote,
+    TagCategoryMismatch,
+    TagNotFound,
+    TagNotOnNote,
+    TagOrganismeMismatch,
 )
 from infrastructure.authentication.session_authentication import CsrfFailed
 
@@ -63,6 +71,7 @@ class ErrorCode(StrEnum):
     ETAPE_HAS_CANDIDATURES = "etape_has_candidatures"
     UNKNOWN_ETAPE = "unknown_etape"
     MOTIF_REFUS_REQUIRED = "motif_refus_required"
+    TAG_ALREADY_ASSIGNED = "tag_already_assigned"
 
 
 @dataclass(frozen=True)
@@ -136,9 +145,23 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (SupressionEtapeImpossible, 400, ErrorCode.ETAPE_HAS_CANDIDATURES),
     (RecrutementEtapeInexistante, 400, ErrorCode.UNKNOWN_ETAPE),
     (MotifRefusRequis, 400, ErrorCode.MOTIF_REFUS_REQUIRED),
+    (NoteIntrouvable, 404, ErrorCode.NOT_FOUND),
+    (TagNotFound, 404, ErrorCode.NOT_FOUND),
+    (TagNotOnNote, 404, ErrorCode.NOT_FOUND),
+    (TagOrganismeMismatch, 404, ErrorCode.NOT_FOUND),
+    (TagAlreadyOnNote, 409, ErrorCode.TAG_ALREADY_ASSIGNED),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
     (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
+)
+
+
+_FIELD_BY_EXCEPTION: tuple[tuple[type[Exception], str, str], ...] = (
+    (
+        TagCategoryMismatch,
+        "tag_uuid",
+        "Cette étiquette ne peut pas être posée ici.",
+    ),
 )
 
 
@@ -165,6 +188,7 @@ _FIXED_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.MOTIF_REFUS_REQUIRED: (
         "Un motif de refus est obligatoire pour cette étape."
     ),
+    ErrorCode.TAG_ALREADY_ASSIGNED: "Cette étiquette est déjà posée.",
 }
 
 
@@ -173,6 +197,10 @@ def _message(code: ErrorCode, text: str) -> str:
 
 
 def ats_error_for(exc: Exception) -> AtsError | None:
+    for exception_type, field, text in _FIELD_BY_EXCEPTION:
+        if isinstance(exc, exception_type):
+            exc = DRFValidationError({field: [text]})
+            break
     if isinstance(exc, DRFValidationError):
         fields = _fields(exc)
         flat = DRFValidationError(fields) if isinstance(exc.detail, dict) else exc

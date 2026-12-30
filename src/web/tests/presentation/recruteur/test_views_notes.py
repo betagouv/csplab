@@ -79,6 +79,9 @@ NOMBRE_REQUETES_VISIBILITE_ATTENDU = (
 )
 
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+
+
 def _notes_url(organisme_id, recrutement_id, candidature_id) -> str:
     return reverse(
         "recruteur:candidature_notes",
@@ -187,6 +190,8 @@ class TestCandidatureNotesView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["message"]
 
     def test_returns_persisted_notes(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -585,7 +590,7 @@ class TestCandidatureNoteDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert NoteModel.objects.get(pk=note.pk).message == note.message
         assert not AuditLogModel.objects.exists()
 
@@ -602,6 +607,8 @@ class TestCandidatureNoteDetailView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["message"]
 
     def test_patch_unknown_note(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -615,6 +622,8 @@ class TestCandidatureNoteDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+        assert not AuditLogModel.objects.exists()
 
     def test_patch_note_of_another_author(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -940,7 +949,7 @@ class TestCandidatureNoteVisibiliteView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert NoteModel.objects.get(pk=note.pk).est_privee == note.est_privee
         assert not AuditLogModel.objects.exists()
 
@@ -957,7 +966,8 @@ class TestCandidatureNoteVisibiliteView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "est_privee" in response.json()
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["est_privee"]
 
     def test_note_of_another_author_is_not_found(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (

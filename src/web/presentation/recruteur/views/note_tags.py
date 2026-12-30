@@ -7,35 +7,9 @@ from rest_framework.response import Response
 
 from application.recruteur.services.add_note_tag import add_note_tag
 from application.recruteur.services.remove_note_tag import remove_note_tag
-from domain.recruteur.errors.tag_errors import (
-    TagAlreadyOnNote,
-    TagCategoryMismatch,
-    TagNotFound,
-    TagNotOnNote,
-    TagOrganismeMismatch,
-)
-from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.api.serializers import ApiErrorSerializer
 from presentation.recruteur.serializers import AddTagSerializer
 from presentation.recruteur.views.notes import NoteBaseView
-
-
-class NoteTagBaseView(NoteBaseView):
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(exc, TagCategoryMismatch):
-            return Response(
-                {"tag_uuid": [str(exc)]}, status=status.HTTP_400_BAD_REQUEST
-            )
-        if isinstance(exc, (TagNotFound, TagNotOnNote, TagOrganismeMismatch)):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        if isinstance(exc, TagAlreadyOnNote):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_409_CONFLICT,
-            )
-        return super().handle_exception(exc)
 
 
 @extend_schema_view(
@@ -43,18 +17,10 @@ class NoteTagBaseView(NoteBaseView):
         summary="Poser une étiquette sur une note d'une candidature",
         tags=["recruteur"],
         request=AddTagSerializer,
-        responses={
-            **generic_response_format,
-            201: None,
-            400: {
-                "type": "object",
-                "additionalProperties": {"type": "array", "items": {"type": "string"}},
-            },
-            409: GenericErrorSerializer,
-        },
+        responses={201: None, 409: ApiErrorSerializer},
     ),
 )
-class CandidatureNoteTagsView(NoteTagBaseView):
+class CandidatureNoteTagsView(NoteBaseView):
     def post(
         self,
         request: Request,
@@ -64,8 +30,7 @@ class CandidatureNoteTagsView(NoteTagBaseView):
         note_uuid: UUID,
     ) -> Response:
         serializer = AddTagSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         add_note_tag(
             organisme_id=organisme_uuid,
@@ -82,13 +47,10 @@ class CandidatureNoteTagsView(NoteTagBaseView):
     delete=extend_schema(
         summary="Retirer une étiquette d'une note d'une candidature",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            204: None,
-        },
+        responses={204: None},
     ),
 )
-class CandidatureNoteTagDetailView(NoteTagBaseView):
+class CandidatureNoteTagDetailView(NoteBaseView):
     def delete(
         self,
         request: Request,

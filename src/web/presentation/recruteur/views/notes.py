@@ -1,17 +1,13 @@
 from uuid import UUID
 
 from django.db.models import QuerySet
-from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import exceptions, status
+from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from application.recruteur.errors.application_errors_recruteur import (
-    CandidatureInaccessible,
-)
 from application.recruteur.services.create_note import create_note
 from application.recruteur.services.delete_note import delete_note
 from application.recruteur.services.list_notes import (
@@ -22,14 +18,8 @@ from application.recruteur.services.update_note import update_note
 from application.recruteur.services.update_note_visibility import (
     update_note_visibility,
 )
-from domain.recruteur.errors.note_errors import NoteIntrouvable
 from infrastructure.django_apps.recruteur.models.note import NoteModel
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import (
-    GenericErrorSerializer,
-    TokenErrorSerializer,
-    generic_response_format,
-)
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.commons.conditional_get import NoStoreMixin
 from presentation.commons.pagination import TaillePageNumberPagination
 from presentation.recruteur.serializers import (
@@ -39,53 +29,23 @@ from presentation.recruteur.serializers import (
     NoteVisibiliteSerializer,
     UpdateNoteSerializer,
 )
-from presentation.recruteur.views.candidature_inaccessible import (
-    candidature_inaccessible_response,
-)
 
 
-class NoteBaseView(SessionApiMixin, APIView):
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(exc, CandidatureInaccessible):
-            return candidature_inaccessible_response()
-        if isinstance(exc, NoteIntrouvable):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        if isinstance(exc, (exceptions.APIException, Http404)):
-            return super().handle_exception(exc)
-        # TODO: log the exception before returning the 500 (#1618), it is silent today
-        return Response(
-            GenericErrorSerializer({"error": "Unexpected error"}).data,
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+class NoteBaseView(AtsErrorsMixin, SessionApiMixin, APIView):
+    pass
 
 
 @extend_schema_view(
     get=extend_schema(
         summary="Liste des notes d'une candidature",
         tags=["recruteur"],
-        responses={
-            200: NoteSerializer(many=True),
-            401: TokenErrorSerializer,
-            403: GenericErrorSerializer,
-            404: GenericErrorSerializer,
-            500: GenericErrorSerializer,
-        },
+        responses={200: NoteSerializer(many=True)},
     ),
     post=extend_schema(
         summary="Ajouter une note à une candidature",
         tags=["recruteur"],
         request=CreateNoteSerializer,
-        responses={
-            201: NoteDetailSerializer,
-            400: GenericErrorSerializer,
-            401: TokenErrorSerializer,
-            403: GenericErrorSerializer,
-            404: GenericErrorSerializer,
-            500: GenericErrorSerializer,
-        },
+        responses={201: NoteDetailSerializer},
     ),
 )
 class CandidatureNotesView(NoStoreMixin, NoteBaseView, ListAPIView):
@@ -116,8 +76,7 @@ class CandidatureNotesView(NoStoreMixin, NoteBaseView, ListAPIView):
         candidature_uuid: UUID,
     ) -> Response:
         serializer = CreateNoteSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         note = create_note(
             organisme_id=organisme_uuid,
@@ -137,24 +96,12 @@ class CandidatureNotesView(NoStoreMixin, NoteBaseView, ListAPIView):
         summary="Modifier une note d'une candidature",
         tags=["recruteur"],
         request=UpdateNoteSerializer,
-        responses={
-            200: NoteDetailSerializer,
-            400: GenericErrorSerializer,
-            403: GenericErrorSerializer,
-            404: GenericErrorSerializer,
-            500: GenericErrorSerializer,
-        },
+        responses={200: NoteDetailSerializer},
     ),
     delete=extend_schema(
         summary="Supprimer une note d'une candidature",
         tags=["recruteur"],
-        responses={
-            204: None,
-            401: TokenErrorSerializer,
-            403: GenericErrorSerializer,
-            404: GenericErrorSerializer,
-            500: GenericErrorSerializer,
-        },
+        responses={204: None},
     ),
 )
 class CandidatureNoteDetailView(NoteBaseView):
@@ -167,8 +114,7 @@ class CandidatureNoteDetailView(NoteBaseView):
         note_uuid: UUID,
     ) -> Response:
         serializer = UpdateNoteSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         note = update_note(
             organisme_id=organisme_uuid,
@@ -203,14 +149,7 @@ class CandidatureNoteDetailView(NoteBaseView):
         summary="Modifier la visibilité d'une note d'une candidature",
         tags=["recruteur"],
         request=NoteVisibiliteSerializer,
-        responses={
-            **generic_response_format,
-            200: NoteDetailSerializer,
-            400: {
-                "type": "object",
-                "additionalProperties": {"type": "array", "items": {"type": "string"}},
-            },
-        },
+        responses={200: NoteDetailSerializer},
     ),
 )
 class CandidatureNoteVisibiliteView(NoteBaseView):
@@ -223,8 +162,7 @@ class CandidatureNoteVisibiliteView(NoteBaseView):
         note_uuid: UUID,
     ) -> Response:
         serializer = NoteVisibiliteSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         note = update_note_visibility(
             organisme_id=organisme_uuid,

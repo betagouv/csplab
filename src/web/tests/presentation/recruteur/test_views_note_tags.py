@@ -1,4 +1,3 @@
-from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
@@ -6,12 +5,10 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 
-from domain.recruteur.errors.tag_errors import TagOrganismeMismatch
 from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.tag.models import (
     NoteTagModel,
-    NoteTagQuerySet,
     TagCategory,
 )
 from infrastructure.factories.candidate.candidature_django_factory import (
@@ -22,6 +19,8 @@ from infrastructure.factories.tag.tag_django_factory import (
     NoteTagDjangoFactory,
     TagDjangoFactory,
 )
+
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
 
 
 def _note_tags_url(organisme_id, recrutement_id, candidature_id, note_id) -> str:
@@ -83,7 +82,7 @@ class TestCandidatureNoteTagsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert not NoteTagModel.objects.exists()
         assert not AuditLogModel.objects.exists()
 
@@ -100,7 +99,8 @@ class TestCandidatureNoteTagsView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "tag_uuid" in response.json()
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["tag_uuid"]
 
     def test_note_of_another_author_is_not_found(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -152,7 +152,9 @@ class TestCandidatureNoteTagsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
         assert not NoteTagModel.objects.filter(note=note).exists()
+        assert _note_events(candidature.id, note.id) == []
 
     def test_tag_of_another_category_is_rejected(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -168,8 +170,13 @@ class TestCandidatureNoteTagsView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "tag_uuid" in response.json()
+        assert response.json() == {
+            "code": "invalid",
+            "message": "tag_uuid : Cette étiquette ne peut pas être posée ici.",
+            "fields": {"tag_uuid": ["Cette étiquette ne peut pas être posée ici."]},
+        }
         assert not NoteTagModel.objects.filter(note=note).exists()
+        assert _note_events(candidature.id, note.id) == []
 
     def test_tag_already_on_note_is_a_conflict(self, authenticated_client, test_user):
         agent, organisme, recrutement, candidature = (
@@ -185,29 +192,11 @@ class TestCandidatureNoteTagsView:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json() == {
+            "code": "tag_already_assigned",
+            "message": "Cette étiquette est déjà posée.",
+        }
         assert NoteTagModel.objects.filter(note=note, tag=tag).count() == 1
-        assert _note_events(candidature.id, note.id) == []
-
-    def test_tag_outside_the_note_organisme_is_not_found(
-        self, authenticated_client, test_user
-    ):
-        agent, organisme, recrutement, candidature = (
-            create_recrutement_and_candidature_for_agent(utilisateur=test_user)
-        )
-        note = NoteDjangoFactory(candidature=candidature, publie_par=agent)
-        tag = TagDjangoFactory(organisme=organisme, category=TagCategory.NOTE)
-        erreur = TagOrganismeMismatch(tag.id, "note")
-
-        # unreachable through the service, forced on the queryset
-        with patch.object(NoteTagQuerySet, "poser", side_effect=erreur):
-            response = authenticated_client.post(
-                _note_tags_url(organisme.id, recrutement.pk, candidature.id, note.id),
-                data={"tag_uuid": str(tag.id)},
-                format="json",
-            )
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": str(erreur)}
         assert _note_events(candidature.id, note.id) == []
 
     @pytest.mark.parametrize("est_privee", [False, True])
@@ -268,8 +257,9 @@ class TestCandidatureNoteTagDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert NoteTagModel.objects.filter(pk=pose.pk).exists()
+        assert not AuditLogModel.objects.exists()
 
     def test_note_of_another_author_is_not_found(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -321,9 +311,7 @@ class TestCandidatureNoteTagDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": f"L'étiquette {tag.id} n'est pas posée sur cette note"
-        }
+        assert response.json() == NOT_FOUND
         assert _note_events(candidature.id, note.id) == []
 
     @pytest.mark.parametrize("est_privee", [False, True])

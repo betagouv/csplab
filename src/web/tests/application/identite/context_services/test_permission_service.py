@@ -149,6 +149,10 @@ ACTIONS_RECRUTEMENT_MASQUEES = [
     PermissionAction.GET_RECRUTEMENT,
     PermissionAction.LIST_RECRUTEMENT_LOGS,
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
+    PermissionAction.LIST_NOTES,
+    PermissionAction.CREATE_NOTE,
+    PermissionAction.UPDATE_NOTE,
+    PermissionAction.DELETE_NOTE,
 ]
 
 
