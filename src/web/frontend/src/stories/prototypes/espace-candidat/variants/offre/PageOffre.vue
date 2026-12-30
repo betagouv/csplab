@@ -6,8 +6,10 @@ import CspCard from '@/components/base/CspCard/CspCard.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspSeparator from '@/components/base/CspSeparator/CspSeparator.vue'
+import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { offrePrincipale } from '../../data/candidatMock'
 import CandidateHeader from '../../shared/CandidateHeader.vue'
+import SectionRepliable from '../../shared/suivi/SectionRepliable.vue'
 
 // `sansEnTete` : la page est affichée sous l'en-tête du site (parcours global du suivi).
 // `modeCandidature` (Alice, 21/12/2026) : « Postuler » sur la plateforme, « Postuler » avec un
@@ -39,6 +41,10 @@ function changerModaleMail(ouverte: boolean) {
 }
 
 const offre = offrePrincipale
+// Téléphone, « mobile first » (Alice, 30/12/2026) : pleine largeur sur fond blanc, employeur sur
+// une ligne, date limite dans les informations clés, description ouverte puis rubriques en
+// accordéons ; le bouton Postuler reste en bas de l'écran.
+const ordinateur = useMediaQuery('(width >= 48em)')
 </script>
 
 <template>
@@ -85,7 +91,18 @@ const offre = offrePrincipale
             <h1 class="page-offre__title">
               {{ offre.intitule }}
             </h1>
-            <p class="page-offre__organisme">
+            <p
+              v-if="!ordinateur"
+              class="page-offre__organisme-ligne"
+            >
+              {{ offre.organisme }}<template v-if="offre.service">
+                · {{ offre.service }}
+              </template>
+            </p>
+            <p
+              v-else
+              class="page-offre__organisme"
+            >
               <CspIcon
                 name="ri:government-line"
                 :size="18"
@@ -119,6 +136,13 @@ const offre = offrePrincipale
                 />
                 {{ offre.remunerationDetail }}
               </li>
+              <li v-if="!ordinateur">
+                <CspIcon
+                  name="ri:calendar-line"
+                  :size="16"
+                />
+                Candidatures jusqu'au {{ offre.dateLimiteCandidature }}
+              </li>
             </ul>
           </div>
 
@@ -127,8 +151,12 @@ const offre = offrePrincipale
             <p>{{ offre.description }}</p>
           </section>
 
-          <section class="page-offre__section">
-            <h2>Vos missions</h2>
+          <SectionRepliable
+            class="page-offre__section"
+            niveau="h2"
+            titre="Vos missions"
+            :repliable="!ordinateur"
+          >
             <ul class="page-offre__list">
               <li
                 v-for="mission in offre.missions"
@@ -137,10 +165,14 @@ const offre = offrePrincipale
                 {{ mission }}
               </li>
             </ul>
-          </section>
+          </SectionRepliable>
 
-          <section class="page-offre__section">
-            <h2>Profil recherché</h2>
+          <SectionRepliable
+            class="page-offre__section"
+            niveau="h2"
+            titre="Profil recherché"
+            :repliable="!ordinateur"
+          >
             <ul class="page-offre__list">
               <li
                 v-for="profil in offre.profilRecherche"
@@ -149,10 +181,14 @@ const offre = offrePrincipale
                 {{ profil }}
               </li>
             </ul>
-          </section>
+          </SectionRepliable>
 
-          <section class="page-offre__section">
-            <h2>Informations pratiques</h2>
+          <SectionRepliable
+            class="page-offre__section"
+            niveau="h2"
+            titre="Informations pratiques"
+            :repliable="!ordinateur"
+          >
             <dl class="page-offre__infos">
               <div
                 v-for="info in offre.informationsPratiques"
@@ -163,10 +199,14 @@ const offre = offrePrincipale
                 <dd>{{ info.valeur }}</dd>
               </div>
             </dl>
-          </section>
+          </SectionRepliable>
 
-          <section class="page-offre__section">
-            <h2>Étapes du recrutement</h2>
+          <SectionRepliable
+            class="page-offre__section"
+            niveau="h2"
+            titre="Étapes du recrutement"
+            :repliable="!ordinateur"
+          >
             <ol class="page-offre__etapes">
               <li
                 v-for="(etape, index) in offre.etapesProcessus"
@@ -176,10 +216,13 @@ const offre = offrePrincipale
                 {{ etape }}
               </li>
             </ol>
-          </section>
+          </SectionRepliable>
         </div>
 
-        <aside class="page-offre__sidebar">
+        <aside
+          v-if="ordinateur"
+          class="page-offre__sidebar"
+        >
           <CspCard class="page-offre__cta-card">
             <template #title>
               Postuler à cette offre
@@ -452,6 +495,18 @@ const offre = offrePrincipale
   font-weight: 500;
 }
 
+.page-offre__organisme-ligne {
+  margin: 0;
+  font-size: var(--csp-font-size-base);
+  line-height: 1.5rem;
+  color: var(--text-default-grey);
+}
+
+.page-offre__content :deep(.section-ouverte__titre) {
+  margin: 0 0 var(--csp-space-3);
+  font-size: 1.125rem;
+}
+
 .page-offre__service {
   color: var(--text-mention-grey);
   font-weight: 400;
@@ -638,6 +693,35 @@ const offre = offrePrincipale
 @include bp.below(bp.$md) {
   .page-offre {
     padding-bottom: 7rem;
+    background-color: var(--background-default-grey);
+  }
+
+  .page-offre__main {
+    padding: var(--csp-space-4);
+  }
+
+  .page-offre__content {
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .page-offre__breadcrumb {
+    margin-bottom: var(--csp-space-4);
+  }
+
+  .page-offre__header {
+    padding-bottom: var(--csp-space-4);
+    margin-bottom: var(--csp-space-4);
+  }
+
+  .page-offre__meta {
+    flex-direction: column;
+    gap: var(--csp-space-2);
+  }
+
+  .page-offre__section.section-repliable {
+    margin-bottom: 0;
   }
 
   .page-offre__sidebar {

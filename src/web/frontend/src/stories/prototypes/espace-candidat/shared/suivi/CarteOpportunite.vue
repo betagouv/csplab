@@ -175,11 +175,30 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
   margin: var(--csp-space-3) 0 0;
 }
 
-// Téléphone : la date toujours sous l'étiquette, quelle que soit sa longueur.
+// Téléphone, « mobile first » (Alice, 30/12/2026) : intitulé d'abord, employeur dessous, état
+// et date sur une ligne, pas de flèche (toute la carte s'ouvre), conversations non lues dans la
+// carte, sans bande séparée.
 @include bp.below(bp.$md) {
+  .carte__principal .carte__intitule {
+    order: -1;
+  }
+
+  .carte__principal .carte__organisme {
+    color: var(--text-mention-grey);
+  }
+
   .carte__statut {
-    flex-direction: column;
-    align-items: flex-start;
+    margin-top: var(--csp-space-2);
+  }
+
+  .carte__chevron {
+    display: none;
+  }
+
+  .carte--candidature .carte__messages {
+    padding: 0 var(--csp-space-3) var(--csp-space-4);
+    border-top: none;
+    margin-top: calc(-1 * var(--csp-space-2));
   }
 }
 

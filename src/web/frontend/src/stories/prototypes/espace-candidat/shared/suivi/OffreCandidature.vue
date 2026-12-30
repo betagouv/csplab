@@ -5,15 +5,20 @@ import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import CspSeparator from '@/components/base/CspSeparator/CspSeparator.vue'
+import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { detailOffre } from '../../data/suiviMock'
+import SectionRepliable from './SectionRepliable.vue'
 
 // Onglet Offre (demande d'Alice, 19/12/2026) : titre « Détail de l'offre » avec le lien vers
 // l'offre publiée à droite, métadonnées, séparateur, puis les rubriques de l'aperçu candidat du
 // proto création d'offre. Sans « Pour candidater » ni bouton « Je candidate » : la candidature est faite.
+// Téléphone, « mobile first » (Alice, 30/12/2026) : sans titre ni employeur répétés, lieu et date
+// limite, rubriques en accordéons fermés, lien vers l'offre publiée à la fin.
 const props = defineProps<{ opportunite: Opportunite }>()
+const ordinateur = useMediaQuery('(width >= 48em)')
 const offre = computed(() => detailOffre(props.opportunite))
 const meta = computed<CspMetaItem[]>(() => [
-  { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
+  ...(ordinateur.value ? [{ label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' }] : []),
   { label: offre.value.lieu, icon: 'ri:map-pin-line', srLabel: 'Lieu' },
   { label: `Date limite de candidature : ${offre.value.dateLimite}`, icon: 'ri:calendar-line', srLabel: 'Date limite' },
 ])
@@ -22,7 +27,10 @@ const meta = computed<CspMetaItem[]>(() => [
 <template>
   <article class="offre">
     <header class="offre__entete">
-      <div class="offre__ligne-titre">
+      <div
+        v-if="ordinateur"
+        class="offre__ligne-titre"
+      >
         <h2 class="offre__titre">
           Détail de l’offre
         </h2>
@@ -40,15 +48,17 @@ const meta = computed<CspMetaItem[]>(() => [
       <CspMetaList :items="meta" />
     </header>
 
-    <CspSeparator />
+    <CspSeparator v-if="ordinateur" />
 
     <div class="offre__detail">
       <p class="offre__intro">
         {{ offre.presentation }}
       </p>
 
-      <section>
-        <h3>Vos missions</h3>
+      <SectionRepliable
+        titre="Vos missions"
+        :repliable="!ordinateur"
+      >
         <ul>
           <li
             v-for="mission in offre.missions"
@@ -57,10 +67,12 @@ const meta = computed<CspMetaItem[]>(() => [
             {{ mission }}
           </li>
         </ul>
-      </section>
+      </SectionRepliable>
 
-      <section>
-        <h3>Votre profil</h3>
+      <SectionRepliable
+        titre="Votre profil"
+        :repliable="!ordinateur"
+      >
         <p>{{ offre.profil }}</p>
         <p>{{ offre.criteres }}</p>
         <p class="offre__petit-titre">
@@ -74,18 +86,33 @@ const meta = computed<CspMetaItem[]>(() => [
             {{ c.nom }} — {{ c.niveau }}
           </li>
         </ul>
-      </section>
+      </SectionRepliable>
 
-      <section>
-        <h3>Conditions</h3>
+      <SectionRepliable
+        titre="Conditions"
+        :repliable="!ordinateur"
+      >
         <p
           v-for="condition in offre.conditions"
           :key="condition"
         >
           {{ condition }}
         </p>
-      </section>
+      </SectionRepliable>
     </div>
+
+    <CspButton
+      v-if="!ordinateur"
+      class="offre__lien-bas"
+      as="a"
+      :href="offre.lien"
+      target="_blank"
+      rel="noopener"
+      variant="tertiary-no-outline"
+      size="sm"
+      icon="ri:external-link-line"
+      label="Voir l’offre sur Choisir le service public"
+    />
   </article>
 </template>
 
@@ -138,6 +165,14 @@ const meta = computed<CspMetaItem[]>(() => [
     padding-left: var(--csp-space-6);
     list-style: disc;
   }
+}
+
+.offre__detail :deep(.section-repliable ul) {
+  margin-bottom: 0;
+}
+
+.offre__lien-bas {
+  align-self: flex-start;
 }
 
 .offre__intro {

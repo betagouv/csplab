@@ -43,6 +43,12 @@ const onglet = defineModel<OngletCandidature>('onglet', { default: 'offre' })
 const selection = ref(props.conversation ?? '')
 
 const statut = computed(() => badgeCandidature(props.opportunite))
+// Téléphone (Alice, 30/12/2026) : employeur et date sur une ligne, sans le badge d'état, déjà dit
+// par l'indicateur au-dessus des onglets.
+const resume = computed(() => [
+  props.opportunite.organisme,
+  props.opportunite.deposeeLe ? `déposée le ${formaterDateLongue(props.opportunite.deposeeLe)}` : '',
+].filter(Boolean).join(' · '))
 const meta = computed<CspMetaItem[]>(() => [
   { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
   {
@@ -97,14 +103,23 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
           name="ri:arrow-left-line"
           :size="16"
         />
-        Retour à mes candidatures
+        {{ ordinateur ? 'Retour à mes candidatures' : 'Retour' }}
       </button>
 
       <header class="onglets__entete">
         <h1 class="onglets__titre">
           {{ opportunite.intitule }}
         </h1>
-        <div class="onglets__sous-titre">
+        <p
+          v-if="!ordinateur"
+          class="onglets__resume"
+        >
+          {{ resume }}
+        </p>
+        <div
+          v-else
+          class="onglets__sous-titre"
+        >
           <CspBadge
             :label="statut.label"
             :type="statut.ton"
@@ -227,6 +242,13 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
   font-weight: var(--csp-font-weight-bold);
   line-height: 2.25rem;
   color: var(--text-title-grey);
+}
+
+.onglets__resume {
+  margin: 0;
+  font-size: var(--csp-font-size-base);
+  line-height: 1.5rem;
+  color: var(--text-mention-grey);
 }
 
 .onglets__sous-titre {

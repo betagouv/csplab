@@ -11,6 +11,17 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+
+## 30/12/2026 — Suivi, candidature et offre allégés sur téléphone
+
+Demande d'Alice : les pages de suivi et d'offre « font très chargées et pas très mobile first ». Sur ordinateur, rien ne change.
+
+- Suivi : titre sans introduction ; « N conversations non lues » sur une ligne fine (trie par non lues) ; puces filtrantes (`CspTagGroup` + `CspTag selectable`) à la place des onglets ; « 7 opportunités » et « Trier » (`CspDropdownMenu`) sur une ligne.
+- Cartes : intitulé d'abord, employeur dessous, état et date sur une ligne, plus de flèche, conversations non lues dans la carte sans bande séparée.
+- Détail de candidature : « Retour », titre, « employeur · déposée le … » sur une ligne, sans le badge d'état (déjà dans l'indicateur). Onglet Offre : lieu et date limite, présentation, rubriques en accordéons fermés, lien vers l'offre publiée à la fin.
+- Page offre : pleine largeur sur fond blanc, employeur et direction sur une ligne, date limite dans les informations clés, description ouverte puis rubriques en accordéons ; Postuler reste collé en bas.
+- Nouveau composant du prototype : `shared/suivi/SectionRepliable.vue` (accordéon fermé sur téléphone, section ouverte sur ordinateur). Manque design system : pas de `CspAccordion`, à prévoir.
+
 ## Burger, « Nos offres » et déconnexion (30 décembre 2026)
 
 - Burger : les sous-menus sont toujours ouverts sous un intitulé de groupe en gras, sans flèche
