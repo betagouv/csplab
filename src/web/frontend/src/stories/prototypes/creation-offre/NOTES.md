@@ -62,7 +62,7 @@ Clé de session `csplab-proto-offre-autorisation-v12`. Offres : `OFF-2026-0151` 
 
 ### 30/12/2026 (Alice, proposition sur la branche `proto/creation-offre-vues`)
 
-- Une vue par état de l'offre, à l'état de proposition : en préparation sans demande envoyée, l'offre s'ouvre toujours dans le formulaire à étapes (première étape incomplète, sinon « Aperçu et publication ») ; publiée ou demande envoyée (en attente, correction demandée, autorisée, refusée), dans la vue de l'offre (`enFormulaire`, `aiguiller`, `suivi.ts`). « Compléter l'annonce » ouvre le premier bloc à remplir sur place. La publication passe toujours par « Aperçu et publication ». Le formulaire n'a ni menu « … » (Dupliquer, Supprimer le brouillon) ni historique.
+- Une vue par état de l'offre, à l'état de proposition : en préparation sans demande envoyée, l'offre s'ouvre toujours dans le formulaire à étapes (première étape incomplète, sinon « Aperçu et publication ») ; publiée ou demande envoyée (en attente, correction demandée, autorisée, refusée), dans la vue de l'offre (`enFormulaire`, `aiguiller`, `suivi.ts`). « Compléter l'annonce » ouvre le premier bloc à remplir sur place. La publication passe toujours par « Aperçu et publication ». Pas de menu « … » dans le formulaire : Dupliquer et Supprimer le brouillon restent dans la liste « En préparation », ça suffit (Alice). Pas d'historique dans le formulaire.
 
 ### 30/12/2026 (Alice, branche `proto/creation-offre-suite`)
 
