@@ -13,6 +13,7 @@
 
 - `mise run web:seed` charge un jeu de démonstration de l'espace recruteur, s'il est absent. `mise run web:seed -- --force` le supprime et le recrée, et `mise run web:db:reset` recrée toute la base avec ce jeu.
 - `mise run web:seed:volume` y ajoute plusieurs centaines de candidatures, pour essayer la pagination, les filtres et le défilement du kanban.
+- `mise run web:news:examples` dépose dans RustFS les actualités d'exemple du [contrat d'échange](../../libs/referentiel/README.md#contrat-des-actualités), puis les lit dans la base du web. En local, la lecture toutes les 5 minutes ne tourne pas : relancer cette tâche pour lire à nouveau.
 - `mise run web:db:restore -- --from demo` remplace la base par la dernière sauvegarde de la démo. Avec `--from prod`, elle contient des données personnelles de candidats.
 - Sans `--from`, la même tâche reprend la sauvegarde la plus récente de `dumps/web/`, ou le fichier donné après `--`.
 
