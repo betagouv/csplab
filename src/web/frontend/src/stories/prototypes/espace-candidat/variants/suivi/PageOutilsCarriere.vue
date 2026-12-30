@@ -2,7 +2,8 @@
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 // Outils de carrière (Alice, 30/12/2026) : rubrique de l'accueil connecté. Reprend les deux
-// outils de sa maquette « Accueil espace candidat » ; ils ne mènent nulle part dans le prototype.
+// outils de sa maquette « Accueil espace candidat », les uns sous les autres (Alice, 30/12/2026) ;
+// ils ne mènent nulle part dans le prototype.
 const OUTILS = [
   { id: 'cv', titre: 'Analyse de CV', texte: 'Faites analyser votre CV pour découvrir les métiers du service public qui vous correspondent.', icon: 'ri:file-user-line' },
   { id: 'conseils', titre: 'Conseils aux candidats', texte: 'Retrouvez des conseils pratiques pour préparer votre candidature.', icon: 'ri:lightbulb-line' },
@@ -47,8 +48,6 @@ const OUTILS = [
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/breakpoints' as bp;
-
 .outils {
   display: flex;
   flex-direction: column;
@@ -123,11 +122,5 @@ const OUTILS = [
   font-size: var(--csp-font-size-base);
   line-height: 1.5rem;
   color: var(--text-default-grey);
-}
-
-@include bp.from(bp.$md) {
-  .outils__liste {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 </style>
