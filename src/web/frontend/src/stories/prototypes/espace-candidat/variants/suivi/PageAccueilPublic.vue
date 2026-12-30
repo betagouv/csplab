@@ -5,33 +5,12 @@ import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
-import ListeLiens from '../../shared/suivi/ListeLiens.vue'
-
-// `rubriques` (Alice, 30/12/2026) : sur téléphone, connecté ou non, les rubriques du site sont
-// listées sous la recherche, comme le menu principal sur ordinateur.
-defineProps<{ rubriques?: boolean }>()
 
 // Accueil de Choisir le service public, déconnecté : point de départ du proto complet
 // (demande d'Alice, 19/12/2026). Reprend la structure de l'accueil en ligne : accroche,
 // recherche d'offres, actualités, encart étudiants. Les images sont remplacées par des aplats.
 // « Rechercher » mène à la page offre du proto.
 const emit = defineEmits<{ rechercher: [] }>()
-
-const RUBRIQUES = [
-  {
-    id: 'decouvrir',
-    label: 'Découvrir le service public',
-    icon: 'ri:compass-3-line',
-    enfants: [
-      { id: 'concours', label: 'Concours' },
-      { id: 'metiers', label: 'Métiers' },
-      { id: 'boite-a-outils', label: 'Boîte à outils' },
-    ],
-  },
-  { id: 'employeurs', label: 'Employeurs', icon: 'ri:building-line' },
-  { id: 'territoires', label: 'Territoires', icon: 'ri:map-pin-line' },
-  { id: 'actualites', label: 'Actualités', icon: 'ri:newspaper-line' },
-]
 
 const motCle = ref('')
 const lieu = ref<string>()
@@ -110,16 +89,6 @@ const actualites = [
       </div>
     </section>
 
-    <div
-      v-if="rubriques"
-      class="accueil__conteneur accueil__rubriques"
-    >
-      <ListeLiens
-        titre="Explorer le site"
-        :liens="RUBRIQUES"
-      />
-    </div>
-
     <section class="accueil__actualites">
       <div class="accueil__conteneur">
         <h2 class="accueil__titre-section">
@@ -183,11 +152,6 @@ const actualites = [
 
 <style scoped lang="scss">
 @use '@/styles/breakpoints' as bp;
-
-.accueil__rubriques {
-  padding-top: var(--csp-space-6);
-  padding-bottom: var(--csp-space-2);
-}
 
 .accueil {
   display: flex;

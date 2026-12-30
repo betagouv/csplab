@@ -207,7 +207,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         />
         <PageAccueilPublic
           v-else-if="pagePublique === 'accueil'"
-          :rubriques="!ordinateur"
           @rechercher="allerPublique('offre')"
         />
         <template v-else>

@@ -1,16 +1,20 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import logoChoisir from '../../assets/choisir-le-service-public.svg'
 import devise from '../../assets/devise.svg'
 import marianne from '../../assets/marianne.svg'
+import ListeLiens from './ListeLiens.vue'
 
 // L'accueil de l'espace candidat est le suivi des opportunités (Alice, 19/12/2026).
-// Bouton de l'en-tête (Alice, 30/12/2026) : « Se connecter » déconnecté ; « Mon espace candidat »
-// connecté, avec un menu : Suivi des opportunités (l'accueil connecté), Recherches sauvegardées
-// et Se déconnecter. « Tableau de bord » retiré : il menait au même écran que le suivi. Sur téléphone, le menu du bas fait ce travail.
+// Bouton de l'en-tête (Alice, 30/12/2026) : « Se connecter » déconnecté ; « Espace candidat »
+// connecté, avec un menu : Suivi des opportunités, Recherches sauvegardées (les alertes) et Se
+// déconnecter. Sur téléphone, un menu burger reprend le menu principal du site, sauf « Offres »
+// qui est dans le menu flottant du bas. Sur téléphone, le menu du bas fait ce travail.
 // `actif` : entrée du menu principal en surbrillance (« Offres » sur l'offre, Alice 19/12/2026).
 const props = withDefaults(defineProps<{ connecte?: boolean, nom?: string, actif?: 'accueil' | 'offres' }>(), { actif: 'accueil' })
 const emit = defineEmits<{
@@ -31,6 +35,23 @@ const menuEspace = [
   },
   { items: [{ label: 'Se déconnecter', icon: 'ri:logout-box-r-line', onSelect: () => emit('deconnexion') }] },
 ]
+
+const RUBRIQUES = [
+  {
+    id: 'decouvrir',
+    label: 'Découvrir le service public',
+    icon: 'ri:compass-3-line',
+    enfants: [
+      { id: 'concours', label: 'Concours' },
+      { id: 'metiers', label: 'Métiers' },
+      { id: 'boite-a-outils', label: 'Boîte à outils' },
+    ],
+  },
+  { id: 'employeurs', label: 'Employeurs', icon: 'ri:building-line' },
+  { id: 'territoires', label: 'Territoires', icon: 'ri:map-pin-line' },
+  { id: 'actualites', label: 'Actualités', icon: 'ri:newspaper-line' },
+]
+const burger = ref(false)
 
 // Sous-menu de « Découvrir le service public » (Alice, 30/12/2026) ; les entrées ne mènent nulle
 // part dans le prototype.
@@ -68,13 +89,35 @@ const entrees = [
           <span class="en-tete__mobile-sous-titre">Espace candidat</span>
         </span>
       </div>
-      <CspButton
-        v-if="!props.connecte"
-        variant="secondary"
-        size="sm"
-        label="Se connecter"
-        @click="emit('espace')"
-      />
+      <div class="en-tete__mobile-actions">
+        <CspButton
+          v-if="!props.connecte"
+          variant="secondary"
+          size="sm"
+          label="Se connecter"
+          @click="emit('espace')"
+        />
+        <CspDrawer
+          v-model:open="burger"
+          title="Menu"
+          side="right"
+          size="full"
+        >
+          <template #trigger>
+            <CspButton
+              variant="tertiary-no-outline"
+              size="sm"
+              icon="ri:menu-line"
+              aria-label="Menu"
+            />
+          </template>
+          <ListeLiens
+            titre="Menu principal"
+            titre-masque
+            :liens="RUBRIQUES"
+          />
+        </CspDrawer>
+      </div>
     </div>
 
     <div class="en-tete__bandeau">
@@ -135,7 +178,7 @@ const entrees = [
               variant="secondary"
               size="sm"
               icon="ri:arrow-down-s-line"
-              label="Mon espace candidat"
+              label="Espace candidat"
             />
           </template>
         </CspDropdownMenu>
@@ -221,6 +264,13 @@ const entrees = [
   padding: var(--csp-space-3) var(--csp-space-4);
   border-bottom: 1px solid var(--border-default-grey);
   font-weight: var(--csp-font-weight-bold);
+}
+
+.en-tete__mobile-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--csp-space-1);
+  align-items: center;
 }
 
 .en-tete__mobile-marque {

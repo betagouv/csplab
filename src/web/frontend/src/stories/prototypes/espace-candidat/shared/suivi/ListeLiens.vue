@@ -15,7 +15,8 @@ export interface LienListe {
   enfants?: { id: string, label: string }[]
 }
 
-defineProps<{ titre: string, liens: LienListe[] }>()
+// `titreMasque` : titre lu seulement par les lecteurs d'écran (menu burger, déjà titré).
+defineProps<{ titre: string, liens: LienListe[], titreMasque?: boolean }>()
 const emit = defineEmits<{ choisir: [id: string] }>()
 
 const ouverts = ref<string[]>([])
@@ -36,7 +37,10 @@ function cliquer(lien: LienListe) {
     class="liste-liens"
     :aria-label="titre"
   >
-    <h2 class="liste-liens__titre">
+    <h2
+      class="liste-liens__titre"
+      :class="{ 'sr-only': titreMasque }"
+    >
       {{ titre }}
     </h2>
     <ul class="liste-liens__liste">

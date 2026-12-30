@@ -11,6 +11,20 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Navigation des espaces connectés, version d'Alice (30 décembre 2026)
+
+- Ordinateur : bouton d'en-tête « Espace candidat » (au lieu de « Mon espace candidat ») avec
+  Suivi des opportunités, Recherches sauvegardées (les alertes) et Se déconnecter ; menu
+  principal inchangé (Offres, Découvrir le service public, Employeurs, Territoires, Actualités).
+- Téléphone : menu burger dans l'en-tête (panneau « Menu » : Découvrir le service public qui se
+  déplie, Employeurs, Territoires, Actualités), connecté ou non.
+- Menu flottant : Suivi des opportunités (valise), Offres (loupe), Alertes (cloche), Profil.
+  L'onglet Profil ouvre pour l'instant la page « Mon espace » (carte, outils de carrière, liens,
+  déconnexion) : à confirmer avec Alice.
+- « Explorer le site » retiré de l'accueil : le menu burger le remplace.
+- Gardé sans qu'Alice le liste : « Se déconnecter » dans le menu « Espace candidat » ; libellés
+  « Recherches sauvegardées » dans le menu d'en-tête, la colonne et le titre de page.
+
 ## Reprise de la version téléphone (30 décembre 2026)
 
 Alice trouvait le téléphone désaligné de l'ordinateur. Elle garde le menu du bas et revient sur le

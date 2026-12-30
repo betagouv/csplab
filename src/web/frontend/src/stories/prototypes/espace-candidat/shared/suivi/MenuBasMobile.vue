@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
-// Menu du bas sur téléphone (Alice, 30/12/2026) : suivi des opportunités, recherche d'offres,
-// recherches sauvegardées et « Mon espace » (carte d'identité, outils de carrière, liens de
-// service), l'équivalent de la colonne de gauche sur ordinateur. L'en-tête reste au-dessus.
+// Menu flottant du bas sur téléphone (Alice, 30/12/2026) : suivi des opportunités (valise),
+// offres (recherche), alertes (recherches sauvegardées) et profil. Le reste du site est dans le
+// menu burger de l'en-tête.
 export type EntreeMenuBas = 'suivi' | 'recherche' | 'alertes' | 'espace'
 
 defineProps<{ actif: EntreeMenuBas }>()
@@ -11,9 +11,9 @@ const emit = defineEmits<{ aller: [entree: EntreeMenuBas] }>()
 
 const entrees: { id: EntreeMenuBas, label: string, icon: string }[] = [
   { id: 'suivi', label: 'Suivi des opportunités', icon: 'ri:briefcase-line' },
-  { id: 'recherche', label: 'Rechercher des offres', icon: 'ri:search-line' },
-  { id: 'alertes', label: 'Recherches sauvegardées', icon: 'ri:notification-3-line' },
-  { id: 'espace', label: 'Mon espace', icon: 'ri:account-circle-line' },
+  { id: 'recherche', label: 'Offres', icon: 'ri:search-line' },
+  { id: 'alertes', label: 'Alertes', icon: 'ri:notification-3-line' },
+  { id: 'espace', label: 'Profil', icon: 'ri:account-circle-line' },
 ]
 </script>
 
