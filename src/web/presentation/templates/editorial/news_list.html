@@ -1,0 +1,75 @@
+{% extends "layouts/base.html" %}
+{% load dsfr_tags %}
+{% block page_title %}
+    {{ page_title }}
+{% endblock page_title %}
+{% block meta_description %}{{ page_description }}{% endblock meta_description %}
+{% block og_title %}{{ page_title }}{% endblock og_title %}
+{% block og_description %}{{ page_description }}{% endblock og_description %}
+{% block main %}
+    <div class="fr-container">{% dsfr_breadcrumb breadcrumb_data %}</div>
+    <section class="fr-container fr-pb-8w">
+        <h1 class="fr-mb-4w">Actualités</h1>
+        <div class="fr-grid-row fr-grid-row--gutters">
+            {% for news in news_list %}
+                <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+                    <div class="fr-card fr-enlarge-link">
+                        <div class="fr-card__body">
+                            <div class="fr-card__content">
+                                <h2 class="fr-card__title">
+                                    <a href="{% url 'editorial:news_detail' news.slug %}">{{ news.title }}</a>
+                                </h2>
+                                {% if news.summary %}<p class="fr-card__desc">{{ news.summary }}</p>{% endif %}
+                                {% if news.badge %}
+                                    <div class="fr-card__start">
+                                        <ul class="fr-badges-group">
+                                            <li>
+                                                <p class="fr-badge fr-badge--sm fr-badge--no-icon">{{ news.badge }}</p>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="fr-col-12">Aucune actualité pour le moment.</p>
+            {% endfor %}
+        </div>
+        {% if is_paginated %}
+            <nav class="fr-pagination fr-mt-6w" aria-label="Pagination">
+                <ul class="fr-pagination__list">
+                    <li>
+                        <a class="fr-pagination__link fr-pagination__link--first"
+                           {% if page_obj.has_previous %}href="?page=1"{% else %}role="link" aria-disabled="true"{% endif %}>Première page</a>
+                    </li>
+                    <li>
+                        <a class="fr-pagination__link fr-pagination__link--prev fr-pagination__link--lg-label"
+                           {% if page_obj.has_previous %}href="?page={{ page_obj.previous_page_number }}"{% else %}role="link" aria-disabled="true"{% endif %}>Page précédente</a>
+                    </li>
+                    {% for number in page_numbers %}
+                        <li>
+                            {% if number == "…" %}
+                                <span class="fr-pagination__link fr-unhidden-lg">…</span>
+                            {% else %}
+                                <a class="fr-pagination__link"
+                                   {% if number == page_obj.number %}aria-current="page"{% endif %}
+                                   title="Page {{ number }}"
+                                   href="?page={{ number }}">{{ number }}</a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                    <li>
+                        <a class="fr-pagination__link fr-pagination__link--next fr-pagination__link--lg-label"
+                           {% if page_obj.has_next %}href="?page={{ page_obj.next_page_number }}"{% else %}role="link" aria-disabled="true"{% endif %}>Page suivante</a>
+                    </li>
+                    <li>
+                        <a class="fr-pagination__link fr-pagination__link--last"
+                           {% if page_obj.has_next %}href="?page={{ page_obj.paginator.num_pages }}"{% else %}role="link" aria-disabled="true"{% endif %}>Dernière page</a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+    </section>
+{% endblock main %}
