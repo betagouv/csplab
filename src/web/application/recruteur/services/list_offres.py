@@ -60,5 +60,5 @@ def list_offres(
     )
 
 
-def count_offres(*, organisme_id: UUID, utilisateur: UserModel) -> dict[str, int]:
+def count_offres(*, organisme_id: UUID) -> dict[str, int]:
     return OfferModel.objects.by_organisme(organisme_id).status_counts()

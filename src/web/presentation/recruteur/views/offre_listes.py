@@ -40,7 +40,7 @@ class _OffreListeView(
     def get_paginated_response(self, data: list) -> Response:
         response = super().get_paginated_response(data)
         response.data["compteurs"] = count_offres(
-            organisme_id=self.kwargs["organisme_uuid"], utilisateur=self.request.user
+            organisme_id=self.kwargs["organisme_uuid"]
         )
         return response
 
