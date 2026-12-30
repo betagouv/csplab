@@ -17,6 +17,8 @@ recruteur — pas une simple vue "candidat" du même outil.
   appliquer la taille téléphone. Avant, l'écran changeait mais restait en pleine largeur.
 - Bouton « Réinitialiser » dans le bandeau : recharge l'écran, qui repart de son état de départ
   (déconnecté pour le proto complet, données du suivi d'origine).
+- Bandeau sombre marqué « Prototype », pour voir où commence l'écran, surtout sur téléphone :
+  sélecteur sur fond clair, et sur téléphone tout sur une ligne (bouton Réinitialiser en icône).
 
 ## Menu du bas sur téléphone, sans en-tête (30 décembre 2026)
 
