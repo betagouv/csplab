@@ -21,6 +21,7 @@ from infrastructure.django_apps.commons.enums import AuditAction
 from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgentModel
 from infrastructure.django_apps.tag.models import RecrutementAgentTagModel
+from infrastructure.django_apps.users.models import UserModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -32,6 +33,8 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
 from infrastructure.factories.tag.tag_django_factory import (
     RecrutementAgentTagDjangoFactory,
 )
+
+NEW_AGENT_EMAIL = "nouvel.agent@example.com"
 
 audit_log_fails = patch.object(
     AuditLogModel,
@@ -70,7 +73,7 @@ def test_attach_rolls_back_creation_when_audit_fails(db):
     with pytest.raises(RuntimeError):
         attach_organisme_agent(
             organisme_id=organisme.id,
-            agent_id=bare_agent.utilisateur_id,
+            email=bare_agent.utilisateur.email,
             role=AgentOrganismeRole.AGENT,
             utilisateur=superviseur.utilisateur,
         )
@@ -78,6 +81,30 @@ def test_attach_rolls_back_creation_when_audit_fails(db):
     assert not OrganismeAgentModel.objects.filter(
         agent_id=bare_agent.utilisateur_id
     ).exists()
+    assert not AuditLogModel.objects.exists()
+
+
+def _fail_on_agent_attached(self, *args, **kwargs):
+    if self.action == AuditAction.ORGANISME_AGENT_ATTACHED:
+        raise RuntimeError("audit log write failed")
+    return _save_origine(self, *args, **kwargs)
+
+
+@patch.object(AuditLogModel, "save", new=_fail_on_agent_attached)
+def test_attach_rolls_back_the_created_account_when_audit_fails(db):
+    superviseur, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR
+    )
+
+    with pytest.raises(RuntimeError):
+        attach_organisme_agent(
+            organisme_id=organisme.id,
+            email=NEW_AGENT_EMAIL,
+            role=AgentOrganismeRole.AGENT,
+            utilisateur=superviseur.utilisateur,
+        )
+
+    assert not UserModel.objects.filter(email=NEW_AGENT_EMAIL).exists()
     assert not AuditLogModel.objects.exists()
 
 
@@ -97,7 +124,7 @@ def test_attach_rolls_back_creation_when_offre_role_audit_fails(db):
     with pytest.raises(RuntimeError):
         attach_organisme_agent(
             organisme_id=organisme.id,
-            agent_id=bare_agent.utilisateur_id,
+            email=bare_agent.utilisateur.email,
             role=AgentOrganismeRole.AGENT,
             offre_role=AgentOffreRole.PUBLICATEUR,
             utilisateur=superviseur.utilisateur,
@@ -117,7 +144,7 @@ def test_attach_rolls_back_reactivation_when_audit_fails(db):
     with pytest.raises(RuntimeError):
         attach_organisme_agent(
             organisme_id=organisme.id,
-            agent_id=liaison.agent_id,
+            email=liaison.agent.utilisateur.email,
             role=AgentOrganismeRole.SUPERVISEUR,
             utilisateur=superviseur,
         )
@@ -221,7 +248,7 @@ def test_attach_waits_for_a_concurrent_reactivation_then_refuses(transactional_d
         try:
             return attach_organisme_agent(
                 organisme_id=organisme.id,
-                agent_id=liaison.agent_id,
+                email=liaison.agent.utilisateur.email,
                 role=AgentOrganismeRole.AGENT,
                 utilisateur=superviseur,
             )

@@ -1,4 +1,4 @@
-import type { Agent, AgentRecherche } from '@/features/agents/types'
+import type { AgentRecherche } from '@/features/agents/types'
 
 export const AGENT_UUID = 'bbbbbbbb-0001-0001-0001-000000000001'
 
@@ -18,7 +18,7 @@ export const NOUVEL_AGENT: AgentRecherche = {
   intitule_poste: 'Responsable recrutement',
 }
 
-export const CREATED_AGENT: Agent = {
+export const CREATED_AGENT: AgentRecherche = {
   uuid: 'bbbbbbbb-0003-0003-0003-000000000003',
   email: 'nouvelle.agente@example.com',
   prenom: '',

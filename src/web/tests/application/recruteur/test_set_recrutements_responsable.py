@@ -8,7 +8,6 @@ from application.recruteur.services.set_recrutements_responsable import (
     set_recrutements_responsable,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
@@ -20,6 +19,7 @@ from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgent
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
+from infrastructure.django_apps.users.models import UserModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -34,6 +34,8 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 
+NEW_AGENT_EMAIL = "marie.martin@example.com"
+
 
 def test_returns_reussite_for_each_recrutement_belonging_to_organisme(db):
     responsable, organisme = create_organisme_with_agent(
@@ -47,7 +49,7 @@ def test_returns_reussite_for_each_recrutement_belonging_to_organisme(db):
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[r.pk for r in recrutements],
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 
@@ -88,7 +90,7 @@ def test_rolls_back_every_write_when_the_audit_log_fails(db):
         set_recrutements_responsable(
             organisme_id=organisme.id,
             recrutement_ids=[recrutement.pk],
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             utilisateur=responsable.utilisateur,
         )
 
@@ -107,7 +109,7 @@ def test_staff_bypasses_role_check(db):
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[recrutement.pk],
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=UtilisateurDjangoFactory(is_staff=True),
     )
 
@@ -133,7 +135,7 @@ def test_denied_when_demandeur_is_not_superviseur(db, role):
         set_recrutements_responsable(
             organisme_id=organisme.id,
             recrutement_ids=[recrutement.pk],
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             utilisateur=utilisateur,
         )
 
@@ -152,7 +154,7 @@ def test_denied_for_superviseur_of_another_organisme(db):
         set_recrutements_responsable(
             organisme_id=organisme.id,
             recrutement_ids=[recrutement.pk],
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             utilisateur=autre_superviseur.utilisateur,
         )
 
@@ -164,24 +166,52 @@ def test_raises_when_organisme_does_not_exist(db):
         set_recrutements_responsable(
             organisme_id=uuid4(),
             recrutement_ids=[uuid4()],
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             utilisateur=UtilisateurDjangoFactory(),
         )
 
 
-def test_raises_when_agent_does_not_exist(db):
-    responsable, organisme = create_organisme_with_agent(
+def test_writes_nothing_when_no_recrutement_belongs_to_the_organisme(db):
+    superviseur, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR
+    )
+    recrutement = RecrutementDjangoFactory(organisme=OrganismeDjangoFactory())
+
+    resultats = set_recrutements_responsable(
+        organisme_id=organisme.id,
+        recrutement_ids=[recrutement.pk],
+        email=NEW_AGENT_EMAIL,
+        utilisateur=superviseur.utilisateur,
+    )
+
+    assert resultats["reussites"] == []
+    assert [echec["recrutement_id"] for echec in resultats["echecs"]] == [
+        recrutement.pk
+    ]
+    assert not UserModel.objects.filter(email=NEW_AGENT_EMAIL).exists()
+    assert not AuditLogModel.objects.exists()
+
+
+@patch.object(
+    AuditLogModel,
+    "save",
+    new=Mock(side_effect=[None, None, RuntimeError("audit failed")]),
+)
+def test_rolls_back_the_new_account_when_the_recrutement_audit_log_fails(db):
+    superviseur, organisme = create_organisme_with_agent(
         role=AgentOrganismeRole.SUPERVISEUR
     )
     recrutement = RecrutementDjangoFactory(organisme=organisme)
 
-    with pytest.raises(ProfilAgentNexistePas):
+    with pytest.raises(RuntimeError):
         set_recrutements_responsable(
             organisme_id=organisme.id,
             recrutement_ids=[recrutement.pk],
-            agent_id=uuid4(),
-            utilisateur=responsable.utilisateur,
+            email=NEW_AGENT_EMAIL,
+            utilisateur=superviseur.utilisateur,
         )
+
+    assert not UserModel.objects.filter(email=NEW_AGENT_EMAIL).exists()
 
 
 def test_does_not_raise_when_agent_has_profile_but_is_not_attached_to_organisme(db):
@@ -194,7 +224,7 @@ def test_does_not_raise_when_agent_has_profile_but_is_not_attached_to_organisme(
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[recrutement.pk],
-        agent_id=bare_agent.utilisateur_id,
+        email=bare_agent.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 
@@ -220,7 +250,7 @@ def test_reattaches_agent_previously_revoked_from_organisme(db):
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[recrutement.pk],
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 
@@ -249,7 +279,7 @@ def test_upgrades_existing_membership_to_responsable(db):
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[recrutement.pk],
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 
@@ -286,7 +316,7 @@ def test_reintegrates_agent_previously_revoked_from_recrutement(db):
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[recrutement.pk],
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 
@@ -318,7 +348,7 @@ def test_allows_multiple_responsables_on_same_recrutement(db):
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=[recrutement.pk],
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 
@@ -355,7 +385,7 @@ def test_reports_echec_for_recrutement_belonging_to_another_organisme(db, positi
     resultats = set_recrutements_responsable(
         organisme_id=organisme.id,
         recrutement_ids=ids,
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         utilisateur=responsable.utilisateur,
     )
 

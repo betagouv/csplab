@@ -1,4 +1,4 @@
-import type { MembreEquipePayload } from '../types'
+import type { AddMembreEquipePayload, MembreEquipePayload } from '../types'
 import type { Tag } from '@/features/tags/types'
 import { screen, within } from '@testing-library/vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,7 +6,7 @@ import { NOUVEL_AGENT } from '@/test/fixtures/agents'
 import { RECRUTEMENT_DETAIL } from '@/test/fixtures/candidatures'
 import { EQUIPE, MEMBRE_EQUIPE, RECRUTEMENT_UUID, SECOND_MEMBRE_EQUIPE } from '@/test/fixtures/equipe'
 import { MTE_UUID } from '@/test/fixtures/utilisateur'
-import { agentCreation, agentSearch } from '@/test/handlers/agents'
+import { agentSearch } from '@/test/handlers/agents'
 import {
   equipe,
   equipeFailure,
@@ -108,12 +108,10 @@ describe('equipeRecrutementView', () => {
     expect(screen.getByText('Invitation en attente')).toBeInTheDocument()
   })
 
-  it('adds the found agent with the chosen role without creating an account, then lists them in the team', async () => {
+  it('adds the found agent with the chosen role, then lists them in the team', async () => {
     const user = setupUser()
-    const sent = payloadSpy()
-    const created = vi.fn()
+    const sent = vi.fn<(organismeUuid: string, recrutementUuid: string, payload: AddMembreEquipePayload) => void>()
     server.use(
-      agentCreation(undefined, created),
       membreAddition(SECOND_MEMBRE_EQUIPE, (...args) => {
         sent(...args)
         server.use(equipe([MEMBRE_EQUIPE, SECOND_MEMBRE_EQUIPE]))
@@ -127,8 +125,7 @@ describe('equipeRecrutementView', () => {
 
     expect(await screen.findByRole('heading', { name: 'Membre ajouté' })).toBeInTheDocument()
     expect(await screen.findByText(SECOND_MEMBRE_EQUIPE.email)).toBeInTheDocument()
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, RECRUTEMENT_UUID, { agent_id: NOUVEL_AGENT.uuid, recrutement_role: 'recruteur' })
-    expect(created).not.toHaveBeenCalled()
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, RECRUTEMENT_UUID, { email: NOUVEL_AGENT.email, recrutement_role: 'recruteur' })
   })
 
   it('explains why the add failed with a 500', async () => {

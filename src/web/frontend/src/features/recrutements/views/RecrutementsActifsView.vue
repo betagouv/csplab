@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { AssignationResponsableResultat, RecrutementsActifs } from '../types'
 import type { ToastOptions } from '@/composables/ui/useToast'
-import type { AgentRecherche } from '@/features/agents/types'
 import { computed, ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { isHttpStatus } from '@/api/errors'
@@ -70,6 +69,7 @@ const recrutementsToAssign = computed(() =>
 const {
   status: responsableStatus,
   foundAgent,
+  searchedEmail,
   searching,
   search: searchResponsable,
   assign,
@@ -94,11 +94,10 @@ const selectionHint = computed(() => {
 
 function assignationToast(
   resultat: AssignationResponsableResultat,
-  agent: AgentRecherche | null,
+  responsable: string,
 ): ToastOptions {
-  const nom = agent ? formatAgentLabel(agent) : 'Le membre choisi'
   const reussites = resultat.reussites.length
-  const assignees = `${nom} est responsable de ${reussites} ${pluralize(reussites, 'recrutement')}`
+  const assignees = `${responsable} est responsable de ${reussites} ${pluralize(reussites, 'recrutement')}`
 
   if (resultat.echecs.length === 0) {
     return {
@@ -118,9 +117,6 @@ function assignationToast(
 function assignationErrorTitle(assignationError: unknown): string {
   if (isHttpStatus(assignationError, 403)) {
     return 'Vous n\'avez pas les droits pour assigner un responsable'
-  }
-  if (isHttpStatus(assignationError, 404)) {
-    return 'Ce membre n\'est plus rattaché à l\'organisme'
   }
   return 'L\'assignation du responsable a échoué'
 }
@@ -144,15 +140,15 @@ function removeFromAssignment(recrutementUuid: string) {
 
 async function handleAssign() {
   const recrutementIds = recrutementsToAssign.value.map(row => row.uuid)
+  const responsable = foundAgent.value ? formatAgentLabel(foundAgent.value) : searchedEmail.value
 
   try {
     const resultat = await assign(recrutementIds)
-    const agent = foundAgent.value
     assignationDrawer.close()
     if (!recrutementToAssign.value) {
       selection.clear()
     }
-    addToast(assignationToast(resultat, agent))
+    addToast(assignationToast(resultat, responsable))
   }
   catch (assignationError) {
     addToast({ variant: 'error', title: assignationErrorTitle(assignationError) })

@@ -17,9 +17,9 @@ export function useAddAgentToRecrutement(
   })
 
   const { run: add, ...agentSearch } = useFindOrCreateAgent(organismeUuid, {
-    action: (agent, role: RecrutementRole, organismeId) =>
+    action: (email, role: RecrutementRole, organismeId) =>
       addMembreEquipe(params(organismeId), {
-        agent_id: agent.uuid,
+        email,
         recrutement_role: role,
       }),
     onSettled: organismeId => invalidateEquipeRecrutement(queryCache, params(organismeId)),

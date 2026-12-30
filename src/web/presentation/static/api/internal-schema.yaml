@@ -3,124 +3,6 @@ info:
   title: CSPLab Internal API
   version: 0.0.1
 paths:
-  /recruteur/agents:
-    post:
-      operationId: recruteur_agents_create
-      summary: Créer un profil agent
-      tags:
-      - recruteur
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateAgent'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/CreateAgent'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/CreateAgent'
-        required: true
-      security:
-      - cookieAuth: []
-      responses:
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Agent'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '429':
-          description: Nombre maximal d'appels autorisés dépassé.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
-                    example: Request was throttled. Expected available in 42 seconds.
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/Retry-After'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
   /recruteur/organismes:
     get:
       operationId: recruteur_organismes_list
@@ -6132,13 +6014,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RecrutementAgentRole'
+              $ref: '#/components/schemas/AddRecrutementAgent'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/RecrutementAgentRole'
+              $ref: '#/components/schemas/AddRecrutementAgent'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/RecrutementAgentRole'
+              $ref: '#/components/schemas/AddRecrutementAgent'
         required: true
       security:
       - cookieAuth: []
@@ -6971,6 +6853,18 @@ components:
         * `agent` - Agent
         * `candidat` - Candidat
         * `systeme` - Système
+    AddRecrutementAgent:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        recrutement_role:
+          $ref: '#/components/schemas/RecrutementRoleEnum'
+      required:
+      - email
+      - recrutement_role
     AddTag:
       type: object
       properties:
@@ -6979,27 +6873,6 @@ components:
           format: uuid
       required:
       - tag_uuid
-    Agent:
-      type: object
-      properties:
-        uuid:
-          type: string
-          format: uuid
-        email:
-          type: string
-          format: email
-        prenom:
-          type: string
-        nom:
-          type: string
-        intitule_poste:
-          type: string
-      required:
-      - email
-      - intitule_poste
-      - nom
-      - prenom
-      - uuid
     AgentOrganisme:
       type: object
       properties:
@@ -7717,18 +7590,6 @@ components:
       - created_at
       - documents
       - uuid
-    CreateAgent:
-      type: object
-      properties:
-        email:
-          type: string
-          format: email
-        organisme_id:
-          type: string
-          format: uuid
-      required:
-      - email
-      - organisme_id
     CreateConversation:
       type: object
       properties:
@@ -9170,29 +9031,31 @@ components:
     SetAgentRoleOnOrganisme:
       type: object
       properties:
-        agent_id:
-          type: string
-          format: uuid
         role:
           $ref: '#/components/schemas/RoleEnum'
         offre_role:
           $ref: '#/components/schemas/OffreRoleEnum'
+        email:
+          type: string
+          format: email
+          maxLength: 254
       required:
-      - agent_id
+      - email
       - role
     SetRecrutementsResponsable:
       type: object
       properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
         recrutement_ids:
           type: array
           items:
             type: string
             format: uuid
-        agent_id:
-          type: string
-          format: uuid
       required:
-      - agent_id
+      - email
       - recrutement_ids
     SetRecrutementsResponsableResultat:
       type: object
@@ -9341,13 +9204,13 @@ components:
     UpdateAgentOrganisme:
       type: object
       properties:
-        agent_id:
-          type: string
-          format: uuid
         role:
           $ref: '#/components/schemas/RoleEnum'
         offre_role:
           $ref: '#/components/schemas/OffreRoleEnum'
+        agent_id:
+          type: string
+          format: uuid
         date_revocation:
           type: string
           format: date-time

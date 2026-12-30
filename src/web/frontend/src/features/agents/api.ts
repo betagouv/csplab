@@ -1,4 +1,4 @@
-import type { Agent, AgentRecherche, CreateAgentPayload } from './types'
+import type { AgentRecherche } from './types'
 import { api } from '@/api/client'
 
 export async function searchAgentByEmail(
@@ -12,9 +12,4 @@ export async function searchAgentByEmail(
     },
   })
   return data![0] ?? null
-}
-
-export async function createAgent(payload: CreateAgentPayload): Promise<Agent> {
-  const { data } = await api.POST('/recruteur/agents', { body: payload })
-  return data!
 }

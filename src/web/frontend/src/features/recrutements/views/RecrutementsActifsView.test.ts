@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
 import { TABLE_PAGE_SIZE } from '@/components/base/CspDataTable/table'
-import { AGENT_RECHERCHE } from '@/test/fixtures/agents'
+import { AGENT_RECHERCHE, CREATED_AGENT } from '@/test/fixtures/agents'
 import { ORGANISME_UUID, RECRUTEMENT_DETAIL, RECRUTEMENT_UUID, USER_ORGANISME } from '@/test/fixtures/candidatures'
 import { MEMBRE_EQUIPE } from '@/test/fixtures/equipe'
 import { AGENT_ORGANISME, ORGANISME_DETAIL } from '@/test/fixtures/organismes'
 import { invitation, RECRUTEMENTS_ACTIFS, responsable } from '@/test/fixtures/recrutements'
 import { makeUser } from '@/test/fixtures/utilisateur'
+import { agentSearchEmpty } from '@/test/handlers/agents'
 import { equipe } from '@/test/handlers/equipe-recrutement'
 import { organismeAgents, organismeDetail } from '@/test/handlers/organismes'
 import {
@@ -114,7 +115,7 @@ describe('recrutementsActifsView', () => {
 
     await vi.waitFor(() => expect(sent).toHaveBeenCalledWith(ORGANISME_UUID, {
       recrutement_ids: [SECOND_RECRUTEMENT.uuid],
-      agent_id: AGENT_RECHERCHE.uuid,
+      email: AGENT_RECHERCHE.email,
     }))
   })
 
@@ -132,6 +133,21 @@ describe('recrutementsActifsView', () => {
 
     expect(await screen.findByText('Assignation partielle')).toBeInTheDocument()
     expect(screen.getByText(/est responsable de 1 recrutement, 1 recrutement ignoré\./)).toBeInTheDocument()
+  })
+
+  it('names the responsable by the searched email when it matches nobody', async () => {
+    const user = setupUser()
+    server.use(
+      agentSearchEmpty(),
+      responsableAssignment({ reussites: [FIRST_RECRUTEMENT.uuid], echecs: [] }),
+    )
+    await renderWithApp(withToaster(RouterView), { route: RECRUTEMENTS_PATH })
+    await user.click(await screen.findByRole('checkbox', { name: `Sélectionner ${FIRST_RECRUTEMENT.intitule}` }))
+    await user.click(screen.getByRole('button', { name: 'Assigner un responsable' }))
+    await user.type(await screen.findByRole('searchbox', { name: /Responsable/ }), `${CREATED_AGENT.email}{Enter}`)
+    await user.click(await screen.findByRole('button', { name: 'Créer et assigner' }))
+
+    expect(await screen.findByText(`${CREATED_AGENT.email} est responsable de 1 recrutement.`)).toBeInTheDocument()
   })
 
   it('hides the responsable assignment without the right to assign one', async () => {

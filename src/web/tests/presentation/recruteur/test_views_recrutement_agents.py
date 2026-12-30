@@ -18,6 +18,7 @@ from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
 from infrastructure.django_apps.tag.models import TagCategory, TagColor
+from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -37,6 +38,7 @@ from infrastructure.factories.tag.tag_django_factory import (
 )
 
 UNSET = object()
+NEW_AGENT_EMAIL = "marie.martin@example.com"
 
 NOMBRE_AGENTS_ATTENDU = 2
 NOMBRE_REQUETES_ATTENDU = (
@@ -51,17 +53,16 @@ NOMBRE_REQUETES_POST_ATTENDU = (
     2  # authentification
     + 1  # organisme
     + 1  # agent's role
-    + 1  # agent's profile
     + 1  # matching recrutement with organisme
-    + 1  # agent is not already a member
     + 1  # savepoint : service transaction
+    + 1  # agent's profile and utilisateur
+    + 1  # agent is not already a member
     + 1  # agent attached to organisme
     + 3  # update_or_create : savepoint, lookup, savepoint
     + 1  # insert recrutement_agent
     + 2  # release : create, update_or_create
     + 1  # audit log : insert
     + 1  # release : service transaction
-    + 1  # serializer : agent's utilisateur
     + 1  # serializer : tags
 )
 _ACTIONS_SUR_MEMBRE = ["update_recrutement_agent", "revoke_recrutement_agent"]
@@ -129,6 +130,10 @@ def _agent_a_ajouter(organisme, *, deja_rattache):
 
 def _payload(agent, role):
     return {"agent_id": str(agent.utilisateur_id), "recrutement_role": role.value}
+
+
+def _add_payload(agent, role):
+    return {"email": agent.utilisateur.email, "recrutement_role": role.value}
 
 
 class TestRecrutementAgentsView:
@@ -294,7 +299,7 @@ class TestRecrutementAgentsViewDbVerified:
 class TestRecrutementAgentsViewPost:
     def test_anonymous_access_is_unauthorized(self, api_client):
         payload = {
-            "agent_id": str(uuid4()),
+            "email": NEW_AGENT_EMAIL,
             "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
         }
 
@@ -303,13 +308,13 @@ class TestRecrutementAgentsViewPost:
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     def test_returns_400_for_invalid_role(self, authenticated_client):
-        payload = {"agent_id": str(uuid4()), "recrutement_role": "inconnu"}
+        payload = {"email": NEW_AGENT_EMAIL, "recrutement_role": "inconnu"}
 
         response = authenticated_client.post(_url(uuid4(), uuid4()), payload)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-    def test_returns_400_for_missing_agent_id(self, authenticated_client):
+    def test_returns_400_for_missing_email(self, authenticated_client):
         payload = {"recrutement_role": AgentRecrutementRole.RECRUTEUR.value}
 
         response = authenticated_client.post(_url(uuid4(), uuid4()), payload)
@@ -327,7 +332,7 @@ class TestRecrutementAgentsViewPost:
         ).agent
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
         }
 
@@ -362,7 +367,7 @@ class TestRecrutementAgentsViewPost:
         ).agent
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
         }
 
@@ -382,7 +387,7 @@ class TestRecrutementAgentsViewPost:
         ).agent
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.CONTRIBUTEUR.value,
         }
 
@@ -405,7 +410,7 @@ class TestRecrutementAgentsViewPost:
         ).agent
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
-            "agent_id": str(membre.utilisateur_id),
+            "email": membre.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.CONTRIBUTEUR.value,
         }
 
@@ -436,7 +441,7 @@ class TestRecrutementAgentsViewPost:
         )
         organisme_uuid, recrutement_uuid = build_ids(organisme)
         payload = {
-            "agent_id": str(uuid4()),
+            "email": NEW_AGENT_EMAIL,
             "recrutement_role": AgentRecrutementRole.CONTRIBUTEUR.value,
         }
 
@@ -446,23 +451,61 @@ class TestRecrutementAgentsViewPost:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
-    def test_returns_404_when_agent_to_add_does_not_exist(
+    def test_returns_400_for_an_email_longer_than_the_account_allows(
         self, authenticated_client, test_user
     ):
-        _, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.SUPERVISEUR, utilisateur=test_user
-        )
-        recrutement = RecrutementDjangoFactory(organisme=organisme)
-        payload = {
-            "agent_id": str(uuid4()),
-            "recrutement_role": AgentRecrutementRole.CONTRIBUTEUR.value,
-        }
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+        email = f"marie@{'a' * 60}.{'b' * 60}.{'c' * 60}.{'d' * 60}.example.com"
 
         response = authenticated_client.post(
-            _url(organisme.id, recrutement.pk), payload
+            _url(organisme.id, recrutement.pk),
+            {
+                "email": email,
+                "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
+            },
         )
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_responsable_adds_a_person_without_account(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+
+        response = authenticated_client.post(
+            _url(organisme.id, recrutement.pk),
+            {
+                "email": NEW_AGENT_EMAIL,
+                "recrutement_role": AgentRecrutementRole.RECRUTEUR.value,
+            },
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["email"] == NEW_AGENT_EMAIL
+        assert response.json()["pending"] is True
+        agent = ProfilAgentModel.objects.get(utilisateur__email=NEW_AGENT_EMAIL)
+        assert OrganismeAgentModel.objects.filter(
+            organisme=organisme, agent=agent
+        ).exists()
+        assert RecrutementAgentModel.objects.filter(
+            recrutement=recrutement, agent=agent
+        ).exists()
+
+    def test_creates_no_account_when_the_role_cannot_be_granted(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, _ = _responsable_non_superviseur(test_user)
+
+        response = authenticated_client.post(
+            _url(organisme.id, recrutement.pk),
+            {
+                "email": NEW_AGENT_EMAIL,
+                "recrutement_role": AgentRecrutementRole.RESPONSABLE.value,
+            },
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert not UserModel.objects.filter(email=NEW_AGENT_EMAIL).exists()
 
     def test_attaches_agent_to_organisme_when_not_attached(
         self, authenticated_client, test_user
@@ -473,7 +516,7 @@ class TestRecrutementAgentsViewPost:
         bare_agent = AgentDjangoFactory()
         recrutement = RecrutementDjangoFactory(organisme=organisme)
         payload = {
-            "agent_id": str(bare_agent.utilisateur_id),
+            "email": bare_agent.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.CONTRIBUTEUR.value,
         }
 
@@ -502,7 +545,7 @@ class TestRecrutementAgentsViewPost:
             organisme=organisme, agent=deja_membre, role=AgentOrganismeRole.AGENT.value
         )
         payload = {
-            "agent_id": str(deja_membre.utilisateur_id),
+            "email": deja_membre.utilisateur.email,
             "recrutement_role": AgentRecrutementRole.CONTRIBUTEUR.value,
         }
 
@@ -524,7 +567,7 @@ class TestRecrutementAgentsViewPost:
         agent = _agent_a_ajouter(organisme, deja_rattache=deja_rattache)
 
         response = authenticated_client.post(
-            _url(organisme.id, recrutement.pk), _payload(agent, role)
+            _url(organisme.id, recrutement.pk), _add_payload(agent, role)
         )
 
         assert response.status_code == status.HTTP_201_CREATED
@@ -546,7 +589,7 @@ class TestRecrutementAgentsViewPost:
 
         response = authenticated_client.post(
             _url(organisme.id, recrutement.pk),
-            _payload(agent, AgentRecrutementRole.RESPONSABLE),
+            _add_payload(agent, AgentRecrutementRole.RESPONSABLE),
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -572,7 +615,7 @@ class TestRecrutementAgentsViewPost:
 
         response = authenticated_client.post(
             _url(organisme.id, recrutement.pk),
-            _payload(revoque, AgentRecrutementRole.RECRUTEUR),
+            _add_payload(revoque, AgentRecrutementRole.RECRUTEUR),
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -598,7 +641,7 @@ class TestRecrutementAgentsViewPost:
 
         response = authenticated_client.post(
             _url(organisme.id, recrutement.pk),
-            _payload(revoque, AgentRecrutementRole.RESPONSABLE),
+            _add_payload(revoque, AgentRecrutementRole.RESPONSABLE),
         )
 
         assert response.status_code == status.HTTP_201_CREATED
@@ -625,7 +668,7 @@ class TestRecrutementAgentsViewPost:
 
         response = api_client.post(
             _url(organisme.id, recrutement.pk),
-            _payload(membre, AgentRecrutementRole.RESPONSABLE),
+            _add_payload(membre, AgentRecrutementRole.RESPONSABLE),
         )
 
         assert response.status_code == status.HTTP_201_CREATED

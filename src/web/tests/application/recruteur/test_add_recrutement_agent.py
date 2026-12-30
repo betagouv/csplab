@@ -18,6 +18,7 @@ from infrastructure.django_apps.recruteur.models.organisme import OrganismeAgent
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementAgentModel,
 )
+from infrastructure.django_apps.users.models import UserModel
 from infrastructure.factories.identite.agent_django_factory import AgentDjangoFactory
 from infrastructure.factories.identite.organisme_django_factory import (
     OrganismeAgentDjangoFactory,
@@ -42,7 +43,7 @@ def test_responsable_adds_agent_to_recrutement(db):
     recrutement_agent = add_recrutement_agent(
         organisme_id=organisme.id,
         recrutement_id=recrutement.pk,
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         role=AgentRecrutementRole.CONTRIBUTEUR.value,
         utilisateur=responsable.utilisateur,
     )
@@ -87,7 +88,7 @@ def test_denied_when_demandeur_responsable_role_is_revoked(db):
         add_recrutement_agent(
             organisme_id=organisme.id,
             recrutement_id=recrutement.pk,
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             role=AgentRecrutementRole.CONTRIBUTEUR.value,
             utilisateur=demandeur.utilisateur,
         )
@@ -111,7 +112,7 @@ def test_raises_when_recrutement_does_not_belong_to_organisme(db):
         add_recrutement_agent(
             organisme_id=organisme.id,
             recrutement_id=recrutement.pk,
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             role=AgentRecrutementRole.CONTRIBUTEUR.value,
             utilisateur=responsable.utilisateur,
         )
@@ -127,7 +128,7 @@ def test_attaches_agent_to_organisme_when_not_attached(db):
     recrutement_agent = add_recrutement_agent(
         organisme_id=organisme.id,
         recrutement_id=recrutement.pk,
-        agent_id=bare_agent.utilisateur_id,
+        email=bare_agent.utilisateur.email,
         role=AgentRecrutementRole.CONTRIBUTEUR.value,
         utilisateur=responsable.utilisateur,
     )
@@ -170,7 +171,7 @@ def test_reattaches_revoked_organisme_agent_with_agent_role(db):
     add_recrutement_agent(
         organisme_id=organisme.id,
         recrutement_id=recrutement.pk,
-        agent_id=revoked.agent.utilisateur_id,
+        email=revoked.agent.utilisateur.email,
         role=AgentRecrutementRole.CONTRIBUTEUR.value,
         utilisateur=responsable.utilisateur,
     )
@@ -195,7 +196,7 @@ def test_keeps_existing_organisme_role_of_attached_agent(db):
     add_recrutement_agent(
         organisme_id=organisme.id,
         recrutement_id=recrutement.pk,
-        agent_id=superviseur.utilisateur_id,
+        email=superviseur.utilisateur.email,
         role=AgentRecrutementRole.CONTRIBUTEUR.value,
         utilisateur=responsable.utilisateur,
     )
@@ -224,7 +225,7 @@ def test_rolls_back_organisme_attachment_when_recrutement_audit_log_fails(db):
         add_recrutement_agent(
             organisme_id=organisme.id,
             recrutement_id=recrutement.pk,
-            agent_id=bare_agent.utilisateur_id,
+            email=bare_agent.utilisateur.email,
             role=AgentRecrutementRole.CONTRIBUTEUR.value,
             utilisateur=responsable.utilisateur,
         )
@@ -255,7 +256,7 @@ def test_rolls_back_membership_when_audit_log_write_fails(db):
         add_recrutement_agent(
             organisme_id=organisme.id,
             recrutement_id=recrutement.pk,
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             role=AgentRecrutementRole.CONTRIBUTEUR.value,
             utilisateur=responsable.utilisateur,
         )
@@ -263,6 +264,30 @@ def test_rolls_back_membership_when_audit_log_write_fails(db):
     assert not RecrutementAgentModel.objects.filter(
         recrutement_id=recrutement.pk, agent_id=membre.utilisateur_id
     ).exists()
+
+
+@patch.object(
+    AuditLogModel,
+    "save",
+    new=Mock(side_effect=[None, None, RuntimeError("audit log write failed")]),
+)
+def test_rolls_back_the_new_account_when_recrutement_audit_log_fails(db):
+    responsable, organisme = create_organisme_with_agent(
+        role=AgentOrganismeRole.SUPERVISEUR
+    )
+    recrutement = RecrutementDjangoFactory(organisme=organisme)
+    email = "marie.martin@example.com"
+
+    with pytest.raises(RuntimeError):
+        add_recrutement_agent(
+            organisme_id=organisme.id,
+            recrutement_id=recrutement.pk,
+            email=email,
+            role=AgentRecrutementRole.CONTRIBUTEUR.value,
+            utilisateur=responsable.utilisateur,
+        )
+
+    assert not UserModel.objects.filter(email=email).exists()
 
 
 def test_reintegrates_previously_revoked_agent(db):
@@ -283,7 +308,7 @@ def test_reintegrates_previously_revoked_agent(db):
     recrutement_agent = add_recrutement_agent(
         organisme_id=organisme.id,
         recrutement_id=recrutement.pk,
-        agent_id=membre.utilisateur_id,
+        email=membre.utilisateur.email,
         role=AgentRecrutementRole.RECRUTEUR.value,
         utilisateur=responsable.utilisateur,
     )
@@ -326,7 +351,7 @@ def test_rolls_back_reintegration_when_audit_log_write_fails(db):
         add_recrutement_agent(
             organisme_id=organisme.id,
             recrutement_id=recrutement.pk,
-            agent_id=membre.utilisateur_id,
+            email=membre.utilisateur.email,
             role=AgentRecrutementRole.RECRUTEUR.value,
             utilisateur=responsable.utilisateur,
         )

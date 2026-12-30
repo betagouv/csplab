@@ -4,11 +4,11 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from application.commons.services.log_action import log_action
+from application.identite.context_services.agent_service import get_or_create_agent
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
 from application.recruteur.context_services.organisme_agent_service import (
-    get_profil_agent,
     log_offre_role_change,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
@@ -27,7 +27,7 @@ from infrastructure.django_apps.users.models import UserModel
 def attach_organisme_agent(
     *,
     organisme_id: UUID,
-    agent_id: UUID,
+    email: str,
     role: AgentOrganismeRole,
     utilisateur: UserModel,
     offre_role: AgentOffreRole = AgentOffreRole.LECTEUR,
@@ -37,12 +37,14 @@ def attach_organisme_agent(
         utilisateur=utilisateur,
         organisme_id=organisme_id,
     )
-    get_profil_agent(agent_id)
-
-    liaisons = OrganismeAgentModel.objects.any_status_by_organisme_and_agent(
-        organisme_id, agent_id
-    )
     with transaction.atomic():
+        agent = get_or_create_agent(
+            email=email, organisme_id=organisme_id, user=utilisateur
+        )
+        agent_id = agent.utilisateur_id
+        liaisons = OrganismeAgentModel.objects.any_status_by_organisme_and_agent(
+            organisme_id, agent_id
+        )
         if not liaisons.revoked().update(
             role=role.value,
             offre_role=offre_role.value,

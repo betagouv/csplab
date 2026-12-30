@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/recruteur/agents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Créer un profil agent */
-        post: operations["recruteur_agents_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/recruteur/organismes": {
         parameters: {
             query?: never;
@@ -749,18 +732,14 @@ export interface components {
          * @enum {string}
          */
         ActorTypeEnum: "agent" | "candidat" | "systeme";
+        AddRecrutementAgent: {
+            /** Format: email */
+            email: string;
+            recrutement_role: components["schemas"]["RecrutementRoleEnum"];
+        };
         AddTag: {
             /** Format: uuid */
             tag_uuid: string;
-        };
-        Agent: {
-            /** Format: uuid */
-            uuid: string;
-            /** Format: email */
-            email: string;
-            prenom: string;
-            nom: string;
-            intitule_poste: string;
         };
         AgentOrganisme: {
             /** Format: uuid */
@@ -1084,12 +1063,6 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
             documents: components["schemas"]["ConversationDocument"][];
-        };
-        CreateAgent: {
-            /** Format: email */
-            email: string;
-            /** Format: uuid */
-            organisme_id: string;
         };
         CreateConversation: {
             content: string;
@@ -1725,15 +1698,15 @@ export interface components {
          */
         RoleEnum: "superviseur" | "agent";
         SetAgentRoleOnOrganisme: {
-            /** Format: uuid */
-            agent_id: string;
             role: components["schemas"]["RoleEnum"];
             offre_role?: components["schemas"]["OffreRoleEnum"];
+            /** Format: email */
+            email: string;
         };
         SetRecrutementsResponsable: {
+            /** Format: email */
+            email: string;
             recrutement_ids: string[];
-            /** Format: uuid */
-            agent_id: string;
         };
         SetRecrutementsResponsableResultat: {
             reussites: string[];
@@ -1802,10 +1775,10 @@ export interface components {
          */
         TypeEnum: "cv" | "lettre_motivation" | "piece_justificative" | "autre";
         UpdateAgentOrganisme: {
-            /** Format: uuid */
-            agent_id: string;
             role: components["schemas"]["RoleEnum"];
             offre_role?: components["schemas"]["OffreRoleEnum"];
+            /** Format: uuid */
+            agent_id: string;
             /** Format: date-time */
             date_revocation?: string;
         };
@@ -1870,105 +1843,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    recruteur_agents_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAgent"];
-                "application/x-www-form-urlencoded": components["schemas"]["CreateAgent"];
-                "multipart/form-data": components["schemas"]["CreateAgent"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Agent"];
-                };
-            };
-            400: {
-                headers: {
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenericError"];
-                };
-            };
-            401: {
-                headers: {
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenError"];
-                };
-            };
-            403: {
-                headers: {
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenericError"];
-                };
-            };
-            404: {
-                headers: {
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenericError"];
-                };
-            };
-            /** @description Nombre maximal d'appels autorisés dépassé. */
-            429: {
-                headers: {
-                    "Retry-After": components["headers"]["Retry-After"];
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example Request was throttled. Expected available in 42 seconds. */
-                        detail?: string;
-                    };
-                };
-            };
-            500: {
-                headers: {
-                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
-                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
-                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenericError"];
-                };
-            };
-        };
-    };
     recruteur_organismes_list: {
         parameters: {
             query?: {
@@ -6736,9 +6610,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RecrutementAgentRole"];
-                "application/x-www-form-urlencoded": components["schemas"]["RecrutementAgentRole"];
-                "multipart/form-data": components["schemas"]["RecrutementAgentRole"];
+                "application/json": components["schemas"]["AddRecrutementAgent"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddRecrutementAgent"];
+                "multipart/form-data": components["schemas"]["AddRecrutementAgent"];
             };
         };
         responses: {

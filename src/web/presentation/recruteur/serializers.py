@@ -626,24 +626,6 @@ class RecrutementListeSerializer(serializers.Serializer):
 
 
 # ---------------------------------------------------------------------------
-# Serializers pour la création d'un profil agent
-# ---------------------------------------------------------------------------
-
-
-class CreateAgentSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    organisme_id = serializers.UUIDField()
-
-
-class AgentSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField(source="utilisateur.username")
-    email = serializers.EmailField(source="utilisateur.email")
-    prenom = serializers.CharField(source="utilisateur.first_name")
-    nom = serializers.CharField(source="utilisateur.last_name")
-    intitule_poste = serializers.CharField()
-
-
-# ---------------------------------------------------------------------------
 # Serializers pour les agents rattachés à un organisme
 # ---------------------------------------------------------------------------
 
@@ -697,8 +679,7 @@ class SoleResponsableRecrutementSerializer(serializers.ModelSerializer):
         fields = ["uuid", "title"]
 
 
-class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
-    agent_id = serializers.UUIDField()
+class AgentOrganismeRoleSerializer(serializers.Serializer):
     role = serializers.ChoiceField(
         choices=[(r.value, r.value) for r in AgentOrganismeRole]
     )
@@ -718,7 +699,12 @@ class SetAgentRoleOnOrganismeSerializer(serializers.Serializer):
         return attrs
 
 
-class UpdateAgentOrganismeSerializer(SetAgentRoleOnOrganismeSerializer):
+class SetAgentRoleOnOrganismeSerializer(AgentOrganismeRoleSerializer):
+    email = serializers.EmailField(max_length=254)
+
+
+class UpdateAgentOrganismeSerializer(AgentOrganismeRoleSerializer):
+    agent_id = serializers.UUIDField()
     date_revocation = serializers.DateTimeField(required=False)
 
 
@@ -812,6 +798,13 @@ class RecrutementAgentSerializer(serializers.ModelSerializer):
         ]
 
 
+class AddRecrutementAgentSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    recrutement_role = serializers.ChoiceField(
+        choices=[(r.value, r.value) for r in AgentRecrutementRole]
+    )
+
+
 class RecrutementAgentRoleSerializer(serializers.Serializer):
     agent_id = serializers.UUIDField()
     recrutement_role = serializers.ChoiceField(
@@ -823,10 +816,10 @@ class RecrutementAgentRoleSerializer(serializers.Serializer):
 
 
 class SetRecrutementsResponsableSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
     recrutement_ids = serializers.ListField(
         child=serializers.UUIDField(), allow_empty=False
     )
-    agent_id = serializers.UUIDField()
 
 
 class RecrutementEchecSerializer(serializers.Serializer):

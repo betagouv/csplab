@@ -24,7 +24,6 @@ from application.recruteur.services.update_recrutement_agent import (
     update_recrutement_agent,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_permission_errors import (
     AccesOrganismeRefuse,
     AccesRecrutementInconnu,
@@ -49,6 +48,7 @@ from presentation.api.authentication import SessionApiMixin
 from presentation.api.serializers import GenericErrorSerializer, generic_response_format
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import (
+    AddRecrutementAgentSerializer,
     RecrutementAgentRoleSerializer,
     RecrutementAgentSerializer,
     SetRecrutementsResponsableResultatSerializer,
@@ -68,7 +68,7 @@ from presentation.recruteur.serializers import (
     post=extend_schema(
         summary="Ajouter un membre à l'équipe de recrutement",
         tags=["recruteur"],
-        request=RecrutementAgentRoleSerializer,
+        request=AddRecrutementAgentSerializer,
         responses={
             **generic_response_format,
             201: RecrutementAgentSerializer,
@@ -112,7 +112,7 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
     def post(
         self, request: Request, organisme_uuid: UUID, recrutement_uuid: UUID
     ) -> Response:
-        serializer = RecrutementAgentRoleSerializer(data=request.data)
+        serializer = AddRecrutementAgentSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(
                 GenericErrorSerializer({"error": str(serializer.errors)}).data,
@@ -121,7 +121,7 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
         recrutement_agent = add_recrutement_agent(
             organisme_id=organisme_uuid,
             recrutement_id=recrutement_uuid,
-            agent_id=serializer.validated_data["agent_id"],
+            email=serializer.validated_data["email"],
             role=serializer.validated_data["recrutement_role"],
             utilisateur=request.user,
         )
@@ -185,7 +185,6 @@ class RecrutementAgentsView(ConditionalGetMixin, SessionApiMixin, ListAPIView):
             (
                 OrganismeNexistePas,
                 RecrutementInexistant,
-                ProfilAgentNexistePas,
                 AgentNonRattache,
                 AgentNonMembreRecrutement,
             ),
@@ -233,7 +232,7 @@ class RecrutementsResponsableView(SessionApiMixin, APIView):
         resultat = set_recrutements_responsable(
             organisme_id=organisme_uuid,
             recrutement_ids=data["recrutement_ids"],
-            agent_id=data["agent_id"],
+            email=data["email"],
             utilisateur=request.user,
         )
         return Response(
@@ -258,13 +257,7 @@ class RecrutementsResponsableView(SessionApiMixin, APIView):
                 GenericErrorSerializer({"error": str(exc)}).data,
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if isinstance(
-            exc,
-            (
-                OrganismeNexistePas,
-                ProfilAgentNexistePas,
-            ),
-        ):
+        if isinstance(exc, OrganismeNexistePas):
             return Response(
                 GenericErrorSerializer({"error": str(exc)}).data,
                 status=status.HTTP_404_NOT_FOUND,
