@@ -292,3 +292,16 @@ function continuer() {
   margin: 0;
 }
 </style>
+
+<style lang="scss">
+/* Non scopé : la modale est rendue hors de la page. Les boutons restent visibles en bas de la
+   modale, sans avoir à faire défiler (Alice, 30/12/2026). */
+.csp-dialog.candidature-modale > .csp-dialog__footer {
+  position: sticky;
+  bottom: calc(-1 * var(--csp-space-6));
+  margin: 0 calc(-1 * var(--csp-space-6)) calc(-1 * var(--csp-space-6));
+  padding: var(--csp-space-4) var(--csp-space-6) var(--csp-space-6);
+  border-top: 1px solid var(--border-default-grey);
+  background-color: var(--background-overlap-grey);
+}
+</style>

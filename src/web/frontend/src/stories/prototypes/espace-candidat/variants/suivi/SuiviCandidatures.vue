@@ -8,7 +8,6 @@ import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
 import CspTabsList from '@/components/base/CspTabs/CspTabsList.vue'
 import CspTabsPanels from '@/components/base/CspTabs/CspTabsPanels.vue'
-import CspTag from '@/components/base/CspTag/CspTag.vue'
 import { categories, nbNonLues, opportunites } from '../../data/suiviMock'
 import CarteOpportunite from '../../shared/suivi/CarteOpportunite.vue'
 import EncartConversations from '../../shared/suivi/EncartConversations.vue'
@@ -36,21 +35,20 @@ const TRIS: { value: Tri, label: string }[] = [
 ]
 const tri = ref<Tri>('recentes')
 
-// Le seul filtre vient de l'encart : il n'y a plus de panneau « Filtres » (Alice, 18/12/2026).
-const nonLuesSeulement = ref(false)
-
 const totalNonLues = computed(() => dansCategorie('toutes').reduce((total, o) => total + nbNonLues(o), 0))
 
+// L'encart trie la liste par conversations non lues, au lieu d'une vue filtrée qui n'existe pas
+// dans l'application, faute de filtres (Alice, 30/12/2026).
 function voirNonLues() {
   onglet.value = 'toutes'
-  nonLuesSeulement.value = true
+  tri.value = 'non_lues'
 }
 
 const parDate = (a: Opportunite, b: Opportunite) => b.derniereActivite.getTime() - a.derniereActivite.getTime()
 const nonLue = (o: Opportunite) => Number(nbNonLues(o) > 0)
 
 const resultats = computed(() => {
-  const liste = dansCategorie(onglet.value).filter(o => !nonLuesSeulement.value || nbNonLues(o) > 0)
+  const liste = dansCategorie(onglet.value)
   return liste.sort((a, b) => tri.value === 'non_lues' ? nonLue(b) - nonLue(a) || parDate(a, b) : parDate(a, b))
 })
 
@@ -107,24 +105,10 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
             />
           </div>
 
-          <div
-            v-if="nonLuesSeulement"
-            class="suivi__vue-filtree"
-          >
-            <span class="suivi__vue-filtree-label">Vue filtrée :</span>
-            <CspTag
-              variant="dismissible"
-              size="sm"
-              label="Conversations non lues"
-              dismiss-label="Retirer le filtre Conversations non lues"
-              @dismiss="nonLuesSeulement = false"
-            />
-          </div>
-
           <CspEmptyState
             v-if="resultats.length === 0"
             icon="ri:briefcase-line"
-            :title="nonLuesSeulement ? 'Aucune conversation non lue dans cet onglet' : 'Rien à afficher ici pour le moment'"
+            title="Rien à afficher ici pour le moment"
           />
           <CarteOpportunite
             v-for="opportunite in resultats"
@@ -214,19 +198,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
     margin: 0;
     font-weight: var(--csp-font-weight-regular);
   }
-}
-
-.suivi__vue-filtree {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--csp-space-2);
-}
-
-.suivi__vue-filtree-label {
-  font-size: var(--csp-font-size-sm);
-  font-weight: var(--csp-font-weight-bold);
-  color: var(--text-title-grey);
 }
 
 @include bp.from(bp.$md) {

@@ -74,7 +74,7 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
           <span
             v-else
             class="carte__date"
-          >Dernière activité : {{ quand }}</span>
+          ><span class="sr-only">Dernière activité : </span>{{ quand }}</span>
         </span>
       </span>
       <CspIcon

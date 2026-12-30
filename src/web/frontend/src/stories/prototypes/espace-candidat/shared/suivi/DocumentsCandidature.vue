@@ -1,60 +1,17 @@
 <script setup lang="ts">
-import type { DocumentEnvoye, Opportunite } from '../../data/suiviMock'
-import { computed, ref, useTemplateRef } from 'vue'
+import type { Opportunite } from '../../data/suiviMock'
+import { computed } from 'vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { formaterDateCourte, formaterDateLongue } from '../../data/format'
-import { documentsEnvoyes, remplacerPiece, supprimerPiece } from '../../data/suiviMock'
+import { documentsEnvoyes } from '../../data/suiviMock'
 
-// Onglet Documents : d'abord les pièces déposées avec la candidature, puis celles envoyées dans les
-// messages, que le candidat peut remplacer ou supprimer (demande d'Alice, 19/12/2026).
+// Onglet Documents, en lecture seule : d'abord les pièces déposées avec la candidature, puis celles
+// envoyées dans les messages. Plus de « Remplacer » ni « Supprimer » (Alice, 30/12/2026) : le
+// candidat gère ses pièces depuis la messagerie.
 const props = defineProps<{ opportunite: Opportunite }>()
 
 const envoyes = computed(() => documentsEnvoyes(props.opportunite))
-
-const FORMATS = ['pdf', 'doc', 'docx', 'odt', 'jpg', 'jpeg', 'png']
-const champFichier = useTemplateRef('champFichier')
-const aRemplacer = ref<DocumentEnvoye>()
-const aSupprimer = ref<DocumentEnvoye>()
-const erreur = ref('')
-const annonce = ref('')
-
-function choisirRemplacement(document: DocumentEnvoye) {
-  aRemplacer.value = document
-  erreur.value = ''
-  champFichier.value?.click()
-}
-
-function remplacer(event: Event) {
-  const champ = event.target as HTMLInputElement
-  const fichier = champ.files?.[0]
-  champ.value = ''
-  if (!fichier || !aRemplacer.value) {
-    return
-  }
-  const extension = fichier.name.split('.').pop()?.toLowerCase() ?? ''
-  if (!FORMATS.includes(extension)) {
-    erreur.value = `Format non accepté : ${fichier.name}. Formats acceptés : PDF, DOC, DOCX, ODT, JPG, PNG.`
-    return
-  }
-  remplacerPiece(aRemplacer.value, fichier.name)
-  annonce.value = `${aRemplacer.value.nom} remplacé par ${fichier.name}.`
-}
-
-function fermerSuppression(ouvert: boolean) {
-  if (!ouvert) {
-    aSupprimer.value = undefined
-  }
-}
-
-function supprimer() {
-  if (aSupprimer.value) {
-    supprimerPiece(aSupprimer.value)
-    annonce.value = `${aSupprimer.value.nom} supprimé.`
-    aSupprimer.value = undefined
-  }
-}
 </script>
 
 <template>
@@ -125,77 +82,16 @@ function supprimer() {
               Envoyé le {{ formaterDateCourte(document.message.envoyeLe) }} · « {{ document.conversation.titre }} »
             </p>
           </div>
-          <div class="documents__actions">
-            <CspButton
-              label="Voir"
-              variant="tertiary"
-              size="sm"
-              icon="ri:eye-line"
-              is-icon-left
-            />
-            <CspButton
-              label="Remplacer"
-              variant="tertiary"
-              size="sm"
-              icon="ri:refresh-line"
-              is-icon-left
-              @click="choisirRemplacement(document)"
-            />
-            <CspButton
-              label="Supprimer"
-              variant="tertiary"
-              size="sm"
-              icon="ri:delete-bin-line"
-              is-icon-left
-              @click="aSupprimer = document"
-            />
-          </div>
+          <CspButton
+            label="Voir"
+            variant="tertiary"
+            size="sm"
+            icon="ri:eye-line"
+            is-icon-left
+          />
         </li>
       </ul>
-      <p
-        v-if="erreur"
-        class="documents__erreur"
-        role="alert"
-      >
-        {{ erreur }}
-      </p>
-      <input
-        ref="champFichier"
-        type="file"
-        class="documents__champ"
-        accept=".pdf,.doc,.docx,.odt,.jpg,.jpeg,.png"
-        tabindex="-1"
-        aria-hidden="true"
-        @change="remplacer"
-      >
-      <p
-        class="documents__annonce"
-        aria-live="polite"
-      >
-        {{ annonce }}
-      </p>
     </section>
-
-    <CspDialog
-      :open="Boolean(aSupprimer)"
-      size="sm"
-      title="Supprimer ce document ?"
-      :description="aSupprimer ? `${aSupprimer.nom} ne sera plus visible par le recruteur, ni dans la conversation « ${aSupprimer.conversation.titre} ».` : ''"
-      @update:open="fermerSuppression"
-    >
-      <template #footer>
-        <CspButton
-          label="Annuler"
-          variant="secondary"
-          @click="aSupprimer = undefined"
-        />
-        <CspButton
-          label="Supprimer"
-          variant="primary"
-          @click="supprimer"
-        />
-      </template>
-    </CspDialog>
   </div>
 </template>
 
@@ -249,26 +145,5 @@ function supprimer() {
   margin: 0;
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
-}
-
-.documents__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-1);
-}
-
-.documents__erreur {
-  margin: var(--csp-space-2) 0 0;
-  font-size: var(--csp-font-size-sm);
-  color: var(--text-default-error);
-}
-
-.documents__champ,
-.documents__annonce {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 </style>

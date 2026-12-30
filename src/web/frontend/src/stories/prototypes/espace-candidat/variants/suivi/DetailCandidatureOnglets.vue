@@ -114,20 +114,22 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
       </header>
     </template>
 
+    <!-- Au-dessus des onglets (Alice, 30/12/2026). -->
+    <CspCallout
+      v-if="externe"
+      class="onglets__externe"
+      variant="info"
+      :description="externe"
+    />
+
     <CspTabs
       v-model="onglet"
       :tabs="onglets"
       class="onglets__onglets"
     >
       <template #offre>
-        <CspCallout
-          v-if="externe"
-          class="onglets__etat"
-          variant="info"
-          :description="externe"
-        />
         <section
-          v-else
+          v-if="!externe"
           class="onglets__etat"
           aria-label="État de la candidature"
         >
@@ -235,6 +237,10 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
 
 .onglets__onglets :deep(.csp-tabs__panels) {
   padding-top: var(--csp-space-6);
+}
+
+.onglets__externe {
+  margin-bottom: var(--csp-space-4);
 }
 
 .onglets__etat {

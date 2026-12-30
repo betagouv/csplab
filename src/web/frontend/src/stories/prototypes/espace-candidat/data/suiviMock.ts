@@ -460,13 +460,3 @@ export function documentsEnvoyes(o: Opportunite): DocumentEnvoye[] {
       .flatMap(message => (message.pieces ?? []).map(nom => ({ nom, conversation, message }))))
     .sort((a, b) => b.message.envoyeLe.getTime() - a.message.envoyeLe.getTime())
 }
-
-export function remplacerPiece(document: DocumentEnvoye, nouveauNom: string) {
-  const pieces = document.message.pieces ?? []
-  pieces.splice(pieces.indexOf(document.nom), 1, nouveauNom)
-}
-
-export function supprimerPiece(document: DocumentEnvoye) {
-  const pieces = document.message.pieces ?? []
-  pieces.splice(pieces.indexOf(document.nom), 1)
-}

@@ -29,6 +29,7 @@ import riCheckboxCircleLine from '@iconify-icons/ri/checkbox-circle-line'
 import riCloseCircleLine from '@iconify-icons/ri/close-circle-line'
 import riCloseLine from '@iconify-icons/ri/close-line'
 import riCompass3Line from '@iconify-icons/ri/compass-3-line'
+import riComputerLine from '@iconify-icons/ri/computer-line'
 import riDashboardLine from '@iconify-icons/ri/dashboard-line'
 import riDeleteBinLine from '@iconify-icons/ri/delete-bin-line'
 import riDraftLine from '@iconify-icons/ri/draft-line'
@@ -98,6 +99,7 @@ import riSendPlaneLine from '@iconify-icons/ri/send-plane-line'
 import riSettings3Line from '@iconify-icons/ri/settings-3-line'
 import riShieldUserFill from '@iconify-icons/ri/shield-user-fill'
 import riShieldUserLine from '@iconify-icons/ri/shield-user-line'
+import riSmartphoneLine from '@iconify-icons/ri/smartphone-line'
 import riSpamFill from '@iconify-icons/ri/spam-fill'
 import riStarFill from '@iconify-icons/ri/star-fill'
 import riStarLine from '@iconify-icons/ri/star-line'
@@ -141,6 +143,7 @@ addIcon('ri:checkbox-circle-line', riCheckboxCircleLine)
 addIcon('ri:close-circle-line', riCloseCircleLine)
 addIcon('ri:close-line', riCloseLine)
 addIcon('ri:compass-3-line', riCompass3Line)
+addIcon('ri:computer-line', riComputerLine)
 addIcon('ri:dashboard-line', riDashboardLine)
 addIcon('ri:delete-bin-line', riDeleteBinLine)
 addIcon('ri:draft-line', riDraftLine)
@@ -210,6 +213,7 @@ addIcon('ri:send-plane-line', riSendPlaneLine)
 addIcon('ri:settings-3-line', riSettings3Line)
 addIcon('ri:shield-user-fill', riShieldUserFill)
 addIcon('ri:shield-user-line', riShieldUserLine)
+addIcon('ri:smartphone-line', riSmartphoneLine)
 addIcon('ri:spam-fill', riSpamFill)
 addIcon('ri:star-fill', riStarFill)
 addIcon('ri:star-line', riStarLine)

@@ -5,11 +5,28 @@
 Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Ordinateur` et `…/Téléphone`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
-Décisions actées : connexion FranceConnect obligatoire pour postuler ; candidature depuis l'offre en modale (pleine page sur téléphone), étapes Coordonnées, Documents, Questions, Récapitulatif avec l'indicateur d'étapes DSFR standard ; bouton « Postuler » à trois états selon l'offre (plateforme, site tiers, mail) ; suivi avec la candidature en panneau uniquement, cartes à deux zones de clic ; onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
-Options ouvertes : retours de Marion du 30 décembre encore à trancher (voir la section datée) : modale ou pleine page, toutes les étapes visibles, « Dernière activité », suivi en page d'accueil, remplacer / supprimer dans les messages, une question par écran et filtres sur téléphone ; sujets plus larges : offres expirées, page de résultats de recherche, alertes, désistement, accueil téléphone, sections repliables, photo de document.
+Décisions actées : connexion FranceConnect obligatoire pour postuler ; modale gardée plutôt que pleine page et « Étape X sur N » du DSFR gardé tel quel (Alice, 30/12/2026, malgré les retours de Marion) ; date seule sur les cartes, sans « Dernière activité » ; l'encart « N conversations non lues » trie la liste (pas de vue filtrée, faute de filtres) ; onglet Documents en lecture seule, les pièces se gèrent dans la messagerie ; questions en choix segmenté Oui / Non comme dans la création d'offre ; candidature depuis l'offre en modale (pleine page sur téléphone), étapes Coordonnées, Documents, Questions, Récapitulatif avec l'indicateur d'étapes DSFR standard ; bouton « Postuler » à trois états selon l'offre (plateforme, site tiers, mail) ; suivi avec la candidature en panneau uniquement, cartes à deux zones de clic ; onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
+Options ouvertes : reprise des parcours téléphone en mobile first (prochaine étape, Alice 30/12/2026) ; à trancher : suivi en page d'accueil du site, une question par écran et filtres sur téléphone ; sujets plus larges : offres expirées, page de résultats de recherche, alertes, désistement, accueil téléphone, sections repliables, photo de document.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Choix d'Alice sur les retours de Marion, bascule ordinateur / téléphone (30 décembre 2026)
+
+- Modale gardée (« plus moderne », la candidature reste en arrière-plan) ; « Étape X sur N » gardé.
+- Cartes : la date seule (« hier », « 12 décembre »), « Dernière activité » reste pour les lecteurs
+  d'écran. Les candidatures externes gardent « Envoyée : … ».
+- Encart « N conversations non lues » : il passe le tri sur « Conversations non lues » au lieu
+  d'une « Vue filtrée » qui n'existe pas dans l'application.
+- Documents : plus de « Remplacer » ni « Supprimer » (`remplacerPiece` et `supprimerPiece`
+  retirés de `suiviMock.ts`).
+- Candidature externe : l'encart passe au-dessus des onglets.
+- Questions : `CspSegmentedControl` Oui / Non, comme les pièces demandées de la création d'offre.
+- Modale de candidature : les boutons restent collés en bas de la modale (style non scopé dans
+  `CandidatureOffre.vue`).
+- Nouvelle story « Aperçu ordinateur et téléphone » (`variants/BasculeAppareil.vue`) : choix de
+  l'appareil et de l'écran, la story du groupe Ordinateur ou Téléphone affichée en pleine largeur
+  ou dans un cadre de téléphone de 390 × 844, sans passer par le menu de Storybook.
 
 ## Retours de Marion, corrections simples (30 décembre 2026)
 
