@@ -7,6 +7,9 @@ from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationDjangoFactory,
 )
 from infrastructure.factories.recruteur.note_django_factory import NoteDjangoFactory
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementDjangoFactory,
+)
 from infrastructure.factories.seed_recruteur_datas import seed_recruteur_datas
 from infrastructure.factories.seed_recruteur_volume import (
     _VOLUME_EMAIL_DOMAIN,
@@ -45,6 +48,13 @@ class TestSeedRecruteurVolume:
 
     def test_requires_the_base_seed(self, db):
         assert seed_recruteur_volume() == {"status": "base_missing"}
+
+    def test_ignores_foreign_offres_with_the_same_references(self, db):
+        for reference in _VOLUMES_BY_OFFER_REFERENCE:
+            RecrutementDjangoFactory(offre__reference=reference)
+
+        assert seed_recruteur_volume() == {"status": "base_missing"}
+        assert not CandidatureModel.objects.exists()
 
     def test_spreads_candidatures_over_every_etape_and_survives_a_reseed(self, db):
         seed_recruteur_datas()

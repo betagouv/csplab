@@ -27,6 +27,7 @@ from infrastructure.factories.seed_shared import (
     SEED_CV,
     delete_candidatures,
     seed_cv,
+    seed_offres,
 )
 
 _VOLUME_EMAIL_DOMAIN = "@volume.candidat.fr"
@@ -66,7 +67,8 @@ def seed_recruteur_volume(force: bool = False) -> dict:
     if os.environ.get("SCALEWAY_ENV") == "prod":
         return {"status": "production"}
     recrutements = RecrutementModel.objects.filter(
-        offre__reference__in=_VOLUMES_BY_OFFER_REFERENCE
+        offre__in=seed_offres(),
+        offre__reference__in=_VOLUMES_BY_OFFER_REFERENCE,
     ).select_related("offre")
     if recrutements.count() < len(_VOLUMES_BY_OFFER_REFERENCE):
         return {"status": "base_missing"}
