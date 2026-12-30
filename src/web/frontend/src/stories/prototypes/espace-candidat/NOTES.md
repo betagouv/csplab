@@ -11,6 +11,16 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Menu du bas sur téléphone, sans en-tête (30 décembre 2026)
+
+- Menu du bas réduit à 4 entrées, toutes cliquables (`MenuBasMobile.vue`, prop `actif`, événement
+  `aller`) : Suivi des opportunités, Rechercher des offres (l'accueil du site avec sa recherche),
+  Alertes sauvegardées (`PageAlertes.vue`, écran vide à concevoir), Profil. « Mes offres
+  sauvegardées » est retiré : elles sont dans l'onglet « Sauvegardées » du suivi.
+- Téléphone, connecté : plus d'en-tête du site, le menu du bas le remplace. Il reste sur la
+  recherche, mais pas sur l'offre (barre Postuler en bas ; retour par le fil d'Ariane « Offres »),
+  la candidature ni une conversation. Sur ordinateur, rien ne change.
+
 ## Bandeau sur chaque écran, état plus compact (30 décembre 2026)
 
 - Bandeau « Voir sur : Ordinateur / Téléphone » en haut de chaque écran des groupes Ordinateur et

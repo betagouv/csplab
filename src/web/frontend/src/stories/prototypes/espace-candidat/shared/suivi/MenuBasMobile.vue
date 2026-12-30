@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
-// « Offres » vient du commentaire Figma du 18 novembre (« ajouter offres dans le menu du bas »).
-const entrees = [
-  { label: 'Mes candidatures', icon: 'ri:briefcase-fill', active: true },
-  { label: 'Offres', icon: 'ri:article-line', active: false },
-  { label: 'Mes offres sauvegardées', icon: 'ri:thumb-up-line', active: false },
-  { label: 'Mon alerte emploi', icon: 'ri:notification-3-line', active: false },
-  { label: 'Mon compte', icon: 'ri:account-circle-line', active: false },
+// Menu du bas sur téléphone (Alice, 30/12/2026) : suivi des opportunités, recherche d'offres,
+// alertes sauvegardées et profil. Il remplace l'en-tête du site une fois connecté.
+export type EntreeMenuBas = 'suivi' | 'recherche' | 'alertes' | 'profil'
+
+defineProps<{ actif: EntreeMenuBas }>()
+const emit = defineEmits<{ aller: [entree: EntreeMenuBas] }>()
+
+const entrees: { id: EntreeMenuBas, label: string, icon: string }[] = [
+  { id: 'suivi', label: 'Suivi des opportunités', icon: 'ri:briefcase-line' },
+  { id: 'recherche', label: 'Rechercher des offres', icon: 'ri:search-line' },
+  { id: 'alertes', label: 'Alertes sauvegardées', icon: 'ri:notification-3-line' },
+  { id: 'profil', label: 'Profil', icon: 'ri:account-circle-line' },
 ]
 </script>
 
@@ -18,12 +23,13 @@ const entrees = [
   >
     <button
       v-for="entree in entrees"
-      :key="entree.label"
+      :key="entree.id"
       type="button"
       class="menu-bas__entree"
-      :class="{ 'menu-bas__entree--active': entree.active }"
+      :class="{ 'menu-bas__entree--active': entree.id === actif }"
       :aria-label="entree.label"
-      :aria-current="entree.active ? 'page' : undefined"
+      :aria-current="entree.id === actif ? 'page' : undefined"
+      @click="emit('aller', entree.id)"
     >
       <CspIcon
         :name="entree.icon"

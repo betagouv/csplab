@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Opportunite } from '../../data/suiviMock'
+import type { EntreeMenuBas } from '../../shared/suivi/MenuBasMobile.vue'
 import type { ModeCandidature } from '../offre/PageOffre.vue'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
@@ -14,6 +15,7 @@ import PageOffre from '../offre/PageOffre.vue'
 import CandidatureOffre from './CandidatureOffre.vue'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageAccueilPublic from './PageAccueilPublic.vue'
+import PageAlertes from './PageAlertes.vue'
 import PageConversation from './PageConversation.vue'
 import PageProfil from './PageProfil.vue'
 import PanneauCandidature from './PanneauCandidature.vue'
@@ -49,6 +51,8 @@ const session = ref<Session>(props.connecte ? 'connecte' : 'deconnecte')
 
 // Page Profil, ouverte depuis le menu du compte.
 const profil = ref(false)
+// Alertes sauvegardées, ouvertes depuis le menu du bas sur téléphone (Alice, 30/12/2026).
+const alertes = ref(false)
 // Pages du site : l'accueil de Choisir le service public (déconnecté), l'offre et sa candidature
 // (Alice, 19/12/2026). `null` : l'espace candidat, connecté. « Postuler » connecte par
 // FranceConnect au début de la candidature ; à la fermeture de la confirmation, retour à l'offre.
@@ -57,6 +61,7 @@ const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? nul
 
 async function allerPublique(page: PagePublique) {
   profil.value = false
+  alertes.value = false
   pagePublique.value = page
   await nextTick()
   window.scrollTo({ top: 0 })
@@ -65,6 +70,7 @@ async function allerPublique(page: PagePublique) {
 async function changerSession(etat: Session) {
   session.value = etat
   profil.value = false
+  alertes.value = false
   pagePublique.value = etat === 'deconnecte' ? 'accueil' : null
   candidatureId.value = ''
   conversationId.value = ''
@@ -93,6 +99,35 @@ const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite
 const dejaPostule = computed(() =>
   opportunites.some(o => o.id === offrePrincipale.id && o.statut !== 'sauvegardee'))
 
+// Téléphone, connecté (Alice, 30/12/2026) : le menu du bas remplace l'en-tête du site. Il reste
+// affiché sur la recherche, mais pas sur l'offre (son bouton Postuler est en bas), la candidature
+// ni une conversation (sa zone de réponse est en bas).
+const menuBas = computed(() => session.value === 'connecte' && !ordinateur.value && !pageConversation.value
+  && (pagePublique.value === null || pagePublique.value === 'accueil'))
+const enTete = computed(() => ordinateur.value || session.value !== 'connecte')
+const entreeActive = computed<EntreeMenuBas>(() => {
+  if (pagePublique.value === 'accueil') {
+    return 'recherche'
+  }
+  return profil.value ? 'profil' : alertes.value ? 'alertes' : 'suivi'
+})
+
+async function allerMenu(entree: EntreeMenuBas) {
+  if (entree === 'recherche') {
+    await allerPublique('accueil')
+  }
+  else if (entree === 'profil') {
+    await ouvrirProfil()
+  }
+  else if (entree === 'alertes') {
+    await allerEspace()
+    alertes.value = true
+  }
+  else {
+    await allerEspace()
+  }
+}
+
 async function allerEspace(candidature = '') {
   pagePublique.value = null
   await aller(candidature)
@@ -107,6 +142,7 @@ async function ouvrirProfil() {
 
 async function aller(candidature: string, conversation = '', onglet?: OngletCandidature) {
   profil.value = false
+  alertes.value = false
   if (onglet) {
     ongletCourant.value = onglet
   }
@@ -128,6 +164,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
   <CspToaster>
     <div class="espace">
       <EnTeteCandidat
+        v-if="enTete"
         :connecte="session === 'connecte'"
         :nom="CANDIDAT"
         :actif="pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
@@ -142,6 +179,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
       <main
         v-if="session === 'connexion' || pagePublique"
         class="espace__public"
+        :class="{ 'espace__public--menu': menuBas }"
       >
         <PageConnexionMobile
           v-if="session === 'connexion'"
@@ -181,6 +219,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
           v-if="profil"
           @retour="aller('')"
         />
+        <PageAlertes v-else-if="alertes" />
         <PageConversation
           v-else-if="opportunite && pageConversation"
           :key="conversationId"
@@ -205,7 +244,11 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         />
       </main>
 
-      <MenuBasMobile v-if="session === 'connecte' && !pagePublique && !pageConversation" />
+      <MenuBasMobile
+        v-if="menuBas"
+        :actif="entreeActive"
+        @aller="allerMenu"
+      />
 
       <PanneauCandidature
         v-if="opportunite && enPanneau"
@@ -224,6 +267,10 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
 .espace {
   min-height: 100vh;
   background-color: var(--background-default-grey);
+}
+
+.espace__public--menu {
+  padding-bottom: 7rem;
 }
 
 .espace__contenu {

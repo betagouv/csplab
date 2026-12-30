@@ -16,10 +16,8 @@ import riArrowRightLine from '@iconify-icons/ri/arrow-right-line'
 import riArrowRightSLine from '@iconify-icons/ri/arrow-right-s-line'
 import riArrowUpLine from '@iconify-icons/ri/arrow-up-line'
 import riArrowUpSLine from '@iconify-icons/ri/arrow-up-s-line'
-import riArticleLine from '@iconify-icons/ri/article-line'
 import riAttachment2 from '@iconify-icons/ri/attachment-2'
 import riBookmarkLine from '@iconify-icons/ri/bookmark-line'
-import riBriefcaseFill from '@iconify-icons/ri/briefcase-fill'
 import riBriefcaseLine from '@iconify-icons/ri/briefcase-line'
 import riCalendarLine from '@iconify-icons/ri/calendar-line'
 import riChat3Line from '@iconify-icons/ri/chat-3-line'
@@ -107,7 +105,6 @@ import riStickyNoteLine from '@iconify-icons/ri/sticky-note-line'
 import riSunLine from '@iconify-icons/ri/sun-line'
 import riTableLine from '@iconify-icons/ri/table-line'
 import riTeamLine from '@iconify-icons/ri/team-line'
-import riThumbUpLine from '@iconify-icons/ri/thumb-up-line'
 import riUploadCloud2Line from '@iconify-icons/ri/upload-cloud-2-line'
 import riUserAddLine from '@iconify-icons/ri/user-add-line'
 import riUserLine from '@iconify-icons/ri/user-line'
@@ -130,10 +127,8 @@ addIcon('ri:arrow-right-line', riArrowRightLine)
 addIcon('ri:arrow-right-s-line', riArrowRightSLine)
 addIcon('ri:arrow-up-line', riArrowUpLine)
 addIcon('ri:arrow-up-s-line', riArrowUpSLine)
-addIcon('ri:article-line', riArticleLine)
 addIcon('ri:attachment-2', riAttachment2)
 addIcon('ri:bookmark-line', riBookmarkLine)
-addIcon('ri:briefcase-fill', riBriefcaseFill)
 addIcon('ri:briefcase-line', riBriefcaseLine)
 addIcon('ri:calendar-line', riCalendarLine)
 addIcon('ri:chat-3-line', riChat3Line)
@@ -221,7 +216,6 @@ addIcon('ri:sticky-note-line', riStickyNoteLine)
 addIcon('ri:sun-line', riSunLine)
 addIcon('ri:table-line', riTableLine)
 addIcon('ri:team-line', riTeamLine)
-addIcon('ri:thumb-up-line', riThumbUpLine)
 addIcon('ri:upload-cloud-2-line', riUploadCloud2Line)
 addIcon('ri:user-add-line', riUserAddLine)
 addIcon('ri:user-line', riUserLine)
