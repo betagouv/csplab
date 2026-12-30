@@ -29,6 +29,9 @@ class EditorialContentQuerySet(models.QuerySet):
             models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=now)
         )
 
+    def latest_first(self) -> "EditorialContentQuerySet":
+        return self.order_by("-published_at", "-id")
+
 
 class EditorialContentModel(BaseDatedModel):
     content_type = models.CharField(
