@@ -12,13 +12,13 @@ import SectionRepliable from './SectionRepliable.vue'
 // Onglet Offre (demande d'Alice, 19/12/2026) : titre « Détail de l'offre » avec le lien vers
 // l'offre publiée à droite, métadonnées, séparateur, puis les rubriques de l'aperçu candidat du
 // proto création d'offre. Sans « Pour candidater » ni bouton « Je candidate » : la candidature est faite.
-// Téléphone, « mobile first » (Alice, 30/12/2026) : sans titre ni employeur répétés, lieu et date
+// Téléphone, « mobile first » (Alice, 30/12/2026) : sans titre répété, employeur, lieu et date
 // limite, rubriques en accordéons fermés, lien vers l'offre publiée à la fin.
 const props = defineProps<{ opportunite: Opportunite }>()
 const ordinateur = useMediaQuery('(width >= 48em)')
 const offre = computed(() => detailOffre(props.opportunite))
 const meta = computed<CspMetaItem[]>(() => [
-  ...(ordinateur.value ? [{ label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' }] : []),
+  { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
   { label: offre.value.lieu, icon: 'ri:map-pin-line', srLabel: 'Lieu' },
   { label: `Date limite de candidature : ${offre.value.dateLimite}`, icon: 'ri:calendar-line', srLabel: 'Date limite' },
 ])

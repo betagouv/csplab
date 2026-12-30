@@ -43,11 +43,9 @@ const onglet = defineModel<OngletCandidature>('onglet', { default: 'offre' })
 const selection = ref(props.conversation ?? '')
 
 const statut = computed(() => badgeCandidature(props.opportunite))
-// Téléphone (Alice, 30/12/2026) : badge d'état sous le titre, puis employeur et date sur une ligne.
-const resume = computed(() => [
-  props.opportunite.organisme,
-  props.opportunite.deposeeLe ? `déposée le ${formaterDateLongue(props.opportunite.deposeeLe)}` : '',
-].filter(Boolean).join(' · '))
+// Téléphone (Alice, 30/12/2026) : badge d'état sous le titre, puis date de candidature.
+// L'employeur est dans l'onglet Offre, juste en dessous (Alice, 30/12/2026).
+const resume = computed(() => props.opportunite.deposeeLe ? `Candidature déposée le ${formaterDateLongue(props.opportunite.deposeeLe)}` : '')
 const meta = computed<CspMetaItem[]>(() => [
   { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
   {
@@ -115,7 +113,10 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
             :label="statut.label"
             :type="statut.ton"
           />
-          <p class="onglets__resume">
+          <p
+            v-if="resume"
+            class="onglets__resume"
+          >
             {{ resume }}
           </p>
         </template>
