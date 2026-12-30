@@ -18,7 +18,7 @@ recruteur — pas une simple vue "candidat" du même outil.
 Retours d'Alice sur la version allégée :
 
 - L'encart « Vous avez N conversations non lues » revient (il sert de redirection vers les non lues).
-- Plus de puces ni de « Trier » : un bouton « Filtrer » (`CspDropdownMenu`). Par défaut aucun filtre et tri par date ; le menu propose Sauvegardées, Envoyées, etc. Filtre actif : « Filtrer (1) » et « 3 opportunités · Envoyées ».
+- Plus de puces ni de « Trier » : un bouton « Filtrer » (`CspDropdownMenu`). Par défaut aucun filtre et tri par date ; le menu propose Sauvegardées, Envoyées, etc. Premier choix « Toutes (7) ». Filtre actif : seul le bouton le dit (« Filtrer (1) ») ; la ligne garde « N opportunités » sans répéter le filtre (Alice : ça prend trop de place).
 - Détail de candidature : l'indicateur d'étapes n'a pas de format mobile dans le DSFR ; sur téléphone il est retiré et le badge d'état revient sous le titre. Ordinateur inchangé.
 ## 30/12/2026 — Suivi, candidature et offre allégés sur téléphone
 

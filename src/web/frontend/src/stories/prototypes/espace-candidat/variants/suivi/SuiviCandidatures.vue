@@ -62,7 +62,7 @@ const resultats = computed(() => {
 // conversations non lues reste la redirection vers les non lues.
 const menuFiltre = computed(() => [{
   items: onglets.value.map(o => ({
-    label: o.value === 'toutes' ? `Aucun filtre (${dansCategorie('toutes').length})` : o.label,
+    label: o.label,
     icon: onglet.value === o.value ? 'ri:check-line' : undefined,
     onSelect: () => {
       onglet.value = o.value
@@ -70,7 +70,6 @@ const menuFiltre = computed(() => [{
     },
   })),
 }])
-const filtreActif = computed(() => categories.find(c => c.id === onglet.value)?.label ?? '')
 
 const total = computed(() => `${resultats.value.length} ${resultats.value.length > 1 ? 'opportunités' : 'opportunité'}`)
 </script>
@@ -97,9 +96,7 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
             class="suivi__total"
             aria-live="polite"
           >
-            {{ total }}<template v-if="onglet !== 'toutes'">
-              · {{ filtreActif }}
-            </template>
+            {{ total }}
           </p>
           <CspDropdownMenu
             :sections="menuFiltre"
