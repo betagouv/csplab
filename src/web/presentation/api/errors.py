@@ -11,6 +11,7 @@ from rest_framework.settings import api_settings
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
     OffreNotFound,
+    RecrutementEtapeIncoherents,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
@@ -25,6 +26,14 @@ from domain.recruteur.errors.organisme_agent_errors import (
     AgentNonRattache,
     AgentOrganismeRevoque,
     RoleOrganismePropreNonModifiable,
+)
+from domain.recruteur.errors.organisme_recruteur_errors import (
+    ConfigurationEtapesInvalide,
+    NomEtapeDejaUtilise,
+)
+from domain.recruteur.errors.recrutement_errors import (
+    RecrutementInexistant,
+    SupressionEtapeImpossible,
 )
 from infrastructure.authentication.session_authentication import CsrfFailed
 
@@ -47,6 +56,9 @@ class ErrorCode(StrEnum):
     AGENT_ALREADY_ATTACHED = "agent_already_attached"
     AGENT_REVOKED = "agent_revoked"
     OWN_ROLE_NOT_MODIFIABLE = "own_role_not_modifiable"
+    ETAPE_NAME_ALREADY_USED = "etape_name_already_used"
+    INVALID_ETAPES_CONFIGURATION = "invalid_etapes_configuration"
+    ETAPE_HAS_CANDIDATURES = "etape_has_candidatures"
 
 
 @dataclass(frozen=True)
@@ -113,6 +125,11 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (AgentOrganismeRevoque, 409, ErrorCode.AGENT_REVOKED),
     (RoleOrganismePropreNonModifiable, 403, ErrorCode.OWN_ROLE_NOT_MODIFIABLE),
     (OrganismeSiretExisteDeja, 409, ErrorCode.SIRET_ALREADY_EXISTS),
+    (RecrutementInexistant, 404, ErrorCode.NOT_FOUND),
+    (NomEtapeDejaUtilise, 409, ErrorCode.ETAPE_NAME_ALREADY_USED),
+    (ConfigurationEtapesInvalide, 400, ErrorCode.INVALID_ETAPES_CONFIGURATION),
+    (RecrutementEtapeIncoherents, 400, ErrorCode.INVALID_ETAPES_CONFIGURATION),
+    (SupressionEtapeImpossible, 400, ErrorCode.ETAPE_HAS_CANDIDATURES),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
     (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
@@ -129,6 +146,15 @@ _FIXED_MESSAGES: dict[ErrorCode, str] = {
         "Vous ne pouvez pas modifier votre propre rôle. "
         "Adressez-vous à un autre superviseur."
     ),
+    ErrorCode.ETAPE_NAME_ALREADY_USED: (
+        "Une étape portant ce nom existe déjà dans le processus."
+    ),
+    ErrorCode.INVALID_ETAPES_CONFIGURATION: (
+        "La configuration des étapes est invalide."
+    ),
+    ErrorCode.ETAPE_HAS_CANDIDATURES: (
+        "Des candidatures sont en cours à une étape à supprimer."
+    ),
 }
 
 
@@ -138,7 +164,9 @@ def _message(code: ErrorCode, text: str) -> str:
 
 def ats_error_for(exc: Exception) -> AtsError | None:
     if isinstance(exc, DRFValidationError):
-        return AtsError(400, ErrorCode.INVALID, validation_message(exc), _fields(exc))
+        fields = _fields(exc)
+        flat = DRFValidationError(fields) if isinstance(exc.detail, dict) else exc
+        return AtsError(400, ErrorCode.INVALID, validation_message(flat), fields)
     for exception_type, status, code in _STATUS_BY_EXCEPTION:
         if isinstance(exc, exception_type):
             return AtsError(status, code, _message(code, str(exc)))

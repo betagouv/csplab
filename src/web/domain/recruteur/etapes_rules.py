@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
+    NomEtapeDejaUtilise,
 )
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
@@ -32,14 +33,11 @@ def valider_sequence_etapes(etapes: Sequence[EtapeData]) -> None:
             "Seules les étapes EN_COURS peuvent être placées entre ENTREE et REFUS"
         )
 
-    couples = {(e.nom, e.categorie) for e in etapes}
-    if len(couples) != len(etapes):
-        raise ConfigurationEtapesInvalide(
-            "Chaque couple (nom, catégorie) doit être unique"
-        )
-
     uuids = [e.etape_uuid for e in etapes if e.etape_uuid is not None]
     if len(set(uuids)) != len(uuids):
         raise ConfigurationEtapesInvalide(
             "Chaque étape existante ne peut figurer qu'une fois"
         )
+
+    if len({e.nom for e in etapes}) != len(etapes):
+        raise NomEtapeDejaUtilise()

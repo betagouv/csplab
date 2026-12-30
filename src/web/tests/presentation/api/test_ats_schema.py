@@ -179,6 +179,9 @@ def test_api_error_declares_the_error_codes(ats_schema):
         "agent_already_attached",
         "agent_revoked",
         "own_role_not_modifiable",
+        "etape_name_already_used",
+        "invalid_etapes_configuration",
+        "etape_has_candidatures",
     }
     assert "fields" in schemas["ApiError"]["properties"]
     assert "fields" not in schemas["ApiError"].get("required", [])

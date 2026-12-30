@@ -38,6 +38,14 @@ fake = Faker("fr_FR")
 NB_ETAPES_PAR_DEFAUT = 6
 PERMISSION_DENIED = {"code": "permission_denied", "message": "Accès refusé."}
 NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+INVALID_CONFIGURATION = {
+    "code": "invalid_etapes_configuration",
+    "message": "La configuration des étapes est invalide.",
+}
+NAME_ALREADY_USED = {
+    "code": "etape_name_already_used",
+    "message": "Une étape portant ce nom existe déjà dans le processus.",
+}
 SERVER_ERROR = {
     "code": "server_error",
     "message": "Une erreur inattendue est survenue.",
@@ -474,7 +482,7 @@ class TestEtapesRecrutementOrganismeView:
             "insert_etape_after",
         ]
 
-    def test_membre_is_forbidden(self, authenticated_client, test_user):
+    def test_membre_gets_404(self, authenticated_client, test_user):
         create_organisme_with_agent(
             role=AgentOrganismeRole.AGENT,
             utilisateur=test_user,
@@ -483,10 +491,10 @@ class TestEtapesRecrutementOrganismeView:
 
         response = authenticated_client.get(ETAPES_URL)
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
-    def test_superviseur_of_another_organisme_is_forbidden(
+    def test_superviseur_of_another_organisme_gets_404(
         self, authenticated_client, test_user
     ):
         OrganismeDjangoFactory(id=UUID(ORGANISME_UUID))
@@ -496,14 +504,14 @@ class TestEtapesRecrutementOrganismeView:
 
         response = authenticated_client.get(ETAPES_URL)
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
     def test_unknown_organisme_returns_404(self, staff_client):
         response = staff_client.get(ETAPES_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_uuid: Not found."}
+        assert response.json() == NOT_FOUND
 
     @pytest.mark.parametrize(
         "client_fixture",
@@ -522,7 +530,7 @@ class TestEtapesRecrutementOrganismeView:
         response = request.getfixturevalue(client_fixture).get(ETAPES_URL)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_uuid: Not found."}
+        assert response.json() == NOT_FOUND
 
 
 class TestInitEtapesRecrutementOrganismeView:
@@ -844,10 +852,13 @@ class TestPutEtapesRecrutementOrganismeView:
     def test_missing_nom_returns_400(self, authenticated_client):
         response = authenticated_client.put(
             ETAPES_URL,
-            [{"categorie": "EN_COURS"}],
+            [VALID_ETAPES_PAYLOAD[0], {"categorie": "EN_COURS"}],
             format="json",
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["1.nom"]
+        assert response.json()["message"].startswith("1.nom : ")
 
     @pytest.mark.parametrize(
         "arrange",
@@ -990,7 +1001,7 @@ class TestPutEtapesRecrutementOrganismeView:
             ),
         ],
     )
-    def test_is_forbidden(self, authenticated_client, test_user, arrange):
+    def test_is_hidden(self, authenticated_client, test_user, arrange):
         arrange(test_user)
         etapes_avant = _etapes_persistees()
 
@@ -998,8 +1009,8 @@ class TestPutEtapesRecrutementOrganismeView:
             ETAPES_URL, VALID_ETAPES_PAYLOAD, format="json"
         )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
         assert _etapes_persistees() == etapes_avant
         assert not AuditLogModel.objects.exists()
 
@@ -1018,35 +1029,19 @@ class TestPutEtapesRecrutementOrganismeView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "organisme_uuid: Not found."}
+        assert response.json() == NOT_FOUND
         assert not AuditLogModel.objects.exists()
 
     @pytest.mark.parametrize(
-        ("payload_of", "erreur"),
+        "payload_of",
         [
-            pytest.param(
-                _sans_entree,
-                "La première étape doit être de catégorie ENTREE",
-                id="sequence_invalide",
-            ),
-            pytest.param(
-                _uuid_inconnu,
-                f"Étape inconnue : {UUID_INCONNU}",
-                id="uuid_inconnu",
-            ),
-            pytest.param(
-                _categorie_changee,
-                "La catégorie d'une étape existante ne peut pas changer",
-                id="categorie_changee",
-            ),
-            pytest.param(
-                _uuid_en_double,
-                "Chaque étape existante ne peut figurer qu'une fois",
-                id="uuid_en_double",
-            ),
+            pytest.param(_sans_entree, id="sequence_invalide"),
+            pytest.param(_uuid_inconnu, id="uuid_inconnu"),
+            pytest.param(_categorie_changee, id="categorie_changee"),
+            pytest.param(_uuid_en_double, id="uuid_en_double"),
         ],
     )
-    def test_returns_400(self, authenticated_client, test_user, payload_of, erreur):
+    def test_returns_400(self, authenticated_client, test_user, payload_of):
         organisme = _superviseur(test_user)
         etapes_avant = _etapes_persistees()
 
@@ -1055,7 +1050,22 @@ class TestPutEtapesRecrutementOrganismeView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {"error": erreur}
+        assert response.json() == INVALID_CONFIGURATION
+        assert _etapes_persistees() == etapes_avant
+        assert not AuditLogModel.objects.exists()
+
+    def test_same_name_in_two_categories_returns_409(
+        self, authenticated_client, test_user
+    ):
+        organisme = _superviseur(test_user)
+        etapes_avant = _etapes_persistees()
+        payload = _modifications(organisme.etapes)
+        payload[-1] = {**payload[-1], "nom": "Refus"}
+
+        response = authenticated_client.put(ETAPES_URL, payload, format="json")
+
+        assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json() == NAME_ALREADY_USED
         assert _etapes_persistees() == etapes_avant
         assert not AuditLogModel.objects.exists()
 
@@ -1072,7 +1082,7 @@ class TestPutEtapesRecrutementOrganismeView:
         )
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
 
 class TestOrganismeDetailViewDbVerified:

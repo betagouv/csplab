@@ -17,20 +17,12 @@ from application.recruteur.services.update_organisme import update_organisme
 from application.recruteur.services.update_organisme_etapes import (
     update_organisme_etapes,
 )
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import AccesOrganismeRefuse
-from domain.recruteur.errors.organisme_recruteur_errors import (
-    ConfigurationEtapesInvalide,
-)
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.etape_data import EtapeData
 from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
-from presentation.api.serializers import (
-    GenericErrorSerializer,
-    generic_response_format,
-)
+from presentation.api.serializers import ApiErrorSerializer
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import (
     EtapeOrganismeSerializer,
@@ -83,89 +75,50 @@ class OrganismeDetailView(
     get=extend_schema(
         summary="Liste des étapes de recrutement d'un organisme",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            200: EtapeOrganismeSerializer(many=True),
-        },
+        responses={200: EtapeOrganismeSerializer(many=True)},
     ),
     put=extend_schema(
         summary="Modifier les étapes de recrutement d'un organisme",
         tags=["recruteur"],
         request=UpdateEtapeRecrutementSerializer(many=True),
         responses={
-            **generic_response_format,
             200: EtapeOrganismeSerializer(many=True),
-            400: GenericErrorSerializer,
+            409: ApiErrorSerializer,
         },
     ),
 )
-class EtapesRecrutementOrganismeView(ConditionalGetMixin, SessionApiMixin, APIView):
+class EtapesRecrutementOrganismeView(
+    ConditionalGetMixin, AtsErrorsMixin, SessionApiMixin, APIView
+):
     def get(self, request: Request, organisme_uuid: UUID) -> Response:
-        try:
-            organisme = get_organisme_etapes(
-                organisme_id=organisme_uuid,
-                utilisateur=request.user,
-            )
-            serializer = EtapeOrganismeSerializer(
-                organisme.etapes_with_actions, many=True
-            )
-            return Response(serializer.data)
-        except AccesOrganismeRefuse:
-            return Response(
-                GenericErrorSerializer({"error": "Forbidden."}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        except OrganismeNexistePas:
-            return Response(
-                GenericErrorSerializer({"error": "organisme_uuid: Not found."}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        organisme = get_organisme_etapes(
+            organisme_id=organisme_uuid,
+            utilisateur=request.user,
+        )
+        return Response(
+            EtapeOrganismeSerializer(organisme.etapes_with_actions, many=True).data
+        )
 
     def put(self, request: Request, organisme_uuid: UUID) -> Response:
         serializer = UpdateEtapeRecrutementSerializer(data=request.data, many=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         validated_etapes: list = serializer.validated_data  # type: ignore[assignment]
-        etapes_data = [
-            EtapeData(
-                etape_uuid=etape.get("etape_uuid"),
-                nom=etape["nom"],
-                categorie=CategorieEtapeRecrutement[etape["categorie"]],
-            )
-            for etape in validated_etapes
-        ]
-        try:
-            organisme = update_organisme_etapes(
-                organisme_id=organisme_uuid,
-                utilisateur=request.user,
-                etapes=etapes_data,
-            )
-            return Response(
-                EtapeOrganismeSerializer(organisme.etapes_with_actions, many=True).data
-            )
-        except ConfigurationEtapesInvalide as e:
-            return Response({"error": e.raison}, status=status.HTTP_400_BAD_REQUEST)
-        except AccesOrganismeRefuse:
-            return Response(
-                GenericErrorSerializer({"error": "Forbidden."}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        except OrganismeNexistePas:
-            return Response(
-                GenericErrorSerializer({"error": "organisme_uuid: Not found."}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        except Exception:
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        organisme = update_organisme_etapes(
+            organisme_id=organisme_uuid,
+            utilisateur=request.user,
+            etapes=[
+                EtapeData(
+                    etape_uuid=etape.get("etape_uuid"),
+                    nom=etape["nom"],
+                    categorie=CategorieEtapeRecrutement[etape["categorie"]],
+                )
+                for etape in validated_etapes
+            ],
+        )
+        return Response(
+            EtapeOrganismeSerializer(organisme.etapes_with_actions, many=True).data
+        )
 
 
 @extend_schema_view(
