@@ -23,9 +23,10 @@ from infrastructure.factories.candidate.candidature_django_factory import (
 from infrastructure.factories.identite.candidat_django_factory import (
     CandidatDjangoFactory,
 )
-from infrastructure.factories.seed_recruteur_datas import (
-    _seed_cv,
+from infrastructure.factories.seed_shared import (
+    SEED_CV,
     delete_candidatures,
+    seed_cv,
 )
 
 _VOLUME_EMAIL_DOMAIN = "@volume.candidat.fr"
@@ -119,7 +120,11 @@ def seed_recruteur_volume(force: bool = False) -> dict:
                         motif_refus=next(motifs_refus) if refus else None,
                     )
                     if len(candidatures) % _CV_EVERY == 0:
-                        _seed_cv(candidature, candidat.utilisateur)  # type: ignore[arg-type]
+                        seed_cv(
+                            candidature,
+                            candidat.utilisateur,  # type: ignore[arg-type]
+                            SEED_CV.read_bytes(),
+                        )
                     candidature.created_at = fake.date_time_between(
                         now - _CREATED_WITHIN, now, tzinfo=now.tzinfo
                     )

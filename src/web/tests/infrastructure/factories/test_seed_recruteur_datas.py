@@ -47,10 +47,10 @@ from infrastructure.factories.seed_recruteur_datas import (
     _AGENTS_SPECS,
     _CANDIDATS_SPECS,
     _CONVERSATIONS_SPECS,
-    _OFFRES_ACTIVES_SPECS,
     _ORGANISME_SIRET,
     seed_recruteur_datas,
 )
+from infrastructure.factories.seed_shared import OFFRES_ACTIVES_SPECS
 
 SEED_EMAILS = [
     _AGENTS_SPECS[0]["email"],
@@ -225,7 +225,7 @@ class TestSeedRecruteurDatas:
         seed_recruteur_datas()
         before = _state()
         monkeypatch.setattr(
-            "infrastructure.factories.seed_recruteur_datas._SEED_CV",
+            "infrastructure.factories.seed_recruteur_datas.SEED_CV",
             tmp_path / "missing.pdf",
         )
 
@@ -234,10 +234,11 @@ class TestSeedRecruteurDatas:
 
         assert _state() == before
 
-    def test_reseed_keeps_an_offre_with_the_same_reference(self, db):
+    @pytest.mark.parametrize("field", ["reference", "title"])
+    def test_reseed_keeps_an_offre_sharing_only_one_field(self, db, field):
         seed_recruteur_datas()
         recrutement, candidature = create_recrutement_with_candidature(
-            offre__reference=_OFFRES_ACTIVES_SPECS[0]["reference"]
+            **{f"offre__{field}": OFFRES_ACTIVES_SPECS[0][field]}
         )
 
         seed_recruteur_datas(force=True)

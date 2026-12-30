@@ -1,15 +1,11 @@
 import os
 import secrets
-from datetime import UTC, datetime
-from pathlib import Path
 from typing import TypedDict
 from uuid import UUID
 
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
-from django.utils import timezone
-from referentiel.value_objects.category import Category
 from referentiel.value_objects.verse import Verse
 
 from domain.candidate.value_objects.statut_candidature import StatutCandidature
@@ -22,14 +18,8 @@ from domain.recruteur.value_objects.roles import (
 )
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
-from infrastructure.django_apps.candidate.models.document import DocumentModel
 from infrastructure.django_apps.ingestion.models.source import SourceModel
-from infrastructure.django_apps.messagerie.models import (
-    ConversationModel,
-    MessageDocumentModel,
-    MessageModel,
-)
-from infrastructure.django_apps.recruteur.models.note import NoteModel
+from infrastructure.django_apps.messagerie.models import MessageModel
 from infrastructure.django_apps.recruteur.models.organisme import (
     OrganismeAgentModel,
     OrganismeModel,
@@ -39,10 +29,6 @@ from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementModel,
 )
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
-from infrastructure.django_apps.referentiel.models.offer import (
-    OfferModel,
-    OfferQuerySet,
-)
 from infrastructure.django_apps.users.models import (
     ProfilAgentModel,
     ProfilCandidatModel,
@@ -86,6 +72,15 @@ from infrastructure.factories.referentiel.metier_django_factory import (
 )
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
+)
+from infrastructure.factories.seed_shared import (
+    OFFRES_ACTIVES_SPECS,
+    OFFRES_ARCHIVEES_SPECS,
+    OFFRES_BRIANCON_SPECS,
+    SEED_CV,
+    delete_candidatures,
+    seed_cv,
+    seed_offres,
 )
 
 # Sentinelle pour l'idempotence : si cet email existe, le seed a déjà tourné.
@@ -195,103 +190,6 @@ _METIERS_SPECS = [
     },
 ]
 
-_OFFRES_ACTIVES_SPECS = [
-    {
-        "title": "Chargé de mission numérique",
-        "reference": "REF-2025-001",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2025, 6, 22, tzinfo=UTC),
-    },
-    {
-        "title": "Responsable RH",
-        "reference": "REF-2025-002",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2025, 6, 22, tzinfo=UTC),
-    },
-    {
-        "title": "Ingénieur infrastructure cloud",
-        "reference": "REF-2025-003",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2025, 6, 21, tzinfo=UTC),
-    },
-    {
-        "title": "Juriste droit public",
-        "reference": "REF-2025-004",
-        "verse": Verse.FPT.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2025, 6, 21, tzinfo=UTC),
-    },
-    {
-        "title": "Chargé de communication",
-        "reference": "REF-2025-005",
-        "verse": Verse.FPE.value,
-        "categories": [Category.B.value],
-        "publication_date": datetime(2025, 6, 2, tzinfo=UTC),
-    },
-    {
-        "title": "Analyste budgétaire",
-        "reference": "REF-2025-006",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2025, 6, 1, tzinfo=UTC),
-    },
-    {
-        "title": "Chargé de mission",
-        "reference": "REF-2025-007",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2025, 6, 1, tzinfo=UTC),
-    },
-]
-
-_OFFRES_ARCHIVEES_SPECS = [
-    {
-        "title": "Directeur des systèmes d'information",
-        "reference": "REF-2024-A01",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2024, 12, 1, tzinfo=UTC),
-        "archived_at": timezone.make_aware(datetime(2025, 3, 1)),
-    },
-    {
-        "title": "Chef de projet transformation numérique",
-        "reference": "REF-2024-A02",
-        "verse": Verse.FPE.value,
-        "categories": [Category.A.value],
-        "publication_date": datetime(2024, 11, 15, tzinfo=UTC),
-        "archived_at": timezone.make_aware(datetime(2025, 2, 15)),
-    },
-    {
-        "title": "Conseiller en mobilité professionnelle",
-        "reference": "REF-2024-A03",
-        "verse": Verse.FPT.value,
-        "categories": [Category.B.value],
-        "publication_date": datetime(2024, 10, 1, tzinfo=UTC),
-        "archived_at": timezone.make_aware(datetime(2025, 1, 15)),
-    },
-]
-
-_OFFRES_BRIANCON_SPECS = [
-    {
-        "title": "Agent technique polyvalent",
-        "reference": "REF-2025-B01",
-        "verse": Verse.FPT.value,
-        "categories": [Category.C.value],
-        "publication_date": datetime(2025, 5, 12, tzinfo=UTC),
-    },
-    {
-        "title": "Responsable des services techniques",
-        "reference": "REF-2025-B02",
-        "verse": Verse.FPT.value,
-        "categories": [Category.B.value],
-        "publication_date": datetime(2025, 5, 20, tzinfo=UTC),
-    },
-]
-
-
 # Auteur ou lecteur désignant le candidat de la candidature ; sinon prénom d'agent.
 _CANDIDAT = "candidat"
 
@@ -357,25 +255,8 @@ _CONVERSATIONS_SPECS: list[_ConversationSpec] = [
 ]
 
 
-_SEED_CV = Path(__file__).parent / "seed_documents" / "cv.pdf"
-
-
-def _seed_cv(candidature: CandidatureModel, utilisateur: UserModel) -> None:
-    contenu = _SEED_CV.read_bytes()
-    nom_original = f"CV {utilisateur.get_full_name()}.pdf"
-    DocumentDjangoFactory(
-        candidature=candidature,
-        type_document=TypeDocument.CV.value,
-        fichier=ContentFile(contenu, name=nom_original),
-        nom_original=nom_original,
-        content_type="application/pdf",
-        taille=len(contenu),
-        depose_par=utilisateur,
-    )
-
-
 def _seed_piece_jointe(message: MessageModel, utilisateur: UserModel) -> None:
-    contenu = _SEED_CV.read_bytes()
+    contenu = SEED_CV.read_bytes()
     nom_original = f"Justificatifs {utilisateur.get_full_name()}.pdf"
     document = DocumentDjangoFactory(
         candidature=message.conversation.candidature,
@@ -421,28 +302,6 @@ def _seed_conversation(
         )
 
 
-def delete_candidatures(candidature_ids: list[UUID]) -> None:
-    MessageDocumentModel.objects.filter(
-        message__conversation__candidature_id__in=candidature_ids
-    ).delete()
-    DocumentModel.objects.filter(candidature_id__in=candidature_ids).delete()
-    MessageModel.objects.filter(
-        conversation__candidature_id__in=candidature_ids
-    ).delete()
-    ConversationModel.objects.filter(candidature_id__in=candidature_ids).delete()
-    NoteModel.objects.filter(candidature_id__in=candidature_ids).delete()
-    CandidatureModel.objects.filter(id__in=candidature_ids).delete()
-
-
-def _seed_offres() -> OfferQuerySet:
-    specs = _OFFRES_ACTIVES_SPECS + _OFFRES_ARCHIVEES_SPECS + _OFFRES_BRIANCON_SPECS
-    # Not by source: former seeds gave each offer its own random source.
-    return OfferModel.objects.filter(
-        reference__in=[spec["reference"] for spec in specs],
-        title__in=[spec["title"] for spec in specs],
-    )
-
-
 def _seed_organismes() -> OrganismeQuerySet:
     return OrganismeModel.objects.filter(siret__in=_ALL_SEED_ORGANISME_SIRETS)
 
@@ -450,7 +309,7 @@ def _seed_organismes() -> OrganismeQuerySet:
 def _count_foreign_data() -> tuple[int, int]:
     recrutements = RecrutementModel.objects.filter(
         organisme__in=_seed_organismes()
-    ).exclude(offre__in=_seed_offres())
+    ).exclude(offre__in=seed_offres())
     agents = (
         OrganismeAgentModel.objects.active()
         .filter(organisme__in=_seed_organismes())
@@ -469,19 +328,19 @@ def _delete_seed_data() -> None:
     seed_candidature_ids = list(
         CandidatureModel.objects.filter(
             Q(candidat_id__in=seed_usernames)
-            | Q(etape__recrutement__offre__in=_seed_offres())
+            | Q(etape__recrutement__offre__in=seed_offres())
         ).values_list("id", flat=True)
     )
     delete_candidatures(seed_candidature_ids)
 
-    RecrutementModel.objects.filter(offre__in=_seed_offres()).delete()
+    RecrutementModel.objects.filter(offre__in=seed_offres()).delete()
 
     OrganismeAgentModel.objects.filter(organisme__in=_seed_organismes()).delete()
     ProfilAgentModel.objects.filter(utilisateur_id__in=seed_usernames).delete()
     ProfilCandidatModel.objects.filter(utilisateur_id__in=seed_usernames).delete()
     UserModel.objects.filter(email__in=_ALL_SEED_EMAILS).delete()
 
-    _seed_offres().delete()
+    seed_offres().delete()
     SourceModel.objects.filter(source_id__in=_SOURCES_SPECS).delete()
     MetierModel.objects.filter(
         offer_family_code__in=[spec["offer_family_code"] for spec in _METIERS_SPECS],
@@ -596,7 +455,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # -------------------------------------------------------------- #
         offres_actives = [
             OfferDjangoFactory(source=source_mte, organisme=organisme, **spec)
-            for spec in _OFFRES_ACTIVES_SPECS
+            for spec in OFFRES_ACTIVES_SPECS
         ]
 
         # -------------------------------------------------------------- #
@@ -604,7 +463,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # -------------------------------------------------------------- #
         offres_archivees = [
             OfferDjangoFactory(source=source_mte, organisme=organisme, **spec)
-            for spec in _OFFRES_ARCHIVEES_SPECS
+            for spec in OFFRES_ARCHIVEES_SPECS
         ]
 
         # -------------------------------------------------------------- #
@@ -616,7 +475,7 @@ def seed_recruteur_datas(force: bool = False) -> dict:
                 organisme=organismes[_BRIANCON_UUID],
                 **spec,
             )
-            for spec in _OFFRES_BRIANCON_SPECS
+            for spec in OFFRES_BRIANCON_SPECS
         ]
 
         # -------------------------------------------------------------- #
@@ -730,7 +589,11 @@ def seed_recruteur_datas(force: bool = False) -> dict:
             )
             candidatures[(candidat_model, offre_model)] = candidature
             if statut == StatutCandidature.SOUMISE:
-                _seed_cv(candidature, candidat_model.utilisateur)  # type: ignore[arg-type]
+                seed_cv(
+                    candidature,  # type: ignore[arg-type]
+                    candidat_model.utilisateur,  # type: ignore[arg-type]
+                    SEED_CV.read_bytes(),
+                )
 
         # -------------------------------------------------------------- #
         # Messagerie                                                     #

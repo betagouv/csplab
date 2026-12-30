@@ -7,7 +7,6 @@ from itertools import cycle
 from uuid import UUID
 
 import factory.random
-from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -17,7 +16,6 @@ from referentiel.value_objects.source_type import SourceType
 
 from domain.candidate.value_objects.statut_candidature import StatutCandidature
 from domain.recruteur.value_objects.roles import AgentRecrutementRole
-from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
 from infrastructure.django_apps.ingestion.models.source import SourceModel
 from infrastructure.django_apps.messagerie.models import MessageModel
@@ -37,9 +35,6 @@ from infrastructure.django_apps.users.models import (
 )
 from infrastructure.factories.candidate.candidature_django_factory import (
     CandidatureDjangoFactory,
-)
-from infrastructure.factories.candidate.document_django_factory import (
-    DocumentDjangoFactory,
 )
 from infrastructure.factories.identite.candidat_django_factory import (
     CandidatDjangoFactory,
@@ -74,7 +69,7 @@ from infrastructure.factories.seed_demo_cv_corpus import (
     PosteCorpus,
 )
 from infrastructure.factories.seed_demo_specs import RecrutementSpec, SpecOrganisme
-from infrastructure.factories.seed_recruteur_datas import delete_candidatures
+from infrastructure.factories.seed_shared import delete_candidatures, seed_cv
 
 _SOURCE_DEMO_UUID = UUID("00000000-0000-0000-0000-000000001945")
 _SOURCE_DEMO_SLUG = "demo-1945"
@@ -686,19 +681,6 @@ def _seed_fil(
     return messages
 
 
-def _seed_cv(candidature: CandidatureModel, utilisateur: UserModel, pdf: bytes) -> None:
-    nom_original = f"CV {utilisateur.get_full_name()}.pdf"
-    DocumentDjangoFactory(
-        candidature=candidature,
-        type_document=TypeDocument.CV.value,
-        fichier=ContentFile(pdf, name=nom_original),
-        nom_original=nom_original,
-        content_type="application/pdf",
-        taille=len(pdf),
-        depose_par=utilisateur,
-    )
-
-
 def _seed_recrutement(
     plan: _RecrutementPlan,
     organisme: OrganismeModel,
@@ -856,7 +838,7 @@ def _ecrire(
                 if candidature_plan.etape == _REFUS
                 else None,
             )
-            _seed_cv(
+            seed_cv(
                 candidature,
                 candidat.utilisateur,
                 _pdf_texte(cv.lignes, candidature_plan.avatar),
