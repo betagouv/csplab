@@ -394,7 +394,7 @@ function confirmerRetrait() {
           description="Cette offre vient de l'outil de recrutement de votre organisme : vous ne pouvez ni la modifier, ni la prolonger, ni la mettre en pause ici. Pour gérer vos offres et vos candidatures depuis Choisir le Service Public, utilisez l'ATS."
         >
           <CspButton
-            label="Découvrir l'ATS"
+            label="Contacter l'équipe CSPLab"
             variant="tertiary-no-outline"
             size="sm"
             icon="ri:arrow-right-line"
