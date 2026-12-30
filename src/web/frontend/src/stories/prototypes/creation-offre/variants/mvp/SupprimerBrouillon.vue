@@ -16,7 +16,7 @@ function confirmer() {
   open.value = false
   supprimerOffre(props.offre)
   aller({ nom: 'offres', filtre: 'brouillon' })
-  notifier(`Brouillon « ${titre} » supprimé.`)
+  notifier(`Brouillon «\u00A0${titre}\u00A0» supprimé.`)
 }
 </script>
 
@@ -35,7 +35,9 @@ function confirmer() {
         variant="secondary"
         @click="open = false"
       />
+      <!-- En rouge, action définitive (Alice, 30/12/2026) : CspButton n'a pas de variante pour une action destructive. -->
       <CspButton
+        class="bouton-destructif"
         label="Supprimer le brouillon"
         @click="confirmer"
       />
@@ -46,5 +48,18 @@ function confirmer() {
 <style scoped lang="scss">
 .texte {
   margin: 0;
+}
+
+.bouton-destructif {
+  background-color: var(--background-action-high-error);
+  color: var(--text-inverted-error);
+
+  &:hover {
+    background-color: var(--background-action-high-error-hover);
+  }
+
+  &:active {
+    background-color: var(--background-action-high-error-active);
+  }
 }
 </style>

@@ -57,7 +57,7 @@ const sections = computed(() => [{
       ],
 },
 // Brouillon créé par erreur (ticket #3017) : action destructive, à part en fin de menu.
-...(peutSupprimer(props.row) ? [{ items: [{ label: 'Supprimer le brouillon', icon: 'ri:delete-bin-line', onSelect: () => (suppression.value = true) }] }] : [])])
+...(peutSupprimer(props.row) ? [{ items: [{ label: 'Supprimer le brouillon', icon: 'ri:delete-bin-line', destructive: true, onSelect: () => (suppression.value = true) }] }] : [])])
 </script>
 
 <template>

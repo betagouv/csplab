@@ -10,6 +10,8 @@ Options ouvertes : encadrement des sections de lecture, fenêtre des champs obli
 
 - `CspSidebarItem` : ajouter un emplacement de compteur discret pour afficher le nombre de demandes à autoriser sans l'intégrer au libellé textuel.
 
+- `CspButton` : pas de variante pour une action destructive ; le bouton rouge « Supprimer le brouillon » est fait dans le prototype (`SupprimerBrouillon.vue`, couleurs `--background-action-high-error*` du DSFR).
+
 ## Point produit et pistes d'exploration sur l'autorisation (17/12/2026)
 
 Synthèse de la présentation du 17/12/2026 (Hex `1797517785246-18841`) et de la spécification PO :
@@ -64,3 +66,4 @@ Clé de session `csplab-proto-offre-autorisation-v12`. Offres : `OFF-2026-0151` 
 - Remise à jour sur `main` annulée : le build Storybook échoue, `vraie-app/roles.ts` importe `ROLE_LABELS`, qui n'est plus exporté par `features/organismes/constants/organisme.ts`. À reprendre par Lucas.
 - « Mes offres d'emploi », recherche (ticket #2938, call du 30/12) : texte d'exemple « Nom d'une offre ou référence ». La recherche porte sur le nom et la référence ; le lieu se cherche seulement dans les filtres.
 - Supprimer un brouillon (ticket #3017) : « Supprimer le brouillon » en fin de menu « … », dans la liste et sur la page de l'offre, pour le superviseur et les agents qui rédigent (`peutSupprimer`, `suivi.ts`). Fenêtre de confirmation (suppression définitive), puis retour sur l'onglet « En préparation » avec une notification. Interprétation à confirmer : toute offre jamais publiée (Brouillon ou Prête à publier) ; avec autorisation, seulement avant l'envoi de la demande.
+- Suppression en rouge (Alice) : entrée « Supprimer le brouillon » du menu « … » en `destructive` (`CspDropdownMenu`), bouton de confirmation rouge.

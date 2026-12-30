@@ -249,7 +249,7 @@ const menu = computed(() => [
     ? [{ items: [{ label: 'Mettre en pause', icon: 'ri:stop-circle-line', onSelect: () => (retrait.value = true) }] }]
     : []),
   // Brouillon créé par erreur (ticket #3017).
-  ...(peutSupprimer(o.value) ? [{ items: [{ label: 'Supprimer le brouillon', icon: 'ri:delete-bin-line', onSelect: () => (suppression.value = true) }] }] : []),
+  ...(peutSupprimer(o.value) ? [{ items: [{ label: 'Supprimer le brouillon', icon: 'ri:delete-bin-line', destructive: true, onSelect: () => (suppression.value = true) }] }] : []),
 ])
 // Le rappel « offre en ligne » est affiché près des boutons du bloc modifié (BlocEtape), plus en bandeau (Alice, 26/11/2026).
 const bandeaux = computed<string[]>(() => [])
