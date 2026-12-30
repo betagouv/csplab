@@ -1,0 +1,164 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{d as t,rt as n,yt as r}from"./iframe-C4MmEOCk.js";import{n as i,t as a}from"./CspTextarea-D3OPkrew.js";var o,s,c,l,u,d,f,p;function m(){return(m=e((()=>{t(),i(),o={title:`Éléments/Génériques/CspTextarea`,component:a,tags:[`autodocs`],parameters:{controls:{include:[`modelValue`,`placeholder`,`rows`,`disabled`,`error`,`errorMessage`,`resize`,`label`]},docs:{description:{component:"Primitive de zone de texte générique, contrôlée via `v-model` (`modelValue` / `update:modelValue`)."}}},argTypes:{modelValue:{control:{type:`text`},description:`Valeur actuelle de la zone de texte (v-model).`,table:{type:{summary:`string`}}},placeholder:{control:{type:`text`},description:`Espace réservé natif affiché lorsque le champ est vide.`,table:{type:{summary:`string`}}},rows:{control:{type:`number`,min:1,max:20},description:`Nombre de lignes visibles.`,table:{type:{summary:`number`},defaultValue:{summary:`4`}}},disabled:{control:{type:`boolean`},description:`Désactive la saisie de l'utilisateur.`,table:{type:{summary:`boolean`},defaultValue:{summary:`false`}}},error:{control:{type:`boolean`},description:`Affiche le champ en état d'erreur.`,table:{type:{summary:`boolean`},defaultValue:{summary:`false`}}},errorMessage:{control:{type:`text`},description:"Message d'erreur optionnel, affiché lorsque `error` est actif.",table:{type:{summary:`string`}}},resize:{control:{type:`radio`},options:[`none`,`vertical`,`horizontal`,`both`],description:`Comportement de redimensionnement natif.`,table:{type:{summary:`none | vertical | horizontal | both`},defaultValue:{summary:`vertical`}}},class:{control:!1,table:{disable:!0}},style:{control:!1,table:{disable:!0}},key:{control:!1,table:{disable:!0}},ref:{control:!1,table:{disable:!0}},ref_for:{control:!1,table:{disable:!0}},ref_key:{control:!1,table:{disable:!0}}},args:{label:`Message`,modelValue:``,placeholder:`Tapez votre message…`,rows:4,disabled:!1,resize:`vertical`},render:e=>({components:{CspTextarea:a},setup(){let t=r(e.modelValue??``);n(()=>e.modelValue,e=>{t.value=e??``});function i(e){t.value=e}return{args:e,value:t,onUpdate:i}},template:`
+      <StoryExamples narrow>
+        <CspTextarea
+          v-bind="args"
+          :model-value="value"
+          @update:model-value="onUpdate"
+        />
+      </StoryExamples>
+    `})},s=[`none`,`vertical`,`horizontal`,`both`],c={},l={render:e=>({components:{CspTextarea:a},setup(){return{args:e}},template:`
+      <StoryExamples narrow>
+        <StoryExample label="Par défaut">
+          <CspTextarea v-bind="args" placeholder="Tapez votre message…" />
+        </StoryExample>
+        <StoryExample label="Désactivé">
+          <CspTextarea v-bind="args" :disabled="true" placeholder="Désactivé" />
+        </StoryExample>
+      </StoryExamples>
+    `})},u={render:e=>({components:{CspTextarea:a},setup(){return{args:e,resizes:s}},template:`
+      <StoryExamples narrow>
+        <StoryExample
+          v-for="r in resizes"
+          :key="r"
+          :label="'Redimensionnement : ' + r"
+        >
+          <CspTextarea
+            v-bind="args"
+            :resize="r"
+            :rows="3"
+            :modelValue="'Un texte sur\\nplusieurs lignes.'"
+          />
+        </StoryExample>
+      </StoryExamples>
+    `})},d={render:e=>({components:{CspTextarea:a},setup(){return{args:e,rowsVariants:[2,4,8]}},template:`
+      <StoryExamples narrow>
+        <StoryExample
+          v-for="r in rowsVariants"
+          :key="r"
+          :label="'Lignes (rows) : ' + r"
+        >
+          <CspTextarea
+            v-bind="args"
+            :rows="r"
+            :modelValue="'Contenu de démonstration'"
+          />
+        </StoryExample>
+      </StoryExamples>
+    `})},f={args:{label:`Message`,error:!0,errorMessage:`Ce champ est obligatoire.`,placeholder:`Tapez votre message…`,modelValue:``},render:e=>({components:{CspTextarea:a},setup(){let t=r(e.modelValue??``);return n(()=>e.modelValue,e=>{t.value=e??``}),{args:e,value:t}},template:`
+      <StoryExamples narrow>
+        <CspTextarea
+          v-bind="args"
+          :model-value="value"
+          @update:model-value="value = $event"
+        />
+      </StoryExamples>
+    `})},p=[`Default`,`States`,`Resizes`,`Rows`,`WithError`],c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{}`,...c.parameters?.docs?.source}}},l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`{
+  render: args => ({
+    components: {
+      CspTextarea
+    },
+    setup() {
+      return {
+        args
+      };
+    },
+    template: \`
+      <StoryExamples narrow>
+        <StoryExample label="Par défaut">
+          <CspTextarea v-bind="args" placeholder="Tapez votre message…" />
+        </StoryExample>
+        <StoryExample label="Désactivé">
+          <CspTextarea v-bind="args" :disabled="true" placeholder="Désactivé" />
+        </StoryExample>
+      </StoryExamples>
+    \`
+  })
+}`,...l.parameters?.docs?.source}}},u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`{
+  render: args => ({
+    components: {
+      CspTextarea
+    },
+    setup() {
+      return {
+        args,
+        resizes: RESIZES
+      };
+    },
+    template: \`
+      <StoryExamples narrow>
+        <StoryExample
+          v-for="r in resizes"
+          :key="r"
+          :label="'Redimensionnement : ' + r"
+        >
+          <CspTextarea
+            v-bind="args"
+            :resize="r"
+            :rows="3"
+            :modelValue="'Un texte sur\\\\nplusieurs lignes.'"
+          />
+        </StoryExample>
+      </StoryExamples>
+    \`
+  })
+}`,...u.parameters?.docs?.source}}},d.parameters={...d.parameters,docs:{...d.parameters?.docs,source:{originalSource:`{
+  render: args => ({
+    components: {
+      CspTextarea
+    },
+    setup() {
+      const rowsVariants = [2, 4, 8] as const;
+      return {
+        args,
+        rowsVariants
+      };
+    },
+    template: \`
+      <StoryExamples narrow>
+        <StoryExample
+          v-for="r in rowsVariants"
+          :key="r"
+          :label="'Lignes (rows) : ' + r"
+        >
+          <CspTextarea
+            v-bind="args"
+            :rows="r"
+            :modelValue="'Contenu de démonstration'"
+          />
+        </StoryExample>
+      </StoryExamples>
+    \`
+  })
+}`,...d.parameters?.docs?.source}}},f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`{
+  args: {
+    label: 'Message',
+    error: true,
+    errorMessage: 'Ce champ est obligatoire.',
+    placeholder: 'Tapez votre message…',
+    modelValue: ''
+  },
+  render: (args: CspTextareaProps) => ({
+    components: {
+      CspTextarea
+    },
+    setup() {
+      const value = ref(args.modelValue ?? '');
+      watch(() => args.modelValue, nextValue => {
+        value.value = nextValue ?? '';
+      });
+      return {
+        args,
+        value
+      };
+    },
+    template: \`
+      <StoryExamples narrow>
+        <CspTextarea
+          v-bind="args"
+          :model-value="value"
+          @update:model-value="value = $event"
+        />
+      </StoryExamples>
+    \`
+  })
+}`,...f.parameters?.docs?.source}}}})))()}m();export{c as Default,u as Resizes,d as Rows,l as States,f as WithError,p as __namedExportsOrder,o as default};
