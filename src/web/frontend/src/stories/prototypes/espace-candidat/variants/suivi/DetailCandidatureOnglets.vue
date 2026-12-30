@@ -43,8 +43,7 @@ const onglet = defineModel<OngletCandidature>('onglet', { default: 'offre' })
 const selection = ref(props.conversation ?? '')
 
 const statut = computed(() => badgeCandidature(props.opportunite))
-// Téléphone (Alice, 30/12/2026) : employeur et date sur une ligne, sans le badge d'état, déjà dit
-// par l'indicateur au-dessus des onglets.
+// Téléphone (Alice, 30/12/2026) : badge d'état sous le titre, puis employeur et date sur une ligne.
 const resume = computed(() => [
   props.opportunite.organisme,
   props.opportunite.deposeeLe ? `déposée le ${formaterDateLongue(props.opportunite.deposeeLe)}` : '',
@@ -110,12 +109,16 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
         <h1 class="onglets__titre">
           {{ opportunite.intitule }}
         </h1>
-        <p
-          v-if="!ordinateur"
-          class="onglets__resume"
-        >
-          {{ resume }}
-        </p>
+        <template v-if="!ordinateur">
+          <CspBadge
+            class="onglets__badge"
+            :label="statut.label"
+            :type="statut.ton"
+          />
+          <p class="onglets__resume">
+            {{ resume }}
+          </p>
+        </template>
         <div
           v-else
           class="onglets__sous-titre"
@@ -137,8 +140,10 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
       :description="externe"
     />
 
+    <!-- Téléphone (Alice, 30/12/2026) : l'indicateur d'étapes n'a pas de format mobile dans le DSFR,
+         le badge d'état sous le titre le remplace. -->
     <section
-      v-else
+      v-else-if="ordinateur"
       class="onglets__etat"
       aria-label="État de la candidature"
     >
@@ -242,6 +247,10 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
   font-weight: var(--csp-font-weight-bold);
   line-height: 2.25rem;
   color: var(--text-title-grey);
+}
+
+.onglets__badge {
+  align-self: flex-start;
 }
 
 .onglets__resume {

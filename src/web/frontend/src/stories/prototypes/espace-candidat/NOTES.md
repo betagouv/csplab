@@ -12,6 +12,14 @@ Sujet : expérience candidat (découverte d'offre → candidature → suivi), pe
 recruteur — pas une simple vue "candidat" du même outil.
 
 
+
+## 30/12/2026 — Suivi téléphone : encart, bouton Filtrer, badge d'état
+
+Retours d'Alice sur la version allégée :
+
+- L'encart « Vous avez N conversations non lues » revient (il sert de redirection vers les non lues).
+- Plus de puces ni de « Trier » : un bouton « Filtrer » (`CspDropdownMenu`). Par défaut aucun filtre et tri par date ; le menu propose Sauvegardées, Envoyées, etc. Filtre actif : « Filtrer (1) » et « 3 opportunités · Envoyées ».
+- Détail de candidature : l'indicateur d'étapes n'a pas de format mobile dans le DSFR ; sur téléphone il est retiré et le badge d'état revient sous le titre. Ordinateur inchangé.
 ## 30/12/2026 — Suivi, candidature et offre allégés sur téléphone
 
 Demande d'Alice : les pages de suivi et d'offre « font très chargées et pas très mobile first ». Sur ordinateur, rien ne change.
