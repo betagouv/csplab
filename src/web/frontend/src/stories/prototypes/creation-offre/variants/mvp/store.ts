@@ -1616,6 +1616,12 @@ export function arreterSupport(o: Offre, id: string) {
   }
 }
 
+/** Brouillon créé par erreur, supprimé définitivement (ticket #3017, Alice, 30/12/2026). */
+export function supprimerOffre(o: Offre) {
+  db.offres.splice(db.offres.indexOf(o), 1)
+  sauvegarder()
+}
+
 export function archiverOffre(o: Offre) {
   for (const p of Object.values(o.publications)) {
     p.etat = 'arretee'

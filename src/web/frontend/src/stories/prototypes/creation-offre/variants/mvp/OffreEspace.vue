@@ -27,8 +27,9 @@ import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, aValiderParMoi, CANAUX_DIFFUSION, compte, dateLongue, db, journal, joursRestants, le, leComplet, noterModification, peutCreer, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche } from './store'
-import { dateHorsLigne, ecranApercu, etatPreparation, publicationTerminee, statutHorsLigne, televersee } from './suivi'
+import { dateHorsLigne, ecranApercu, etatPreparation, peutSupprimer, publicationTerminee, statutHorsLigne, televersee } from './suivi'
 import SuiviAutorisation from './SuiviAutorisation.vue'
+import SupprimerBrouillon from './SupprimerBrouillon.vue'
 
 // Page d'une offre, hors création (retour Alice du 25/11/2026), structurée comme un profil Malt : l'en-tête, le bloc
 // des champs qui restent à remplir, puis des onglets (revue UI, 27/11/2026) : les trois parties de la création
@@ -236,6 +237,7 @@ async function remplir(partie: PartieOffre, label: string) {
 
 const apercu = ref(false)
 const retrait = ref(false)
+const suppression = ref(false)
 const menu = computed(() => [
   {
     items: [
@@ -246,6 +248,8 @@ const menu = computed(() => [
   ...(o.value.etat === 'publiee' && peutPublier.value && !offreTeleversee.value
     ? [{ items: [{ label: 'Mettre en pause', icon: 'ri:stop-circle-line', onSelect: () => (retrait.value = true) }] }]
     : []),
+  // Brouillon créé par erreur (ticket #3017).
+  ...(peutSupprimer(o.value) ? [{ items: [{ label: 'Supprimer le brouillon', icon: 'ri:delete-bin-line', onSelect: () => (suppression.value = true) }] }] : []),
 ])
 // Le rappel « offre en ligne » est affiché près des boutons du bloc modifié (BlocEtape), plus en bandeau (Alice, 26/11/2026).
 const bandeaux = computed<string[]>(() => [])
@@ -504,6 +508,11 @@ function confirmerRetrait() {
         />
       </template>
     </CspDialog>
+
+    <SupprimerBrouillon
+      v-model:open="suppression"
+      :offre="o"
+    />
 
     <CspDialog
       v-model:open="retrait"

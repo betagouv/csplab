@@ -55,3 +55,12 @@ Sujets hors création d'offres extraits sur leurs branches dédiées depuis `ori
 ## Données de démo
 
 Clé de session `csplab-proto-offre-autorisation-v12`. Offres : `OFF-2026-0151` brouillon incomplet, `OFF-2026-0145` demande prête à envoyer, `OFF-2026-0148` en attente (demandée par Camille), `OFF-2026-0160` en attente (demandée par Julien, validée par Paul), `OFF-2026-0153` correction demandée par le budget, `OFF-2026-0158` autorisée et complète, `OFF-2026-0159` autorisée à compléter, `OFF-2026-0140` refusée.
+
+## Journal
+
+### 30/12/2026 (Alice, branche `proto/creation-offre-suite`)
+
+- Branche repartie de `origin/proto/creation-offre` (99467d4c6) pendant l'absence de Lucas : les deux commits locaux du 30/12 ne se fusionnaient pas avec la convergence en dossier unique (conflit sur l'ancien `offre-sans-autorisation/NOTES.md`). Ils sont refaits ici ; `proto/creation-offre-sauvegarde-20261230-150623` n'a plus rien à reprendre.
+- Remise à jour sur `main` annulée : le build Storybook échoue, `vraie-app/roles.ts` importe `ROLE_LABELS`, qui n'est plus exporté par `features/organismes/constants/organisme.ts`. À reprendre par Lucas.
+- « Mes offres d'emploi », recherche (ticket #2938, call du 30/12) : texte d'exemple « Nom d'une offre ou référence ». La recherche porte sur le nom et la référence ; le lieu se cherche seulement dans les filtres.
+- Supprimer un brouillon (ticket #3017) : « Supprimer le brouillon » en fin de menu « … », dans la liste et sur la page de l'offre, pour le superviseur et les agents qui rédigent (`peutSupprimer`, `suivi.ts`). Fenêtre de confirmation (suppression définitive), puis retour sur l'onglet « En préparation » avec une notification. Interprétation à confirmer : toute offre jamais publiée (Brouillon ou Prête à publier) ; avec autorisation, seulement avant l'envoi de la demande.

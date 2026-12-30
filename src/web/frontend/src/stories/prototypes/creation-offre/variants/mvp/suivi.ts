@@ -295,3 +295,11 @@ export function etatPreparation(o: Offre): string {
       return o.correction ? 'Correction demandée' : 'Brouillon'
   }
 }
+
+/**
+ * Suppression d'un brouillon (ticket #3017, Alice, 30/12/2026) : superviseur et agents qui rédigent, pour une offre jamais
+ * publiée. Avec autorisation, seulement tant que la demande n'est pas envoyée.
+ */
+export function peutSupprimer(o: Offre): boolean {
+  return o.etat === 'brouillon' && peutCreer() && (!db.organisme.validationActive || o.validationEtat === 'non_demandee')
+}

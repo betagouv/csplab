@@ -7,7 +7,8 @@ import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.v
 import { dupliquer } from '../dupliquer'
 import { useNav } from '../nav'
 import { compte, db, peutCreer, retirer, sauvegarder } from '../store'
-import { actionOffre, televersee } from '../suivi'
+import { actionOffre, peutSupprimer, televersee } from '../suivi'
+import SupprimerBrouillon from '../SupprimerBrouillon.vue'
 
 // Menu « … » d'une offre. Une seule action pour arrêter la diffusion (retour PO, point 6), appelée « Mettre en pause »
 // comme le statut ; une offre en pause se remet en ligne, sans forcément la prolonger (Alice, 25/11/2026).
@@ -30,6 +31,7 @@ function agir() {
   }
 }
 const retrait = ref(false)
+const suppression = ref(false)
 function confirmerRetrait() {
   retirer(props.row, 'pause')
   sauvegarder()
@@ -53,7 +55,9 @@ const sections = computed(() => [{
             } }]
           : []),
       ],
-}])
+},
+// Brouillon créé par erreur (ticket #3017) : action destructive, à part en fin de menu.
+...(peutSupprimer(props.row) ? [{ items: [{ label: 'Supprimer le brouillon', icon: 'ri:delete-bin-line', onSelect: () => (suppression.value = true) }] }] : [])])
 </script>
 
 <template>
@@ -101,6 +105,11 @@ const sections = computed(() => [{
         />
       </template>
     </CspDialog>
+
+    <SupprimerBrouillon
+      v-model:open="suppression"
+      :offre="row"
+    />
   </div>
 </template>
 
