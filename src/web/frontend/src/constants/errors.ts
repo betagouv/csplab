@@ -29,4 +29,5 @@ export const ERROR_TEXTS: Record<ApiErrorCode, string> = {
   etape_has_candidatures: 'Une étape à supprimer contient encore des candidatures.',
   unknown_etape: 'Cette étape n\'existe pas dans ce recrutement.',
   motif_refus_required: 'Un motif de refus est obligatoire pour cette étape.',
+  tag_already_assigned: 'Cette étiquette est déjà posée.',
 }
