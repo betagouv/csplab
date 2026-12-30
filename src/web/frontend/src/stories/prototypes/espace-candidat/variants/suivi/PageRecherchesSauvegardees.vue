@@ -36,25 +36,28 @@ const RECHERCHES = [
           <p class="recherches__alerte">
             {{ recherche.alerte }}
           </p>
+        </div>
+        <div class="recherches__actions">
+          <!-- Près du bouton « Voir les offres » (Alice, 30/12/2026). -->
           <CspTag
             v-if="recherche.nouvelles"
             :label="`${recherche.nouvelles} nouvelles offres`"
             size="sm"
           />
-        </div>
-        <div class="recherches__actions">
-          <CspButton
-            variant="primary"
-            size="sm"
-            label="Voir les offres"
-          />
-          <CspButton
-            variant="tertiary"
-            size="sm"
-            icon="ri:pencil-line"
-            is-icon-left
-            label="Modifier"
-          />
+          <div class="recherches__boutons">
+            <CspButton
+              variant="primary"
+              size="sm"
+              label="Voir les offres"
+            />
+            <CspButton
+              variant="tertiary"
+              size="sm"
+              icon="ri:pencil-line"
+              is-icon-left
+              label="Modifier"
+            />
+          </div>
         </div>
       </li>
     </ul>
@@ -110,11 +113,25 @@ const RECHERCHES = [
 
 .recherches__actions {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--csp-space-2);
+}
+
+// L'étiquette « nouvelles offres » est juste avant « Voir les offres » (Alice, 30/12/2026) :
+// au-dessus des boutons sur téléphone, à leur gauche sur ordinateur.
+.recherches__boutons {
+  display: flex;
   flex-wrap: wrap;
   gap: var(--csp-space-2);
 }
 
 @include bp.from(bp.$md) {
+  .recherches__actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
   .recherches__carte {
     flex-direction: row;
     align-items: center;
