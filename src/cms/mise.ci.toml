@@ -1,0 +1,11 @@
+# Loaded over mise.toml (and the root mise.ci.toml) when MISE_ENV=ci: the
+# workflow provides Postgres as a service container with the "cms" database
+# already created, so db:create is neutralised.
+
+[env]
+CMS_DATABASE_URL = "psql://postgres:pass@localhost:5432/cms"
+
+[tasks."db:create"]
+alias = "cms:db:create"
+description = "Create the cms database"
+run = "true"

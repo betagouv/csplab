@@ -1,0 +1,66 @@
+name: CMS
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        id: filter
+        with:
+          filters: |
+            relevant:
+              - "src/cms/**"
+              - "mise.toml"
+              - "mise.ci.toml"
+              - "mise.lock"
+              - ".github/workflows/cms.yml"
+              - ".github/actions/**"
+
+  lint-test-cms:
+    needs: check-changes
+    if: needs.check-changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgresql:
+        image: postgres:18
+        env:
+          POSTGRES_DB: cms
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pass
+        options: >-
+          --health-cmd "pg_isready -h localhost -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: ./.github/actions/setup-mise
+      - name: Install cms dependencies
+        run: mise run cms:install
+      - name: Lint with Ruff
+        run: mise run cms:lint:ruff
+      - name: Lint with MyPy
+        run: mise run cms:lint:mypy
+      - name: Check no migrations are missing
+        run: mise run cms:lint:migrations
+      - name: Test with pytest
+        run: mise run cms:test
