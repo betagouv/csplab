@@ -60,6 +60,10 @@ Clé de session `csplab-proto-offre-autorisation-v12`. Offres : `OFF-2026-0151` 
 
 ## Journal
 
+### 30/12/2026 (Alice, proposition sur la branche `proto/creation-offre-vues`)
+
+- Une vue par état de l'offre, à l'état de proposition : en préparation sans demande envoyée, l'offre s'ouvre toujours dans le formulaire à étapes (première étape incomplète, sinon « Aperçu et publication ») ; publiée ou demande envoyée (en attente, correction demandée, autorisée, refusée), dans la vue de l'offre (`enFormulaire`, `aiguiller`, `suivi.ts`). « Compléter l'annonce » ouvre le premier bloc à remplir sur place. La publication passe toujours par « Aperçu et publication ». Le formulaire n'a ni menu « … » (Dupliquer, Supprimer le brouillon) ni historique.
+
 ### 30/12/2026 (Alice, branche `proto/creation-offre-suite`)
 
 - Branche repartie de `origin/proto/creation-offre` (99467d4c6) pendant l'absence de Lucas : les deux commits locaux du 30/12 ne se fusionnaient pas avec la convergence en dossier unique (conflit sur l'ancien `offre-sans-autorisation/NOTES.md`). Ils sont refaits ici ; `proto/creation-offre-sauvegarde-20261230-150623` n'a plus rien à reprendre.

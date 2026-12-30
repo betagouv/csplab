@@ -12,6 +12,7 @@ import OffresListe from './OffresListe.vue'
 import { mettreEnLigne } from './publication'
 import RedactionOffre from './RedactionOffre.vue'
 import { compte, db, nouvelleOffre, retraitsAutomatiques, sitesDesactives, UTILISATEUR } from './store'
+import { aiguiller } from './suivi'
 
 // Racine du proto « Offres avec autorisation ». Le menu latéral change la route ; la racine la suit.
 // `publier` : simule un agent sans le droit « Publier » (il prépare l'offre, un autre la met en ligne).
@@ -56,7 +57,7 @@ if (moi && compte.nom === UTILISATEUR) {
 }
 retraitsAutomatiques()
 
-const ecran = ref<Ecran>(props.depart.nom === 'creation' ? { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id, demande: props.withAuthorization || undefined } : props.depart)
+const ecran = ref<Ecran>(props.depart.nom === 'creation' ? { nom: 'rediger', id: nouvelleOffre(undefined, 'manuel').id, demande: props.withAuthorization || undefined } : aiguiller(props.depart))
 const flash = ref<string | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -83,6 +84,8 @@ function aller(e: Ecran) {
   if (offre) {
     e = mettreEnLigne(offre)
   }
+  // Une vue par état de l'offre (proposition d'Alice, 30/12/2026) : formulaire tant qu'elle n'est pas engagée.
+  e = aiguiller(e)
   ecran.value = e
   void router.replace(chemin(e))
   document.querySelector('.csp-page-container')?.scrollTo({ top: 0 })
@@ -91,7 +94,8 @@ function aller(e: Ecran) {
 const DETAILS = /^\/(offre|rediger|recrutement)\/(.+)$/
 watch(() => route.path, (p) => {
   const d = DETAILS.exec(p)
-  const e = LISTES[p] ?? (d ? { nom: d[1], id: d[2] } as Ecran : undefined)
+  const lu = LISTES[p] ?? (d ? { nom: d[1], id: d[2] } as Ecran : undefined)
+  const e = lu && aiguiller(lu)
   if (e && chemin(e) !== chemin(ecran.value)) {
     ecran.value = e
   }

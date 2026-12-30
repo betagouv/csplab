@@ -232,9 +232,12 @@ function envoyerDemande() {
   onglet.value = 'autorisation'
   document.querySelectorAll('.ats__main, .csp-page-container').forEach(e => e.scrollTo({ top: 0 }))
 }
+// « Compléter l'annonce » ouvre le premier bloc à remplir sur place, sans repasser par le formulaire (Alice, 30/12/2026).
 function completer() {
   const manque = champs.value.find(c => !c.ok)
-  aller({ nom: 'rediger', id: o.value.id, etape: etapesDe(o.value).findIndex(e => e.id === manque?.partie) + 1 })
+  if (manque) {
+    void allerBloc(manque.partie, true)
+  }
 }
 async function remplir(partie: PartieOffre, label: string) {
   await allerBloc(partie, true)

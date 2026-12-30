@@ -17,6 +17,46 @@ export function ecranApercu(o: Offre): Ecran {
   return { nom: 'rediger', id: o.id, etape: etapesDe(o).length + 1 }
 }
 
+/**
+ * Proposition « une vue par état » (Alice, 30/12/2026) : tant que l'offre n'est qu'entre les mains du rédacteur
+ * (en préparation, demande d'autorisation pas encore envoyée), elle s'ouvre toujours dans le formulaire à étapes.
+ * Une fois engagée (demande envoyée, correction demandée, autorisée, refusée, publiée), dans la vue de l'offre.
+ */
+export function enFormulaire(o: Offre): boolean {
+  return o.etat === 'brouillon' && (!db.organisme.validationActive || (o.validationEtat === 'non_demandee' && !o.correction))
+}
+
+/** Première partie de l'annonce où il reste un champ obligatoire à remplir. */
+function partieACompleter(o: Offre): string | undefined {
+  return champsObligatoires(o).find(c => !c.ok)?.partie
+}
+
+/**
+ * Aiguille vers la bonne vue de l'offre. Formulaire : sur l'étape demandée, sinon la première incomplète, sinon
+ * « Aperçu et publication ». Vue de l'offre : sur le bloc demandé ou le premier à compléter, ouvert en modification.
+ * L'étape « Aperçu et publication » reste le passage pour publier, quelle que soit la vue.
+ */
+export function aiguiller(e: Ecran): Ecran {
+  if (e.nom !== 'offre' && e.nom !== 'rediger') {
+    return e
+  }
+  const o = db.offres.find(x => x.id === e.id)
+  if (!o || o.etat !== 'brouillon') {
+    return e
+  }
+  const etapes = etapesDe(o)
+  if (e.nom === 'offre' && enFormulaire(o)) {
+    const demandee = etapes.findIndex(x => x.id === e.section)
+    const manque = etapes.findIndex(x => x.id === partieACompleter(o))
+    const etape = demandee >= 0 ? demandee : manque
+    return { nom: 'rediger', id: o.id, etape: etape >= 0 ? etape + 1 : etapes.length + 1, demande: e.section === 'demander' || undefined }
+  }
+  if (e.nom === 'rediger' && !enFormulaire(o) && !(e.etape && e.etape > etapes.length)) {
+    return { nom: 'offre', id: o.id, section: (e.etape ? etapes[e.etape - 1]?.id : undefined) ?? partieACompleter(o) }
+  }
+  return e
+}
+
 export type StatutListe = 'brouillon' | 'validation_attente' | 'validation_refusee' | 'validee' | 'prete' | 'publiee' | 'retiree' | 'archivee'
 
 export const STATUTS: Record<StatutListe, { label: string, type: 'info' | 'new' | 'warning' | 'error' | 'success', contour?: boolean }> = {
