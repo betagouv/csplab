@@ -14,7 +14,8 @@ import CandidateHeader from '../../shared/CandidateHeader.vue'
 // picto lien vers un site tiers, ou « Postuler par mail » qui ouvre une modale avec l'adresse.
 export type ModeCandidature = 'plateforme' | 'site' | 'mail'
 
-withDefaults(defineProps<{ sansEnTete?: boolean, modeCandidature?: ModeCandidature }>(), {
+// `dejaPostule` (Alice, 30/12/2026) : après l'envoi, « Postuler » devient « Déjà postulé », désactivé.
+withDefaults(defineProps<{ sansEnTete?: boolean, modeCandidature?: ModeCandidature, dejaPostule?: boolean }>(), {
   modeCandidature: 'plateforme',
 })
 
@@ -189,12 +190,16 @@ const offre = offrePrincipale
                 <CspButton
                   variant="primary"
                   size="lg"
-                  label="Postuler"
+                  :label="dejaPostule ? 'Déjà postulé' : 'Postuler'"
+                  :disabled="dejaPostule"
                   class="page-offre__cta-button"
                   @click="$emit('postuler')"
                 />
 
-                <p class="page-offre__no-account">
+                <p
+                  v-if="!dejaPostule"
+                  class="page-offre__no-account"
+                >
                   La connexion avec FranceConnect est obligatoire pour candidater.
                 </p>
               </template>
@@ -261,7 +266,8 @@ const offre = offrePrincipale
         v-if="modeCandidature === 'plateforme'"
         variant="primary"
         size="lg"
-        label="Postuler"
+        :label="dejaPostule ? 'Déjà postulé' : 'Postuler'"
+        :disabled="dejaPostule"
         class="page-offre__cta-button"
         @click="$emit('postuler')"
       />
@@ -285,7 +291,7 @@ const offre = offrePrincipale
         @click="modaleMail = true"
       />
       <p
-        v-if="modeCandidature === 'plateforme'"
+        v-if="modeCandidature === 'plateforme' && !dejaPostule"
         class="page-offre__no-account"
       >
         Connexion avec FranceConnect obligatoire.

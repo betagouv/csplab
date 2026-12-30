@@ -161,30 +161,36 @@ const apercu = ref<Document | null>(null)
           v-else-if="partie.etape === 1"
           class="recap__documents"
         >
+          <!-- Pièce non fournie : une simple ligne, pour ne pas ressembler à un document (Alice, 30/12/2026). -->
           <li
             v-for="document in documents"
             :key="document.type"
             class="recap__document"
+            :class="{ 'recap__document--absent': !document.nom }"
           >
-            <CspIcon
-              name="ri:file-pdf-2-fill"
-              :size="20"
-              class="recap__icone"
-            />
-            <span class="recap__document-textes">
-              <span class="recap__document-type">{{ document.type }}</span>
-              <span>{{ document.nom ?? 'Non fournie' }}</span>
-            </span>
-            <CspButton
-              v-if="document.nom"
-              variant="secondary"
-              size="sm"
-              icon="ri:eye-line"
-              is-icon-left
-              label="Aperçu"
-              :aria-label="`Aperçu : ${document.type}`"
-              @click="apercu = document"
-            />
+            <template v-if="!document.nom">
+              {{ document.type }} : non fournie
+            </template>
+            <template v-else>
+              <CspIcon
+                name="ri:file-pdf-2-fill"
+                :size="20"
+                class="recap__icone"
+              />
+              <span class="recap__document-textes">
+                <span class="recap__document-type">{{ document.type }}</span>
+                <span>{{ document.nom }}</span>
+              </span>
+              <CspButton
+                variant="secondary"
+                size="sm"
+                icon="ri:eye-line"
+                is-icon-left
+                label="Aperçu"
+                :aria-label="`Aperçu : ${document.type}`"
+                @click="apercu = document"
+              />
+            </template>
           </li>
         </ul>
 
@@ -336,6 +342,13 @@ const apercu = ref<Document | null>(null)
   gap: var(--csp-space-3);
   padding: var(--csp-space-3);
   border: 1px solid var(--border-default-grey);
+}
+
+.recap__document--absent {
+  padding: 0;
+  border: none;
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .recap__icone {

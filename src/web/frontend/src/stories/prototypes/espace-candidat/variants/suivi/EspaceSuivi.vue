@@ -89,6 +89,10 @@ const panneauCandidature = computed({
 const candidatureEnPage = computed(() => !ordinateur.value)
 const pageConversation = computed(() => !ordinateur.value && Boolean(opportunite.value && conversationId.value))
 
+// L'offre du proto complet est déjà dans le suivi comme candidature (envoyée depuis « Postuler »).
+const dejaPostule = computed(() =>
+  opportunites.some(o => o.id === offrePrincipale.id && o.statut !== 'sauvegardee'))
+
 async function allerEspace(candidature = '') {
   pagePublique.value = null
   await aller(candidature)
@@ -154,6 +158,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
             v-if="pagePublique === 'offre' || !candidatureEnPage"
             sans-en-tete
             :mode-candidature="modeCandidature"
+            :deja-postule="dejaPostule"
             @offres="allerPublique('accueil')"
             @postuler="allerPublique('candidature')"
           />

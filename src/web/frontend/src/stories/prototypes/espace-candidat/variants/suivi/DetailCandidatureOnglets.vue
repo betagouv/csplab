@@ -114,7 +114,7 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
       </header>
     </template>
 
-    <!-- Au-dessus des onglets (Alice, 30/12/2026). -->
+    <!-- Encart externe ou état de la candidature, au-dessus des onglets (Alice, 30/12/2026). -->
     <CspCallout
       v-if="externe"
       class="onglets__externe"
@@ -122,19 +122,20 @@ const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.v
       :description="externe"
     />
 
+    <section
+      v-else
+      class="onglets__etat"
+      aria-label="État de la candidature"
+    >
+      <IndicateurEtapesDsfr :statut="opportunite.statut" />
+    </section>
+
     <CspTabs
       v-model="onglet"
       :tabs="onglets"
       class="onglets__onglets"
     >
       <template #offre>
-        <section
-          v-if="!externe"
-          class="onglets__etat"
-          aria-label="État de la candidature"
-        >
-          <IndicateurEtapesDsfr :statut="opportunite.statut" />
-        </section>
         <OffreCandidature :opportunite="opportunite" />
       </template>
       <template #documents>
