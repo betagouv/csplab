@@ -70,6 +70,7 @@ const RECHERCHES = [
 </template>
 
 <style scoped lang="scss">
+// Titres et introductions alignés sur « Suivi des opportunités » (Alice, 30/12/2026).
 @use '@/styles/breakpoints' as bp;
 
 .recherches {
@@ -147,6 +148,19 @@ const RECHERCHES = [
 }
 
 @include bp.from(bp.$md) {
+  .recherches__titre-ligne {
+    margin-top: var(--csp-space-1);
+  }
+
+  .recherches__titre {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .recherches__intro {
+    font-size: var(--csp-font-size-base);
+  }
+
   .recherches__carte {
     flex-direction: row;
     align-items: center;

@@ -100,6 +100,7 @@ function choisir(id: string) {
 </template>
 
 <style scoped lang="scss">
+// Titres et introductions alignés sur « Suivi des opportunités » (Alice, 30/12/2026).
 @use '@/styles/breakpoints' as bp;
 
 .profil {
@@ -128,7 +129,8 @@ function choisir(id: string) {
 
 .profil__description {
   margin: 0;
-  font-size: var(--csp-font-size-sm);
+  font-size: var(--csp-font-size-md);
+  line-height: 1.5rem;
   color: var(--text-mention-grey);
 }
 
@@ -173,6 +175,15 @@ function choisir(id: string) {
 }
 
 @include bp.from(bp.$md) {
+  .profil__titre {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .profil__description {
+    font-size: var(--csp-font-size-base);
+  }
+
   .profil__liens {
     display: none;
   }

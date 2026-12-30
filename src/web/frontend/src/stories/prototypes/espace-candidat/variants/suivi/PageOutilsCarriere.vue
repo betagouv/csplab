@@ -48,6 +48,9 @@ const OUTILS = [
 </template>
 
 <style scoped lang="scss">
+// Titres et introductions alignés sur « Suivi des opportunités » (Alice, 30/12/2026).
+@use '@/styles/breakpoints' as bp;
+
 .outils {
   display: flex;
   flex-direction: column;
@@ -122,5 +125,17 @@ const OUTILS = [
   font-size: var(--csp-font-size-base);
   line-height: 1.5rem;
   color: var(--text-default-grey);
+}
+
+@include bp.from(bp.$md) {
+  .outils__titre {
+    margin-top: var(--csp-space-1);
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .outils__intro {
+    font-size: var(--csp-font-size-base);
+  }
 }
 </style>

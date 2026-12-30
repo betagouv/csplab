@@ -24,6 +24,9 @@ candidat » :
   « Analyse de CV » et « Conseils aux candidats », les uns sous les autres.
 - Téléphone : l'onglet « Alertes sauvegardées » du menu du bas devient « Recherches
   sauvegardées » et ouvre la même page.
+- Titres et introductions alignés sur « Suivi des opportunités » dans les trois rubriques et le
+  profil : titre 28 px sur téléphone et 32 px sur ordinateur, introduction 16 px et 14 px, même
+  position du titre.
 - Pas encore traités : les offres suggérées (absentes du menu de la colonne), le menu du site
   (Accueil, Offres, Employeurs, Découvrir, Territoires, Actualités) et l'accueil non connecté.
 
