@@ -27,7 +27,7 @@ import OngletRecrutement from './OngletRecrutement.vue'
 import PageAts from './PageAts.vue'
 import { candidatures } from './recrutement'
 import { aujourdhui, aValiderParMoi, CANAUX_DIFFUSION, compte, dateLongue, db, journal, joursRestants, le, leComplet, noterModification, peutCreer, plusJours, prolonger, retirer, sauvegarder, SITES_PARTENAIRES, titreAffiche } from './store'
-import { dateHorsLigne, ecranApercu, etatPreparation, peutSupprimer, publicationTerminee, statutHorsLigne, televersee } from './suivi'
+import { dateHorsLigne, ecranApercu, etatPreparation, peutSupprimer, publicationTerminee, statutHorsLigne, verrouillee } from './suivi'
 import SuiviAutorisation from './SuiviAutorisation.vue'
 import SupprimerBrouillon from './SupprimerBrouillon.vue'
 
@@ -69,9 +69,11 @@ const etat = computed(() => {
   }
   return o.value.etat === 'retiree' ? statutHorsLigne(o.value) : ETATS[o.value.etat]
 })
+// Offre téléversée d'un organisme hors ATS (diffusion, #2931) : lecture seule, aucune action. L'ingestion se modifie.
+const offreVerrouillee = computed(() => verrouillee(o.value))
 const peutPublier = computed(() => Boolean(db.organisme.agents.find(a => a.nom === compte.nom)?.publier))
 const bloquee = computed(() => withAuthorization.value && o.value.validationEtat === 'refusee')
-const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value && (!withAuthorization.value || peutCreer() || aValiderParMoi(o.value)))
+const modifiable = computed(() => o.value.etat !== 'archivee' && !bloquee.value && !offreVerrouillee.value && (!withAuthorization.value || peutCreer() || aValiderParMoi(o.value)))
 const approvalPlacement = inject(APPROVAL_PLACEMENT, ref<ApprovalPlacement>('sidebar'))
 const { aDemander, aCorriger, champs: champsDemande, remplis, complet: demandeComplete, restants: restantsAnnonce, envoyer } = useDemande(o)
 const rappelAutorisation = computed(() => {
@@ -88,11 +90,10 @@ function allerReferences() {
   const partie = ETAPES_OFFRE.some(e => e.id === 'demande') ? 'demande' : 'cadre'
   void allerBloc(partie, true)
 }
-const offreTeleversee = computed(() => televersee(o.value))
 function modifiableBloc(partie: PartieOffre) {
   return partie === 'publication'
     ? o.value.etat === 'brouillon' && modifiable.value
-    : modifiable.value && (!offreTeleversee.value || partie === 'diffusion')
+    : modifiable.value
 }
 const restants = computed(() => (o.value.dateFin ? joursRestants(o.value.dateFin) : 0))
 const enLigne = computed(() => o.value.etat === 'publiee' || o.value.etat === 'retiree')
@@ -146,8 +147,9 @@ onMounted(observer)
 onBeforeUnmount(() => observateur?.disconnect())
 const LIBELLES_ONGLET: Record<GroupeOffre, string> = { demande: 'Demande d\'autorisation', annonce: 'Annonce', interne: 'Informations internes', candidature: 'Formulaire de candidature', diffusion: 'Diffusion' }
 const onglets = computed<CspTabItem<Onglet>[]>(() => [
-  // Offre téléversée : ni formulaire de candidature ni multidiffusion (Alice, 01/12/2026).
-  ...GROUPES.filter(g => o.value.origineContenu !== 'televersement' || g.id === 'annonce').flatMap(g => [
+  // Offre en lecture seule (diffusion, #2931) : seulement l'annonce. Une offre téléversée par un organisme qui utilise
+  // l'ATS (ingestion) a toutes ses parties, comme les autres.
+  ...GROUPES.filter(g => !offreVerrouillee.value || g.id === 'annonce').flatMap(g => [
     { value: g.id, label: LIBELLES_ONGLET[g.id], icon: g.icone },
     ...(withAuthorization.value && g.id === 'annonce' && o.value.etat === 'brouillon'
       ? [{
@@ -242,10 +244,10 @@ const menu = computed(() => [
   {
     items: [
       ...(avecRecrutement.value ? [{ label: 'Voir le recrutement', icon: 'ri:team-line', onSelect: () => aller({ nom: 'recrutement', id: o.value.id }) }] : []),
-      ...(offreTeleversee.value || (withAuthorization.value && !peutCreer()) ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
+      ...(offreVerrouillee.value || (withAuthorization.value && !peutCreer()) ? [] : [{ label: 'Dupliquer l’offre', icon: 'ri:file-copy-2-line', onSelect: () => dupliquer(o.value, { aller, notifier }) }]),
     ],
   },
-  ...(o.value.etat === 'publiee' && peutPublier.value && !offreTeleversee.value
+  ...(o.value.etat === 'publiee' && peutPublier.value && !offreVerrouillee.value
     ? [{ items: [{ label: 'Mettre en pause', icon: 'ri:stop-circle-line', onSelect: () => (retrait.value = true) }] }]
     : []),
   // Brouillon créé par erreur (ticket #3017).
@@ -369,7 +371,7 @@ function confirmerRetrait() {
           @click="aller(ecranApercu(o))"
         />
         <CspButton
-          v-else-if="enLigne && !offreTeleversee"
+          v-else-if="enLigne && !offreVerrouillee"
           :label="pause ? 'Remettre en ligne' : 'Prolonger'"
           size="sm"
           :variant="pause || restants <= 7 ? 'primary' : 'secondary'"
@@ -381,7 +383,27 @@ function confirmerRetrait() {
     </template>
 
     <template
-      v-if="o.etat === 'publiee' && restants <= 7 && !offreTeleversee"
+      v-if="offreVerrouillee"
+      #avant-onglets
+    >
+      <div class="fond fond--haut">
+        <CspCallout
+          variant="info"
+          title-as="h2"
+          title="Offre en lecture seule"
+          description="Cette offre vient de l'outil de recrutement de votre organisme : vous ne pouvez ni la modifier, ni la prolonger, ni la mettre en pause ici. Pour gérer vos offres et vos candidatures depuis Choisir le Service Public, utilisez l'ATS."
+        >
+          <CspButton
+            label="Découvrir l'ATS"
+            variant="tertiary-no-outline"
+            size="sm"
+            icon="ri:arrow-right-line"
+          />
+        </CspCallout>
+      </div>
+    </template>
+    <template
+      v-else-if="o.etat === 'publiee' && restants <= 7"
       #avant-onglets
     >
       <div class="fond fond--haut">

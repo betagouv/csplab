@@ -421,6 +421,12 @@ export interface Organisme {
   superviseur: string
   /** « Faire valider les offres avant publication » : désactivé par défaut. */
   validationActive: boolean
+  /**
+   * L'organisme gère ses offres dans l'ATS (règle du ticket #2931, 30/12/2026). Si oui, ses offres téléversées par API
+   * (ingestion) sont modifiables comme les autres ; sinon, elles viennent d'un autre outil (diffusion) et restent en
+   * lecture seule.
+   */
+  utiliseAts?: boolean
   groupes: GroupeValidation[]
   etapesRecrutement: string[]
   /** Droits des agents : créer des offres, publier, autoriser (peut être désigné valideur). */

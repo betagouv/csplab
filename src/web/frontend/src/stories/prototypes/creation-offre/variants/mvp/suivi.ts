@@ -121,6 +121,14 @@ export function televersee(o: Offre): boolean {
   return o.origineContenu === 'televersement'
 }
 
+/**
+ * Offre téléversée d'un organisme qui n'utilise pas l'ATS (diffusion, ticket #2931, 30/12/2026) : en lecture seule,
+ * sans aucune action. Celle d'un organisme qui utilise l'ATS (ingestion) se gère comme les autres.
+ */
+export function verrouillee(o: Offre): boolean {
+  return televersee(o) && db.organisme.utiliseAts === false
+}
+
 export function horsAts(o: Offre): boolean {
   return o.modeCandidature !== 'ats'
 }
@@ -273,7 +281,7 @@ export function actionOffre(o: Offre, peutPublier = true): { type: TypeAction, l
     }
     return peutPublier ? { type: 'publier', label: db.organisme.validationActive ? 'Publier' : 'Vérifier et publier', ecran: ecranApercu(o) } : null
   }
-  if (termineBientot(o) && peutPublier && !televersee(o)) {
+  if (termineBientot(o) && peutPublier && !verrouillee(o)) {
     return { type: 'prolonger', label: 'Prolonger', ecran: { nom: 'offre', id: o.id, section: 'prolonger' } }
   }
   return null

@@ -7,7 +7,7 @@ import CspDropdownMenu from '@/components/base/CspDropdownMenu/CspDropdownMenu.v
 import { dupliquer } from '../dupliquer'
 import { useNav } from '../nav'
 import { compte, db, peutCreer, retirer, sauvegarder } from '../store'
-import { actionOffre, peutSupprimer, televersee } from '../suivi'
+import { actionOffre, peutSupprimer, verrouillee } from '../suivi'
 import SupprimerBrouillon from '../SupprimerBrouillon.vue'
 
 // Menu « … » d'une offre. Une seule action pour arrêter la diffusion (retour PO, point 6), appelée « Mettre en pause »
@@ -19,10 +19,13 @@ const { aller, notifier } = useNav()
 const peutPublier = computed(() => db.organisme.agents.find(a => a.nom === compte.nom)?.publier)
 // Action à faire sur la ligne (Continuer, Publier, Prolonger), avant le menu (Alice, 25/11/2026).
 // En pause : « Remettre en ligne » visible dans la ligne, plus seulement dans le menu (retour PO, 27/11/2026).
-const hors = computed(() => televersee(props.row))
-const action = computed(() => props.row.etat === 'retiree' && peutPublier.value && !hors.value
-  ? { type: 'remettre', label: 'Remettre en ligne', ecran: { nom: 'offre' as const, id: props.row.id, section: 'remettre' } }
-  : actionOffre(props.row, Boolean(peutPublier.value)))
+// Offre téléversée d'un organisme hors ATS (diffusion, #2931) : aucune action. L'ingestion se gère comme les autres.
+const hors = computed(() => verrouillee(props.row))
+const action = computed(() => hors.value
+  ? null
+  : props.row.etat === 'retiree' && peutPublier.value
+    ? { type: 'remettre', label: 'Remettre en ligne', ecran: { nom: 'offre' as const, id: props.row.id, section: 'remettre' } }
+    : actionOffre(props.row, Boolean(peutPublier.value)))
 // « Vérifier et publier » ouvre l'étape « Aperçu et publication » du formulaire (Alice, 10/12/2026) ; elle remplace la
 // fenêtre de confirmation du 03/12 : on relit l'offre avant de la publier.
 function agir() {
@@ -39,12 +42,11 @@ function confirmerRetrait() {
   notifier('Offre mise en pause : elle n\'est plus visible des candidats. Les candidatures reçues restent à traiter.')
 }
 
-// Offre gérée hors ATS (téléversée) : seulement la voir (en lecture seule) et la multidiffuser (retour PO, 27/11/2026).
+// Offre en lecture seule (diffusion, #2931) : seulement la voir.
 const sections = computed(() => [{
   items: hors.value
     ? [
         { label: 'Voir l’offre', icon: 'ri:file-list-3-line', onSelect: () => aller({ nom: 'offre', id: props.row.id }) },
-        { label: 'Multidiffuser', icon: 'ri:megaphone-line', onSelect: () => aller({ nom: 'offre', id: props.row.id, section: 'diffusion' }) },
       ]
     : [
         { label: 'Voir l’offre', icon: 'ri:file-list-3-line', onSelect: () => aller({ nom: 'offre', id: props.row.id }) },

@@ -18,7 +18,7 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-function story(depart: Record<string, unknown>, publier = true, options: { competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: 'classique' | 'entonnoir', navAllegee?: boolean } = {}): Story['render'] {
+function story(depart: Record<string, unknown>, publier = true, options: { competences?: 'colonnes' | 'tags', sansLinkedin?: boolean, ordre?: 'classique' | 'entonnoir', navAllegee?: boolean, organismeAts?: boolean } = {}): Story['render'] {
   return () => ({
     components: { AtsApp },
     setup: () => ({ depart, publier, options }),
@@ -36,6 +36,10 @@ export const Publiee: Story = { name: 'Offre publiée', render: story({ nom: 'of
 export const FinProche: Story = { name: 'Offre publiée (fin proche)', render: story({ nom: 'offre', id: 'OFF-2026-0118' }) }
 export const Depubliee: Story = { name: 'Publication terminée', render: story({ nom: 'offre', id: 'OFF-2026-0122' }) }
 export const Duplication: Story = { name: 'Offre issue d\'une duplication', render: story({ nom: 'offre', id: 'OFF-2026-0156' }) }
+// Offres téléversées (#2931, 30/12/2026) : modifiables si l'organisme utilise l'ATS (ingestion), en lecture seule sinon (diffusion).
+export const Televersee: Story = { name: 'Offre téléversée (organisme qui utilise l\'ATS)', render: story({ nom: 'offre', id: 'OFF-2026-0112' }) }
+export const TeleverseeHorsAts: Story = { name: 'Offre téléversée (organisme sans ATS)', render: story({ nom: 'offre', id: 'OFF-2026-0112' }, true, { organismeAts: false }) }
+export const MesOffresHorsAts: Story = { name: 'Mes offres d\'emploi (organisme sans ATS)', render: story({ nom: 'offres' }, true, { organismeAts: false }) }
 export const Recrutements: Story = { name: 'Mes recrutements', render: story({ nom: 'recrutements' }) }
 export const Parametres: Story = { name: 'Paramètres de l\'organisme', render: story({ nom: 'parametres' }) }
 
