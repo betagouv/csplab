@@ -11,6 +11,20 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Burger, « Nos offres » et déconnexion (30 décembre 2026)
+
+- Burger : les sous-menus sont toujours ouverts sous un intitulé de groupe en gras, sans flèche
+  qui se déplie (Alice trouvait le sens des flèches ambigu) ; seuls les liens gardent une flèche
+  à droite. `ListeLiens` prop `sousMenusOuverts`. Autre piste possible : un sous-menu qui glisse
+  avec « ← Retour ».
+- « Aide et informations » passe du profil au burger, avec À propos, Aide, Mentions légales.
+- Onglet Profil : « Se déconnecter » seul, sous un trait (bouton tertiaire avec picto).
+- Nouvelle page `variants/suivi/PageNosOffres.vue`, sur le modèle de « Nos offres » du site :
+  recherche (mot-clé, localisation, Rechercher, Plus de filtres), « 51 236 offres trouvées »,
+  « Sauvegarder la recherche », cartes de résultats (domaine, intitulé, employeur, lieu, date).
+  Ouverte par l'onglet Offres, le menu Offres sur ordinateur, « Rechercher » de l'accueil et le
+  fil d'Ariane de l'offre. Seule la première offre s'ouvre.
+
 ## Navigation des espaces connectés, version d'Alice (30 décembre 2026)
 
 - Ordinateur : bouton d'en-tête « Espace candidat » (au lieu de « Mon espace candidat ») avec

@@ -19,6 +19,7 @@ import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 import PageAccueilPublic from './PageAccueilPublic.vue'
 import PageConversation from './PageConversation.vue'
 import PageMonEspace from './PageMonEspace.vue'
+import PageNosOffres from './PageNosOffres.vue'
 import PageOutilsCarriere from './PageOutilsCarriere.vue'
 import PageProfil from './PageProfil.vue'
 import PageRecherchesSauvegardees from './PageRecherchesSauvegardees.vue'
@@ -65,7 +66,9 @@ const colonnes = computed(() => ordinateur.value && !profil.value)
 // Pages du site : l'accueil de Choisir le service public (déconnecté), l'offre et sa candidature
 // (Alice, 19/12/2026). `null` : l'espace candidat, connecté. « Postuler » connecte par
 // FranceConnect au début de la candidature ; à la fermeture de la confirmation, retour à l'offre.
-type PagePublique = 'accueil' | 'offre' | 'candidature'
+// « offres » : le moteur de recherche « Nos offres » (Alice, 30/12/2026), ouvert par l'onglet
+// Offres, le menu Offres, la recherche de l'accueil et le fil d'Ariane de l'offre.
+type PagePublique = 'accueil' | 'offres' | 'offre' | 'candidature'
 const pagePublique = ref<PagePublique | null>(session.value === 'connecte' ? null : props.depart)
 
 async function allerPublique(page: PagePublique) {
@@ -114,9 +117,9 @@ const dejaPostule = computed(() =>
 // affiché sur la recherche, mais pas sur l'offre (son bouton Postuler est en bas), la candidature
 // ni une conversation (sa zone de réponse est en bas).
 const menuBas = computed(() => session.value === 'connecte' && !ordinateur.value && !pageConversation.value
-  && (pagePublique.value === null || pagePublique.value === 'accueil'))
+  && (pagePublique.value === null || pagePublique.value === 'accueil' || pagePublique.value === 'offres'))
 const entreeActive = computed<EntreeMenuBas>(() => {
-  if (pagePublique.value === 'accueil') {
+  if (pagePublique.value === 'accueil' || pagePublique.value === 'offres') {
     return 'recherche'
   }
   if (profil.value || monEspace.value || rubrique.value === 'outils') {
@@ -127,7 +130,7 @@ const entreeActive = computed<EntreeMenuBas>(() => {
 
 async function allerMenu(entree: EntreeMenuBas) {
   if (entree === 'recherche') {
-    await allerPublique('accueil')
+    await allerPublique('offres')
   }
   else if (entree === 'espace') {
     await allerEspace()
@@ -185,8 +188,8 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
       <EnTeteCandidat
         :connecte="session === 'connecte'"
         :nom="CANDIDAT"
-        :actif="pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
-        @offres="allerPublique('offre')"
+        :actif="pagePublique === 'offres' || pagePublique === 'offre' || pagePublique === 'candidature' ? 'offres' : 'accueil'"
+        @offres="allerPublique('offres')"
         @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
         @espace="changerSession('connexion')"
         @suivi="allerEspace()"
@@ -207,15 +210,21 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         />
         <PageAccueilPublic
           v-else-if="pagePublique === 'accueil'"
-          @rechercher="allerPublique('offre')"
+          @rechercher="allerPublique('offres')"
         />
+        <div
+          v-else-if="pagePublique === 'offres'"
+          class="espace__offres"
+        >
+          <PageNosOffres @ouvrir="allerPublique('offre')" />
+        </div>
         <template v-else>
           <PageOffre
             v-if="pagePublique === 'offre' || !candidatureEnPage"
             sans-en-tete
             :mode-candidature="modeCandidature"
             :deja-postule="dejaPostule"
-            @offres="allerPublique('accueil')"
+            @offres="allerPublique('offres')"
             @postuler="allerPublique('candidature')"
           />
           <CandidatureOffre
@@ -304,6 +313,12 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
   background-color: var(--background-default-grey);
 }
 
+.espace__offres {
+  max-width: 79rem;
+  margin: 0 auto;
+  padding: var(--csp-space-4) var(--csp-space-4) var(--csp-space-12);
+}
+
 .espace__public--menu {
   padding-bottom: 7rem;
 }
@@ -325,6 +340,10 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
     position: sticky;
     top: var(--csp-space-6);
     margin-top: var(--csp-space-4);
+  }
+
+  .espace__offres {
+    padding: var(--csp-space-6) var(--csp-space-8) var(--csp-space-12);
   }
 
   .espace__contenu {

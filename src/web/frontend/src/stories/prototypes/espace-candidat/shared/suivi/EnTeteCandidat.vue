@@ -50,6 +50,17 @@ const RUBRIQUES = [
   { id: 'employeurs', label: 'Employeurs', icon: 'ri:building-line' },
   { id: 'territoires', label: 'Territoires', icon: 'ri:map-pin-line' },
   { id: 'actualites', label: 'Actualités', icon: 'ri:newspaper-line' },
+  // Déplacé du profil vers le menu burger (Alice, 30/12/2026).
+  {
+    id: 'aide-informations',
+    label: 'Aide et informations',
+    icon: 'ri:question-line',
+    enfants: [
+      { id: 'a-propos', label: 'À propos de Choisir le service public' },
+      { id: 'aide', label: 'Aide' },
+      { id: 'mentions', label: 'Mentions légales' },
+    ],
+  },
 ]
 const burger = ref(false)
 
@@ -114,6 +125,7 @@ const entrees = [
           <ListeLiens
             titre="Menu principal"
             titre-masque
+            sous-menus-ouverts
             :liens="RUBRIQUES"
           />
         </CspDrawer>

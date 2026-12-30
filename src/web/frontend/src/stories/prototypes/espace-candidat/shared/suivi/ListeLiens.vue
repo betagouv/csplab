@@ -16,7 +16,9 @@ export interface LienListe {
 }
 
 // `titreMasque` : titre lu seulement par les lecteurs d'écran (menu burger, déjà titré).
-defineProps<{ titre: string, liens: LienListe[], titreMasque?: boolean }>()
+// `sousMenusOuverts` (Alice, 30/12/2026, menu burger) : les sous-entrées sont toujours visibles
+// sous un intitulé de groupe, sans flèche qui se déplie ; seuls les liens ont une flèche.
+defineProps<{ titre: string, liens: LienListe[], titreMasque?: boolean, sousMenusOuverts?: boolean }>()
 const emit = defineEmits<{ choisir: [id: string] }>()
 
 const ouverts = ref<string[]>([])
@@ -48,7 +50,19 @@ function cliquer(lien: LienListe) {
         v-for="lien in liens"
         :key="lien.id"
       >
+        <p
+          v-if="lien.enfants && sousMenusOuverts"
+          class="liste-liens__groupe"
+        >
+          <CspIcon
+            :name="lien.icon"
+            :size="20"
+            class="liste-liens__icone"
+          />
+          {{ lien.label }}
+        </p>
         <button
+          v-else
           type="button"
           class="liste-liens__lien"
           :aria-expanded="lien.enfants ? ouverts.includes(lien.id) : undefined"
@@ -68,7 +82,7 @@ function cliquer(lien: LienListe) {
           />
         </button>
         <ul
-          v-if="lien.enfants && ouverts.includes(lien.id)"
+          v-if="lien.enfants && (sousMenusOuverts || ouverts.includes(lien.id))"
           class="liste-liens__enfants"
         >
           <li
@@ -136,6 +150,17 @@ function cliquer(lien: LienListe) {
     outline: var(--focus-ring);
     outline-offset: var(--csp-focus-ring-offset);
   }
+}
+
+.liste-liens__groupe {
+  display: flex;
+  gap: var(--csp-space-3);
+  align-items: center;
+  margin: 0;
+  padding: var(--csp-space-3) 0 var(--csp-space-1);
+  font-size: var(--csp-font-size-md);
+  font-weight: var(--csp-font-weight-bold);
+  color: var(--text-title-grey);
 }
 
 .liste-liens__enfants {
