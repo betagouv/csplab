@@ -189,6 +189,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         />
         <PageAccueilPublic
           v-else-if="pagePublique === 'accueil'"
+          :rubriques="menuBas"
           @rechercher="allerPublique('offre')"
         />
         <template v-else>
@@ -215,7 +216,10 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
         v-else
         class="espace__contenu"
       >
-        <PageProfil v-if="profil" />
+        <PageProfil
+          v-if="profil"
+          @deconnexion="changerSession('deconnecte')"
+        />
         <PageAlertes v-else-if="alertes" />
         <PageConversation
           v-else-if="opportunite && pageConversation"

@@ -11,6 +11,18 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Un seul menu sur téléphone (30 décembre 2026)
+
+Question d'Alice : comment garder les rubriques du site (Offres, Découvrir le service public,
+Employeurs, Territoires, Actualités) sur téléphone sans en-tête ? Piste retenue pour test : un seul
+menu, celui du bas, plutôt qu'un en-tête réduit avec « Menu » en plus (deux navigations à apprendre).
+Le DSFR demande l'en-tête avec la Marianne sur un site public ; à valider avec Marion ou l'équipe
+DSFR si l'espace candidat se comporte comme une appli (Alice cite l'appli AMI de la DINUM).
+
+- « Rechercher des offres » : liste « Explorer le site » sous la recherche (4 rubriques).
+- « Profil » : liste « Plus » en bas (À propos, Aide, Mentions légales, Se déconnecter).
+- Liens en lignes (`shared/suivi/ListeLiens.vue`) ; seul « Se déconnecter » agit dans le proto.
+
 ## Bascule hors de Storybook, bouton « Réinitialiser » (30 décembre 2026)
 
 - Écran ouvert seul (hors de Storybook) : « Téléphone » rouvre l'écran dans Storybook, seul à

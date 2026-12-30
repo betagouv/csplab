@@ -19,6 +19,7 @@ import riArrowUpSLine from '@iconify-icons/ri/arrow-up-s-line'
 import riAttachment2 from '@iconify-icons/ri/attachment-2'
 import riBookmarkLine from '@iconify-icons/ri/bookmark-line'
 import riBriefcaseLine from '@iconify-icons/ri/briefcase-line'
+import riBuildingLine from '@iconify-icons/ri/building-line'
 import riCalendarLine from '@iconify-icons/ri/calendar-line'
 import riChat3Line from '@iconify-icons/ri/chat-3-line'
 import riCheckLine from '@iconify-icons/ri/check-line'
@@ -81,6 +82,7 @@ import riMoonLine from '@iconify-icons/ri/moon-line'
 import riMore2Fill from '@iconify-icons/ri/more-2-fill'
 import riMore2Line from '@iconify-icons/ri/more-2-line'
 import riMoreFill from '@iconify-icons/ri/more-fill'
+import riNewspaperLine from '@iconify-icons/ri/newspaper-line'
 import riNotification3Line from '@iconify-icons/ri/notification-3-line'
 import riPencilLine from '@iconify-icons/ri/pencil-line'
 import riPhoneLine from '@iconify-icons/ri/phone-line'
@@ -130,6 +132,7 @@ addIcon('ri:arrow-up-s-line', riArrowUpSLine)
 addIcon('ri:attachment-2', riAttachment2)
 addIcon('ri:bookmark-line', riBookmarkLine)
 addIcon('ri:briefcase-line', riBriefcaseLine)
+addIcon('ri:building-line', riBuildingLine)
 addIcon('ri:calendar-line', riCalendarLine)
 addIcon('ri:chat-3-line', riChat3Line)
 addIcon('ri:check-line', riCheckLine)
@@ -192,6 +195,7 @@ addIcon('ri:moon-line', riMoonLine)
 addIcon('ri:more-2-fill', riMore2Fill)
 addIcon('ri:more-2-line', riMore2Line)
 addIcon('ri:more-fill', riMoreFill)
+addIcon('ri:newspaper-line', riNewspaperLine)
 addIcon('ri:notification-3-line', riNotification3Line)
 addIcon('ri:pencil-line', riPencilLine)
 addIcon('ri:phone-line', riPhoneLine)

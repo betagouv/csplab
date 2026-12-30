@@ -2,11 +2,26 @@
 import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
+import ListeLiens from '../../shared/suivi/ListeLiens.vue'
 
 // Page Profil, ouverte depuis le menu du compte (demande d'Alice, 19/12/2026 : « simple »).
 // Même structure que « Mon profil » de l'ATS : informations personnelles en lecture seule à
 // gauche, issues de la connexion (FranceConnect ici, ProConnect dans l'ATS), encart d'aide à droite.
 // Sur téléphone, pas de lien de retour : le menu du bas suffit (Alice, 30/12/2026).
+// Sur téléphone, sans en-tête, les liens de service sont en bas du profil (Alice, 30/12/2026).
+const emit = defineEmits<{ deconnexion: [] }>()
+const LIENS = [
+  { id: 'a-propos', label: 'À propos de Choisir le service public', icon: 'ri:information-line' },
+  { id: 'aide', label: 'Aide', icon: 'ri:question-line' },
+  { id: 'mentions', label: 'Mentions légales', icon: 'ri:file-text-line' },
+  { id: 'deconnexion', label: 'Se déconnecter', icon: 'ri:logout-box-r-line' },
+]
+
+function choisir(id: string) {
+  if (id === 'deconnexion') {
+    emit('deconnexion')
+  }
+}
 </script>
 
 <template>
@@ -74,6 +89,13 @@ import CspInput from '@/components/base/CspInput/CspInput.vue'
         />
       </section>
     </div>
+
+    <ListeLiens
+      class="profil__liens"
+      titre="Plus"
+      :liens="LIENS"
+      @choisir="choisir"
+    />
   </div>
 </template>
 
@@ -151,6 +173,10 @@ import CspInput from '@/components/base/CspInput/CspInput.vue'
 }
 
 @include bp.from(bp.$md) {
+  .profil__liens {
+    display: none;
+  }
+
   .profil .profil__fil {
     display: block;
     margin: 0;
