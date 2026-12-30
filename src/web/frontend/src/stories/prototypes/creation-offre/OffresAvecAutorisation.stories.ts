@@ -1,13 +1,12 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import type { PlacementSocle } from './variants/mvp/etapes'
-import type { ApprovalPlacement, AuthorizationMark, Ecran, ValidatorEntry, ValidatorWorkspace } from './variants/mvp/nav'
+import type { ApprovalPlacement, AuthorizationMark, Ecran, ValidatorWorkspace } from './variants/mvp/nav'
 import { computed } from 'vue'
 import AtsApp from './variants/mvp/AtsApp.vue'
 
 interface StoryArgs {
   authorizationMark: AuthorizationMark
   approvalPlacement: ApprovalPlacement
-  validatorEntry: ValidatorEntry
   validatorWorkspace: ValidatorWorkspace
   placement: PlacementSocle
 }
@@ -19,22 +18,11 @@ const meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'Parcours assemblé avec circuit d\'autorisation (Bureau recrutement et Bureau budget en parallèle). Les variantes d\'exploration (entrée valideur, saisie des références sur place, signalement des champs verrouillés) se basculent depuis les Controls Storybook.',
+        component: 'Parcours assemblé avec circuit d\'autorisation (Bureau recrutement et Bureau budget en parallèle). Les variantes d\'exploration (saisie des références sur place, signalement des champs verrouillés) se basculent depuis les Controls Storybook.',
       },
     },
   },
   argTypes: {
-    validatorEntry: {
-      name: 'Entrée côté valideur',
-      control: {
-        type: 'inline-radio' as const,
-        labels: {
-          tab: 'Onglet « À autoriser » (À traiter / Traitées)',
-          filter: 'Filtre dans « En préparation »',
-        },
-      },
-      options: ['tab', 'filter'] satisfies ValidatorEntry[],
-    },
     validatorWorkspace: {
       name: 'Poste de décision (valideur)',
       control: {
@@ -83,7 +71,6 @@ const meta = {
     },
   },
   args: {
-    validatorEntry: 'tab' as ValidatorEntry,
     validatorWorkspace: 'integrated' as ValidatorWorkspace,
     authorizationMark: 'lock-only' as AuthorizationMark,
     placement: 'sur_place' as PlacementSocle,
@@ -103,7 +90,7 @@ function story(depart: Ecran | ((args: StoryArgs) => Ecran), connecte?: string):
       const initialScreen = computed(() => (typeof depart === 'function' ? depart(args) : depart))
       return { args, initialScreen, connecte }
     },
-    template: '<AtsApp :key="args.validatorEntry" :depart="initialScreen" :connecte="connecte" :validator-entry="args.validatorEntry" :validator-workspace="args.validatorWorkspace" :placement="args.placement" :authorization-mark="args.authorizationMark" :approval-placement="args.approvalPlacement" />',
+    template: '<AtsApp :depart="initialScreen" :connecte="connecte" :validator-workspace="args.validatorWorkspace" :placement="args.placement" :authorization-mark="args.authorizationMark" :approval-placement="args.approvalPlacement" />',
   })
 }
 

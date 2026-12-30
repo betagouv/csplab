@@ -1,6 +1,6 @@
 import type { StoryObj } from '@storybook/vue3-vite'
 import type { PlacementSocle } from './variants/mvp/etapes'
-import type { AuthorizationMark, Ecran, ValidatorEntry, ValidatorWorkspace } from './variants/mvp/nav'
+import type { AuthorizationMark, Ecran, ValidatorWorkspace } from './variants/mvp/nav'
 import type { Offre } from './variants/mvp/store'
 import { computed, provide, ref, watch } from 'vue'
 import { champsVerrouilles, CLE_VERROUS } from './variants/mvp/aide'
@@ -38,37 +38,20 @@ const meta = {
 
 export default meta
 
-export const EntreeValideur: StoryObj<{ validatorEntry: ValidatorEntry }> = {
-  name: '1. Entrée côté valideur (navigation et file)',
+// Entrée retenue (Alice, 30/12/2026) : onglet « À autoriser » avec le sélecteur « À traiter / Traitées ».
+export const EntreeValideur: StoryObj = {
+  name: '1. Entrée côté valideur (onglet À autoriser, À traiter / Traitées)',
   parameters: { layout: 'fullscreen' },
-  args: {
-    validatorEntry: 'tab',
-  },
-  argTypes: {
-    validatorEntry: {
-      name: 'Entrée des demandes à autoriser',
-      control: {
-        type: 'inline-radio',
-        labels: {
-          tab: 'Onglet « À autoriser » (À traiter / Traitées) dans Offres d\'emploi',
-          filter: 'Filtre « À autoriser par moi » dans En préparation',
-        },
-      },
-      options: ['tab', 'filter'] satisfies ValidatorEntry[],
-    },
-  },
-  render: args => ({
+  render: () => ({
     components: { AtsApp },
     setup() {
-      const depart = computed<Ecran>(() => ({ nom: 'offres' }))
-      return { args, depart, VALIDEUR }
+      const depart: Ecran = { nom: 'offres' }
+      return { depart, VALIDEUR }
     },
     template: `
       <AtsApp
-        :key="args.validatorEntry"
         :depart="depart"
         :connecte="VALIDEUR"
-        :validator-entry="args.validatorEntry"
         validator-workspace="integrated"
         authorization-mark="lock-only"
       />

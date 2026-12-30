@@ -23,8 +23,6 @@ export interface Nav {
 
 export type AuthorizationMark = 'mention' | 'icon' | 'badge' | 'lock-only' | 'none'
 export type ApprovalPlacement = 'sidebar' | 'top'
-// Page dédiée « Autorisations » retirée (Alice, 30/12/2026) : elle séparait les offres et les offres à valider dans le menu.
-export type ValidatorEntry = 'tab' | 'filter'
 export type ValidatorWorkspace = 'integrated' | 'linked'
 export type SectionFraming = 'cards' | 'dividers'
 export type SaveLabelsMode = 'autosave' | 'explicit-save'
@@ -37,7 +35,6 @@ export const AFFICHAGE_COMPETENCES: InjectionKey<'colonnes' | 'tags'> = Symbol('
 export const NAV_ALLEGEE: InjectionKey<boolean> = Symbol('nav-allegee')
 export const AUTHORIZATION_MARK: InjectionKey<Ref<AuthorizationMark>> = Symbol('authorization-mark')
 export const APPROVAL_PLACEMENT: InjectionKey<Ref<ApprovalPlacement>> = Symbol('approval-placement')
-export const VALIDATOR_ENTRY: InjectionKey<Ref<ValidatorEntry>> = Symbol('validator-entry')
 export const VALIDATOR_WORKSPACE: InjectionKey<Ref<ValidatorWorkspace>> = Symbol('validator-workspace')
 export const WITH_AUTHORIZATION: InjectionKey<Ref<boolean>> = Symbol('with-authorization')
 export const SECTION_FRAMING: InjectionKey<Ref<SectionFraming>> = Symbol('section-framing')
