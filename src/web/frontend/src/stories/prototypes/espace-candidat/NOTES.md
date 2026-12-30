@@ -16,7 +16,7 @@ recruteur — pas une simple vue "candidat" du même outil.
 Sur le modèle de LinkedIn (capture partagée par Alice) et de sa maquette « Accueil espace
 candidat » :
 - Colonne de gauche (`shared/suivi/ColonneEspace.vue`) : bloc identité (initiales, nom,
-  « Connecté avec FranceConnect », « Voir mon profil ») et bloc menu : Recherches sauvegardées,
+  « Connecté avec FranceConnect » ; lien « Voir mon profil » retiré à la demande d'Alice) et bloc menu : Recherches sauvegardées,
   Suivi des opportunités, Outils de carrière.
 - Colonne de droite : la rubrique choisie. « Suivi des opportunités » par défaut.
   `PageRecherchesSauvegardees.vue` (2 recherches fictives, « Créer une recherche », « Voir les

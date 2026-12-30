@@ -230,7 +230,6 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
             v-if="colonnes"
             v-model="rubrique"
             :nom="CANDIDAT"
-            @profil="ouvrirProfil"
           />
           <div class="espace__rubrique">
             <PageProfil

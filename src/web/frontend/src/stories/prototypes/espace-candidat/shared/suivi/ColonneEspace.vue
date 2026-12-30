@@ -2,11 +2,10 @@
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 // Accueil connecté sur ordinateur, sur le modèle de LinkedIn (Alice, 30/12/2026) : colonne de
-// gauche avec la carte d'identité et un menu ; la colonne de droite affiche la rubrique choisie.
+// gauche avec la carte d'identité (sans lien vers le profil, Alice 30/12/2026) et un menu ; la colonne de droite affiche la rubrique choisie.
 export type RubriqueEspace = 'recherches' | 'suivi' | 'outils'
 
 defineProps<{ nom: string }>()
-const emit = defineEmits<{ profil: [] }>()
 const rubrique = defineModel<RubriqueEspace>({ required: true })
 const RUBRIQUES: { id: RubriqueEspace, label: string, icon: string }[] = [
   { id: 'recherches', label: 'Recherches sauvegardées', icon: 'ri:notification-3-line' },
@@ -33,13 +32,6 @@ const initiales = (nom: string) => nom.split(' ').map(mot => mot[0]).join('')
       <p class="colonne__connexion">
         Connecté avec FranceConnect
       </p>
-      <button
-        type="button"
-        class="colonne__profil"
-        @click="emit('profil')"
-      >
-        Voir mon profil
-      </button>
     </section>
 
     <nav
@@ -107,12 +99,11 @@ const initiales = (nom: string) => nom.split(' ').map(mot => mot[0]).join('')
 }
 
 .colonne__connexion {
-  margin: 0 0 var(--csp-space-2);
+  margin: 0;
   font-size: var(--csp-font-size-sm);
   color: var(--text-mention-grey);
 }
 
-.colonne__profil,
 .colonne__entree {
   border: none;
   background: none;
@@ -123,14 +114,6 @@ const initiales = (nom: string) => nom.split(' ').map(mot => mot[0]).join('')
     outline: var(--focus-ring);
     outline-offset: var(--csp-focus-ring-offset);
   }
-}
-
-.colonne__profil {
-  padding: 0;
-  font-size: var(--csp-font-size-sm);
-  font-weight: var(--csp-font-weight-bold);
-  color: var(--text-action-high-blue-france);
-  text-decoration: underline;
 }
 
 .colonne__menu {
