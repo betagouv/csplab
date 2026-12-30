@@ -1459,6 +1459,7 @@ export interface components {
             type_contrat: (components["schemas"]["TypeContratEnum"] | components["schemas"]["NullEnum"]) | null;
             criteres: components["schemas"]["OffreCriteres"] | null;
             conditions: components["schemas"]["OffreConditions"] | null;
+            readonly offre_actions: components["schemas"]["OffreActionsEnum"][];
         };
         OffreLangue: {
             iso_code: string;
