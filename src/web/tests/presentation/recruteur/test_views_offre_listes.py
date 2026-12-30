@@ -49,6 +49,7 @@ EXPECTED_QUERY_COUNT = (
     + 1  # recrutements
     + 1  # responsables
     + 1  # agent's offre role
+    + 1  # organisme's gestion_ats
     + 1  # counters
 )
 
@@ -178,10 +179,10 @@ class TestOffreListes:
             (_agent_with(AgentOffreRole.REDACTEUR), "consulter dupliquer"),
             (
                 _agent_with(AgentOffreRole.PUBLICATEUR),
-                "consulter dupliquer mettre_en_pause prolonger",
+                "consulter dupliquer modifier mettre_en_pause prolonger",
             ),
-            (_superviseur, "consulter dupliquer mettre_en_pause prolonger"),
-            (_staff, "consulter dupliquer mettre_en_pause prolonger"),
+            (_superviseur, "consulter dupliquer modifier mettre_en_pause prolonger"),
+            (_staff, "consulter dupliquer modifier mettre_en_pause prolonger"),
         ],
         ids=["lecteur", "redacteur", "publicateur", "superviseur", "staff"],
     )
@@ -210,7 +211,20 @@ class TestOffreListes:
             "publier",
         ]
 
-    def test_uploaded_offres_are_read_only(self, authenticated_client, organisme):
+    @pytest.mark.parametrize(
+        "gestion_ats,uploaded_actions",
+        [
+            (True, "consulter modifier mettre_en_pause prolonger"),
+            (False, "consulter"),
+            (None, "consulter"),
+        ],
+        ids=["gestion_ats", "sans_gestion_ats", "non_renseigne"],
+    )
+    def test_uploaded_offres_actions(
+        self, authenticated_client, organisme, gestion_ats, uploaded_actions
+    ):
+        organisme.gestion_ats = gestion_ats
+        organisme.save(update_fields=["gestion_ats"])
         offres = {
             source_type: OfferDjangoFactory(
                 organisme=organisme, source__type=source_type
@@ -225,9 +239,14 @@ class TestOffreListes:
             for offre in response.json()["results"]
         }
         assert {
-            source_type: len(actions[str(offre.pk)])
-            for source_type, offre in offres.items()
-        } == {SourceType.ATS: 4, SourceType.API: 1, SourceType.TALENTSOFT: 1}
+            source_type: actions[str(offre.pk)] for source_type, offre in offres.items()
+        } == {
+            SourceType.ATS: (
+                "consulter dupliquer modifier mettre_en_pause prolonger".split()
+            ),
+            SourceType.API: uploaded_actions.split(),
+            SourceType.TALENTSOFT: uploaded_actions.split(),
+        }
 
     @pytest.mark.parametrize("name,params,kwargs", LISTS)
     def test_lists_only_its_status_and_organisme(

@@ -147,14 +147,14 @@ PUBLICATEUR = AgentOffreRole.PUBLICATEUR
         (
             OfferStatus.PUBLISHED,
             PUBLICATEUR,
-            "consulter dupliquer mettre_en_pause prolonger",
+            "consulter dupliquer modifier mettre_en_pause prolonger",
         ),
         (OfferStatus.UNPUBLISHED, LECTEUR, "consulter"),
         (OfferStatus.UNPUBLISHED, REDACTEUR, "consulter dupliquer"),
         (
             OfferStatus.UNPUBLISHED,
             PUBLICATEUR,
-            "consulter dupliquer remettre_en_ligne",
+            "consulter dupliquer modifier remettre_en_ligne",
         ),
         (OfferStatus.ARCHIVED, LECTEUR, "consulter"),
         (OfferStatus.ARCHIVED, REDACTEUR, "consulter dupliquer"),
@@ -162,7 +162,9 @@ PUBLICATEUR = AgentOffreRole.PUBLICATEUR
     ],
 )
 def test_offre_actions_by_status_and_offre_role(status, offre_role, expected):
-    actions = authorized_actions_of_offre(status, offre_role, uploaded=False)
+    actions = authorized_actions_of_offre(
+        status, offre_role, uploaded=False, gestion_ats=False
+    )
 
     assert actions == expected.split()
 
@@ -177,8 +179,36 @@ def test_without_an_organisme_link_an_offre_is_read_only(organisme):
     assert result.offre_actions == ["consulter"]
 
 
+@pytest.mark.parametrize("gestion_ats", [False, None])
 @pytest.mark.parametrize("status", OfferStatus)
-def test_an_uploaded_offre_is_read_only(status):
-    actions = authorized_actions_of_offre(status, PUBLICATEUR, uploaded=True)
+def test_an_uploaded_offre_is_read_only_without_gestion_ats(status, gestion_ats):
+    actions = authorized_actions_of_offre(
+        status, PUBLICATEUR, uploaded=True, gestion_ats=gestion_ats
+    )
 
     assert actions == ["consulter"]
+
+
+@pytest.mark.parametrize(
+    "status,offre_role,expected",
+    [
+        (
+            OfferStatus.PUBLISHED,
+            PUBLICATEUR,
+            "consulter modifier mettre_en_pause prolonger",
+        ),
+        (
+            OfferStatus.UNPUBLISHED,
+            PUBLICATEUR,
+            "consulter modifier remettre_en_ligne",
+        ),
+        (OfferStatus.ARCHIVED, PUBLICATEUR, "consulter"),
+        (OfferStatus.PUBLISHED, REDACTEUR, "consulter"),
+    ],
+)
+def test_an_uploaded_offre_managed_in_the_ats(status, offre_role, expected):
+    actions = authorized_actions_of_offre(
+        status, offre_role, uploaded=True, gestion_ats=True
+    )
+
+    assert actions == expected.split()

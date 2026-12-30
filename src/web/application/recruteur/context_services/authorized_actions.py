@@ -43,8 +43,12 @@ _ACTIONS_ADDED_BY_REDACTEUR = {
 }
 _ACTIONS_ADDED_BY_PUBLICATEUR = {
     OfferStatus.DRAFT: (OffreAction.PUBLIER,),
-    OfferStatus.PUBLISHED: (OffreAction.METTRE_EN_PAUSE, OffreAction.PROLONGER),
-    OfferStatus.UNPUBLISHED: (OffreAction.REMETTRE_EN_LIGNE,),
+    OfferStatus.PUBLISHED: (
+        OffreAction.MODIFIER,
+        OffreAction.METTRE_EN_PAUSE,
+        OffreAction.PROLONGER,
+    ),
+    OfferStatus.UNPUBLISHED: (OffreAction.MODIFIER, OffreAction.REMETTRE_EN_LIGNE),
     OfferStatus.ARCHIVED: (),
 }
 
@@ -117,13 +121,20 @@ def authorized_actions_of_etapes(
 
 
 def authorized_actions_of_offre(
-    status: OfferStatus, offre_role: AgentOffreRole, *, uploaded: bool
+    status: OfferStatus,
+    offre_role: AgentOffreRole,
+    *,
+    uploaded: bool,
+    gestion_ats: bool | None,
 ) -> list[str]:
     actions = [OffreAction.CONSULTER]
-    if not uploaded and offre_role != AgentOffreRole.LECTEUR:
+    read_only = uploaded and not gestion_ats
+    if not read_only and offre_role != AgentOffreRole.LECTEUR:
         actions.extend(_ACTIONS_ADDED_BY_REDACTEUR[status])
         if offre_role == AgentOffreRole.PUBLICATEUR:
             actions.extend(_ACTIONS_ADDED_BY_PUBLICATEUR[status])
+    if uploaded:
+        actions = [action for action in actions if action != OffreAction.DUPLIQUER]
     return [action.value for action in actions]
 
 
@@ -147,11 +158,17 @@ def set_offre_actions(
     offres: list[OfferModel], *, organisme_id: UUID, utilisateur: UserModel
 ) -> list[OfferModel]:
     offre_role = _offre_role_of(organisme_id, utilisateur)
+    gestion_ats = (
+        OrganismeModel.objects.by_id(organisme_id)
+        .values_list("gestion_ats", flat=True)
+        .first()
+    )
     for offre in offres:
         offre.offre_actions = authorized_actions_of_offre(  # type: ignore[attr-defined]
             OfferStatus(offre.status),
             offre_role,
             uploaded=offre.source.type != SourceType.ATS,
+            gestion_ats=gestion_ats,
         )
     return offres
 
