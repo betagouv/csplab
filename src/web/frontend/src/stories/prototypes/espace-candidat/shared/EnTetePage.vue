@@ -5,6 +5,8 @@ import CspButton from '@/components/base/CspButton/CspButton.vue'
 // les pages ») : titre, introduction et, au besoin, une action à droite. Mêmes tailles partout
 // (titre 28 px sur téléphone, 32 px sur ordinateur ; introduction 16 px puis 14 px) et un seul
 // style d'action de page : bouton tertiaire, petite taille, sans picto (Alice, 30/12/2026).
+// Sur téléphone, ordre titre, introduction, action (Alice, 30/12/2026) ; sur ordinateur,
+// l'action reste à droite du titre.
 defineProps<{
   titre: string
   introduction?: string
@@ -48,11 +50,13 @@ const emit = defineEmits<{ action: [] }>()
 }
 
 .en-tete-page__ligne {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-2) var(--csp-space-4);
-  align-items: flex-start;
-  justify-content: space-between;
+  display: contents;
+}
+
+.en-tete-page__action {
+  order: 1;
+  align-self: flex-start;
+  margin-top: var(--csp-space-2);
 }
 
 .en-tete-page__titre {
@@ -73,6 +77,18 @@ const emit = defineEmits<{ action: [] }>()
 @include bp.from(bp.$md) {
   .en-tete-page {
     margin-top: var(--csp-space-1);
+  }
+
+  .en-tete-page__ligne {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--csp-space-2) var(--csp-space-4);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .en-tete-page__action {
+    margin-top: 0;
   }
 
   .en-tete-page__titre {

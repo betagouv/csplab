@@ -23,8 +23,13 @@ recruteur — pas une simple vue "candidat" du même outil.
   carrière déjà ouverts en cartes (`PageOutilsCarriere` prop `section`), puis « Aide et
   informations » (ancien « Plus ») avec la déconnexion.
 - « Explorer le site » retiré de l'accueil : le menu burger le remplace.
-- Gardé sans qu'Alice le liste : « Se déconnecter » dans le menu « Espace candidat » ; libellés
-  « Recherches sauvegardées » dans le menu d'en-tête, la colonne et le titre de page.
+- Gardé sans qu'Alice le liste : « Se déconnecter » dans le menu « Espace candidat ».
+- Vocabulaire (Alice) : « Recherches sauvegardées » partout, y compris l'onglet du bas ;
+  « alerte » désigne l'action d'être prévenu pour une recherche sauvegardée. Picto cloche gardé
+  faute de mieux.
+- Page Recherches sauvegardées : titre, introduction, « Créer une recherche », « N recherches
+  sauvegardées », puis les cartes. Sur téléphone, `EnTetePage` place désormais l'action sous
+  l'introduction sur toutes les pages ; sur ordinateur, elle reste à droite du titre.
 
 ## Reprise de la version téléphone (30 décembre 2026)
 

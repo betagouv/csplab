@@ -2,7 +2,8 @@
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 
 // Menu flottant du bas sur téléphone (Alice, 30/12/2026) : suivi des opportunités (valise),
-// offres (recherche), alertes (recherches sauvegardées) et profil. Le reste du site est dans le
+// offres (recherche), recherches sauvegardées (cloche, faute de meilleur picto ; « alerte » est
+// l'action d'être prévenu pour une recherche sauvegardée, Alice 30/12/2026) et profil. Le reste du site est dans le
 // menu burger de l'en-tête.
 export type EntreeMenuBas = 'suivi' | 'recherche' | 'alertes' | 'espace'
 
@@ -12,7 +13,7 @@ const emit = defineEmits<{ aller: [entree: EntreeMenuBas] }>()
 const entrees: { id: EntreeMenuBas, label: string, icon: string }[] = [
   { id: 'suivi', label: 'Suivi des opportunités', icon: 'ri:briefcase-line' },
   { id: 'recherche', label: 'Offres', icon: 'ri:search-line' },
-  { id: 'alertes', label: 'Alertes', icon: 'ri:notification-3-line' },
+  { id: 'alertes', label: 'Recherches sauvegardées', icon: 'ri:notification-3-line' },
   { id: 'espace', label: 'Profil', icon: 'ri:account-circle-line' },
 ]
 </script>

@@ -20,6 +20,11 @@ const RECHERCHES = [
       action="Créer une recherche"
     />
 
+    <!-- Nombre de recherches avant les cartes, comme « 7 opportunités » dans le suivi (Alice, 30/12/2026). -->
+    <p class="recherches__total">
+      {{ RECHERCHES.length }} {{ RECHERCHES.length > 1 ? 'recherches sauvegardées' : 'recherche sauvegardée' }}
+    </p>
+
     <ul class="recherches__liste">
       <li
         v-for="recherche in RECHERCHES"
@@ -76,11 +81,18 @@ const RECHERCHES = [
   gap: var(--csp-space-2);
 }
 
+.recherches__total {
+  margin: var(--csp-space-2) 0 var(--csp-space-1);
+  font-size: var(--csp-font-size-base);
+  line-height: 1.5rem;
+  color: var(--text-default-grey);
+}
+
 .recherches__liste {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-4);
-  margin: var(--csp-space-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
