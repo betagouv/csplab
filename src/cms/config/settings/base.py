@@ -19,11 +19,13 @@ CSRF_COOKIE_NAME = "cms_csrftoken"
 CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
+    "news",
     "users",
     "wagtail.admin",
     "wagtail.images",
     "wagtail.search",
     "wagtail.sites",
+    "wagtail.snippets",
     "wagtail.users",
     "wagtail",
     "taggit",
