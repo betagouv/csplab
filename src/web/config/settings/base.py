@@ -147,6 +147,7 @@ INSTALLED_APPS = [
     "infrastructure.django_apps.users",
     "infrastructure.django_apps.commons",
     "infrastructure.django_apps.notifications",
+    "infrastructure.django_apps.editorial",
     "presentation.ingestion",
     "presentation.candidate",
     "presentation.identite",
