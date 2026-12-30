@@ -710,6 +710,7 @@ def _seed_recrutement(
         "reference": plan.reference,
         "title": spec["intitule"],
         "organization": organisme.nom,
+        "organisme": organisme,
         "mission": corpus["mission"],
         "profile": corpus["profil_recherche"],
     }

@@ -74,6 +74,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recruteur/organismes/{organisme_uuid}/offres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liste des offres publiées, dépubliées ou archivées d'un organisme */
+        get: operations["recruteur_organismes_offres_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}": {
         parameters: {
             query?: never;
@@ -100,6 +117,23 @@ export interface paths {
         };
         /** Historique d'activité d'une offre */
         get: operations["recruteur_organismes_offres_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recruteur/organismes/{organisme_uuid}/offres/brouillons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liste des offres en préparation d'un organisme */
+        get: operations["recruteur_organismes_offres_brouillons_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -882,6 +916,7 @@ export interface components {
          *     * `list_organisme_agents` - list_organisme_agents
          *     * `list_organisme_logs` - list_organisme_logs
          *     * `get_offre` - get_offre
+         *     * `list_offres` - list_offres
          *     * `list_offre_logs` - list_offre_logs
          *     * `search_agent` - search_agent
          *     * `attach_organisme_agent` - attach_organisme_agent
@@ -913,7 +948,7 @@ export interface components {
          *     * `manage_tag_on_member` - manage_tag_on_member
          * @enum {string}
          */
-        AuthorizedActionsEnum: "get_organisme" | "initialize_organisme_steps" | "update_organisme_steps" | "list_recrutements" | "get_recrutement" | "list_recrutement_logs" | "get_candidature" | "list_candidature_logs" | "change_etape_candidatures" | "update_motif_refus" | "get_recrutement_etapes" | "update_recrutement_etapes" | "init_recrutement_etapes" | "create_organisme" | "list_organismes" | "update_organisme" | "list_organisme_agents" | "list_organisme_logs" | "get_offre" | "list_offre_logs" | "search_agent" | "attach_organisme_agent" | "update_organisme_agent" | "revoke_organisme_agent" | "create_agent" | "list_recrutement_agents" | "add_recrutement_agent" | "update_recrutement_agent" | "revoke_recrutement_agent" | "grant_recrutement_responsable" | "set_recrutements_responsable" | "get_motifs_refus" | "read_document" | "list_documents" | "list_notes" | "create_note" | "update_note" | "delete_note" | "list_conversations" | "read_conversation" | "create_conversation" | "reply_conversation" | "list_tags" | "create_tag" | "update_tag" | "delete_tag" | "manage_tag_on_application" | "manage_tag_on_member";
+        AuthorizedActionsEnum: "get_organisme" | "initialize_organisme_steps" | "update_organisme_steps" | "list_recrutements" | "get_recrutement" | "list_recrutement_logs" | "get_candidature" | "list_candidature_logs" | "change_etape_candidatures" | "update_motif_refus" | "get_recrutement_etapes" | "update_recrutement_etapes" | "init_recrutement_etapes" | "create_organisme" | "list_organismes" | "update_organisme" | "list_organisme_agents" | "list_organisme_logs" | "get_offre" | "list_offres" | "list_offre_logs" | "search_agent" | "attach_organisme_agent" | "update_organisme_agent" | "revoke_organisme_agent" | "create_agent" | "list_recrutement_agents" | "add_recrutement_agent" | "update_recrutement_agent" | "revoke_recrutement_agent" | "grant_recrutement_responsable" | "set_recrutements_responsable" | "get_motifs_refus" | "read_document" | "list_documents" | "list_notes" | "create_note" | "update_note" | "delete_note" | "list_conversations" | "read_conversation" | "create_conversation" | "reply_conversation" | "list_tags" | "create_tag" | "update_tag" | "delete_tag" | "manage_tag_on_application" | "manage_tag_on_member";
         Candidat: {
             /** Format: uuid */
             uuid: string;
@@ -1323,6 +1358,40 @@ export interface components {
          * @enum {string}
          */
         ObjectTypeEnum: "organisme" | "recrutement" | "candidature" | "offre" | "utilisateur" | "legacy";
+        Offre: {
+            /** Format: uuid */
+            uuid: string;
+            reference: string;
+            intitule: string;
+            localisations: components["schemas"]["OffreLocalisation"][];
+            readonly responsables: components["schemas"]["AgentSummary"][];
+            /** Format: date-time */
+            derniere_activite: string;
+            /** Format: date-time */
+            date_publication: string;
+            /** Format: date-time */
+            date_fin_publication: string | null;
+            /** Format: date-time */
+            readonly date_depublication: string | null;
+            motif_depublication: (components["schemas"]["MotifDepublicationEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description null si l'offre n'a pas de recrutement. */
+            nombre_candidatures: number | null;
+        };
+        OffreBrouillonListe: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["OffreResume"][];
+            compteurs: components["schemas"]["OffreCompteurs"];
+        };
+        OffreCompteurs: {
+            brouillon: number;
+            publiee: number;
+            depubliee: number;
+            archivee: number;
+        };
         OffreConditions: {
             temps_travail: (components["schemas"]["TempsTravailEnum"] | components["schemas"]["NullEnum"]) | null;
             lieu_de_travail: (components["schemas"]["LieuDeTravailEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -1383,6 +1452,15 @@ export interface components {
             iso_code: string;
             niveau: components["schemas"]["NiveauEnum"];
         };
+        OffreListe: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Offre"][];
+            compteurs: components["schemas"]["OffreCompteurs"];
+        };
         OffreLocalisation: {
             zone_geographique: string;
             pays: string;
@@ -1397,6 +1475,16 @@ export interface components {
         OffreMetier: {
             code: string | null;
             libelle: string | null;
+        };
+        OffreResume: {
+            /** Format: uuid */
+            uuid: string;
+            reference: string;
+            intitule: string;
+            localisations: components["schemas"]["OffreLocalisation"][];
+            readonly responsables: components["schemas"]["AgentSummary"][];
+            /** Format: date-time */
+            derniere_activite: string;
         };
         /**
          * @description * `publicateur` - publicateur
@@ -1529,6 +1617,8 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Note"][];
         };
+        PaginatedOffreBrouillonListeList: components["schemas"]["OffreBrouillonListe"];
+        PaginatedOffreListeList: components["schemas"]["OffreListe"];
         PaginatedOrganismesListList: {
             /** @example 1 */
             count: number;
@@ -2462,6 +2552,131 @@ export interface operations {
             };
         };
     };
+    recruteur_organismes_offres_list: {
+        parameters: {
+            query?: {
+                /** @description Nombre de résultats à retourner par page. */
+                limit?: number;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /**
+                 * @description * `publiee` - publiee
+                 *     * `depubliee` - depubliee
+                 *     * `archivee` - archivee
+                 */
+                statut?: "publiee" | "depubliee" | "archivee";
+                /**
+                 * @description Préfixe `-` pour un tri décroissant. Par défaut : `fin_publication` (publiée), `-depublication` (dépubliée), `-activite` (archivée).
+                 *
+                 *     * `reference` - reference
+                 *     * `-reference` - -reference
+                 *     * `date_publication` - date_publication
+                 *     * `-date_publication` - -date_publication
+                 *     * `activite` - activite
+                 *     * `-activite` - -activite
+                 *     * `fin_publication` - fin_publication
+                 *     * `-fin_publication` - -fin_publication
+                 *     * `depublication` - depublication
+                 *     * `-depublication` - -depublication
+                 *     * `candidatures` - candidatures
+                 *     * `-candidatures` - -candidatures
+                 */
+                tri?: "reference" | "-reference" | "date_publication" | "-date_publication" | "activite" | "-activite" | "fin_publication" | "-fin_publication" | "depublication" | "-depublication" | "candidatures" | "-candidatures";
+            };
+            header?: never;
+            path: {
+                organisme_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOffreListeList"];
+                };
+            };
+            /** @description Données envoyées invalides. */
+            400: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Non authentifié. */
+            401: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Accès refusé. */
+            403: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Trop de requêtes. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["Retry-After"];
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Erreur inattendue. */
+            500: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     recruteur_organismes_offres_retrieve: {
         parameters: {
             query?: never;
@@ -2574,6 +2789,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedAuditLogList"];
+                };
+            };
+            /** @description Non authentifié. */
+            401: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Accès refusé. */
+            403: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Trop de requêtes. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["Retry-After"];
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Erreur inattendue. */
+            500: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    recruteur_organismes_offres_brouillons_list: {
+        parameters: {
+            query?: {
+                /** @description Nombre de résultats à retourner par page. */
+                limit?: number;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /**
+                 * @description Préfixe `-` pour un tri décroissant. Par défaut : `-activite`.
+                 *
+                 *     * `reference` - reference
+                 *     * `-reference` - -reference
+                 *     * `activite` - activite
+                 *     * `-activite` - -activite
+                 */
+                tri?: "reference" | "-reference" | "activite" | "-activite";
+            };
+            header?: never;
+            path: {
+                organisme_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOffreBrouillonListeList"];
+                };
+            };
+            /** @description Données envoyées invalides. */
+            400: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
+                    "X-RateLimit-Remaining": components["headers"]["X-RateLimit-Remaining"];
+                    "X-RateLimit-Reset": components["headers"]["X-RateLimit-Reset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description Non authentifié. */
