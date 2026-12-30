@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
-import CspTag from '@/components/base/CspTag/CspTag.vue'
 import EnTetePage from '../../shared/EnTetePage.vue'
 
 // Recherches sauvegardées (Alice, 30/12/2026) : rubrique de l'accueil connecté sur ordinateur,
@@ -30,6 +30,15 @@ const RECHERCHES = [
           <p class="recherches__nom">
             {{ recherche.titre }}
           </p>
+          <!-- Info principale de la carte, visible tout de suite, sous le titre : badge « nouveau » du
+               design system sans icône, comme les badges des cartes du suivi, pas l'étiquette
+               (Alice, 30/12/2026). -->
+          <CspBadge
+            v-if="recherche.nouvelles"
+            type="new"
+            :with-icon="false"
+            :label="`${recherche.nouvelles} nouvelles offres`"
+          />
           <p class="recherches__criteres">
             {{ recherche.criteres }}
           </p>
@@ -52,12 +61,6 @@ const RECHERCHES = [
               label="Modifier"
             />
           </div>
-          <!-- Sous « Voir les offres » (Alice, 30/12/2026). -->
-          <CspTag
-            v-if="recherche.nouvelles"
-            :label="`${recherche.nouvelles} nouvelles offres`"
-            size="sm"
-          />
         </div>
       </li>
     </ul>
@@ -118,8 +121,6 @@ const RECHERCHES = [
   gap: var(--csp-space-2);
 }
 
-// L'étiquette « nouvelles offres » est sous les boutons, alignée sur « Voir les offres »
-// (Alice, 30/12/2026).
 .recherches__boutons {
   display: flex;
   flex-wrap: wrap;
