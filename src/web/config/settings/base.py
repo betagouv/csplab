@@ -11,6 +11,7 @@ from config import api_docs
 from config.logger_names import LoggerName
 from config.settings._database import database_config
 from config.settings._keys import require_min_key_length
+from config.settings._storages import editorial_storages
 from presentation.ingestion.openapi import REDOC_SETTINGS
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -56,6 +57,9 @@ env = environ.Env(
     WEB_S3_ACCESS_KEY_ID=(str, "rustfsadmin"),
     WEB_S3_SECRET_ACCESS_KEY=(str, "rustfsadmin"),
     WEB_S3_CANDIDATURE_DOCUMENTS_BUCKET_NAME=(str, "csplab-candidature-documents-dev"),
+    WEB_EDITORIAL_S3_BUCKET_NAME=(str, ""),
+    WEB_EDITORIAL_S3_ACCESS_KEY_ID=(str, ""),
+    WEB_EDITORIAL_S3_SECRET_ACCESS_KEY=(str, ""),
     WEB_HEALTHCHECK_TOKEN=(str, ""),
     WEB_EMAIL_BACKEND=(str, "django.core.mail.backends.console.EmailBackend"),
     WEB_DEFAULT_FROM_EMAIL=(str, "CSPLab <notifications@csplab.incubateur.net>"),
@@ -262,6 +266,14 @@ WHITENOISE_IMMUTABLE_FILE_TEST = (
 
 VITE_DEV_ORIGIN = env.str("VITE_DEV_ORIGIN", default="http://localhost:5173")
 
+EDITORIAL_STORAGES = editorial_storages(
+    bucket_name=env.str("EDITORIAL_S3_BUCKET_NAME"),
+    access_key=env.str("EDITORIAL_S3_ACCESS_KEY_ID"),
+    secret_key=env.str("EDITORIAL_S3_SECRET_ACCESS_KEY"),
+    endpoint_url=env.str("S3_ENDPOINT_URL"),
+    region_name=env.str("S3_REGION_NAME"),
+)
+
 STORAGES = {
     "staticfiles": {
         "BACKEND": "config.storages.ViteCompressedManifestStaticFilesStorage",
@@ -281,6 +293,7 @@ STORAGES = {
             "addressing_style": "path",
         },
     },
+    **EDITORIAL_STORAGES,
 }
 
 # Static files directory inside the package presentation app
@@ -357,6 +370,11 @@ LOGGING = {
             "propagate": False,
         },
         LoggerName.NOTIFICATIONS.value: {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        LoggerName.EDITORIAL.value: {
             "handlers": ["console"],
             "level": LOG_LEVEL,
             "propagate": False,
