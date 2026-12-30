@@ -131,7 +131,7 @@ def _organisme_avec_agents():
 
 
 def _seed(*options, stdout=None):
-    call_command("seed_demo_organisme", *options, stdout=stdout or StringIO())
+    call_command("seed", "demo", *options, stdout=stdout or StringIO())
 
 
 def _candidatures_demo(organisme_id):

@@ -87,7 +87,7 @@ class TestSeedRecruteurDatas:
         monkeypatch.setenv("SCALEWAY_ENV", "prod")
 
         with pytest.raises(CommandError, match="production"):
-            call_command("seed_recruteur_datas", "--force")
+            call_command("seed", "base", "--force")
 
         ids_after = set(
             UserModel.objects.filter(email__in=SEED_EMAILS).values_list("pk", flat=True)
@@ -182,7 +182,7 @@ class TestSeedRecruteurDatas:
         with pytest.raises(
             CommandError, match=r"1 recrutement\(s\) et 0 agent"
         ) as error:
-            call_command("seed_recruteur_datas", "--force")
+            call_command("seed", "base", "--force")
 
         assert "mise run web:db:reset" in str(error.value)
         assert _state() == before
@@ -195,7 +195,7 @@ class TestSeedRecruteurDatas:
         with pytest.raises(
             CommandError, match=r"0 recrutement\(s\) et 1 agent"
         ) as error:
-            call_command("seed_recruteur_datas", "--force")
+            call_command("seed", "base", "--force")
 
         assert liaison.agent.utilisateur.email not in str(error.value)
         assert _state() == before

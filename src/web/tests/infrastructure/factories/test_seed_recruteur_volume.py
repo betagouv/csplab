@@ -42,12 +42,13 @@ class TestSeedRecruteurVolume:
         monkeypatch.setenv("SCALEWAY_ENV", "prod")
 
         with pytest.raises(CommandError, match="production"):
-            call_command("seed_recruteur_volume", "--force")
+            call_command("seed", "volume", "--force")
 
         assert not _volume_candidatures().exists()
 
     def test_requires_the_base_seed(self, db):
-        assert seed_recruteur_volume() == {"status": "base_missing"}
+        with pytest.raises(CommandError, match="lancer « seed base » d'abord"):
+            call_command("seed", "volume")
 
     def test_ignores_foreign_offres_with_the_same_references(self, db):
         for reference in _VOLUMES_BY_OFFER_REFERENCE:
@@ -100,8 +101,7 @@ class TestSeedRecruteurVolume:
             recrutement__offre__reference="REF-2025-001", nom="Entretien"
         ).update(nom="Entretien RH")
 
-        assert seed_recruteur_volume() == {
-            "status": "etape_missing",
-            "reference": "REF-2025-001",
-            "etape": "Entretien",
-        }
+        with pytest.raises(
+            CommandError, match="« Entretien » absente du recrutement REF-2025-001"
+        ):
+            call_command("seed", "volume")
