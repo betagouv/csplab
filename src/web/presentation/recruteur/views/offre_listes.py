@@ -4,6 +4,9 @@ from rest_framework import serializers
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
+from application.recruteur.context_services.authorized_actions import (
+    set_offre_actions,
+)
 from application.recruteur.services.list_offres import (
     count_offres,
     list_draft_offres,
@@ -36,6 +39,18 @@ class _OffreListeView(
         query = self.query_serializer_class(data=self.request.query_params)
         query.is_valid(raise_exception=True)
         return query.validated_data
+
+    def paginate_queryset(self, queryset: QuerySet[OfferModel]) -> list | None:
+        page = super().paginate_queryset(queryset)
+        return (
+            None
+            if page is None
+            else set_offre_actions(
+                page,
+                organisme_id=self.kwargs["organisme_uuid"],
+                utilisateur=self.request.user,
+            )
+        )
 
     def get_paginated_response(self, data: list) -> Response:
         response = super().get_paginated_response(data)

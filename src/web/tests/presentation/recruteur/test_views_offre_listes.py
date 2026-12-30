@@ -3,9 +3,11 @@ from uuid import uuid4
 
 import pytest
 from django.urls import reverse
+from referentiel.value_objects.source_type import SourceType
 from rest_framework import status
 
 from domain.recruteur.value_objects.roles import (
+    AgentOffreRole,
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
@@ -46,6 +48,8 @@ EXPECTED_QUERY_COUNT = (
     + 1  # localisations
     + 1  # recrutements
     + 1  # responsables
+    + 1  # agent's offre role
+    + 1  # organisme's gestion_ats
     + 1  # counters
 )
 
@@ -78,8 +82,21 @@ def _organisme_of(test_user, role=AgentOrganismeRole.SUPERVISEUR):
     return organisme
 
 
+def _superviseur(test_user):
+    return _organisme_of(test_user)
+
+
 def _agent_without_recrutement(test_user):
     return _organisme_of(test_user, role=AgentOrganismeRole.AGENT)
+
+
+def _agent_with(offre_role):
+    def prepare(test_user):
+        organisme = _agent_without_recrutement(test_user)
+        organisme.agents_liaisons.update(offre_role=offre_role.value)
+        return organisme
+
+    return prepare
 
 
 def _staff(test_user):
@@ -154,6 +171,82 @@ class TestOffreListes:
 
         assert response.status_code == status.HTTP_200_OK
         assert _uuids(response) == [str(offre.pk)]
+
+    @pytest.mark.parametrize(
+        "prepare,expected",
+        [
+            (_agent_with(AgentOffreRole.LECTEUR), "consulter"),
+            (_agent_with(AgentOffreRole.REDACTEUR), "consulter dupliquer"),
+            (
+                _agent_with(AgentOffreRole.PUBLICATEUR),
+                "consulter dupliquer modifier mettre_en_pause prolonger",
+            ),
+            (_superviseur, "consulter dupliquer modifier mettre_en_pause prolonger"),
+            (_staff, "consulter dupliquer modifier mettre_en_pause prolonger"),
+        ],
+        ids=["lecteur", "redacteur", "publicateur", "superviseur", "staff"],
+    )
+    def test_offre_actions(self, authenticated_client, test_user, prepare, expected):
+        organisme = prepare(test_user)
+        OfferDjangoFactory(organisme=organisme, source__type=SourceType.ATS)
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        [result] = response.json()["results"]
+        assert result["offre_actions"] == expected.split()
+
+    def test_draft_offre_actions(self, authenticated_client, test_user):
+        organisme = _agent_with(AgentOffreRole.PUBLICATEUR)(test_user)
+        OfferDjangoFactory(organisme=organisme, source__type=SourceType.ATS, **DRAFT)
+
+        response = authenticated_client.get(
+            _url(organisme.pk, "organisme_offres_brouillons")
+        )
+
+        [result] = response.json()["results"]
+        assert result["offre_actions"] == [
+            "consulter",
+            "modifier",
+            "dupliquer",
+            "publier",
+        ]
+
+    @pytest.mark.parametrize(
+        "gestion_ats,uploaded_actions",
+        [
+            (True, "consulter modifier mettre_en_pause prolonger"),
+            (False, "consulter"),
+            (None, "consulter"),
+        ],
+        ids=["gestion_ats", "sans_gestion_ats", "non_renseigne"],
+    )
+    def test_uploaded_offres_actions(
+        self, authenticated_client, organisme, gestion_ats, uploaded_actions
+    ):
+        organisme.gestion_ats = gestion_ats
+        organisme.save(update_fields=["gestion_ats"])
+        offres = {
+            source_type: OfferDjangoFactory(
+                organisme=organisme, source__type=source_type
+            )
+            for source_type in SourceType
+        }
+
+        response = authenticated_client.get(_url(organisme.pk))
+
+        actions = {
+            offre["uuid"]: offre["offre_actions"]
+            for offre in response.json()["results"]
+        }
+        assert {
+            source_type: actions[str(offre.pk)] for source_type, offre in offres.items()
+        } == {
+            SourceType.ATS: (
+                "consulter dupliquer modifier mettre_en_pause prolonger".split()
+            ),
+            SourceType.API: uploaded_actions.split(),
+            SourceType.TALENTSOFT: uploaded_actions.split(),
+        }
 
     @pytest.mark.parametrize("name,params,kwargs", LISTS)
     def test_lists_only_its_status_and_organisme(
@@ -373,14 +466,19 @@ class TestOffreListes:
         "name,kwargs",
         [("organisme_offres_brouillons", DRAFT), ("organisme_offres", PUBLISHED)],
     )
+    @pytest.mark.parametrize(
+        "prepare", [_superviseur, _agent_without_recrutement], ids=_name
+    )
     def test_does_not_trigger_n_plus_one_queries(
         self,
         authenticated_client,
-        organisme,
+        test_user,
         django_assert_num_queries,
         name,
         kwargs,
+        prepare,
     ):
+        organisme = prepare(test_user)
         for _ in range(OFFRES_COUNT):
             RecrutementDjangoFactory(
                 offre=OfferDjangoFactory(organisme=organisme, **kwargs),

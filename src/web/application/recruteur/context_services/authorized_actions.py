@@ -1,6 +1,8 @@
 from collections.abc import Collection, Sequence
 from uuid import UUID
 
+from referentiel.value_objects.source_type import SourceType
+
 from application.identite.context_services.permission_service import (
     PermissionService,
 )
@@ -13,16 +15,42 @@ from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
 from domain.recruteur.value_objects.etape_action import EtapeAction
+from domain.recruteur.value_objects.offre_action import OffreAction
 from domain.recruteur.value_objects.roles import (
+    AgentOffreRole,
     AgentOrganismeRole,
     AgentRecrutementRole,
 )
 from infrastructure.django_apps.recruteur.models.etape import EtapeModel
-from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
+from infrastructure.django_apps.recruteur.models.organisme import (
+    OrganismeAgentModel,
+    OrganismeModel,
+)
 from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferStatus,
+)
 from infrastructure.django_apps.users.models import UserModel
 
 permissions = PermissionService()
+
+_ACTIONS_ADDED_BY_REDACTEUR = {
+    OfferStatus.DRAFT: (OffreAction.MODIFIER, OffreAction.DUPLIQUER),
+    OfferStatus.PUBLISHED: (OffreAction.DUPLIQUER,),
+    OfferStatus.UNPUBLISHED: (OffreAction.DUPLIQUER,),
+    OfferStatus.ARCHIVED: (OffreAction.DUPLIQUER,),
+}
+_ACTIONS_ADDED_BY_PUBLICATEUR = {
+    OfferStatus.DRAFT: (OffreAction.PUBLIER,),
+    OfferStatus.PUBLISHED: (
+        OffreAction.MODIFIER,
+        OffreAction.METTRE_EN_PAUSE,
+        OffreAction.PROLONGER,
+    ),
+    OfferStatus.UNPUBLISHED: (OffreAction.MODIFIER, OffreAction.REMETTRE_EN_LIGNE),
+    OfferStatus.ARCHIVED: (),
+}
 
 
 def authorized_actions_of_organisme(
@@ -90,6 +118,59 @@ def authorized_actions_of_etapes(
         ]
         for categorie, nb_candidats in zip(categories, nb_candidatures, strict=True)
     ]
+
+
+def authorized_actions_of_offre(
+    status: OfferStatus,
+    offre_role: AgentOffreRole,
+    *,
+    uploaded: bool,
+    gestion_ats: bool | None,
+) -> list[str]:
+    actions = [OffreAction.CONSULTER]
+    read_only = uploaded and not gestion_ats
+    if not read_only and offre_role != AgentOffreRole.LECTEUR:
+        actions.extend(_ACTIONS_ADDED_BY_REDACTEUR[status])
+        if offre_role == AgentOffreRole.PUBLICATEUR:
+            actions.extend(_ACTIONS_ADDED_BY_PUBLICATEUR[status])
+    if uploaded:
+        actions = [action for action in actions if action != OffreAction.DUPLIQUER]
+    return [action.value for action in actions]
+
+
+def _offre_role_of(organisme_id: UUID, utilisateur: UserModel) -> AgentOffreRole:
+    if utilisateur.is_staff:
+        return AgentOffreRole.PUBLICATEUR
+    liaison = (
+        OrganismeAgentModel.objects.by_organisme_and_agent(
+            organisme_id, utilisateur.username
+        )
+        .values_list("role", "offre_role")
+        .first()
+    )
+    role, offre_role = liaison or (None, AgentOffreRole.LECTEUR.value)
+    if role == AgentOrganismeRole.SUPERVISEUR.value:
+        return AgentOffreRole.PUBLICATEUR
+    return AgentOffreRole(offre_role)
+
+
+def set_offre_actions(
+    offres: list[OfferModel], *, organisme_id: UUID, utilisateur: UserModel
+) -> list[OfferModel]:
+    offre_role = _offre_role_of(organisme_id, utilisateur)
+    gestion_ats = (
+        OrganismeModel.objects.by_id(organisme_id)
+        .values_list("gestion_ats", flat=True)
+        .first()
+    )
+    for offre in offres:
+        offre.offre_actions = authorized_actions_of_offre(  # type: ignore[attr-defined]
+            OfferStatus(offre.status),
+            offre_role,
+            uploaded=offre.source.type != SourceType.ATS,
+            gestion_ats=gestion_ats,
+        )
+    return offres
 
 
 def set_recrutement_authorized_actions(recrutement: RecrutementModel) -> None:
