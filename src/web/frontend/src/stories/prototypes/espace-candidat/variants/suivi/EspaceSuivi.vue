@@ -4,6 +4,7 @@ import type { ModeCandidature } from '../offre/PageOffre.vue'
 import type { OngletCandidature } from './DetailCandidatureOnglets.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
+import { offrePrincipale } from '../../data/candidatMock'
 import { ajouterCandidatureEnvoyee, CANDIDAT, opportunites, reinitialiserSuivi } from '../../data/suiviMock'
 import EnTeteCandidat from '../../shared/suivi/EnTeteCandidat.vue'
 import MenuBasMobile from '../../shared/suivi/MenuBasMobile.vue'
@@ -127,6 +128,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
       @accueil="session === 'connecte' ? allerEspace() : changerSession('deconnecte')"
       @espace="changerSession('connexion')"
       @profil="ouvrirProfil"
+      @suivi="allerEspace()"
       @deconnexion="changerSession('deconnecte')"
     />
 
@@ -158,6 +160,7 @@ async function aller(candidature: string, conversation = '', onglet?: OngletCand
           @connecter="session = 'connecte'"
           @envoyee="ajouterCandidatureEnvoyee"
           @fermer="allerPublique('offre')"
+          @voir="allerEspace(offrePrincipale.id)"
         />
       </template>
     </main>

@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import CspRadioGroup from '@/components/base/CspRadioGroup/CspRadioGroup.vue'
 
-export interface ReponsesQualification {
-  titulaireFp: string
-  disponibleSeptembre: string
-  permisB: string
-}
+// Questions de l'offre, toutes en Oui / Non. La liste vient de data/candidature.ts ; elle en compte
+// 7, le maximum possible aujourd'hui (retour de Marion, 30/12/2026).
+export type ReponsesQualification = Record<string, string>
 
 withDefaults(defineProps<{
+  questions: readonly { cle: string, label: string }[]
   showIntro?: boolean
 }>(), {
   showIntro: true,
 })
 
-const model = defineModel<ReponsesQualification>({
-  default: () => ({ titulaireFp: '', disponibleSeptembre: '', permisB: '' }),
-})
+const model = defineModel<ReponsesQualification>({ default: () => ({}) })
 
 const ouiNon = [
   { value: 'oui', label: 'Oui' },
@@ -33,24 +30,13 @@ const ouiNon = [
     </p>
 
     <CspRadioGroup
-      v-model="model.titulaireFp"
-      label="Êtes-vous titulaire de la fonction publique ?"
-      name="titulaire-fp"
+      v-for="question in questions"
+      :key="question.cle"
+      v-model="model[question.cle]"
+      :label="question.label"
+      :name="question.cle"
       :options="ouiNon"
-    />
-
-    <CspRadioGroup
-      v-model="model.disponibleSeptembre"
-      label="Êtes-vous disponible à partir de septembre ?"
-      name="disponible-septembre"
-      :options="ouiNon"
-    />
-
-    <CspRadioGroup
-      v-model="model.permisB"
-      label="Possédez-vous le permis B ?"
-      name="permis-b"
-      :options="ouiNon"
+      :columns="2"
     />
   </div>
 </template>

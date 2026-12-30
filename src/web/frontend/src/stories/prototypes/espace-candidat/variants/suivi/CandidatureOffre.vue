@@ -21,6 +21,7 @@ const emit = defineEmits<{
   connecter: []
   envoyee: [pieces: { nom: string, taille: string }[]]
   fermer: []
+  voir: []
 }>()
 
 const ordinateur = useMediaQuery('(width >= 48em)')
@@ -32,16 +33,21 @@ const meta: CspMetaItem[] = [
 ]
 
 const etapes = ['Coordonnées', 'Documents', 'Questions', 'Récapitulatif']
-const boutons = ['Suivant', 'Suivant', 'Vérifier', 'Postuler']
+// « Vérifier » devient « Voir le récapitulatif » (retour de Marion, 30/12/2026).
+const boutons = ['Suivant', 'Suivant', 'Voir le récapitulatif', 'Postuler']
 const etape = ref(0)
 const connecteIci = ref(props.connecte)
 const envoyee = ref(false)
+// Étape ouverte depuis « Modifier » du récapitulatif : le bouton principal y ramène.
+const depuisRecap = ref(false)
+const RECAP = 3
+const libelleBouton = computed(() => depuisRecap.value ? 'Revenir au récapitulatif' : boutons[etape.value])
 
 const donnees = ref<DonneesCandidature>({
   coordonnees: { nom: 'Dapel', prenom: 'Jean', email: 'jean.dapel@example.com', telephone: '06 12 34 56 78', localisation: '' },
   cv: null,
   lettre: null,
-  reponses: { titulaireFp: '', disponibleSeptembre: '', permisB: '' },
+  reponses: Object.fromEntries(QUESTIONS.map(q => [q.cle, ''])),
 })
 
 const bloque = computed(() => {
@@ -72,7 +78,22 @@ function connecter() {
   emit('connecter')
 }
 
+function modifier(cible: number) {
+  depuisRecap.value = true
+  etape.value = cible
+}
+
+function precedent() {
+  depuisRecap.value = false
+  etape.value -= 1
+}
+
 function continuer() {
+  if (depuisRecap.value) {
+    depuisRecap.value = false
+    etape.value = RECAP
+    return
+  }
   if (etape.value < etapes.length - 1) {
     etape.value += 1
     return
@@ -107,6 +128,7 @@ function continuer() {
         :etape="etape"
         :connecte="Boolean(connecteIci)"
         @connecter="connecter"
+        @modifier="modifier"
       />
     </div>
     <template
@@ -118,11 +140,11 @@ function continuer() {
           v-if="etape > 0"
           variant="secondary"
           label="Précédent"
-          @click="etape -= 1"
+          @click="precedent"
         />
         <CspButton
           variant="primary"
-          :label="boutons[etape]"
+          :label="libelleBouton"
           :disabled="bloque"
           @click="continuer"
         />
@@ -159,6 +181,7 @@ function continuer() {
         :etape="etape"
         :connecte="Boolean(connecteIci)"
         @connecter="connecter"
+        @modifier="modifier"
       />
     </div>
     <div
@@ -169,11 +192,11 @@ function continuer() {
         v-if="etape > 0"
         variant="secondary"
         label="Précédent"
-        @click="etape -= 1"
+        @click="precedent"
       />
       <CspButton
         variant="primary"
-        :label="boutons[etape]"
+        :label="libelleBouton"
         :disabled="bloque"
         @click="continuer"
       />
@@ -191,12 +214,20 @@ function continuer() {
       Votre candidature pour <strong>{{ offre.intitule }}</strong> a bien été envoyée.
       Vous pouvez la suivre dans votre espace candidat.
     </p>
+    <!-- Retour de Marion (30/12/2026) : un bouton mène à la candidature dans l'espace candidat. -->
     <template #footer>
-      <CspButton
-        variant="primary"
-        label="Fermer"
-        @click="emit('fermer')"
-      />
+      <div class="candidature__boutons">
+        <CspButton
+          variant="secondary"
+          label="Fermer"
+          @click="emit('fermer')"
+        />
+        <CspButton
+          variant="primary"
+          label="Voir ma candidature"
+          @click="emit('voir')"
+        />
+      </div>
     </template>
   </CspDialog>
 </template>

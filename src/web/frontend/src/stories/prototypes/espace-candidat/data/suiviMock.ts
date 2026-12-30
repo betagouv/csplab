@@ -56,6 +56,11 @@ export interface Opportunite {
   // Le candidat peut ouvrir lui-même une conversation seulement une fois à l'étape d'entretien
   // (décision d'Alice, 18/12/2026). Il ne voit pas cette étape : seul le bouton apparaît.
   entretien?: boolean
+  // Candidature faite hors de la plateforme (retour de Marion, 30/12/2026) : par mail ou sur le site
+  // du recruteur, depuis le bouton « Postuler » de l'offre. Pas de suivi d'étape, de documents ni de
+  // messages : seule l'offre reste consultable. `contactExterne` : adresse mail ou nom du site.
+  canal?: 'mail' | 'site'
+  contactExterne?: string
   // Offre : date de sauvegarde. Candidature : dernière activité au sens de la spec (dépôt, changement
   // de statut, message reçu ou envoyé, retrait).
   derniereActivite: Date
@@ -203,6 +208,28 @@ const opportunitesDepart: Opportunite[] = [
     derniereActivite: d(12, 9),
   },
   {
+    id: 'redacteur-juridique',
+    intitule: 'Rédacteur juridique',
+    organisme: 'Ministère de la Culture',
+    statut: 'envoyee',
+    canal: 'mail',
+    contactExterne: 'recrutement.juridique@culture.example.gouv.fr',
+    deposeeLe: d(12, 8),
+    conversations: [],
+    derniereActivite: d(12, 8),
+  },
+  {
+    id: 'charge-etudes',
+    intitule: 'Chargé d’études statistiques',
+    organisme: 'Ville de Lyon',
+    statut: 'envoyee',
+    canal: 'site',
+    contactExterne: 'le site emploi de la Ville de Lyon',
+    deposeeLe: d(12, 5),
+    conversations: [],
+    derniereActivite: d(12, 5),
+  },
+  {
     id: 'rh',
     intitule: 'Responsable ressources humaines',
     organisme: 'Conseil départemental du Rhône',
@@ -286,6 +313,17 @@ export function ajouterCandidatureEnvoyee(pieces: Piece[]) {
     conversations: [],
     derniereActivite: MAINTENANT_SUIVI,
   })
+}
+
+// Badge d'une candidature : son statut, ou le canal quand elle a été faite hors de la plateforme.
+export function badgeCandidature(o: Opportunite & { statut: Exclude<StatutSuivi, 'sauvegardee'> }) {
+  if (o.canal === 'mail') {
+    return { label: 'Envoyée par mail', ton: undefined }
+  }
+  if (o.canal === 'site') {
+    return { label: 'Sur un site externe', ton: undefined }
+  }
+  return statutSuiviMeta[o.statut]
 }
 
 export function nbNonLues(o: Opportunite) {

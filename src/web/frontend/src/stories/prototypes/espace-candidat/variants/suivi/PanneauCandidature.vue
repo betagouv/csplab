@@ -7,7 +7,7 @@ import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspDrawer from '@/components/base/CspDrawer/CspDrawer.vue'
 import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import { formaterDateLongue } from '../../data/format'
-import { statutSuiviMeta } from '../../data/suiviMock'
+import { badgeCandidature } from '../../data/suiviMock'
 import DetailCandidatureOnglets from './DetailCandidatureOnglets.vue'
 
 // Ordinateur : la candidature en onglets s'ouvre dans un panneau par-dessus le suivi des
@@ -20,7 +20,7 @@ const props = defineProps<{
 const ouvert = defineModel<boolean>('open', { required: true })
 const onglet = defineModel<OngletCandidature>('onglet', { default: 'offre' })
 
-const statut = computed(() => statutSuiviMeta[props.opportunite.statut])
+const statut = computed(() => badgeCandidature(props.opportunite))
 const meta = computed<CspMetaItem[]>(() => [
   { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
   {

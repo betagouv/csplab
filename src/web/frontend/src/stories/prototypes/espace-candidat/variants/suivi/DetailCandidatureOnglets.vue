@@ -6,12 +6,13 @@ import { computed, ref } from 'vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
+import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspMetaList from '@/components/base/CspMeta/CspMetaList.vue'
 import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
 import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { formaterDateLongue } from '../../data/format'
-import { nbNonLues, statutSuiviMeta } from '../../data/suiviMock'
+import { badgeCandidature, nbNonLues } from '../../data/suiviMock'
 import ApercuConversation from '../../shared/suivi/ApercuConversation.vue'
 import DocumentsCandidature from '../../shared/suivi/DocumentsCandidature.vue'
 import IndicateurEtapesDsfr from '../../shared/suivi/IndicateurEtapesDsfr.vue'
@@ -41,7 +42,7 @@ const ordinateur = useMediaQuery('(width >= 48em)')
 const onglet = defineModel<OngletCandidature>('onglet', { default: 'offre' })
 const selection = ref(props.conversation ?? '')
 
-const statut = computed(() => statutSuiviMeta[props.opportunite.statut])
+const statut = computed(() => badgeCandidature(props.opportunite))
 const meta = computed<CspMetaItem[]>(() => [
   { label: props.opportunite.organisme, icon: 'ri:government-line', srLabel: 'Employeur' },
   {
@@ -51,7 +52,20 @@ const meta = computed<CspMetaItem[]>(() => [
   },
 ])
 
-const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
+// Candidature par mail ou sur un site externe (retour de Marion, 30/12/2026) : seule l'offre reste
+// consultable, avec un encart qui dit où se fait le suivi.
+const externe = computed(() => {
+  const o = props.opportunite
+  if (o.canal === 'mail') {
+    return `Vous avez postulé par mail à ${o.contactExterne}. Le recruteur vous répondra directement par mail : le suivi de cette candidature ne se fait pas dans votre espace candidat.`
+  }
+  if (o.canal === 'site') {
+    return `Vous avez postulé sur ${o.contactExterne}. Le suivi de cette candidature se fait sur ce site, pas dans votre espace candidat.`
+  }
+  return ''
+})
+
+const tousOnglets = computed<CspTabItem<OngletCandidature>[]>(() => [
   { value: 'offre', label: 'Offre', icon: 'ri:file-text-line' },
   { value: 'documents', label: 'Documents', icon: 'ri:folder-line' },
   {
@@ -61,6 +75,7 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
     indicator: nbNonLues(props.opportunite) ? 'Conversations non lues' : undefined,
   },
 ])
+const onglets = computed(() => externe.value ? tousOnglets.value.filter(o => o.value === 'offre') : tousOnglets.value)
 </script>
 
 <template>
@@ -105,7 +120,14 @@ const onglets = computed<CspTabItem<OngletCandidature>[]>(() => [
       class="onglets__onglets"
     >
       <template #offre>
+        <CspCallout
+          v-if="externe"
+          class="onglets__etat"
+          variant="info"
+          :description="externe"
+        />
         <section
+          v-else
           class="onglets__etat"
           aria-label="État de la candidature"
         >

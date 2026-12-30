@@ -5,7 +5,7 @@ import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import { formaterActivite } from '../../data/format'
-import { MAINTENANT_SUIVI, nbNonLues, statutSuiviMeta } from '../../data/suiviMock'
+import { badgeCandidature, MAINTENANT_SUIVI, nbNonLues } from '../../data/suiviMock'
 
 const props = defineProps<{
   opportunite: Opportunite
@@ -14,9 +14,10 @@ const props = defineProps<{
 // Deux zones de clic (Alice, 21/12/2026) : le haut ouvre le panneau sur l'onglet Offre,
 // « N conversations non lues » l'ouvre sur l'onglet Messages.
 const emit = defineEmits<{ ouvrir: [onglet: 'offre' | 'messages'] }>()
-const statut = computed(() =>
-  props.opportunite.statut === 'sauvegardee' ? null : statutSuiviMeta[props.opportunite.statut],
-)
+const statut = computed(() => {
+  const o = props.opportunite
+  return o.statut === 'sauvegardee' ? null : badgeCandidature({ ...o, statut: o.statut })
+})
 const nonLues = computed(() => nbNonLues(props.opportunite))
 const sauvegardee = ref(true)
 const quand = computed(() => formaterActivite(props.opportunite.derniereActivite, MAINTENANT_SUIVI))
@@ -66,7 +67,14 @@ const quand = computed(() => formaterActivite(props.opportunite.derniereActivite
             :type="statut.ton"
             :with-icon="false"
           />
-          <span class="carte__date">Dernière activité : {{ quand }}</span>
+          <span
+            v-if="opportunite.canal"
+            class="carte__date"
+          >Envoyée : {{ quand }}</span>
+          <span
+            v-else
+            class="carte__date"
+          >Dernière activité : {{ quand }}</span>
         </span>
       </span>
       <CspIcon

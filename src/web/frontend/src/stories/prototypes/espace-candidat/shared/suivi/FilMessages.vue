@@ -50,13 +50,21 @@ defineProps<{ conversation: Conversation }>()
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
+// Texte plus grand sur téléphone (retour de Marion, 30/12/2026) : 16 px pour les messages.
 .fil {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-6);
-  font-size: var(--csp-font-size-xs);
-  line-height: 1.25rem;
+  font-size: var(--csp-font-size-base);
+  line-height: 1.375rem;
   color: var(--text-title-grey);
+
+  @include bp.from(bp.$md) {
+    font-size: var(--csp-font-size-xs);
+    line-height: 1.25rem;
+  }
 }
 
 .fil__creation {
@@ -90,6 +98,13 @@ defineProps<{ conversation: Conversation }>()
   margin: 0;
   padding: 0 var(--csp-space-2);
   white-space: pre-line;
+  font-size: var(--csp-font-size-md);
+  line-height: 1.5rem;
+
+  @include bp.from(bp.$md) {
+    font-size: inherit;
+    line-height: inherit;
+  }
 }
 
 .fil__pieces {

@@ -6,10 +6,30 @@ Statut : En exploration
 Périmètre actif : suivi, page d'une candidature et conversations, ordinateur et téléphone (`Prototypes/Espace candidat/Ordinateur` et `…/Téléphone`, composant `EspaceSuivi.vue`).
 Passe en cours : Aucune
 Décisions actées : connexion FranceConnect obligatoire pour postuler ; candidature depuis l'offre en modale (pleine page sur téléphone), étapes Coordonnées, Documents, Questions, Récapitulatif avec l'indicateur d'étapes DSFR standard ; bouton « Postuler » à trois états selon l'offre (plateforme, site tiers, mail) ; suivi avec la candidature en panneau uniquement, cartes à deux zones de clic ; onglet Offre avec l'« Indicateur d'étapes » du DSFR, fin contour, « État de la candidature » en surtitre, sans étape suivante ; l'accueil de l'espace candidat est le suivi des opportunités (bouton maison, pas de fil d'Ariane sur la liste, fil « Suivi des opportunités › intitulé » ailleurs) ; en onglets, les pièces de la candidature restent en lecture seule, seules celles des messages se remplacent ou se suppriment ; le candidat ouvre lui-même une conversation seulement à partir de l'entretien, il peut toujours répondre ; les maquettes Figma font foi quand elles contredisent la spec PDF (liste, noms d'état, menu du bas) ; pas de panneau « Filtres », seulement le tri et l'encart ; date de dernière activité sur les cartes ; reprendre les designs des maquettes Figma ; concentrer l'effort sur les candidatures en cours et les messages ; partir de ce prototype ; une seule liste pour offres sauvegardées et candidatures (option A) ; états en onglets ; encart « Vous avez N conversations non lues » qui filtre la vue.
-Options ouvertes : aucune.
+Options ouvertes : retours de Marion du 30 décembre encore à trancher (voir la section datée) : modale ou pleine page, toutes les étapes visibles, « Dernière activité », suivi en page d'accueil, remplacer / supprimer dans les messages, une question par écran et filtres sur téléphone ; sujets plus larges : offres expirées, page de résultats de recherche, alertes, désistement, accueil téléphone, sections repliables, photo de document.
 
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
+
+## Retours de Marion, corrections simples (30 décembre 2026)
+
+Retours de Marion (PDF du 30 décembre), triés avec Alice ; les corrections simples sont faites :
+
+- Confirmation après « Postuler » : boutons « Fermer » et « Voir ma candidature », qui ouvre la
+  candidature dans le suivi (D4).
+- Menu du compte : « Suivi des opportunités » ajouté au-dessus de Profil (D5).
+- Candidatures faites hors de la plateforme (D8) : « Rédacteur juridique » par mail et « Chargé
+  d'études statistiques » sur un site externe (`canal` et `contactExterne` dans `suiviMock.ts`).
+  Badge « Envoyée par mail » / « Sur un site externe », date d'envoi au lieu de la dernière
+  activité ; dans le panneau, seul l'onglet Offre, avec un encart qui dit où se fait le suivi.
+  Elles comptent dans « Envoyées ».
+- Récapitulatif (D3) : trois parties (Coordonnées, Documents, Questions) avec « Modifier », qui
+  ouvre l'étape et remplace le bouton principal par « Revenir au récapitulatif » ; « Aperçu »
+  sur chaque document, dans une modale (aperçu factice).
+- « Vérifier » devient « Voir le récapitulatif » ; 7 questions, le maximum actuel (D2). Oui / Non
+  côte à côte pour gagner de la hauteur.
+- Téléphone : texte des messages en 16 px (M7) ; sur l'offre, « Postuler » fixé en bas de l'écran
+  et l'encart passe sous le contenu (M2).
 
 ## Mise à jour sur main (29 décembre 2026)
 

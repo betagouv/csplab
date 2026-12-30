@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import type { DonneesCandidature } from '../../data/candidature'
+import { computed, ref } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspCallout from '@/components/base/CspCallout/CspCallout.vue'
+import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
+import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
-import { offrePrincipale } from '../../data/candidatMock'
 import { QUESTIONS } from '../../data/candidature'
 import FileDropzone from '../FileDropzone.vue'
 import FranceConnectButton from '../mobile/FranceConnectButton.vue'
@@ -12,9 +15,20 @@ import QuestionsQualification from '../QuestionsQualification.vue'
 // si besoin, puis coordonnées modifiables), documents, questions obligatoires, récapitulatif.
 // Le cadre (modale ou page), l'indicateur d'étapes et les boutons sont dans CandidatureOffre.vue.
 defineProps<{ etape: number, connecte: boolean }>()
-const emit = defineEmits<{ connecter: [] }>()
+const emit = defineEmits<{ connecter: [], modifier: [etape: number] }>()
 const donnees = defineModel<DonneesCandidature>({ required: true })
-const offre = offrePrincipale
+
+const parties = [
+  { etape: 0, titre: 'Coordonnées' },
+  { etape: 1, titre: 'Documents' },
+  { etape: 2, titre: 'Questions' },
+]
+interface Document { type: string, nom: string | null }
+const documents = computed<Document[]>(() => [
+  { type: 'CV', nom: donnees.value.cv },
+  { type: 'Lettre de motivation', nom: donnees.value.lettre },
+])
+const apercu = ref<Document | null>(null)
 </script>
 
 <template>
@@ -90,44 +104,128 @@ const offre = offrePrincipale
       </p>
       <QuestionsQualification
         v-model="donnees.reponses"
+        :questions="QUESTIONS"
         :show-intro="false"
       />
     </template>
 
-    <dl
+    <div
       v-else
       class="contenu__recap"
     >
-      <div>
-        <dt>Offre</dt>
-        <dd>{{ offre.intitule }} — {{ offre.organisme }}</dd>
-      </div>
-      <div>
-        <dt>Coordonnées</dt>
-        <dd>
-          {{ donnees.coordonnees.prenom }} {{ donnees.coordonnees.nom }}<br>
-          {{ donnees.coordonnees.email }} · {{ donnees.coordonnees.telephone }}
-          <template v-if="donnees.coordonnees.localisation">
-            <br>{{ donnees.coordonnees.localisation }}
-          </template>
-        </dd>
-      </div>
-      <div>
-        <dt>CV</dt>
-        <dd>{{ donnees.cv }}</dd>
-      </div>
-      <div>
-        <dt>Lettre de motivation</dt>
-        <dd>{{ donnees.lettre ?? 'Non fournie' }}</dd>
-      </div>
-      <div
-        v-for="question in QUESTIONS"
-        :key="question.cle"
+      <!-- Récapitulatif (retour de Marion, 30/12/2026) : un lien « Modifier » par partie, qui mène
+           à l'étape puis revient ici, et un aperçu de chaque document. -->
+      <section
+        v-for="partie in parties"
+        :key="partie.etape"
+        class="recap__partie"
       >
-        <dt>{{ question.label }}</dt>
-        <dd>{{ donnees.reponses[question.cle] === 'oui' ? 'Oui' : 'Non' }}</dd>
+        <header class="recap__entete">
+          <h3 class="recap__titre">
+            {{ partie.titre }}
+          </h3>
+          <CspButton
+            variant="tertiary"
+            size="sm"
+            icon="ri:pencil-line"
+            is-icon-left
+            label="Modifier"
+            :aria-label="`Modifier : ${partie.titre}`"
+            @click="emit('modifier', partie.etape)"
+          />
+        </header>
+
+        <dl
+          v-if="partie.etape === 0"
+          class="recap__liste"
+        >
+          <div>
+            <dt>Nom</dt>
+            <dd>{{ donnees.coordonnees.prenom }} {{ donnees.coordonnees.nom }}</dd>
+          </div>
+          <div>
+            <dt>Adresse email</dt>
+            <dd>{{ donnees.coordonnees.email }}</dd>
+          </div>
+          <div>
+            <dt>Numéro de téléphone</dt>
+            <dd>{{ donnees.coordonnees.telephone }}</dd>
+          </div>
+          <div v-if="donnees.coordonnees.localisation">
+            <dt>Localisation</dt>
+            <dd>{{ donnees.coordonnees.localisation }}</dd>
+          </div>
+        </dl>
+
+        <ul
+          v-else-if="partie.etape === 1"
+          class="recap__documents"
+        >
+          <li
+            v-for="document in documents"
+            :key="document.type"
+            class="recap__document"
+          >
+            <CspIcon
+              name="ri:file-pdf-2-fill"
+              :size="20"
+              class="recap__icone"
+            />
+            <span class="recap__document-textes">
+              <span class="recap__document-type">{{ document.type }}</span>
+              <span>{{ document.nom ?? 'Non fournie' }}</span>
+            </span>
+            <CspButton
+              v-if="document.nom"
+              variant="secondary"
+              size="sm"
+              icon="ri:eye-line"
+              is-icon-left
+              label="Aperçu"
+              :aria-label="`Aperçu : ${document.type}`"
+              @click="apercu = document"
+            />
+          </li>
+        </ul>
+
+        <dl
+          v-else
+          class="recap__liste"
+        >
+          <div
+            v-for="question in QUESTIONS"
+            :key="question.cle"
+          >
+            <dt>{{ question.label }}</dt>
+            <dd>{{ donnees.reponses[question.cle] === 'oui' ? 'Oui' : 'Non' }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <CspDialog
+      :open="Boolean(apercu)"
+      size="md"
+      :title="apercu ? `Aperçu : ${apercu.type}` : ''"
+      close-label="Fermer l’aperçu"
+      @update:open="apercu = null"
+    >
+      <div
+        class="apercu"
+        role="img"
+        :aria-label="`Aperçu du fichier ${apercu?.nom}`"
+      >
+        <p class="apercu__nom">
+          {{ apercu?.nom }}
+        </p>
+        <span
+          v-for="ligne in 12"
+          :key="ligne"
+          class="apercu__ligne"
+          :style="{ width: `${60 + ((ligne * 37) % 40)}%` }"
+        />
       </div>
-    </dl>
+    </CspDialog>
   </div>
 </template>
 
@@ -170,6 +268,39 @@ const offre = offrePrincipale
 .contenu__recap {
   display: flex;
   flex-direction: column;
+  gap: var(--csp-space-6);
+}
+
+.recap__partie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-3);
+  padding-bottom: var(--csp-space-6);
+  border-bottom: 1px solid var(--border-default-grey);
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+.recap__entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--csp-space-2);
+}
+
+.recap__titre {
+  margin: 0;
+  font-size: var(--csp-font-size-lg);
+  font-weight: var(--csp-font-weight-bold);
+  color: var(--text-title-grey);
+}
+
+.recap__liste {
+  display: flex;
+  flex-direction: column;
   gap: var(--csp-space-3);
   margin: 0;
 
@@ -177,8 +308,6 @@ const offre = offrePrincipale
     display: flex;
     flex-direction: column;
     gap: var(--csp-space-1);
-    padding-bottom: var(--csp-space-3);
-    border-bottom: 1px solid var(--border-default-grey);
   }
 
   dt {
@@ -190,6 +319,63 @@ const offre = offrePrincipale
     margin: 0;
     font-weight: var(--csp-font-weight-bold);
   }
+}
+
+.recap__documents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap__document {
+  display: flex;
+  align-items: center;
+  gap: var(--csp-space-3);
+  padding: var(--csp-space-3);
+  border: 1px solid var(--border-default-grey);
+}
+
+.recap__icone {
+  flex-shrink: 0;
+  color: var(--text-action-high-blue-france);
+}
+
+.recap__document-textes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--csp-font-size-sm);
+}
+
+.recap__document-type {
+  font-weight: var(--csp-font-weight-bold);
+}
+
+.apercu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--csp-space-3);
+  min-height: 24rem;
+  padding: var(--csp-space-8) var(--csp-space-6);
+  border: 1px solid var(--border-default-grey);
+  background: var(--background-alt-grey);
+}
+
+.apercu__nom {
+  margin: 0 0 var(--csp-space-4);
+  font-weight: var(--csp-font-weight-bold);
+}
+
+.apercu__ligne {
+  display: block;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--background-contrast-grey);
 }
 
 @include bp.from(bp.$md) {

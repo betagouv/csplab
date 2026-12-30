@@ -184,56 +184,58 @@ const offre = offrePrincipale
               Postuler à cette offre
             </template>
 
-            <template v-if="modeCandidature === 'plateforme'">
-              <CspButton
-                variant="primary"
-                size="lg"
-                label="Postuler"
-                class="page-offre__cta-button"
-                @click="$emit('postuler')"
-              />
-
-              <p class="page-offre__no-account">
-                La connexion avec FranceConnect est obligatoire pour candidater.
-              </p>
-            </template>
-
-            <template v-else-if="modeCandidature === 'site'">
-              <p class="page-offre__cta-hint">
-                <CspIcon
-                  name="ri:information-line"
-                  :size="16"
+            <div class="page-offre__cta-actions">
+              <template v-if="modeCandidature === 'plateforme'">
+                <CspButton
+                  variant="primary"
+                  size="lg"
+                  label="Postuler"
+                  class="page-offre__cta-button"
+                  @click="$emit('postuler')"
                 />
-                La candidature se fait sur le site du recruteur, dans un nouvel onglet.
-              </p>
-              <CspButton
-                variant="primary"
-                size="lg"
-                label="Postuler"
-                icon="ri:external-link-line"
-                aria-label="Postuler sur le site du recruteur (nouvel onglet)"
-                class="page-offre__cta-button"
-              />
-            </template>
 
-            <template v-else>
-              <p class="page-offre__cta-hint">
-                <CspIcon
-                  name="ri:information-line"
-                  :size="16"
+                <p class="page-offre__no-account">
+                  La connexion avec FranceConnect est obligatoire pour candidater.
+                </p>
+              </template>
+
+              <template v-else-if="modeCandidature === 'site'">
+                <p class="page-offre__cta-hint">
+                  <CspIcon
+                    name="ri:information-line"
+                    :size="16"
+                  />
+                  La candidature se fait sur le site du recruteur, dans un nouvel onglet.
+                </p>
+                <CspButton
+                  variant="primary"
+                  size="lg"
+                  label="Postuler"
+                  icon="ri:external-link-line"
+                  aria-label="Postuler sur le site du recruteur (nouvel onglet)"
+                  class="page-offre__cta-button"
                 />
-                Ce recruteur reçoit les candidatures par mail.
-              </p>
-              <CspButton
-                variant="primary"
-                size="lg"
-                label="Postuler par mail"
-                icon="ri:mail-line"
-                is-icon-left
-                class="page-offre__cta-button"
-                @click="modaleMail = true"
-              />
-            </template>
+              </template>
+
+              <template v-else>
+                <p class="page-offre__cta-hint">
+                  <CspIcon
+                    name="ri:information-line"
+                    :size="16"
+                  />
+                  Ce recruteur reçoit les candidatures par mail.
+                </p>
+                <CspButton
+                  variant="primary"
+                  size="lg"
+                  label="Postuler par mail"
+                  icon="ri:mail-line"
+                  is-icon-left
+                  class="page-offre__cta-button"
+                  @click="modaleMail = true"
+                />
+              </template>
+            </div>
 
             <CspSeparator class="page-offre__cta-separator" />
 
@@ -251,6 +253,44 @@ const offre = offrePrincipale
         </aside>
       </div>
     </main>
+
+    <!-- Téléphone (retour de Marion, 30/12/2026) : le bouton reste en bas de l'écran, et l'encart
+         « Postuler à cette offre » passe sous le contenu de l'offre. -->
+    <div class="page-offre__barre">
+      <CspButton
+        v-if="modeCandidature === 'plateforme'"
+        variant="primary"
+        size="lg"
+        label="Postuler"
+        class="page-offre__cta-button"
+        @click="$emit('postuler')"
+      />
+      <CspButton
+        v-else-if="modeCandidature === 'site'"
+        variant="primary"
+        size="lg"
+        label="Postuler"
+        icon="ri:external-link-line"
+        aria-label="Postuler sur le site du recruteur (nouvel onglet)"
+        class="page-offre__cta-button"
+      />
+      <CspButton
+        v-else
+        variant="primary"
+        size="lg"
+        label="Postuler par mail"
+        icon="ri:mail-line"
+        is-icon-left
+        class="page-offre__cta-button"
+        @click="modaleMail = true"
+      />
+      <p
+        v-if="modeCandidature === 'plateforme'"
+        class="page-offre__no-account"
+      >
+        Connexion avec FranceConnect obligatoire.
+      </p>
+    </div>
 
     <CspDialog
       :open="modaleMail"
@@ -288,6 +328,8 @@ const offre = offrePrincipale
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/breakpoints' as bp;
+
 .page-offre__mail {
   display: flex;
   flex-direction: column;
@@ -580,6 +622,41 @@ const offre = offrePrincipale
   .page-offre__sidebar {
     position: static;
     order: -1;
+  }
+}
+
+.page-offre__barre {
+  display: none;
+}
+
+@include bp.below(bp.$md) {
+  .page-offre {
+    padding-bottom: 7rem;
+  }
+
+  .page-offre__sidebar {
+    order: 0;
+  }
+
+  .page-offre__cta-actions {
+    display: none;
+  }
+
+  .page-offre__cta-separator {
+    display: none;
+  }
+
+  .page-offre__barre {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--csp-z-sticky);
+    display: block;
+    padding: var(--csp-space-3) var(--csp-space-4) var(--csp-space-4);
+    border-top: 1px solid var(--border-default-grey);
+    background: var(--background-default-grey);
+    box-shadow: 0 -0.25rem 1rem rgb(0 0 18 / 8%);
   }
 }
 </style>

@@ -12,10 +12,13 @@ import marianne from '../../assets/marianne.svg'
 // menu Profil et Se déconnecter (demande d'Alice, 19/12/2026).
 // `actif` : entrée du menu principal en surbrillance (« Offres » sur l'offre, Alice 19/12/2026).
 const props = withDefaults(defineProps<{ connecte?: boolean, nom?: string, actif?: 'accueil' | 'offres' }>(), { actif: 'accueil' })
-const emit = defineEmits<{ accueil: [], offres: [], espace: [], profil: [], deconnexion: [] }>()
+const emit = defineEmits<{ accueil: [], offres: [], espace: [], suivi: [], profil: [], deconnexion: [] }>()
 
 const menuCompte = [{
+  // « Suivi des opportunités » ajouté au menu (retour de Marion, 30/12/2026) : elle cherchait ses
+  // candidatures depuis son nom.
   items: [
+    { label: 'Suivi des opportunités', icon: 'ri:briefcase-line', onSelect: () => emit('suivi') },
     { label: 'Profil', icon: 'ri:user-line', onSelect: () => emit('profil') },
     { label: 'Se déconnecter', icon: 'ri:logout-box-r-line', onSelect: () => emit('deconnexion') },
   ],
