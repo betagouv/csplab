@@ -49,8 +49,8 @@ const { search, filtered: trouvees } = useTextSearch(offres, o => [o.titre, o.id
 // Plus d'onglet « Toutes » pour le MVP (Alice, 30/11/2026).
 type Onglet = CategorieOffre | 'a_autoriser'
 const validatorEntry = inject(VALIDATOR_ENTRY, ref<ValidatorEntry>('tab'))
-// Onglet « À autoriser », avec ou sans le sélecteur « À traiter / Traitées » (piste de Marion, 30/12/2026).
-const enOnglet = computed(() => validatorEntry.value === 'tab' || validatorEntry.value === 'tab_suivi')
+// Onglet « À autoriser », avec le sélecteur « À traiter / Traitées » (commentaire de Marion, choix d'Alice, 30/12/2026).
+const enOnglet = computed(() => validatorEntry.value === 'tab')
 const ongletDe = (o: Offre): Onglet => (enOnglet.value && db.organisme.validationActive && aValiderParMoi(o) ? 'a_autoriser' : categorieOffre(o))
 const valideur = computed(() => db.organisme.validationActive && db.organisme.groupes.some(g => g.valideurs.includes(compte.nom)))
 const DEPUIS_ACCUEIL: Record<string, CategorieOffre> = { brouillon: 'brouillon', en_ligne: 'en_ligne', depubliee: 'hors_ligne', en_pause: 'hors_ligne', archivee: 'archivee' }
@@ -184,10 +184,6 @@ const offresAFaire = computed(() => {
 })
 const ONGLET_ACTION: Record<CarteAFaire, Onglet> = { autoriser: 'a_autoriser', prolonger: 'en_ligne', publier: 'brouillon' }
 function choisirAction(t: CarteAFaire) {
-  if (t === 'autoriser' && validatorEntry.value === 'sidebar') {
-    aller({ nom: 'autorisations' })
-    return
-  }
   filtres.syncDraft()
   filtres.draft.statut = t === 'publier'
     ? 'Prête à publier'
@@ -210,7 +206,7 @@ function basculerFiltreAutoriser() {
 // L'offre reste aussi dans son onglet habituel (En préparation, En ligne…).
 type Suivi = 'a_traiter' | 'traitees'
 const suivi = ref<Suivi>('a_traiter')
-const avecSuivi = computed(() => validatorEntry.value === 'tab_suivi' && onglet.value === 'a_autoriser')
+const avecSuivi = computed(() => onglet.value === 'a_autoriser')
 const traitees = computed(() => filtrees.value
   .filter(o => !aValiderParMoi(o) && Boolean(decisionValideur(o)))
   .sort((a, b) => dateTri(decisionValideur(b)?.le ?? '').localeCompare(dateTri(decisionValideur(a)?.le ?? ''))))

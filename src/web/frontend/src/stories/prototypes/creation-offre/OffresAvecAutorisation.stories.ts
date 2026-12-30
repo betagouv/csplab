@@ -29,13 +29,11 @@ const meta = {
       control: {
         type: 'inline-radio' as const,
         labels: {
-          sidebar: 'Vue dédiée « Autorisations »',
-          tab: 'Onglet « À autoriser »',
-          tab_suivi: 'Onglet « À autoriser » avec À traiter / Traitées',
+          tab: 'Onglet « À autoriser » (À traiter / Traitées)',
           filter: 'Filtre dans « En préparation »',
         },
       },
-      options: ['sidebar', 'tab', 'tab_suivi', 'filter'] satisfies ValidatorEntry[],
+      options: ['tab', 'filter'] satisfies ValidatorEntry[],
     },
     validatorWorkspace: {
       name: 'Poste de décision (valideur)',
@@ -118,13 +116,7 @@ export const AutoriseeACompleter: Story = { name: '6. Autorisée, à compléter 
 export const Autorisee: Story = { name: '7. Autorisée, prête à publier', render: story({ nom: 'offre', id: 'OFF-2026-0158' }) }
 export const Refusee: Story = { name: '8. Refusée', render: story({ nom: 'offre', id: 'OFF-2026-0140' }) }
 export const ValideurListe: Story = {
-  name: '9. Valideur : file des demandes à autoriser',
-  render: story(args => (args.validatorEntry === 'sidebar' ? { nom: 'autorisations' } : { nom: 'offres' }), VALIDEUR),
-}
-// Piste de Marion (30/12/2026) : voir aussi les demandes déjà traitées, ici dans l'onglet « À autoriser ».
-export const ValideurSuivi: Story = {
-  name: '11. Valideur : demandes à traiter et traitées (onglet avec sélecteur)',
-  args: { validatorEntry: 'tab_suivi' },
+  name: '9. Valideur : demandes à traiter et traitées',
   render: story({ nom: 'offres' }, VALIDEUR),
 }
 export const Valideur: Story = {

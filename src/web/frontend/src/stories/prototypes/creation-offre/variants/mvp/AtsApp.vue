@@ -4,7 +4,6 @@ import type { ApprovalPlacement, AuthorizationMark, Ecran, SaveLabelsMode, Secti
 import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import VraiesPages from '../../vraie-app/VraiesPages.vue'
-import AutorisationsListe from './AutorisationsListe.vue'
 import { choisirOrdre, choisirPlacement } from './etapes'
 import { AFFICHAGE_COMPETENCES, APPROVAL_PLACEMENT, AUTHORIZATION_MARK, NAV, NAV_ALLEGEE, SAVE_LABELS, SECTION_FRAMING, STEPPER_VARIANT, VALIDATOR_ENTRY, VALIDATOR_WORKSPACE, WITH_AUTHORIZATION } from './nav'
 import OffreEspace from './OffreEspace.vue'
@@ -63,7 +62,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 const router = useRouter()
 const route = useRoute()
-const LISTES: Record<string, Ecran> = { '/accueil': { nom: 'offres' }, '/offres': { nom: 'offres' }, '/autorisations': { nom: 'autorisations' }, '/recrutements': { nom: 'recrutements' }, '/parametres': { nom: 'parametres' } }
+const LISTES: Record<string, Ecran> = { '/accueil': { nom: 'offres' }, '/offres': { nom: 'offres' }, '/recrutements': { nom: 'recrutements' }, '/parametres': { nom: 'parametres' } }
 
 function chemin(e: Ecran): string {
   if ('id' in e) {
@@ -115,11 +114,6 @@ provide(NAV, { ecran, aller, notifier, flash })
     v-if="ecran.nom === 'offres'"
     :key="ecran.filtre ?? 'toutes'"
     :filtre="ecran.filtre"
-  />
-  <AutorisationsListe
-    v-else-if="ecran.nom === 'autorisations'"
-    :key="ecran.onglet ?? 'a_traiter'"
-    :onglet-initial="ecran.onglet"
   />
   <RedactionOffre
     v-else-if="ecran.nom === 'rediger'"

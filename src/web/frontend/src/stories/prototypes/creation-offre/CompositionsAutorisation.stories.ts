@@ -50,19 +50,17 @@ export const EntreeValideur: StoryObj<{ validatorEntry: ValidatorEntry }> = {
       control: {
         type: 'inline-radio',
         labels: {
-          sidebar: 'Vue dédiée « Autorisations » (barre latérale)',
-          tab: 'Onglet « À autoriser » dans Offres d\'emploi',
-          tab_suivi: 'Onglet « À autoriser » avec À traiter / Traitées',
+          tab: 'Onglet « À autoriser » (À traiter / Traitées) dans Offres d\'emploi',
           filter: 'Filtre « À autoriser par moi » dans En préparation',
         },
       },
-      options: ['sidebar', 'tab', 'tab_suivi', 'filter'] satisfies ValidatorEntry[],
+      options: ['tab', 'filter'] satisfies ValidatorEntry[],
     },
   },
   render: args => ({
     components: { AtsApp },
     setup() {
-      const depart = computed<Ecran>(() => (args.validatorEntry === 'sidebar' ? { nom: 'autorisations' } : { nom: 'offres' }))
+      const depart = computed<Ecran>(() => ({ nom: 'offres' }))
       return { args, depart, VALIDEUR }
     },
     template: `

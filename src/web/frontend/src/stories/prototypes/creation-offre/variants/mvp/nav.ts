@@ -5,7 +5,6 @@ import { inject } from 'vue'
 
 export type Ecran
   = | { nom: 'offres', filtre?: string }
-    | { nom: 'autorisations', onglet?: 'a_traiter' | 'traitees' }
     | { nom: 'creation', mode?: 'manuel' | 'duplication', offreId?: string }
     | { nom: 'rediger', id: string, etape?: number, demande?: boolean }
     | { nom: 'offre', id: string, section?: string }
@@ -24,7 +23,8 @@ export interface Nav {
 
 export type AuthorizationMark = 'mention' | 'icon' | 'badge' | 'lock-only' | 'none'
 export type ApprovalPlacement = 'sidebar' | 'top'
-export type ValidatorEntry = 'sidebar' | 'tab' | 'tab_suivi' | 'filter'
+// Page dédiée « Autorisations » retirée (Alice, 30/12/2026) : elle séparait les offres et les offres à valider dans le menu.
+export type ValidatorEntry = 'tab' | 'filter'
 export type ValidatorWorkspace = 'integrated' | 'linked'
 export type SectionFraming = 'cards' | 'dividers'
 export type SaveLabelsMode = 'autosave' | 'explicit-save'
