@@ -17,7 +17,7 @@ mise x -- scw init
 mise run onboard
 ```
 
-`mise run onboard` crée les fichiers `env.d/`, démarre les [services locaux](local_services.md), installe les dépendances et les hooks git, applique les migrations et crée un compte d'administration, dont les identifiants sont dans `env.d/web`.
+`mise run onboard` crée les fichiers `env.d/`, démarre les [services locaux](local_services.md), installe les dépendances et les hooks git, applique les migrations et crée deux comptes d'administration : celui du web, dont les identifiants sont dans `env.d/web`, et celui de l'[outil éditorial](../../src/cms/README.md), dans `env.d/cms`.
 
 Relancée, la commande conserve les fichiers `env.d/` et les bases, mais peut réécrire les notebooks `.ipynb` : les sauvegarder avant.
 

@@ -15,7 +15,7 @@ cd "$REPO_ROOT"
 
 BRANCH="chore/upgrade-deps"
 LIBS=(libs/ddd libs/referentiel libs/scaleway_secrets)
-SERVICES=(src/web src/ocr src/ingestion src/notebook)
+SERVICES=(src/web src/ocr src/ingestion src/cms src/notebook)
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "✖ working tree is not clean; commit or stash your changes first" >&2

@@ -1,0 +1,51 @@
+[project]
+name = "cms"
+version = "0.1.0"
+description = "The CSPLab editorial tool"
+readme = "README.md"
+requires-python = "~=3.12.0"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-environ>=0.12.0,<1.0.0",
+    "psycopg[binary]>=3.3.2,<3.4.0",
+    "wagtail>=8.1.1,<9.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1.4,<6.2.0",
+    "mypy>=1.18.2",
+    "pytest>=9.0.2",
+    "pytest-django>=4.11.1",
+    "ruff>=0.15.6",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+exclude = ["migrations", ".venv"]
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "ISC", "PLC", "PLE", "PLR", "PLW", "RUF100", "S", "T20", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+plugins = ["mypy_django_plugin.main"]
+exclude = ["migrations"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"

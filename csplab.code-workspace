@@ -15,6 +15,10 @@
     {
       "name": "Ingestion",
       "path": "./src/ingestion"
+    },
+    {
+      "name": "CMS",
+      "path": "./src/cms"
     }
   ]
 }

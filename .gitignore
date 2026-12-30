@@ -1,6 +1,7 @@
 # -- Back end
 
 src/web/static_collected/
+src/cms/media/
 
 # -- Front end
 
