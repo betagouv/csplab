@@ -188,7 +188,7 @@ def _reference(cle: str, rang: int) -> str:
 
 def find_seeded_organismes() -> list[tuple[str, UUID]]:
     recrutements = (
-        RecrutementModel.objects.filter(offre__source_id=_SOURCE_DEMO_UUID)
+        RecrutementModel.objects.filter(offre__source_id__in=_SOURCES_DEMO_UUIDS)
         .order_by("offre__reference")
         .values_list("offre__reference", "organisme_id")
     )

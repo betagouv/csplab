@@ -568,6 +568,23 @@ class TestSeedDemoOrganisme:
         assert _comptes(aefe.pk) == _comptes_reduits("DEMO-aefe-02")
         assert not _offres(jamais_seme)
 
+    def test_force_alone_reseeds_an_organisme_left_with_ats_offres(
+        self, db, monkeypatch
+    ):
+        spec = SpecOrganisme(
+            cle="culture", graine=1, recrutements=_RECRUTEMENTS_REDUITS[:1]
+        )
+        monkeypatch.setitem(SPECS_DEMO, "culture", spec)
+        organisme = _organisme_avec_agents()
+        seed_demo_organisme([(organisme.pk, spec)])
+        before = _offres(organisme)
+        assert OfferModel.objects.get(pk__in=before).source_id == SOURCE_ATS_DEMO_ID
+
+        _seed("--force")
+
+        assert len(_offres(organisme)) == 1
+        assert not _offres(organisme) & before
+
     def test_force_alone_keeps_an_organisme_whose_cle_was_removed(
         self, db, monkeypatch
     ):

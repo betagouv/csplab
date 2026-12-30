@@ -105,3 +105,5 @@ class TestSeedRecruteurVolume:
             CommandError, match="« Entretien » absente du recrutement REF-2025-001"
         ):
             call_command("seed", "volume")
+
+        assert not _volume_candidatures().exists()
