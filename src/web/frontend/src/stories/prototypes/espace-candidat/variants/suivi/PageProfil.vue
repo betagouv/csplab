@@ -2,6 +2,7 @@
 import CspBreadcrumb from '@/components/base/CspBreadcrumb/CspBreadcrumb.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspInput from '@/components/base/CspInput/CspInput.vue'
+import EnTetePage from '../../shared/EnTetePage.vue'
 import ListeLiens from '../../shared/suivi/ListeLiens.vue'
 
 // Page Profil, ouverte depuis le menu du compte (demande d'Alice, 19/12/2026 : « simple »).
@@ -31,14 +32,10 @@ function choisir(id: string) {
       :items="[{ label: 'Suivi des opportunités', to: '/' }, { label: 'Profil' }]"
     />
 
-    <header class="profil__entete">
-      <h1 class="profil__titre">
-        Mon profil
-      </h1>
-      <p class="profil__description">
-        Consultez vos informations personnelles. Elles sont transmises aux recruteurs avec vos candidatures.
-      </p>
-    </header>
+    <EnTetePage
+      titre="Mon profil"
+      introduction="Consultez vos informations personnelles. Elles sont transmises aux recruteurs avec vos candidatures."
+    />
 
     <div class="profil__grille">
       <section class="profil__bloc">
@@ -100,7 +97,6 @@ function choisir(id: string) {
 </template>
 
 <style scoped lang="scss">
-// Titres et introductions alignés sur « Suivi des opportunités » (Alice, 30/12/2026).
 @use '@/styles/breakpoints' as bp;
 
 .profil {
@@ -113,33 +109,12 @@ function choisir(id: string) {
   display: none;
 }
 
-.profil__entete {
-  display: flex;
-  flex-direction: column;
-  gap: var(--csp-space-1);
-}
-
-.profil__titre {
-  margin: 0;
-  font-size: var(--csp-font-size-2xl);
-  font-weight: var(--csp-font-weight-bold);
-  line-height: 2.25rem;
-  color: var(--text-title-grey);
-}
-
-.profil__description {
-  margin: 0;
-  font-size: var(--csp-font-size-md);
-  line-height: 1.5rem;
-  color: var(--text-mention-grey);
-}
-
 .profil__grille {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--csp-space-6);
   align-items: start;
-  margin-top: var(--csp-space-4);
+  margin-top: var(--csp-space-2);
 }
 
 .profil__bloc {
@@ -175,15 +150,6 @@ function choisir(id: string) {
 }
 
 @include bp.from(bp.$md) {
-  .profil__titre {
-    font-size: 2rem;
-    line-height: 2.5rem;
-  }
-
-  .profil__description {
-    font-size: var(--csp-font-size-base);
-  }
-
   .profil__liens {
     display: none;
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CspIcon from '@/components/base/CspIcon/CspIcon.vue'
+import EnTetePage from '../../shared/EnTetePage.vue'
 
 // Outils de carrière (Alice, 30/12/2026) : rubrique de l'accueil connecté. Reprend les deux
 // outils de sa maquette « Accueil espace candidat », les uns sous les autres (Alice, 30/12/2026) ;
@@ -12,12 +13,10 @@ const OUTILS = [
 
 <template>
   <div class="outils">
-    <h1 class="outils__titre">
-      Outils de carrière
-    </h1>
-    <p class="outils__intro">
-      Des outils pour préparer vos candidatures et votre parcours dans le service public.
-    </p>
+    <EnTetePage
+      titre="Outils de carrière"
+      introduction="Des outils pour préparer vos candidatures et votre parcours dans le service public."
+    />
     <ul class="outils__liste">
       <li
         v-for="outil in OUTILS"
@@ -48,34 +47,16 @@ const OUTILS = [
 </template>
 
 <style scoped lang="scss">
-// Titres et introductions alignés sur « Suivi des opportunités » (Alice, 30/12/2026).
-@use '@/styles/breakpoints' as bp;
-
 .outils {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-2);
 }
 
-.outils__titre {
-  margin: var(--csp-space-4) 0 0;
-  font-size: var(--csp-font-size-2xl);
-  font-weight: var(--csp-font-weight-bold);
-  line-height: 2.25rem;
-  color: var(--text-title-grey);
-}
-
-.outils__intro {
-  margin: 0 0 var(--csp-space-4);
-  font-size: var(--csp-font-size-md);
-  line-height: 1.5rem;
-  color: var(--text-mention-grey);
-}
-
 .outils__liste {
   display: grid;
   gap: var(--csp-space-4);
-  margin: 0;
+  margin: var(--csp-space-4) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -125,17 +106,5 @@ const OUTILS = [
   font-size: var(--csp-font-size-base);
   line-height: 1.5rem;
   color: var(--text-default-grey);
-}
-
-@include bp.from(bp.$md) {
-  .outils__titre {
-    margin-top: var(--csp-space-1);
-    font-size: 2rem;
-    line-height: 2.5rem;
-  }
-
-  .outils__intro {
-    font-size: var(--csp-font-size-base);
-  }
 }
 </style>

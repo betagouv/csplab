@@ -182,12 +182,12 @@ const apercu = ref<Document | null>(null)
                 <span>{{ document.nom }}</span>
               </span>
               <CspButton
-                variant="secondary"
+                variant="tertiary"
                 size="sm"
                 icon="ri:eye-line"
                 is-icon-left
-                label="Aperçu"
-                :aria-label="`Aperçu : ${document.type}`"
+                label="Voir"
+                :aria-label="`Voir : ${document.type}`"
                 @click="apercu = document"
               />
             </template>

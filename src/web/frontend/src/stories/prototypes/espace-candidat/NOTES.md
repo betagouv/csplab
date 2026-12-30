@@ -11,6 +11,31 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Harmonie entre les pages, inventaire des composants (30 décembre 2026)
+
+Demande d'Alice : « une vraie harmonie entre les pages », mêmes boutons sur les mêmes structures,
+et savoir quels composants ont été créés.
+
+- Nouveau `shared/EnTetePage.vue` : titre, introduction et action de page facultative, posé sur
+  Suivi des opportunités, Recherches sauvegardées, Outils de carrière et Profil. Mêmes tailles
+  (titre 28 puis 32 px, introduction 16 puis 14 px), même position, 24 px avant le contenu.
+  Action de page : un seul style, bouton secondaire taille moyenne avec icône à gauche
+  (« Trouver une offre » était tertiaire grand format, « Créer une recherche » secondaire).
+- Voir un document : bouton tertiaire « Voir » avec l'œil partout (le récapitulatif avait
+  « Aperçu » en secondaire, l'onglet Documents « Voir » en tertiaire).
+- Laissé tel quel, structure différente : « Nouveau message » en icône seule dans la liste des
+  conversations sur ordinateur, avec libellé dans l'onglet Messages sur téléphone.
+
+Composants du design system modifiés par ce prototype : `CspBadge` seulement (option `withIcon`).
+Composants propres au prototype (dossier `shared/`), aucun n'est encore dans le design system :
+bandeau Prototype (BasculeBarre), en-tête de page (EnTetePage), en-tête du site (EnTeteCandidat,
+CandidateHeader), menu du bas (MenuBasMobile), colonne de l'accueil connecté (ColonneEspace),
+liste de liens (ListeLiens), carte d'opportunité (CarteOpportunite), encart conversations
+(EncartConversations), indicateurs d'étapes DSFR (EtapesDsfr, IndicateurEtapesDsfr), formulaire
+de candidature (FormulaireCandidature, QuestionsQualification, FileDropzone, FranceConnectButton),
+offre, documents et messagerie de la candidature (OffreCandidature, DocumentsCandidature,
+MessagerieCandidature, ApercuConversation, FilMessages, RedactionMessage).
+
 ## Accueil connecté en deux colonnes, sur ordinateur (30 décembre 2026)
 
 Sur le modèle de LinkedIn (capture partagée par Alice) et de sa maquette « Accueil espace

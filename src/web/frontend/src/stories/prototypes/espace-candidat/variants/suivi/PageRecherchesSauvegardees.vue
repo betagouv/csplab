@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspTag from '@/components/base/CspTag/CspTag.vue'
+import EnTetePage from '../../shared/EnTetePage.vue'
 
 // Recherches sauvegardées (Alice, 30/12/2026) : rubrique de l'accueil connecté sur ordinateur,
 // onglet du menu du bas sur téléphone. Contenu fictif ; la création et la modification des
@@ -13,20 +14,11 @@ const RECHERCHES = [
 
 <template>
   <div class="recherches">
-    <div class="recherches__titre-ligne">
-      <h1 class="recherches__titre">
-        Recherches sauvegardées
-      </h1>
-      <CspButton
-        variant="secondary"
-        icon="ri:add-line"
-        is-icon-left
-        label="Créer une recherche"
-      />
-    </div>
-    <p class="recherches__intro">
-      Retrouvez vos recherches et recevez une alerte quand de nouvelles offres correspondent.
-    </p>
+    <EnTetePage
+      titre="Recherches sauvegardées"
+      introduction="Retrouvez vos recherches et recevez une alerte quand de nouvelles offres correspondent."
+      :action="{ label: 'Créer une recherche', icon: 'ri:add-line' }"
+    />
 
     <ul class="recherches__liste">
       <li
@@ -70,7 +62,6 @@ const RECHERCHES = [
 </template>
 
 <style scoped lang="scss">
-// Titres et introductions alignés sur « Suivi des opportunités » (Alice, 30/12/2026).
 @use '@/styles/breakpoints' as bp;
 
 .recherches {
@@ -79,35 +70,11 @@ const RECHERCHES = [
   gap: var(--csp-space-2);
 }
 
-.recherches__titre-ligne {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--csp-space-4);
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-top: var(--csp-space-4);
-}
-
-.recherches__titre {
-  margin: 0;
-  font-size: var(--csp-font-size-2xl);
-  font-weight: var(--csp-font-weight-bold);
-  line-height: 2.25rem;
-  color: var(--text-title-grey);
-}
-
-.recherches__intro {
-  margin: 0 0 var(--csp-space-4);
-  font-size: var(--csp-font-size-md);
-  line-height: 1.5rem;
-  color: var(--text-mention-grey);
-}
-
 .recherches__liste {
   display: flex;
   flex-direction: column;
   gap: var(--csp-space-4);
-  margin: 0;
+  margin: var(--csp-space-4) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -148,19 +115,6 @@ const RECHERCHES = [
 }
 
 @include bp.from(bp.$md) {
-  .recherches__titre-ligne {
-    margin-top: var(--csp-space-1);
-  }
-
-  .recherches__titre {
-    font-size: 2rem;
-    line-height: 2.5rem;
-  }
-
-  .recherches__intro {
-    font-size: var(--csp-font-size-base);
-  }
-
   .recherches__carte {
     flex-direction: row;
     align-items: center;

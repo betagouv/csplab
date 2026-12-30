@@ -2,19 +2,22 @@
 import type { CategorieId, Opportunite } from '../../data/suiviMock'
 import type { CspTabItem } from '@/components/base/CspTabs/CspTabs.vue'
 import { computed, ref } from 'vue'
-import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspEmptyState from '@/components/base/CspEmptyState/CspEmptyState.vue'
 import CspSelect from '@/components/base/CspSelect/CspSelect.vue'
 import CspTabs from '@/components/base/CspTabs/CspTabs.vue'
 import CspTabsList from '@/components/base/CspTabs/CspTabsList.vue'
 import CspTabsPanels from '@/components/base/CspTabs/CspTabsPanels.vue'
+import { useMediaQuery } from '@/composables/ui/useMediaQuery'
 import { categories, nbNonLues, opportunites } from '../../data/suiviMock'
+import EnTetePage from '../../shared/EnTetePage.vue'
 import CarteOpportunite from '../../shared/suivi/CarteOpportunite.vue'
 import EncartConversations from '../../shared/suivi/EncartConversations.vue'
 
 const emit = defineEmits<{ ouvrir: [id: string, onglet: 'offre' | 'messages'] }>()
 
 const TITRE = 'Suivi des opportunités'
+// « Trouver une offre » sur ordinateur ; sur téléphone, la recherche est dans le menu du bas.
+const ordinateur = useMediaQuery('(width >= 48em)')
 
 function dansCategorie(id: CategorieId) {
   const statuts = categories.find(c => c.id === id)?.statuts ?? []
@@ -58,20 +61,11 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 <template>
   <div class="suivi">
     <!-- Le suivi des opportunités est l'accueil de l'espace candidat : pas de fil d'Ariane (Alice, 19/12/2026). -->
-    <div class="suivi__titre-ligne">
-      <h1 class="suivi__titre">
-        {{ TITRE }}
-      </h1>
-      <CspButton
-        class="suivi__trouver"
-        variant="tertiary"
-        size="lg"
-        label="Trouver une offre"
-      />
-    </div>
-    <p class="suivi__intro">
-      Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs.
-    </p>
+    <EnTetePage
+      :titre="TITRE"
+      introduction="Suivez l’avancement de vos candidatures en temps réel, triez les offres qui vous intéressent et échangez avec les recruteurs."
+      :action="ordinateur ? { label: 'Trouver une offre', icon: 'ri:search-line' } : undefined"
+    />
 
     <EncartConversations
       class="suivi__encart"
@@ -125,33 +119,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 <style scoped lang="scss">
 @use '@/styles/breakpoints' as bp;
 
-.suivi__titre-ligne {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--csp-space-4);
-  margin-top: var(--csp-space-4);
-}
-
-.suivi__titre {
-  margin: 0;
-  font-size: var(--csp-font-size-2xl);
-  font-weight: var(--csp-font-weight-bold);
-  line-height: 2.25rem;
-  color: var(--text-title-grey);
-}
-
-.suivi__trouver {
-  display: none;
-}
-
-.suivi__intro {
-  margin: var(--csp-space-1) 0 0;
-  font-size: var(--csp-font-size-md);
-  line-height: 1.5rem;
-  color: var(--text-mention-grey);
-}
-
 .suivi__encart {
   margin-top: var(--csp-space-6);
 }
@@ -201,23 +168,6 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
 }
 
 @include bp.from(bp.$md) {
-  .suivi__titre-ligne {
-    margin-top: var(--csp-space-1);
-  }
-
-  .suivi__titre {
-    font-size: 2rem;
-    line-height: 2.5rem;
-  }
-
-  .suivi .suivi__trouver {
-    display: inline-flex;
-  }
-
-  .suivi__intro {
-    font-size: var(--csp-font-size-base);
-  }
-
   .suivi__liste-onglets {
     margin: 0;
   }
