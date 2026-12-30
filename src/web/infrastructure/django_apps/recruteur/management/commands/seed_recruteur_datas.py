@@ -18,7 +18,10 @@ class Command(BaseCommand):
             "--force",
             action="store_true",
             default=False,
-            help=("Supprime les données existantes et reseed depuis zéro. "),
+            help=(
+                "Supprime les données du seed et les recrée. "
+                "Refusé si ses organismes portent d'autres données."
+            ),
         )
 
     def handle(self, *args, **options):
@@ -28,6 +31,13 @@ class Command(BaseCommand):
         context = seed_recruteur_datas(force=force)
         if context["status"] == "production":
             raise CommandError("Seed refusé en production (SCALEWAY_ENV=prod).")
+        if context["status"] == "foreign_data":
+            raise CommandError(
+                "Seed refusé : les organismes du seed portent "
+                f"{context['nb_recrutements']} recrutement(s) et "
+                f"{context['nb_agents']} agent(s) qui ne viennent pas du seed. "
+                "En local, repartir d'une base vide : mise run web:db:reset"
+            )
         if context.get("status") == "already_seeded":
             self.logger.warning("⚠️  Data already seeded, skipping.")
         else:

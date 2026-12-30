@@ -6,6 +6,7 @@ import pytest
 from django.contrib.auth import authenticate
 from django.core.management import CommandError, call_command
 from django.db import models
+from django.utils import timezone
 
 from domain.candidate.value_objects.statut_candidature import StatutCandidature
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
@@ -17,15 +18,37 @@ from infrastructure.django_apps.messagerie.models import (
     MessageDocumentModel,
     MessageModel,
 )
-from infrastructure.django_apps.users.models import UserModel
+from infrastructure.django_apps.recruteur.models.organisme import (
+    OrganismeAgentModel,
+    OrganismeModel,
+)
+from infrastructure.django_apps.recruteur.models.recrutement import RecrutementModel
+from infrastructure.django_apps.referentiel.models.metier import MetierModel
+from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.users.models import ProfilAgentModel, UserModel
+from infrastructure.factories.candidate.candidature_django_factory import (
+    create_recrutement_with_candidature,
+)
+from infrastructure.factories.identite.organisme_django_factory import (
+    OrganismeAgentDjangoFactory,
+)
 from infrastructure.factories.identite.utilisateur_django_factory import (
     UtilisateurDjangoFactory,
+)
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementAgentDjangoFactory,
+    RecrutementDjangoFactory,
+)
+from infrastructure.factories.referentiel.metier_django_factory import (
+    MetierDjangoFactory,
 )
 from infrastructure.factories.seed_recruteur_datas import (
     _ADMIN_SPEC,
     _AGENTS_SPECS,
     _CANDIDATS_SPECS,
     _CONVERSATIONS_SPECS,
+    _OFFRES_ACTIVES_SPECS,
+    _ORGANISME_SIRET,
     seed_recruteur_datas,
 )
 
@@ -34,6 +57,25 @@ SEED_EMAILS = [
     _ADMIN_SPEC["email"],
     _CANDIDATS_SPECS[0]["email"],
 ]
+
+
+def _seed_organisme() -> OrganismeModel:
+    return OrganismeModel.objects.get(siret=_ORGANISME_SIRET)
+
+
+def _state() -> dict[str, set]:
+    return {
+        model.__name__: set(model.objects.values_list("pk", flat=True))
+        for model in (
+            CandidatureModel,
+            MetierModel,
+            OfferModel,
+            OrganismeAgentModel,
+            RecrutementModel,
+            SourceModel,
+            UserModel,
+        )
+    }
 
 
 class TestSeedRecruteurDatas:
@@ -122,3 +164,98 @@ class TestSeedRecruteurDatas:
             UUID("00000000-0000-0000-0000-0000000000a1"),
             UUID("00000000-0000-0000-0000-0000000000a2"),
         }
+
+    def test_reseed_refuses_an_organisme_with_another_recrutement(self, db):
+        seed_recruteur_datas()
+        RecrutementDjangoFactory(organisme=_seed_organisme())
+        before = _state()
+
+        with pytest.raises(
+            CommandError, match=r"1 recrutement\(s\) et 0 agent"
+        ) as error:
+            call_command("seed_recruteur_datas", "--force")
+
+        assert "mise run web:db:reset" in str(error.value)
+        assert _state() == before
+
+    def test_reseed_refuses_an_organisme_with_another_agent(self, db):
+        seed_recruteur_datas()
+        liaison = OrganismeAgentDjangoFactory(organisme=_seed_organisme())
+        before = _state()
+
+        with pytest.raises(
+            CommandError, match=r"0 recrutement\(s\) et 1 agent"
+        ) as error:
+            call_command("seed_recruteur_datas", "--force")
+
+        assert liaison.agent.utilisateur.email not in str(error.value)
+        assert _state() == before
+
+    def test_reseed_ignores_revoked_agents(self, db):
+        seed_recruteur_datas()
+        OrganismeAgentDjangoFactory(
+            organisme=_seed_organisme(), date_revocation=timezone.now()
+        )
+
+        assert seed_recruteur_datas(force=True)["status"] == "seeded"
+
+    def test_failed_deletion_changes_nothing(self, db):
+        seed_recruteur_datas()
+        agent = ProfilAgentModel.objects.get(
+            utilisateur__email=_AGENTS_SPECS[0]["email"]
+        )
+        RecrutementAgentDjangoFactory(agent=agent)
+        before = _state()
+
+        with pytest.raises(models.ProtectedError):
+            seed_recruteur_datas(force=True)
+
+        assert _state() == before
+
+    def test_failed_creation_changes_nothing(self, db, monkeypatch, tmp_path):
+        seed_recruteur_datas()
+        before = _state()
+        monkeypatch.setattr(
+            "infrastructure.factories.seed_recruteur_datas._SEED_CV",
+            tmp_path / "missing.pdf",
+        )
+
+        with pytest.raises(FileNotFoundError):
+            seed_recruteur_datas(force=True)
+
+        assert _state() == before
+
+    def test_reseed_keeps_an_offre_with_the_same_reference(self, db):
+        seed_recruteur_datas()
+        recrutement, candidature = create_recrutement_with_candidature(
+            offre__reference=_OFFRES_ACTIVES_SPECS[0]["reference"]
+        )
+
+        seed_recruteur_datas(force=True)
+
+        assert OfferModel.objects.filter(pk=recrutement.pk).exists()
+        assert RecrutementModel.objects.filter(pk=recrutement.pk).exists()
+        assert CandidatureModel.objects.filter(pk=candidature.pk).exists()
+
+    def test_reseed_keeps_a_metier_with_the_same_code(self, db):
+        seed_recruteur_datas()
+        metier = MetierDjangoFactory(
+            offer_family_code="ERJUR001", libelle_long="Cadre juridique"
+        )
+
+        seed_recruteur_datas(force=True)
+
+        assert MetierModel.objects.filter(pk=metier.pk).exists()
+
+    def test_reseed_removes_offres_of_former_seeds(self, db):
+        seed_recruteur_datas()
+        # Former seeds gave this title another reference and each offer its own source.
+        former = RecrutementDjangoFactory(
+            organisme=_seed_organisme(),
+            offre__reference="REF-2025-006",
+            offre__title="Chargé de mission",
+        )
+
+        seed_recruteur_datas(force=True)
+
+        assert not OfferModel.objects.filter(pk=former.pk).exists()

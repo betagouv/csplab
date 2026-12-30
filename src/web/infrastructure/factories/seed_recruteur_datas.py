@@ -33,12 +33,16 @@ from infrastructure.django_apps.recruteur.models.note import NoteModel
 from infrastructure.django_apps.recruteur.models.organisme import (
     OrganismeAgentModel,
     OrganismeModel,
+    OrganismeQuerySet,
 )
 from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementModel,
 )
 from infrastructure.django_apps.referentiel.models.metier import MetierModel
-from infrastructure.django_apps.referentiel.models.offer import OfferModel
+from infrastructure.django_apps.referentiel.models.offer import (
+    OfferModel,
+    OfferQuerySet,
+)
 from infrastructure.django_apps.users.models import (
     ProfilAgentModel,
     ProfilCandidatModel,
@@ -128,7 +132,6 @@ _SOURCES_SPECS = {
     _SOURCE_BRIANCON_UUID: "seed-commune-briancon",
 }
 
-_ALL_SEED_ORGANISME_UUIDS = [spec["entity_id"] for spec in _ORGANISMES_SPECS]
 _ALL_SEED_ORGANISME_SIRETS = [spec["siret"] for spec in _ORGANISMES_SPECS]
 
 _AGENTS_SPECS = [
@@ -179,7 +182,18 @@ _ALL_SEED_EMAILS = [
     s["email"] for s in _AGENTS_SPECS + _CANDIDATS_SPECS + [_ADMIN_SPEC]
 ] + _LEGACY_CANDIDAT_EMAILS
 
-_SEED_METIER_OFFER_FAMILY_CODES = ["ERNUM001", "ERJUR001"]
+_METIERS_SPECS = [
+    {
+        "libelle_long": "Chargé de mission numérique",
+        "domaine_fonctionnel_code": "NUM",
+        "offer_family_code": "ERNUM001",
+    },
+    {
+        "libelle_long": "Juriste droit public",
+        "domaine_fonctionnel_code": "JUR",
+        "offer_family_code": "ERJUR001",
+    },
+]
 
 _OFFRES_ACTIVES_SPECS = [
     {
@@ -420,54 +434,81 @@ def delete_candidatures(candidature_ids: list[UUID]) -> None:
     CandidatureModel.objects.filter(id__in=candidature_ids).delete()
 
 
+def _seed_offres() -> OfferQuerySet:
+    specs = _OFFRES_ACTIVES_SPECS + _OFFRES_ARCHIVEES_SPECS + _OFFRES_BRIANCON_SPECS
+    # Not by source: former seeds gave each offer its own random source.
+    return OfferModel.objects.filter(
+        reference__in=[spec["reference"] for spec in specs],
+        title__in=[spec["title"] for spec in specs],
+    )
+
+
+def _seed_organismes() -> OrganismeQuerySet:
+    return OrganismeModel.objects.filter(siret__in=_ALL_SEED_ORGANISME_SIRETS)
+
+
+def _count_foreign_data() -> tuple[int, int]:
+    recrutements = RecrutementModel.objects.filter(
+        organisme__in=_seed_organismes()
+    ).exclude(offre__in=_seed_offres())
+    agents = (
+        OrganismeAgentModel.objects.active()
+        .filter(organisme__in=_seed_organismes())
+        .exclude(agent__utilisateur__email__in=_ALL_SEED_EMAILS)
+    )
+    return recrutements.count(), agents.values("agent_id").distinct().count()
+
+
 def _delete_seed_data() -> None:
     seed_usernames = list(
         UserModel.objects.filter(email__in=_ALL_SEED_EMAILS).values_list(
             "username", flat=True
         )
     )
-    seed_offer_specs = (
-        _OFFRES_ACTIVES_SPECS + _OFFRES_ARCHIVEES_SPECS + _OFFRES_BRIANCON_SPECS
-    )
-    seed_offer_references = [spec["reference"] for spec in seed_offer_specs]
 
     seed_candidature_ids = list(
         CandidatureModel.objects.filter(
             Q(candidat_id__in=seed_usernames)
-            | Q(etape__recrutement__offre__reference__in=seed_offer_references)
+            | Q(etape__recrutement__offre__in=_seed_offres())
         ).values_list("id", flat=True)
     )
     delete_candidatures(seed_candidature_ids)
 
-    seed_offre_ids = OfferModel.objects.filter(
-        reference__in=seed_offer_references
-    ).values_list("id", flat=True)
-    RecrutementModel.objects.filter(offre_id__in=seed_offre_ids).delete()  # type: ignore[attr-defined]
+    RecrutementModel.objects.filter(offre__in=_seed_offres()).delete()
 
-    OrganismeAgentModel.objects.filter(
-        organisme_id__in=_ALL_SEED_ORGANISME_UUIDS
-    ).delete()
+    OrganismeAgentModel.objects.filter(organisme__in=_seed_organismes()).delete()
     ProfilAgentModel.objects.filter(utilisateur_id__in=seed_usernames).delete()
     ProfilCandidatModel.objects.filter(utilisateur_id__in=seed_usernames).delete()
     UserModel.objects.filter(email__in=_ALL_SEED_EMAILS).delete()
 
-    OfferModel.objects.filter(reference__in=seed_offer_references).delete()
+    _seed_offres().delete()
     SourceModel.objects.filter(source_id__in=_SOURCES_SPECS).delete()
     MetierModel.objects.filter(
-        offer_family_code__in=_SEED_METIER_OFFER_FAMILY_CODES
+        offer_family_code__in=[spec["offer_family_code"] for spec in _METIERS_SPECS],
+        libelle_long__in=[spec["libelle_long"] for spec in _METIERS_SPECS],
     ).delete()
-    OrganismeModel.objects.filter(siret__in=_ALL_SEED_ORGANISME_SIRETS).delete()
+    _seed_organismes().delete()
 
 
 def seed_recruteur_datas(force: bool = False) -> dict:
     if os.environ.get("SCALEWAY_ENV") == "prod":
         return {"status": "production"}
-    if UserModel.objects.filter(email=_SEED_SENTINEL_EMAIL).exists():
+    already_seeded = UserModel.objects.filter(email=_SEED_SENTINEL_EMAIL).exists()
+    if already_seeded:
         if not force:
             return {"status": "already_seeded"}
-        _delete_seed_data()
+        nb_recrutements, nb_agents = _count_foreign_data()
+        if nb_recrutements or nb_agents:
+            return {
+                "status": "foreign_data",
+                "nb_recrutements": nb_recrutements,
+                "nb_agents": nb_agents,
+            }
 
     with transaction.atomic():
+        if already_seeded:
+            _delete_seed_data()
+
         # -------------------------------------------------------------- #
         # Organisme recruteur                                            #
         # -------------------------------------------------------------- #
@@ -487,16 +528,8 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # -------------------------------------------------------------- #
         # Métiers                                                        #
         # -------------------------------------------------------------- #
-        MetierDjangoFactory(
-            libelle_long="Chargé de mission numérique",
-            domaine_fonctionnel_code="NUM",
-            offer_family_code="ERNUM001",
-        )
-        MetierDjangoFactory(
-            libelle_long="Juriste droit public",
-            domaine_fonctionnel_code="JUR",
-            offer_family_code="ERJUR001",
-        )
+        for metier_spec in _METIERS_SPECS:
+            MetierDjangoFactory(**metier_spec)
 
         # -------------------------------------------------------------- #
         # Agents / recruteurs                                            #
