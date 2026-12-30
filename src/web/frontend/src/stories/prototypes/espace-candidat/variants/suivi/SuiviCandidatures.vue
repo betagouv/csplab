@@ -44,8 +44,12 @@ const totalNonLues = computed(() => dansCategorie('toutes').reduce((total, o) =>
 
 // L'encart trie la liste par conversations non lues, au lieu d'une vue filtrée qui n'existe pas
 // dans l'application, faute de filtres (Alice, 30/12/2026).
+// Filtre « Conversations non lues » du téléphone (Alice, 30/12/2026).
+const seulementNonLues = ref(false)
+
 function voirNonLues() {
   onglet.value = 'toutes'
+  seulementNonLues.value = false
   tri.value = 'non_lues'
 }
 
@@ -53,22 +57,36 @@ const parDate = (a: Opportunite, b: Opportunite) => b.derniereActivite.getTime()
 const nonLue = (o: Opportunite) => Number(nbNonLues(o) > 0)
 
 const resultats = computed(() => {
-  const liste = dansCategorie(onglet.value)
+  const liste = dansCategorie(onglet.value).filter(o => !seulementNonLues.value || nbNonLues(o) > 0)
   return liste.sort((a, b) => tri.value === 'non_lues' ? nonLue(b) - nonLue(a) || parDate(a, b) : parDate(a, b))
 })
 
 // Téléphone (Alice, 30/12/2026) : pas d'onglets ni de puces ; un bouton « Filtrer », sans filtre par
 // défaut et liste triée par date, ouvre le choix Sauvegardées, Envoyées, etc. L'encart des
 // conversations non lues reste la redirection vers les non lues.
+const nbAvecNonLues = computed(() => dansCategorie('toutes').filter(o => nbNonLues(o) > 0).length)
+const filtreActif = computed(() => onglet.value !== 'toutes' || seulementNonLues.value)
 const menuFiltre = computed(() => [{
-  items: onglets.value.map(o => ({
-    label: o.label,
-    icon: onglet.value === o.value ? 'ri:check-line' : undefined,
-    onSelect: () => {
-      onglet.value = o.value
-      tri.value = 'recentes'
+  items: [
+    ...onglets.value.map(o => ({
+      label: o.label,
+      icon: !seulementNonLues.value && onglet.value === o.value ? 'ri:check-line' : undefined,
+      onSelect: () => {
+        onglet.value = o.value
+        seulementNonLues.value = false
+        tri.value = 'recentes'
+      },
+    })),
+    {
+      label: `Conversations non lues (${nbAvecNonLues.value})`,
+      icon: seulementNonLues.value ? 'ri:check-line' : undefined,
+      onSelect: () => {
+        onglet.value = 'toutes'
+        seulementNonLues.value = true
+        tri.value = 'recentes'
+      },
     },
-  })),
+  ],
 }])
 
 const total = computed(() => `${resultats.value.length} ${resultats.value.length > 1 ? 'opportunités' : 'opportunité'}`)
@@ -109,7 +127,7 @@ const total = computed(() => `${resultats.value.length} ${resultats.value.length
                 size="sm"
                 icon="ri:filter-3-line"
                 is-icon-left
-                :label="onglet === 'toutes' ? 'Filtrer' : 'Filtrer (1)'"
+                :label="filtreActif ? 'Filtrer (1)' : 'Filtrer'"
               />
             </template>
           </CspDropdownMenu>
