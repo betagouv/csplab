@@ -11,6 +11,13 @@ Options ouvertes : reprise des parcours téléphone en mobile first (prochaine �
 Sujet : expérience candidat (découverte d'offre → candidature → suivi), pensée à part de l'ATS
 recruteur — pas une simple vue "candidat" du même outil.
 
+## Bascule hors de Storybook, bouton « Réinitialiser » (30 décembre 2026)
+
+- Écran ouvert seul (hors de Storybook) : « Téléphone » rouvre l'écran dans Storybook, seul à
+  appliquer la taille téléphone. Avant, l'écran changeait mais restait en pleine largeur.
+- Bouton « Réinitialiser » dans le bandeau : recharge l'écran, qui repart de son état de départ
+  (déconnecté pour le proto complet, données du suivi d'origine).
+
 ## Menu du bas sur téléphone, sans en-tête (30 décembre 2026)
 
 - Menu du bas réduit à 4 entrées, toutes cliquables (`MenuBasMobile.vue`, prop `actif`, événement

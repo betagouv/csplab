@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspSegmentedControl from '@/components/base/CspSegmentedControl/CspSegmentedControl.vue'
 
 // Bandeau Ordinateur / Téléphone en haut de chaque écran du prototype (Alice, 30/12/2026) : il ouvre
@@ -36,9 +37,15 @@ function basculer(cible: Appareil) {
     window.top.location.href = url.toString()
     return
   }
-  const url = new URL(window.location.href)
-  url.searchParams.set('id', id)
-  window.location.href = url.toString()
+  // Écran ouvert seul, hors de Storybook (Alice, 30/12/2026) : la taille téléphone n'y est pas
+  // appliquée, donc on rouvre l'écran dans Storybook.
+  window.location.href = `${window.location.origin}/?path=/story/${encodeURIComponent(id)}`
+}
+
+// « Réinitialiser » (Alice, 30/12/2026) : recharge l'écran, qui repart de son état de départ
+// (déconnecté pour le proto complet, données du suivi d'origine).
+function reinitialiser() {
+  window.location.reload()
 }
 </script>
 
@@ -55,12 +62,24 @@ function basculer(cible: Appareil) {
       :options="options"
       @update:model-value="basculer"
     />
+    <CspButton
+      variant="tertiary-no-outline"
+      size="sm"
+      label="Réinitialiser"
+      icon="ri:refresh-line"
+      is-icon-left
+      title="Remettre le prototype comme au départ"
+      @click="reinitialiser"
+    />
   </div>
 </template>
 
 <style scoped lang="scss">
 .bascule-barre {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--csp-space-2) var(--csp-space-4);
+  align-items: center;
   justify-content: center;
   padding: var(--csp-space-2) var(--csp-space-4);
   border-bottom: 1px solid var(--border-default-grey);
