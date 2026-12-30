@@ -159,6 +159,7 @@ INSTALLED_APPS = [
     "presentation.ats",
     "presentation.commons",
     "presentation.notifications",
+    "presentation.editorial",
 ]
 
 MIDDLEWARE = [
