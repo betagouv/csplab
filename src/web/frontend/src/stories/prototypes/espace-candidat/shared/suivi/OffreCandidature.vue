@@ -45,7 +45,11 @@ const meta = computed<CspMetaItem[]>(() => [
           label="Voir l’offre sur Choisir le service public"
         />
       </div>
-      <CspMetaList :items="meta" />
+      <!-- Téléphone : une donnée par ligne (Alice, 30/12/2026). -->
+      <CspMetaList
+        :items="meta"
+        :layout="ordinateur ? 'inline' : 'stacked'"
+      />
     </header>
 
     <CspSeparator v-if="ordinateur" />

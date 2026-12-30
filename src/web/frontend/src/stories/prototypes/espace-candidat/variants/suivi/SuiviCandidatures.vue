@@ -47,10 +47,12 @@ const totalNonLues = computed(() => dansCategorie('toutes').reduce((total, o) =>
 // Filtre « Conversations non lues » du téléphone (Alice, 30/12/2026).
 const seulementNonLues = ref(false)
 
+// Sur téléphone, l'encart applique le filtre « Conversations non lues » ; sur ordinateur, il trie
+// la liste par non lues (Alice, 30/12/2026).
 function voirNonLues() {
   onglet.value = 'toutes'
-  seulementNonLues.value = false
-  tri.value = 'non_lues'
+  seulementNonLues.value = !ordinateur.value
+  tri.value = ordinateur.value ? 'non_lues' : 'recentes'
 }
 
 const parDate = (a: Opportunite, b: Opportunite) => b.derniereActivite.getTime() - a.derniereActivite.getTime()

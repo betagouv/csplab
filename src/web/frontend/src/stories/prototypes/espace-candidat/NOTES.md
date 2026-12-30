@@ -18,8 +18,8 @@ recruteur — pas une simple vue "candidat" du même outil.
 Retours d'Alice sur la version allégée :
 
 - L'encart « Vous avez N conversations non lues » revient (il sert de redirection vers les non lues).
-- Plus de puces ni de « Trier » : un bouton « Filtrer » (`CspDropdownMenu`). Par défaut aucun filtre et tri par date ; le menu propose Sauvegardées, Envoyées, etc. Premier choix « Toutes (7) ». Filtre actif : seul le bouton le dit (« Filtrer (1) ») ; la ligne garde « N opportunités » sans répéter le filtre (Alice : ça prend trop de place). Dernier choix du menu : « Conversations non lues (N) », qui ne garde que les opportunités avec un message non lu.
-- Détail de candidature : l'indicateur d'étapes n'a pas de format mobile dans le DSFR ; sur téléphone il est retiré et le badge d'état revient sous le titre. Sous le badge, seulement « Candidature déposée le … » ; l'employeur passe dans l'onglet Offre, avec le lieu et la date limite. Ordinateur inchangé.
+- Plus de puces ni de « Trier » : un bouton « Filtrer » (`CspDropdownMenu`). Par défaut aucun filtre et tri par date ; le menu propose Sauvegardées, Envoyées, etc. Premier choix « Toutes (7) ». Filtre actif : seul le bouton le dit (« Filtrer (1) ») ; la ligne garde « N opportunités » sans répéter le filtre (Alice : ça prend trop de place). Dernier choix du menu : « Conversations non lues (N) », qui ne garde que les opportunités avec un message non lu. Sur téléphone, l'encart « Vous avez N conversations non lues » applique ce filtre (sur ordinateur, il trie toujours par non lues).
+- Détail de candidature : l'indicateur d'étapes n'a pas de format mobile dans le DSFR ; sur téléphone il est retiré et le badge d'état revient sous le titre. Sous le badge, seulement « Candidature déposée le … » ; l'employeur passe dans l'onglet Offre, avec le lieu et la date limite. Sur téléphone, ces informations sont une par ligne. Ordinateur inchangé.
 ## 30/12/2026 — Suivi, candidature et offre allégés sur téléphone
 
 Demande d'Alice : les pages de suivi et d'offre « font très chargées et pas très mobile first ». Sur ordinateur, rien ne change.
