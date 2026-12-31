@@ -1,3 +1,4 @@
+import logging
 import secrets
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from django.core.management import CommandError, call_command
 from django.db import models
 from django.utils import timezone
 
+from config.logger_names import LoggerName
 from domain.candidate.value_objects.statut_candidature import StatutCandidature
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
@@ -78,6 +80,20 @@ def _state() -> dict[str, set]:
     }
 
 
+@pytest.fixture(name="seed_output")
+def seed_output_fixture(caplog, capsys):
+    logger = logging.getLogger(LoggerName.RECRUTEUR.value)
+    caplog.set_level(logging.INFO, logger=logger.name)
+    logger.addHandler(caplog.handler)
+
+    def read() -> str:
+        captured = capsys.readouterr()
+        return caplog.text + captured.out + captured.err
+
+    yield read
+    logger.removeHandler(caplog.handler)
+
+
 class TestSeedRecruteurDatas:
     def test_refuses_to_run_in_production(self, db, monkeypatch):
         seed_recruteur_datas()
@@ -95,24 +111,38 @@ class TestSeedRecruteurDatas:
         assert ids_after == ids_before
         assert len(ids_before) == len(SEED_EMAILS)
 
-    def test_accounts_log_in_with_the_configured_password(self, db, monkeypatch):
+    def test_configured_password_opens_accounts_and_stays_hidden(
+        self, db, monkeypatch, seed_output
+    ):
         password = secrets.token_urlsafe()
         monkeypatch.setenv("SEED_USER_PASSWORD", password)
 
-        seed_recruteur_datas()
+        call_command("seed", "base")
 
         for email in SEED_EMAILS:
             assert authenticate(username=email, password=password) is not None, email
+        output = seed_output()
+        assert "mot de passe défini par SEED_USER_PASSWORD" in output
+        assert "aléatoire" not in output
+        assert password not in output
 
-    def test_accounts_log_in_with_the_generated_password(self, db, monkeypatch):
+    def test_generated_password_opens_accounts_and_stays_hidden(
+        self, db, monkeypatch, seed_output
+    ):
+        password = secrets.token_urlsafe()
         monkeypatch.delenv("SEED_USER_PASSWORD", raising=False)
+        monkeypatch.setattr(secrets, "token_urlsafe", lambda _: password)
 
-        context = seed_recruteur_datas()
+        call_command("seed", "base")
 
-        user = authenticate(
-            username=_AGENTS_SPECS[0]["email"], password=context["seed_password"]
+        for email in SEED_EMAILS:
+            assert authenticate(username=email, password=password) is not None, email
+        output = seed_output()
+        assert "mot de passe aléatoire, non affiché" in output
+        assert (
+            "définir SEED_USER_PASSWORD puis relancer « seed base --force »" in output
         )
-        assert user is not None
+        assert password not in output
 
     def test_submitted_candidatures_carry_a_pdf_cv_and_survive_a_reseed(self, db):
         seed_recruteur_datas()

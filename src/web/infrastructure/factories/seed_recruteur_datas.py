@@ -393,10 +393,9 @@ def seed_recruteur_datas(force: bool = False) -> dict:
         # -------------------------------------------------------------- #
         # Agents / recruteurs                                            #
         # -------------------------------------------------------------- #
-        # Mot de passe généré à chaque seed (visible dans les logs de déploiement)
-        seed_password = os.environ.get("SEED_USER_PASSWORD") or secrets.token_urlsafe(
-            16
-        )
+        # Sans SEED_USER_PASSWORD, mot de passe aléatoire, jamais affiché
+        configured_password = os.environ.get("SEED_USER_PASSWORD")
+        seed_password = configured_password or secrets.token_urlsafe(16)
         agents = {
             spec["prenom"]: AgentDjangoFactory(
                 utilisateur__first_name=spec["prenom"],
@@ -615,6 +614,6 @@ def seed_recruteur_datas(force: bool = False) -> dict:
             "nb_sources": len(sources),
             "nb_recrutements": len(recrutements),
             "nb_conversations": len(_CONVERSATIONS_SPECS),
-            "seed_password": seed_password,
+            "mot_de_passe_configure": bool(configured_password),
             "admin_email": admin.email,
         }

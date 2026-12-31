@@ -13,6 +13,7 @@
 
 - `mise run web:seed` charge un jeu de démonstration de l'espace recruteur, s'il est absent. `mise run web:seed -- --force` le supprime et le recrée, et `mise run web:db:reset` recrée toute la base avec ce jeu.
 - `mise run web:seed:volume` y ajoute plusieurs centaines de candidatures, pour essayer la pagination, les filtres et le défilement du kanban.
+- Les comptes créés par `web:seed` ont le mot de passe de `SEED_USER_PASSWORD`, à définir dans `env.d/web`. Sans cette variable, il est aléatoire et n'est pas affiché : pour se connecter avec un de ces comptes, la définir puis lancer `mise run web:seed -- --force`.
 - `mise run web:db:restore -- --from demo` remplace la base par la dernière sauvegarde de la démo. Avec `--from prod`, elle contient des données personnelles de candidats.
 - Sans `--from`, la même tâche reprend la sauvegarde la plus récente de `dumps/web/`, ou le fichier donné après `--`.
 

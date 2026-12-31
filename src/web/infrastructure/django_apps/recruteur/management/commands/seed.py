@@ -141,15 +141,23 @@ class Command(BaseCommand):
             return
         logger.info(
             "✅ Seed terminé : %s offres actives, %s archivées, "
-            "%s candidats, %s agents, %s conversations. "
-            "Mot de passe des comptes seed : %s",
+            "%s candidats, %s agents, %s conversations.",
             context["nb_offres_actives"],
             context["nb_offres_archivees"],
             context["nb_candidats"],
             context["nb_agents"],
             context["nb_conversations"],
-            context["seed_password"],
         )
+        if context["mot_de_passe_configure"]:
+            logger.info(
+                "Les comptes du seed ont le mot de passe défini par SEED_USER_PASSWORD."
+            )
+        else:
+            logger.info(
+                "Les comptes du seed ont un mot de passe aléatoire, non affiché. "
+                "Pour se connecter avec l'un d'eux, définir SEED_USER_PASSWORD "
+                "puis relancer « seed base --force »."
+            )
 
     def _seed_volume(self, options):
         context = seed_recruteur_volume(force=options["force"])
