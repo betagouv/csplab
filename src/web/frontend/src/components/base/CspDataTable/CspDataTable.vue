@@ -358,9 +358,11 @@ function onActivate(id: string): void {
               class="csp-table__empty"
               :colspan="colspan"
             >
-              <slot name="empty">
-                {{ emptyLabel }}
-              </slot>
+              <div class="csp-table__empty-content">
+                <slot name="empty">
+                  {{ emptyLabel }}
+                </slot>
+              </div>
             </td>
           </tr>
 
@@ -470,6 +472,7 @@ function onActivate(id: string): void {
   position: relative;
   width: 100%;
   overflow-x: auto;
+  container-type: inline-size;
 
   &:focus-visible {
     outline: 2px solid var(--csp-focus-ring-color);
@@ -614,6 +617,14 @@ function onActivate(id: string): void {
 }
 
 .csp-table__empty {
+  padding: 0;
+}
+
+.csp-table__empty-content {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100cqi;
   padding: var(--csp-space-8) var(--csp-space-3);
   text-align: center;
   color: var(--text-mention-grey);

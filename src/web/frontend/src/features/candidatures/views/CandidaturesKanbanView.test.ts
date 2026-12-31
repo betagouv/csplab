@@ -96,6 +96,31 @@ describe('candidaturesKanbanView', () => {
     expect(screen.getByRole('link', { name: 'Bruno Martin' })).toBeInTheDocument()
   })
 
+  it('keeps the empty columns and offers to reset the filters when no candidature matches', async () => {
+    const user = setupUser()
+    await renderKanbanPage()
+    await screen.findByRole('link', { name: 'Alice Dupont' })
+    const search = await screen.findByRole('searchbox', { name: 'Rechercher un candidat' })
+    await user.type(search, 'Zoé{Enter}')
+
+    expect(await screen.findByText('Aucune candidature ne correspond à vos filtres.', { selector: ':not([role=status])' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Réception des candidatures/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Réinitialiser les filtres' }))
+
+    expect(await screen.findByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(screen.queryByText('Aucune candidature ne correspond à vos filtres.')).not.toBeInTheDocument()
+    expect(search).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus()
+  })
+
+  it('shows no reset when the recrutement has no candidature', async () => {
+    server.use(candidatureListe({ ...CANDIDATURE_LISTE, count: 0, results: [] }))
+    await renderKanbanPage()
+
+    expect(await screen.findByText('0 candidature')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réinitialiser les filtres' })).not.toBeInTheDocument()
+  })
+
   it('clears the search when another recrutement opens', async () => {
     const user = setupUser()
     const { router } = await renderKanbanPage()

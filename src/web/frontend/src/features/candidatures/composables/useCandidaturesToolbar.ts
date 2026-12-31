@@ -20,6 +20,8 @@ type ToolbarSource = () => Partial<CandidaturesToolbarState>
 interface CandidaturesToolbarContext {
   state: ComputedRef<CandidaturesToolbarState>
   register: (source: ToolbarSource) => () => void
+  focusFiltersButton: () => void
+  registerFiltersButtonFocus: (focus: () => void) => void
 }
 
 const KEY: InjectionKey<CandidaturesToolbarContext> = Symbol('candidatures-toolbar')
@@ -44,7 +46,16 @@ export function provideCandidaturesToolbar(): void {
     }
   }
 
-  provide(KEY, { state, register })
+  let focusButton: (() => void) | null = null
+
+  provide(KEY, {
+    state,
+    register,
+    focusFiltersButton: () => focusButton?.(),
+    registerFiltersButtonFocus: (focus) => {
+      focusButton = focus
+    },
+  })
 }
 
 function injectContext(): CandidaturesToolbarContext {
@@ -57,6 +68,14 @@ function injectContext(): CandidaturesToolbarContext {
 
 export function useCandidaturesToolbar(): ComputedRef<CandidaturesToolbarState> {
   return injectContext().state
+}
+
+export function useFiltersButtonFocus(): () => void {
+  return injectContext().focusFiltersButton
+}
+
+export function registerFiltersButtonFocus(focus: () => void): void {
+  injectContext().registerFiltersButtonFocus(focus)
 }
 
 export function publishCandidaturesToolbar(source: ToolbarSource): void {

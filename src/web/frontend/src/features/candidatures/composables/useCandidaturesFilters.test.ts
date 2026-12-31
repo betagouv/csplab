@@ -122,13 +122,16 @@ describe('useCandidaturesFilters', () => {
     ])
   })
 
-  it('filters kanban columns and liste rows by etape once applied', () => {
+  it('empties the other kanban columns and filters liste rows by etape once applied', () => {
     const { filters } = setup()
     filters.draft.etapes = [ETAPE_PRESELECTION]
-    expect(filters.filterEtapes(makeEtapes())).toHaveLength(2)
+    expect(filters.filterEtapes(makeEtapes()).map(e => e.candidatures.length)).toEqual([2, 1])
 
     filters.apply()
-    expect(filters.filterEtapes(makeEtapes()).map(e => e.nom)).toEqual(['Présélection'])
+    expect(filters.filterEtapes(makeEtapes()).map(e => [e.nom, e.candidatures.length])).toEqual([
+      ['Réception des candidatures', 0],
+      ['Présélection', 1],
+    ])
     expect(filters.filterCandidatures(makeListe().results).map(c => c.candidat.nom)).toEqual(['Bernard'])
     expect(filters.activeFiltersCount.value).toBe(1)
   })
@@ -150,7 +153,7 @@ describe('useCandidaturesFilters', () => {
 
     filters.reset()
 
-    expect(filters.filterEtapes(makeEtapes())).toHaveLength(2)
+    expect(filters.filterEtapes(makeEtapes()).map(e => e.candidatures.length)).toEqual([2, 1])
     expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
     expect(filters.search.value).toBe('')
     expect(filters.canReset.value).toBe(false)
