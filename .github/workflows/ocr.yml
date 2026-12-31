@@ -27,6 +27,7 @@ jobs:
           filters: |
             relevant:
               - "src/ocr/**"
+              - "libs/scaleway_secrets/**"
               - "mise.toml"
               - "mise.ci.toml"
               - "mise.lock"
