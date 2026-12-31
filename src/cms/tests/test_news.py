@@ -7,18 +7,23 @@ from django.core.files.base import ContentFile
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image as PillowImage
+from pytest_django.asserts import assertContains
 from wagtail.images.models import Image
 from wagtail.models import get_page_models
 from wagtail.snippets.models import get_snippet_models
 from wagtail.test.utils.form_data import nested_form_data, rich_text, streamfield
 
-from news.models import News, Region
+from news.models import News
 
 ADD_URL = reverse("wagtailsnippets_news_news:add")
+LIST_URL = reverse("wagtailsnippets_news_news:list")
 ALT_TEXT_ERROR = (
     "Écrivez un texte alternatif ou cochez « image décorative », pas les deux."
 )
-LINK_ERROR = "Un lien doit mener à une adresse web ou à une adresse électronique."
+LINK_ERROR = "Un lien doit commencer par https://."
+PARAGRAPH_LINK_ERROR = (
+    "Un lien doit commencer par https:// ou mener à une adresse électronique."
+)
 
 
 @pytest.fixture
@@ -76,7 +81,7 @@ def test_complete_news_is_published_as_written(admin_client, image):
             summary="Un chapô",
             featured="on",
             external_url="https://example.com/evenement",
-            region=Region.NORMANDIE,
+            region="28",
             expire_at=expire_at.strftime("%Y-%m-%d %H:%M"),
             main_image=[image_value(image, "Une façade")],
             body=[
@@ -96,7 +101,8 @@ def test_complete_news_is_published_as_written(admin_client, image):
     assert (news.badge, news.summary) == ("Événement", "Un chapô")
     assert news.featured
     assert news.external_url == "https://example.com/evenement"
-    assert news.region == Region.NORMANDIE
+    assert news.region == "28"
+    assert news.get_region_display() == "Normandie"
     assert dict(news.image[0].value) == {
         "image": image,
         "alt_text": "Une façade",
@@ -122,6 +128,7 @@ def test_incomplete_draft_is_saved(admin_client, image):
         ADD_URL,
         news_form(
             title="",
+            slug="",
             main_image=[image_value(image)],
             body=[
                 ("heading", ""),
@@ -133,6 +140,22 @@ def test_incomplete_draft_is_saved(admin_client, image):
     )
 
     assert not News.objects.get().live
+
+
+def test_drafts_without_title_or_slug_coexist(admin_client):
+    admin_client.post(ADD_URL, news_form(title="", slug=""))
+    admin_client.post(ADD_URL, news_form(title="", slug=""))
+
+    assert list(News.objects.values_list("title", "slug")) == [("", None)] * 2
+    assertContains(admin_client.get(LIST_URL), "Actualité sans titre")
+
+
+@pytest.mark.parametrize("field", ["title", "slug"])
+def test_news_without_title_or_slug_is_not_published(admin_client, field):
+    response = admin_client.post(ADD_URL, news_form(publish=True, **{field: ""}))
+
+    assert list(response.context["form"].errors) == [field]
+    assert not News.objects.exists()
 
 
 @pytest.mark.parametrize("alt_text", ["", "   "])
@@ -249,6 +272,7 @@ def test_web_and_email_links_are_accepted_in_paragraphs(admin_client, href):
 @pytest.mark.parametrize(
     "attributes",
     [
+        'href="http://example.com"',
         'href="tel:0102030405"',
         'href="#ancre"',
         'href="ftp://example.com"',
@@ -262,25 +286,29 @@ def test_other_links_are_refused_in_paragraphs(admin_client, attributes):
         ADD_URL, news_form(body=[("paragraph", rich_text(html))])
     )
 
-    assert block_error(response, "body") == [LINK_ERROR]
+    assert block_error(response, "body") == [PARAGRAPH_LINK_ERROR]
     assert not News.objects.exists()
 
 
-@pytest.mark.parametrize(
-    ("field", "fields"),
-    [
-        ("external_url", {"external_url": "ftp://example.com"}),
-        ("body", {"body": [("link", {"label": "x", "url": "ftp://example.com"})]}),
-    ],
-)
-def test_only_web_addresses_are_accepted(admin_client, field, fields):
-    response = admin_client.post(ADD_URL, news_form(**fields))
+@pytest.mark.parametrize("url", ["http://example.com", "ftp://example.com"])
+def test_external_url_must_be_https(admin_client, url):
+    response = admin_client.post(ADD_URL, news_form(external_url=url))
 
-    assert field in response.context["form"].errors
+    assert response.context["form"].errors == {"external_url": [LINK_ERROR]}
     assert not News.objects.exists()
 
 
-def test_uuid_is_kept_when_published_again(admin_client):
+@pytest.mark.parametrize("url", ["http://example.com", "ftp://example.com"])
+def test_link_block_must_be_https(admin_client, url):
+    link = {"label": "Voir", "url": url}
+
+    response = admin_client.post(ADD_URL, news_form(body=[("link", link)]))
+
+    assert block_error(response, "body", "url") == [LINK_ERROR]
+    assert not News.objects.exists()
+
+
+def test_id_is_kept_when_published_again(admin_client):
     admin_client.post(ADD_URL, news_form(publish=True))
     news = News.objects.get()
     admin_client.post(reverse("wagtailsnippets_news_news:unpublish", args=[news.pk]))
@@ -294,10 +322,10 @@ def test_uuid_is_kept_when_published_again(admin_client):
     published = News.objects.get()
     assert published.live
     assert published.slug == "autre-titre"
-    assert published.uuid == news.uuid
+    assert published.pk == news.pk
 
 
-def test_copy_has_its_own_uuid(admin_client):
+def test_copy_has_its_own_id(admin_client):
     admin_client.post(ADD_URL, news_form(publish=True))
     news = News.objects.get()
     copy_page = admin_client.get(
@@ -306,8 +334,8 @@ def test_copy_has_its_own_uuid(admin_client):
 
     admin_client.post(copy_page.context["action_url"], news_form(slug="copie"))
 
-    assert News.objects.get(slug="un-titre").uuid == news.uuid
-    assert News.objects.get(slug="copie").uuid != news.uuid
+    assert News.objects.get(slug="un-titre").pk == news.pk
+    assert News.objects.get(slug="copie").pk != news.pk
 
 
 def test_slug_follows_the_title_of_a_new_news(admin_client):

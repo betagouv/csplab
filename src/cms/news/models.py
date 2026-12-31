@@ -2,6 +2,7 @@ import uuid
 from typing import ClassVar
 
 from django.db import models
+from referentiel.value_objects.region import Region
 from wagtail.admin.panels import FieldPanel, PublishingPanel, TitleFieldPanel
 from wagtail.fields import StreamField
 from wagtail.models import DraftStateMixin, RevisionMixin
@@ -9,31 +10,11 @@ from wagtail.models import DraftStateMixin, RevisionMixin
 from news.blocks import BodyBlock, ImageBlock, validate_web_url
 
 
-class Region(models.TextChoices):
-    ILE_DE_FRANCE = "11", "Île-de-France"
-    CENTRE_VAL_DE_LOIRE = "24", "Centre-Val de Loire"
-    BOURGOGNE_FRANCHE_COMTE = "27", "Bourgogne-Franche-Comté"
-    NORMANDIE = "28", "Normandie"
-    HAUTS_DE_FRANCE = "32", "Hauts-de-France"
-    GRAND_EST = "44", "Grand Est"
-    PAYS_DE_LA_LOIRE = "52", "Pays de la Loire"
-    BRETAGNE = "53", "Bretagne"
-    NOUVELLE_AQUITAINE = "75", "Nouvelle-Aquitaine"
-    OCCITANIE = "76", "Occitanie"
-    AUVERGNE_RHONE_ALPES = "84", "Auvergne-Rhône-Alpes"
-    PROVENCE_ALPES_COTE_D_AZUR = "93", "Provence-Alpes-Côte d'Azur"
-    CORSE = "94", "Corse"
-    GUADELOUPE = "01", "Guadeloupe"
-    MARTINIQUE = "02", "Martinique"
-    GUYANE = "03", "Guyane"
-    LA_REUNION = "04", "La Réunion"
-    MAYOTTE = "06", "Mayotte"
-
-
 class News(DraftStateMixin, RevisionMixin, models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    live = models.BooleanField("en ligne", default=False, editable=False)
     title = models.CharField("titre", max_length=255)
-    slug = models.SlugField("adresse", max_length=255, unique=True)
+    slug = models.SlugField("adresse", max_length=255, unique=True, null=True)
     badge = models.CharField("badge", max_length=50, blank=True)
     summary = models.TextField("chapô", blank=True)
     image = StreamField(
@@ -48,7 +29,7 @@ class News(DraftStateMixin, RevisionMixin, models.Model):
         "lien externe", blank=True, validators=[validate_web_url]
     )
     region = models.CharField(
-        "région", max_length=2, choices=Region.choices, blank=True
+        "région", max_length=2, choices=list(Region.NAMES.items()), blank=True
     )
 
     panels: ClassVar[list] = [
@@ -69,4 +50,4 @@ class News(DraftStateMixin, RevisionMixin, models.Model):
         verbose_name_plural = "actualités"
 
     def __str__(self) -> str:
-        return self.title
+        return self.title or "Actualité sans titre"

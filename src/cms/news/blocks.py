@@ -4,10 +4,14 @@ from wagtail import blocks
 from wagtail.blocks.struct_block import StructBlockValidationError
 from wagtail.images.blocks import ImageChooserBlock
 
-validate_web_url = URLValidator(schemes=["http", "https"])
+validate_web_url = URLValidator(
+    schemes=["https"],
+    message="Un lien doit commencer par https://.",
+    code="https_required",
+)
 validate_paragraph_links = RegexValidator(
-    r'(?i)<a(?! href="(https?://|mailto:))',
-    "Un lien doit mener à une adresse web ou à une adresse électronique.",
+    r'(?i)<a(?! href="(https://|mailto:))',
+    "Un lien doit commencer par https:// ou mener à une adresse électronique.",
     inverse_match=True,
 )
 
