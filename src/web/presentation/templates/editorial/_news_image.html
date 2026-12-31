@@ -1,0 +1,6 @@
+<img class="fr-responsive-img"
+     src="{% url 'editorial:news_image' news.id image.name %}"
+     width="{{ image.width }}"
+     height="{{ image.height }}"
+     alt="{{ image.alt|default_if_none:'' }}"
+     {% if lazy %}loading="lazy"{% endif %}>

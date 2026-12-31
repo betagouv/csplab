@@ -1,0 +1,7 @@
+@use '../abstracts' as *;
+
+.csplab-news__main-image {
+  @include md {
+    order: 1;
+  }
+}

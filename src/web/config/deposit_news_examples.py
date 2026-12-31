@@ -4,9 +4,12 @@ from pathlib import Path
 from config.setup_s3 import client, create_bucket_if_missing
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "libs/referentiel/tests/examples"
+IMAGES = Path(__file__).resolve().parent / "news_examples"
 
 
 def deposit_news_examples(s3, bucket_name: str) -> None:
+    for path in IMAGES.iterdir():
+        s3.upload_file(str(path), bucket_name, f"images/{path.name}")
     for path in (EXAMPLES / "news").glob("*.json"):
         s3.upload_file(str(path), bucket_name, f"news/{path.name}")
     s3.upload_file(str(EXAMPLES / "manifest.json"), bucket_name, "manifest.json")

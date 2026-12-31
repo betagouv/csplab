@@ -1,5 +1,6 @@
 import json
 from collections.abc import Iterator
+from hashlib import sha256
 from types import SimpleNamespace
 from typing import cast
 from urllib.parse import urlsplit
@@ -44,6 +45,11 @@ class EditorialBucket:
     def put(self, key: str, content: bytes) -> None:
         self.s3.put_object(Bucket=self.name, Key=key, Body=content)
 
+    def put_image(self, content: bytes, extension: str = "webp") -> str:
+        name = f"{sha256(content).hexdigest()}.{extension}"
+        self.put(f"images/{name}", content)
+        return name
+
     def put_manifest(self, digests: dict[UUID, str], content_type="news") -> None:
         entries = [
             {"content_type": content_type, "id": str(news_id), "digest": digest}
@@ -59,6 +65,9 @@ class EditorialBucket:
 
     def fail(self, key: str, status: int | None = None) -> None:
         self._failures[key] = status
+
+    def recover(self, key: str) -> None:
+        del self._failures[key]
 
     def before_send(self, request, **kwargs) -> AWSResponse | None:
         key = urlsplit(request.url).path.removeprefix(f"/{self.name}/")
@@ -91,9 +100,10 @@ def editorial_bucket(settings) -> Iterator[EditorialBucket]:
         ),
     }
     bucket.s3.create_bucket(Bucket=bucket.name)
-    storage = cast(S3Storage, storages["editorial"])
-    storage.connection.meta.client.meta.events.register(
-        "before-send.s3.GetObject", bucket.before_send
-    )
+    for alias in ("editorial", "editorial_images"):
+        storage = cast(S3Storage, storages[alias])
+        storage.connection.meta.client.meta.events.register(
+            "before-send.s3.GetObject", bucket.before_send
+        )
     yield bucket
     bucket.delete()

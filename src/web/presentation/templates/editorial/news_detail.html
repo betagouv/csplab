@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% load dsfr_tags editorial_tags %}
+{% load static dsfr_tags editorial_tags %}
 {% block page_title %}
     {{ news.title }}
 {% endblock page_title %}
@@ -10,6 +10,11 @@
     <div class="fr-container">{% dsfr_breadcrumb breadcrumb_data %}</div>
     <article class="fr-container fr-pb-8w">
         <div class="fr-grid-row fr-grid-row--gutters">
+            {% if show_images and news.image %}
+                <div class="fr-col-12 fr-col-md-4 csplab-news__main-image" data-news-image>
+                    {% include "editorial/_news_image.html" with image=news.image %}
+                </div>
+            {% endif %}
             <div class="fr-col-12 fr-col-md-8">
                 {% if news.badge %}<p class="fr-badge fr-badge--sm fr-badge--no-icon fr-mb-2w">{{ news.badge }}</p>{% endif %}
                 <h1>{{ news.title }}</h1>
@@ -22,6 +27,10 @@
                         <h2>{{ block.text }}</h2>
                     {% elif block.type == "paragraph" %}
                         {{ block.html|paragraph_html }}
+                    {% elif block.type == "image" and show_images %}
+                        <div class="fr-my-5w" data-news-image>
+                            {% include "editorial/_news_image.html" with image=block.image lazy=True %}
+                        </div>
                     {% elif block.type == "link" %}
                         <p>
                             <a class="fr-btn" href="{{ block.url }}">{{ block.label }}</a>
@@ -40,3 +49,6 @@
         </div>
     </article>
 {% endblock main %}
+{% block page_js %}
+    <script src="{% static 'js/news-images.js' %}" nonce="{{ csp_nonce }}"></script>
+{% endblock page_js %}

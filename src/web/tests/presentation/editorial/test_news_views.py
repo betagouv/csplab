@@ -218,7 +218,7 @@ def test_missing_fields_leave_no_empty_tag(db, client, url):
     assert "En savoir plus" not in html
 
 
-def test_body_with_only_images_leaves_nothing(db, client):
+def test_body_with_only_images_leaves_no_empty_tag(db, client, editorial_bucket):
     image = {"name": f"{'0' * 64}.jpg", "width": 800, "height": 600, "alt": None}
     NewsDjangoFactory(
         slug="image", content={"body": [{"type": "image", "image": image}]}
@@ -227,7 +227,7 @@ def test_body_with_only_images_leaves_nothing(db, client):
     html = main_html(client.get(detail_url("image")))
 
     assert empty_tags(html) == []
-    assert image["name"] not in html
+    assert image["name"] in html
     assert "fr-btn" not in html
 
 

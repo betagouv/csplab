@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% load dsfr_tags %}
+{% load static dsfr_tags %}
 {% block page_title %}
     {{ page_title }}
 {% endblock page_title %}
@@ -31,6 +31,17 @@
                                 {% endif %}
                             </div>
                         </div>
+                        {% if show_images and news.image %}
+                            <div class="fr-card__header" data-news-image>
+                                <div class="fr-card__img">
+                                    {% if forloop.counter > 3 %}
+                                        {% include "editorial/_news_image.html" with image=news.image lazy=True %}
+                                    {% else %}
+                                        {% include "editorial/_news_image.html" with image=news.image %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}
@@ -73,3 +84,6 @@
         {% endif %}
     </section>
 {% endblock main %}
+{% block page_js %}
+    <script src="{% static 'js/news-images.js' %}" nonce="{{ csp_nonce }}"></script>
+{% endblock page_js %}

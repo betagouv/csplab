@@ -43,6 +43,7 @@ django_launcher = ""
 alias = "web:dev"
 description = "Django dev server (HOST and PORT override the 127.0.0.1:8000 default)"
 depends = ["install:py", "build:styles", "//:services:postgres", "//:services:redis", "//:services:rustfs", "//:services:mailpit"]
+env = { WEB_EDITORIAL_S3_BUCKET_NAME = "{{ env.WEB_EDITORIAL_S3_BUCKET_NAME | default(value='csplab-editorial-dev') }}", WEB_EDITORIAL_S3_ACCESS_KEY_ID = "rustfsadmin", WEB_EDITORIAL_S3_SECRET_ACCESS_KEY = "rustfsadmin" }
 shell = "bash -c"
 run = """
 {{ vars.django_launcher }} bash -c 'python manage.py runserver "${HOST:-127.0.0.1}:${PORT:-8000}" "$@"' --
