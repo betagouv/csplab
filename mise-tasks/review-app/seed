@@ -5,4 +5,4 @@
 #MISE raw=true
 set -euo pipefail
 
-scalingo run 'DJANGO_SETTINGS_MODULE=config.settings.base python manage.py seed_recruteur_datas'
+scalingo run 'DJANGO_SETTINGS_MODULE=config.settings.base python manage.py seed base'

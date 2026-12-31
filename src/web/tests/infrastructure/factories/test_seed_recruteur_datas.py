@@ -1,3 +1,4 @@
+import logging
 import secrets
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from django.core.management import CommandError, call_command
 from django.db import models
 from django.utils import timezone
 
+from config.logger_names import LoggerName
 from domain.candidate.value_objects.statut_candidature import StatutCandidature
 from infrastructure.django_apps.candidate.enums.type_document import TypeDocument
 from infrastructure.django_apps.candidate.models.candidature import CandidatureModel
@@ -47,10 +49,10 @@ from infrastructure.factories.seed_recruteur_datas import (
     _AGENTS_SPECS,
     _CANDIDATS_SPECS,
     _CONVERSATIONS_SPECS,
-    _OFFRES_ACTIVES_SPECS,
     _ORGANISME_SIRET,
     seed_recruteur_datas,
 )
+from infrastructure.factories.seed_shared import OFFRES_ACTIVES_SPECS
 
 SEED_EMAILS = [
     _AGENTS_SPECS[0]["email"],
@@ -78,6 +80,20 @@ def _state() -> dict[str, set]:
     }
 
 
+@pytest.fixture(name="seed_output")
+def seed_output_fixture(caplog, capsys):
+    logger = logging.getLogger(LoggerName.RECRUTEUR.value)
+    caplog.set_level(logging.INFO, logger=logger.name)
+    logger.addHandler(caplog.handler)
+
+    def read() -> str:
+        captured = capsys.readouterr()
+        return caplog.text + captured.out + captured.err
+
+    yield read
+    logger.removeHandler(caplog.handler)
+
+
 class TestSeedRecruteurDatas:
     def test_refuses_to_run_in_production(self, db, monkeypatch):
         seed_recruteur_datas()
@@ -87,7 +103,7 @@ class TestSeedRecruteurDatas:
         monkeypatch.setenv("SCALEWAY_ENV", "prod")
 
         with pytest.raises(CommandError, match="production"):
-            call_command("seed_recruteur_datas", "--force")
+            call_command("seed", "base", "--force")
 
         ids_after = set(
             UserModel.objects.filter(email__in=SEED_EMAILS).values_list("pk", flat=True)
@@ -95,24 +111,38 @@ class TestSeedRecruteurDatas:
         assert ids_after == ids_before
         assert len(ids_before) == len(SEED_EMAILS)
 
-    def test_accounts_log_in_with_the_configured_password(self, db, monkeypatch):
+    def test_configured_password_opens_accounts_and_stays_hidden(
+        self, db, monkeypatch, seed_output
+    ):
         password = secrets.token_urlsafe()
         monkeypatch.setenv("SEED_USER_PASSWORD", password)
 
-        seed_recruteur_datas()
+        call_command("seed", "base")
 
         for email in SEED_EMAILS:
             assert authenticate(username=email, password=password) is not None, email
+        output = seed_output()
+        assert "mot de passe défini par SEED_USER_PASSWORD" in output
+        assert "aléatoire" not in output
+        assert password not in output
 
-    def test_accounts_log_in_with_the_generated_password(self, db, monkeypatch):
+    def test_generated_password_opens_accounts_and_stays_hidden(
+        self, db, monkeypatch, seed_output
+    ):
+        password = secrets.token_urlsafe()
         monkeypatch.delenv("SEED_USER_PASSWORD", raising=False)
+        monkeypatch.setattr(secrets, "token_urlsafe", lambda _: password)
 
-        context = seed_recruteur_datas()
+        call_command("seed", "base")
 
-        user = authenticate(
-            username=_AGENTS_SPECS[0]["email"], password=context["seed_password"]
+        for email in SEED_EMAILS:
+            assert authenticate(username=email, password=password) is not None, email
+        output = seed_output()
+        assert "mot de passe aléatoire, non affiché" in output
+        assert (
+            "définir SEED_USER_PASSWORD puis relancer « seed base --force »" in output
         )
-        assert user is not None
+        assert password not in output
 
     def test_submitted_candidatures_carry_a_pdf_cv_and_survive_a_reseed(self, db):
         seed_recruteur_datas()
@@ -182,9 +212,11 @@ class TestSeedRecruteurDatas:
         with pytest.raises(
             CommandError, match=r"1 recrutement\(s\) et 0 agent"
         ) as error:
-            call_command("seed_recruteur_datas", "--force")
+            call_command("seed", "base", "--force")
 
-        assert "mise run web:db:reset" in str(error.value)
+        message = str(error.value)
+        assert "démo : python manage.py seed demo --force --dry-run" in message
+        assert "mise run web:db:reset, qui efface toute la base" in message
         assert _state() == before
 
     def test_reseed_refuses_an_organisme_with_another_agent(self, db):
@@ -195,7 +227,7 @@ class TestSeedRecruteurDatas:
         with pytest.raises(
             CommandError, match=r"0 recrutement\(s\) et 1 agent"
         ) as error:
-            call_command("seed_recruteur_datas", "--force")
+            call_command("seed", "base", "--force")
 
         assert liaison.agent.utilisateur.email not in str(error.value)
         assert _state() == before
@@ -225,7 +257,7 @@ class TestSeedRecruteurDatas:
         seed_recruteur_datas()
         before = _state()
         monkeypatch.setattr(
-            "infrastructure.factories.seed_recruteur_datas._SEED_CV",
+            "infrastructure.factories.seed_recruteur_datas.SEED_CV",
             tmp_path / "missing.pdf",
         )
 
@@ -234,10 +266,11 @@ class TestSeedRecruteurDatas:
 
         assert _state() == before
 
-    def test_reseed_keeps_an_offre_with_the_same_reference(self, db):
+    @pytest.mark.parametrize("field", ["reference", "title"])
+    def test_reseed_keeps_an_offre_sharing_only_one_field(self, db, field):
         seed_recruteur_datas()
         recrutement, candidature = create_recrutement_with_candidature(
-            offre__reference=_OFFRES_ACTIVES_SPECS[0]["reference"]
+            **{f"offre__{field}": OFFRES_ACTIVES_SPECS[0][field]}
         )
 
         seed_recruteur_datas(force=True)

@@ -45,7 +45,11 @@ from infrastructure.factories.seed_demo_organisme import (
     _seed_fil,
     seed_demo_organisme,
 )
-from infrastructure.factories.seed_demo_specs import RecrutementSpec, SpecOrganisme
+from infrastructure.factories.seed_demo_specs import (
+    SPECS_DEMO,
+    RecrutementSpec,
+    SpecOrganisme,
+)
 
 # miroir de _SOURCE_DEMO_UUID au 27/10
 SOURCE_DEMO_ID = UUID("00000000-0000-0000-0000-000000001945")
@@ -131,7 +135,19 @@ def _organisme_avec_agents():
 
 
 def _seed(*options, stdout=None):
-    call_command("seed_demo_organisme", *options, stdout=stdout or StringIO())
+    call_command("seed", "demo", *options, stdout=stdout or StringIO())
+
+
+def _spec_reduite(cle):
+    return SpecOrganisme(cle=cle, graine=1, recrutements=_RECRUTEMENTS_REDUITS)
+
+
+def _offres(organisme):
+    return set(
+        OfferModel.objects.filter(recrutement__organisme=organisme).values_list(
+            "pk", flat=True
+        )
+    )
 
 
 def _candidatures_demo(organisme_id):
@@ -525,6 +541,90 @@ class TestSeedDemoOrganisme:
 
         assert _comptes(premier.pk) == _comptes_reduits("DEMO-culture-02")
         assert not _candidatures_demo(second.pk).exists()
+
+    def test_force_alone_reseeds_every_seeded_organisme(self, db, monkeypatch):
+        for cle in ("culture", "aefe"):
+            monkeypatch.setitem(SPECS_DEMO, cle, _spec_reduite(cle))
+        culture, aefe, jamais_seme = (_organisme_avec_agents() for _ in range(3))
+        _seed(
+            "--organisme",
+            f"culture={culture.pk}",
+            "--organisme",
+            f"aefe={aefe.pk}",
+        )
+        offre_hors_demo, _ = create_recrutement_with_candidature(organisme=culture)
+        before = _offres(culture), _offres(aefe)
+        sortie = StringIO()
+
+        _seed("--force", "--dry-run", stdout=sortie)
+        assert "absente du jeu de démo" not in sortie.getvalue()
+        assert (_offres(culture), _offres(aefe)) == before
+
+        _seed("--force")
+
+        assert _offres(culture) & before[0] == {offre_hors_demo.pk}
+        assert not _offres(aefe) & before[1]
+        assert _comptes(culture.pk) == _comptes_reduits("DEMO-culture-02")
+        assert _comptes(aefe.pk) == _comptes_reduits("DEMO-aefe-02")
+        assert not _offres(jamais_seme)
+
+    def test_force_alone_reseeds_an_organisme_left_with_ats_offres(
+        self, db, monkeypatch
+    ):
+        spec = SpecOrganisme(
+            cle="culture", graine=1, recrutements=_RECRUTEMENTS_REDUITS[:1]
+        )
+        monkeypatch.setitem(SPECS_DEMO, "culture", spec)
+        organisme = _organisme_avec_agents()
+        seed_demo_organisme([(organisme.pk, spec)])
+        before = _offres(organisme)
+        assert OfferModel.objects.get(pk__in=before).source_id == SOURCE_ATS_DEMO_ID
+
+        _seed("--force")
+
+        assert len(_offres(organisme)) == 1
+        assert not _offres(organisme) & before
+
+    def test_force_alone_keeps_an_organisme_whose_cle_was_removed(
+        self, db, monkeypatch
+    ):
+        monkeypatch.setitem(SPECS_DEMO, "culture", _spec_reduite("culture"))
+        culture, retire = _organisme_avec_agents(), _organisme_avec_agents()
+        seed_demo_organisme(
+            [
+                (culture.pk, _spec_reduite("culture")),
+                (retire.pk, _spec_reduite("cle-retiree")),
+            ]
+        )
+        before = _offres(culture), _offres(retire)
+        sortie = StringIO()
+
+        _seed("--force", stdout=sortie)
+
+        assert f"Clé cle-retiree absente du jeu de démo : organisme {retire.pk}" in (
+            sortie.getvalue()
+        )
+        assert _offres(retire) == before[1]
+        assert not _offres(culture) & before[0]
+
+    def test_force_alone_needs_a_seeded_organisme(self, db):
+        _organisme_avec_agents()
+
+        with pytest.raises(CommandError, match="Aucun organisme à reprendre"):
+            _seed("--force")
+
+        _rien_ecrit()
+
+    def test_requires_organisme_without_force(self, db, monkeypatch):
+        monkeypatch.setitem(SPECS_DEMO, "culture", _spec_reduite("culture"))
+        organisme = _organisme_avec_agents()
+        _seed("--organisme", f"culture={organisme.pk}")
+        before = _offres(organisme)
+
+        with pytest.raises(CommandError, match="Préciser --organisme CLE=UUID"):
+            _seed()
+
+        assert _offres(organisme) == before
 
     def test_dry_run_prints_the_full_spec_without_writing(self, db):
         organismes = {cle: _organisme_avec_agents() for cle in CLES_DEMO}

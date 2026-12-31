@@ -7,6 +7,9 @@ from infrastructure.factories.messagerie.conversation_django_factory import (
     ConversationDjangoFactory,
 )
 from infrastructure.factories.recruteur.note_django_factory import NoteDjangoFactory
+from infrastructure.factories.recruteur.recrutement_django_factory import (
+    RecrutementDjangoFactory,
+)
 from infrastructure.factories.seed_recruteur_datas import seed_recruteur_datas
 from infrastructure.factories.seed_recruteur_volume import (
     _VOLUME_EMAIL_DOMAIN,
@@ -39,12 +42,20 @@ class TestSeedRecruteurVolume:
         monkeypatch.setenv("SCALEWAY_ENV", "prod")
 
         with pytest.raises(CommandError, match="production"):
-            call_command("seed_recruteur_volume", "--force")
+            call_command("seed", "volume", "--force")
 
         assert not _volume_candidatures().exists()
 
     def test_requires_the_base_seed(self, db):
+        with pytest.raises(CommandError, match="lancer « seed base » d'abord"):
+            call_command("seed", "volume")
+
+    def test_ignores_foreign_offres_with_the_same_references(self, db):
+        for reference in _VOLUMES_BY_OFFER_REFERENCE:
+            RecrutementDjangoFactory(offre__reference=reference)
+
         assert seed_recruteur_volume() == {"status": "base_missing"}
+        assert not CandidatureModel.objects.exists()
 
     def test_spreads_candidatures_over_every_etape_and_survives_a_reseed(self, db):
         seed_recruteur_datas()
@@ -90,8 +101,9 @@ class TestSeedRecruteurVolume:
             recrutement__offre__reference="REF-2025-001", nom="Entretien"
         ).update(nom="Entretien RH")
 
-        assert seed_recruteur_volume() == {
-            "status": "etape_missing",
-            "reference": "REF-2025-001",
-            "etape": "Entretien",
-        }
+        with pytest.raises(
+            CommandError, match="« Entretien » absente du recrutement REF-2025-001"
+        ):
+            call_command("seed", "volume")
+
+        assert not _volume_candidatures().exists()
