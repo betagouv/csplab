@@ -54,7 +54,7 @@ def _read_manifest() -> dict[UUID, tuple[EditorialContentType, str]]:
 def _read_one(
     content_id: UUID, content_type: EditorialContentType, digest: str
 ) -> EditorialContentModel:
-    payload = read_editorial_file(f"{content_type.folder}/{content_id}.json")
+    payload = read_editorial_file(f"{content_type.value}/{content_id}.json")
     if content_digest(payload) != digest:
         raise EditorialFileRefused("digest differs from the manifest")
     content = content_type.contract.model_validate_json(payload)

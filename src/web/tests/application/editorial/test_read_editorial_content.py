@@ -178,7 +178,9 @@ def test_news_with_another_digest_is_refused(db, editorial_bucket, editorial_log
     assert levels(editorial_logs) == [logging.ERROR]
 
 
-@pytest.mark.parametrize("status", [None, 429, 503], ids=["cut", "429", "503"])
+@pytest.mark.parametrize(
+    "status", [None, 408, 429, 503], ids=["cut", "408", "429", "503"]
+)
 def test_storage_lost_midway_keeps_the_copy(
     db, editorial_bucket, editorial_logs, status
 ):

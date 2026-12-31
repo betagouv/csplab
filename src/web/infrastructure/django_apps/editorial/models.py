@@ -7,17 +7,15 @@ from infrastructure.django_apps.utils.models import BaseDatedModel
 
 
 class EditorialContentType(models.TextChoices):
-    folder: str
     contract: type[News]
 
-    def __new__(cls, value: str, folder: str, contract: type[News]):
+    def __new__(cls, value: str, contract: type[News]):
         member = str.__new__(cls, value)
         member._value_ = value
-        member.folder = folder
         member.contract = contract
         return member
 
-    NEWS = "news", "news", News, "Actualité"
+    NEWS = "news", News, "Actualité"
 
 
 class EditorialContentQuerySet(models.QuerySet):
