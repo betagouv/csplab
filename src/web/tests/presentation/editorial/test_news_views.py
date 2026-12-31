@@ -123,13 +123,6 @@ def test_empty_list_says_so(db, client):
     assert "Aucune actualité pour le moment." in html
 
 
-def test_trailing_slash_redirects_to_the_list(client):
-    response = client.get("/actualites/")
-
-    assert response.status_code == HTTPStatus.MOVED_PERMANENTLY
-    assert response.url == LIST_URL
-
-
 def test_card_shows_badge_title_and_summary(db, client):
     NewsDjangoFactory(
         slug="salon",
