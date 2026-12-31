@@ -13,6 +13,11 @@ from config.exception_handler import ats_exception_handler
 from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.api.openapi_schema import AtsAutoSchema
 from presentation.api.serializers import GenericErrorSerializer
+from presentation.recruteur.views.agents import AgentsView
+from presentation.recruteur.views.recrutement_agents import (
+    RecrutementAgentsView,
+    RecrutementsResponsableView,
+)
 
 
 class WidgetSerializer(serializers.Serializer):
@@ -193,15 +198,35 @@ def test_api_error_declares_the_error_codes(ats_schema):
     assert "fields" not in schemas["ApiError"].get("required", [])
 
 
-def _ats_views(patterns=None, prefix=""):
+def _views(mixin, patterns=None, prefix=""):
     for pattern in patterns if patterns is not None else get_resolver().url_patterns:
         route = prefix + str(pattern.pattern)
         if isinstance(pattern, URLResolver):
-            yield from _ats_views(pattern.url_patterns, route)
+            yield from _views(mixin, pattern.url_patterns, route)
         elif isinstance(pattern, URLPattern):
             view = getattr(pattern.callback, "cls", None)
-            if view and issubclass(view, AtsErrorsMixin):
+            if view and issubclass(view, mixin):
                 yield "/" + route, view
+
+
+def _ats_views(patterns=None):
+    return _views(AtsErrorsMixin, patterns)
+
+
+# Équipe de recrutement, pas encore migrée (#3191)
+VIEWS_WITHOUT_ATS_ERRORS = {
+    AgentsView,
+    RecrutementAgentsView,
+    RecrutementsResponsableView,
+}
+
+
+def test_only_the_listed_session_views_lack_the_ats_mixin():
+    session_views = {view for _, view in _views(SessionApiMixin)}
+
+    found = {view for view in session_views if not issubclass(view, AtsErrorsMixin)}
+
+    assert found == VIEWS_WITHOUT_ATS_ERRORS
 
 
 def test_url_walk_finds_the_views_with_the_ats_mixin():

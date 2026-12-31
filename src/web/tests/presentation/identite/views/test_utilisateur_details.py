@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -9,6 +11,9 @@ from application.identite.context_services.permission_service import (
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
+)
+from infrastructure.django_apps.recruteur.models.organisme import (
+    OrganismeAgentQuerySet,
 )
 from infrastructure.factories.identite.agent_django_factory import (
     AgentDjangoFactory,
@@ -56,6 +61,18 @@ def test_anonymous_returns_401(api_client):
     response = api_client.get(URL)
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.json()["code"] == "not_authenticated"
+
+
+@patch.object(OrganismeAgentQuerySet, "by_agent", side_effect=RuntimeError("boom"))
+def test_unexpected_error_is_a_server_error(_by_agent, authenticated_client):
+    response = authenticated_client.get(URL)
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.json() == {
+        "code": "server_error",
+        "message": "Une erreur inattendue est survenue.",
+    }
 
 
 @pytest.mark.parametrize(
