@@ -34,7 +34,11 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
 )
 from domain.recruteur.errors.recrutement_agent_errors import AgentNonMembreRecrutement
 from domain.recruteur.errors.recrutement_errors import (
+    CandidatureNonRefusee,
     MotifRefusRequis,
+    RecrutementCandidatureInexistante,
+    RecrutementDocumentInexistant,
+    RecrutementDocumentTypeNonAutorise,
     RecrutementEtapeInexistante,
     RecrutementInexistant,
     SupressionEtapeImpossible,
@@ -80,6 +84,7 @@ class ErrorCode(StrEnum):
     TAG_ALREADY_ASSIGNED = "tag_already_assigned"
     TAG_ALREADY_EXISTS = "tag_already_exists"
     AGENT_ALREADY_TAGGED = "agent_already_tagged"
+    CANDIDATURE_NOT_REFUSED = "candidature_not_refused"
 
 
 @dataclass(frozen=True)
@@ -164,6 +169,10 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (TagAlreadyOnCandidature, 409, ErrorCode.TAG_ALREADY_ASSIGNED),
     (TagAlreadyOnMember, 409, ErrorCode.AGENT_ALREADY_TAGGED),
     (TagAlreadyExists, 409, ErrorCode.TAG_ALREADY_EXISTS),
+    (RecrutementCandidatureInexistante, 404, ErrorCode.NOT_FOUND),
+    (CandidatureNonRefusee, 409, ErrorCode.CANDIDATURE_NOT_REFUSED),
+    (RecrutementDocumentInexistant, 404, ErrorCode.NOT_FOUND),
+    (RecrutementDocumentTypeNonAutorise, 415, ErrorCode.UNSUPPORTED_MEDIA_TYPE),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
     (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
@@ -207,6 +216,10 @@ _FIXED_MESSAGES: dict[ErrorCode, str] = {
         "Une étiquette portant ce nom existe déjà dans cette catégorie."
     ),
     ErrorCode.AGENT_ALREADY_TAGGED: "Ce membre porte déjà une étiquette.",
+    ErrorCode.CANDIDATURE_NOT_REFUSED: "Cette candidature n'est pas refusée.",
+    ErrorCode.UNSUPPORTED_MEDIA_TYPE: (
+        "Ce format de fichier n'est pas pris en charge."
+    ),
 }
 
 

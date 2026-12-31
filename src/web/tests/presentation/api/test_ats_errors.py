@@ -34,7 +34,11 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
 )
 from domain.recruteur.errors.recrutement_agent_errors import AgentNonMembreRecrutement
 from domain.recruteur.errors.recrutement_errors import (
+    CandidatureNonRefusee,
     MotifRefusRequis,
+    RecrutementCandidatureInexistante,
+    RecrutementDocumentInexistant,
+    RecrutementDocumentTypeNonAutorise,
     RecrutementEtapeInexistante,
     RecrutementInexistant,
     SupressionEtapeImpossible,
@@ -195,6 +199,33 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "tag_already_exists",
             "Une étiquette portant ce nom existe déjà dans cette catégorie.",
             id="etiquette-existe",
+        ),
+        pytest.param(
+            RecrutementCandidatureInexistante(uuid4()),
+            *ABSENT,
+            id="candidature-inexistante",
+        ),
+        pytest.param(
+            CandidatureNonRefusee(uuid4()),
+            409,
+            "candidature_not_refused",
+            "Cette candidature n'est pas refusée.",
+            id="candidature-non-refusee",
+        ),
+        pytest.param(RecrutementDocumentInexistant(uuid4()), *ABSENT, id="document"),
+        pytest.param(
+            RecrutementDocumentTypeNonAutorise(uuid4(), "text/html"),
+            415,
+            "unsupported_media_type",
+            "Ce format de fichier n'est pas pris en charge.",
+            id="document-type",
+        ),
+        pytest.param(
+            exceptions.UnsupportedMediaType("text/plain"),
+            415,
+            "unsupported_media_type",
+            "Ce format de fichier n'est pas pris en charge.",
+            id="drf-415",
         ),
     ],
 )
