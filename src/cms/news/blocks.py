@@ -6,7 +6,7 @@ from wagtail.images.blocks import ImageChooserBlock
 
 validate_web_url = URLValidator(
     schemes=["https"],
-    message="Un lien doit commencer par https://.",
+    message="Un lien doit être une adresse complète, qui commence par https://.",
     code="https_required",
 )
 validate_paragraph_links = RegexValidator(

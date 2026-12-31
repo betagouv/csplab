@@ -20,7 +20,8 @@ LIST_URL = reverse("wagtailsnippets_news_news:list")
 ALT_TEXT_ERROR = (
     "Écrivez un texte alternatif ou cochez « image décorative », pas les deux."
 )
-LINK_ERROR = "Un lien doit commencer par https://."
+LINK_ERROR = "Un lien doit être une adresse complète, qui commence par https://."
+INVALID_URL_ERROR = "Saisissez une URL valide."
 PARAGRAPH_LINK_ERROR = (
     "Un lien doit commencer par https:// ou mener à une adresse électronique."
 )
@@ -290,21 +291,35 @@ def test_other_links_are_refused_in_paragraphs(admin_client, attributes):
     assert not News.objects.exists()
 
 
-@pytest.mark.parametrize("url", ["http://example.com", "ftp://example.com"])
-def test_external_url_must_be_https(admin_client, url):
+@pytest.mark.parametrize(
+    ("url", "messages"),
+    [
+        ("http://example.com", [LINK_ERROR]),
+        ("ftp://example.com", [LINK_ERROR]),
+        ("https://exemple", [INVALID_URL_ERROR]),
+    ],
+)
+def test_external_url_must_be_https(admin_client, url, messages):
     response = admin_client.post(ADD_URL, news_form(external_url=url))
 
-    assert response.context["form"].errors == {"external_url": [LINK_ERROR]}
+    assert response.context["form"].errors == {"external_url": messages}
     assert not News.objects.exists()
 
 
-@pytest.mark.parametrize("url", ["http://example.com", "ftp://example.com"])
-def test_link_block_must_be_https(admin_client, url):
+@pytest.mark.parametrize(
+    ("url", "messages"),
+    [
+        ("http://example.com", [LINK_ERROR]),
+        ("ftp://example.com", [LINK_ERROR]),
+        ("https://exemple", [INVALID_URL_ERROR, LINK_ERROR]),
+    ],
+)
+def test_link_block_must_be_https(admin_client, url, messages):
     link = {"label": "Voir", "url": url}
 
     response = admin_client.post(ADD_URL, news_form(body=[("link", link)]))
 
-    assert block_error(response, "body", "url") == [LINK_ERROR]
+    assert block_error(response, "body", "url") == messages
     assert not News.objects.exists()
 
 
