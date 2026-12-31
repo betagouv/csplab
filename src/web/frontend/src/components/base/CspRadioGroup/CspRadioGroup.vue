@@ -16,6 +16,7 @@ export interface CspRadioGroupOption<V extends string = string> {
 export interface CspRadioGroupProps<V extends string = string> {
   options: CspRadioGroupOption<V>[]
   label?: string
+  hint?: string
   name?: string
   disabled?: boolean
   size?: CspRadioSize
@@ -26,6 +27,7 @@ export interface CspRadioGroupProps<V extends string = string> {
 
 const props = withDefaults(defineProps<CspRadioGroupProps<NoInfer<T>>>(), {
   label: undefined,
+  hint: undefined,
   name: undefined,
   disabled: false,
   size: 'md',
@@ -38,6 +40,7 @@ defineSlots<{
   option?: (props: { option: CspRadioGroupOption<T> }) => unknown
 }>()
 
+const hintId = useId()
 const messagesId = useId()
 
 const model = defineModel<T>({ required: true })
@@ -52,11 +55,11 @@ function updateModel(val: unknown): void {
 
 <template>
   <RadioGroupRoot
-    :aria-describedby="messagesId"
+    :aria-describedby="hint ? `${hintId} ${messagesId}` : messagesId"
     :model-value="model"
     as="fieldset"
     class="csp-radio-group"
-    :class="{ 'csp-radio-group--disabled': disabled, 'csp-radio-group--error': error }"
+    :class="{ 'csp-radio-group--disabled': disabled, 'csp-radio-group--error': error, 'csp-radio-group--with-hint': hint }"
     :name="name"
     :disabled="disabled"
     orientation="vertical"
@@ -68,6 +71,13 @@ function updateModel(val: unknown): void {
     >
       {{ label }}
     </legend>
+    <p
+      v-if="hint"
+      :id="hintId"
+      class="csp-radio-group__hint"
+    >
+      {{ hint }}
+    </p>
 
     <div
       class="csp-radio-group__items"
@@ -118,6 +128,17 @@ function updateModel(val: unknown): void {
   color: var(--text-default-grey);
   margin-bottom: var(--csp-field-legend-gap);
   padding: 0;
+}
+
+.csp-radio-group--with-hint .csp-radio-group__legend {
+  margin-bottom: var(--csp-field-hint-gap);
+}
+
+.csp-radio-group__hint {
+  clear: both;
+  margin: 0 0 var(--csp-field-legend-gap);
+  font-size: var(--csp-font-size-sm);
+  color: var(--text-mention-grey);
 }
 
 .csp-radio-group__items {

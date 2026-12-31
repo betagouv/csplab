@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Role } from '../types'
+import type { AgentRoles } from '../types'
 import { computed, ref } from 'vue'
 import { errorText } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
@@ -16,17 +16,15 @@ import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useTextSearch } from '@/composables/data/useTextSearch'
 import { useRequestOpen } from '@/composables/ui/useRequestOpen'
 import { useToast } from '@/composables/ui/useToast'
-import AgentRoleForm from '@/features/agents/components/AgentRoleForm.vue'
-import { ORGANISME_ROLE_LABELS } from '@/features/agents/constants/agent'
 import { agentSearchKeys, formatAgentLabel } from '@/features/agents/format'
 import { pluralize } from '@/utils/format'
 import { ORGANISME_AGENTS_COLUMNS } from '../columns'
 import AttachAgentDrawer from '../components/AttachAgentDrawer.vue'
+import OrganismeRoleForm from '../components/OrganismeRoleForm.vue'
 import { provideAgentActions } from '../composables/useAgentActions'
 import { useOrganismeAgents } from '../composables/useOrganismeAgents'
 import { useSoleResponsableRecrutements } from '../composables/useSoleResponsableRecrutements'
-import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
-import { formatSoleResponsableWarning } from '../format'
+import { formatAgentRole, formatSoleResponsableWarning } from '../format'
 
 const props = defineProps<{
   organismeUuid: string
@@ -65,17 +63,17 @@ const countLabel = computed(() => {
   return `${count} ${pluralize(count, 'compte utilisateur', 'comptes utilisateurs')}`
 })
 
-async function handleRoleChange(role: Role): Promise<void> {
+async function handleRoleChange(roles: AgentRoles): Promise<void> {
   const agent = roleChange.requested
   if (!agent) {
     return
   }
   try {
-    await changeRole({ agent, role })
+    await changeRole({ agent, roles })
     addToast({
       variant: 'success',
       title: 'Rôle modifié',
-      description: `${formatAgentLabel(agent)} est maintenant ${ORGANISME_ROLE_LABELS[role].toLowerCase()}.`,
+      description: `${formatAgentLabel(agent)} a maintenant le rôle « ${formatAgentRole(roles)} ».`,
     })
     roleDrawerOpen.value = false
   }
@@ -175,16 +173,13 @@ async function handleRevocation(): Promise<void> {
 
     <CspDrawer
       v-model:open="roleDrawerOpen"
-      title="Modifier les droits d'accès"
-      size="md"
+      title="Modifier le rôle"
+      size="xl"
     >
-      <AgentRoleForm
+      <OrganismeRoleForm
         v-if="roleChange.requested"
         :key="roleChange.requested.uuid"
-        :email="roleChange.requested.email"
-        :role="roleChange.requested.role"
-        :role-label="ROLE_FIELD_LABEL"
-        :options="ROLE_OPTIONS"
+        :agent="roleChange.requested"
         :submitting="changingRole"
         @submit="handleRoleChange"
         @cancel="roleDrawerOpen = false"

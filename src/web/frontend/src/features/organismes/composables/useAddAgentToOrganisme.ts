@@ -1,5 +1,5 @@
 import type { MaybeRefOrGetter } from 'vue'
-import type { Role } from '../types'
+import type { AgentRoles } from '../types'
 import { useQueryCache } from '@pinia/colada'
 import { useFindOrCreateAgent } from '@/features/agents/composables/useFindOrCreateAgent'
 import { setAgentRole } from '../api'
@@ -9,8 +9,8 @@ export function useAddAgentToOrganisme(organismeUuid: MaybeRefOrGetter<string>) 
   const queryCache = useQueryCache()
 
   const { run: add, ...agentSearch } = useFindOrCreateAgent(organismeUuid, {
-    action: (agent, role: Role, organismeId) =>
-      setAgentRole({ organismeUuid: organismeId }, { agent_id: agent.uuid, role }),
+    action: (agent, roles: AgentRoles, organismeId) =>
+      setAgentRole({ organismeUuid: organismeId }, { agent_id: agent.uuid, ...roles }),
     onSettled: organismeId => invalidateOrganisme(queryCache, { organismeUuid: organismeId }),
   })
 

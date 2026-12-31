@@ -16,7 +16,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     controls: {
-      include: ['modelValue', 'options', 'label', 'name', 'size', 'disabled', 'error', 'errorMessage'],
+      include: ['modelValue', 'options', 'label', 'hint', 'name', 'size', 'disabled', 'error', 'errorMessage'],
     },
     docs: {
       description: {
@@ -42,6 +42,13 @@ const meta = {
     label: {
       control: { type: 'text' },
       description: 'Légende visible pour le groupe (rendue via une balise `<legend>`).',
+      table: {
+        type: { summary: 'string' },
+      },
+    },
+    hint: {
+      control: { type: 'text' },
+      description: 'Texte d\'aide du groupe, affiché sous la légende.',
       table: {
         type: { summary: 'string' },
       },
@@ -149,6 +156,12 @@ export const WithHints: Story = {
       { value: 'option-2', label: 'Option 2', hint: 'Accès en lecture et en écriture à tous les éléments partagés de l\'espace, paramètres compris.' },
       { value: 'option-3', label: 'Option 3', hint: 'Aucun accès aux éléments partagés de l\'espace.' },
     ],
+  },
+}
+
+export const WithGroupHint: Story = {
+  args: {
+    hint: 'Le choix s\'applique à tous les éléments de l\'espace.',
   },
 }
 

@@ -148,7 +148,7 @@ describe('organismeAgentsView', () => {
     expect(await screen.findByText(NOUVEL_AGENT.email)).toBeInTheDocument()
     expect(searched).toHaveBeenCalledWith(MTE_UUID, NOUVEL_AGENT.email)
     expect(created).not.toHaveBeenCalled()
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: NOUVEL_AGENT.uuid, role: 'agent' })
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: NOUVEL_AGENT.uuid, role: 'agent', offre_role: 'lecteur' })
   })
 
   it('creates the account then attaches it when the email matches nobody', async () => {
@@ -171,7 +171,7 @@ describe('organismeAgentsView', () => {
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
     expect(created).toHaveBeenCalledWith({ email: CREATED_AGENT.email, organisme_id: MTE_UUID })
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: CREATED_AGENT.uuid, role: 'agent' })
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: CREATED_AGENT.uuid, role: 'agent', offre_role: 'lecteur' })
     await screen.findByRole('cell', { name: CREATED_AGENT.email })
   })
 
@@ -232,7 +232,7 @@ describe('organismeAgentsView', () => {
 
     expect(await screen.findByRole('heading', { name: 'Utilisateur ajouté' })).toBeInTheDocument()
     expect(created).toHaveBeenCalledTimes(1)
-    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: CREATED_AGENT.uuid, role: 'agent' })
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: CREATED_AGENT.uuid, role: 'agent', offre_role: 'lecteur' })
   })
 
   it('keeps the add button disabled from the account creation until the account is attached', async () => {
@@ -409,7 +409,7 @@ describe('organismeAgentsView', () => {
     expect(await screen.findByText(`${pending.email} n'a plus accès à l'organisme.`)).toBeInTheDocument()
   })
 
-  it('changes the role from the access rights drawer, then shows the new role among the accounts', async () => {
+  it('changes the role from the role drawer, then shows the new role among the accounts', async () => {
     const user = setupUser()
     const sent = updateSpy()
     server.use(organismeAgentUpdate({ ...AGENT_ORGANISME, role: 'superviseur' }, (...args) => {
@@ -418,7 +418,7 @@ describe('organismeAgentsView', () => {
     }))
     await renderView()
 
-    await chooseAction(user, 'Modifier les droits d\'accès')
+    await chooseAction(user, 'Modifier le rôle')
     const save = await screen.findByRole('button', { name: 'Enregistrer les modifications' })
     expect(save).toBeDisabled()
 
@@ -430,13 +430,34 @@ describe('organismeAgentsView', () => {
     expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: AGENT_ORGANISME.uuid, role: 'superviseur' })
   })
 
+  it('changes only the offre rights of an agent, starting from the current ones', async () => {
+    const user = setupUser()
+    const sent = updateSpy()
+    const redacteur: AgentOrganisme = { ...AGENT_ORGANISME, offre_role: 'redacteur' }
+    const publicateur: AgentOrganisme = { ...AGENT_ORGANISME, offre_role: 'publicateur' }
+    server.use(organismeAgents([redacteur]), organismeAgentUpdate(publicateur, (...args) => {
+      sent(...args)
+      server.use(organismeAgents([publicateur]))
+    }))
+    await renderView()
+    expect(screen.getByRole('cell', { name: 'Agent · rédige les offres' })).toBeInTheDocument()
+
+    await chooseAction(user, 'Modifier le rôle')
+    expect(await screen.findByRole('radio', { name: 'Rédiger les offres' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'Rédiger et publier les offres' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
+
+    expect(await screen.findByRole('cell', { name: 'Agent · rédige et publie les offres' })).toBeInTheDocument()
+    expect(sent).toHaveBeenCalledWith(MTE_UUID, { agent_id: AGENT_ORGANISME.uuid, role: 'agent', offre_role: 'publicateur' })
+  })
+
   it('tells the user when the role change fails and keeps the drawer open', async () => {
     const user = setupUser()
     const loads = watchAgentLoads()
     server.use(organismeAgentUpdateFailure(500))
     await renderView()
 
-    await chooseAction(user, 'Modifier les droits d\'accès')
+    await chooseAction(user, 'Modifier le rôle')
     await user.click(await screen.findByRole('radio', { name: /^Superviseur/ }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
 

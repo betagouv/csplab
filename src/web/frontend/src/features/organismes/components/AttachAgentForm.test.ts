@@ -55,7 +55,7 @@ describe('attachAgentForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
 
-    expect(emitted().add).toEqual([['agent']])
+    expect(emitted().add).toEqual([[{ role: 'agent', offre_role: 'lecteur' }]])
   })
 
   it('attaches the agent with the selected role', async () => {
@@ -65,7 +65,29 @@ describe('attachAgentForm', () => {
     await user.click(screen.getByRole('radio', { name: /^Superviseur/ }))
     await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
 
-    expect(emitted().add).toEqual([['superviseur']])
+    expect(emitted().add).toEqual([[{ role: 'superviseur' }]])
+  })
+
+  it('attaches the agent with the selected offre rights', async () => {
+    const user = setupUser()
+    const { emitted } = renderForm({ status: 'found', agent: AGENT_RECHERCHE })
+
+    await user.click(screen.getByRole('radio', { name: 'Rédiger les offres' }))
+    await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
+
+    expect(emitted().add).toEqual([[{ role: 'agent', offre_role: 'redacteur' }]])
+  })
+
+  it('drops the offre rights when the user becomes superviseur', async () => {
+    const user = setupUser()
+    const { emitted } = renderForm({ status: 'found', agent: AGENT_RECHERCHE })
+
+    await user.click(screen.getByRole('radio', { name: 'Rédiger et publier les offres' }))
+    await user.click(screen.getByRole('radio', { name: /^Superviseur/ }))
+    expect(screen.queryByRole('radio', { name: 'Rédiger et publier les offres' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
+
+    expect(emitted().add).toEqual([[{ role: 'superviseur' }]])
   })
 
   it('attaches the user with the imposed role, without offering a choice', async () => {
@@ -75,7 +97,7 @@ describe('attachAgentForm', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ajouter l\'utilisateur' }))
 
-    expect(emitted().add).toEqual([['superviseur']])
+    expect(emitted().add).toEqual([[{ role: 'superviseur' }]])
   })
 
   it('disables the submission until the search has answered', () => {
@@ -91,7 +113,7 @@ describe('attachAgentForm', () => {
     expect(screen.getByText(/Aucun compte ne correspond à ce courriel\./)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Créer et ajouter' }))
 
-    expect(emitted().add).toEqual([['agent']])
+    expect(emitted().add).toEqual([[{ role: 'agent', offre_role: 'lecteur' }]])
   })
 
   it('asks for a reset when the email changes after a search', async () => {

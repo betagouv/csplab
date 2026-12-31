@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { Role } from '../types'
+import type { AgentRoles, OffreRole, Role } from '../types'
 import type { AgentSearchStatus } from '@/features/agents/composables/useFindOrCreateAgent'
 import type { AgentRecherche } from '@/features/agents/types'
-import { computed } from 'vue'
+import { ref } from 'vue'
 import AgentAddForm from '@/features/agents/components/AgentAddForm.vue'
-import { ROLE_FIELD_LABEL, ROLE_OPTIONS } from '../constants/organisme'
+import { toAgentRoles } from '../roles'
+import OrganismeRolePicker from './OrganismeRolePicker.vue'
 
 const props = defineProps<{
   status: AgentSearchStatus
@@ -17,12 +18,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   search: [email: string]
-  add: [role: Role]
+  add: [roles: AgentRoles]
   reset: []
   cancel: []
 }>()
 
-const roleOptions = computed(() => props.role ? ROLE_OPTIONS.filter(option => option.value === props.role) : ROLE_OPTIONS)
+const selectedRole = ref<Role>(props.role ?? 'agent')
+const selectedOffreRole = ref<OffreRole>('lecteur')
 </script>
 
 <template>
@@ -33,13 +35,18 @@ const roleOptions = computed(() => props.role ? ROLE_OPTIONS.filter(option => op
     :submitting="submitting"
     :email-error="emailError"
     email-label="Courriel"
-    :role-label="ROLE_FIELD_LABEL"
-    :role-options="roleOptions"
-    :default-role="role ?? 'agent'"
     submit-label="Ajouter l'utilisateur"
     @search="emit('search', $event)"
-    @add="emit('add', $event)"
+    @add="emit('add', toAgentRoles(selectedRole, selectedOffreRole))"
     @reset="emit('reset')"
     @cancel="emit('cancel')"
-  />
+  >
+    <template #fields>
+      <OrganismeRolePicker
+        v-if="!role"
+        v-model:role="selectedRole"
+        v-model:offre-role="selectedOffreRole"
+      />
+    </template>
+  </AgentAddForm>
 </template>
