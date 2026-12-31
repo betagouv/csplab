@@ -48,6 +48,7 @@ onUnmounted(() => document.removeEventListener('focusout', letFocusEnterViewport
         class="csp-toast-viewport"
         aria-live="off"
         @focusin.stop
+        @keydown.escape.self.stop
       />
     </ToastPortal>
   </ToastProvider>

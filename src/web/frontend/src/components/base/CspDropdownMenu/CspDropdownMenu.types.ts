@@ -11,5 +11,4 @@ export interface CspDropdownMenuProps {
   align?: 'start' | 'center' | 'end'
   side?: 'top' | 'right' | 'bottom' | 'left'
   sideOffset?: number
-  sideFlip?: boolean
 }

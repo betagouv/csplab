@@ -1,7 +1,6 @@
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
-  vue-demi: true
 overrides:
   tinypool@<2.1.2: ^2.1.2
   glob@>=9.0.0 <14.0.2: ^14.0.2
