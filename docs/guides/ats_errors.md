@@ -32,7 +32,7 @@ Sentry reçoit le 500 par ce journal (`LoggingIntegration`, voir `config/setting
 
 Un 404 ne dit pas quelle ressource manque : le texte est fixe, sans identifiant, et le code reste `not_found`. Le rattachement d'un agent répond donc pareil pour un agent introuvable et pour un organisme introuvable, et le front n'en tire que le statut. Les prochains ensembles de vues suivent la même règle ; un code dédié (`agent_not_found`, par exemple) ne s'ajoute que le jour où un écran doit distinguer les deux cas.
 
-Un refus de lecture répond aussi 404, avec le même corps qu'un organisme absent : l'utilisateur qui n'est pas membre de l'organisme (agent révoqué compris) et le membre dont le rôle ne permet pas de lire la ressource ne peuvent pas savoir si elle existe, dans les vues migrées. Le 403 est réservé au membre qui peut lire la ressource sans pouvoir l'écrire : `GET` répond 200, `POST` et `PUT` répondent 403 (un superviseur non-staff sur `PUT /organismes/{id}`, par exemple). Le statut dépend de l'action, pas de la méthode HTTP : `_MASQUAGE_EN_404`, dans `permission_service.py`, associe chaque écriture à la lecture de la même ressource, et une action absente de la table garde son 403. La table couvre les vues migrées : le détail d'un organisme et la mise à jour, les étapes d'un organisme et d'un recrutement, les motifs de refus, les agents d'un organisme, la recherche d'un agent par email, les listes d'offres, le détail d'une offre et son historique, les listes de recrutements, le détail d'un recrutement (vue liste comprise), le changement d'étape des candidatures, les historiques d'un recrutement et d'un organisme, et les notes d'une candidature. Une recherche sans résultat n'est pas une erreur : elle répond 200 avec une liste vide, et le 404 ne signifie qu'« organisme absent ou refusé ». Une vue migrée plus tard ajoute ses actions à la table.
+Un refus de lecture répond aussi 404, avec le même corps qu'un organisme absent : l'utilisateur qui n'est pas membre de l'organisme (agent révoqué compris) et le membre dont le rôle ne permet pas de lire la ressource ne peuvent pas savoir si elle existe, dans les vues migrées. Le 403 est réservé au membre qui peut lire la ressource sans pouvoir l'écrire : `GET` répond 200, `POST` et `PUT` répondent 403 (un superviseur non-staff sur `PUT /organismes/{id}`, par exemple). Le statut dépend de l'action, pas de la méthode HTTP : `_MASQUAGE_EN_404`, dans `permission_service.py`, associe chaque écriture à la lecture de la même ressource, et une action absente de la table garde son 403. La table couvre les vues migrées : le détail d'un organisme et la mise à jour, les étapes d'un organisme et d'un recrutement, les motifs de refus, les agents d'un organisme, la recherche d'un agent par email, les listes d'offres, le détail d'une offre et son historique, les listes de recrutements, le détail d'un recrutement (vue liste comprise), le changement d'étape des candidatures, les historiques d'un recrutement et d'un organisme, les notes d'une candidature et les étiquettes (d'organisme, de candidature et de membre d'équipe). Une étiquette de membre se lit avec l'équipe de recrutement, réservée au responsable : un recruteur ou un contributeur reçoit donc 404. Sur une candidature, `CandidatureAgentService` répond 404 à tout refus, y compris à un contributeur qui lit la fiche et tente d'y poser une étiquette. Une recherche sans résultat n'est pas une erreur : elle répond 200 avec une liste vide, et le 404 ne signifie qu'« organisme absent ou refusé ». Une vue migrée plus tard ajoute ses actions à la table.
 
 ## Codes métier
 
@@ -46,7 +46,9 @@ Un refus de lecture répond aussi 404, avec le même corps qu'un organisme absen
 | `etape_has_candidatures` | 400 | `SupressionEtapeImpossible` |
 | `unknown_etape` | 400 | `RecrutementEtapeInexistante` |
 | `motif_refus_required` | 400 | `MotifRefusRequis` |
-| `tag_already_assigned` | 409 | `TagAlreadyOnNote` |
+| `tag_already_assigned` | 409 | `TagAlreadyOnNote`, `TagAlreadyOnCandidature` |
+| `agent_already_tagged` | 409 | `TagAlreadyOnMember` |
+| `tag_already_exists` | 409 | `TagAlreadyExists` |
 
 Un SIRET invalide n'a pas de code propre : `CreateOrganismeSerializer` répond `invalid`, avec `fields.siret`.
 
@@ -54,7 +56,7 @@ Une exception de service qui porte sur un champ du formulaire répond elle aussi
 
 ## Vues migrées
 
-Les organismes : liste, création, recherche, détail, motifs de refus, étapes (lecture, modification, initialisation), agents, recherche d'un agent par email et historique. Les offres : listes, détail et historique. Les recrutements : listes (actifs, archivés), détail, vue liste, changement d'étape des candidatures, historique et étapes (lecture, modification, initialisation). Les notes d'une candidature : liste, ajout, modification, suppression, visibilité et étiquettes. Pas encore migrées : toute vue de `presentation/recruteur/views/` sans `AtsErrorsMixin`.
+Les organismes : liste, création, recherche, détail, motifs de refus, étapes (lecture, modification, initialisation), agents, recherche d'un agent par email et historique. Les offres : listes, détail et historique. Les recrutements : listes (actifs, archivés), détail, vue liste, changement d'étape des candidatures, historique et étapes (lecture, modification, initialisation). Les notes d'une candidature : liste, ajout, modification, suppression, visibilité et étiquettes. Les étiquettes : réglages de l'organisme, candidature et membre d'une équipe de recrutement. Pas encore migrées : toute vue de `presentation/recruteur/views/` sans `AtsErrorsMixin`.
 
 ## Ce qui vérifie le format
 
