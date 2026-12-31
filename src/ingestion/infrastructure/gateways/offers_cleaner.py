@@ -1003,6 +1003,8 @@ class OffersCleaner:
     ) -> List[Language]:
         result = []
         for lang in languages:
+            if lang.languageName is None or lang.languageLevel is None:
+                continue
             language_level = self._map_language_level(
                 lang.languageLevel.clientCode, transcoder
             )
