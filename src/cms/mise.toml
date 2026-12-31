@@ -1,6 +1,12 @@
 [env]
 _.file = ["../../env.d/postgresql", "../../env.d/cms"]
 CMS_DATABASE_URL = "psql://{{ env.POSTGRES_USER | default(value='') }}:{{ env.POSTGRES_PASSWORD | default(value='') }}@localhost:{{ env.POSTGRES_PORT | default(value='5432') }}/cms"
+# Local RustFS: same bucket as web:news:examples, so that the site reads what is published here
+CMS_EDITORIAL_S3_BUCKET_NAME = "{{ env.CMS_EDITORIAL_S3_BUCKET_NAME | default(value='csplab-editorial-dev') }}"
+CMS_EDITORIAL_S3_ACCESS_KEY_ID = "rustfsadmin"
+CMS_EDITORIAL_S3_SECRET_ACCESS_KEY = "rustfsadmin"
+CMS_EDITORIAL_S3_ENDPOINT_URL = "http://localhost:9000"
+CMS_EDITORIAL_S3_REGION_NAME = "us-east-1"
 # The venv plugin skips a missing .venv: this path lets the first run find what install just created
 _.path = ".venv/bin"
 _.python.venv = { path = ".venv" }
@@ -18,10 +24,22 @@ description = "Create the cms database"
 depends = ["//:services:postgres"]
 run = "docker exec -i csp_postgresql psql -U $POSTGRES_USER < ../../infra/postgres/create-cms-db.sql"
 
+[tasks."s3:init"]
+alias = "cms:s3:init"
+description = "Create the local editorial bucket when missing"
+depends = ["install", "//:services:rustfs"]
+run = """
+python manage.py shell -v 0 -c "
+from django.core.files.storage import storages
+bucket = storages['editorial'].bucket
+bucket.creation_date or bucket.create()
+"
+"""
+
 [tasks.dev]
 alias = "cms:dev"
 description = "Editorial tool dev server (HOST and PORT override the 127.0.0.1:8003 default)"
-depends = ["migrate"]
+depends = ["migrate", "s3:init"]
 shell = "bash -c"
 run = """
 bash -c 'python manage.py runserver "${HOST:-127.0.0.1}:${PORT:-8003}" "$@"' --
@@ -61,7 +79,7 @@ fi
 [tasks.test]
 alias = "cms:test"
 description = "Editorial tool tests"
-depends = ["install", "//:services:postgres"]
+depends = ["install", "//:services:postgres", "//:services:rustfs"]
 env = { _.file = "env.test" }
 run = "pytest"
 

@@ -2,9 +2,18 @@ from pathlib import Path
 
 import environ
 
+from config.settings._storages import editorial_storages
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-env = environ.Env(CMS_ALLOWED_HOSTS=(list, []))
+env = environ.Env(
+    CMS_ALLOWED_HOSTS=(list, []),
+    CMS_EDITORIAL_S3_BUCKET_NAME=(str, ""),
+    CMS_EDITORIAL_S3_ACCESS_KEY_ID=(str, ""),
+    CMS_EDITORIAL_S3_SECRET_ACCESS_KEY=(str, ""),
+    CMS_EDITORIAL_S3_ENDPOINT_URL=(str, ""),
+    CMS_EDITORIAL_S3_REGION_NAME=(str, ""),
+)
 env.prefix = "CMS_"
 
 DEBUG = False
@@ -87,6 +96,17 @@ USE_TZ = True
 STATIC_URL = "/static/"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    **editorial_storages(
+        bucket_name=env.str("EDITORIAL_S3_BUCKET_NAME"),
+        access_key=env.str("EDITORIAL_S3_ACCESS_KEY_ID"),
+        secret_key=env.str("EDITORIAL_S3_SECRET_ACCESS_KEY"),
+        endpoint_url=env.str("EDITORIAL_S3_ENDPOINT_URL"),
+        region_name=env.str("EDITORIAL_S3_REGION_NAME"),
+    ),
+}
 
 WAGTAIL_SITE_NAME = "Outil éditorial"
 WAGTAILADMIN_BASE_URL = env.str("BASE_URL")
