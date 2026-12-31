@@ -14,8 +14,9 @@ concurrency:
 
 jobs:
   # Required check: listening to merge_group lets the skipped job count as successful in the merge queue
+  # Dependabot writes its own titles, in English and sometimes longer than the limit
   PR-title-format:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
