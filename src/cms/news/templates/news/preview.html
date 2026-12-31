@@ -1,0 +1,65 @@
+{% load dsfr_tags wagtailimages_tags wagtailuserbar %}
+<!DOCTYPE html>
+<html lang="fr" data-fr-scheme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Aperçu : {{ object }}</title>
+        <base target="_blank">
+        {% dsfr_css %}
+        <style>
+            @media (min-width: 48em) {
+                .main-image { order: 1; }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <article class="fr-container fr-py-4w">
+                <div class="fr-grid-row fr-grid-row--gutters">
+                    {% for block in object.image %}
+                        {% if block.value.image %}
+                            <div class="fr-col-12 fr-col-md-4 main-image">
+                                {% image block.value.image width-1000 class="fr-responsive-img" alt=block.value.alt_text %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    <div class="fr-col-12 fr-col-md-8">
+                        {% if object.badge %}<p class="fr-badge fr-badge--sm fr-badge--no-icon fr-mb-2w">{{ object.badge }}</p>{% endif %}
+                        {% if object.title %}<h1>{{ object.title }}</h1>{% endif %}
+                        {% if object.summary %}<p class="fr-text--lead">{{ object.summary }}</p>{% endif %}
+                        {% if object.first_published_at %}
+                            <p class="fr-text--sm fr-text-mention--grey">
+                                Publiée le <time datetime="{{ object.first_published_at|date:'c' }}">{{ object.first_published_at|date:"j F Y" }}</time>
+                            </p>
+                        {% endif %}
+                        {% for block in object.body %}
+                            {% if block.block_type == "heading" and block.value %}
+                                <h2>{{ block.value }}</h2>
+                            {% elif block.block_type == "paragraph" and block.value.source|striptags %}
+                                {{ block.value }}
+                            {% elif block.block_type == "image" and block.value.image %}
+                                <div class="fr-content-media">
+                                    {% image block.value.image width-1000 class="fr-responsive-img" alt=block.value.alt_text %}
+                                </div>
+                            {% elif block.block_type == "link" and block.value.label and block.value.url %}
+                                <p>
+                                    <a class="fr-btn" href="{{ block.value.url }}">{{ block.value.label }}</a>
+                                </p>
+                            {% endif %}
+                        {% endfor %}
+                        {% if object.external_url %}
+                            <p>
+                                <a class="fr-text-mention--grey"
+                                   href="{{ object.external_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">En savoir plus<span class="fr-sr-only">{% if object.title %} sur « {{ object.title }} »{% endif %} - nouvelle fenêtre</span></a>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        </main>
+        {% wagtailuserbar %}
+    </body>
+</html>

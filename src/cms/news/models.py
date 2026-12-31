@@ -5,12 +5,14 @@ from django.db import models
 from referentiel.value_objects.region import Region
 from wagtail.admin.panels import FieldPanel, PublishingPanel, TitleFieldPanel
 from wagtail.fields import StreamField
-from wagtail.models import DraftStateMixin, RevisionMixin
+from wagtail.models import DraftStateMixin, PreviewableMixin, RevisionMixin
 
 from news.blocks import BodyBlock, ImageBlock, validate_web_url
 
 
-class News(DraftStateMixin, RevisionMixin, models.Model):
+class News(PreviewableMixin, DraftStateMixin, RevisionMixin, models.Model):
+    default_preview_size = "desktop"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     live = models.BooleanField("en ligne", default=False, editable=False)
     title = models.CharField("titre", max_length=255)
@@ -51,3 +53,6 @@ class News(DraftStateMixin, RevisionMixin, models.Model):
 
     def __str__(self) -> str:
         return self.title or "Actualité sans titre"
+
+    def get_preview_template(self, request, mode_name) -> str:
+        return "news/preview.html"

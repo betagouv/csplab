@@ -16,6 +16,10 @@ L'adresse et le mot de passe du compte sont dans `env.d/cms`.
 
 `mise run cms:check` lance le lint et les tests de ce seul service. Les tests utilisent leur propre base, `test_cms`. Les images envoyées en local vont dans `media/`, ignoré par git.
 
+## Aperçu d'une actualité
+
+Le gabarit `news/templates/news/preview.html` reprend la page de détail du site, `src/web/presentation/templates/editorial/news_detail.html`. Aucun test ne compare les deux : une PR qui change l'un change aussi l'autre.
+
 ## En cas de blocage
 
 « Set the CMS_SECRET_KEY environment variable » : `env.d/cms` manque, `mise run setup` le crée.
