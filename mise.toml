@@ -5,6 +5,7 @@ monorepo_root = true
 redactions = ["*SECRET*", "*_KEY", "*PASSWORD*", "*TOKEN*", "*CREDENTIALS*", "DATABASE_URL", "*_DATABASE_URL"]
 
 [monorepo]
+lockfile = true
 config_roots = [
   "src/web",
   "src/web/frontend",
