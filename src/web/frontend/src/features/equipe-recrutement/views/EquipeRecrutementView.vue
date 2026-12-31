@@ -142,7 +142,7 @@ function tagChangeErrorTitle(tagError: unknown): string {
     return 'L\'ancienne étiquette a été retirée, mais la nouvelle n\'a pas pu être posée'
   }
   if (isHttpStatus(tagError, 404)) {
-    return 'Ce membre ou cette étiquette n\'existe plus'
+    return 'Ce membre ou cette étiquette n\'existe plus ou n\'est plus accessible'
   }
   return 'La modification de l\'étiquette a échoué'
 }

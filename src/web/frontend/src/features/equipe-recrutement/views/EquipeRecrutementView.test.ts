@@ -357,7 +357,7 @@ describe('equipeRecrutementView', () => {
 
     await chooseTag(user, 'Jury')
 
-    expect(await screen.findByText('Ce membre ou cette étiquette n\'existe plus')).toBeInTheDocument()
+    expect(await screen.findByText('Ce membre ou cette étiquette n\'existe plus ou n\'est plus accessible')).toBeInTheDocument()
   })
 
   it('says that the former tag was removed when the new one cannot be added', async () => {
