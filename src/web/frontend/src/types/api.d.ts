@@ -4679,6 +4679,7 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedConversationList"];
                 };
             };
+            /** @description Non authentifié. */
             401: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4687,9 +4688,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Accès refusé. */
             403: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4698,9 +4700,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Ressource introuvable. */
             404: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4709,10 +4712,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Nombre maximal d'appels autorisés dépassé. */
+            /** @description Trop de requêtes. */
             429: {
                 headers: {
                     "Retry-After": components["headers"]["Retry-After"];
@@ -4722,12 +4725,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example Request was throttled. Expected available in 42 seconds. */
-                        detail?: string;
-                    };
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Erreur inattendue. */
             500: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4736,7 +4737,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
@@ -4769,6 +4770,7 @@ export interface operations {
                     "application/json": components["schemas"]["Conversation"];
                 };
             };
+            /** @description Données envoyées invalides. */
             400: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4777,9 +4779,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Non authentifié. */
             401: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4788,9 +4791,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Accès refusé. */
             403: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4799,9 +4803,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Ressource introuvable. */
             404: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4810,10 +4815,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Nombre maximal d'appels autorisés dépassé. */
+            /** @description Trop de requêtes. */
             429: {
                 headers: {
                     "Retry-After": components["headers"]["Retry-After"];
@@ -4823,12 +4828,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example Request was throttled. Expected available in 42 seconds. */
-                        detail?: string;
-                    };
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Erreur inattendue. */
             500: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4837,7 +4840,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
@@ -4872,6 +4875,7 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedConversationMessageList"];
                 };
             };
+            /** @description Non authentifié. */
             401: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4880,9 +4884,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Accès refusé. */
             403: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4891,9 +4896,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Ressource introuvable. */
             404: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4902,10 +4908,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Nombre maximal d'appels autorisés dépassé. */
+            /** @description Trop de requêtes. */
             429: {
                 headers: {
                     "Retry-After": components["headers"]["Retry-After"];
@@ -4915,12 +4921,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example Request was throttled. Expected available in 42 seconds. */
-                        detail?: string;
-                    };
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Erreur inattendue. */
             500: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4929,7 +4933,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
@@ -4963,6 +4967,7 @@ export interface operations {
                     "application/json": components["schemas"]["ConversationMessage"];
                 };
             };
+            /** @description Données envoyées invalides. */
             400: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4971,9 +4976,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Non authentifié. */
             401: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4982,9 +4988,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Accès refusé. */
             403: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -4993,9 +5000,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Ressource introuvable. */
             404: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -5004,10 +5012,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Nombre maximal d'appels autorisés dépassé. */
+            /** @description Trop de requêtes. */
             429: {
                 headers: {
                     "Retry-After": components["headers"]["Retry-After"];
@@ -5017,12 +5025,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example Request was throttled. Expected available in 42 seconds. */
-                        detail?: string;
-                    };
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Erreur inattendue. */
             500: {
                 headers: {
                     "X-RateLimit-Limit": components["headers"]["X-RateLimit-Limit"];
@@ -5031,7 +5037,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GenericError"];
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
