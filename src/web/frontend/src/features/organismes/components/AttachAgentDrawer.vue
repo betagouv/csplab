@@ -51,7 +51,7 @@ async function handleAdd(role: Role): Promise<void> {
       emailError.value = errorText(submitError)
       return
     }
-    addToast({ variant: 'error', title: 'L\'ajout de l\'utilisateur a échoué' })
+    addToast({ variant: 'error', title: 'L\'ajout de l\'utilisateur a échoué', description: errorText(submitError) })
   }
 }
 </script>
