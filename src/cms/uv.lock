@@ -716,7 +716,7 @@ wheels = [
 
 [[package]]
 name = "referentiel"
-version = "0.2.52"
+version = "0.2.53"
 source = { editable = "../../libs/referentiel" }
 dependencies = [
     { name = "ddd" },
