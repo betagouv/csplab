@@ -32,6 +32,7 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
     NomEtapeDejaUtilise,
 )
+from domain.recruteur.errors.recrutement_agent_errors import AgentNonMembreRecrutement
 from domain.recruteur.errors.recrutement_errors import (
     MotifRefusRequis,
     RecrutementEtapeInexistante,
@@ -39,9 +40,14 @@ from domain.recruteur.errors.recrutement_errors import (
     SupressionEtapeImpossible,
 )
 from domain.recruteur.errors.tag_errors import (
+    TagAlreadyExists,
+    TagAlreadyOnCandidature,
+    TagAlreadyOnMember,
     TagAlreadyOnNote,
     TagCategoryMismatch,
     TagNotFound,
+    TagNotOnCandidature,
+    TagNotOnMember,
     TagNotOnNote,
     TagOrganismeMismatch,
 )
@@ -161,6 +167,34 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "tag_already_assigned",
             "Cette étiquette est déjà posée.",
             id="etiquette-deja-posee",
+        ),
+        pytest.param(
+            AgentNonMembreRecrutement(uuid4(), uuid4()), *ABSENT, id="non-membre"
+        ),
+        pytest.param(
+            TagNotOnCandidature(uuid4()), *ABSENT, id="etiquette-hors-candidature"
+        ),
+        pytest.param(TagNotOnMember(uuid4()), *ABSENT, id="etiquette-hors-membre"),
+        pytest.param(
+            TagAlreadyOnCandidature(uuid4()),
+            409,
+            "tag_already_assigned",
+            "Cette étiquette est déjà posée.",
+            id="etiquette-deja-sur-candidature",
+        ),
+        pytest.param(
+            TagAlreadyOnMember(uuid4()),
+            409,
+            "agent_already_tagged",
+            "Ce membre porte déjà une étiquette.",
+            id="membre-deja-etiquete",
+        ),
+        pytest.param(
+            TagAlreadyExists("Vivier"),
+            409,
+            "tag_already_exists",
+            "Une étiquette portant ce nom existe déjà dans cette catégorie.",
+            id="etiquette-existe",
         ),
     ],
 )

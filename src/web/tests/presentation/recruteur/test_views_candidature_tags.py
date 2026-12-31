@@ -29,6 +29,8 @@ from infrastructure.factories.tag.tag_django_factory import (
     TagDjangoFactory,
 )
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+
 
 def _candidature_tags_url(organisme_id, recrutement_id, candidature_id) -> str:
     return reverse(
@@ -84,7 +86,7 @@ class TestCandidatureTagsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert not CandidatureTagModel.objects.exists()
 
     def test_contributeur_is_not_found(self, authenticated_client, test_user):
@@ -107,8 +109,9 @@ class TestCandidatureTagsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert not CandidatureTagModel.objects.exists()
+        assert _candidature_events(candidature.id) == []
 
     def test_requires_tag_uuid(self, authenticated_client, test_user):
         _, organisme, recrutement, candidature = (
@@ -122,7 +125,7 @@ class TestCandidatureTagsView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "tag_uuid" in response.json()
+        assert list(response.json()["fields"]) == ["tag_uuid"]
 
     def test_candidature_of_another_recrutement_is_not_found(
         self, authenticated_client, test_user
@@ -172,7 +175,7 @@ class TestCandidatureTagsView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "tag_uuid" in response.json()
+        assert list(response.json()["fields"]) == ["tag_uuid"]
         assert not CandidatureTagModel.objects.exists()
 
     def test_tag_already_on_candidature_is_a_conflict(
@@ -190,6 +193,7 @@ class TestCandidatureTagsView:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["code"] == "tag_already_assigned"
         assert (
             CandidatureTagModel.objects.filter(candidature=candidature, tag=tag).count()
             == 1
@@ -214,7 +218,7 @@ class TestCandidatureTagsView:
             )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": str(erreur)}
+        assert response.json() == NOT_FOUND
         assert _candidature_events(candidature.id) == []
 
     @pytest.mark.parametrize(
@@ -289,7 +293,7 @@ class TestCandidatureTagDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert CandidatureTagModel.objects.filter(pk=pose.pk).exists()
 
     def test_contributeur_is_not_found(self, authenticated_client, test_user):
@@ -313,8 +317,9 @@ class TestCandidatureTagDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert CandidatureTagModel.objects.filter(pk=pose.pk).exists()
+        assert _candidature_events(candidature.id) == []
 
     def test_candidature_of_another_recrutement_is_not_found(
         self, authenticated_client, test_user
@@ -347,9 +352,7 @@ class TestCandidatureTagDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": f"L'étiquette {tag.id} n'est pas posée sur cette candidature"
-        }
+        assert response.json() == NOT_FOUND
         assert _candidature_events(candidature.id) == []
 
     @pytest.mark.parametrize(

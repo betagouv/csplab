@@ -153,6 +153,13 @@ ACTIONS_RECRUTEMENT_MASQUEES = [
     PermissionAction.CREATE_NOTE,
     PermissionAction.UPDATE_NOTE,
     PermissionAction.DELETE_NOTE,
+    PermissionAction.MANAGE_TAG_ON_APPLICATION,
+    PermissionAction.MANAGE_TAG_ON_MEMBER,
+]
+
+ACTIONS_REFUSEES_SI_LECTURE_PERMISE = [
+    PermissionAction.CHANGE_ETAPE_CANDIDATURES,
+    PermissionAction.MANAGE_TAG_ON_APPLICATION,
 ]
 
 
@@ -162,7 +169,7 @@ def _refus(
     *,
     lecture_permise: bool = False,
 ) -> type[Exception]:
-    if action == PermissionAction.CHANGE_ETAPE_CANDIDATURES and lecture_permise:
+    if action in ACTIONS_REFUSEES_SI_LECTURE_PERMISE and lecture_permise:
         return erreur
     return OrganismeInaccessible if action in ACTIONS_RECRUTEMENT_MASQUEES else erreur
 
