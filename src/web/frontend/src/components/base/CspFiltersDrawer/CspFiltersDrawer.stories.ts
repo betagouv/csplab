@@ -12,7 +12,7 @@ const meta = {
     controls: { disable: true },
     docs: {
       description: {
-        component: 'Tiroir de filtres : les champs passés dans le slot par défaut, suivis des boutons « Appliquer les filtres » et « Réinitialiser ». Émet `apply` et `reset` ; `canReset` active la réinitialisation.',
+        component: 'Tiroir de filtres : les champs passés dans le slot par défaut, et les boutons « Réinitialiser » et « Appliquer les filtres » dans le pied, toujours visibles. Émet `apply` et `reset` ; `canReset` active la réinitialisation.',
       },
     },
   },
