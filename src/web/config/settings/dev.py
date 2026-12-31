@@ -57,6 +57,7 @@ STORAGES = {
             "addressing_style": "path",
         },
     },
+    **EDITORIAL_STORAGES,  # noqa: F405
 }
 
 SENTRY_DNS = "example.com"

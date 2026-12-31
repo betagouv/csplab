@@ -9,3 +9,4 @@ class LoggerName(StrEnum):
     IDENTITE = "identite"
     RECRUTEUR = "recruteur"
     NOTIFICATIONS = "notifications"
+    EDITORIAL = "editorial"
