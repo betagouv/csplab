@@ -13,6 +13,7 @@ from application.recruteur.errors.application_errors_recruteur import (
     OffreNotFound,
     RecrutementEtapeIncoherents,
 )
+from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
@@ -35,6 +36,7 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
 from domain.recruteur.errors.recrutement_agent_errors import AgentNonMembreRecrutement
 from domain.recruteur.errors.recrutement_errors import (
     CandidatureNonRefusee,
+    ConversationInexistante,
     MotifRefusRequis,
     RecrutementCandidatureInexistante,
     RecrutementDocumentInexistant,
@@ -171,6 +173,7 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (TagAlreadyExists, 409, ErrorCode.TAG_ALREADY_EXISTS),
     (RecrutementCandidatureInexistante, 404, ErrorCode.NOT_FOUND),
     (CandidatureNonRefusee, 409, ErrorCode.CANDIDATURE_NOT_REFUSED),
+    (ConversationInexistante, 404, ErrorCode.NOT_FOUND),
     (RecrutementDocumentInexistant, 404, ErrorCode.NOT_FOUND),
     (RecrutementDocumentTypeNonAutorise, 415, ErrorCode.UNSUPPORTED_MEDIA_TYPE),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
@@ -184,6 +187,11 @@ _FIELD_BY_EXCEPTION: tuple[tuple[type[Exception], str, str], ...] = (
         TagCategoryMismatch,
         "tag_uuid",
         "Cette étiquette ne peut pas être posée ici.",
+    ),
+    (
+        FichierDeposeIncomplet,
+        "documents",
+        "Un fichier déposé doit avoir un nom, un type et une taille",
     ),
 )
 
