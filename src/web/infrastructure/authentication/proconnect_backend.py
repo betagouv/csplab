@@ -1,13 +1,12 @@
 import logging
-from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.urls import reverse
+from proconnect.client import build_logout_url
 
 from config.logger_names import LoggerName
-from infrastructure.authentication.proconnect_client import END_SESSION_ENDPOINT
 from infrastructure.django_apps.commons.enums import Canal, Resultat
 from infrastructure.django_apps.commons.models import AuditLoginLogModel
 from infrastructure.django_apps.utils.ip import get_client_ip
@@ -20,12 +19,9 @@ CLAIMS_IDENTITE = (
 
 def build_proconnect_logout_url(request, id_token: str, post_logout_url: str) -> str:
     post_logout_redirect_uri = request.build_absolute_uri(reverse(post_logout_url))
-    params = {
-        "id_token_hint": id_token,
-        "post_logout_redirect_uri": post_logout_redirect_uri,
-    }
-    logout_url = f"{settings.PROCONNECT_BASE_URL}{END_SESSION_ENDPOINT}"
-    return f"{logout_url}?{urlencode(params)}"
+    return build_logout_url(
+        settings.PROCONNECT_BASE_URL, id_token, post_logout_redirect_uri
+    )
 
 
 class ProconnectBackend(ModelBackend):

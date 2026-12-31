@@ -44,14 +44,19 @@ jobs:
         run: |
           mise run ddd:install
           mise run referentiel:install
+          mise run proconnect:install
           mise run scaleway-secrets:install
       - name: Lint ddd
         run: mise run ddd:lint
       - name: Lint referentiel
         run: mise run referentiel:lint
+      - name: Lint proconnect
+        run: mise run proconnect:lint
       - name: Lint scaleway_secrets
         run: mise run scaleway-secrets:lint
       - name: Test ddd
         run: mise run ddd:test
       - name: Test referentiel
         run: mise run referentiel:test
+      - name: Test proconnect
+        run: mise run proconnect:test

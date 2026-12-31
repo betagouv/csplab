@@ -7,12 +7,10 @@ from django.contrib.messages import get_messages
 from django.http import HttpResponse
 from django.test import override_settings
 from django.urls import reverse
+from proconnect.client import END_SESSION_ENDPOINT
 from rest_framework import status
 
-from infrastructure.authentication.proconnect_client import (
-    END_SESSION_ENDPOINT,
-    oauth,
-)
+from infrastructure.authentication.proconnect_client import oauth
 from presentation.identite.views import UNKNOWN_ACCOUNT_SESSION_KEY
 
 

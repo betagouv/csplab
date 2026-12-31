@@ -1110,6 +1110,28 @@ wheels = [
 ]
 
 [[package]]
+name = "proconnect"
+version = "0.1.0"
+source = { editable = "../../libs/proconnect" }
+dependencies = [
+    { name = "authlib" },
+    { name = "joserfc" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "authlib", specifier = ">=1.7.2" },
+    { name = "joserfc", specifier = ">=1.6.8" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.0.0" },
+    { name = "pytest-cov", specifier = ">=7.0.0" },
+    { name = "ruff", specifier = ">=0.15.0" },
+]
+
+[[package]]
 name = "protobuf"
 version = "7.36.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1829,6 +1851,7 @@ dependencies = [
     { name = "pelage" },
     { name = "polars" },
     { name = "polyfactory" },
+    { name = "proconnect" },
     { name = "psycopg", extra = ["binary", "pool"] },
     { name = "pycountry" },
     { name = "pydantic" },
@@ -1895,6 +1918,7 @@ requires-dist = [
     { name = "pelage", specifier = ">=0.6.0,<1.0.0" },
     { name = "polars", specifier = ">=1.0.0,<2.0.0" },
     { name = "polyfactory", specifier = ">=3.0.0,<4.0.0" },
+    { name = "proconnect", editable = "../../libs/proconnect" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.2,<3.4.0" },
     { name = "pycountry", specifier = ">=24.6.1" },
     { name = "pydantic", specifier = ">=2.12.4,<2.13.0" },
