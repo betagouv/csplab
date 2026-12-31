@@ -3,12 +3,9 @@ from datetime import timedelta
 from http import HTTPStatus
 
 import pytest
-from django.core.files.base import ContentFile
 from django.urls import reverse
 from django.utils import timezone
-from PIL import Image as PillowImage
 from pytest_django.asserts import assertContains
-from wagtail.images.models import Image
 from wagtail.models import get_page_models
 from wagtail.snippets.models import get_snippet_models
 from wagtail.test.utils.form_data import nested_form_data, rich_text, streamfield
@@ -25,13 +22,6 @@ INVALID_URL_ERROR = "Saisissez une URL valide."
 PARAGRAPH_LINK_ERROR = (
     "Un lien doit commencer par https:// ou mener à une adresse électronique."
 )
-
-
-@pytest.fixture
-def image(db):
-    file = ContentFile(b"", name="IMG_1234.png")
-    PillowImage.new("RGB", (8, 6)).save(file, "PNG")
-    return Image.objects.create(title="IMG_1234", file=file)
 
 
 def news_form(publish=False, main_image=(), body=(), **fields):
