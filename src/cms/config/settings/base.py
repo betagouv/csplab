@@ -19,11 +19,13 @@ CSRF_COOKIE_NAME = "cms_csrftoken"
 CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
+    "news",
     "users",
     "wagtail.admin",
     "wagtail.images",
     "wagtail.search",
     "wagtail.sites",
+    "wagtail.snippets",
     "wagtail.users",
     "wagtail",
     "taggit",
@@ -87,6 +89,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 WAGTAIL_SITE_NAME = "Outil éditorial"
 WAGTAILADMIN_BASE_URL = env.str("BASE_URL")
+WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
+WAGTAILIMAGES_MAX_UPLOAD_SIZE = 5 * 1024 * 1024
 WAGTAIL_ALLOW_UNICODE_SLUGS = False
 WAGTAIL_ENABLE_UPDATE_CHECK = False
 WAGTAIL_GRAVATAR_PROVIDER_URL = None

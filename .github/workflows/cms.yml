@@ -27,6 +27,8 @@ jobs:
           filters: |
             relevant:
               - "src/cms/**"
+              - "libs/ddd/**"
+              - "libs/referentiel/**"
               - "mise.toml"
               - "mise.ci.toml"
               - "mise.lock"

@@ -8,6 +8,7 @@ dependencies = [
     "django>=6.1,<6.2",
     "django-environ>=0.12.0,<1.0.0",
     "psycopg[binary]>=3.3.2,<3.4.0",
+    "referentiel",
     "wagtail>=8.1.1,<9.0",
 ]
 
@@ -26,6 +27,9 @@ package = false
 [[tool.uv.index]]
 name = "pypi"
 url = "https://pypi.org/simple"
+
+[tool.uv.sources]
+referentiel = { path = "../../libs/referentiel", editable = true }
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
