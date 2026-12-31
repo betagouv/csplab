@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "wagtail.users",
     "wagtail",
     "taggit",
+    "dsfr",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.messages",
