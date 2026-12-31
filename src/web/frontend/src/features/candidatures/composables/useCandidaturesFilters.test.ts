@@ -5,6 +5,7 @@ import type {
 } from '../types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
+import { TAG_SENIOR, TAG_TO_RECALL } from '@/test/fixtures/tags'
 import { withScope } from '@/test/scope'
 import { createCandidaturesFilters } from './useCandidaturesFilters'
 
@@ -102,7 +103,7 @@ function makeListe(): RecrutementListe {
 }
 
 function setup() {
-  return { filters: withScope(() => createCandidaturesFilters(shallowRef(makeRecrutementEtapes()))) }
+  return { filters: withScope(() => createCandidaturesFilters({ ...makeListe(), etapes: makeRecrutementEtapes() })) }
 }
 
 describe('useCandidaturesFilters', () => {
@@ -157,6 +158,26 @@ describe('useCandidaturesFilters', () => {
     expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
     expect(filters.search.value).toBe('')
     expect(filters.canReset.value).toBe(false)
+  })
+})
+
+describe('useCandidaturesFilters: tags', () => {
+  it('keeps an applied tag removable once no candidature carries it', async () => {
+    const [first, ...others] = makeListe().results
+    const recrutement = shallowRef({ etapes: makeRecrutementEtapes(), results: [{ ...first, tags: [TAG_TO_RECALL, TAG_SENIOR] }, ...others] })
+    const filters = withScope(() => createCandidaturesFilters(recrutement))
+    expect(filters.availableTags.value.map(({ name }) => name)).toEqual(['À rappeler', 'Profil senior'])
+    filters.draft.tags = [TAG_TO_RECALL.uuid]
+    filters.apply()
+
+    recrutement.value = { ...recrutement.value, results: makeListe().results }
+    await nextTick()
+
+    expect(filters.activeFilters.value.map(({ label }) => label)).toEqual(['Étiquette : À rappeler'])
+    expect(filters.availableTags.value.map(({ name }) => name)).toEqual(['À rappeler'])
+    filters.removeFilter('tags')
+    expect(filters.availableTags.value).toEqual([])
+    expect(filters.filterCandidatures(makeListe().results)).toHaveLength(3)
   })
 })
 
