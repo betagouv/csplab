@@ -1,5 +1,5 @@
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -7,6 +7,7 @@ from infrastructure.django_apps.editorial.models import (
     EditorialContentModel,
     EditorialContentType,
 )
+from infrastructure.factories.editorial.news_django_factory import NewsDjangoFactory
 
 NOW = datetime(2026, 11, 2, 8, 0, tzinfo=UTC)
 
@@ -45,4 +46,16 @@ def test_of_type_only_returns_this_type(db):
 
     assert list(EditorialContentModel.objects.of_type(EditorialContentType.NEWS)) == [
         news
+    ]
+
+
+def test_latest_first_is_stable_on_equal_dates(db):
+    ids = [UUID(int=number) for number in (2, 4, 1, 3)]
+    for news_id in ids:
+        NewsDjangoFactory(id=news_id, published_at=NOW)
+    latest = NewsDjangoFactory(id=UUID(int=0), published_at=NOW + timedelta(days=1))
+
+    assert [news.id for news in EditorialContentModel.objects.latest_first()] == [
+        latest.id,
+        *sorted(ids, reverse=True),
     ]

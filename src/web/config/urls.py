@@ -6,6 +6,7 @@ from infrastructure.django_apps.commons.admin import stat_snapshot_list_view
 from presentation.api import urls as api_urls
 from presentation.ats import urls as ats_urls
 from presentation.candidate import urls as candidate_urls
+from presentation.editorial import urls as editorial_urls
 from presentation.fret import urls as fret_urls
 from presentation.identite import urls as identite_urls
 from presentation.identite.admin_site import (
@@ -27,6 +28,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path(".well-known/security.txt", security_txt),
     path("llms.txt", llms_txt, name="llms_txt"),
     path("", include(pages_urls)),
+    path("", include(editorial_urls)),
     path("api/", include(api_urls)),
     path("webhooks/", include(notifications_urls)),
     path(

@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% load dsfr_tags editorial_tags %}
+{% block page_title %}
+    {{ news.title }}
+{% endblock page_title %}
+{% block meta_description %}{{ page_description }}{% endblock meta_description %}
+{% block og_title %}{{ news.title }}{% endblock og_title %}
+{% block og_description %}{{ page_description }}{% endblock og_description %}
+{% block main %}
+    <div class="fr-container">{% dsfr_breadcrumb breadcrumb_data %}</div>
+    <article class="fr-container fr-pb-8w">
+        <div class="fr-grid-row fr-grid-row--gutters">
+            <div class="fr-col-12 fr-col-md-8">
+                {% if news.badge %}<p class="fr-badge fr-badge--sm fr-badge--no-icon fr-mb-2w">{{ news.badge }}</p>{% endif %}
+                <h1>{{ news.title }}</h1>
+                {% if news.summary %}<p class="fr-text--lead">{{ news.summary }}</p>{% endif %}
+                <p class="fr-text--sm fr-text-mention--grey">
+                    Publiée le <time datetime="{{ published_at }}">{{ published_on }}</time>
+                </p>
+                {% for block in news.body %}
+                    {% if block.type == "heading" %}
+                        <h2>{{ block.text }}</h2>
+                    {% elif block.type == "paragraph" %}
+                        {{ block.html|paragraph_html }}
+                    {% elif block.type == "link" %}
+                        <p>
+                            <a class="fr-btn" href="{{ block.url }}">{{ block.label }}</a>
+                        </p>
+                    {% endif %}
+                {% endfor %}
+                {% if news.external_url %}
+                    <p>
+                        <a class="fr-text-mention--grey"
+                           href="{{ news.external_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer">En savoir plus<span class="fr-sr-only"> sur « {{ news.title }} » - nouvelle fenêtre</span></a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+{% endblock main %}

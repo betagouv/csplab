@@ -1,14 +1,14 @@
-import logging
 from uuid import UUID
 
-from ddd.domain_errors import DomainError
 from django.conf import settings
-from django.core.cache import cache
 from django.db import transaction
-from pydantic import ValidationError
 from referentiel.entities.news import Manifest, content_digest
 
-from config.logger_names import LoggerName
+from application.editorial.services.refusals import (
+    REFUSALS,
+    refusal_reason,
+    report_refusal,
+)
 from infrastructure.django_apps.editorial.models import (
     EditorialContentModel,
     EditorialContentType,
@@ -18,27 +18,6 @@ from infrastructure.external_gateways.editorial_storage import (
     EditorialStorageUnavailable,
     read_editorial_file,
 )
-
-logger = logging.getLogger(LoggerName.EDITORIAL.value)
-
-REPEATED_ERROR_DELAY_SECONDS = 24 * 60 * 60
-REFUSALS = (EditorialFileRefused, ValidationError, DomainError, OverflowError)
-
-
-def _report(key: str, message: str, *args: object) -> None:
-    is_new = cache.add(
-        f"editorial:error:{key}", True, timeout=REPEATED_ERROR_DELAY_SECONDS
-    )
-    logger.log(logging.ERROR if is_new else logging.WARNING, message, *args)
-
-
-def _reason(error: Exception) -> str:
-    if isinstance(error, ValidationError):
-        return ", ".join(
-            f"{'.'.join(map(str, detail['loc']))} {detail['type']}"
-            for detail in error.errors()
-        )
-    return str(error)
 
 
 def _read_manifest() -> dict[UUID, tuple[EditorialContentType, str]]:
@@ -80,12 +59,12 @@ def _read_changed(
         try:
             received.append(_read_one(content_id, content_type, digest))
         except REFUSALS as error:
-            _report(
+            report_refusal(
                 f"{content_type}:{content_id}:{digest}",
                 "Editorial content %s %s refused: %s",
                 content_type,
                 content_id,
-                _reason(error),
+                refusal_reason(error),
             )
     return received
 
@@ -97,13 +76,13 @@ def read_editorial_content() -> None:
         entries = _read_manifest()
         received = _read_changed(entries)
     except EditorialStorageUnavailable as error:
-        _report("storage", "Editorial storage unavailable: %s", error)
+        report_refusal("storage", "Editorial storage unavailable: %s", error)
         return
     except REFUSALS as error:
-        _report(
+        report_refusal(
             f"manifest:{type(error).__name__}",
             "Editorial manifest refused: %s",
-            _reason(error),
+            refusal_reason(error),
         )
         return
     with transaction.atomic():
