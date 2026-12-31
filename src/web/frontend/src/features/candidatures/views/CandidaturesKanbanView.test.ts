@@ -1,7 +1,7 @@
 import type { Component } from 'vue'
 import type { KanbanDropEvent } from '@/composables/dnd/useKanbanDnd'
 import { screen, within } from '@testing-library/vue'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { RouterView } from 'vue-router'
 import { getMe } from '@/api/utilisateur'
@@ -63,6 +63,22 @@ async function selectColumns(columns: string[], search?: string) {
   return user
 }
 
+async function filterByEtapes(...etapes: string[]) {
+  const user = setupUser()
+  await renderKanbanPage()
+  await screen.findByRole('link', { name: 'Alice Dupont' })
+
+  await user.click(screen.getByRole('button', { name: 'Filtres' }))
+  const drawer = within(await screen.findByRole('dialog', { name: 'Filtres' }))
+  for (const name of etapes) {
+    const [checkbox] = drawer.getAllByRole('checkbox', { name })
+    await user.click(checkbox)
+  }
+  await user.click(drawer.getByRole('button', { name: 'Appliquer les filtres' }))
+  await screen.findByRole('group', { name: 'Filtres actifs' })
+  return user
+}
+
 function watchEtapeChanges() {
   const sent = vi.fn()
   const loads = vi.fn()
@@ -83,6 +99,10 @@ async function refuseSelectedColumn(search?: string) {
 describe('candidaturesKanbanView', () => {
   beforeEach(() => {
     vi.mocked(getMe).mockResolvedValue(makeUser([USER_ORGANISME]))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
   })
 
   it('shows the cards matching the search of the candidatures tab', async () => {
@@ -110,6 +130,51 @@ describe('candidaturesKanbanView', () => {
     expect(await screen.findByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
     expect(screen.queryByText('Aucune candidature ne correspond à vos filtres.')).not.toBeInTheDocument()
     expect(search).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus()
+  })
+
+  it('names the active filter under the toolbar and removes it', async () => {
+    const user = await filterByEtapes('Entretien')
+
+    expect(screen.queryByRole('link', { name: 'Alice Dupont' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Étape : Entretien, retirer le filtre' }))
+
+    expect(await screen.findByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Filtres actifs' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus()
+  })
+
+  it('names every filtered stage on keyboard focus of the active filter', async () => {
+    vi.stubGlobal('IntersectionObserver', class {
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
+    })
+    const user = await filterByEtapes('Réception des candidatures', 'Entretien')
+    const activeFilter = screen.getByRole('button', { name: 'Étapes : Réception des candidatures +1, retirer le filtre' })
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus())
+
+    await user.tab()
+
+    expect(activeFilter).toHaveFocus()
+    await vi.waitFor(() => expect(activeFilter).toHaveAccessibleDescription('Étapes : Réception des candidatures, Entretien'))
+  })
+
+  it('resets the filters and the search beside the active filters, unless no candidature matches', async () => {
+    const user = await filterByEtapes('Réception des candidatures')
+    const search = screen.getByRole('searchbox', { name: 'Rechercher un candidat' })
+
+    await user.type(search, 'Zoé{Enter}')
+    expect(await screen.findByRole('button', { name: 'Réinitialiser les filtres' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réinitialiser' })).not.toBeInTheDocument()
+
+    await user.clear(search)
+    await user.type(search, 'Bruno{Enter}')
+    await user.click(await screen.findByRole('button', { name: 'Réinitialiser' }))
+
+    expect(await screen.findByRole('link', { name: 'Alice Dupont' })).toBeInTheDocument()
+    expect(search).toHaveValue('')
+    expect(screen.queryByRole('group', { name: 'Filtres actifs' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Filtres' })).toHaveFocus()
   })
 

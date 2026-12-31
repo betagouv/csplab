@@ -33,7 +33,6 @@ const {
   draft: filtersDraft,
   canReset: canResetFilters,
   search,
-  activeFiltersCount,
   etapeOptions,
 } = filters
 
@@ -89,7 +88,7 @@ function applyFilters() {
     />
     <CspButton
       ref="filtersButton"
-      :label="activeFiltersCount ? `Filtres (${activeFiltersCount})` : 'Filtres'"
+      label="Filtres"
       variant="tertiary"
       icon="ri:filter-line"
       is-icon-left

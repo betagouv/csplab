@@ -4,14 +4,15 @@ import type {
   EtapeRecrutement,
   KanbanColumn,
 } from '../types'
+import type { ActiveFilter } from '../utils/filters'
 import type { CspCheckboxGroupOption } from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
 import type { CspTableSort } from '@/components/base/CspDataTable/table'
 import { computed, inject, provide, ref, toValue, watch } from 'vue'
 import { useDebounce } from '@/composables/async/useDebounce'
 import { useDraft } from '@/composables/storage/useDraft'
 import {
-  countActiveFilters,
   emptyCandidaturesFilters,
+  listActiveFilters,
   matchesEtape,
   matchesSearch,
 } from '../utils/filters'
@@ -69,7 +70,11 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
     toValue(recrutementEtapes).map(etape => ({ value: etape.uuid, label: etape.nom })),
   )
 
-  const activeFiltersCount = computed(() => countActiveFilters(applied))
+  const activeFilters = computed(() => listActiveFilters(applied, etapeOptions.value))
+
+  function removeFilter(key: ActiveFilter['key']): void {
+    applied[key] = emptyCandidaturesFilters()[key]
+  }
 
   const listeSort = ref<CspTableSort | null>(null)
 
@@ -91,7 +96,8 @@ export function createCandidaturesFilters(recrutementEtapes: MaybeRefOrGetter<Et
     filterCandidatures,
     hasNoMatch,
     etapeOptions,
-    activeFiltersCount,
+    activeFilters,
+    removeFilter,
     listeSort,
   }
 }

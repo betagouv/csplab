@@ -1,4 +1,6 @@
 import type { Candidat } from '../types'
+import type { CspCheckboxGroupOption } from '@/components/base/CspCheckboxGroup/CspCheckboxGroup.vue'
+import { pluralize } from '@/utils/format'
 import { normalizeSearchText } from '@/utils/search'
 import { formatCandidatName } from '../format'
 
@@ -14,8 +16,20 @@ export function matchesEtape(etapeUuid: string, filters: CandidaturesFilters): b
   return filters.etapes.length === 0 || filters.etapes.includes(etapeUuid)
 }
 
-export function countActiveFilters(filters: CandidaturesFilters): number {
-  return filters.etapes.length > 0 ? 1 : 0
+export interface ActiveFilter {
+  key: 'etapes'
+  label: string
+  fullLabel: string
+}
+
+export function listActiveFilters(filters: CandidaturesFilters, etapeOptions: CspCheckboxGroupOption[]): ActiveFilter[] {
+  const etapes = etapeOptions.filter(({ value }) => filters.etapes.includes(value)).map(({ label }) => label)
+  if (etapes.length === 0) {
+    return []
+  }
+  const name = pluralize(etapes.length, 'Étape')
+  const others = etapes.length > 1 ? ` +${etapes.length - 1}` : ''
+  return [{ key: 'etapes', label: `${name} : ${etapes[0]}${others}`, fullLabel: `${name} : ${etapes.join(', ')}` }]
 }
 
 export function matchesSearch(candidat: Candidat, search: string): boolean {

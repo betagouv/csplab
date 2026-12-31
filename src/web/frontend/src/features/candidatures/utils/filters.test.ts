@@ -1,8 +1,8 @@
 import type { Candidat } from '../types'
 import { describe, expect, it } from 'vitest'
 import {
-  countActiveFilters,
   emptyCandidaturesFilters,
+  listActiveFilters,
   matchesEtape,
   matchesSearch,
 } from './filters'
@@ -28,10 +28,23 @@ describe('matchesEtape', () => {
   })
 })
 
-describe('countActiveFilters', () => {
-  it('counts the etapes selection as a single filter', () => {
-    expect(countActiveFilters(emptyCandidaturesFilters())).toBe(0)
-    expect(countActiveFilters({ etapes: ['etape-1', 'etape-2'] })).toBe(1)
+describe('listActiveFilters', () => {
+  const options = [
+    { value: 'etape-1', label: 'Présélection' },
+    { value: 'etape-2', label: 'Entretien' },
+  ]
+
+  it('lists nothing when no filter is set', () => {
+    expect(listActiveFilters(emptyCandidaturesFilters(), options)).toEqual([])
+  })
+
+  it('names the etapes selection as a single filter', () => {
+    expect(listActiveFilters({ etapes: ['etape-2'] }, options)).toEqual([
+      { key: 'etapes', label: 'Étape : Entretien', fullLabel: 'Étape : Entretien' },
+    ])
+    expect(listActiveFilters({ etapes: ['etape-2', 'etape-1'] }, options)).toEqual([
+      { key: 'etapes', label: 'Étapes : Présélection +1', fullLabel: 'Étapes : Présélection, Entretien' },
+    ])
   })
 })
 
