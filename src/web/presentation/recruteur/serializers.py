@@ -58,6 +58,7 @@ from infrastructure.django_apps.recruteur.models.recrutement import (
     RecrutementModel,
 )
 from infrastructure.django_apps.referentiel.models.offer import (
+    SORT_FIELDS,
     OfferModel,
     OfferStatus,
     UnpublicationReason,
@@ -72,6 +73,7 @@ from presentation.commons.serializers import (
     OrganismeSerializer,
     authorized_actions_field,
     etape_actions_field,
+    offre_actions_field,
 )
 
 # Single source of choices for every `categorie` field of an etape. drf-spectacular
@@ -476,6 +478,7 @@ class OffreDetailSerializer(serializers.ModelSerializer):
     )
     criteres = OffreCriteresSerializer(source="criteria", allow_null=True)
     conditions = OffreConditionsSerializer(allow_null=True)
+    offre_actions = offre_actions_field()
 
     class Meta:
         model = OfferModel
@@ -504,6 +507,7 @@ class OffreDetailSerializer(serializers.ModelSerializer):
             "type_contrat",
             "criteres",
             "conditions",
+            "offre_actions",
         ]
 
 
@@ -623,6 +627,102 @@ class RecrutementListeSerializer(serializers.Serializer):
     previous = serializers.URLField(allow_null=True)
     results = CandidatureListeSerializer(many=True)
     etapes = EtapeRecrutementModelSerializer(many=True)
+
+
+# ---------------------------------------------------------------------------
+# Serializers des listes d'offres d'un organisme
+# ---------------------------------------------------------------------------
+
+
+def _sort_choices(*fields: str) -> list[str]:
+    return [f"{prefix}{field}" for field in fields for prefix in ("", "-")]
+
+
+class OffreBrouillonListeQuerySerializer(serializers.Serializer):
+    tri = serializers.ChoiceField(
+        choices=_sort_choices("reference", "activite"),
+        required=False,
+        help_text="Préfixe `-` pour un tri décroissant. Par défaut : `-activite`.",
+    )
+
+
+class OffreListeQuerySerializer(serializers.Serializer):
+    statut = serializers.ChoiceField(
+        choices=[status.value for status in OfferStatus if status != OfferStatus.DRAFT],
+        default=OfferStatus.PUBLISHED.value,
+    )
+    tri = serializers.ChoiceField(
+        choices=_sort_choices(*SORT_FIELDS),
+        required=False,
+        help_text=(
+            "Préfixe `-` pour un tri décroissant. Par défaut : `fin_publication` "
+            "(publiée), `-depublication` (dépubliée), `-activite` (archivée)."
+        ),
+    )
+
+
+class OffreResumeSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(source="id")
+    reference = serializers.CharField()
+    intitule = serializers.CharField(source="title", allow_blank=True)
+    localisations = OffreLocalisationSerializer(many=True)
+    responsables = serializers.SerializerMethodField()
+    derniere_activite = serializers.DateTimeField(source="updated_at")
+    offre_actions = offre_actions_field()
+
+    @extend_schema_field(AgentSummarySerializer(many=True))
+    def get_responsables(self, offre: OfferModel) -> list:
+        # An offre may have no recrutement
+        recrutement = getattr(offre, "recrutement", None)
+        responsables = recrutement.responsables if recrutement else []
+        return AgentSummarySerializer(responsables, many=True).data
+
+
+class OffreSerializer(OffreResumeSerializer):
+    date_publication = serializers.DateTimeField(source="publication_date")
+    date_fin_publication = serializers.DateTimeField(
+        source="end_publication_date", allow_null=True
+    )
+    date_depublication = serializers.SerializerMethodField()
+    motif_depublication = serializers.ChoiceField(
+        source="unpublication_reason",
+        choices=UnpublicationReason.choices,
+        allow_null=True,
+    )
+    nombre_candidatures = serializers.IntegerField(
+        source="candidatures_total",
+        allow_null=True,
+        help_text="null si l'offre n'a pas de recrutement.",
+    )
+
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_date_depublication(self, offre: OfferModel) -> str | None:
+        if offre.status != OfferStatus.UNPUBLISHED:
+            return None
+        return serializers.DateTimeField().to_representation(offre.status_changed_at)
+
+
+class OffreCompteursSerializer(serializers.Serializer):
+    brouillon = serializers.IntegerField()
+    publiee = serializers.IntegerField()
+    depubliee = serializers.IntegerField()
+    archivee = serializers.IntegerField()
+
+
+class OffreBrouillonListeSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = OffreResumeSerializer(many=True)
+    compteurs = OffreCompteursSerializer()
+
+
+class OffreListeSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = OffreSerializer(many=True)
+    compteurs = OffreCompteursSerializer()
 
 
 # ---------------------------------------------------------------------------

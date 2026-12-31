@@ -727,6 +727,174 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/offres:
+    get:
+      operationId: recruteur_organismes_offres_list
+      summary: Liste des offres publiées, dépubliées ou archivées d'un organisme
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: statut
+        schema:
+          enum:
+          - publiee
+          - depubliee
+          - archivee
+          type: string
+          default: publiee
+          minLength: 1
+        description: |-
+          * `publiee` - publiee
+          * `depubliee` - depubliee
+          * `archivee` - archivee
+      - in: query
+        name: tri
+        schema:
+          enum:
+          - reference
+          - -reference
+          - date_publication
+          - -date_publication
+          - activite
+          - -activite
+          - fin_publication
+          - -fin_publication
+          - depublication
+          - -depublication
+          - candidatures
+          - -candidatures
+          type: string
+          minLength: 1
+        description: |-
+          Préfixe `-` pour un tri décroissant. Par défaut : `fin_publication` (publiée), `-depublication` (dépubliée), `-activite` (archivée).
+
+          * `reference` - reference
+          * `-reference` - -reference
+          * `date_publication` - date_publication
+          * `-date_publication` - -date_publication
+          * `activite` - activite
+          * `-activite` - -activite
+          * `fin_publication` - fin_publication
+          * `-fin_publication` - -fin_publication
+          * `depublication` - depublication
+          * `-depublication` - -depublication
+          * `candidatures` - candidatures
+          * `-candidatures` - -candidatures
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOffreListeList'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '400':
+          description: Données envoyées invalides.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          description: Non authentifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          description: Accès refusé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          description: Ressource introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Trop de requêtes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          description: Erreur inattendue.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
   /recruteur/organismes/{organisme_uuid}/offres/{offre_uuid}:
     get:
       operationId: recruteur_organismes_offres_retrieve
@@ -869,6 +1037,144 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAuditLogList'
           description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          description: Non authentifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '403':
+          description: Accès refusé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '404':
+          description: Ressource introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '429':
+          description: Trop de requêtes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '500':
+          description: Erreur inattendue.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+  /recruteur/organismes/{organisme_uuid}/offres/brouillons:
+    get:
+      operationId: recruteur_organismes_offres_brouillons_list
+      summary: Liste des offres en préparation d'un organisme
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: path
+        name: organisme_uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: tri
+        schema:
+          enum:
+          - reference
+          - -reference
+          - activite
+          - -activite
+          type: string
+          minLength: 1
+        description: |-
+          Préfixe `-` pour un tri décroissant. Par défaut : `-activite`.
+
+          * `reference` - reference
+          * `-reference` - -reference
+          * `activite` - activite
+          * `-activite` - -activite
+      tags:
+      - recruteur
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOffreBrouillonListeList'
+          description: ''
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '400':
+          description: Données envoyées invalides.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -7250,6 +7556,7 @@ components:
       - list_organisme_agents
       - list_organisme_logs
       - get_offre
+      - list_offres
       - list_offre_logs
       - search_agent
       - attach_organisme_agent
@@ -7300,6 +7607,7 @@ components:
         * `list_organisme_agents` - list_organisme_agents
         * `list_organisme_logs` - list_organisme_logs
         * `get_offre` - get_offre
+        * `list_offres` - list_offres
         * `list_offre_logs` - list_offre_logs
         * `search_agent` - search_agent
         * `attach_organisme_agent` - attach_organisme_agent
@@ -8236,6 +8544,126 @@ components:
         * `offre` - Offre
         * `utilisateur` - Utilisateur
         * `legacy` - Ancien journal
+    Offre:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        intitule:
+          type: string
+        localisations:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreLocalisation'
+        responsables:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
+        derniere_activite:
+          type: string
+          format: date-time
+        offre_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreActionsEnum'
+          readOnly: true
+        date_publication:
+          type: string
+          format: date-time
+        date_fin_publication:
+          type: string
+          format: date-time
+          nullable: true
+        date_depublication:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        motif_depublication:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MotifDepublicationEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        nombre_candidatures:
+          type: integer
+          nullable: true
+          description: null si l'offre n'a pas de recrutement.
+      required:
+      - date_depublication
+      - date_fin_publication
+      - date_publication
+      - derniere_activite
+      - intitule
+      - localisations
+      - motif_depublication
+      - nombre_candidatures
+      - offre_actions
+      - reference
+      - responsables
+      - uuid
+    OffreActionsEnum:
+      enum:
+      - consulter
+      - modifier
+      - dupliquer
+      - publier
+      - mettre_en_pause
+      - prolonger
+      - remettre_en_ligne
+      type: string
+      description: |-
+        * `consulter` - consulter
+        * `modifier` - modifier
+        * `dupliquer` - dupliquer
+        * `publier` - publier
+        * `mettre_en_pause` - mettre_en_pause
+        * `prolonger` - prolonger
+        * `remettre_en_ligne` - remettre_en_ligne
+    OffreBrouillonListe:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreResume'
+        compteurs:
+          $ref: '#/components/schemas/OffreCompteurs'
+      required:
+      - compteurs
+      - count
+      - next
+      - previous
+      - results
+    OffreCompteurs:
+      type: object
+      properties:
+        brouillon:
+          type: integer
+        publiee:
+          type: integer
+        depubliee:
+          type: integer
+        archivee:
+          type: integer
+      required:
+      - archivee
+      - brouillon
+      - depubliee
+      - publiee
     OffreConditions:
       type: object
       properties:
@@ -8396,6 +8824,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/OffreConditions'
           nullable: true
+        offre_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreActionsEnum'
+          readOnly: true
       required:
       - categorie_offre
       - complements
@@ -8415,6 +8848,7 @@ components:
       - nature_offre
       - nombre_candidatures
       - nombre_postes
+      - offre_actions
       - profil
       - reference
       - statut
@@ -8431,6 +8865,31 @@ components:
       required:
       - iso_code
       - niveau
+    OffreListe:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offre'
+        compteurs:
+          $ref: '#/components/schemas/OffreCompteurs'
+      required:
+      - compteurs
+      - count
+      - next
+      - previous
+      - results
     OffreLocalisation:
       type: object
       properties:
@@ -8474,6 +8933,41 @@ components:
       required:
       - code
       - libelle
+    OffreResume:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        intitule:
+          type: string
+        localisations:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreLocalisation'
+        responsables:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
+          readOnly: true
+        derniere_activite:
+          type: string
+          format: date-time
+        offre_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffreActionsEnum'
+          readOnly: true
+      required:
+      - derniere_activite
+      - intitule
+      - localisations
+      - offre_actions
+      - reference
+      - responsables
+      - uuid
     OffreRoleEnum:
       enum:
       - publicateur
@@ -8753,6 +9247,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Note'
+    PaginatedOffreBrouillonListeList:
+      $ref: '#/components/schemas/OffreBrouillonListe'
+    PaginatedOffreListeList:
+      $ref: '#/components/schemas/OffreListe'
     PaginatedOrganismesListList:
       type: object
       required:

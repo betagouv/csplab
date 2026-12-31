@@ -78,6 +78,9 @@ from infrastructure.factories.seed_recruteur_datas import delete_candidatures
 
 _SOURCE_DEMO_UUID = UUID("00000000-0000-0000-0000-000000001945")
 _SOURCE_DEMO_SLUG = "demo-1945"
+_SOURCE_ATS_DEMO_UUID = UUID("00000000-0000-0000-0000-000000001946")
+_SOURCE_ATS_DEMO_SLUG = "demo-1945-ats"
+_SOURCES_DEMO_UUIDS = (_SOURCE_DEMO_UUID, _SOURCE_ATS_DEMO_UUID)
 
 _RECEPTION = "Réception des candidatures"
 _PRESELECTION = "Présélection"
@@ -262,7 +265,7 @@ def _comptes(plans: list[_RecrutementPlan]) -> dict:
 
 def _offres_demo(organisme: OrganismeModel):
     return OfferModel.objects.filter(
-        source_id=_SOURCE_DEMO_UUID, recrutement__organisme_id=organisme.pk
+        source_id__in=_SOURCES_DEMO_UUIDS, recrutement__organisme_id=organisme.pk
     )
 
 
@@ -710,6 +713,7 @@ def _seed_recrutement(
         "reference": plan.reference,
         "title": spec["intitule"],
         "organization": organisme.nom,
+        "organisme": organisme,
         "mission": corpus["mission"],
         "profile": corpus["profil_recherche"],
     }
@@ -759,7 +763,7 @@ def _cible(
         raise _SeedRefuse("aucun_agent_actif", cle=cle, organisme_id=organisme_id)
     autre_organisme_id = (
         RecrutementModel.objects.filter(
-            offre__source_id=_SOURCE_DEMO_UUID,
+            offre__source_id__in=_SOURCES_DEMO_UUIDS,
             offre__reference__in=[
                 _reference(cle, rang)
                 for rang in range(1, len(spec_organisme.recrutements) + 1)
@@ -779,6 +783,18 @@ def _cible(
     return organisme, agents
 
 
+def _sources_demo() -> list[SourceModel]:
+    return [
+        SourceModel.objects.get_or_create(
+            source_id=source_id, defaults={"slug": slug, "type": source_type.value}
+        )[0]
+        for source_id, slug, source_type in (
+            (_SOURCE_ATS_DEMO_UUID, _SOURCE_ATS_DEMO_SLUG, SourceType.ATS),
+            (_SOURCE_DEMO_UUID, _SOURCE_DEMO_SLUG, SourceType.API),
+        )
+    ]
+
+
 def _ecrire(
     cle: str,
     plans: list[_RecrutementPlan],
@@ -796,11 +812,7 @@ def _ecrire(
     messages_crees: list[MessageModel] = []
     nb_conversations = 0
 
-    source, _ = SourceModel.objects.get_or_create(
-        source_id=_SOURCE_DEMO_UUID,
-        defaults={"slug": _SOURCE_DEMO_SLUG, "type": SourceType.API.value},
-    )
-    for plan in plans:
+    for plan, source in zip(plans, cycle(_sources_demo())):
         spec = plan.spec
         responsable = next(responsables)
         autre_agent = next(

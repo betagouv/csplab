@@ -76,6 +76,7 @@ SUPERVISEUR_OU_AGENT_RESPONSABLE_D_UN_RECRUTEMENT_ACTIONS = [
 SUPERVISEUR_OU_AGENT_SANS_RECRUTEMENT_ACTIONS = [
     PermissionAction.LIST_RECRUTEMENTS,
     PermissionAction.GET_OFFRE,
+    PermissionAction.LIST_OFFRES,
     PermissionAction.LIST_OFFRE_LOGS,
     PermissionAction.GET_MOTIFS_REFUS,
     PermissionAction.LIST_TAGS,
@@ -928,6 +929,7 @@ class TestAuthorizedActions:
         ) == [
             PermissionAction.LIST_RECRUTEMENTS,
             PermissionAction.GET_OFFRE,
+            PermissionAction.LIST_OFFRES,
             PermissionAction.LIST_OFFRE_LOGS,
             PermissionAction.GET_MOTIFS_REFUS,
             PermissionAction.LIST_TAGS,
@@ -954,6 +956,7 @@ class TestAuthorizedActions:
         ) == [
             PermissionAction.LIST_RECRUTEMENTS,
             PermissionAction.GET_OFFRE,
+            PermissionAction.LIST_OFFRES,
             PermissionAction.LIST_OFFRE_LOGS,
             PermissionAction.SEARCH_AGENT,
             PermissionAction.CREATE_AGENT,
