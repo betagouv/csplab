@@ -39,7 +39,7 @@
                             {% elif block.block_type == "paragraph" and block.value.source|striptags %}
                                 {{ block.value }}
                             {% elif block.block_type == "image" and block.value.image %}
-                                <div class="fr-content-media">
+                                <div class="fr-my-5w">
                                     {% image block.value.image width-1000 class="fr-responsive-img" alt=block.value.alt_text %}
                                 </div>
                             {% elif block.block_type == "link" and block.value.label and block.value.url %}

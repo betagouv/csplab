@@ -104,7 +104,7 @@ def test_empty_draft_has_a_preview_without_empty_element(admin_client, blocks):
 
     assert elements(article) == []
     assert "main-image" not in article
-    assert "fr-content-media" not in article
+    assert "fr-my-5w" not in article
 
 
 @pytest.mark.parametrize("decorative", [True, False])
@@ -129,7 +129,7 @@ def test_deleted_image_leaves_no_trace(admin_client, image):
 
     assert elements(article) == ["h1"]
     assert "main-image" not in article
-    assert "fr-content-media" not in article
+    assert "fr-my-5w" not in article
 
 
 def test_external_link_does_not_quote_a_missing_title(admin_client):
