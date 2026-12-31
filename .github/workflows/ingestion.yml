@@ -27,6 +27,9 @@ jobs:
           filters: |
             relevant:
               - "src/ingestion/**"
+              - "libs/ddd/**"
+              - "libs/referentiel/**"
+              - "libs/scaleway_secrets/**"
               - "src/web/cron.json"
               - "src/web/bin/**"
               - "mise.toml"
