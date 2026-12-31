@@ -5,7 +5,7 @@
 ## Dans csplab
 
 - La [tâche mise](mise.md) `mise run web:test:a11y` lance tous les tests d'accessibilité. Avec `-- --headed`, le navigateur est visible.
-- `mise run web:test:a11y -- tests/presentation/ats` lance ceux de l'ATS. La CI les lance sur chaque PR qui touche le web, sans bloquer la fusion ([ADR-001](../architecture-decisions/ADR-001-testing-strategy.md)).
+- `mise run web:test:a11y -- tests/presentation/ats` lance ceux de l'ATS. La CI les lance sur chaque PR qui touche le web, et leur échec bloque la fusion ([ADR-018](../architecture-decisions/ADR-018-blocking-accessibility-tests.md)).
 - `assert_no_axe_violations(page)`, dans `tests/utils/axe.py`, applique les règles WCAG 2.1 A et AA, et quelques bonnes pratiques d'axe, comme l'ordre des titres.
 
 Une nouvelle page ou un nouveau dialogue de l'ATS demande un cas dans `test_ats_a11y.py`. La fixture `superviseur_page` y donne une page connectée, avec le jeu de démonstration.
