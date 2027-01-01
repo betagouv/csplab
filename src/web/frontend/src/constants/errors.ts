@@ -32,4 +32,5 @@ export const ERROR_TEXTS: Record<ApiErrorCode, string> = {
   tag_already_assigned: 'Cette étiquette est déjà posée.',
   tag_already_exists: 'Une étiquette portant ce nom existe déjà dans cette catégorie.',
   agent_already_tagged: 'Ce membre porte déjà une étiquette.',
+  candidature_not_refused: 'Cette candidature n\'est pas refusée.',
 }

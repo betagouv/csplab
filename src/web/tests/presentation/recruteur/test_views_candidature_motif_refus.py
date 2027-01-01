@@ -146,7 +146,7 @@ class TestCandidatureMotifRefusView:
         assert response.status_code == status.HTTP_403_FORBIDDEN
         _assert_untouched(candidature)
 
-    def test_caller_without_organisme_role_is_forbidden(
+    def test_caller_without_organisme_role_is_not_found(
         self, authenticated_client, test_user
     ):
         create_organisme_with_agent(
@@ -160,7 +160,8 @@ class TestCandidatureMotifRefusView:
 
         response = _patch(authenticated_client, organisme, recrutement, candidature)
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json()["code"] == "not_found"
         _assert_untouched(candidature)
 
     def test_candidature_of_another_recrutement_is_not_found(
@@ -216,6 +217,7 @@ class TestCandidatureMotifRefusView:
         response = _patch(authenticated_client, organisme, recrutement, candidature)
 
         assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["code"] == "candidature_not_refused"
         _assert_untouched(candidature, motif=None)
 
     @pytest.mark.parametrize(
@@ -231,6 +233,7 @@ class TestCandidatureMotifRefusView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert list(response.json()["fields"]) == ["motif_refus"]
         _assert_untouched(candidature)
 
 

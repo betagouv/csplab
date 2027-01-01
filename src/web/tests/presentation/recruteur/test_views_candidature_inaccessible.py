@@ -199,8 +199,7 @@ CASES = [
 def test_inaccessible_candidature_gets_the_same_not_found(
     authenticated_client, test_user, name, method, extra, data, build_ids
 ):
-    migrated = name.startswith(("candidature_note", "candidature_tag"))
-    expected = NOT_FOUND if migrated else LEGACY_BODY
+    expected = LEGACY_BODY if "conversation" in name else NOT_FOUND
     organisme_id, recrutement_id, candidature_id = build_ids(test_user)
     url = reverse(
         f"recruteur:{name}",

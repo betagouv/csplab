@@ -155,11 +155,17 @@ ACTIONS_RECRUTEMENT_MASQUEES = [
     PermissionAction.DELETE_NOTE,
     PermissionAction.MANAGE_TAG_ON_APPLICATION,
     PermissionAction.MANAGE_TAG_ON_MEMBER,
+    PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS,
+    PermissionAction.UPDATE_MOTIF_REFUS,
+    PermissionAction.LIST_DOCUMENTS,
+    PermissionAction.READ_DOCUMENT,
 ]
 
 ACTIONS_REFUSEES_SI_LECTURE_PERMISE = [
     PermissionAction.CHANGE_ETAPE_CANDIDATURES,
     PermissionAction.MANAGE_TAG_ON_APPLICATION,
+    PermissionAction.UPDATE_MOTIF_REFUS,
 ]
 
 

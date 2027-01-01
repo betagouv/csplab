@@ -25,6 +25,8 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+
 
 def _url(organisme_uuid, recrutement_uuid, candidature_uuid, document_uuid):
     return reverse(
@@ -244,6 +246,7 @@ class TestDocumentView:
         )
 
         assert response.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+        assert response.json()["code"] == "unsupported_media_type"
 
 
 NOMBRE_DOCUMENTS_ATTENDU = 3
@@ -329,7 +332,7 @@ class TestCandidatureDocumentsView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
 
     @pytest.mark.parametrize(
         "build_ids",

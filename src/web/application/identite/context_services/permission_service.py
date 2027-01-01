@@ -213,6 +213,11 @@ _MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
     PermissionAction.DELETE_TAG: PermissionAction.LIST_TAGS,
     PermissionAction.MANAGE_TAG_ON_APPLICATION: PermissionAction.GET_CANDIDATURE,
     PermissionAction.MANAGE_TAG_ON_MEMBER: PermissionAction.LIST_RECRUTEMENT_AGENTS,
+    PermissionAction.GET_CANDIDATURE: PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_CANDIDATURE_LOGS: PermissionAction.LIST_CANDIDATURE_LOGS,
+    PermissionAction.UPDATE_MOTIF_REFUS: PermissionAction.GET_CANDIDATURE,
+    PermissionAction.LIST_DOCUMENTS: PermissionAction.LIST_DOCUMENTS,
+    PermissionAction.READ_DOCUMENT: PermissionAction.READ_DOCUMENT,
 }
 
 _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(
