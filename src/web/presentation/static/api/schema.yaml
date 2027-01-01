@@ -1862,7 +1862,7 @@ paths:
     post:
       operationId: token_refresh_create
       description: |-
-        Échange un jeton de rafraîchissement valide contre un nouveau jeton d'accès, valable 15 minutes. Le jeton de rafraîchissement reste le même : obtenez-en un nouveau avec `POST /api/token` quand il expire.
+        Échange un jeton de rafraîchissement valide contre un nouveau jeton d'accès, valable 15 minutes. Le jeton de rafraîchissement reste le même : obtenez-en un nouveau avec [`POST /api/token`](#tag/token/operation/token_create) quand il expire.
 
         **Limites d'appels**
 
@@ -7545,8 +7545,9 @@ tags:
     ```
 
     Un compte peut être restreint à des adresses IP : depuis une autre adresse, les appels
-    sont refusés avec `401`. Le [guide de l'API](/pages/guide_api) détaille cette
-    restriction et la révocation des jetons.
+    sont refusés avec `401`. La section
+    [« Restreindre un compte à des adresses IP » du guide](/pages/guide_api#restreindre-un-compte-a-des-adresses-ip)
+    détaille cette restriction et la révocation des jetons.
 
     ## Limites d'appels
 
@@ -7564,7 +7565,8 @@ tags:
     - Les authentifications refusées sont aussi limitées, par adresse IP : au-delà, l'API
       renvoie `429`, même avec des identifiants corrects.
     - Pour rester sous les limites, réutilisez le jeton d'accès, surveillez
-      `X-RateLimit-Remaining` et regroupez les envois : `POST /api/v1/offres/creer_modifier`
+      `X-RateLimit-Remaining` et regroupez les envois :
+      [`POST /api/v1/offres/creer_modifier`](#tag/offres/operation/v1_offres_creer_modifier_create)
       accepte jusqu'à 100 offres par appel.
 - name: offres
   x-displayName: Offres

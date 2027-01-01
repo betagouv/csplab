@@ -11,7 +11,7 @@ liens:
   (`mission`, `profil`, `employeur`, `complements`, `conditions_exercice`,
   `descriptif_service`) acceptent du Markdown (CommonMark), pour conserver la mise en
   forme des offres (gras, listes, liens). Le détail se trouve dans le
-  [guide de l'API](/pages/guide_api).
+  [guide de l'API](/pages/guide_api#bloc-description-description-obligatoire).
 - `GET /api/v1/offres/sources/{source_id}` : ces mêmes champs sont renvoyés en
   Markdown, tels qu'ils ont été transmis.
 - `GET /api/fake-ts/offers/getoffer` : `description1`, `description2` et les

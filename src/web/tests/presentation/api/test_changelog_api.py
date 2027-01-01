@@ -305,7 +305,10 @@ class TestAssemble:
     def test_makes_header_links_absolute(self, tmp_path):
         markdown = assemble([fragment(tmp_path)], base_url="https://csplab.fr")
 
-        assert "[guide de l'API](https://csplab.fr/pages/guide_api)" in markdown
+        assert (
+            "[guide de l'API]"
+            "(https://csplab.fr/pages/guide_api#les-fonctionnalites-de-lapi)"
+        ) in markdown
         assert "[JSON](https://csplab.fr/api/changelog.json)" in markdown
 
     def test_adds_the_note_and_says_when_nothing_matches(self):
@@ -741,7 +744,9 @@ class TestChangelogMarkdownView:
         assert response["Content-Type"] == "text/markdown; charset=utf-8"
         content = response.content.decode()
         assert content.startswith("Ce changelog liste")
-        assert "(http://testserver/pages/guide_api)" in content
+        assert (
+            "(http://testserver/pages/guide_api#les-fonctionnalites-de-lapi)" in content
+        )
         assert "[PR #2055](https://github.com/betagouv/csplab/pull/2055)" in content
 
     def test_filters(self, db, client):

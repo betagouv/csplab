@@ -139,7 +139,8 @@ refresh_token_schema = extend_schema(
     description=(
         "Échange un jeton de rafraîchissement valide contre un nouveau jeton "
         f"d'accès, valable {_ACCESS_LIFETIME}. Le jeton de rafraîchissement reste "
-        "le même : obtenez-en un nouveau avec `POST /api/token` quand il expire."
+        "le même : obtenez-en un nouveau avec "
+        "[`POST /api/token`](#tag/token/operation/token_create) quand il expire."
     ),
     request=TokenRefreshDocSerializer,
     examples=[

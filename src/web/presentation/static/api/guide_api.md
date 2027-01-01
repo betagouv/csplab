@@ -15,6 +15,7 @@
 - [Comment fonctionne l'authentification ?](#comment-fonctionne-lauthentification)
   - [Obtenir un jeton — `POST /api/token`](#obtenir-un-jeton-post-apitoken)
   - [Rafraîchir un jeton — `POST /api/token/refresh`](#rafraichir-un-jeton-post-apitokenrefresh)
+  - [Restreindre un compte à des adresses IP](#restreindre-un-compte-a-des-adresses-ip)
 - [Limitations d'usage (quotas)](#limitations-dusage-quotas)
 - [Les fonctionnalités de l'API](#les-fonctionnalites-de-lapi)
   - [1. Consulter les offres d'emploi — `GET /api/v1/offres`](#1-consulter-les-offres-demploi-get-apiv1offres)
