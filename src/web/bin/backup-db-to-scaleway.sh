@@ -47,6 +47,8 @@ fi
 SCALINGO_APP="${DB_BACKUP_SCALINGO_APP:-csplab-$SERVICE}"
 SCW_REGION="${DB_BACKUP_SCW_REGION:-fr-par}"
 SCW_ENDPOINT="${DB_BACKUP_SCW_ENDPOINT:-https://s3.${SCW_REGION}.scw.cloud}"
+DOWNLOAD_ATTEMPTS=3
+DOWNLOAD_RETRY_DELAY_SECONDS=30
 
 install_scalingo_cli() {
   echo "📥 Installing Scalingo CLI…"
@@ -102,8 +104,18 @@ command -v aws &>/dev/null || install_aws_cli
 scalingo login --api-token "$DB_BACKUP_SCALINGO_API_TOKEN"
 
 echo "📦 Fetching latest backup for ${SCALINGO_APP} (addon ${DB_BACKUP_SCALINGO_POSTGRESQL_ADDON_ID})…"
-scalingo --app "$SCALINGO_APP" --addon "$DB_BACKUP_SCALINGO_POSTGRESQL_ADDON_ID" \
-  backups-download --output "$WORKDIR" --silent
+for attempt in $(seq "$DOWNLOAD_ATTEMPTS"); do
+  if scalingo --app "$SCALINGO_APP" --addon "$DB_BACKUP_SCALINGO_POSTGRESQL_ADDON_ID" \
+    backups-download --output "$WORKDIR" --silent; then
+    break
+  fi
+  echo "⚠️ Backup download failed (attempt ${attempt}/${DOWNLOAD_ATTEMPTS})." >&2
+  if [[ "$attempt" == "$DOWNLOAD_ATTEMPTS" ]]; then
+    exit 1
+  fi
+  rm -rf "${WORKDIR:?}"/*
+  sleep "$DOWNLOAD_RETRY_DELAY_SECONDS"
+done
 
 BACKUP=$(ls -t "$WORKDIR"/* 2>/dev/null | head -1)
 if [[ -z "$BACKUP" ]]; then
