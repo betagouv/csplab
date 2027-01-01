@@ -55,8 +55,8 @@ class TestApiChangelogView:
         assert 'href="/api/changelog.md"' in content
         assert 'type="application/atom+xml"' in content
         assert (
-            '<a href="https://github.com/betagouv/csplab/pull/2084" target="_blank" '
-            'rel="noopener" title="PR #2084 - nouvelle fenêtre">'
+            '<a href="https://github.com/betagouv/csplab/pull/2055" target="_blank" '
+            'rel="noopener" title="PR #2055 - nouvelle fenêtre">'
         ) in content
         assert 'title="Markdown - nouvelle fenêtre"' in content
         day_ids = re.findall(r'<h2 id="(date-[^"]+)"', content)

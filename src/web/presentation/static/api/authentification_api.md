@@ -1,13 +1,8 @@
 # Authentification
 
-Chaque appel s'authentifie dans l'en-tête `Authorization`. Les routes de documentation
-et l'obtention d'un jeton ne demandent pas d'authentification. Chaque route indique les
-modes qu'elle accepte dans sa ligne « Authentification ».
-
-| Mode | Valeur de l'en-tête `Authorization` | Comment l'obtenir |
-|---|---|---|
-| Jeton JWT (`jwtAuth`) | `Bearer <jeton>` | Avec l'email et le mot de passe du compte, via [`POST /api/token`](#tag/token/operation/token_create) |
-| Clé d'API (`ApiKeyAuth`) | `Api-Key <clé>` | Fournie par l'équipe CSPLab |
+Chaque appel s'authentifie avec un jeton JWT (`jwtAuth`), dans l'en-tête
+`Authorization: Bearer <jeton>`. Les routes de documentation et l'obtention d'un jeton ne
+demandent pas d'authentification.
 
 ## Utiliser un jeton JWT
 
@@ -47,14 +42,13 @@ restriction et la révocation des jetons.
 ## Limites d'appels
 
 Le nombre d'appels est plafonné pour préserver le service. Les limites s'appliquent par
-fenêtre de temps (minute, heure ou jour) et dépendent du mode d'authentification. La
-section « Limites d'appels » de chaque route donne ses plafonds et ce qui est décompté :
-par compte, par clé d'API ou par adresse IP.
+fenêtre de temps (minute, heure ou jour) et dépendent de la route. La section
+« Limites d'appels » de chaque route donne ses plafonds et ce qui est décompté : par
+compte ou par adresse IP.
 
 - Chaque réponse porte les en-têtes `X-RateLimit-Limit`, `X-RateLimit-Remaining` et
   `X-RateLimit-Reset` de la limite la plus proche d'être atteinte, sauf quand l'en-tête
-  `Authorization` porte un jeton ou une clé d'API invalides : ce `401` n'a pas ces
-  en-têtes.
+  `Authorization` porte un jeton invalide : ce `401` n'a pas ces en-têtes.
 - Au-delà d'une limite, l'API renvoie `429` avec l'en-tête `Retry-After` : le nombre de
   secondes à attendre avant de réessayer. Respectez ce délai plutôt que de réessayer en
   boucle.

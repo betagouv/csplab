@@ -1,10 +1,7 @@
 from datetime import datetime
 
 from asgiref.sync import async_to_sync
-from drf_spectacular.utils import (
-    PolymorphicProxySerializer,
-    extend_schema,
-)
+from drf_spectacular.utils import extend_schema
 from pydantic import ValidationError
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -16,16 +13,7 @@ from application.ingestion.interfaces.load_operation_type import LoadOperationTy
 from domain.ingestion.entities.document import Document, DocumentType
 from infrastructure.di.ingestion.ingestion_factory import create_ingestion_container
 from presentation.api.authentication import PublicApiKeyOnlyMixin
-from presentation.api.serializers import GenericErrorSerializer
-from presentation.ingestion.openapi import (
-    CONCOURS_UPLOAD_DESCRIPTION,
-    CONCOURS_UPLOAD_EXAMPLES,
-)
 from presentation.ingestion.schemas import ConcoursRowSchema
-from presentation.ingestion.serializers import (
-    ConcoursUploadResponseSerializer,
-    NoValidRowsErrorSerializer,
-)
 
 # Mapping from CSV column names to Python field names
 CSV_TO_PYTHON_MAPPING = {
@@ -99,34 +87,7 @@ def format_validation_error(error: ValidationError) -> str:
 class ConcoursUploadView(PublicApiKeyOnlyMixin, APIView):
     parser_classes = [MultiPartParser, FormParser]
 
-    @extend_schema(
-        summary="Upload et traitement d'un fichier CSV de concours GRECO",
-        description=CONCOURS_UPLOAD_DESCRIPTION,
-        examples=CONCOURS_UPLOAD_EXAMPLES,
-        tags=["concours"],
-        request={
-            "multipart/form-data": {
-                "type": "object",
-                "properties": {
-                    "file": {
-                        "type": "string",
-                        "format": "binary",
-                        "description": "Fichier CSV contenant les données de concours",
-                    }
-                },
-                "required": ["file"],
-            }
-        },
-        responses={
-            201: ConcoursUploadResponseSerializer,
-            400: PolymorphicProxySerializer(
-                component_name="ConcoursUpload400Error",
-                serializers=[GenericErrorSerializer, NoValidRowsErrorSerializer],
-                resource_type_field_name=None,
-            ),
-            500: GenericErrorSerializer,
-        },
-    )
+    @extend_schema(exclude=True)
     def post(self, request):
         container = create_ingestion_container()
         logger = container.logger_service()

@@ -58,7 +58,6 @@ from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
 from infrastructure.django_apps.recruteur.models.organisme import OrganismeModel
 from infrastructure.django_apps.referentiel.models.offer import OfferModel
 from presentation.api.fields_mask import apply_fields_mask
-from presentation.api.serializers import GenericErrorSerializer
 from presentation.commons.countries import COUNTRY_NAMES
 from presentation.commons.markdown import forbidden_markdown
 from presentation.commons.serializers import (
@@ -166,25 +165,6 @@ class _CommaSeparatedCodeField(serializers.MultipleChoiceField):
             data = ",".join(data)
         codes = _parse_code_list(data, self.valid_codes, self.error_label)
         return [self.to_value_object(code) for code in codes] if codes else None
-
-
-class ValidationErrorSerializer(GenericErrorSerializer):
-    row = serializers.IntegerField()
-
-
-class NoValidRowsErrorSerializer(GenericErrorSerializer):
-    validation_errors = ValidationErrorSerializer(many=True)
-
-
-class ConcoursUploadResponseSerializer(serializers.Serializer):
-    status = serializers.CharField()
-    message = serializers.CharField()
-    total_rows = serializers.IntegerField()
-    valid_rows = serializers.IntegerField()
-    invalid_rows = serializers.IntegerField()
-    created = serializers.IntegerField()
-    updated = serializers.IntegerField()
-    validation_errors = ValidationErrorSerializer(many=True, allow_null=True)
 
 
 class ListOffersFiltersSerializer(serializers.Serializer):
@@ -902,10 +882,6 @@ class ListOffersErrorSerializer(serializers.Serializer):
     error = serializers.CharField
 
 
-class ApiKeyErrorSerializer(serializers.Serializer):
-    detail = serializers.CharField()
-
-
 class SourceSerializer(serializers.ModelSerializer):
     class Meta:
         model = SourceModel
@@ -1040,8 +1016,8 @@ class OrganismeInputSerializer(OrganismeSerializer):
         required=False,
         allow_null=True,
         allow_blank=True,
-        help_text="Ne doit être renseigné que par le service ingestion de CSPLab : "
-        f"refusé pour une authentification par JWT. {_OPTIONAL_HELP_TEXT}",
+        help_text="Champ réservé au service ingestion de CSPLab : une offre qui le "
+        f"renseigne est rejetée. {_OPTIONAL_HELP_TEXT}",
     )
 
     def validate_talentsoft_organisme_entity_code(self, value):
@@ -2034,11 +2010,6 @@ class SupprimerOrganismesRequestSerializer(serializers.Serializer):
     )
 
 
-class SupprimerOrganismesResponseSerializer(serializers.Serializer):
-    deleted = serializers.IntegerField()
-    not_found = serializers.ListField(child=serializers.DictField())
-
-
 class TalentsoftOrganismeUpsertInputSerializer(serializers.Serializer):
     organisme_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     entity_code = serializers.CharField(max_length=50)
@@ -2089,15 +2060,4 @@ class UpsertTalentsoftOrganismesRequestSerializer(serializers.Serializer):
         help_text=(
             "Liste d'organismes Talentsoft à créer ou mettre à jour (min: 1, max: 100)."
         ),
-    )
-
-
-class UpsertTalentsoftOrganismesResponseSerializer(serializers.Serializer):
-    created = serializers.IntegerField(help_text="Nombre d'organismes Talentsoft créés")
-    updated = serializers.IntegerField(
-        help_text="Nombre d'organismes Talentsoft mis à jour"
-    )
-    errors = serializers.ListField(
-        child=serializers.DictField(),
-        help_text="Organismes Talentsoft rejetés avec le détail de l'erreur",
     )

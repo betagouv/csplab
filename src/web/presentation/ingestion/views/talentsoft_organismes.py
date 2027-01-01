@@ -11,33 +11,15 @@ from application.ingestion.services.upsert_talentsoft_organismes import (
 )
 from config.logger_names import LoggerName
 from presentation.api.authentication import PublicApiKeyOnlyMixin
-from presentation.api.serializers import GenericErrorSerializer
 from presentation.ingestion.serializers import (
     TalentsoftOrganismeUpsertInputSerializer,
     UpsertTalentsoftOrganismesRequestSerializer,
-    UpsertTalentsoftOrganismesResponseSerializer,
 )
 
 logger = logging.getLogger(LoggerName.INGESTION.value)
 
-UPSERT_TALENTSOFT_ORGANISMES_DESCRIPTION = (
-    "Créer ou mettre à jour, entre 1 et 100 organismes Talentsoft à la fois, via un "
-    "payload JSON. L'upsert se base sur le code de l'entité Talentsoft "
-    "(`entity_code`)."
-)
 
-
-@extend_schema(
-    summary="Ajouter/mettre à jour des organismes Talentsoft",
-    description=UPSERT_TALENTSOFT_ORGANISMES_DESCRIPTION,
-    tags=["talentsoft_organisme"],
-    request=UpsertTalentsoftOrganismesRequestSerializer,
-    responses={
-        201: UpsertTalentsoftOrganismesResponseSerializer,
-        400: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
-)
+@extend_schema(exclude=True)
 class TalentsoftOrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
     parser_classes = [JSONParser]
     serializer_class = UpsertTalentsoftOrganismesRequestSerializer

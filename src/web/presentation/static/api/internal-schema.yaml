@@ -9993,9 +9993,7 @@ x-tagGroups:
   - offres
   - metiers
   - organismes
-  - concours
   - fake-ts
-  - talentsoft_organisme
 - name: Documentation en formats bruts
   tags:
   - documentation

@@ -4,7 +4,6 @@ from enum import Enum
 from drf_spectacular.openapi import AutoSchema as SpectacularAutoSchema
 from drf_spectacular.plumbing import ResolvedComponent, build_examples_list
 from rest_framework.authentication import BaseAuthentication
-from rest_framework.serializers import Serializer
 from rest_framework.throttling import BaseThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 
@@ -22,11 +21,8 @@ from infrastructure.authentication.rate_throttle import (
 )
 from infrastructure.authentication.rejection import AuthRejectionRateThrottle
 from presentation.api.openapi_examples import (
-    API_KEY_IP_NOT_ALLOWED,
-    INVALID_API_KEY,
     INVALID_JWT,
     JWT_IP_NOT_ALLOWED,
-    JWT_ON_API_KEY_ROUTE,
     MISSING_CREDENTIALS,
 )
 from presentation.api.openapi_hooks import PUBLIC_PATH
@@ -39,7 +35,6 @@ from presentation.api.serializers import (
 
 class Caller(Enum):
     JWT = "Avec un jeton JWT"
-    API_KEY = "Avec une clé d'API"
     ANONYMOUS = "Sans authentification"
 
 
@@ -57,24 +52,16 @@ _THROTTLE_DOCS = [
         ClientIpAnonRateThrottle, frozenset({Caller.ANONYMOUS}), "par adresse IP"
     ),
     _ThrottleDoc(NonApiKeyUserRateThrottle, frozenset({Caller.JWT}), "par utilisateur"),
-    _ThrottleDoc(ApiKeyRateThrottle, frozenset({Caller.API_KEY}), "par clé d'API"),
 ]
 
 _AUTHENTICATION_CALLERS = {
     IpRestrictedJWTAuthentication: Caller.JWT,
-    ApiKeyAuthentication: Caller.API_KEY,
 }
 
 
 _UNAUTHORIZED_EXAMPLES = {
     Caller.JWT: [INVALID_JWT, JWT_IP_NOT_ALLOWED],
-    Caller.API_KEY: [INVALID_API_KEY, API_KEY_IP_NOT_ALLOWED],
 }
-
-_CUMULATIVE_NOTE = (
-    "Les limites d'un même mode d'authentification se cumulent : "
-    "la première atteinte bloque l'appel."
-)
 
 _PERIODS = {"s": "seconde", "m": "minute", "h": "heure", "d": "jour"}
 
@@ -100,6 +87,8 @@ def _callers(authenticators: list[BaseAuthentication]) -> list[Caller]:
         return [Caller.ANONYMOUS]
     callers = []
     for authenticator in authenticators:
+        if isinstance(authenticator, ApiKeyAuthentication):
+            continue
         caller = _AUTHENTICATION_CALLERS.get(type(authenticator))
         if caller is None:
             raise ValueError(
@@ -107,12 +96,21 @@ def _callers(authenticators: list[BaseAuthentication]) -> list[Caller]:
                 "add it to _AUTHENTICATION_CALLERS."
             )
         callers.append(caller)
+    if not callers:
+        raise ValueError(
+            "This route only accepts the internal API key: "
+            "exclude it with @extend_schema(exclude=True)."
+        )
     return callers
 
 
 def rate_limits_markdown(view: APIView) -> str:
     authenticators = view.get_authenticators()
-    throttles = view.get_throttles()
+    throttles = [
+        throttle
+        for throttle in view.get_throttles()
+        if not isinstance(throttle, ApiKeyRateThrottle)
+    ]
     rows = []
     for caller in _callers(authenticators):
         for throttle in throttles:
@@ -137,9 +135,6 @@ def rate_limits_markdown(view: APIView) -> str:
         "|---|---|---|",
         *(f"| {caller} | {rate} | {counted} |" for caller, rate, counted in rows),
     ]
-    callers = [caller for caller, _, _ in rows]
-    if len(set(callers)) < len(callers):
-        lines += ["", _CUMULATIVE_NOTE]
     return "\n".join(lines)
 
 
@@ -165,12 +160,10 @@ class AutoSchema(SpectacularAutoSchema):
             MISSING_CREDENTIALS,
             *(e for caller in callers for e in _UNAUTHORIZED_EXAMPLES[caller]),
         ]
-        serializers: list[type[Serializer]] = [DetailErrorSerializer]
-        if Caller.JWT in callers:
-            serializers.insert(0, TokenErrorSerializer)
-        else:
-            examples.append(JWT_ON_API_KEY_ROUTE)
-        refs = [self.resolve_serializer(s, "response").ref for s in serializers]
+        refs = [
+            self.resolve_serializer(s, "response").ref
+            for s in (TokenErrorSerializer, DetailErrorSerializer)
+        ]
         component = ResolvedComponent(
             name="Unauthorized"
             + "".join(c.name.title().replace("_", "") for c in callers),
@@ -180,7 +173,7 @@ class AutoSchema(SpectacularAutoSchema):
                 "description": "Authentification absente ou refusée.",
                 "content": {
                     "application/json": {
-                        "schema": refs[0] if len(refs) == 1 else {"anyOf": refs},
+                        "schema": {"anyOf": refs},
                         "examples": build_examples_list(examples),
                     }
                 },

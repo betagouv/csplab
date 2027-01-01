@@ -1,5 +1,5 @@
 ---
-titre: "Offres et organismes : le Kosovo est accepté avec le code `XKX`"
+titre: "Offres : le Kosovo est accepté avec le code `XKX`"
 type: ajoute
 date: 2026-12-17
 pr: 3009
@@ -11,7 +11,7 @@ Le Kosovo n'a pas de code dans la norme ISO 3166-1. Il prend désormais le code
 provisoire `XKX`, utilisé par la Commission européenne, seule exception au référentiel
 ISO :
 
-- `POST /api/v1/offres/creer_modifier` et `POST /api/v1/organismes/creer_modifier` :
+- `POST /api/v1/offres/creer_modifier` :
   `localisation[].pays` accepte `XKX`, avec `region` et `departement` à `null` comme
   pour tout pays étranger. Le code reste attendu en majuscules : `xkx` est rejeté ;
 - `GET /api/v1/offres` : le filtre `pays` accepte `XKX` ;

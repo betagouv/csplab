@@ -3,7 +3,7 @@ info:
   title: API CSPLab
   version: 0.0.1
   description: 'API publique de CSPLab : offres d''emploi de la fonction publique
-    et des établissements publics, métiers, organismes et concours.'
+    et des établissements publics, métiers et organismes.'
 paths:
   /api/changelog.atom:
     get:
@@ -1974,206 +1974,6 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
-  /api/v1/concours/upload:
-    post:
-      operationId: v1_concours_upload_create
-      description: |-
-        Permet d'uploader un fichier CSV contenant des données de concours GRECO afin de les importer dans le système.
-
-        **Format attendu :**
-        - Encodage : UTF-8
-        - Séparateur : point-virgule (`;`)
-
-        **Colonnes obligatoires :**
-        - `N° NOR` — identifiant unique de l'arrêté (utilisé comme clé d'upsert)
-        - `Corps`
-        - `Grade`
-        - `Ministère`
-
-        **Traitement :**
-        - Validation ligne par ligne selon le schéma `ConcoursRowSchema`
-        - Les lignes valides sont créées ou mises à jour (upsert par `N° NOR`)
-        - Les lignes invalides sont ignorées et remontées dans `validation_errors`
-
-        **Codes de retour :**
-        - `201 Created` — au moins une ligne valide a été traitée avec succès
-        - `400 Bad Request` — fichier absent, format invalide, ou aucune ligne valide
-        - `401 Unauthorized` — authentification manquante ou invalide
-        - `500 Internal Server Error` — erreur inattendue côté serveur
-
-        **Limites d'appels**
-
-        | Appel | Limite | Décompte |
-        |---|---|---|
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
-        | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
-      summary: Upload et traitement d'un fichier CSV de concours GRECO
-      tags:
-      - concours
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: Fichier CSV contenant les données de concours
-              required:
-              - file
-      security:
-      - ApiKeyAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConcoursUploadResponse'
-              examples:
-                Success-FullImport:
-                  value:
-                    status: success
-                    message: Successfully processed 5185 valid concours records
-                    total_rows: 5185
-                    valid_rows: 5185
-                    invalid_rows: 0
-                    created: 5185
-                    updated: 0
-                    validation_errors: null
-                  summary: Toutes les lignes sont valides
-                  description: Aucune erreur de validation, toutes les lignes ont
-                    été importées.
-                Success-PartialImportWithErrors:
-                  value:
-                    status: success
-                    message: Successfully processed 5162 valid concours records
-                    total_rows: 5185
-                    valid_rows: 5162
-                    invalid_rows: 23
-                    created: 5100
-                    updated: 62
-                    validation_errors:
-                    - row: 4
-                      error: Le champ 'Corps' est requis
-                    - row: 17
-                      error: Le champ 'Grade' est requis
-                    - row: 156
-                      error: Le champ 'date_ouverture' doit être au format JJ/MM/AAAA
-                  summary: Import partiel avec des lignes invalides
-                  description: Certaines lignes ont échoué la validation mais les
-                    lignes valides ont quand même été persistées. Le champ `validation_errors`
-                    détaille chaque ligne rejetée.
-                Success-UpdateOnly:
-                  value:
-                    status: success
-                    message: Successfully processed 120 valid concours records
-                    total_rows: 120
-                    valid_rows: 120
-                    invalid_rows: 0
-                    created: 0
-                    updated: 120
-                    validation_errors: null
-                  summary: Mise à jour de concours existants
-                  description: Toutes les lignes correspondent à des enregistrements
-                    existants
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConcoursUpload400Error'
-              examples:
-                Error-NoFileProvided:
-                  value:
-                    error: No file provided
-                  summary: Aucun fichier dans la requête
-                  description: Le champ `file` est absent du corps de la requête multipart.
-                Error-WrongFileType:
-                  value:
-                    error: File must be a CSV
-                  summary: Fichier non CSV
-                  description: Le fichier uploadé n'a pas l'extension `.csv`.
-                Error-NoValidRows:
-                  value:
-                    error: No valid rows found
-                    validation_errors:
-                    - row: 1
-                      error: Le champ 'N° NOR' est requis
-                    - row: 2
-                      error: Le champ 'Corps' est requis
-                    - row: 3
-                      error: Le champ 'Grade' doit être >= 1
-                  summary: Aucune ligne valide après validation
-                  description: Toutes les lignes ont échoué la validation. Aucune
-                    donnée n'a été persistée.
-                Error-MalformedCSV:
-                  value:
-                    error: CSV parsing error
-                  summary: Fichier CSV mal formé
-                  description: Le fichier ne peut pas être parsé,vérifiez le séparateur
-                    (`;`) et l'encodage (UTF-8).
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '401':
-          $ref: '#/components/responses/UnauthorizedApiKey'
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-              examples:
-                Error-UnexpectedServerError:
-                  value:
-                    error: Unexpected error
-                  summary: Erreur serveur inattendue
-                  description: Une erreur inattendue s'est produite côté serveur.
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '429':
-          description: Nombre maximal d'appels autorisés dépassé.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
-                    example: Request was throttled. Expected available in 42 seconds.
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/Retry-After'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-      x-badges:
-      - name: Réservé à CSPLab
-        color: '#b34000'
   /api/v1/metiers:
     get:
       operationId: v1_metiers_list
@@ -2198,11 +1998,7 @@ paths:
         | Appel | Limite | Décompte |
         |---|---|---|
         | Avec un jeton JWT | 120 appels par minute | par utilisateur |
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
         | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
       summary: Liste des métiers
       parameters:
       - in: query
@@ -2321,7 +2117,6 @@ paths:
       - metiers
       security:
       - jwtAuth: []
-      - ApiKeyAuth: []
       responses:
         '200':
           content:
@@ -2415,7 +2210,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          $ref: '#/components/responses/UnauthorizedJwtApiKey'
+          $ref: '#/components/responses/UnauthorizedJwt'
         '404':
           content:
             application/json:
@@ -2515,11 +2310,7 @@ paths:
         | Appel | Limite | Décompte |
         |---|---|---|
         | Avec un jeton JWT | 120 appels par minute | par utilisateur |
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
         | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
       summary: Liste des offres
       parameters:
       - in: header
@@ -3576,7 +3367,6 @@ paths:
       - offres
       security:
       - jwtAuth: []
-      - ApiKeyAuth: []
       responses:
         '200':
           content:
@@ -3710,7 +3500,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          $ref: '#/components/responses/UnauthorizedJwtApiKey'
+          $ref: '#/components/responses/UnauthorizedJwt'
         '404':
           content:
             application/json:
@@ -3783,11 +3573,7 @@ paths:
         | Appel | Limite | Décompte |
         |---|---|---|
         | Avec un jeton JWT | 120 appels par minute | par utilisateur |
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
         | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
       summary: Archiver une offre par référence
       tags:
       - offres
@@ -3806,7 +3592,6 @@ paths:
         required: true
       security:
       - jwtAuth: []
-      - ApiKeyAuth: []
       responses:
         '200':
           content:
@@ -3852,7 +3637,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          $ref: '#/components/responses/UnauthorizedJwtApiKey'
+          $ref: '#/components/responses/UnauthorizedJwt'
         '403':
           content:
             application/json:
@@ -3959,11 +3744,7 @@ paths:
         | Appel | Limite | Décompte |
         |---|---|---|
         | Avec un jeton JWT | 120 appels par minute | par utilisateur |
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
         | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
       summary: Ajouter/mettre à jour une offre d'emploi
       tags:
       - offres
@@ -3975,7 +3756,6 @@ paths:
         required: true
       security:
       - jwtAuth: []
-      - ApiKeyAuth: []
       responses:
         '201':
           content:
@@ -4029,7 +3809,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          $ref: '#/components/responses/UnauthorizedJwtApiKey'
+          $ref: '#/components/responses/UnauthorizedJwt'
         '403':
           content:
             application/json:
@@ -4095,11 +3875,7 @@ paths:
         | Appel | Limite | Décompte |
         |---|---|---|
         | Avec un jeton JWT | 120 appels par minute | par utilisateur |
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
         | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
       summary: Liste des offres d'une source
       parameters:
       - name: page
@@ -4129,7 +3905,6 @@ paths:
       - offres
       security:
       - jwtAuth: []
-      - ApiKeyAuth: []
       responses:
         '200':
           content:
@@ -4145,7 +3920,7 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '401':
-          $ref: '#/components/responses/UnauthorizedJwtApiKey'
+          $ref: '#/components/responses/UnauthorizedJwt'
         '403':
           content:
             application/json:
@@ -4646,307 +4421,8 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Remaining'
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
-    put:
-      operationId: v1_organismes_update
-      description: |-
-        Supprimer (soft-delete), entre 1 et 100 organismes à la fois, via un payload JSON. La suppression se base sur le couple (référentiel, external_id).
-
-        **Limites d'appels**
-
-        | Appel | Limite | Décompte |
-        |---|---|---|
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
-        | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
-      summary: Supprimer des organismes
-      tags:
-      - organismes
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SupprimerOrganismesRequest'
-        required: true
-      security:
-      - ApiKeyAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SupprimerOrganismesResponse'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '401':
-          $ref: '#/components/responses/UnauthorizedApiKey'
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '429':
-          description: Nombre maximal d'appels autorisés dépassé.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
-                    example: Request was throttled. Expected available in 42 seconds.
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/Retry-After'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-      x-badges:
-      - name: Réservé à CSPLab
-        color: '#b34000'
-  /api/v1/organismes/creer_modifier:
-    post:
-      operationId: v1_organismes_creer_modifier_create
-      description: |-
-        Créer ou mettre à jour, entre 1 et 100 organismes à la fois, via un payload JSON. L'upsert se base sur le couple (référentiel, external_id). L'identifiant d'un organisme créé est attribué par CSPLab.
-
-        **Limites d'appels**
-
-        | Appel | Limite | Décompte |
-        |---|---|---|
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
-        | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
-      summary: Ajouter/mettre à jour des organismes
-      tags:
-      - organismes
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertOrganismesRequest'
-        required: true
-      security:
-      - ApiKeyAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UpsertOrganismesResponse'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '401':
-          $ref: '#/components/responses/UnauthorizedApiKey'
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '429':
-          description: Nombre maximal d'appels autorisés dépassé.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
-                    example: Request was throttled. Expected available in 42 seconds.
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/Retry-After'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-      x-badges:
-      - name: Réservé à CSPLab
-        color: '#b34000'
-  /api/v1/talentsoft_organisme/creer_modifier:
-    post:
-      operationId: v1_talentsoft_organisme_creer_modifier_create
-      description: |-
-        Créer ou mettre à jour, entre 1 et 100 organismes Talentsoft à la fois, via un payload JSON. L'upsert se base sur le code de l'entité Talentsoft (`entity_code`).
-
-        **Limites d'appels**
-
-        | Appel | Limite | Décompte |
-        |---|---|---|
-        | Avec une clé d'API | 70 000 appels par heure | par clé d'API |
-        | Avec une clé d'API | 100 000 appels par jour | par clé d'API |
-        | Authentification refusée | 10 appels par minute | par adresse IP |
-
-        Les limites d'un même mode d'authentification se cumulent : la première atteinte bloque l'appel.
-      summary: Ajouter/mettre à jour des organismes Talentsoft
-      tags:
-      - talentsoft_organisme
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertTalentsoftOrganismesRequest'
-        required: true
-      security:
-      - ApiKeyAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UpsertTalentsoftOrganismesResponse'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '401':
-          $ref: '#/components/responses/UnauthorizedApiKey'
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GenericError'
-          description: ''
-          headers:
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-        '429':
-          description: Nombre maximal d'appels autorisés dépassé.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
-                    example: Request was throttled. Expected available in 42 seconds.
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/Retry-After'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
-      x-badges:
-      - name: Réservé à CSPLab
-        color: '#b34000'
 components:
   responses:
-    UnauthorizedApiKey:
-      description: Authentification absente ou refusée.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/DetailError'
-          examples:
-            Erreur-AuthentificationAbsente:
-              value:
-                detail: Informations d'authentification non fournies.
-              summary: Appel sans jeton JWT ni clé d'API
-            Erreur-CleAPIInvalide:
-              value:
-                detail: Clé d'API invalide.
-              summary: Clé d'API invalide
-            Erreur-IPInterditeAvecCleAPI:
-              value:
-                detail: Adresse IP non autorisée.
-              summary: Adresse IP non autorisée (clé d'API)
-            Erreur-JWTSurRouteCleAPI:
-              value:
-                detail: Informations d'authentification non fournies.
-              summary: Appel avec un jeton JWT sur une route réservée à la clé d'API
-      headers:
-        X-RateLimit-Limit:
-          $ref: '#/components/headers/X-RateLimit-Limit'
-        X-RateLimit-Remaining:
-          $ref: '#/components/headers/X-RateLimit-Remaining'
-        X-RateLimit-Reset:
-          $ref: '#/components/headers/X-RateLimit-Reset'
     UnauthorizedJwt:
       description: Authentification absente ou refusée.
       content:
@@ -4959,7 +4435,7 @@ components:
             Erreur-AuthentificationAbsente:
               value:
                 detail: Informations d'authentification non fournies.
-              summary: Appel sans jeton JWT ni clé d'API
+              summary: Appel sans jeton JWT
             Erreur-JetonJWTInvalide:
               value:
                 detail: Le type de jeton fourni n'est pas valide
@@ -4973,47 +4449,6 @@ components:
               value:
                 detail: Échec de l'authentification.
               summary: Adresse IP non autorisée (jeton JWT)
-      headers:
-        X-RateLimit-Limit:
-          $ref: '#/components/headers/X-RateLimit-Limit'
-        X-RateLimit-Remaining:
-          $ref: '#/components/headers/X-RateLimit-Remaining'
-        X-RateLimit-Reset:
-          $ref: '#/components/headers/X-RateLimit-Reset'
-    UnauthorizedJwtApiKey:
-      description: Authentification absente ou refusée.
-      content:
-        application/json:
-          schema:
-            anyOf:
-            - $ref: '#/components/schemas/TokenError'
-            - $ref: '#/components/schemas/DetailError'
-          examples:
-            Erreur-AuthentificationAbsente:
-              value:
-                detail: Informations d'authentification non fournies.
-              summary: Appel sans jeton JWT ni clé d'API
-            Erreur-JetonJWTInvalide:
-              value:
-                detail: Le type de jeton fourni n'est pas valide
-                code: token_not_valid
-                messages:
-                - token_class: AccessToken
-                  token_type: access
-                  message: Token is invalid
-              summary: Jeton JWT invalide ou expiré
-            Erreur-IPInterditeAvecJWT:
-              value:
-                detail: Échec de l'authentification.
-              summary: Adresse IP non autorisée (jeton JWT)
-            Erreur-CleAPIInvalide:
-              value:
-                detail: Clé d'API invalide.
-              summary: Clé d'API invalide
-            Erreur-IPInterditeAvecCleAPI:
-              value:
-                detail: Adresse IP non autorisée.
-              summary: Adresse IP non autorisée (clé d'API)
       headers:
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5170,41 +4605,6 @@ components:
       required:
       - contenu
       - titre
-    ConcoursUpload400Error:
-      oneOf:
-      - $ref: '#/components/schemas/GenericError'
-      - $ref: '#/components/schemas/NoValidRowsError'
-    ConcoursUploadResponse:
-      type: object
-      properties:
-        status:
-          type: string
-        message:
-          type: string
-        total_rows:
-          type: integer
-        valid_rows:
-          type: integer
-        invalid_rows:
-          type: integer
-        created:
-          type: integer
-        updated:
-          type: integer
-        validation_errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/ValidationError'
-          nullable: true
-      required:
-      - created
-      - invalid_rows
-      - message
-      - status
-      - total_rows
-      - updated
-      - valid_rows
-      - validation_errors
     ConditionsInput:
       type: object
       properties:
@@ -7096,18 +6496,6 @@ components:
         * `B2` - B2
         * `C1` - C1
         * `C2` - C2
-    NoValidRowsError:
-      type: object
-      properties:
-        error:
-          type: string
-        validation_errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/ValidationError'
-      required:
-      - error
-      - validation_errors
     NullEnum:
       enum:
       - null
@@ -7422,18 +6810,6 @@ components:
       - profession
       - publication
       - titre
-    OrganismeDeleteInput:
-      type: object
-      properties:
-        referentiel:
-          type: string
-          maxLength: 50
-        external_id:
-          type: string
-          maxLength: 50
-      required:
-      - external_id
-      - referentiel
     OrganismeInput:
       type: object
       properties:
@@ -7453,50 +6829,13 @@ components:
         talentsoft_organisme_entity_code:
           type: string
           nullable: true
-          description: 'Ne doit être renseigné que par le service ingestion de CSPLab
-            : refusé pour une authentification par JWT. Facultatif : omis ou `null`
-            s''il n''y a pas de valeur.'
+          description: 'Champ réservé au service ingestion de CSPLab : une offre qui
+            le renseigne est rejetée. Facultatif : omis ou `null` s''il n''y a pas
+            de valeur.'
           maxLength: 50
       required:
       - nom
       - siret
-    OrganismeLocalisationInput:
-      type: object
-      properties:
-        zone_geographique:
-          $ref: '#/components/schemas/ZoneGeographiqueEnum'
-        pays:
-          type: string
-          description: Code pays ISO 3166-1 alpha-3, en majuscules (ex. `FRA`).
-          maxLength: 3
-          minLength: 3
-        region:
-          nullable: true
-          oneOf:
-          - $ref: '#/components/schemas/RegionEnum'
-          - $ref: '#/components/schemas/NullEnum'
-        departement:
-          nullable: true
-          oneOf:
-          - $ref: '#/components/schemas/DepartementEnum'
-          - $ref: '#/components/schemas/NullEnum'
-        latitude:
-          type: number
-          format: double
-          maximum: 90
-          minimum: -90
-          nullable: true
-        longitude:
-          type: number
-          format: double
-          maximum: 180
-          minimum: -180
-          nullable: true
-      required:
-      - departement
-      - pays
-      - region
-      - zone_geographique
     OrganismeLocalisationPublic:
       type: object
       properties:
@@ -7580,55 +6919,6 @@ components:
         * `FINESS` - FINESS
         * `GIPCDG` - GIPCDG
         * `DILA` - DILA
-    OrganismeUpsertInput:
-      type: object
-      properties:
-        nom:
-          type: string
-          maxLength: 255
-        versant:
-          $ref: '#/components/schemas/VersantEnum'
-        siret:
-          type: string
-          maxLength: 14
-        parent_external_id:
-          type: string
-          nullable: true
-          description: external_id de l'organisme parent, dans le même référentiel,
-            ou null. Le parent existe déjà ou figure dans le même lot.
-          maxLength: 50
-        external_id:
-          type: string
-          maxLength: 50
-        referentiel:
-          type: string
-          maxLength: 50
-        millesime:
-          type: string
-          maxLength: 25
-        gestion_ats:
-          type: boolean
-          nullable: true
-        date_creation:
-          type: string
-          format: date-time
-          nullable: true
-        date_derniere_activite:
-          type: string
-          format: date-time
-          nullable: true
-        localisation:
-          allOf:
-          - $ref: '#/components/schemas/OrganismeLocalisationInput'
-          nullable: true
-      required:
-      - external_id
-      - millesime
-      - nom
-      - parent_external_id
-      - referentiel
-      - siret
-      - versant
     OuvertAuxMilitairesEnum:
       enum:
       - NON
@@ -7922,106 +7212,6 @@ components:
       description: |-
         * `creee` - creee
         * `mise_a_jour` - mise_a_jour
-    SupprimerOrganismesRequest:
-      type: object
-      properties:
-        organismes:
-          type: array
-          items:
-            $ref: '#/components/schemas/OrganismeDeleteInput'
-          maxItems: 100
-          minItems: 1
-      required:
-      - organismes
-    SupprimerOrganismesResponse:
-      type: object
-      properties:
-        deleted:
-          type: integer
-        not_found:
-          type: array
-          items:
-            type: object
-            additionalProperties: {}
-      required:
-      - deleted
-      - not_found
-    TalentsoftOrganismeUpsertInput:
-      type: object
-      properties:
-        organisme_id:
-          type: string
-          format: uuid
-          nullable: true
-        entity_code:
-          type: string
-          maxLength: 50
-        code:
-          type: integer
-        parent_code:
-          type: integer
-          nullable: true
-        has_children:
-          type: boolean
-          default: false
-        name:
-          type: string
-          maxLength: 255
-        description:
-          type: string
-          nullable: true
-        url:
-          nullable: true
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 500
-          - type: string
-            maxLength: 0
-        phone_number:
-          type: string
-          nullable: true
-          maxLength: 50
-        post_code:
-          type: string
-          nullable: true
-          maxLength: 20
-        latitude:
-          type: number
-          format: double
-          nullable: true
-        longitude:
-          type: number
-          format: double
-          nullable: true
-        parent_name:
-          type: string
-          nullable: true
-          maxLength: 255
-        logo_url:
-          nullable: true
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 500
-          - type: string
-            maxLength: 0
-        max_delay_for_consent:
-          type: integer
-          nullable: true
-        retention_period:
-          type: integer
-          nullable: true
-        general_conditions:
-          type: string
-          nullable: true
-        personal_data_consent:
-          type: string
-          nullable: true
-      required:
-      - code
-      - entity_code
-      - name
     TempsTravailEnum:
       enum:
       - NON_DEFINI
@@ -8227,70 +7417,6 @@ components:
       - errors
       - mises_a_jour
       - offres
-    UpsertOrganismesRequest:
-      type: object
-      properties:
-        organismes:
-          type: array
-          items:
-            $ref: '#/components/schemas/OrganismeUpsertInput'
-          description: 'Liste d''organismes à créer ou mettre à jour (min: 1, max:
-            100)'
-          maxItems: 100
-          minItems: 1
-      required:
-      - organismes
-    UpsertOrganismesResponse:
-      type: object
-      properties:
-        created:
-          type: integer
-          description: Nombre d'organismes créés
-        updated:
-          type: integer
-          description: Nombre d'organismes mis à jour
-        errors:
-          type: array
-          items:
-            type: object
-            additionalProperties: {}
-          description: Organismes rejetés avec le détail de l'erreur
-      required:
-      - created
-      - errors
-      - updated
-    UpsertTalentsoftOrganismesRequest:
-      type: object
-      properties:
-        talentsoft_organismes:
-          type: array
-          items:
-            $ref: '#/components/schemas/TalentsoftOrganismeUpsertInput'
-          description: 'Liste d''organismes Talentsoft à créer ou mettre à jour (min:
-            1, max: 100).'
-          maxItems: 100
-          minItems: 1
-      required:
-      - talentsoft_organismes
-    UpsertTalentsoftOrganismesResponse:
-      type: object
-      properties:
-        created:
-          type: integer
-          description: Nombre d'organismes Talentsoft créés
-        updated:
-          type: integer
-          description: Nombre d'organismes Talentsoft mis à jour
-        errors:
-          type: array
-          items:
-            type: object
-            additionalProperties: {}
-          description: Organismes Talentsoft rejetés avec le détail de l'erreur
-      required:
-      - created
-      - errors
-      - updated
     VacancePosteEnum:
       enum:
       - VACANT
@@ -8305,16 +7431,6 @@ components:
         * `CREATION` - Création de poste
         * `OUI` - Déprécié, utiliser VACANT
         * `NON` - Déprécié, utiliser SUSCEPTIBLE_VACANT
-    ValidationError:
-      type: object
-      properties:
-        error:
-          type: string
-        row:
-          type: integer
-      required:
-      - error
-      - row
     VersantEnum:
       enum:
       - FPT
@@ -8344,12 +7460,6 @@ components:
         * `AN` - ANTARTIQUE
         * `MO` - MOYEN_ORIENT_AFRIQUE_DU_NORD
   securitySchemes:
-    ApiKeyAuth:
-      type: apiKey
-      in: header
-      name: Authorization
-      description: 'Clé d''API fournie par l''équipe CSPLab, à envoyer dans l''en-tête
-        `Authorization: Api-Key <clé>`.'
     jwtAuth:
       type: http
       scheme: bearer
@@ -8385,9 +7495,7 @@ x-tagGroups:
   - offres
   - metiers
   - organismes
-  - concours
   - fake-ts
-  - talentsoft_organisme
 - name: Documentation en formats bruts
   tags:
   - documentation
@@ -8401,14 +7509,9 @@ tags:
 - name: token
   x-displayName: Authentification
   description: |
-    Chaque appel s'authentifie dans l'en-tête `Authorization`. Les routes de documentation
-    et l'obtention d'un jeton ne demandent pas d'authentification. Chaque route indique les
-    modes qu'elle accepte dans sa ligne « Authentification ».
-
-    | Mode | Valeur de l'en-tête `Authorization` | Comment l'obtenir |
-    |---|---|---|
-    | Jeton JWT (`jwtAuth`) | `Bearer <jeton>` | Avec l'email et le mot de passe du compte, via [`POST /api/token`](#tag/token/operation/token_create) |
-    | Clé d'API (`ApiKeyAuth`) | `Api-Key <clé>` | Fournie par l'équipe CSPLab |
+    Chaque appel s'authentifie avec un jeton JWT (`jwtAuth`), dans l'en-tête
+    `Authorization: Bearer <jeton>`. Les routes de documentation et l'obtention d'un jeton ne
+    demandent pas d'authentification.
 
     ## Utiliser un jeton JWT
 
@@ -8448,14 +7551,13 @@ tags:
     ## Limites d'appels
 
     Le nombre d'appels est plafonné pour préserver le service. Les limites s'appliquent par
-    fenêtre de temps (minute, heure ou jour) et dépendent du mode d'authentification. La
-    section « Limites d'appels » de chaque route donne ses plafonds et ce qui est décompté :
-    par compte, par clé d'API ou par adresse IP.
+    fenêtre de temps (minute, heure ou jour) et dépendent de la route. La section
+    « Limites d'appels » de chaque route donne ses plafonds et ce qui est décompté : par
+    compte ou par adresse IP.
 
     - Chaque réponse porte les en-têtes `X-RateLimit-Limit`, `X-RateLimit-Remaining` et
       `X-RateLimit-Reset` de la limite la plus proche d'être atteinte, sauf quand l'en-tête
-      `Authorization` porte un jeton ou une clé d'API invalides : ce `401` n'a pas ces
-      en-têtes.
+      `Authorization` porte un jeton invalide : ce `401` n'a pas ces en-têtes.
     - Au-delà d'une limite, l'API renvoie `429` avec l'en-tête `Retry-After` : le nombre de
       secondes à attendre avant de réessayer. Respectez ce délai plutôt que de réessayer en
       boucle.
@@ -8464,9 +7566,6 @@ tags:
     - Pour rester sous les limites, réutilisez le jeton d'accès, surveillez
       `X-RateLimit-Remaining` et regroupez les envois : `POST /api/v1/offres/creer_modifier`
       accepte jusqu'à 100 offres par appel.
-- name: concours
-  x-displayName: Concours
-  description: Import des concours à partir de fichiers CSV.
 - name: offres
   x-displayName: Offres
   description: Offres d'emploi de la fonction publique et des établissements publics.
@@ -8480,9 +7579,6 @@ tags:
   x-displayName: Organismes
   description: Organismes publics employeurs, issus des référentiels FINESS, GIPCDG
     et DILA.
-- name: talentsoft_organisme
-  x-displayName: Organismes Talentsoft
-  description: Organismes au format Talentsoft.
 - name: documentation
   x-displayName: Markdown, JSON et Atom
   description: Le changelog et le guide de l'API en formats bruts, pour les outils

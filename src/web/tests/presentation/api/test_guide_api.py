@@ -15,47 +15,35 @@ def _operations() -> list[tuple[str, str, dict]]:
     ]
 
 
-def _is_csplab_only(operation: dict) -> bool:
-    return bool(operation.get("x-badges"))
-
-
 def _guide() -> str:
     return (settings.STATIC_DIR / "api" / "guide_api.md").read_text()
 
 
 @pytest.mark.parametrize(
-    "route",
-    [
-        f"{method} {path}"
-        for method, path, operation in _operations()
-        if not _is_csplab_only(operation)
-    ],
+    "route", [f"{method} {path}" for method, path, _ in _operations()]
 )
 def test_guide_mentions_every_partner_route(route):
     assert f"`{route}`" in _guide()
 
 
 @pytest.mark.parametrize(
-    "route",
+    "mention",
     [
-        f"{method} {path}"
-        for method, path, operation in _operations()
-        if _is_csplab_only(operation)
+        "clé d'API",
+        "Api-Key",
+        "ApiKey",
+        "PUT /api/v1/organismes",
+        "/api/v1/concours/upload",
+        "/api/v1/organismes/creer_modifier",
+        "/api/v1/sources",
+        "/api/v1/talentsoft_organisme",
     ],
 )
-def test_guide_never_mentions_csplab_only_route(route):
-    assert route not in _guide()
+def test_docs_never_mention_internal_access(mention):
+    api_docs = settings.STATIC_DIR / "api"
 
+    mentioned_in = [
+        path.name for path in api_docs.rglob("*.md") if mention in path.read_text()
+    ]
 
-@pytest.mark.parametrize(
-    "path",
-    sorted(
-        {
-            path
-            for _, path, _ in _operations()
-            if all(_is_csplab_only(op) for _, p, op in _operations() if p == path)
-        }
-    ),
-)
-def test_guide_never_mentions_csplab_only_path(path):
-    assert path not in _guide()
+    assert mentioned_in == []

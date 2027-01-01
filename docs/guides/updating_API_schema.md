@@ -27,6 +27,8 @@ Les routes sont réparties par des hooks de prétraitement dans `presentation/ap
 | ne commence pas par `/api` | `internal-schema.yaml` (interne) |
 | décorée avec `@extend_schema(exclude=True)` | exclue des deux |
 
+Une route interne de `/api`, qui n'accepte pas le jeton JWT des partenaires, est exclue du schéma avec `@extend_schema(exclude=True)` : la génération échoue sinon.
+
 
 ## Limites d'appels
 
