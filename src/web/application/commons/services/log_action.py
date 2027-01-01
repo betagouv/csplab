@@ -41,9 +41,9 @@ class AuditLogDetails(TypedDict, total=False):
     is_private: bool
     rejection_reason: MotifRefus
     old_rejection_reason: str | None
-    status: OfferStatus
-    old_status: str
-    unpublication_reason: UnpublicationReason
+    statut: OfferStatus
+    ancien_statut: str
+    motif_depublication: UnpublicationReason
 
 
 def log_action(

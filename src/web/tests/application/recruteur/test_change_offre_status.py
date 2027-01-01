@@ -76,9 +76,9 @@ def test_allowed_transition_is_saved_and_logged(old_status, status):
     assert (offre.archived_at is not None) is (status == OfferStatus.ARCHIVED)
     log = AuditLogModel.objects.get(object_type=ObjectType.OFFRE, object_id=offre.id)
     assert log.action == AuditAction.OFFRE_STATUS_CHANGED
-    assert log.details["status"] == status
-    assert log.details["old_status"] == old_status
-    assert log.details.get("unpublication_reason") == _reason(status)
+    assert log.details["statut"] == status
+    assert log.details["ancien_statut"] == old_status
+    assert log.details.get("motif_depublication") == _reason(status)
 
 
 @pytest.mark.parametrize(

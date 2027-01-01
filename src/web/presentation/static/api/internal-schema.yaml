@@ -7535,12 +7535,12 @@ components:
           $ref: '#/components/schemas/MotifRefusEnum'
         old_rejection_reason:
           type: string
-        status:
+        statut:
+          $ref: '#/components/schemas/StatutEnum'
+        ancien_statut:
           type: string
-        old_status:
-          type: string
-        unpublication_reason:
-          type: string
+        motif_depublication:
+          $ref: '#/components/schemas/MotifDepublicationEnum'
     AuthorizedActionsEnum:
       enum:
       - get_organisme

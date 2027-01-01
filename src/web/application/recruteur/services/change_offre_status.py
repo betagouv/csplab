@@ -41,9 +41,9 @@ def change_offre_status(
             "updated_at",
         ]
     )
-    details: AuditLogDetails = {"status": status, "old_status": old_status}
+    details: AuditLogDetails = {"statut": status, "ancien_statut": old_status}
     if unpublication_reason:
-        details["unpublication_reason"] = unpublication_reason
+        details["motif_depublication"] = unpublication_reason
     log_action(
         actor_id=utilisateur.username,
         actor_type=ActorType.AGENT,

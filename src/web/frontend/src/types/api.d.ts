@@ -895,9 +895,9 @@ export interface components {
             is_private?: boolean;
             rejection_reason?: components["schemas"]["MotifRefusEnum"];
             old_rejection_reason?: string;
-            status?: string;
-            old_status?: string;
-            unpublication_reason?: string;
+            statut?: components["schemas"]["StatutEnum"];
+            ancien_statut?: string;
+            motif_depublication?: components["schemas"]["MotifDepublicationEnum"];
         };
         /**
          * @description * `get_organisme` - get_organisme
