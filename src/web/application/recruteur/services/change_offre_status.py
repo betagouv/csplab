@@ -4,6 +4,7 @@ from uuid import UUID
 from django.db import transaction
 
 from application.commons.services.log_action import AuditLogDetails, log_action
+from domain.recruteur.errors.offre_errors import OffreEndDateRefused
 from infrastructure.django_apps.commons.enums import ActorType, AuditAction, ObjectType
 from infrastructure.django_apps.referentiel.models.offer import (
     OfferModel,
@@ -26,6 +27,8 @@ def change_offre_status(
     offre = OfferModel.objects.select_for_update().get(pk=offre_id)
     old_status = offre.status
     if end_publication_date is not None:
+        if status != OfferStatus.PUBLISHED:
+            raise OffreEndDateRefused()
         offre.end_publication_date = end_publication_date
     offre.change_status(status, unpublication_reason)
     offre.save(

@@ -1,13 +1,16 @@
 from datetime import timedelta
 from itertools import product
+from unittest.mock import Mock
 
 import pytest
 from django.utils import timezone
 
 from application.recruteur.services.change_offre_status import change_offre_status
 from domain.recruteur.errors.offre_errors import (
+    OffreEndDateRefused,
     OffreOutsidePublicationWindow,
     OffreTransitionRefused,
+    OffreUnpublicationReasonMismatch,
 )
 from infrastructure.django_apps.commons.enums import AuditAction, ObjectType
 from infrastructure.django_apps.commons.models import AuditLogModel
@@ -55,8 +58,7 @@ def _change(offre, status, **kwargs):
         offre_id=offre.id,
         status=status,
         utilisateur=UtilisateurDjangoFactory(),
-        unpublication_reason=_reason(status),
-        **kwargs,
+        **{"unpublication_reason": _reason(status), **kwargs},
     )
     offre.refresh_from_db()
 
@@ -120,3 +122,40 @@ def test_ended_offre_is_republished_with_a_new_end_date():
 
     assert offre.status == OfferStatus.PUBLISHED
     assert offre.end_publication_date == new_end
+
+
+@pytest.mark.parametrize(
+    ("old_status", "status", "reason"),
+    [
+        (OfferStatus.PUBLISHED, OfferStatus.UNPUBLISHED, None),
+        (OfferStatus.PUBLISHED, OfferStatus.ARCHIVED, UnpublicationReason.PAUSED),
+        (OfferStatus.UNPUBLISHED, OfferStatus.PUBLISHED, UnpublicationReason.PAUSED),
+    ],
+)
+def test_reason_is_required_only_to_unpublish(old_status, status, reason):
+    offre = _offre(old_status)
+
+    with pytest.raises(OffreUnpublicationReasonMismatch):
+        _change(offre, status, unpublication_reason=reason)
+
+
+@pytest.mark.parametrize("status", [OfferStatus.UNPUBLISHED, OfferStatus.ARCHIVED])
+def test_end_date_is_refused_unless_publishing(status):
+    offre = _offre(OfferStatus.PUBLISHED)
+
+    with pytest.raises(OffreEndDateRefused):
+        _change(offre, status, end_publication_date=_in(60))
+
+
+def test_status_is_unchanged_when_logging_fails(monkeypatch):
+    offre = _offre(OfferStatus.PUBLISHED)
+    monkeypatch.setattr(
+        "application.recruteur.services.change_offre_status.log_action",
+        Mock(side_effect=RuntimeError),
+    )
+
+    with pytest.raises(RuntimeError):
+        _change(offre, OfferStatus.ARCHIVED)
+
+    offre.refresh_from_db()
+    assert offre.status == OfferStatus.PUBLISHED

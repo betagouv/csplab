@@ -13,6 +13,22 @@ class OffreTransitionRefused(OffreError):
         )
 
 
+class OffreUnpublicationReasonMismatch(OffreError):
+    def __init__(self) -> None:
+        super().__init__(
+            "Un motif est obligatoire pour dépublier une offre, et refusé pour tout "
+            "autre changement de statut"
+        )
+
+
+class OffreEndDateRefused(OffreError):
+    def __init__(self) -> None:
+        super().__init__(
+            "La date de fin de publication ne peut être modifiée qu'à la mise en ligne "
+            "de l'offre"
+        )
+
+
 class OffreOutsidePublicationWindow(OffreError):
     def __init__(self) -> None:
         super().__init__(

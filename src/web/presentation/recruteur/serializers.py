@@ -1157,11 +1157,9 @@ class AuditLogDetailsSerializer(serializers.Serializer):
         choices=MotifRefus.choices, required=False
     )
     old_rejection_reason = serializers.CharField(required=False)
-    status = serializers.ChoiceField(choices=OfferStatus.choices, required=False)
+    status = serializers.CharField(required=False)
     old_status = serializers.CharField(required=False)
-    unpublication_reason = serializers.ChoiceField(
-        choices=UnpublicationReason.choices, required=False
-    )
+    unpublication_reason = serializers.CharField(required=False)
 
 
 class AuditLogSerializer(serializers.ModelSerializer):

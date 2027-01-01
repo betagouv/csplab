@@ -7536,11 +7536,11 @@ components:
         old_rejection_reason:
           type: string
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          type: string
         old_status:
           type: string
         unpublication_reason:
-          $ref: '#/components/schemas/UnpublicationReasonEnum'
+          type: string
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -9726,18 +9726,6 @@ components:
       required:
       - title
       - uuid
-    StatusEnum:
-      enum:
-      - brouillon
-      - publiee
-      - depubliee
-      - archivee
-      type: string
-      description: |-
-        * `brouillon` - Brouillon
-        * `publiee` - Publiée
-        * `depubliee` - Dépubliée
-        * `archivee` - Archivée
     StatutEnum:
       enum:
       - brouillon
@@ -9856,14 +9844,6 @@ components:
         * `lettre_motivation` - Lettre de motivation
         * `piece_justificative` - Pièce justificative
         * `autre` - Autre
-    UnpublicationReasonEnum:
-      enum:
-      - pause
-      - date_fin
-      type: string
-      description: |-
-        * `pause` - En pause
-        * `date_fin` - Publication terminée
     UpdateAgentOrganisme:
       type: object
       properties:

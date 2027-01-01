@@ -29,6 +29,7 @@ from referentiel.value_objects.verse import Verse
 from domain.recruteur.errors.offre_errors import (
     OffreOutsidePublicationWindow,
     OffreTransitionRefused,
+    OffreUnpublicationReasonMismatch,
 )
 from infrastructure.django_apps.ingestion.models.source import SourceModel
 from infrastructure.django_apps.ingestion.models.talentsoft_organisme import (
@@ -447,6 +448,8 @@ class OfferModel(BaseDatedModel):
     ) -> None:
         if status not in ALLOWED_TRANSITIONS[self.status]:
             raise OffreTransitionRefused(self.status, status)
+        if (status == OfferStatus.UNPUBLISHED) != (unpublication_reason is not None):
+            raise OffreUnpublicationReasonMismatch()
         now = timezone.now()
         if status == OfferStatus.PUBLISHED and (
             timezone.localdate(self.publication_date, PARIS)

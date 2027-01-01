@@ -895,9 +895,9 @@ export interface components {
             is_private?: boolean;
             rejection_reason?: components["schemas"]["MotifRefusEnum"];
             old_rejection_reason?: string;
-            status?: components["schemas"]["StatusEnum"];
+            status?: string;
             old_status?: string;
-            unpublication_reason?: components["schemas"]["UnpublicationReasonEnum"];
+            unpublication_reason?: string;
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -1859,14 +1859,6 @@ export interface components {
          *     * `archivee` - Archivée
          * @enum {string}
          */
-        StatusEnum: "brouillon" | "publiee" | "depubliee" | "archivee";
-        /**
-         * @description * `brouillon` - Brouillon
-         *     * `publiee` - Publiée
-         *     * `depubliee` - Dépubliée
-         *     * `archivee` - Archivée
-         * @enum {string}
-         */
         StatutEnum: "brouillon" | "publiee" | "depubliee" | "archivee";
         Tag: {
             /** Format: uuid */
@@ -1917,12 +1909,6 @@ export interface components {
          * @enum {string}
          */
         TypeEnum: "cv" | "lettre_motivation" | "piece_justificative" | "autre";
-        /**
-         * @description * `pause` - En pause
-         *     * `date_fin` - Publication terminée
-         * @enum {string}
-         */
-        UnpublicationReasonEnum: "pause" | "date_fin";
         UpdateAgentOrganisme: {
             /** Format: uuid */
             agent_id: string;
