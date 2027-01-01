@@ -1,5 +1,3 @@
-import logging
-
 from authlib.integrations.base_client.errors import OAuthError
 from django.conf import settings
 from django.contrib import messages
@@ -12,25 +10,20 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import TemplateView
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from application.identite.services.get_user_info import get_user_info
-from config.logger_names import LoggerName
 from infrastructure.authentication.proconnect_backend import build_proconnect_logout_url
 from infrastructure.authentication.proconnect_client import (
     fetch_userinfo_claims,
     oauth,
 )
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, TokenErrorSerializer
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.identite.serializers import UtilisateurSerializer
 
 LOGIN_NEXT_SESSION_KEY = "login_next"
 UNKNOWN_ACCOUNT_SESSION_KEY = "login_unknown_account"
-
-logger = logging.getLogger(LoggerName.IDENTITE.value)
 
 
 def _safe_next_url(request: HttpRequest, url: str | None) -> str | None:
@@ -141,24 +134,11 @@ class ProfileView(LoginRequiredMixin, TemplateView):
 @extend_schema(
     summary="Detail de l'utilisateur connecté",
     tags=["utilisateurs"],
-    responses={
-        200: UtilisateurSerializer,
-        400: GenericErrorSerializer,
-        401: TokenErrorSerializer,
-        404: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
+    responses={200: UtilisateurSerializer},
 )
-class UtilisateurDetailsView(SessionApiMixin, APIView):
+class UtilisateurDetailsView(AtsErrorsMixin, SessionApiMixin, APIView):
     serializer_class = UtilisateurSerializer
 
     def get(self, request):
-        try:
-            details = get_user_info(utilisateur=request.user)
-            return Response(UtilisateurSerializer(details).data)
-        except Exception as e:
-            logger.error("Unexpected error in UserInfoView: %s", str(e))
-            serializer = GenericErrorSerializer({"error": "Unexpected error"})
-            return Response(
-                serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        details = get_user_info(utilisateur=request.user)
+        return Response(UtilisateurSerializer(details).data)
