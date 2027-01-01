@@ -32,6 +32,7 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
     NomEtapeDejaUtilise,
 )
+from domain.recruteur.errors.recrutement_agent_errors import AgentNonMembreRecrutement
 from domain.recruteur.errors.recrutement_errors import (
     MotifRefusRequis,
     RecrutementEtapeInexistante,
@@ -39,9 +40,14 @@ from domain.recruteur.errors.recrutement_errors import (
     SupressionEtapeImpossible,
 )
 from domain.recruteur.errors.tag_errors import (
+    TagAlreadyExists,
+    TagAlreadyOnCandidature,
+    TagAlreadyOnMember,
     TagAlreadyOnNote,
     TagCategoryMismatch,
     TagNotFound,
+    TagNotOnCandidature,
+    TagNotOnMember,
     TagNotOnNote,
     TagOrganismeMismatch,
 )
@@ -72,6 +78,8 @@ class ErrorCode(StrEnum):
     UNKNOWN_ETAPE = "unknown_etape"
     MOTIF_REFUS_REQUIRED = "motif_refus_required"
     TAG_ALREADY_ASSIGNED = "tag_already_assigned"
+    TAG_ALREADY_EXISTS = "tag_already_exists"
+    AGENT_ALREADY_TAGGED = "agent_already_tagged"
 
 
 @dataclass(frozen=True)
@@ -150,6 +158,12 @@ _STATUS_BY_EXCEPTION: tuple[tuple[type[Exception], int, ErrorCode], ...] = (
     (TagNotOnNote, 404, ErrorCode.NOT_FOUND),
     (TagOrganismeMismatch, 404, ErrorCode.NOT_FOUND),
     (TagAlreadyOnNote, 409, ErrorCode.TAG_ALREADY_ASSIGNED),
+    (AgentNonMembreRecrutement, 404, ErrorCode.NOT_FOUND),
+    (TagNotOnCandidature, 404, ErrorCode.NOT_FOUND),
+    (TagNotOnMember, 404, ErrorCode.NOT_FOUND),
+    (TagAlreadyOnCandidature, 409, ErrorCode.TAG_ALREADY_ASSIGNED),
+    (TagAlreadyOnMember, 409, ErrorCode.AGENT_ALREADY_TAGGED),
+    (TagAlreadyExists, 409, ErrorCode.TAG_ALREADY_EXISTS),
     (CsrfFailed, 403, ErrorCode.CSRF_FAILED),
     (Http404, 404, ErrorCode.NOT_FOUND),
     (DjangoPermissionDenied, 403, ErrorCode.PERMISSION_DENIED),
@@ -189,6 +203,10 @@ _FIXED_MESSAGES: dict[ErrorCode, str] = {
         "Un motif de refus est obligatoire pour cette étape."
     ),
     ErrorCode.TAG_ALREADY_ASSIGNED: "Cette étiquette est déjà posée.",
+    ErrorCode.TAG_ALREADY_EXISTS: (
+        "Une étiquette portant ce nom existe déjà dans cette catégorie."
+    ),
+    ErrorCode.AGENT_ALREADY_TAGGED: "Ce membre porte déjà une étiquette.",
 }
 
 

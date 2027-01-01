@@ -1,7 +1,9 @@
 import { screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
+import { ERROR_TEXTS } from '@/constants/errors'
 import { ORGANISME_UUID } from '@/test/fixtures/candidatures'
 import { TAG_SYNTHESIS, TAG_TO_RECALL, TAGS } from '@/test/fixtures/tags'
+import { apiError } from '@/test/handlers/http'
 import {
   tagCreation,
   tagCreationFailure,
@@ -157,7 +159,7 @@ describe('tagsView', () => {
   })
 
   it('closes the drawer when the edited tag was deleted meanwhile', async () => {
-    server.use(tagUpdateFailure(404))
+    server.use(tagUpdateFailure(404, apiError('not_found')))
     const user = await openEditDrawer('Profil senior')
 
     const name = screen.getByRole('textbox', { name: /Libellé/ })
@@ -165,7 +167,7 @@ describe('tagsView', () => {
     await user.type(name, 'Profil junior')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
-    expect(await screen.findByText('Cette étiquette a été supprimée')).toBeInTheDocument()
+    expect(await screen.findByText(ERROR_TEXTS.not_found)).toBeInTheDocument()
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
@@ -230,15 +232,16 @@ describe('tagsView', () => {
     expect(sent).not.toHaveBeenCalled()
   })
 
-  it('confirms the deletion of a tag already deleted meanwhile', async () => {
-    server.use(tagDeletionFailure(404))
+  it('says the tag is out of reach when its deletion is not found', async () => {
+    server.use(tagDeletionFailure(404, apiError('not_found')))
     const user = setupUser()
     await renderWithApp(Host)
 
     await user.click(await screen.findByRole('button', { name: 'Supprimer l\'étiquette Entretien' }))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }))
 
-    expect(await screen.findByText('Étiquette supprimée')).toBeInTheDocument()
+    expect(await screen.findByText(ERROR_TEXTS.not_found)).toBeInTheDocument()
+    expect(screen.queryByText('Étiquette supprimée')).not.toBeInTheDocument()
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 

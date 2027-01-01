@@ -1,8 +1,7 @@
 from uuid import UUID
 
-from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import exceptions, status
+from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -12,15 +11,8 @@ from application.recruteur.services.create_tag import create_tag
 from application.recruteur.services.delete_tag import delete_tag
 from application.recruteur.services.list_tags import list_tags
 from application.recruteur.services.update_tag import update_tag
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementInconnu,
-    OperationOrganismeRefusee,
-)
-from domain.recruteur.errors.tag_errors import TagAlreadyExists, TagNotFound
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
+from presentation.api.serializers import ApiErrorSerializer
 from presentation.commons.conditional_get import ConditionalGetMixin
 from presentation.recruteur.serializers import (
     CreateTagSerializer,
@@ -30,32 +22,8 @@ from presentation.recruteur.serializers import (
 )
 
 
-class TagBaseView(SessionApiMixin, APIView):
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(
-            exc,
-            (AccesOrganismeRefuse, OperationOrganismeRefusee, AccesRecrutementInconnu),
-        ):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        if isinstance(exc, (OrganismeNexistePas, TagNotFound)):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        if isinstance(exc, TagAlreadyExists):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_409_CONFLICT,
-            )
-        if isinstance(exc, (exceptions.APIException, Http404)):
-            return super().handle_exception(exc)
-        return Response(
-            GenericErrorSerializer({"error": "Unexpected error"}).data,
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+class TagBaseView(AtsErrorsMixin, SessionApiMixin, APIView):
+    pass
 
 
 @extend_schema_view(
@@ -63,22 +31,13 @@ class TagBaseView(SessionApiMixin, APIView):
         summary="Liste des étiquettes d'un organisme",
         tags=["recruteur"],
         parameters=[TagListQuerySerializer],
-        responses={
-            **generic_response_format,
-            200: TagDetailSerializer(many=True),
-            400: GenericErrorSerializer,
-        },
+        responses={200: TagDetailSerializer(many=True)},
     ),
     post=extend_schema(
         summary="Créer une étiquette dans un organisme",
         tags=["recruteur"],
         request=CreateTagSerializer,
-        responses={
-            **generic_response_format,
-            201: TagDetailSerializer,
-            400: GenericErrorSerializer,
-            409: GenericErrorSerializer,
-        },
+        responses={201: TagDetailSerializer, 409: ApiErrorSerializer},
     ),
 )
 class OrganismeTagsView(ConditionalGetMixin, TagBaseView, ListAPIView):
@@ -95,8 +54,7 @@ class OrganismeTagsView(ConditionalGetMixin, TagBaseView, ListAPIView):
 
     def post(self, request: Request, organisme_uuid: UUID) -> Response:
         serializer = CreateTagSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         tag = create_tag(
             organisme_id=organisme_uuid,
@@ -113,27 +71,18 @@ class OrganismeTagsView(ConditionalGetMixin, TagBaseView, ListAPIView):
         summary="Modifier une étiquette d'un organisme",
         tags=["recruteur"],
         request=UpdateTagSerializer,
-        responses={
-            **generic_response_format,
-            200: TagDetailSerializer,
-            400: GenericErrorSerializer,
-            409: GenericErrorSerializer,
-        },
+        responses={200: TagDetailSerializer, 409: ApiErrorSerializer},
     ),
     delete=extend_schema(
         summary="Supprimer une étiquette d'un organisme",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            204: None,
-        },
+        responses={204: None},
     ),
 )
 class OrganismeTagDetailView(TagBaseView):
     def put(self, request: Request, organisme_uuid: UUID, tag_uuid: UUID) -> Response:
         serializer = UpdateTagSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         tag = update_tag(
             organisme_id=organisme_uuid,

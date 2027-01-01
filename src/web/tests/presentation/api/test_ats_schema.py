@@ -185,6 +185,8 @@ def test_api_error_declares_the_error_codes(ats_schema):
         "unknown_etape",
         "motif_refus_required",
         "tag_already_assigned",
+        "tag_already_exists",
+        "agent_already_tagged",
     }
     assert "fields" in schemas["ApiError"]["properties"]
     assert "fields" not in schemas["ApiError"].get("required", [])

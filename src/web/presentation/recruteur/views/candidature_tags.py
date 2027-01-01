@@ -1,61 +1,22 @@
 from uuid import UUID
 
-from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import exceptions, status
+from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from application.recruteur.errors.application_errors_recruteur import (
-    CandidatureInaccessible,
-)
 from application.recruteur.services.add_candidature_tag import add_candidature_tag
 from application.recruteur.services.remove_candidature_tag import (
     remove_candidature_tag,
 )
-from domain.recruteur.errors.tag_errors import (
-    TagAlreadyOnCandidature,
-    TagCategoryMismatch,
-    TagNotFound,
-    TagNotOnCandidature,
-    TagOrganismeMismatch,
-)
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
+from presentation.api.serializers import ApiErrorSerializer
 from presentation.recruteur.serializers import AddTagSerializer
-from presentation.recruteur.views.candidature_inaccessible import (
-    candidature_inaccessible_response,
-)
 
 
-class CandidatureTagBaseView(SessionApiMixin, APIView):
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(exc, CandidatureInaccessible):
-            return candidature_inaccessible_response()
-        if isinstance(
-            exc,
-            (TagNotFound, TagNotOnCandidature, TagOrganismeMismatch),
-        ):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_404_NOT_FOUND,
-            )
-        if isinstance(exc, TagCategoryMismatch):
-            return Response(
-                {"tag_uuid": [str(exc)]}, status=status.HTTP_400_BAD_REQUEST
-            )
-        if isinstance(exc, TagAlreadyOnCandidature):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_409_CONFLICT,
-            )
-        if isinstance(exc, (exceptions.APIException, Http404)):
-            return super().handle_exception(exc)
-        return Response(
-            GenericErrorSerializer({"error": "Unexpected error"}).data,
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+class CandidatureTagBaseView(AtsErrorsMixin, SessionApiMixin, APIView):
+    pass
 
 
 @extend_schema_view(
@@ -63,15 +24,7 @@ class CandidatureTagBaseView(SessionApiMixin, APIView):
         summary="Poser une étiquette sur une candidature",
         tags=["recruteur"],
         request=AddTagSerializer,
-        responses={
-            **generic_response_format,
-            201: None,
-            400: {
-                "type": "object",
-                "additionalProperties": {"type": "array", "items": {"type": "string"}},
-            },
-            409: GenericErrorSerializer,
-        },
+        responses={201: None, 409: ApiErrorSerializer},
     ),
 )
 class CandidatureTagsView(CandidatureTagBaseView):
@@ -83,8 +36,7 @@ class CandidatureTagsView(CandidatureTagBaseView):
         candidature_uuid: UUID,
     ) -> Response:
         serializer = AddTagSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         add_candidature_tag(
             organisme_id=organisme_uuid,
@@ -100,10 +52,7 @@ class CandidatureTagsView(CandidatureTagBaseView):
     delete=extend_schema(
         summary="Retirer une étiquette d'une candidature",
         tags=["recruteur"],
-        responses={
-            **generic_response_format,
-            204: None,
-        },
+        responses={204: None},
     ),
 )
 class CandidatureTagDetailView(CandidatureTagBaseView):

@@ -30,4 +30,6 @@ export const ERROR_TEXTS: Record<ApiErrorCode, string> = {
   unknown_etape: 'Cette étape n\'existe pas dans ce recrutement.',
   motif_refus_required: 'Un motif de refus est obligatoire pour cette étape.',
   tag_already_assigned: 'Cette étiquette est déjà posée.',
+  tag_already_exists: 'Une étiquette portant ce nom existe déjà dans cette catégorie.',
+  agent_already_tagged: 'Ce membre porte déjà une étiquette.',
 }

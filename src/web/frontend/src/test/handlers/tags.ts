@@ -42,8 +42,8 @@ export function tagUpdate(
   })
 }
 
-export function tagUpdateFailure(status: number) {
-  return http.put(TAG_PATH, ({ response }) => response.untyped(failure(status)))
+export function tagUpdateFailure(status: number, body?: Record<string, unknown>) {
+  return http.put(TAG_PATH, ({ response }) => response.untyped(failure(status, body)))
 }
 
 export function tagDeletion(onRequest?: (organismeUuid: string, tagUuid: string) => void) {
@@ -53,8 +53,8 @@ export function tagDeletion(onRequest?: (organismeUuid: string, tagUuid: string)
   })
 }
 
-export function tagDeletionFailure(status: number) {
-  return http.delete(TAG_PATH, ({ response }) => response.untyped(failure(status)))
+export function tagDeletionFailure(status: number, body?: Record<string, unknown>) {
+  return http.delete(TAG_PATH, ({ response }) => response.untyped(failure(status, body)))
 }
 
 export const tagsHandlers = [

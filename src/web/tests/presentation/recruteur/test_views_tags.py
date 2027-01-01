@@ -30,6 +30,8 @@ from infrastructure.factories.tag.tag_django_factory import (
     TagDjangoFactory,
 )
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+
 
 def _tags_url(organisme_id) -> str:
     return reverse(
@@ -91,16 +93,17 @@ class TestListTags:
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-    def test_agent_of_another_organisme_is_forbidden(
+    def test_agent_of_another_organisme_is_not_found(
         self, authenticated_client, agent_organisme
     ):
         _, other_organisme = create_organisme_with_agent()
 
         response = authenticated_client.get(_tags_url(other_organisme.id))
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
-    def test_revoked_agent_is_forbidden(
+    def test_revoked_agent_is_not_found(
         self, authenticated_client, test_user, agent_organisme
     ):
         OrganismeAgentModel.objects.filter(
@@ -109,7 +112,8 @@ class TestListTags:
 
         response = authenticated_client.get(_tags_url(agent_organisme.id))
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
     def test_unknown_organisme_is_not_found(self, authenticated_client):
         response = authenticated_client.get(_tags_url(uuid4()))
@@ -360,6 +364,7 @@ class TestCreateTag:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["code"] == "tag_already_exists"
         assert list(TagModel.objects.all()) == [existing]
         assert not AuditLogModel.objects.exists()
 
@@ -502,6 +507,7 @@ class TestUpdateTag:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["code"] == "tag_already_exists"
         tag.refresh_from_db()
         assert tag.name == "Bon profil"
         assert not AuditLogModel.objects.exists()
@@ -772,3 +778,32 @@ class TestDeleteTag:
         response = authenticated_client.delete(_tag_url(uuid4(), uuid4()))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    ("method", "build_url", "data"),
+    [
+        (
+            "post",
+            lambda organisme_id, _: _tags_url(organisme_id),
+            {"name": "Vivier", "category": "candidature"},
+        ),
+        ("put", _tag_url, {"name": "Vivier", "color": "bleu"}),
+        ("delete", _tag_url, None),
+    ],
+    ids=["create", "update", "delete"],
+)
+def test_writing_a_tag_of_another_organisme_is_not_found(
+    authenticated_client, agent_organisme, method, build_url, data
+):
+    _, other_organisme = create_organisme_with_agent()
+    tag = TagDjangoFactory(organisme=other_organisme, name="Expert")
+
+    response = getattr(authenticated_client, method)(
+        build_url(other_organisme.id, tag.id), data=data, format="json"
+    )
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == NOT_FOUND
+    assert list(TagModel.objects.values_list("id", "name")) == [(tag.id, "Expert")]
+    assert not AuditLogModel.objects.exists()

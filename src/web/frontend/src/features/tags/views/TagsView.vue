@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CreateTagPayload, Tag, TagCategory } from '../types'
 import { computed, ref } from 'vue'
-import { isHttpStatus } from '@/api/errors'
+import { errorText, isHttpStatus } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
 import CspDialog from '@/components/base/CspDialog/CspDialog.vue'
@@ -64,7 +64,7 @@ async function handleSave(payload: CreateTagPayload): Promise<void> {
       return
     }
     if (tag && isHttpStatus(submitError, 404)) {
-      addToast({ variant: 'warning', title: 'Cette étiquette a été supprimée' })
+      addToast({ variant: 'warning', title: errorText(submitError) })
       drawerOpen.value = false
       return
     }
@@ -92,14 +92,15 @@ async function confirmDeletion(): Promise<void> {
   }
   try {
     await deleteTag(tag.uuid)
+    addToast({ variant: 'success', title: 'Étiquette supprimée' })
   }
   catch (deletionError) {
     if (!isHttpStatus(deletionError, 404)) {
       addToast({ variant: 'error', title: 'La suppression de l\'étiquette a échoué' })
       return
     }
+    addToast({ variant: 'warning', title: errorText(deletionError) })
   }
-  addToast({ variant: 'success', title: 'Étiquette supprimée' })
   deletionDialogOpen.value = false
 }
 </script>

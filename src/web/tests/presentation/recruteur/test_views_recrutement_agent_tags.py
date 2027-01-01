@@ -25,6 +25,8 @@ from infrastructure.factories.tag.tag_django_factory import (
     TagDjangoFactory,
 )
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+
 
 def _member_tags_url(organisme_id, recrutement_id, agent_id) -> str:
     return reverse(
@@ -111,7 +113,7 @@ class TestRecrutementAgentTagsView:
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     @ROLES_REFUSES
-    def test_member_without_responsable_role_is_forbidden(
+    def test_member_without_responsable_role_is_not_found(
         self, authenticated_client, test_user, recrutement_role
     ):
         organisme, recrutement, membre = _equipe(
@@ -125,7 +127,8 @@ class TestRecrutementAgentTagsView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
         assert not RecrutementAgentTagModel.objects.exists()
         assert _member_events(recrutement.pk, membre.agent_id) == []
 
@@ -178,7 +181,7 @@ class TestRecrutementAgentTagsView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "tag_uuid" in response.json()
+        assert list(response.json()["fields"]) == ["tag_uuid"]
         assert not RecrutementAgentTagModel.objects.exists()
         assert _member_events(recrutement.pk, membre.agent_id) == []
 
@@ -195,6 +198,7 @@ class TestRecrutementAgentTagsView:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["code"] == "agent_already_tagged"
         assert list(
             RecrutementAgentTagModel.objects.filter(
                 recrutement_agent=membre
@@ -247,7 +251,7 @@ class TestRecrutementAgentTagDetailView:
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     @ROLES_REFUSES
-    def test_member_without_responsable_role_is_forbidden(
+    def test_member_without_responsable_role_is_not_found(
         self, authenticated_client, test_user, recrutement_role
     ):
         organisme, recrutement, membre = _equipe(
@@ -260,7 +264,8 @@ class TestRecrutementAgentTagDetailView:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
         assert RecrutementAgentTagModel.objects.filter(pk=pose.pk).exists()
         assert _member_events(recrutement.pk, membre.agent_id) == []
 
@@ -294,9 +299,7 @@ class TestRecrutementAgentTagDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": f"L'étiquette {autre.id} n'est pas posée sur ce membre"
-        }
+        assert response.json() == NOT_FOUND
         assert RecrutementAgentTagModel.objects.filter(pk=pose.pk).exists()
         assert _member_events(recrutement.pk, membre.agent_id) == []
 
