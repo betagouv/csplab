@@ -16,16 +16,14 @@ class OffreTransitionRefused(OffreError):
 class OffreUnpublicationReasonMismatch(OffreError):
     def __init__(self) -> None:
         super().__init__(
-            "Un motif est obligatoire pour dépublier une offre, et refusé pour tout "
-            "autre changement de statut"
+            "Un motif est obligatoire pour dépublier une offre, et refusé sinon"
         )
 
 
 class OffreEndDateRefused(OffreError):
     def __init__(self) -> None:
         super().__init__(
-            "La date de fin de publication ne peut être modifiée qu'à la mise en ligne "
-            "de l'offre"
+            "La date de fin ne peut être modifiée qu'à la mise en ligne de l'offre"
         )
 
 
