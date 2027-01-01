@@ -895,6 +895,9 @@ export interface components {
             is_private?: boolean;
             rejection_reason?: components["schemas"]["MotifRefusEnum"];
             old_rejection_reason?: string;
+            statut?: components["schemas"]["StatutEnum"];
+            ancien_statut?: string;
+            motif_depublication?: components["schemas"]["MotifDepublicationEnum"];
         };
         /**
          * @description * `get_organisme` - get_organisme
@@ -1248,13 +1251,14 @@ export interface components {
          *     * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
          *     * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
          *     * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+         *     * `OffreStatutModifie` - Statut de l'offre modifié
          *     * `ProfilAgentCree` - Profil agent créé
          *     * `ProfilCandidatCree` - Profil candidat créé
          *     * `CompteApiDesactive` - Compte API désactivé
          *     * `JetonsApiRevoques` - Jetons API révoqués
          * @enum {string}
          */
-        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleOffreModifie" | "AgentOrganismeRoleRevoque" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
+        EventNameEnum: "NoteAjoutee" | "NoteEditee" | "NotePartagee" | "NoteUnshared" | "NoteSupprimee" | "CandidatureEtiquettePosee" | "CandidatureEtiquetteRetiree" | "NoteEtiquettePosee" | "NoteEtiquetteRetiree" | "AgentRecrutementEtiquettePosee" | "AgentRecrutementEtiquetteRetiree" | "TagCree" | "TagModifie" | "TagSupprime" | "ConversationCreee" | "MessageCree" | "DocumentAjoute" | "CandidatureEtapeModifiee" | "EtapeCandidaturesChangees" | "MotifRefusModifie" | "EtapeAjoutee" | "EtapeRenommee" | "EtapeReordonnee" | "EtapeSupprimee" | "RecrutementEtapesMisesAJour" | "RecrutementEtapesReinitialisees" | "AgentRecrutementAjoute" | "AgentRecrutementReintegre" | "AgentRecrutementModifie" | "AgentRecrutementRoleModifie" | "AgentRecrutementRevoque" | "OrganismeCree" | "OrganismeModifie" | "OrganismeEtapesInitialises" | "OrganismeEtapesMisesAJour" | "OrganismeAgentsConsultes" | "AgentOrganismeRoleAttache" | "AgentOrganismeRoleModifie" | "AgentOrganismeRoleOffreModifie" | "AgentOrganismeRoleRevoque" | "OffreStatutModifie" | "ProfilAgentCree" | "ProfilCandidatCree" | "CompteApiDesactive" | "JetonsApiRevoques";
         /**
          * @description * `DEBUTANT` - Débutant
          *     * `CONFIRME` - Confirmé

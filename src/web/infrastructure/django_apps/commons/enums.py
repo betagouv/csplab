@@ -128,6 +128,7 @@ class AuditAction(models.TextChoices):
         "AgentOrganismeRoleRevoque",
         "Agent retiré de l'organisme",
     )
+    OFFRE_STATUS_CHANGED = "OffreStatutModifie", "Statut de l'offre modifié"
     AGENT_PROFILE_CREATED = "ProfilAgentCree", "Profil agent créé"
     CANDIDAT_PROFILE_CREATED = "ProfilCandidatCree", "Profil candidat créé"
     API_ACCOUNT_DEACTIVATED = "CompteApiDesactive", "Compte API désactivé"

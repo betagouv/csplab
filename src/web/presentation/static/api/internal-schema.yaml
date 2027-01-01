@@ -7535,6 +7535,12 @@ components:
           $ref: '#/components/schemas/MotifRefusEnum'
         old_rejection_reason:
           type: string
+        statut:
+          $ref: '#/components/schemas/StatutEnum'
+        ancien_statut:
+          type: string
+        motif_depublication:
+          $ref: '#/components/schemas/MotifDepublicationEnum'
     AuthorizedActionsEnum:
       enum:
       - get_organisme
@@ -8299,6 +8305,7 @@ components:
       - AgentOrganismeRoleModifie
       - AgentOrganismeRoleOffreModifie
       - AgentOrganismeRoleRevoque
+      - OffreStatutModifie
       - ProfilAgentCree
       - ProfilCandidatCree
       - CompteApiDesactive
@@ -8345,6 +8352,7 @@ components:
         * `AgentOrganismeRoleModifie` - Rôle de l'agent dans l'organisme modifié
         * `AgentOrganismeRoleOffreModifie` - Rôle de l'agent sur les offres modifié
         * `AgentOrganismeRoleRevoque` - Agent retiré de l'organisme
+        * `OffreStatutModifie` - Statut de l'offre modifié
         * `ProfilAgentCree` - Profil agent créé
         * `ProfilCandidatCree` - Profil candidat créé
         * `CompteApiDesactive` - Compte API désactivé
