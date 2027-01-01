@@ -3,7 +3,7 @@ import type { EtapesRecrutementType } from '../composables/useEtapesRecrutement'
 import type { EtapesListeTexts } from '../constants/etape-recrutement'
 import type { EtapeRecrutement } from '../types'
 import { ref, watch } from 'vue'
-import { ValidationError } from '@/api/errors'
+import { errorText, hasErrorCode } from '@/api/errors'
 import CspAsyncSection from '@/components/base/CspAsyncSection/CspAsyncSection.vue'
 import CspBadge from '@/components/base/CspBadge/CspBadge.vue'
 import CspButton from '@/components/base/CspButton/CspButton.vue'
@@ -15,6 +15,7 @@ import CspSkeletonSortableList from '@/components/base/CspSkeleton/CspSkeletonSo
 import CspSortableList from '@/components/base/CspSortableList/CspSortableList.vue'
 import { useMinimumPending } from '@/composables/async/useMinimumPending'
 import { useToast } from '@/composables/ui/useToast'
+import { ERROR_TEXTS } from '@/constants/errors'
 import { can } from '@/utils/authorizedActions'
 import { quote } from '@/utils/format'
 import { useEtapesRecrutement } from '../composables/useEtapesRecrutement'
@@ -45,8 +46,7 @@ const showSkeleton = useMinimumPending(loading)
 const { addToast } = useToast()
 
 function toastFailure(title: string, failure: unknown): void {
-  const reason = failure instanceof ValidationError ? failure.fieldErrors.error?.[0] : undefined
-  addToast({ variant: 'error', title, description: reason })
+  addToast({ variant: 'error', title, description: errorText(failure) })
 }
 
 async function handleReorder(nouvellesEtapes: EtapeRecrutement[]): Promise<void> {
@@ -71,16 +71,8 @@ watch(modalNom, () => {
   modalNameError.value = ''
 })
 
-const NAME_TAKEN_MESSAGE = 'Une étape portant ce nom existe déjà dans le processus.'
-const UNIQUE_NAME_RULE = 'Chaque couple (nom, catégorie) doit être unique'
-
 function isNameTaken(nom: string): boolean {
-  const namesakes = etapes.value.filter(etape => etape.nom === nom)
-  return namesakes.length > 0 && !namesakes.some(etape => etape.uuid === modalEtapeUuid.value)
-}
-
-function isNameTakenRejection(failure: unknown): boolean {
-  return failure instanceof ValidationError && Boolean(failure.fieldErrors.error?.[0]?.includes(UNIQUE_NAME_RULE))
+  return etapes.value.some(etape => etape.nom === nom && etape.uuid !== modalEtapeUuid.value)
 }
 
 const modalTitle: Record<ModalMode, string> = {
@@ -170,7 +162,7 @@ async function handleModalConfirm() {
     return
   }
   if (isNameTaken(nom)) {
-    modalNameError.value = NAME_TAKEN_MESSAGE
+    modalNameError.value = ERROR_TEXTS.etape_name_already_used
     return
   }
 
@@ -187,8 +179,8 @@ async function handleModalConfirm() {
     modalOpen.value = false
   }
   catch (saveError) {
-    if (isNameTakenRejection(saveError)) {
-      modalNameError.value = NAME_TAKEN_MESSAGE
+    if (hasErrorCode(saveError, 'etape_name_already_used')) {
+      modalNameError.value = ERROR_TEXTS.etape_name_already_used
     }
     else {
       toastFailure(modalFailureTitle[modalMode.value], saveError)

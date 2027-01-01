@@ -183,6 +183,12 @@ _MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
     PermissionAction.GET_ORGANISME: PermissionAction.GET_ORGANISME,
     PermissionAction.UPDATE_ORGANISME: PermissionAction.GET_ORGANISME,
     PermissionAction.INITIALIZE_ORGANISME_STEPS: PermissionAction.GET_ORGANISME,
+    PermissionAction.UPDATE_ORGANISME_STEPS: PermissionAction.GET_ORGANISME,
+    PermissionAction.GET_RECRUTEMENT_ETAPES: PermissionAction.GET_RECRUTEMENT_ETAPES,
+    PermissionAction.UPDATE_RECRUTEMENT_ETAPES: (
+        PermissionAction.GET_RECRUTEMENT_ETAPES
+    ),
+    PermissionAction.INIT_RECRUTEMENT_ETAPES: PermissionAction.GET_RECRUTEMENT_ETAPES,
     PermissionAction.GET_MOTIFS_REFUS: PermissionAction.GET_MOTIFS_REFUS,
     PermissionAction.LIST_ORGANISME_AGENTS: PermissionAction.LIST_ORGANISME_AGENTS,
     PermissionAction.ATTACH_ORGANISME_AGENT: PermissionAction.LIST_ORGANISME_AGENTS,

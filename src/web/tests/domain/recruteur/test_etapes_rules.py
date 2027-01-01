@@ -4,6 +4,7 @@ import pytest
 
 from domain.recruteur.errors.organisme_recruteur_errors import (
     ConfigurationEtapesInvalide,
+    NomEtapeDejaUtilise,
 )
 from domain.recruteur.etapes_rules import valider_sequence_etapes
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
@@ -166,37 +167,6 @@ def test_accepts_well_formed_sequence() -> None:
                     nom="Réception des candidatures",
                 ),
                 EtapeData(
-                    etape_uuid=None,
-                    categorie=CategorieEtapeRecrutement.EN_COURS,
-                    nom="Entretien",
-                ),
-                EtapeData(
-                    etape_uuid=None,
-                    categorie=CategorieEtapeRecrutement.EN_COURS,
-                    nom="Entretien",
-                ),
-                EtapeData(
-                    etape_uuid=None,
-                    categorie=CategorieEtapeRecrutement.REFUS,
-                    nom="Refus",
-                ),
-                EtapeData(
-                    etape_uuid=None,
-                    categorie=CategorieEtapeRecrutement.ACCEPTE,
-                    nom="Recrutement",
-                ),
-            ),
-            "Chaque couple (nom, catégorie) doit être unique",
-            id="duplicate_nom_categorie",
-        ),
-        pytest.param(
-            (
-                EtapeData(
-                    etape_uuid=None,
-                    categorie=CategorieEtapeRecrutement.ENTREE,
-                    nom="Réception des candidatures",
-                ),
-                EtapeData(
                     etape_uuid=UUID("6c1f2a3e-4b5d-4e6f-8a7b-9c0d1e2f3a4b"),
                     categorie=CategorieEtapeRecrutement.EN_COURS,
                     nom="Entretien",
@@ -204,7 +174,7 @@ def test_accepts_well_formed_sequence() -> None:
                 EtapeData(
                     etape_uuid=UUID("6c1f2a3e-4b5d-4e6f-8a7b-9c0d1e2f3a4b"),
                     categorie=CategorieEtapeRecrutement.EN_COURS,
-                    nom="Entretien technique",
+                    nom="Entretien",
                 ),
                 EtapeData(
                     etape_uuid=None,
@@ -227,3 +197,29 @@ def test_rejects_malformed_sequence(invalid: tuple[EtapeData, ...], raison) -> N
         valider_sequence_etapes(invalid)
 
     assert error.value.raison == raison
+
+
+@pytest.mark.parametrize(
+    ("premier_en_cours", "second_en_cours", "refus"),
+    [
+        ("Entretien", "Entretien", "Refus"),
+        ("Entretien", "Mise en situation", "Entretien"),
+    ],
+    ids=["same_categorie", "other_categorie"],
+)
+def test_rejects_a_name_used_twice(
+    premier_en_cours: str, second_en_cours: str, refus: str
+) -> None:
+    etapes = tuple(
+        EtapeData(etape_uuid=None, categorie=categorie, nom=nom)
+        for categorie, nom in (
+            (CategorieEtapeRecrutement.ENTREE, "Réception des candidatures"),
+            (CategorieEtapeRecrutement.EN_COURS, premier_en_cours),
+            (CategorieEtapeRecrutement.EN_COURS, second_en_cours),
+            (CategorieEtapeRecrutement.REFUS, refus),
+            (CategorieEtapeRecrutement.ACCEPTE, "Recrutement"),
+        )
+    )
+
+    with pytest.raises(NomEtapeDejaUtilise):
+        valider_sequence_etapes(etapes)

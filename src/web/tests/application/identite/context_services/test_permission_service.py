@@ -142,6 +142,17 @@ RECRUTEMENT_ACTIONS = (
 )
 
 
+ETAPES_RECRUTEMENT_ACTIONS = [
+    PermissionAction.GET_RECRUTEMENT_ETAPES,
+    PermissionAction.UPDATE_RECRUTEMENT_ETAPES,
+    PermissionAction.INIT_RECRUTEMENT_ETAPES,
+]
+
+
+def _refus(action: PermissionAction, erreur: type[Exception]) -> type[Exception]:
+    return OrganismeInaccessible if action in ETAPES_RECRUTEMENT_ACTIONS else erreur
+
+
 ConstruireUtilisateur = Callable[..., Utilisateur | UserModel]
 
 
@@ -481,7 +492,7 @@ class TestSuperviseurOuAgentAvecResponsableActions:
                 organisme, agent, recrutement_role
             ).pk
 
-        with pytest.raises(AccesRecrutementRefuse):
+        with pytest.raises(_refus(action, AccesRecrutementRefuse)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -494,7 +505,7 @@ class TestSuperviseurOuAgentAvecResponsableActions:
     ) -> None:
         agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.AGENT)
 
-        with pytest.raises(AccesRecrutementInconnu):
+        with pytest.raises(_refus(action, AccesRecrutementInconnu)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -509,7 +520,7 @@ class TestSuperviseurOuAgentAvecResponsableActions:
             organisme, agent, AgentRecrutementRole.RESPONSABLE, revoked=True
         )
 
-        with pytest.raises(AccesRecrutementRefuse):
+        with pytest.raises(_refus(action, AccesRecrutementRefuse)):
             PermissionService().authorize(
                 action=action,
                 organisme_id=organisme.id,
@@ -708,7 +719,7 @@ def test_role_on_a_recrutement_does_not_grant_access_to_another_one(
     _attach_recrutement_role(organisme, agent, AgentRecrutementRole.RESPONSABLE)
     autre_recrutement = RecrutementDjangoFactory(organisme=organisme)
 
-    with pytest.raises(AccesRecrutementRefuse):
+    with pytest.raises(_refus(action, AccesRecrutementRefuse)):
         PermissionService().authorize(
             action=action,
             organisme_id=organisme.id,
@@ -1187,7 +1198,7 @@ class TestAuthorizedActionsRecrutement:
                     recrutement_id=recrutement.pk,
                 )
             else:
-                with pytest.raises(AccesRecrutementRefuse):
+                with pytest.raises(_refus(action, AccesRecrutementRefuse)):
                     call(
                         action=action,
                         utilisateur=agent.utilisateur,

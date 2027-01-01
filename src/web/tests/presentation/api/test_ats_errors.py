@@ -9,6 +9,7 @@ from rest_framework.test import APIRequestFactory
 
 from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
+    RecrutementEtapeIncoherents,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
@@ -25,6 +26,14 @@ from domain.recruteur.errors.organisme_agent_errors import (
     AgentNonRattache,
     AgentOrganismeRevoque,
     RoleOrganismePropreNonModifiable,
+)
+from domain.recruteur.errors.organisme_recruteur_errors import (
+    ConfigurationEtapesInvalide,
+    NomEtapeDejaUtilise,
+)
+from domain.recruteur.errors.recrutement_errors import (
+    RecrutementInexistant,
+    SupressionEtapeImpossible,
 )
 from infrastructure.authentication.session_authentication import (
     CsrfFailed,
@@ -84,6 +93,35 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "siret_already_exists",
             "Un organisme avec ce SIRET existe déjà.",
             id="siret-existe",
+        ),
+        pytest.param(RecrutementInexistant(uuid4()), *ABSENT, id="recrutement"),
+        pytest.param(
+            NomEtapeDejaUtilise(),
+            409,
+            "etape_name_already_used",
+            "Une étape portant ce nom existe déjà dans le processus.",
+            id="nom-etape-deja-utilise",
+        ),
+        pytest.param(
+            ConfigurationEtapesInvalide("La première étape"),
+            400,
+            "invalid_etapes_configuration",
+            "La configuration des étapes est invalide.",
+            id="configuration-etapes",
+        ),
+        pytest.param(
+            RecrutementEtapeIncoherents(recrutement_id=uuid4(), etape_id=uuid4()),
+            400,
+            "invalid_etapes_configuration",
+            "La configuration des étapes est invalide.",
+            id="etape-incoherente",
+        ),
+        pytest.param(
+            SupressionEtapeImpossible(uuid4(), 2),
+            400,
+            "etape_has_candidatures",
+            "Des candidatures sont en cours à une étape à supprimer.",
+            id="etape-avec-candidatures",
         ),
     ],
 )

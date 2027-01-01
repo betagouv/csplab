@@ -11,6 +11,7 @@ import {
   etapesOffreUpdate,
   etapesOffreUpdateFailure,
 } from '@/test/handlers/etapes-recrutement'
+import { apiError } from '@/test/handlers/http'
 import { renderWithApp, setupUser, withToaster } from '@/test/render'
 import { server } from '@/test/server'
 import { ETAPES_TEXTS_OFFRE } from '../constants/etape-recrutement'
@@ -24,10 +25,9 @@ const Host = withToaster(EtapesRecrutementSection, {
 const NOUVELLE: EtapeFixture = { uuid: 'ffffffff-0001-0001-0001-000000000006', nom: 'Test technique', categorie: 'EN_COURS' }
 const NOUVELLE_SAISIE: UpdateEtapeRecrutement = { nom: 'Test technique', categorie: 'EN_COURS' }
 
-const REFUSAL_REASON = 'L\'étape Entretien ne peut être supprimée car 3 candidatures sont en cours'
+const REFUSAL_TEXT = 'Une étape à supprimer contient encore des candidatures.'
 const NAME_TAKEN_MESSAGE = 'Une étape portant ce nom existe déjà dans le processus.'
-const DUPLICATE_REASON = 'Chaque couple (nom, catégorie) doit être unique'
-const SEQUENCE_REASON = 'Configuration des étapes invalide : Seules les étapes EN_COURS peuvent être placées entre ENTREE et REFUS'
+const SEQUENCE_TEXT = 'Cette organisation des étapes n\'est pas autorisée. Rechargez la page, puis réessayez.'
 
 function updateSpy() {
   return vi.fn<(organismeUuid: string, recrutementUuid: string, payload: UpdateEtapeRecrutement[]) => void>()
@@ -191,21 +191,6 @@ describe('etapesRecrutementSection', () => {
     expect(screen.queryByText(NAME_TAKEN_MESSAGE)).not.toBeInTheDocument()
   })
 
-  it('accepts renaming an étape with its own name when an étape of another catégorie has the same name', async () => {
-    const namesakes = ETAPES.map(etape => etape === REFUS ? { ...etape, nom: ENTRETIEN.nom } : etape)
-    const sent = updateSpy()
-    server.use(etapesOffre(namesakes), etapesOffreUpdate(namesakes, sent))
-    const user = await openSection()
-
-    await user.click(screen.getAllByRole('button', { name: `Actions pour ${ENTRETIEN.nom}` })[0]!)
-    await user.click(await screen.findByRole('menuitem', { name: 'Renommer' }))
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Renommer' }))
-
-    await vi.waitFor(() => expect(sent).toHaveBeenCalledWith(ORGANISME_UUID, RECRUTEMENT_UUID, namesakes))
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.queryByText(NAME_TAKEN_MESSAGE)).not.toBeInTheDocument()
-  })
-
   it('removes the error as soon as the typed name changes', async () => {
     const user = await openSection()
 
@@ -220,11 +205,8 @@ describe('etapesRecrutementSection', () => {
     expect(input).toBeValid()
   })
 
-  it.each([
-    { form: 'with its prefix', reason: `Configuration des étapes invalide : ${DUPLICATE_REASON}` },
-    { form: 'without prefix', reason: DUPLICATE_REASON },
-  ])('shows the same error under the field when the server refuses the name, reason $form', async ({ reason }) => {
-    server.use(etapesOffreUpdateFailure(400, { error: reason }))
+  it('shows the same error under the field when the server refuses the name', async () => {
+    server.use(etapesOffreUpdateFailure(409, apiError('etape_name_already_used')))
     const user = await openSection()
 
     await user.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
@@ -234,18 +216,17 @@ describe('etapesRecrutementSection', () => {
     const input = within(dialog).getByRole('textbox', { name: 'Nom de l\'étape' })
     await vi.waitFor(() => expect(input).toHaveAccessibleDescription(NAME_TAKEN_MESSAGE))
     expect(input).toHaveValue('Test technique')
-    expect(screen.queryByText(reason)).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'L\'ajout de l\'étape a échoué', hidden: true })).not.toBeInTheDocument()
   })
 
-  it('keeps the message with the server reason and a valid field when the addition is refused for another reason', async () => {
-    server.use(etapesOffreUpdateFailure(400, { error: SEQUENCE_REASON }))
+  it('keeps the message with the reason and a valid field when the addition is refused for another reason', async () => {
+    server.use(etapesOffreUpdateFailure(400, apiError('invalid_etapes_configuration')))
     const user = await openSection()
 
     await user.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
     await submitName(user, 'Test technique', 'Ajouter')
 
-    expect(await screen.findByText(SEQUENCE_REASON)).toBeInTheDocument()
+    expect(await screen.findByText(SEQUENCE_TEXT)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'L\'ajout de l\'étape a échoué', hidden: true })).toBeInTheDocument()
     const input = within(screen.getByRole('dialog', { name: 'Ajouter une étape' })).getByRole('textbox', { name: 'Nom de l\'étape' })
     expect(input).toHaveValue('Test technique')
@@ -264,13 +245,13 @@ describe('etapesRecrutementSection', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('keeps the dialog open with the server reason when the deletion is refused', async () => {
-    server.use(etapesOffreUpdateFailure(400, { error: REFUSAL_REASON }))
+  it('keeps the dialog open with the reason when the deletion is refused', async () => {
+    server.use(etapesOffreUpdateFailure(400, apiError('etape_has_candidatures')))
     const user = await openSection()
 
     await confirmDeletion(user, ENTRETIEN)
 
-    expect(await screen.findByText(REFUSAL_REASON)).toBeInTheDocument()
+    expect(await screen.findByText(REFUSAL_TEXT)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La suppression de l\'étape a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Supprimer l\'étape' })).toBeInTheDocument()
     expect(displayedNoms()).toEqual(ETAPES.map(({ nom }) => nom))
@@ -361,5 +342,15 @@ describe('etapesRecrutementSection', () => {
     expect(await screen.findByRole('heading', { name: 'La réinitialisation des étapes a échoué' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Réinitialiser les étapes' })).toBeInTheDocument()
     expect(displayedNoms()).toEqual(ETAPES.map(({ nom }) => nom))
+  })
+
+  it('gives the reason when the reset is refused', async () => {
+    server.use(etapesOffreInitFailure(400, apiError('etape_has_candidatures')))
+    const user = await openSection()
+
+    await confirmReset(user)
+
+    expect(await screen.findByText(REFUSAL_TEXT)).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Réinitialiser les étapes' })).toBeInTheDocument()
   })
 })

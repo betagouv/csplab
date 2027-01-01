@@ -7,21 +7,6 @@ from django.utils import timezone
 from faker import Faker
 from rest_framework import status
 
-from application.recruteur.errors.application_errors_recruteur import (
-    RecrutementEtapeIncoherents,
-)
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementRefuse,
-)
-from domain.recruteur.errors.organisme_recruteur_errors import (
-    ConfigurationEtapesInvalide,
-)
-from domain.recruteur.errors.recrutement_errors import (
-    RecrutementInexistant,
-    SupressionEtapeImpossible,
-)
 from domain.recruteur.value_objects.roles import (
     AgentOrganismeRole,
     AgentRecrutementRole,
@@ -48,6 +33,24 @@ from infrastructure.factories.referentiel.offer_django_factory import (
 )
 
 fake = Faker()
+
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+INVALID_CONFIGURATION = {
+    "code": "invalid_etapes_configuration",
+    "message": "La configuration des étapes est invalide.",
+}
+NAME_ALREADY_USED = {
+    "code": "etape_name_already_used",
+    "message": "Une étape portant ce nom existe déjà dans le processus.",
+}
+HAS_CANDIDATURES = {
+    "code": "etape_has_candidatures",
+    "message": "Des candidatures sont en cours à une étape à supprimer.",
+}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
 
 ORGANISME_UUID = fake.uuid4()
 
@@ -90,10 +93,15 @@ class TestRecrutementEtapeView:
     def test_patch_requires_valid_body(self, authenticated_client):
         response = authenticated_client.patch(
             RECRUTEMENT_ETAPES_URL,
-            data=[{"nom": "Réception"}],
+            data=[
+                {"nom": "Réception", "categorie": "ENTREE"},
+                {"categorie": "EN_COURS"},
+            ],
             format="json",
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["1.nom"]
 
 
 def _etapes_url(organisme_id, recrutement_id):
@@ -238,7 +246,7 @@ class TestGetRecrutementEtapesView:
         "recrutement_role",
         [AgentRecrutementRole.RECRUTEUR, AgentRecrutementRole.CONTRIBUTEUR],
     )
-    def test_agent_with_lower_recrutement_role_is_forbidden(
+    def test_agent_with_lower_recrutement_role_gets_404(
         self, authenticated_client, test_user, recrutement_role
     ):
         agent, organisme = create_organisme_with_agent(
@@ -250,12 +258,10 @@ class TestGetRecrutementEtapesView:
 
         response = authenticated_client.get(_etapes_url(organisme.id, recrutement.pk))
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {
-            "error": AccesRecrutementRefuse(recrutement.pk).message
-        }
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
-    def test_agent_without_recrutement_role_is_forbidden(
+    def test_agent_without_recrutement_role_gets_404(
         self, authenticated_client, test_user
     ):
         _, organisme = create_organisme_with_agent(
@@ -265,12 +271,10 @@ class TestGetRecrutementEtapesView:
 
         response = authenticated_client.get(_etapes_url(organisme.id, recrutement.pk))
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {
-            "error": AccesRecrutementRefuse(recrutement.pk).message
-        }
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
-    def test_superviseur_of_another_organisme_is_forbidden(
+    def test_superviseur_of_another_organisme_gets_404(
         self, authenticated_client, test_user
     ):
         create_organisme_with_agent(
@@ -283,20 +287,16 @@ class TestGetRecrutementEtapesView:
             _etapes_url(autre_organisme.id, recrutement.pk)
         )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {
-            "error": AccesOrganismeRefuse(autre_organisme.id).message
-        }
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
-    def test_non_member_is_forbidden_before_recrutement_lookup(
-        self, authenticated_client
-    ):
+    def test_non_member_gets_404_before_recrutement_lookup(self, authenticated_client):
         _, organisme = create_organisme_with_agent()
 
         response = authenticated_client.get(_etapes_url(organisme.id, uuid4()))
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": AccesOrganismeRefuse(organisme.id).message}
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
     def test_unknown_organisme_returns_404(self, authenticated_client):
         organisme_id = uuid4()
@@ -304,9 +304,7 @@ class TestGetRecrutementEtapesView:
         response = authenticated_client.get(_etapes_url(organisme_id, uuid4()))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": OrganismeNexistePas(str(organisme_id)).message
-        }
+        assert response.json() == NOT_FOUND
 
     def test_unknown_recrutement_returns_404(self, authenticated_client, test_user):
         organisme, *_ = _superviseur_recrutement(test_user)
@@ -315,9 +313,7 @@ class TestGetRecrutementEtapesView:
         response = authenticated_client.get(_etapes_url(organisme.id, recrutement_id))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": RecrutementInexistant(recrutement_id).message
-        }
+        assert response.json() == NOT_FOUND
 
     def test_recrutement_of_supprime_organisme_returns_404(
         self, authenticated_client, test_user
@@ -329,9 +325,7 @@ class TestGetRecrutementEtapesView:
         response = authenticated_client.get(_etapes_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": OrganismeNexistePas(str(organisme.id)).message
-        }
+        assert response.json() == NOT_FOUND
 
     def test_recrutement_of_another_supprime_organisme_returns_404(
         self, authenticated_client, test_user
@@ -345,9 +339,7 @@ class TestGetRecrutementEtapesView:
         response = authenticated_client.get(_etapes_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": RecrutementInexistant(recrutement.pk).message
-        }
+        assert response.json() == NOT_FOUND
 
     def test_recrutement_of_another_organisme_returns_404(
         self, authenticated_client, test_user
@@ -361,9 +353,7 @@ class TestGetRecrutementEtapesView:
         response = authenticated_client.get(_etapes_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": RecrutementInexistant(recrutement.pk).message
-        }
+        assert response.json() == NOT_FOUND
 
 
 class TestRecrutementEtapeViewDbVerified:
@@ -461,7 +451,7 @@ def _agent_with_recrutement_role(recrutement_role, test_user):
     recrutement, *_ = _recrutement_with_etapes(
         organisme, agent_link__agent=agent, agent_link__role=recrutement_role.value
     )
-    return organisme.id, recrutement.pk, AccesRecrutementRefuse(recrutement.pk)
+    return organisme.id, recrutement.pk
 
 
 EN_COURS_ACTIONS = [
@@ -527,7 +517,7 @@ def _agent_without_recrutement_role(test_user):
         role=AgentOrganismeRole.AGENT, utilisateur=test_user
     )
     recrutement, *_ = _recrutement_with_etapes(organisme)
-    return organisme.id, recrutement.pk, AccesRecrutementRefuse(recrutement.pk)
+    return organisme.id, recrutement.pk
 
 
 def _agent_on_unknown_recrutement(test_user):
@@ -535,7 +525,7 @@ def _agent_on_unknown_recrutement(test_user):
         role=AgentOrganismeRole.AGENT, utilisateur=test_user
     )
     recrutement_id = uuid4()
-    return organisme.id, recrutement_id, AccesRecrutementRefuse(recrutement_id)
+    return organisme.id, recrutement_id
 
 
 def _agent_on_another_organisme(test_user):
@@ -544,7 +534,7 @@ def _agent_on_another_organisme(test_user):
     )
     _, autre_organisme = create_organisme_with_agent()
     recrutement, *_ = _recrutement_with_etapes(autre_organisme)
-    return organisme.id, recrutement.pk, AccesRecrutementRefuse(recrutement.pk)
+    return organisme.id, recrutement.pk
 
 
 def _superviseur_of_another_organisme(test_user):
@@ -553,37 +543,37 @@ def _superviseur_of_another_organisme(test_user):
     )
     _, autre_organisme = create_organisme_with_agent()
     recrutement, *_ = _recrutement_with_etapes(autre_organisme)
-    return autre_organisme.id, recrutement.pk, AccesOrganismeRefuse(autre_organisme.id)
+    return autre_organisme.id, recrutement.pk
 
 
 def _non_member(test_user):
     _, organisme = create_organisme_with_agent()
-    return organisme.id, uuid4(), AccesOrganismeRefuse(organisme.id)
+    return organisme.id, uuid4()
 
 
 def _non_member_on_another_organisme(test_user):
     _, organisme = create_organisme_with_agent()
     _, autre_organisme = create_organisme_with_agent()
     recrutement, *_ = _recrutement_with_etapes(autre_organisme)
-    return organisme.id, recrutement.pk, AccesOrganismeRefuse(organisme.id)
+    return organisme.id, recrutement.pk
 
 
 def _unknown_organisme(test_user):
     organisme_id = uuid4()
-    return organisme_id, uuid4(), OrganismeNexistePas(str(organisme_id))
+    return organisme_id, uuid4()
 
 
 def _unknown_recrutement(test_user):
     organisme, *_ = _superviseur_recrutement(test_user)
     recrutement_id = uuid4()
-    return organisme.id, recrutement_id, RecrutementInexistant(recrutement_id)
+    return organisme.id, recrutement_id
 
 
 def _recrutement_of_supprime_organisme(test_user):
     organisme, recrutement, *_ = _superviseur_recrutement(test_user)
     organisme.supprime_le = timezone.now()
     organisme.save(update_fields=["supprime_le"])
-    return organisme.id, recrutement.pk, OrganismeNexistePas(str(organisme.id))
+    return organisme.id, recrutement.pk
 
 
 def _recrutement_of_another_supprime_organisme(test_user):
@@ -592,7 +582,7 @@ def _recrutement_of_another_supprime_organisme(test_user):
     )
     _, autre_organisme = create_organisme_with_agent(supprime_le=timezone.now())
     recrutement, *_ = _recrutement_with_etapes(autre_organisme)
-    return organisme.id, recrutement.pk, RecrutementInexistant(recrutement.pk)
+    return organisme.id, recrutement.pk
 
 
 def _recrutement_of_another_organisme(test_user):
@@ -601,10 +591,10 @@ def _recrutement_of_another_organisme(test_user):
     )
     _, autre_organisme = create_organisme_with_agent()
     recrutement, *_ = _recrutement_with_etapes(autre_organisme)
-    return organisme.id, recrutement.pk, RecrutementInexistant(recrutement.pk)
+    return organisme.id, recrutement.pk
 
 
-FORBIDDEN_ARRANGES = [
+HIDDEN_ARRANGES = [
     pytest.param(
         partial(_agent_with_recrutement_role, AgentRecrutementRole.RECRUTEUR),
         id="recruteur",
@@ -686,23 +676,25 @@ class TestInitRecrutementEtapeView:
         ).exists()
         assert recrutement.updated_at > updated_at_avant
 
-    @pytest.mark.parametrize("arrange", FORBIDDEN_ARRANGES)
-    def test_is_forbidden(self, authenticated_client, test_user, arrange):
-        organisme_id, recrutement_id, erreur = arrange(test_user)
-
-        response = authenticated_client.post(_init_url(organisme_id, recrutement_id))
-
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": erreur.message}
-
-    @pytest.mark.parametrize("arrange", NOT_FOUND_ARRANGES)
-    def test_returns_404(self, authenticated_client, test_user, arrange):
-        organisme_id, recrutement_id, erreur = arrange(test_user)
+    @pytest.mark.parametrize("arrange", HIDDEN_ARRANGES)
+    def test_is_hidden(self, authenticated_client, test_user, arrange):
+        organisme_id, recrutement_id = arrange(test_user)
 
         response = authenticated_client.post(_init_url(organisme_id, recrutement_id))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": erreur.message}
+        assert response.json() == NOT_FOUND
+        assert not AuditLogModel.objects.exists()
+
+    @pytest.mark.parametrize("arrange", NOT_FOUND_ARRANGES)
+    def test_returns_404(self, authenticated_client, test_user, arrange):
+        organisme_id, recrutement_id = arrange(test_user)
+
+        response = authenticated_client.post(_init_url(organisme_id, recrutement_id))
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+        assert not AuditLogModel.objects.exists()
 
     def test_etape_with_candidatures_is_a_bad_request(
         self, authenticated_client, test_user
@@ -718,9 +710,7 @@ class TestInitRecrutementEtapeView:
         response = authenticated_client.post(_init_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": SupressionEtapeImpossible(entretien.id, 2).message
-        }
+        assert response.json() == HAS_CANDIDATURES
         recrutement.refresh_from_db()
         assert recrutement.ordre_etapes == ordre_avant
         assert sorted(e.id for e in recrutement.etapes.all()) == sorted(
@@ -772,7 +762,7 @@ class TestInitRecrutementEtapeView:
         response = authenticated_client.post(_init_url(organisme.id, recrutement.pk))
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
         recrutement.refresh_from_db()
         assert recrutement.ordre_etapes == ordre_avant
         assert sorted(e.id for e in recrutement.etapes.all()) == sorted(
@@ -832,17 +822,6 @@ class TestInitRecrutementEtapeView:
             )
         )
         assert sorted(entries, key=str) == sorted(expected, key=str)
-
-    def test_forbidden_post_logs_nothing(self, authenticated_client, test_user):
-        _, organisme = create_organisme_with_agent(
-            role=AgentOrganismeRole.AGENT, utilisateur=test_user
-        )
-        recrutement, *_ = _recrutement_with_etapes(organisme)
-
-        response = authenticated_client.post(_init_url(organisme.id, recrutement.pk))
-
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert not AuditLogModel.objects.exists()
 
     def test_bad_request_post_logs_nothing(self, authenticated_client, test_user):
         organisme, recrutement, reception, *_ = _superviseur_recrutement(test_user)
@@ -1065,9 +1044,7 @@ class TestUpdateRecrutementEtapesView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": SupressionEtapeImpossible(second.id, 1).message
-        }
+        assert response.json() == HAS_CANDIDATURES
         recrutement.refresh_from_db()
         assert recrutement.ordre_etapes == ordre_avant
         assert EtapeModel.objects.filter(id=second.id).exists()
@@ -1091,11 +1068,7 @@ class TestUpdateRecrutementEtapesView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": RecrutementEtapeIncoherents(
-                recrutement_id=recrutement.pk, etape_id=inconnue
-            ).message
-        }
+        assert response.json() == INVALID_CONFIGURATION
         assert not AuditLogModel.objects.exists()
 
     def test_changing_the_categorie_of_an_existing_etape_is_a_bad_request(
@@ -1117,11 +1090,7 @@ class TestUpdateRecrutementEtapesView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": ConfigurationEtapesInvalide(
-                "La catégorie d'une étape existante ne peut pas changer"
-            ).message
-        }
+        assert response.json() == INVALID_CONFIGURATION
         recrutement.refresh_from_db()
         assert recrutement.ordre_etapes == ordre_avant
         assert EtapeModel.objects.get(id=refus.id).categorie == "refus"
@@ -1146,11 +1115,7 @@ class TestUpdateRecrutementEtapesView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": ConfigurationEtapesInvalide(
-                "Chaque étape existante ne peut figurer qu'une fois"
-            ).message
-        }
+        assert response.json() == INVALID_CONFIGURATION
         assert not AuditLogModel.objects.exists()
 
     def test_invalid_sequence_is_a_bad_request(self, authenticated_client, test_user):
@@ -1158,35 +1123,45 @@ class TestUpdateRecrutementEtapesView:
             test_user
         )
         payload = [_item(reception), _item(entretien), _item(refus)]
+        ordre_avant = recrutement.ordre_etapes
 
         response = authenticated_client.patch(
             _etapes_url(organisme.id, recrutement.pk), data=payload, format="json"
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": ConfigurationEtapesInvalide(
-                "La dernière étape doit être de catégorie ACCEPTE"
-            ).message
-        }
-
-    @pytest.mark.parametrize("arrange", FORBIDDEN_ARRANGES)
-    def test_is_forbidden(self, authenticated_client, test_user, arrange):
-        organisme_id, recrutement_id, erreur = arrange(test_user)
-
-        response = authenticated_client.patch(
-            _etapes_url(organisme_id, recrutement_id),
-            data=_payload_neuf(),
-            format="json",
-        )
-
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": erreur.message}
+        assert response.json() == INVALID_CONFIGURATION
+        recrutement.refresh_from_db()
+        assert recrutement.ordre_etapes == ordre_avant
         assert not AuditLogModel.objects.exists()
 
-    @pytest.mark.parametrize("arrange", NOT_FOUND_ARRANGES)
-    def test_returns_404(self, authenticated_client, test_user, arrange):
-        organisme_id, recrutement_id, erreur = arrange(test_user)
+    def test_same_name_in_two_categories_returns_409(
+        self, authenticated_client, test_user
+    ):
+        organisme, recrutement, reception, entretien, refus = _superviseur_recrutement(
+            test_user
+        )
+        ordre_avant = recrutement.ordre_etapes
+        payload = [
+            _item(reception),
+            _item(entretien),
+            _item(refus),
+            _accepte(nom="Refus"),
+        ]
+
+        response = authenticated_client.patch(
+            _etapes_url(organisme.id, recrutement.pk), data=payload, format="json"
+        )
+
+        assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json() == NAME_ALREADY_USED
+        recrutement.refresh_from_db()
+        assert recrutement.ordre_etapes == ordre_avant
+        assert not AuditLogModel.objects.exists()
+
+    @pytest.mark.parametrize("arrange", HIDDEN_ARRANGES)
+    def test_is_hidden(self, authenticated_client, test_user, arrange):
+        organisme_id, recrutement_id = arrange(test_user)
 
         response = authenticated_client.patch(
             _etapes_url(organisme_id, recrutement_id),
@@ -1195,4 +1170,19 @@ class TestUpdateRecrutementEtapesView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": erreur.message}
+        assert response.json() == NOT_FOUND
+        assert not AuditLogModel.objects.exists()
+
+    @pytest.mark.parametrize("arrange", NOT_FOUND_ARRANGES)
+    def test_returns_404(self, authenticated_client, test_user, arrange):
+        organisme_id, recrutement_id = arrange(test_user)
+
+        response = authenticated_client.patch(
+            _etapes_url(organisme_id, recrutement_id),
+            data=_payload_neuf(),
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
+        assert not AuditLogModel.objects.exists()
