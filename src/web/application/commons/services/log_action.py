@@ -48,7 +48,7 @@ class AuditLogDetails(TypedDict, total=False):
 
 def log_action(
     *,
-    actor_id: UUID,
+    actor_id: UUID | None,
     actor_type: ActorType,
     object_type: ObjectType,
     object_id: UUID,

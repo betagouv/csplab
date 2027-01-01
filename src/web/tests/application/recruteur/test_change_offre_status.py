@@ -1,6 +1,7 @@
 from datetime import timedelta
 from itertools import product
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 from django.utils import timezone
@@ -17,9 +18,6 @@ from infrastructure.django_apps.commons.models import AuditLogModel
 from infrastructure.django_apps.referentiel.models.offer import (
     OfferStatus,
     UnpublicationReason,
-)
-from infrastructure.factories.identite.utilisateur_django_factory import (
-    UtilisateurDjangoFactory,
 )
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
@@ -57,7 +55,7 @@ def _change(offre, status, **kwargs):
     change_offre_status(
         offre_id=offre.id,
         status=status,
-        utilisateur=UtilisateurDjangoFactory(),
+        actor_id=uuid4(),
         **{"unpublication_reason": _reason(status), **kwargs},
     )
     offre.refresh_from_db()
