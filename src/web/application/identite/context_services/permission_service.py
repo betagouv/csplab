@@ -218,6 +218,10 @@ _MASQUAGE_EN_404: dict[PermissionAction, PermissionAction] = {
     PermissionAction.UPDATE_MOTIF_REFUS: PermissionAction.GET_CANDIDATURE,
     PermissionAction.LIST_DOCUMENTS: PermissionAction.LIST_DOCUMENTS,
     PermissionAction.READ_DOCUMENT: PermissionAction.READ_DOCUMENT,
+    PermissionAction.LIST_CONVERSATIONS: PermissionAction.LIST_CONVERSATIONS,
+    PermissionAction.READ_CONVERSATION: PermissionAction.READ_CONVERSATION,
+    PermissionAction.CREATE_CONVERSATION: PermissionAction.LIST_CONVERSATIONS,
+    PermissionAction.REPLY_CONVERSATION: PermissionAction.LIST_CONVERSATIONS,
 }
 
 _ROLES_ATTRIBUABLES_PAR_NON_SUPERVISEUR: frozenset[str] = frozenset(

@@ -37,6 +37,12 @@ from tests.utils.message_documents import (
     valid_documents,
 )
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
+
 TAILLE_PAGE_LIMITEE = 1
 TAILLE_PAGE_PAR_DEFAUT = 25
 MAX_PAGE_SIZE = 100
@@ -137,7 +143,7 @@ class TestCandidatureConversationDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert not ConversationLectureModel.objects.exists()
 
     @HTTP_METHODS
@@ -153,7 +159,7 @@ class TestCandidatureConversationDetailView:
         response = _call(authenticated_client, method, _url(*ids))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
         assert not ConversationLectureModel.objects.exists()
         assert MessageModel.objects.count() == messages_before
         assert not AuditLogModel.objects.filter(
@@ -174,7 +180,7 @@ class TestCandidatureConversationDetailView:
             response = _call(authenticated_client, method, url)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
     @AUTHORIZED_ROLES
     def test_authorized_agent_reads_conversation(
@@ -463,7 +469,9 @@ class TestCandidatureConversationDetailView:
             )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {"error": str(FichierDeposeIncomplet())}
+        assert response.json()["fields"] == {
+            "documents": [str(FichierDeposeIncomplet())]
+        }
 
     def test_content_whitespace_is_preserved(self, authenticated_client, test_user):
         response = authenticated_client.post(
@@ -488,7 +496,7 @@ class TestCandidatureConversationDetailView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "content" in response.json()
+        assert "content" in response.json()["fields"]
 
     @pytest.mark.parametrize("build_documents", INVALID_DOCUMENTS)
     def test_invalid_documents_are_rejected(
@@ -501,4 +509,4 @@ class TestCandidatureConversationDetailView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "documents" in response.json()
+        assert "documents" in response.json()["fields"]

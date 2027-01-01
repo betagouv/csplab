@@ -160,6 +160,10 @@ ACTIONS_RECRUTEMENT_MASQUEES = [
     PermissionAction.UPDATE_MOTIF_REFUS,
     PermissionAction.LIST_DOCUMENTS,
     PermissionAction.READ_DOCUMENT,
+    PermissionAction.LIST_CONVERSATIONS,
+    PermissionAction.READ_CONVERSATION,
+    PermissionAction.CREATE_CONVERSATION,
+    PermissionAction.REPLY_CONVERSATION,
 ]
 
 ACTIONS_REFUSEES_SI_LECTURE_PERMISE = [

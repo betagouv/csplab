@@ -37,6 +37,12 @@ from tests.utils.conversation_denials import CANDIDATURE_DENIALS, no_conversatio
 from tests.utils.conversation_views import AUTHORIZED_ROLES, HTTP_METHODS, grant
 from tests.utils.message_documents import INVALID_DOCUMENTS, valid_documents
 
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
+
 TAILLE_PAGE_LIMITEE = 1
 TAILLE_PAGE_PAR_DEFAUT = 20
 NB_CONVERSATIONS = 2
@@ -116,7 +122,7 @@ class TestAccess:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
 
     @HTTP_METHODS
     @UNKNOWN_OR_FOREIGN_IDS
@@ -134,7 +140,7 @@ class TestAccess:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Cette candidature n'est pas accessible."}
+        assert response.json() == NOT_FOUND
 
     @pytest.mark.parametrize(
         "method,queryset_method",
@@ -151,7 +157,7 @@ class TestAccess:
             response = _call(authenticated_client, method, url)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
 
 class TestListConversations:
@@ -439,7 +445,7 @@ class TestCreateConversation:
         response = authenticated_client.post(url, payload, format="multipart")
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert champ in response.json()
+        assert champ in response.json()["fields"]
         assert not ConversationModel.objects.exists()
 
     @pytest.mark.parametrize("build_documents", INVALID_DOCUMENTS)
@@ -451,7 +457,7 @@ class TestCreateConversation:
         response = _call(authenticated_client, "post", url, documents=build_documents())
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "documents" in response.json()
+        assert "documents" in response.json()["fields"]
 
     def test_incomplete_uploaded_file_is_a_bad_request(
         self, authenticated_client, contexte
@@ -466,4 +472,7 @@ class TestCreateConversation:
             )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {"error": str(FichierDeposeIncomplet())}
+        assert response.json()["fields"] == {
+            "documents": [str(FichierDeposeIncomplet())]
+        }
+        assert not ConversationModel.objects.exists()

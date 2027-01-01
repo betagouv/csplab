@@ -2,37 +2,25 @@ from typing import Any
 from uuid import UUID
 
 from django.db.models import QuerySet
-from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import exceptions, status
+from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from application.recruteur.errors.application_errors_recruteur import (
-    CandidatureInaccessible,
-)
 from application.recruteur.services.read_conversation import (
     mark_as_read,
     read_conversation,
 )
 from application.recruteur.services.reply_conversation import reply_conversation
-from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
-from domain.recruteur.errors.recrutement_errors import (
-    ConversationInexistante,
-)
 from infrastructure.django_apps.messagerie.models import MessageModel
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.commons.conditional_get import NoStoreMixin
 from presentation.commons.pagination import LatestMessagesCursorPagination
 from presentation.recruteur.serializers import (
     ConversationMessageSerializer,
     CreateMessageSerializer,
-)
-from presentation.recruteur.views.candidature_inaccessible import (
-    candidature_inaccessible_response,
 )
 
 
@@ -42,7 +30,6 @@ from presentation.recruteur.views.candidature_inaccessible import (
         summary="Messages d'une conversation d'une candidature",
         tags=["recruteur"],
         responses={
-            **generic_response_format,
             200: ConversationMessageSerializer(many=True),
         },
     ),
@@ -52,13 +39,13 @@ from presentation.recruteur.views.candidature_inaccessible import (
         tags=["recruteur"],
         request={"multipart/form-data": CreateMessageSerializer},
         responses={
-            **generic_response_format,
             201: ConversationMessageSerializer,
-            400: GenericErrorSerializer,
         },
     ),
 )
-class CandidatureConversationDetailView(NoStoreMixin, SessionApiMixin, ListAPIView):
+class CandidatureConversationDetailView(
+    NoStoreMixin, AtsErrorsMixin, SessionApiMixin, ListAPIView
+):
     serializer_class = ConversationMessageSerializer
     pagination_class = LatestMessagesCursorPagination
     parser_classes = [MultiPartParser, FormParser]
@@ -94,8 +81,7 @@ class CandidatureConversationDetailView(NoStoreMixin, SessionApiMixin, ListAPIVi
         conversation_uuid: UUID,
     ) -> Response:
         serializer = CreateMessageSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         message = reply_conversation(
             organisme_id=organisme_uuid,
@@ -109,25 +95,4 @@ class CandidatureConversationDetailView(NoStoreMixin, SessionApiMixin, ListAPIVi
         return Response(
             ConversationMessageSerializer(message).data,
             status=status.HTTP_201_CREATED,
-        )
-
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(
-            exc,
-            (
-                CandidatureInaccessible,
-                ConversationInexistante,
-            ),
-        ):
-            return candidature_inaccessible_response()
-        if isinstance(exc, FichierDeposeIncomplet):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if isinstance(exc, (exceptions.APIException, Http404)):
-            return super().handle_exception(exc)
-        return Response(
-            GenericErrorSerializer({"error": "Unexpected error"}).data,
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )

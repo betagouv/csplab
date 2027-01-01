@@ -1,31 +1,22 @@
 from uuid import UUID
 
 from django.db.models import QuerySet
-from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import exceptions, status
+from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from application.recruteur.errors.application_errors_recruteur import (
-    CandidatureInaccessible,
-)
 from application.recruteur.services.create_conversation import create_conversation
 from application.recruteur.services.list_conversations import list_conversations
-from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
 from infrastructure.django_apps.messagerie.models import ConversationModel
-from presentation.api.authentication import SessionApiMixin
-from presentation.api.serializers import GenericErrorSerializer, generic_response_format
+from presentation.api.authentication import AtsErrorsMixin, SessionApiMixin
 from presentation.commons.conditional_get import NoStoreMixin
 from presentation.commons.pagination import PageNumberLimitPagination
 from presentation.recruteur.serializers import (
     ConversationSerializer,
     CreateConversationSerializer,
-)
-from presentation.recruteur.views.candidature_inaccessible import (
-    candidature_inaccessible_response,
 )
 
 
@@ -38,7 +29,6 @@ class ConversationPagination(PageNumberLimitPagination):
         summary="Liste des conversations d'une candidature",
         tags=["recruteur"],
         responses={
-            **generic_response_format,
             200: ConversationSerializer(many=True),
         },
     ),
@@ -47,13 +37,13 @@ class ConversationPagination(PageNumberLimitPagination):
         tags=["recruteur"],
         request={"multipart/form-data": CreateConversationSerializer},
         responses={
-            **generic_response_format,
             201: ConversationSerializer,
-            400: GenericErrorSerializer,
         },
     ),
 )
-class CandidatureConversationsView(NoStoreMixin, SessionApiMixin, ListAPIView):
+class CandidatureConversationsView(
+    NoStoreMixin, AtsErrorsMixin, SessionApiMixin, ListAPIView
+):
     serializer_class = ConversationSerializer
     pagination_class = ConversationPagination
     parser_classes = [MultiPartParser, FormParser]
@@ -74,8 +64,7 @@ class CandidatureConversationsView(NoStoreMixin, SessionApiMixin, ListAPIView):
         candidature_uuid: UUID,
     ) -> Response:
         serializer = CreateConversationSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
 
         conversation = create_conversation(
             organisme_id=organisme_uuid,
@@ -89,19 +78,4 @@ class CandidatureConversationsView(NoStoreMixin, SessionApiMixin, ListAPIView):
         return Response(
             ConversationSerializer(conversation).data,
             status=status.HTTP_201_CREATED,
-        )
-
-    def handle_exception(self, exc: Exception) -> Response:
-        if isinstance(exc, CandidatureInaccessible):
-            return candidature_inaccessible_response()
-        if isinstance(exc, FichierDeposeIncomplet):
-            return Response(
-                GenericErrorSerializer({"error": str(exc)}).data,
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if isinstance(exc, (exceptions.APIException, Http404)):
-            return super().handle_exception(exc)
-        return Response(
-            GenericErrorSerializer({"error": "Unexpected error"}).data,
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )

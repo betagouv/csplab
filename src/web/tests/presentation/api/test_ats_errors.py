@@ -11,6 +11,7 @@ from application.recruteur.errors.application_errors_recruteur import (
     CandidatureInaccessible,
     RecrutementEtapeIncoherents,
 )
+from domain.candidate.exceptions.document_errors import FichierDeposeIncomplet
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.agent_errors import ProfilAgentNexistePas
 from domain.identite.errors.organisme_errors import OrganismeSiretExisteDeja
@@ -35,6 +36,7 @@ from domain.recruteur.errors.organisme_recruteur_errors import (
 from domain.recruteur.errors.recrutement_agent_errors import AgentNonMembreRecrutement
 from domain.recruteur.errors.recrutement_errors import (
     CandidatureNonRefusee,
+    ConversationInexistante,
     MotifRefusRequis,
     RecrutementCandidatureInexistante,
     RecrutementDocumentInexistant,
@@ -205,6 +207,7 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             *ABSENT,
             id="candidature-inexistante",
         ),
+        pytest.param(ConversationInexistante(uuid4()), *ABSENT, id="conversation"),
         pytest.param(
             CandidatureNonRefusee(uuid4()),
             409,
@@ -313,6 +316,14 @@ def test_tag_of_another_category_is_an_error_on_the_tag_field():
             "fields": {"tag_uuid": ["Cette étiquette ne peut pas être posée ici."]},
         },
     )
+
+
+def test_incomplete_uploaded_file_is_an_error_on_the_documents_field():
+    error = ats_error_for(FichierDeposeIncomplet())
+
+    assert error is not None
+    assert (error.status, error.code) == (status.HTTP_400_BAD_REQUEST, "invalid")
+    assert error.fields == {"documents": [str(FichierDeposeIncomplet())]}
 
 
 def test_every_drf_exception_code_is_in_the_enum():
