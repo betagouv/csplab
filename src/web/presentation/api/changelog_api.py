@@ -45,7 +45,8 @@ TYPE_LABELS: dict[str, str] = dict(TypeChangement.choices)
 HEADER = """\
 Ce changelog liste les changements de l'API publique CSPLab (routes `/api/v1/…` et
 `/api/fake-ts/…`) qui concernent les partenaires qui l'utilisent. Le détail des
-champs et de leurs règles se trouve dans le [guide de l'API]({guide}).
+champs et de leurs règles se trouve dans le
+[guide de l'API]({guide}#les-fonctionnalites-de-lapi).
 
 Il est aussi publié sur une [page filtrable]({page}), et pour les outils et les
 assistants IA en [Markdown]({markdown}), en [JSON]({json}) et en [flux Atom]({atom}).
