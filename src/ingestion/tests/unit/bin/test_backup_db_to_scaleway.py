@@ -8,15 +8,25 @@ WEB_COPY = Path(__file__).parents[4] / "web" / "bin" / "backup-db-to-scaleway.sh
 BASH = shutil.which("bash") or "/bin/bash"
 
 
-def run_with_token_status(tmp_path: Path, status: str) -> tuple[int, str, str]:
+def write_stub(stubs: Path, name: str, body: str) -> None:
+    stub = stubs / name
+    stub.write_text(f"#!/bin/sh\n{body}")
+    stub.chmod(0o755)
+
+
+def run_with_token_status(
+    tmp_path: Path, status: str, scalingo_body: str | None = None
+) -> tuple[int, str, str]:
     stubs = tmp_path / "stubs"
     stubs.mkdir()
-    curl = stubs / "curl"
-    curl.write_text(f"#!/bin/sh\ncat > /dev/null\nprintf {status}\n")
-    curl.chmod(0o755)
-    scalingo = stubs / "scalingo"
-    scalingo.write_text(f"#!/bin/sh\ntouch {tmp_path / 'scalingo-called'}\nexit 1\n")
-    scalingo.chmod(0o755)
+    write_stub(stubs, "curl", f"cat > /dev/null\nprintf {status}\n")
+    write_stub(
+        stubs,
+        "scalingo",
+        scalingo_body or f"touch {tmp_path / 'scalingo-called'}\nexit 1\n",
+    )
+    write_stub(stubs, "sleep", f'echo "$1" >> {tmp_path / "sleeps"}\n')
+    write_stub(stubs, "aws", f'cat "$3" > {tmp_path / "uploaded"}\n')
     reason_file = tmp_path / "reason"
     reason_file.touch()
     env = {
@@ -59,6 +69,42 @@ def test_goes_on_when_the_token_is_accepted(tmp_path):
     assert exit_code == 1
     assert reason == ""
     assert (tmp_path / "scalingo-called").exists()
+
+
+def failing_downloads(tmp_path: Path, failures: int) -> str:
+    downloads = tmp_path / "downloads"
+    return f"""[ "$1" = login ] && exit 0
+echo download >> {downloads}
+while [ "$1" != --output ]; do shift; done
+if [ "$(wc -l < {downloads})" -le {failures} ]; then
+  echo partial > "$2/partial.tar.gz"
+  exit 1
+fi
+[ -e "$2/partial.tar.gz" ] && exit 1
+echo complete > "$2/backup.tar.gz"
+"""
+
+
+def test_retries_a_failed_download(tmp_path):
+    exit_code, stderr, _ = run_with_token_status(
+        tmp_path, "200", failing_downloads(tmp_path, failures=2)
+    )
+
+    assert exit_code == 0
+    assert "attempt 2/3" in stderr
+    assert (tmp_path / "sleeps").read_text().split() == ["30", "30"]
+    assert (tmp_path / "uploaded").read_text() == "complete\n"
+
+
+def test_gives_up_after_three_failed_downloads(tmp_path):
+    exit_code, stderr, _ = run_with_token_status(
+        tmp_path, "200", failing_downloads(tmp_path, failures=3)
+    )
+
+    assert exit_code == 1
+    assert "attempt 3/3" in stderr
+    assert len((tmp_path / "downloads").read_text().split()) == 3
+    assert not (tmp_path / "uploaded").exists()
 
 
 def test_web_copy_is_identical():
