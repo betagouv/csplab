@@ -742,7 +742,7 @@ class TestChangelogMarkdownView:
         content = response.content.decode()
         assert content.startswith("Ce changelog liste")
         assert "(http://testserver/pages/guide_api)" in content
-        assert "[PR #2084](https://github.com/betagouv/csplab/pull/2084)" in content
+        assert "[PR #2055](https://github.com/betagouv/csplab/pull/2055)" in content
 
     def test_filters(self, db, client):
         response = client.get(
@@ -769,8 +769,8 @@ class TestChangelogJsonView:
         assert response.status_code == status.HTTP_200_OK
         body = response.json()
         assert body["nombre"] == len(published_fragments())
-        entry = next(e for e in body["entrees"] if e["pr"] == 2084)  # noqa: PLR2004
-        assert entry["url"].startswith("http://testserver/pages/changelog_api#2084-")
+        entry = next(e for e in body["entrees"] if e["pr"] == 2055)  # noqa: PLR2004
+        assert entry["url"].startswith("http://testserver/pages/changelog_api#2055-")
         assert entry["routes"]
 
     def test_filters_by_date(self, db, client):

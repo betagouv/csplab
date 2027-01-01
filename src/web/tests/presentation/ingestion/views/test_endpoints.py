@@ -45,7 +45,10 @@ class TestSchemaEndpoint:
         "name, expected_in_schema",
         [
             ("api:health", False),
-            ("ingestion:concours_upload", True),
+            ("ingestion:concours_upload", False),
+            ("ingestion:organismes_upsert", False),
+            ("ingestion:sources_list", False),
+            ("ingestion:talentsoft_organismes_upsert", False),
             ("ingestion:offers_list", True),
         ],
     )

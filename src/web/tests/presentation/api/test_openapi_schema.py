@@ -24,13 +24,7 @@ _RATES = {
 }
 
 
-_CUMULATIVE_NOTE = (
-    "Les limites d'un même mode d'authentification se cumulent : "
-    "la première atteinte bloque l'appel."
-)
-
-
-def _table(*rows: str, note: str | None = None) -> str:
+def _table(*rows: str) -> str:
     lines = [
         "**Limites d'appels**",
         "",
@@ -38,8 +32,6 @@ def _table(*rows: str, note: str | None = None) -> str:
         "|---|---|---|",
         *rows,
     ]
-    if note:
-        lines += ["", note]
     return "\n".join(lines)
 
 
@@ -59,22 +51,15 @@ class TestFormatRate:
 
 @patch.object(SimpleRateThrottle, "THROTTLE_RATES", _RATES)
 class TestRateLimitsMarkdown:
-    def test_jwt_and_api_key_view(self):
+    def test_jwt_and_api_key_view_only_documents_jwt(self):
         assert rate_limits_markdown(OffersListView()) == _table(
             "| Avec un jeton JWT | 120 appels par minute | par utilisateur |",
-            "| Avec une clé d'API | 70 000 appels par heure | par clé d'API |",
-            "| Avec une clé d'API | 100 000 appels par jour | par clé d'API |",
             "| Authentification refusée | 10 appels par minute | par adresse IP |",
-            note=_CUMULATIVE_NOTE,
         )
 
-    def test_api_key_only_view(self):
-        assert rate_limits_markdown(OrganismesUpsertView()) == _table(
-            "| Avec une clé d'API | 70 000 appels par heure | par clé d'API |",
-            "| Avec une clé d'API | 100 000 appels par jour | par clé d'API |",
-            "| Authentification refusée | 10 appels par minute | par adresse IP |",
-            note=_CUMULATIVE_NOTE,
-        )
+    def test_rejects_api_key_only_view(self):
+        with pytest.raises(ValueError, match="exclude=True"):
+            rate_limits_markdown(OrganismesUpsertView())
 
     def test_documentation_view(self):
         assert rate_limits_markdown(ChangelogJsonView()) == _table(
@@ -91,7 +76,7 @@ class TestRateLimitsMarkdown:
         rates = {**_RATES, "auth_rejection": None}
 
         with patch.object(SimpleRateThrottle, "THROTTLE_RATES", rates):
-            markdown = rate_limits_markdown(OrganismesUpsertView())
+            markdown = rate_limits_markdown(OffersListView())
 
         assert "Authentification refusée" not in markdown
 
@@ -122,23 +107,15 @@ _TOKEN_OR_DETAIL = {
         {"$ref": "#/components/schemas/DetailError"},
     ]
 }
-_DETAIL = {"$ref": "#/components/schemas/DetailError"}
 _MISSING = "Erreur-AuthentificationAbsente"
 _JWT = ["Erreur-JetonJWTInvalide", "Erreur-IPInterditeAvecJWT"]
-_API_KEY = ["Erreur-CleAPIInvalide", "Erreur-IPInterditeAvecCleAPI"]
 
 
 @pytest.mark.parametrize(
     "method, path, schema, examples",
     [
         ("get", "/api/v1/organismes", _TOKEN_OR_DETAIL, [_MISSING, *_JWT]),
-        (
-            "put",
-            "/api/v1/organismes",
-            _DETAIL,
-            [_MISSING, *_API_KEY, "Erreur-JWTSurRouteCleAPI"],
-        ),
-        ("get", "/api/v1/offres", _TOKEN_OR_DETAIL, [_MISSING, *_JWT, *_API_KEY]),
+        ("get", "/api/v1/offres", _TOKEN_OR_DETAIL, [_MISSING, *_JWT]),
     ],
 )
 def test_401_follows_authentication_modes(method, path, schema, examples):
@@ -191,18 +168,13 @@ def test_every_public_operation_documents_its_rate_limits():
     assert undocumented == []
 
 
-def test_only_api_key_only_operations_carry_csplab_only_badge():
-    badged = [
-        f"{method.upper()} {path}"
-        for path, operations in _public_schema()["paths"].items()
-        for method, operation in operations.items()
-        if operation.get("x-badges")
-        == [{"name": "Réservé à CSPLab", "color": "#b34000"}]
-    ]
+def test_public_schema_never_mentions_the_internal_api_key():
+    content = Path("presentation/static/api/schema.yaml").read_text(encoding="utf-8")
 
-    assert badged == [
-        "POST /api/v1/concours/upload",
-        "PUT /api/v1/organismes",
-        "POST /api/v1/organismes/creer_modifier",
-        "POST /api/v1/talentsoft_organisme/creer_modifier",
-    ]
+    assert "ApiKey" not in content
+    assert "Api-Key" not in content
+    assert "clé d'api" not in content.lower().replace("''", "'")
+
+
+def test_organismes_only_documents_the_list():
+    assert list(_public_schema()["paths"]["/api/v1/organismes"]) == ["get"]

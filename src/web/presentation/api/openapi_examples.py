@@ -1,9 +1,5 @@
 from drf_spectacular.utils import OpenApiExample
 
-from infrastructure.authentication.api_key_authentication import (
-    INVALID_API_KEY_MESSAGE,
-    IP_NOT_ALLOWED_MESSAGE,
-)
 from infrastructure.authentication.ip_restricted_jwt_authentication import (
     REJECTION_MESSAGE,
 )
@@ -19,7 +15,7 @@ NOT_AUTHENTICATED_BODY = {"detail": "Informations d'authentification non fournie
 
 MISSING_CREDENTIALS = _unauthorized(
     "Erreur - authentification absente",
-    "Appel sans jeton JWT ni clé d'API",
+    "Appel sans jeton JWT",
     NOT_AUTHENTICATED_BODY,
 )
 INVALID_JWT = _unauthorized(
@@ -41,21 +37,6 @@ JWT_IP_NOT_ALLOWED = _unauthorized(
     "Erreur - IP interdite avec JWT",
     "Adresse IP non autorisée (jeton JWT)",
     {"detail": REJECTION_MESSAGE},
-)
-INVALID_API_KEY = _unauthorized(
-    "Erreur - cle API invalide",
-    "Clé d'API invalide",
-    {"detail": INVALID_API_KEY_MESSAGE},
-)
-API_KEY_IP_NOT_ALLOWED = _unauthorized(
-    "Erreur - IP interdite avec cle API",
-    "Adresse IP non autorisée (clé d'API)",
-    {"detail": IP_NOT_ALLOWED_MESSAGE},
-)
-JWT_ON_API_KEY_ROUTE = _unauthorized(
-    "Erreur - JWT sur route cle API",
-    "Appel avec un jeton JWT sur une route réservée à la clé d'API",
-    NOT_AUTHENTICATED_BODY,
 )
 INVALID_CREDENTIALS = _unauthorized(
     "Erreur - identifiants invalides",

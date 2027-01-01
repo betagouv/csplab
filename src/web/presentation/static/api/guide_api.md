@@ -63,19 +63,16 @@ d'eux, avec son propre moyen d'identification (voir « Authentification » ci-de
 
 ## Comment fonctionne l'authentification ?
 
-Avant d'utiliser l'API, l'appelant doit prouver son identité. Deux moyens existent,
-à placer dans l'en-tête `Authorization` de chaque appel :
-
-| Moyen | Description | Où est-il utilisé ? |
-|---|---|---|
-| **Jeton JWT** (`jwtAuth`) | Un jeton temporaire obtenu en échange d'un email et d'un mot de passe, envoyé sous la forme `Bearer <jeton>`. Il expire au bout d'un certain temps et doit être renouvelé. | Toutes les routes |
-| **Clé d'API** (`ApiKeyAuth`) | Une clé permanente fournie au partenaire, envoyée sous la forme `Api-Key <clé>`. | Offres (consultation, création/modification, archivage), métiers |
+Avant d'utiliser l'API, l'appelant doit prouver son identité avec un **jeton JWT**
+(`jwtAuth`), à placer dans l'en-tête `Authorization` de chaque appel, sous la forme
+`Bearer <jeton>`. Ce jeton temporaire s'obtient en échange d'un email et d'un mot de
+passe. Il expire au bout d'un certain temps et doit être renouvelé.
 
 Les routes de [documentation](#8-lire-la-documentation-de-lapi) et l'obtention d'un
 jeton ne demandent aucune authentification.
 
-> **Règle générale :** un jeton ou une clé absent, invalide ou expiré entraîne
-> systématiquement un refus (`401 Non autorisé`).
+> **Règle générale :** un jeton absent, invalide ou expiré entraîne systématiquement
+> un refus (`401 Non autorisé`).
 
 ### Obtenir un jeton — `POST /api/token`
 
@@ -119,13 +116,13 @@ son rafraîchissement et chaque appel avec un jeton déjà obtenu sont alors ref
 ## Limitations d'usage (quotas)
 
 Pour préserver le service, le nombre d'appels est plafonné. Chaque route de la
-[référence de l'API](/api/schema/redoc) indique ses limites, selon le mode
-d'authentification : jeton JWT, clé d'API ou sans authentification.
+[référence de l'API](/api/schema/redoc) indique ses limites, avec un jeton JWT
+ou sans authentification.
 
 - Chaque réponse d'une route limitée porte les en-têtes `X-RateLimit-Limit`,
   `X-RateLimit-Remaining` et `X-RateLimit-Reset` de la limite la plus proche d'être
-  atteinte, sauf quand l'en-tête `Authorization` porte un jeton ou une clé d'API
-  invalides : ce `401` n'a pas ces en-têtes.
+  atteinte, sauf quand l'en-tête `Authorization` porte un jeton
+  invalide : ce `401` n'a pas ces en-têtes.
 - Au-delà, l'API renvoie `429 Trop de requêtes`, avec l'en-tête `Retry-After` : le
   nombre de secondes à attendre avant de réessayer.
 - Les authentifications refusées sont aussi limitées, par adresse IP.
@@ -492,7 +489,7 @@ longueur et de valeurs autorisées**.
 |---|---|
 | `nom` | Obligatoire. Nom de l'organisme. Reprendre de préférence le `nom` renvoyé par [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes). **500 caractères maximum.** |
 | `siret` | Obligatoire. SIRET de l'organisme qui recrute : **14 chiffres**, clé de contrôle (Luhn) comprise. L'offre est rattachée à l'organisme de ce SIRET, à retrouver avec [`GET /api/v1/organismes`](#6-consulter-les-organismes-get-apiv1organismes), grâce aux filtres `nom` et `siret`. Une offre sans SIRET, ou dont le SIRET est invalide ou ne correspond à aucun organisme, est rejetée. |
-| `talentsoft_organisme_entity_code` | Réservé au service d'ingestion de CSPLab : ne pas envoyer ce champ. Une offre envoyée avec un jeton JWT qui le renseigne est rejetée. |
+| `talentsoft_organisme_entity_code` | Réservé au service d'ingestion de CSPLab : ne pas envoyer ce champ. Une offre qui le renseigne est rejetée. |
 
 #### Bloc « Profession » (`profession`) — obligatoire
 | Champ | Règle |
@@ -703,9 +700,6 @@ référentiels FINESS, GIPCDG et DILA (paramètres `page` et `taille`). Les orga
 supprimés ne sont pas renvoyés. La liste est triée par nom, puis par identifiant :
 l'ordre ne change pas d'un appel à l'autre.
 
-Cette route n'est accessible qu'avec un **jeton** (voir « Authentification »), pas
-avec une clé d'API.
-
 Les valeurs `nom` et `siret` d'un organisme sont celles à reprendre dans le bloc
 `organisation` d'une offre envoyée avec `POST /api/v1/offres/creer_modifier`.
 
@@ -745,8 +739,7 @@ Un filtre invalide (par exemple un versant inconnu) renvoie une erreur `400`.
 ## 7. Simuler l'API Talentsoft — `/api/fake-ts`
 
 Ces routes exposent les offres de CSPLab **au format de l'API Talentsoft**, pour les
-partenaires qui lisaient déjà les offres dans Talentsoft. Elles ne sont accessibles
-qu'avec un **jeton**.
+partenaires qui lisaient déjà les offres dans Talentsoft. Elles demandent un **jeton**.
 
 | Route | À quoi ça sert |
 |---|---|
@@ -798,7 +791,7 @@ La [référence technique Redoc](/api/schema/redoc) et le
 |---|---|---|
 | `200` / `201` | Succès | La demande a été traitée |
 | `400` | Erreur de la demande | Données envoyées invalides ou incomplètes |
-| `401` | Authentification | Identité non prouvée : jeton ou clé d'API absents ou refusés (voir [ci-dessous](#le-corps-dune-reponse-401)) |
+| `401` | Authentification | Identité non prouvée : jeton absent ou refusé (voir [ci-dessous](#le-corps-dune-reponse-401)) |
 | `403` | Autorisation | Identité prouvée, mais action non permise |
 | `404` | Introuvable | L'élément ou la page demandés n'existent pas |
 | `429` | Trop de requêtes | Nombre d'appels autorisés dépassé : attendre avant de réessayer (voir « [Limitations d'usage](#limitations-dusage-quotas) ») |
@@ -807,16 +800,14 @@ La [référence technique Redoc](/api/schema/redoc) et le
 
 ### Le corps d'une réponse `401`
 
-Le corps d'un refus d'authentification dépend du mode d'authentification utilisé. La
-documentation de chaque route donne les exemples des modes qu'elle accepte.
+Le corps d'un refus d'authentification dépend de sa cause. La documentation de chaque
+route donne des exemples.
 
 | Cas | Corps renvoyé |
 |---|---|
 | Jeton JWT invalide ou expiré | `detail`, `code` (`token_not_valid`) et `messages` |
 | Jeton JWT utilisé depuis une adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
-| Clé d'API invalide | `{"detail": "Clé d'API invalide."}` |
-| Clé d'API utilisée depuis une adresse IP non autorisée | `{"detail": "Adresse IP non autorisée."}` |
-| Aucune authentification, ou mode d'authentification que la route n'accepte pas | `{"detail": "Informations d'authentification non fournies."}` |
+| Aucune authentification | `{"detail": "Informations d'authentification non fournies."}` |
 | `POST /api/token` : identifiants invalides ou adresse IP non autorisée | `{"detail": "Aucun compte actif n'a été trouvé avec les identifiants fournis"}` |
 | `POST /api/token/refresh` : jeton invalide, expiré ou révoqué | `detail` et `code` (`token_not_valid`) |
 | `POST /api/token/refresh` : adresse IP non autorisée | `{"detail": "Échec de l'authentification."}` |
@@ -958,17 +949,17 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `isAnonymousOrganisation` | |
 | `offerTime` | Non lu : `conditions.temps_travail` vient de `customFields.description.customCodeTable3`. |
 | `numberOfVacancies` | Nombre de postes à pourvoir. Toujours `null` en pratique dans les offres Talentsoft. |
-| `organisation.name` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.description` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.url` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.phoneNumber` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.postCode` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.parentName` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.logoUrl` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.maxDelayForConsent` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.retentionPeriod` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.generalConditions` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
-| `organisation.personalDataConsent` | Données d'organisme, synchronisées par l'upsert séparé des organismes Talentsoft (`TalentsoftOrganismeUpsertInputSerializer`), pas par le payload d'offre. |
+| `organisation.name` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.description` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.url` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.phoneNumber` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.postCode` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.parentName` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.logoUrl` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.maxDelayForConsent` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.retentionPeriod` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.generalConditions` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
+| `organisation.personalDataConsent` | Données d'organisme, synchronisées par CSPLab, pas par le payload d'offre. |
 | `operationalManager` | Non lu : `contacts` vient de `customFields.origin` (voir plus bas). |
 | `applicationQuestions` | |
 | `attachedFilesUrls` | |

@@ -1,8 +1,8 @@
 import logging
 
 from django.http import Http404
-from drf_spectacular.utils import extend_schema, extend_schema_view, inline_serializer
-from rest_framework import serializers, status
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import status
 from rest_framework.exceptions import APIException
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.generics import ListAPIView
@@ -48,55 +48,13 @@ from presentation.ingestion.serializers import (
     OrganismePublicSerializer,
     OrganismeUpsertInputSerializer,
     SupprimerOrganismesRequestSerializer,
-    SupprimerOrganismesResponseSerializer,
     UpsertOrganismesRequestSerializer,
 )
 
 logger = logging.getLogger(LoggerName.INGESTION.value)
 
 
-UPSERT_ORGANISMES_DESCRIPTION = (
-    "Créer ou mettre à jour, entre 1 et 100 organismes à la fois, via un payload "
-    "JSON. L'upsert se base sur le couple (référentiel, external_id). "
-    "L'identifiant d'un organisme créé est attribué par CSPLab."
-)
-
-
-@extend_schema(
-    summary="Ajouter/mettre à jour des organismes",
-    description=UPSERT_ORGANISMES_DESCRIPTION,
-    tags=["organismes"],
-    request=inline_serializer(
-        name="UpsertOrganismesRequest",
-        fields={
-            "organismes": serializers.ListField(
-                child=OrganismeUpsertInputSerializer(),
-                min_length=1,
-                max_length=100,
-                help_text="Liste d'organismes à créer ou mettre à jour (min: 1, max: 100)",  # noqa: E501
-            ),
-        },
-    ),
-    responses={
-        201: inline_serializer(
-            name="UpsertOrganismesResponse",
-            fields={
-                "created": serializers.IntegerField(
-                    help_text="Nombre d'organismes créés"
-                ),
-                "updated": serializers.IntegerField(
-                    help_text="Nombre d'organismes mis à jour"
-                ),
-                "errors": serializers.ListField(
-                    help_text="Organismes rejetés avec le détail de l'erreur",
-                    child=serializers.DictField(),
-                ),
-            },
-        ),
-        400: GenericErrorSerializer,
-        500: GenericErrorSerializer,
-    },
-)
+@extend_schema(exclude=True)
 class OrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
     parser_classes = [JSONParser]
     serializer_class = UpsertOrganismesRequestSerializer
@@ -171,12 +129,6 @@ class OrganismesUpsertView(PublicApiKeyOnlyMixin, APIView):
             )
 
 
-SUPPRIMER_ORGANISMES_DESCRIPTION = (
-    "Supprimer (soft-delete), entre 1 et 100 organismes à la fois, via un payload "
-    "JSON. La suppression se base sur le couple (référentiel, external_id)."
-)
-
-
 @extend_schema_view(
     get=extend_schema(
         summary="Liste des organismes",
@@ -191,17 +143,7 @@ SUPPRIMER_ORGANISMES_DESCRIPTION = (
             500: GenericErrorSerializer,
         },
     ),
-    put=extend_schema(
-        summary="Supprimer des organismes",
-        description=SUPPRIMER_ORGANISMES_DESCRIPTION,
-        tags=["organismes"],
-        request=SupprimerOrganismesRequestSerializer,
-        responses={
-            200: SupprimerOrganismesResponseSerializer,
-            400: GenericErrorSerializer,
-            500: GenericErrorSerializer,
-        },
-    ),
+    put=extend_schema(exclude=True),
 )
 class OrganismesView(PublicJwtReadApiKeyWriteMixin, ListAPIView):
     parser_classes = [JSONParser]
