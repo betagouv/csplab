@@ -14,6 +14,7 @@ from infrastructure.di.ingestion.ingestion_container import IngestionContainer
 from infrastructure.di.shared.shared_container import SharedContainer
 from infrastructure.django_apps.commons.enums import ActorType
 from infrastructure.django_apps.commons.models import AuditLogModel
+from infrastructure.django_apps.referentiel.models.offer import OfferStatus
 from infrastructure.factories.referentiel.offer_django_factory import (
     OfferDjangoFactory,
 )
@@ -78,7 +79,23 @@ class TestArchiveOfferByReferenceUsecase:
 
         log = AuditLogModel.objects.get(object_id=offer.id)
         assert (log.actor_id, log.actor_type) == (None, ActorType.SYSTEM)
-        assert log.details == {"status": "archivee", "old_status": "publiee"}
+        assert log.details == {"statut": "archivee", "ancien_statut": "publiee"}
+
+    def test_draft_is_not_found_and_keeps_its_vectors(
+        self, db, use_case, vector_repository
+    ):
+        offer = OfferDjangoFactory(
+            reference=REFERENCE, source__source_id=SOURCE_ID, status=OfferStatus.DRAFT
+        )
+
+        with pytest.raises(OfferDoesNotExist):
+            use_case.execute(
+                ArchiveOfferByReferenceInput(reference=REFERENCE, source_id=SOURCE_ID)
+            )
+
+        offer.refresh_from_db()
+        assert offer.status == OfferStatus.DRAFT
+        vector_repository.delete_vectorized_documents.assert_not_called()
 
     def test_deletes_vectors_for_offer(self, db, use_case, vector_repository):
         offer = _mapper.to_domain(

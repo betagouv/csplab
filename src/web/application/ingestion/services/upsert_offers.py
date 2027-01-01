@@ -151,18 +151,17 @@ def upsert_offers(
             else 0
         )
 
+        actor_id = user.username if isinstance(user, UserModel) else None
         for existing in republished_offers:
             log_action(
-                actor_id=user.username if isinstance(user, UserModel) else None,
-                actor_type=ActorType.AGENT
-                if isinstance(user, UserModel)
-                else ActorType.SYSTEM,
+                actor_id=actor_id,
+                actor_type=ActorType.AGENT if actor_id else ActorType.SYSTEM,
                 object_type=ObjectType.OFFRE,
                 object_id=existing.id,
                 action=AuditAction.OFFRE_STATUS_CHANGED,
                 details={
-                    "status": OfferStatus.PUBLISHED,
-                    "old_status": existing.status,
+                    "statut": OfferStatus.PUBLISHED,
+                    "ancien_statut": existing.status,
                 },
             )
 

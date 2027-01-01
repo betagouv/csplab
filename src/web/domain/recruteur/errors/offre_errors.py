@@ -7,6 +7,7 @@ class OffreError(DomainError):
 
 class OffreTransitionRefused(OffreError):
     def __init__(self, old_status: str, status: str):
+        self.old_status = old_status
         super().__init__(
             f"Une offre au statut « {old_status} » ne peut pas passer au statut "
             f"« {status} »"

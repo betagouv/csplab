@@ -162,7 +162,7 @@ def test_unarchives_offer_and_makes_it_eligible_for_reindexing():
     assert archived.status == OfferStatus.PUBLISHED
     log = AuditLogModel.objects.get(object_id=archived.id)
     assert (log.actor_id, log.actor_type) == (None, ActorType.SYSTEM)
-    assert log.details == {"status": "publiee", "old_status": "archivee"}
+    assert log.details == {"statut": "publiee", "ancien_statut": "archivee"}
     assert archived.updated_at > archived.processed_at
 
 

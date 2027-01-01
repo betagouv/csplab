@@ -1,6 +1,6 @@
-from contextlib import suppress
-
 from ddd.usecase_interface import IUsecase
+from django.db import transaction
+from referentiel.exceptions.offer_errors import OfferDoesNotExist
 
 from application.ingestion.interfaces.archive_offer_by_reference_input import (
     ArchiveOfferByReferenceInput,
@@ -51,15 +51,18 @@ class ArchiveOfferByReferenceUsecase(IUsecase[ArchiveOfferByReferenceInput, None
         offer = self.offers_repository.get_by_reference_and_source_id(
             input_data.reference, input_data.source_id
         )
-        result = self.vector_repository.delete_vectorized_documents([offer.id])
-        if result["errors"]:
-            raise VectorDeletionError(
-                [error["entity_id"] for error in result["errors"]]
-            )
-        # Archiving an archived offer again succeeds without any change
-        with suppress(OffreTransitionRefused):
-            change_offre_status(
-                offre_id=offer.id,
-                status=OfferStatus.ARCHIVED,
-                actor_id=input_data.utilisateur_username,
-            )
+        with transaction.atomic():
+            try:
+                change_offre_status(
+                    offre_id=offer.id,
+                    status=OfferStatus.ARCHIVED,
+                    actor_id=input_data.utilisateur_username,
+                )
+            except OffreTransitionRefused as error:
+                if error.old_status != OfferStatus.ARCHIVED:
+                    raise OfferDoesNotExist(input_data.reference) from error
+            result = self.vector_repository.delete_vectorized_documents([offer.id])
+            if result["errors"]:
+                raise VectorDeletionError(
+                    [error["entity_id"] for error in result["errors"]]
+                )
