@@ -25,7 +25,8 @@ from infrastructure.factories.recruteur.recrutement_django_factory import (
     RecrutementDjangoFactory,
 )
 
-MESSAGE = "Cette candidature n'est pas accessible."
+LEGACY_BODY = {"error": "Cette candidature n'est pas accessible."}
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
 
 ENDPOINTS = [
     pytest.param(
@@ -198,6 +199,7 @@ CASES = [
 def test_inaccessible_candidature_gets_the_same_not_found(
     authenticated_client, test_user, name, method, extra, data, build_ids
 ):
+    expected = NOT_FOUND if name.startswith("candidature_note") else LEGACY_BODY
     organisme_id, recrutement_id, candidature_id = build_ids(test_user)
     url = reverse(
         f"recruteur:{name}",
@@ -214,7 +216,7 @@ def test_inaccessible_candidature_gets_the_same_not_found(
     )
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"error": MESSAGE}
+    assert response.json() == expected
     assert not AuditLogModel.objects.exists()
     assert not NoteModel.objects.exists()
     assert not CandidatureTagModel.objects.exists()

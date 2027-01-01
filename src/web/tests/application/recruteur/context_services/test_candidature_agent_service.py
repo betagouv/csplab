@@ -12,9 +12,8 @@ from application.recruteur.errors.application_errors_recruteur import (
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.organisme_permission_errors import (
-    AccesOrganismeRefuse,
-    AccesRecrutementRefuse,
     OperationOrganismeRefusee,
+    OrganismeInaccessible,
 )
 from domain.identite.value_objects.permission_action import PermissionAction
 from domain.recruteur.errors.recrutement_errors import (
@@ -101,11 +100,11 @@ class TestCheckAccessible:
         [
             pytest.param(_unknown_organisme, OrganismeNexistePas, id="organisme"),
             pytest.param(
-                _user_without_organisme_role, AccesOrganismeRefuse, id="organisme_role"
+                _user_without_organisme_role, OrganismeInaccessible, id="organisme_role"
             ),
             pytest.param(
                 _agent_not_member_of_recrutement,
-                AccesRecrutementRefuse,
+                OrganismeInaccessible,
                 id="recrutement_role",
             ),
             pytest.param(

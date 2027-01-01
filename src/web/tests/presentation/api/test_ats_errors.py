@@ -21,6 +21,7 @@ from domain.identite.errors.organisme_permission_errors import (
     OperationOrganismeRefusee,
     OrganismeInaccessible,
 )
+from domain.recruteur.errors.note_errors import NoteIntrouvable
 from domain.recruteur.errors.organisme_agent_errors import (
     AgentDejaRattache,
     AgentNonRattache,
@@ -36,6 +37,13 @@ from domain.recruteur.errors.recrutement_errors import (
     RecrutementEtapeInexistante,
     RecrutementInexistant,
     SupressionEtapeImpossible,
+)
+from domain.recruteur.errors.tag_errors import (
+    TagAlreadyOnNote,
+    TagCategoryMismatch,
+    TagNotFound,
+    TagNotOnNote,
+    TagOrganismeMismatch,
 )
 from infrastructure.authentication.session_authentication import (
     CsrfFailed,
@@ -139,6 +147,21 @@ ABSENT = (404, "not_found", "Ressource introuvable.")
             "Un motif de refus est obligatoire pour cette étape.",
             id="motif-refus-requis",
         ),
+        pytest.param(NoteIntrouvable(uuid4()), *ABSENT, id="note"),
+        pytest.param(TagNotFound(uuid4()), *ABSENT, id="etiquette"),
+        pytest.param(TagNotOnNote(uuid4()), *ABSENT, id="etiquette-non-posee"),
+        pytest.param(
+            TagOrganismeMismatch(uuid4(), "note"),
+            *ABSENT,
+            id="etiquette-autre-organisme",
+        ),
+        pytest.param(
+            TagAlreadyOnNote(uuid4()),
+            409,
+            "tag_already_assigned",
+            "Cette étiquette est déjà posée.",
+            id="etiquette-deja-posee",
+        ),
     ],
 )
 def test_service_errors_have_their_status_code_and_fixed_message(
@@ -211,6 +234,20 @@ def test_validation_error_flattens_fields(exc, fields):
     assert (error.status, error.code) == (status.HTTP_400_BAD_REQUEST, "invalid")
     assert error.fields == fields
     assert error.body()["fields"] == fields
+
+
+def test_tag_of_another_category_is_an_error_on_the_tag_field():
+    error = ats_error_for(TagCategoryMismatch(uuid4(), "note"))
+
+    assert error is not None
+    assert (error.status, error.body()) == (
+        status.HTTP_400_BAD_REQUEST,
+        {
+            "code": "invalid",
+            "message": "tag_uuid : Cette étiquette ne peut pas être posée ici.",
+            "fields": {"tag_uuid": ["Cette étiquette ne peut pas être posée ici."]},
+        },
+    )
 
 
 def test_every_drf_exception_code_is_in_the_enum():
