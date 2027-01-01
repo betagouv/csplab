@@ -7,7 +7,7 @@ import { MEMBRE_EQUIPE, SECOND_MEMBRE_EQUIPE } from '@/test/fixtures/equipe'
 import { RECRUTEMENTS_ACTIFS } from '@/test/fixtures/recrutements'
 import { makeUser } from '@/test/fixtures/utilisateur'
 import { equipe } from '@/test/handlers/equipe-recrutement'
-import { recrutementActivities, recrutementDetail, recrutementDetailPending, recrutementsActifs } from '@/test/handlers/recrutements'
+import { recrutementActivities, recrutementDetail, recrutementDetailFailure, recrutementDetailPending, recrutementsActifs } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -90,6 +90,15 @@ describe('recrutementView', () => {
     expect(await screen.findByText(SECOND_MEMBRE_EQUIPE.email)).toBeInTheDocument()
     expect(screen.queryByText(MEMBRE_EQUIPE.email)).not.toBeInTheDocument()
     expect(requested).toHaveBeenCalledWith(ORGANISME_UUID, OTHER_RECRUTEMENT_UUID)
+  })
+
+  it('replaces the page when the recrutement is not found', async () => {
+    vi.mocked(getMe).mockResolvedValue(makeUser([USER_ORGANISME]))
+    server.use(recrutementDetailFailure(404))
+    await renderWithApp(RouterView, { route: KANBAN_PATH })
+
+    expect(await screen.findByText('Cette page n’existe pas.')).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 
   it('refuses access to the équipe tab url for an agent', async () => {

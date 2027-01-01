@@ -11,7 +11,7 @@ import { useDocumentTitle } from '@/composables/ui/useDocumentTitle'
 import { homeBreadcrumbItem, RECRUTEMENTS_BREADCRUMB_LABEL } from '@/router/breadcrumb'
 import { RECRUTEMENTS_TAB_ROUTE_NAMES } from '@/router/names'
 import { useRouteOrganisme } from '@/stores/routeOrganisme'
-import ForbiddenView from '@/views/ForbiddenView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import { useRecrutements } from '../composables/useRecrutements'
 import { RECRUTEMENT_TAB_ICONS, RECRUTEMENT_TAB_LABELS } from '../constants/recrutement'
 
@@ -33,11 +33,11 @@ const TABS = tabItems(RECRUTEMENT_TAB_LABELS, RECRUTEMENT_TAB_ICONS)
 
 const { error } = useRecrutements(() => props.organismeUuid, activeTab)
 
-const forbidden = computed(() => isHttpStatus(error.value, 403))
+const notFound = computed(() => isHttpStatus(error.value, 404))
 </script>
 
 <template>
-  <ForbiddenView v-if="forbidden" />
+  <NotFoundView v-if="notFound" />
   <template v-else>
     <CspPageHeader
       title="Recrutements"

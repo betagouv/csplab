@@ -1,15 +1,20 @@
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
 from django.utils import timezone
 
+from application.identite.context_services.permission_service import (
+    PermissionService,
+)
 from application.recruteur.services.get_recrutement import (
     get_recrutement,
 )
 from domain.commons.errors.organisme_errors import OrganismeNexistePas
 from domain.identite.errors.organisme_permission_errors import (
     AccesOrganismeRefuse,
-    AccesRecrutementRefuse,
+    OperationOrganismeRefusee,
+    OrganismeInaccessible,
 )
 from domain.recruteur.errors.recrutement_errors import RecrutementInexistant
 from domain.recruteur.value_objects.roles import (
@@ -106,12 +111,12 @@ def _superviseur_on_recrutement_of_another_organisme():
         ),
         pytest.param(
             _agent_with_revoked_recrutement_role,
-            AccesRecrutementRefuse,
+            OrganismeInaccessible,
             id="revoked_recrutement_role",
         ),
         pytest.param(
             _agent_on_unknown_recrutement,
-            AccesRecrutementRefuse,
+            OrganismeInaccessible,
             id="permission_checked_before_existence",
         ),
         pytest.param(
@@ -154,6 +159,18 @@ def test_offre_without_localisation_is_returned():
     )
 
     assert list(result.offre.localisations.all()) == []
+
+
+def test_missing_organisme_role_is_refused():
+    agent, organisme = create_organisme_with_agent(role=AgentOrganismeRole.SUPERVISEUR)
+
+    with patch.object(PermissionService, "authorize", return_value=None):
+        with pytest.raises(OperationOrganismeRefusee):
+            get_recrutement(
+                organisme_id=organisme.id,
+                recrutement_id=uuid4(),
+                utilisateur=_utilisateur(agent),
+            )
 
 
 def test_etapes_ordonnees_ignores_stale_and_missing_ids():

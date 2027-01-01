@@ -11,7 +11,7 @@ import {
   etapesOffreUpdate,
   etapesOrganisme,
 } from '@/test/handlers/etapes-recrutement'
-import { recrutementDetail, recrutementDetailPending } from '@/test/handlers/recrutements'
+import { recrutementDetail, recrutementDetailFailure, recrutementDetailPending } from '@/test/handlers/recrutements'
 import { renderWithApp, setupUser } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -55,6 +55,16 @@ describe('offreEtapesRecrutementView', () => {
     await renderWithApp(RouterView, { route: ETAPES_PATH })
 
     expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Personnaliser les étapes de ce recrutement' })).not.toBeInTheDocument()
+    expect(offre).not.toHaveBeenCalled()
+  })
+
+  it('replaces the page when the recrutement is not found', async () => {
+    const offre = vi.fn()
+    server.use(recrutementDetailFailure(404), etapesOffre(ETAPES, offre))
+    await renderWithApp(RouterView, { route: ETAPES_PATH })
+
+    expect(await screen.findByText('Cette page n’existe pas.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Personnaliser les étapes de ce recrutement' })).not.toBeInTheDocument()
     expect(offre).not.toHaveBeenCalled()
   })

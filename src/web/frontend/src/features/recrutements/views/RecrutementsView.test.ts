@@ -31,12 +31,12 @@ describe('recrutementsView', () => {
     vi.useRealTimers()
   })
 
-  it('replaces the page when the recrutements are forbidden', async () => {
-    server.use(recrutementsActifsFailure(403))
+  it('replaces the page when the recrutements are not found', async () => {
+    server.use(recrutementsActifsFailure(404))
 
     await renderWithApp(RouterView, { route: RECRUTEMENTS_PATH })
 
-    expect(await screen.findByText('Vous n’avez pas accès à cette page.')).toBeInTheDocument()
+    expect(await screen.findByText('Cette page n’existe pas.')).toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 

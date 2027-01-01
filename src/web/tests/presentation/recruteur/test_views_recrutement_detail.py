@@ -16,12 +16,6 @@ from application.recruteur.services.change_etape_candidatures import (
     change_etape_candidatures,
 )
 from application.recruteur.services.read_conversation import mark_as_read
-from domain.commons.errors.organisme_errors import OrganismeNexistePas
-from domain.recruteur.errors.recrutement_errors import (
-    MotifRefusRequis,
-    RecrutementEtapeInexistante,
-    RecrutementInexistant,
-)
 from domain.recruteur.value_objects.categorie_etapes_recrutement import (
     CategorieEtapeRecrutement,
 )
@@ -72,6 +66,17 @@ from infrastructure.factories.tag.tag_django_factory import (
 from presentation.commons.pagination import TaillePageNumberPagination
 
 fake = Faker()
+
+NOT_FOUND = {"code": "not_found", "message": "Ressource introuvable."}
+PERMISSION_DENIED = {"code": "permission_denied", "message": "Accès refusé."}
+SERVER_ERROR = {
+    "code": "server_error",
+    "message": "Une erreur inattendue est survenue.",
+}
+UNKNOWN_ETAPE = {
+    "code": "unknown_etape",
+    "message": "Cette étape n'existe pas dans ce recrutement.",
+}
 
 TAILLE_PAGE = 2
 NOMBRE_CANDIDATURES = 5
@@ -294,7 +299,7 @@ class TestRecrutementDetailView:
             pytest.param(
                 AgentOrganismeRole.AGENT,
                 None,
-                status.HTTP_403_FORBIDDEN,
+                status.HTTP_404_NOT_FOUND,
                 id="agent_sans_role_recrutement",
             ),
         ],
@@ -319,21 +324,14 @@ class TestRecrutementDetailView:
         response = authenticated_client.get(_detail_url(organisme.id, recrutement.pk))
 
         assert response.status_code == expected_status
-        if expected_status == status.HTTP_403_FORBIDDEN:
-            assert response.json() == {"error": "Forbidden."}
+        if expected_status == status.HTTP_404_NOT_FOUND:
+            assert response.json() == NOT_FOUND
         else:
             expected_role = recrutement_role.value if recrutement_role else None
             assert response.json()["recrutement_role"] == expected_role
             assert response.json()["authorized_actions"] == _authorized_actions(
                 organisme_role, recrutement_role
             )
-
-    def test_returns_403_when_operation_is_refused(self, authenticated_client):
-        with patch.object(PermissionService, "authorize", return_value=None):
-            response = authenticated_client.get(RECRUTEMENT_DETAIL_URL)
-
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
 
     def test_staff_gets_detail_without_organisme_role(self, api_client):
         api_client.force_login(UtilisateurDjangoFactory(is_staff=True))
@@ -453,7 +451,7 @@ class TestRecrutementDetailView:
         response = authenticated_client.get(_detail_url(organisme.id, uuid4()))
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Not found."}
+        assert response.json() == NOT_FOUND
 
     def test_returns_404_for_recrutement_of_another_organisme(
         self, authenticated_client, test_user
@@ -468,7 +466,7 @@ class TestRecrutementDetailView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Not found."}
+        assert response.json() == NOT_FOUND
 
     def test_number_of_queries_does_not_depend_on_etapes_count(
         self, authenticated_client, test_user
@@ -816,9 +814,9 @@ class TestRecrutementListeView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"error": "Not found."}
+        assert response.json() == NOT_FOUND
 
-    def test_returns_403_when_not_authorized(self, authenticated_client):
+    def test_returns_404_when_not_authorized(self, authenticated_client):
         organisme = OrganismeDjangoFactory(id=UUID(ORGANISME_UUID))
         RecrutementDjangoFactory(
             organisme=organisme, offre=OfferDjangoFactory(id=UUID(RECRUTEMENT_UUID))
@@ -826,8 +824,8 @@ class TestRecrutementListeView:
 
         response = authenticated_client.get(RECRUTEMENT_LISTE_URL)
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json() == NOT_FOUND
 
     def test_returns_500_on_unexpected_error(
         self, authenticated_client, recrutement_liste
@@ -840,7 +838,7 @@ class TestRecrutementListeView:
             response = authenticated_client.get(RECRUTEMENT_LISTE_URL)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
     def test_does_not_trigger_n_plus_one_queries(
         self, authenticated_client, recrutement_liste, django_assert_num_queries
@@ -1083,7 +1081,8 @@ class TestRecrutementListeConditionalGet:
             RECRUTEMENT_LISTE_URL, HTTP_IF_NONE_MATCH=first["ETag"]
         )
 
-        assert second.status_code == status.HTTP_403_FORBIDDEN
+        assert second.status_code == status.HTTP_404_NOT_FOUND
+        assert second.json() == NOT_FOUND
 
 
 def _recrutement_et_candidatures(
@@ -1215,17 +1214,11 @@ class TestRecrutementCandidaturesEtapeView:
             format="json",
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["code"] == "invalid"
+        assert list(response.json()["fields"]) == ["etape_cible_uuid"]
 
-    @pytest.mark.parametrize(
-        ("inconnu", "domain_error"),
-        [
-            pytest.param("organisme", OrganismeNexistePas, id="organisme"),
-            pytest.param("recrutement", RecrutementInexistant, id="recrutement"),
-        ],
-    )
-    def test_returns_404_for_unknown(
-        self, authenticated_client, test_user, inconnu, domain_error
-    ):
+    @pytest.mark.parametrize("inconnu", ["organisme", "recrutement"])
+    def test_returns_404_for_unknown(self, authenticated_client, test_user, inconnu):
         organisme, recrutement, origine, cible, candidatures = (
             _recrutement_et_candidatures(test_user)
         )
@@ -1240,10 +1233,7 @@ class TestRecrutementCandidaturesEtapeView:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        message = domain_error(
-            str(entity_id) if inconnu == "organisme" else entity_id
-        ).message
-        assert response.json() == {"error": message}
+        assert response.json() == NOT_FOUND
         assert set(CandidatureModel.objects.values_list("etape_id", flat=True)) == {
             origine.id
         }
@@ -1262,9 +1252,7 @@ class TestRecrutementCandidaturesEtapeView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": RecrutementEtapeInexistante(etape_id, recrutement.pk).message
-        }
+        assert response.json() == UNKNOWN_ETAPE
         assert set(CandidatureModel.objects.values_list("etape_id", flat=True)) == {
             origine.id
         }
@@ -1285,9 +1273,7 @@ class TestRecrutementCandidaturesEtapeView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {
-            "error": RecrutementEtapeInexistante(hors_ordre.id, recrutement.pk).message
-        }
+        assert response.json() == UNKNOWN_ETAPE
         assert set(CandidatureModel.objects.values_list("etape_id", flat=True)) == {
             origine.id
         }
@@ -1306,7 +1292,7 @@ class TestRecrutementCandidaturesEtapeView:
             )
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-        assert response.json() == {"error": "Unexpected error"}
+        assert response.json() == SERVER_ERROR
 
     def test_rejects_unknown_motif_refus(self, authenticated_client):
         response = authenticated_client.patch(
@@ -1337,7 +1323,10 @@ class TestRecrutementCandidaturesEtapeView:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.json() == {"error": MotifRefusRequis(refus.id).message}
+        assert response.json() == {
+            "code": "motif_refus_required",
+            "message": "Un motif de refus est obligatoire pour cette étape.",
+        }
         assert set(CandidatureModel.objects.values_list("etape_id", flat=True)) == {
             origine.id
         }
@@ -1497,18 +1486,6 @@ class TestRecrutementCandidaturesEtapeView:
         ]
         assert _audit() == []
 
-    def test_refuses_access_before_checking_the_recrutement(self, authenticated_client):
-        organisme = OrganismeDjangoFactory()
-
-        response = authenticated_client.patch(
-            _etape_url(organisme.id, uuid4()),
-            data=_corps(uuid4(), [uuid4()]),
-            format="json",
-        )
-
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
-
 
 class TestRecrutementCandidaturesEtapeViewDbVerified:
     def test_returns_404_when_recrutement_not_in_organisme(
@@ -1537,22 +1514,35 @@ class TestRecrutementCandidaturesEtapeViewDbVerified:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {
-            "error": RecrutementInexistant(recrutement.offre_id).message
-        }
+        assert response.json() == NOT_FOUND
         candidature.refresh_from_db()
         assert candidature.etape_id == origine.id
         assert not AuditLogModel.objects.exists()
 
     @pytest.mark.parametrize(
-        "organisme_role",
+        ("organisme_role", "expected_status", "expected_body"),
         [
-            pytest.param(None, id="sans_role_organisme"),
-            pytest.param(AgentOrganismeRole.AGENT, id="agent_contributeur"),
+            pytest.param(
+                None,
+                status.HTTP_404_NOT_FOUND,
+                NOT_FOUND,
+                id="sans_role_organisme",
+            ),
+            pytest.param(
+                AgentOrganismeRole.AGENT,
+                status.HTTP_403_FORBIDDEN,
+                PERMISSION_DENIED,
+                id="agent_contributeur",
+            ),
         ],
     )
-    def test_returns_403_when_not_authorized(
-        self, authenticated_client, test_user, organisme_role
+    def test_refuses_to_move_candidatures(
+        self,
+        authenticated_client,
+        test_user,
+        organisme_role,
+        expected_status,
+        expected_body,
     ):
         if organisme_role is None:
             organisme = OrganismeDjangoFactory()
@@ -1578,8 +1568,8 @@ class TestRecrutementCandidaturesEtapeViewDbVerified:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json() == {"error": "Forbidden."}
+        assert response.status_code == expected_status
+        assert response.json() == expected_body
         candidature.refresh_from_db()
         assert candidature.etape_id == origine.id
         assert not AuditLogModel.objects.exists()
