@@ -47,6 +47,23 @@ def test_offer_without_any_position_is_rejected(db):
         OfferDjangoFactory(position_count=0)
 
 
+@pytest.mark.parametrize(
+    "channel",
+    [
+        {"application_url": "https://exemple.gouv.fr/candidature"},
+        {"application_email": "rh@example.com"},
+    ],
+)
+def test_offer_managed_in_ats_with_external_application_is_rejected(db, channel):
+    with (
+        pytest.raises(
+            IntegrityError, match="offer_managed_ats_without_external_application"
+        ),
+        transaction.atomic(),
+    ):
+        OfferDjangoFactory(managed_ats=True, **channel)
+
+
 def test_offer_linked_to_an_organisme_and_a_talentsoft_organisme_is_rejected(db):
     with (
         pytest.raises(IntegrityError, match="offer_single_organisme_link"),

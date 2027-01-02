@@ -246,6 +246,7 @@ def expected_offer_fields(payload: dict, source_id: UUID) -> dict:
         "contract_kind": payload.get("type_contrat") or None,
         "job_vacancy": payload.get("vacance_poste"),
         "position_count": payload.get("nombre_postes") or 1,
+        "managed_ats": payload.get("gestion_ats") or False,
         "criteria": criteria,
         "conditions": conditions,
         "contacts": list(payload["contacts"]) if payload.get("contacts") else None,
@@ -1172,7 +1173,10 @@ def test_email_candidature_is_passed_to_usecase(authenticated_client_with_source
 
 APPLICATION_CHANNEL_ERROR = {
     "non_field_errors": [
-        "Renseigner soit url_candidature, soit email_candidature, mais pas les deux."
+        (
+            "Renseigner un seul mode de candidature : url_candidature, "
+            "email_candidature ou gestion_ats à true."
+        )
     ]
 }
 
@@ -1192,6 +1196,21 @@ APPLICATION_CHANNEL_ERROR = {
             APPLICATION_CHANNEL_ERROR,
         ),
         ({"url_candidature": None}, APPLICATION_CHANNEL_ERROR),
+        (
+            {
+                "url_candidature": "https://exemple.gouv.fr/candidature",
+                "gestion_ats": True,
+            },
+            APPLICATION_CHANNEL_ERROR,
+        ),
+        (
+            {
+                "url_candidature": None,
+                "email_candidature": "rh@example.com",
+                "gestion_ats": True,
+            },
+            APPLICATION_CHANNEL_ERROR,
+        ),
         (
             {"url_candidature": None, "email_candidature": "pas-un-email"},
             {"email_candidature": ["Saisissez une adresse e-mail valide."]},
@@ -2061,6 +2080,40 @@ class TestOffersUpsertViewDbVerified:
         assert offers.json()["results"][0]["nombre_postes"] == expected
 
     @pytest.mark.parametrize(
+        "application,expected",
+        [
+            ({}, False),
+            ({"gestion_ats": None}, False),
+            ({"gestion_ats": False}, False),
+            ({"gestion_ats": True, "url_candidature": None}, True),
+        ],
+        ids=["missing", "null", "false", "true"],
+    )
+    def test_gestion_ats_is_persisted_and_read_back(
+        self, authenticated_client_with_source, application, expected
+    ):
+        MetierDjangoFactory(
+            offer_family_code="ERNUM001", domaine_fonctionnel_code="NUM"
+        )
+        channel = {"url_candidature": "https://example.com/candidature"}
+
+        response = authenticated_client_with_source.post(
+            URL,
+            data={
+                "source_id": SOURCE_UUID,
+                "offres": [MINIMAL_VALID_OFFER | channel | application],
+            },
+            content_type="application/json",
+        )
+
+        assert response.json()["errors"] == []
+        assert OfferModel.objects.get(reference="REF-001").managed_ats is expected
+        offers = authenticated_client_with_source.get(
+            reverse("ingestion:offers_by_source", kwargs={"source_id": SOURCE_UUID})
+        )
+        assert offers.json()["results"][0]["gestion_ats"] is expected
+
+    @pytest.mark.parametrize(
         "nombre_postes,error",
         [
             (0, "Assurez-vous que cette valeur est supérieure ou égale à\xa01."),
@@ -2304,6 +2357,7 @@ class TestOffersUpsertViewDbVerified:
             reference="REF-MAJ",
             job_vacancy="VACANT",
             position_count=3,
+            managed_ats=True,
             long_title="Titre long envoyé lors de la création",
             criteria={"diplome_niveau": 3},
         )
@@ -2327,9 +2381,10 @@ class TestOffersUpsertViewDbVerified:
         assert (
             offer_model.job_vacancy,
             offer_model.position_count,
+            offer_model.managed_ats,
             offer_model.long_title,
             offer_model.criteria,
-        ) == (None, 1, None, None)
+        ) == (None, 1, False, None, None)
 
     def test_offer_without_localisation_has_none(
         self, authenticated_client_with_source

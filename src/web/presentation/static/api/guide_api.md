@@ -219,6 +219,7 @@ contient les champs suivants :
 | `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre (voir section 2) | Non |
 | `url_offre` | Lien vers l'annonce | Oui |
+| `gestion_ats` | `true` si les candidatures sont gérées dans l'ATS de CSPLab, sinon `false` | Non |
 | `localisation` | Lieux de l'offre, le premier étant le lieu principal (voir section 2) | Oui |
 | `debut_publication` | Date de début de publication | Non |
 | `fin_publication` | Date de fin de publication | Oui |
@@ -308,8 +309,9 @@ le bloc « Description » de la section 4).
 | `vacance_poste` | Statut du poste : `VACANT`, `SUSCEPTIBLE_VACANT` ou `CREATION` (voir section 4) | Oui |
 | `nombre_postes` | Nombre de postes à pourvoir, `1` par défaut | Non |
 | `profession` | Métier de l'offre : `referentiel`, `domaine`, `metier` (mêmes valeurs que le bloc « Profession » de la section 4) et `metier_libelle`, libellé de l'emploi de référence du code `metier`, le même que `libelle_emploi_csp` dans `GET /api/v1/metiers` (`null` si le code est inconnu). `code_emploi_local` n'est pas renvoyé | Non |
-| `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné. | Oui |
-| `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné. | Oui |
+| `url_candidature` | Lien pour candidater. Vide si `email_candidature` est renseigné ou si `gestion_ats` vaut `true`. | Oui |
+| `email_candidature` | Adresse email pour candidater. Vide si `url_candidature` est renseigné ou si `gestion_ats` vaut `true`. | Oui |
+| `gestion_ats` | `true` si les candidatures sont gérées dans l'ATS de CSPLab, sinon `false` | Non |
 | `localisation` | Liste des lieux de l'offre, dans l'ordre d'envoi, le premier étant le lieu principal (`zone_geographique`, `pays`, `region`, `departement`, `localisation_label`, `latitude`, `longitude`). Liste vide si l'offre n'est pas localisée | Oui |
 | `criteres` | Critères de l'offre (diplôme, expérience, langues…) | Oui |
 | `conditions` | Conditions de l'offre (rémunération, temps de travail…) | Oui |
@@ -388,8 +390,8 @@ Le corps de la requête contient deux champs :
 > **Règle métier : une mise à jour remplace toute l'offre.** Envoyez l'offre complète
 > à chaque mise à jour, pas seulement les champs qui changent :
 > - un champ facultatif omis, ou envoyé à `null`, est effacé, sauf `profession.domaine`,
->   déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent
->   leur valeur par défaut ;
+>   déduit du métier, et `profession.referentiel`, `nombre_postes` et `gestion_ats`,
+>   qui reprennent leur valeur par défaut ;
 > - les lieux de `localisation` remplacent tous les lieux enregistrés ;
 > - une offre archivée renvoyée est réactivée : elle redevient active, et son
 >   `date_archivage` est vidé.
@@ -482,10 +484,14 @@ longueur et de valeurs autorisées**.
 | `url_offre` | Facultatif. Lien vers l'offre sur le site de la source. **200 caractères maximum.** |
 | `url_candidature` | Facultatif. Lien web pour candidater, en `http` ou `https`. Voir la règle ci-dessous. **200 caractères maximum**, à l'envoi comme une fois normalisé par CSPLab, ce qui peut allonger le lien : caractères accentués encodés (`é` devient `%C3%A9`, un domaine accentué devient `xn--…`), `/` ajouté après le domaine quand le lien n'a pas de chemin (`https://site.fr?x=1` devient `https://site.fr/?x=1`). |
 | `email_candidature` | Facultatif. Adresse email valide pour candidater. Voir la règle ci-dessous. **254 caractères maximum.** |
+| `gestion_ats` | Facultatif. Booléen : `true` si les candidatures sont gérées dans l'ATS de CSPLab. Omis ou `null`, il vaut **`false`**, y compris lors d'une mise à jour. |
 
-> **Règle métier :** renseigner **soit** `url_candidature`, **soit**
-> `email_candidature`, mais pas les deux. Une offre qui contient les deux, ou aucun
-> des deux, est rejetée. L'autre champ s'omet ou vaut `null`.
+> **Règle métier :** une offre a un seul mode de candidature.
+> - Si `gestion_ats` vaut `false` ou est omis, renseigner **soit** `url_candidature`,
+>   **soit** `email_candidature`, mais pas les deux. Une offre qui contient les deux,
+>   ou aucun des deux, est rejetée. L'autre champ s'omet ou vaut `null`.
+> - Si `gestion_ats` vaut `true`, `url_candidature` et `email_candidature` s'omettent
+>   ou valent `null`. Une offre qui contient l'un des deux est rejetée.
 
 #### Bloc « Organisation » (`organisation`) — obligatoire
 | Champ | Règle |
@@ -1002,6 +1008,7 @@ Lieux dans l'API fake-ts : les objets codés `geographicalLocation`, `country`, 
 | `type_contrat` | Lu dans `customFields.offer.customCodeTable2` : `CDD*`, `CDI`. API fake-ts : `clientCode` = `type_contrat` (`CDD`, `CDI`, `CDD_CDI`, `CONTRAT_PROJET`, `VACATION`), `label` = son libellé, `null` sans type de contrat. |
 | `titre_long` | Jamais renseigné par l'ingestion : Talentsoft n'a pas de titre long. |
 | `nombre_postes` | Jamais renseigné par l'ingestion : l'offre prend la valeur par défaut, `1`. API fake-ts : non renvoyé. |
+| `gestion_ats` | Jamais renseigné par l'ingestion : l'offre prend la valeur par défaut, `false`. API fake-ts : non renvoyé ; une offre gérée dans l'ATS a `applicationUrl`, `urlRedirectionApplicant` et `customFields.origin.shortText1` à `null`. |
 | `organisation.siret` | Jamais renseigné par l'ingestion (vide) : accepté seulement avec `organisation.talentsoft_organisme_entity_code`, réservé à l'ingestion. L'offre n'est pour l'instant rattachée à aucun organisme du référentiel ; le rapprochement d'organisme passe par `talentsoft_organisme_entity_code`. Le rattachement via l'organisme Talentsoft sera ajouté plus tard. |
 | `profession.referentiel` | Constante `RMFPv2`. |
 | `profession.code_emploi_local` | Jamais renseigné, `local_job_code` reste à `null`. |

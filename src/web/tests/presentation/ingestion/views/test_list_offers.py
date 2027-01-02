@@ -517,6 +517,7 @@ class TestOffersListViewDbVerified:
                     "metier_libelle": None,
                 },
                 "url_offre": offer.offer_url,
+                "gestion_ats": False,
                 "localisation": [
                     {
                         "zone_geographique": "EU",
@@ -649,6 +650,7 @@ class TestOffersListViewFieldsMask:
             "profession",
             "url_offre",
             "url_candidature",
+            "gestion_ats",
             "localisation",
             "criteres",
             "conditions",

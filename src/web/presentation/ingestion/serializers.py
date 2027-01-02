@@ -832,6 +832,7 @@ class OfferDetailResponseSerializer(serializers.Serializer):
     email_candidature = serializers.EmailField(
         source="application_email", allow_null=True
     )
+    gestion_ats = serializers.BooleanField(source="managed_ats")
     localisation = serializers.SerializerMethodField()
     criteres = serializers.SerializerMethodField()
     conditions = serializers.DictField(allow_null=True)
@@ -1571,7 +1572,8 @@ class OffersInputSerializer(serializers.Serializer):
         allow_null=True,
         required=False,
         help_text="Lien pour candidater. Renseigner soit `url_candidature`, soit "
-        "`email_candidature`, mais pas les deux : l'autre est omis ou `null`. 200 "
+        "`email_candidature`, mais pas les deux : l'autre est omis ou `null`. Omettre "
+        "les deux si `gestion_ats` vaut `true`. 200 "
         "caractères maximum, une fois normalisé (voir le "
         f"[guide]({_GUIDE_API_URL}#informations-generales)).",
     )
@@ -1581,7 +1583,14 @@ class OffersInputSerializer(serializers.Serializer):
         required=False,
         help_text="Adresse e-mail à laquelle candidater. Renseigner soit "
         "`url_candidature`, soit `email_candidature`, mais pas les deux : l'autre "
-        "est omis ou `null`.",
+        "est omis ou `null`. Omettre les deux si `gestion_ats` vaut `true`.",
+    )
+    gestion_ats = serializers.BooleanField(
+        default=False,
+        allow_null=True,
+        help_text="`true` si les candidatures sont gérées dans l'ATS de CSPLab : "
+        "`url_candidature` et `email_candidature` sont alors omis ou `null`. Omis ou "
+        "`null`, il vaut `false`.",
     )
 
     # classification
@@ -1742,10 +1751,11 @@ class OffersInputSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"titre_long": "Le titre long doit différer du titre, sinon l'omettre."}
             )
-        if bool(data.get("url_candidature")) == bool(data.get("email_candidature")):
+        channels = ("url_candidature", "email_candidature", "gestion_ats")
+        if sum(bool(data.get(channel)) for channel in channels) != 1:
             raise serializers.ValidationError(
-                "Renseigner soit url_candidature, soit email_candidature, "
-                "mais pas les deux."
+                "Renseigner un seul mode de candidature : url_candidature, "
+                "email_candidature ou gestion_ats à true."
             )
         return data
 
@@ -1791,6 +1801,7 @@ class OffersInputSerializer(serializers.Serializer):
             beginning_date=debut_contrat or None,
             application_url=data.get("url_candidature"),
             application_email=data.get("email_candidature"),
+            managed_ats=bool(data["gestion_ats"]),
             contract_kind=data.get("type_contrat") or None,
             job_vacancy=data.get("vacance_poste") or None,
             position_count=data["nombre_postes"],
