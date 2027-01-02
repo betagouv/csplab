@@ -2,7 +2,7 @@
 titre: "Offres : `gestion_ats` pour les candidatures gérées dans l'ATS"
 type: ajoute
 date: 2027-01-02
-pr: 1
+pr: 3260
 liens:
   - https://github.com/betagouv/csplab/issues/3076
 ---
