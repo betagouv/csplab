@@ -1,3 +1,4 @@
+import gc
 import logging
 from contextlib import asynccontextmanager
 
@@ -34,6 +35,10 @@ def create_app():
     async def lifespan(app: FastAPI):
         usecase = container.load_sources_usecase()
         await usecase.execute()
+
+        # Keeps full collections from reading startup objects back from swap.
+        gc.collect()
+        gc.freeze()
 
         yield
 
