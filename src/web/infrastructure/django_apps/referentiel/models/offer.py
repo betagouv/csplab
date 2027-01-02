@@ -339,6 +339,7 @@ class OfferModel(BaseDatedModel):
     long_title = models.CharField(max_length=1500, null=True, blank=True)
     application_url = models.URLField(null=True, blank=True)
     application_email = models.EmailField(null=True, blank=True)
+    managed_ats = models.BooleanField(default=False, db_default=False)
     contract_kind = models.CharField(max_length=20, null=True, blank=True)
     job_vacancy = models.CharField(max_length=50, null=True, blank=True)
     position_count = models.PositiveSmallIntegerField(default=1, db_default=1)
@@ -401,6 +402,11 @@ class OfferModel(BaseDatedModel):
             models.CheckConstraint(
                 condition=Q(position_count__gte=1),
                 name="offer_position_count_at_least_one",
+            ),
+            models.CheckConstraint(
+                condition=Q(managed_ats=False)
+                | Q(application_url__isnull=True, application_email__isnull=True),
+                name="offer_managed_ats_without_external_application",
             ),
             models.CheckConstraint(
                 condition=Q(job_vacancy__in=list(JobVacancyStatus.__members__)),

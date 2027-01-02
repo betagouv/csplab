@@ -57,6 +57,7 @@ _LABELS = {
     "offer_url": "Lien de l'offre",
     "application_url": "Lien de candidature",
     "application_email": "E-mail de candidature",
+    "managed_ats": "Candidatures gérées dans l'ATS",
     "code_emploi_csp": "Code emploi CSP",
     "job_family_referential": "Référentiel de familles de métiers",
     "functional_area_code": "Code du domaine fonctionnel",

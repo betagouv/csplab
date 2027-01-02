@@ -205,6 +205,7 @@ class TestOffersBySourceViewDbVerified:
                 "url_offre": None,
                 "url_candidature": None,
                 "email_candidature": None,
+                "gestion_ats": False,
                 "localisation": [],
                 "criteres": None,
                 "conditions": None,
@@ -304,6 +305,7 @@ class TestOffersBySourceViewDbVerified:
                 "url_offre": "https://exemple.gouv.fr/offres/e2e-1",
                 "url_candidature": "https://exemple.gouv.fr/candidature/e2e-1",
                 "email_candidature": None,
+                "gestion_ats": False,
                 "localisation": [
                     {
                         "zone_geographique": "EU",

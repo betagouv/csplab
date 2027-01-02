@@ -2531,9 +2531,9 @@ paths:
           `criteres` et `conditions`, et `*` renvoie tous les champs. Exemple : `reference,titre,localisation{departement,pays},criteres{experience}`.
           Sans cet en-tête : `reference`, `source_id`, `titre`, `organisation`, `organisation_siret`,
           `versant`, `categories`, `nature_offre`, `type_contrat`, `vacance_poste`,
-          `nombre_postes`, `profession`, `url_offre`, `localisation`, `debut_publication`,
-          `fin_publication`, `debut_contrat`, `fin_candidature`, `debut_vacance_poste`,
-          `date_archivage` et `conditions{salaire_titulaire,salaire_contractuel}`.
+          `nombre_postes`, `profession`, `url_offre`, `gestion_ats`, `localisation`,
+          `debut_publication`, `fin_publication`, `debut_contrat`, `fin_candidature`,
+          `debut_vacance_poste`, `date_archivage` et `conditions{salaire_titulaire,salaire_contractuel}`.
           Un champ inconnu ou non exposé renvoie une erreur `400`.'
       - in: query
         name: actif
@@ -3609,6 +3609,7 @@ paths:
                         metier: FIN001
                         metier_libelle: Responsable budgétaire
                       url_offre: https://test.com/offre-emploi/2026-999999/
+                      gestion_ats: false
                       localisation:
                       - zone_geographique: EU
                         pays: FRA
@@ -3654,6 +3655,7 @@ paths:
                         metier: FIN001
                         metier_libelle: Responsable budgétaire
                       url_offre: https://test.com/offre-emploi/2026-999999/
+                      gestion_ats: false
                       localisation:
                       - zone_geographique: EU
                         pays: FRA
@@ -3926,7 +3928,7 @@ paths:
 
         - Les offres sont identifiées par leur `identification.reference` et le `source_id` de l'appel.
         - Une offre existante est mise à jour, une offre inconnue est créée.
-        - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel` et `nombre_postes`, qui reprennent leur valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
+        - Une mise à jour remplace toute l'offre : un champ facultatif omis ou à `null` est effacé (sauf `profession.domaine`, déduit du métier, et `profession.referentiel`, `nombre_postes` et `gestion_ats`, qui reprennent leur valeur par défaut), et les lieux envoyés remplacent les lieux enregistrés. Envoyez l'offre complète à chaque mise à jour.
         - Une offre archivée renvoyée est réactivée.
         - Un champ facultatif sans valeur s'omet ou vaut `null`.
 
@@ -6780,6 +6782,8 @@ components:
         url_candidature:
           type: string
           nullable: true
+        gestion_ats:
+          type: boolean
         localisation:
           type: array
           items:
@@ -7176,6 +7180,8 @@ components:
           type: string
           format: email
           nullable: true
+        gestion_ats:
+          type: boolean
         localisation:
           type: array
           items:
@@ -7242,6 +7248,7 @@ components:
       - employeur
       - fin_candidature
       - fin_publication
+      - gestion_ats
       - localisation
       - mission
       - nature_offre
@@ -7309,15 +7316,24 @@ components:
           nullable: true
           description: 'Lien pour candidater. Renseigner soit `url_candidature`, soit
             `email_candidature`, mais pas les deux : l''autre est omis ou `null`.
-            200 caractères maximum, une fois normalisé (voir le [guide](/pages/guide_api#informations-generales)).'
+            Omettre les deux si `gestion_ats` vaut `true`. 200 caractères maximum,
+            une fois normalisé (voir le [guide](/pages/guide_api#informations-generales)).'
           maxLength: 200
         email_candidature:
           type: string
           format: email
           nullable: true
           description: 'Adresse e-mail à laquelle candidater. Renseigner soit `url_candidature`,
-            soit `email_candidature`, mais pas les deux : l''autre est omis ou `null`.'
+            soit `email_candidature`, mais pas les deux : l''autre est omis ou `null`.
+            Omettre les deux si `gestion_ats` vaut `true`.'
           maxLength: 254
+        gestion_ats:
+          type: boolean
+          nullable: true
+          default: false
+          description: '`true` si les candidatures sont gérées dans l''ATS de CSPLab
+            : `url_candidature` et `email_candidature` sont alors omis ou `null`.
+            Omis ou `null`, il vaut `false`.'
         profession:
           allOf:
           - $ref: '#/components/schemas/ProfessionInput'

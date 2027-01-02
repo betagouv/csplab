@@ -64,6 +64,7 @@ UPDATE_FIELDS = [
     "long_title",
     "application_url",
     "application_email",
+    "managed_ats",
     "contract_kind",
     "job_vacancy",
     "position_count",
