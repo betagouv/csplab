@@ -293,9 +293,9 @@ const corpsChoisis = computed({
   },
 })
 
-// Nature de l'emploi (retour PO, F8) : un seul choix parmi trois, plutôt que deux cases à cocher.
+// Nature de l'emploi (retour PO, F8) : un seul choix, plutôt que deux cases à cocher.
+// « Fonctionnaires uniquement » retiré (point métier DGAFP, 22/12/2026).
 const OUVERT = [
-  { value: 'titulaire', label: 'Fonctionnaires uniquement' },
   { value: 'les_deux', label: 'Fonctionnaires et contractuels' },
   { value: 'contractuel', label: 'Contractuels uniquement' },
 ]
@@ -305,7 +305,6 @@ const ouvertA = computed({
 })
 // Cadre légal du choix (retours tests, 09/12/2026). Textes provisoires, à faire valider par la DGAFP.
 const AIDE_OUVERT: Record<string, string> = {
-  titulaire: 'Les emplois permanents sont en principe occupés par des fonctionnaires. Ce choix ferme le poste aux contractuels : aucun contrat ne pourra être signé.',
   les_deux: 'Le poste reste ouvert aux fonctionnaires ; un contractuel peut être recruté dans les cas prévus par la loi (fondement juridique ci-dessous).',
   contractuel: 'Possible seulement dans les cas prévus par la loi, par exemple un besoin temporaire ou un contrat de projet. Le fondement juridique est demandé ci-dessous.',
 }

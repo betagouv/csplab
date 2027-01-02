@@ -27,7 +27,7 @@ function nature(o: Offre) {
   if (o.ouvertA.length === 2) {
     return 'Fonctionnaires et contractuels'
   }
-  return o.ouvertA[0] === 'titulaire' ? 'Fonctionnaires uniquement' : o.ouvertA[0] === 'contractuel' ? 'Contractuels uniquement' : ''
+  return o.ouvertA[0] === 'contractuel' ? 'Contractuels uniquement' : ''
 }
 
 export function resume(o: Offre, partie: PartieOffre): LigneResume[] {
