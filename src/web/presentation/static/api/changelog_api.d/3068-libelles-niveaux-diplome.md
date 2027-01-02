@@ -2,7 +2,7 @@
 titre: "Offres : la documentation décrit les 8 valeurs de `diplome_niveau`"
 type: corrige
 date: 2027-01-02
-pr: 1
+pr: 3256
 liens:
   - https://github.com/betagouv/csplab/issues/3068
 ---
