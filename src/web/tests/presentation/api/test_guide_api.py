@@ -1,6 +1,7 @@
 import pytest
 import yaml
 from django.conf import settings
+from referentiel.value_objects.diploma import DIPLOMA_LEVEL_LABELS
 
 _HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 
@@ -59,3 +60,8 @@ def test_guide_never_mentions_csplab_only_route(route):
 )
 def test_guide_never_mentions_csplab_only_path(path):
     assert path not in _guide()
+
+
+@pytest.mark.parametrize("level, label", DIPLOMA_LEVEL_LABELS.items())
+def test_guide_documents_every_diploma_level(level, label):
+    assert f"| `{level}` | {label} |" in _guide()

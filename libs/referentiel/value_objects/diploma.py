@@ -1,5 +1,16 @@
 from dataclasses import dataclass
 
+DIPLOMA_LEVEL_LABELS: dict[int, str] = {
+    1: "Niveau 1 Maîtrise des savoirs de base",
+    2: "Niveau 2 Effectuer des activités simples",
+    3: "Niveau 3 Diplômes équivalents au CAP/BEP",
+    4: "Niveau 4 Baccalauréat",
+    5: "Niveau 5 Diplômes de niveau bac +2",
+    6: "Niveau 6 Licence/diplômes équivalents",
+    7: "Niveau 7 Master/diplômes équivalents",
+    8: "Niveau 8 Doctorat/diplômes équivalents",
+}
+
 
 @dataclass(frozen=True)
 class Diploma:
