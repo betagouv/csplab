@@ -51,8 +51,9 @@ def _check_redis(request: Request) -> None:
 
 
 def _check_worker(request: Request) -> None:
-    if not celery_app.control.ping(timeout=TIMEOUT_SECONDS):
-        raise NoWorkerReplyError
+    with celery_app.connection_for_write() as connection:
+        if not celery_app.control.ping(timeout=TIMEOUT_SECONDS, connection=connection):
+            raise NoWorkerReplyError
 
 
 def _check_disk(request: Request) -> None:

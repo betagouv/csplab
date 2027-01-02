@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -72,6 +72,23 @@ def test_closes_the_redis_connection(client, redis_client, worker_ping):
     get(client)
 
     redis_client.__exit__.assert_called_once()
+
+
+def test_pings_the_worker_on_a_new_broker_connection_each_time(
+    client, redis_ping, worker_ping
+):
+    with patch("api.health.celery_app.connection_for_write") as connection_for_write:
+        connections = [MagicMock(), MagicMock()]
+        connection_for_write.side_effect = connections
+
+        get(client)
+        get(client)
+
+    assert [call.kwargs["connection"] for call in worker_ping.call_args_list] == [
+        connection.__enter__.return_value for connection in connections
+    ]
+    for connection in connections:
+        connection.__exit__.assert_called_once()
 
 
 def test_returns_503_when_no_worker_replies(client, redis_ping, worker_ping):
