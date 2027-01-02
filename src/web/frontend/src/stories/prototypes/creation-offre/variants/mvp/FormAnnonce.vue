@@ -71,8 +71,17 @@ const etudes = choix('niveauEtudes')
 const management = choix('management')
 const CONTRATS = ['Contrat à durée déterminée (CDD)', 'Contrat à durée indéterminée (CDI)', 'Contrat de projet']
 const EXPERIENCES = ['Débutant accepté', 'Confirmé (2 à 5 ans)', 'Expert (plus de 5 ans)']
-// Doctorat ajouté (retours tests, 09/12/2026, cité par un seul groupe).
-const ETUDES = ['Sans diplôme', 'CAP, BEP', 'Baccalauréat', 'Bac + 2', 'Bac + 3', 'Bac + 5', 'Doctorat (Bac + 8)']
+// Libellés des niveaux 1 à 8 de l'API (`criteres.diplome_niveau`), à l'identique.
+const ETUDES = [
+  'Niveau 1 Maîtrise des savoirs de base',
+  'Niveau 2 Effectuer des activités simples',
+  'Niveau 3 Diplômes équivalents au CAP/BEP',
+  'Niveau 4 Baccalauréat',
+  'Niveau 5 Diplômes de niveau bac +2',
+  'Niveau 6 Licence/diplômes équivalents',
+  'Niveau 7 Master/diplômes équivalents',
+  'Niveau 8 Doctorat/diplômes équivalents',
+]
 const contractuels = computed(() => o.value.ouvertA.includes('contractuel'))
 const fonctionnaires = computed(() => o.value.ouvertA.includes('titulaire'))
 // Harmonisation (Alice, 10/12/2026) : boutons radio, l'un sous l'autre, pour un choix obligatoire de 3 options au plus ;
@@ -920,7 +929,7 @@ function formater() {
         </ChampSimple>
         <ChampSimple
           label="Niveau d'études"
-          control-width="medium"
+          control-width="wide"
         >
           <CspSelect
             v-model="etudes"
