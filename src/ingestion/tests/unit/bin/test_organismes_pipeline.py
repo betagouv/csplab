@@ -1,9 +1,10 @@
+from contextlib import nullcontext
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
 from application.usecases.import_organismes import ImportOrganismesResult
-from bin.organismes_pipeline import _run
+from bin.organismes_pipeline import MAX_ATTEMPTS, _run
 from domain.value_objects.organisme_referentiel import OrganismeReferentiel
 
 
@@ -63,3 +64,38 @@ async def test_run_without_referentiel_imports_all_referentiels(
     assert mock_import_organismes_usecase_for.call_args_list == [
         call(container, referentiel) for referentiel in OrganismeReferentiel
     ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("failures", "expected_order"),
+    [
+        (1, ["FINESS", "FINESS", "GIPCDG", "DILA"]),
+        (MAX_ATTEMPTS, ["FINESS"] * MAX_ATTEMPTS),
+    ],
+)
+@patch("bin.organismes_pipeline.asyncio.sleep", new_callable=AsyncMock)
+@patch("bin.organismes_pipeline.import_organismes_usecase_for")
+@patch("bin.organismes_pipeline.create_container")
+async def test_run_retries_a_failed_referentiel_before_the_next_ones(
+    mock_create_container,
+    mock_import_organismes_usecase_for,
+    _sleep,
+    failures,
+    expected_order,
+):
+    mock_create_container.return_value = _make_container()
+    mock_import_organismes_usecase_for.side_effect = [
+        RuntimeError("FINESS unavailable")
+    ] * failures + [_make_import_usecase(r) for r in OrganismeReferentiel]
+
+    with (
+        pytest.raises(RuntimeError, match="FINESS unavailable")
+        if failures == MAX_ATTEMPTS
+        else nullcontext()
+    ):
+        await _run(None)
+
+    assert [
+        c.args[1] for c in mock_import_organismes_usecase_for.call_args_list
+    ] == expected_order

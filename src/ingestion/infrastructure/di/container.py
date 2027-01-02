@@ -246,7 +246,7 @@ class Container(containers.DeclarativeContainer):
     publish_organismes_gateway: providers.Provider[IPublishOrganismesGateway] = (
         providers.Factory(
             WebPublishOrganismesGateway,
-            client=http_client,
+            client=providers.Factory(httpx.AsyncClient, timeout=30.0),
             credentials=web_gateway_credentials,
         )
     )
