@@ -554,7 +554,7 @@ Tous les champs du bloc sont facultatifs.
 
 | Champ | Règle |
 |---|---|
-| `diplome_niveau` | Facultatif. Nombre entier **entre 1 et 8** (niveaux de diplôme). |
+| `diplome_niveau` | Facultatif. Nombre entier **entre 1 et 8**, selon la nomenclature nationale des niveaux de diplôme (voir le tableau ci-dessous). |
 | `experience` | Facultatif. Valeurs : **DEBUTANT, CONFIRME, EXPERT**. |
 | `specialisations` | Facultatif. Liste de textes, **20 éléments maximum**, chacun de **255 caractères maximum**. Les doublons sont retirés, dans l'ordre reçu. |
 | `diplome` | Facultatif. Texte libre, **255 caractères maximum**. Indiquez de préférence l'un des libellés du référentiel des diplômes d'État (liste ci-dessous), à l'identique. |
@@ -562,6 +562,21 @@ Tous les champs du bloc sont facultatifs.
 | `documents_optionnels` | Facultatif. Liste des documents facultatifs pour candidater : le candidat peut les joindre sans y être obligé. Mêmes valeurs et même règle de doublon que `documents_requis`. **Un document ne peut pas figurer à la fois dans `documents_requis` et dans `documents_optionnels`** : l'offre est alors rejetée dans `errors`. Un document absent des deux listes n'est pas demandé. |
 | `competences_requises` | Facultatif. Texte libre en Markdown, **2 000 caractères maximum**. |
 | `langues` | Facultatif. Liste de langues, chacune avec un **code ISO 639-1 sur 2 lettres** (ex. `EN`, `DE`) et un **niveau** (**A1, A2, B1, B2, C1, C2**). Seule exception : la langue des signes française, sans code ISO 639-1, s'envoie avec son code ISO 639-3 **`FSL`** ; aucun autre code sur 3 lettres n'est accepté. Le code est enregistré en majuscules (`en` devient `EN`, `fsl` devient `FSL`) ; un code inconnu est rejeté. Chaque langue ne peut être citée qu'une fois. |
+
+Valeurs de `diplome_niveau`, définies par l'[article D6113-19 du Code du travail](https://code.travail.gouv.fr/code-du-travail/d6113-19) :
+
+| Valeur | Libellé affiché sur Choisir le service public | Exemples de diplômes |
+|---|---|---|
+| `1` | Niveau 1 Maîtrise des savoirs de base | |
+| `2` | Niveau 2 Effectuer des activités simples | Sans diplôme |
+| `3` | Niveau 3 Diplômes équivalents au CAP/BEP | CAP, BEP |
+| `4` | Niveau 4 Baccalauréat | Baccalauréat général, technologique ou professionnel, brevet professionnel |
+| `5` | Niveau 5 Diplômes de niveau bac +2 | BTS, DUT, DEUG, DEUST |
+| `6` | Niveau 6 Licence/diplômes équivalents | Licence, licence professionnelle, BUT, maîtrise (bac +4) |
+| `7` | Niveau 7 Master/diplômes équivalents | Master, diplôme d'ingénieur |
+| `8` | Niveau 8 Doctorat/diplômes équivalents | Doctorat, habilitation à diriger des recherches |
+
+Un poste ouvert sans diplôme s'envoie au niveau `2`, un bac +4 au niveau `6`. N'utilisez pas l'ancienne nomenclature en chiffres romains (de `V` pour le CAP à `I` pour le bac +5), dont l'ordre est inverse.
 
 Valeurs indicatives de `diplome`, libellés du référentiel des diplômes d'État (toute autre valeur reste acceptée) :
 
@@ -841,7 +856,7 @@ documentation de chaque route donne les exemples des modes qu'elle accepte.
 | **Ouvert aux militaires** | OUI, NON |
 | **Zone géographique** (envoi d'une offre) | AF (Afrique), EU (Europe), AS (Asie), AM (Amérique), OC (Océanie), AN (Antarctique), MO (Moyen-Orient et Afrique du Nord) |
 | **Zone géographique** (filtre `zone` de `GET /api/v1/offres`) | AFRIQUE, EUROPE, ASIE, AMERIQUE, OCEANIE, ANTARTIQUE, MOYEN_ORIENT_AFRIQUE_DU_NORD |
-| **Niveau de diplôme** | Entier de 1 à 8 |
+| **Niveau de diplôme** | Entier de 1 à 8 (libellés dans le bloc « Critères » de la création d'offre) |
 | **Domaine fonctionnel** | Voir tableau ci-dessous |
 
 ### Domaine fonctionnel (référentiel RMFPv2)
@@ -1100,7 +1115,7 @@ Un champ facultatif sans valeur s'omet ou vaut `null` (voir la [règle des champ
 | `conditions.salaire_titulaire` | « Rémunération "fonctionnaires" » (`jobDescriptionCustomFields.shortText2` dans le Back Office), absent du squelette vacancies. Le reprendre s'il est disponible. |
 | `conditions.note_ouverture_poste_url` | « Avis de vacance au JO » (`customBlock1CustomFields.longText3` dans le Back Office) : lien `https` vers `legifrance.gouv.fr`. |
 | `criteres.competences_requises` | « Compétences attendues » (`OfferApplicantCriteria` `LongText1` dans le Back Office). |
-| `criteres.diplome_niveau` | « Niveau d'études » : `A` à `H` → `1` à `8`. |
+| `criteres.diplome_niveau` | « Niveau d'études » : `A` à `H` → `1` à `8`, dans l'ordre (`A` → `1`, `C` → `3`, `H` → `8`). |
 | `criteres.experience` | « Niveau d'expérience » : `debutant` → `DEBUTANT`, `confirme` → `CONFIRME`, `expert` → `EXPERT`. |
 | `criteres.specialisations` | « Spécialisation » : libellé de la spécialisation (`_TS_CO_Specialisation_6` → « Mathématiques »). |
 | `criteres.diplome` | « Diplôme d'État requis » : libellé du diplôme. |

@@ -5349,8 +5349,17 @@ components:
           maximum: 8
           minimum: 1
           nullable: true
-          description: 'Niveau de diplôme attendu, entier de 1 à 8. Facultatif : omis
-            ou `null` s''il n''y a pas de valeur.'
+          description: |-
+            Niveau de diplôme attendu, entier de 1 à 8, selon la nomenclature nationale des niveaux de diplôme ([article D6113-19 du Code du travail](https://code.travail.gouv.fr/code-du-travail/d6113-19)). Un poste ouvert sans diplôme s'envoie au niveau `2`. Facultatif : omis ou `null` s'il n'y a pas de valeur.
+
+            - `1` : Niveau 1 Maîtrise des savoirs de base
+            - `2` : Niveau 2 Effectuer des activités simples
+            - `3` : Niveau 3 Diplômes équivalents au CAP/BEP
+            - `4` : Niveau 4 Baccalauréat
+            - `5` : Niveau 5 Diplômes de niveau bac +2
+            - `6` : Niveau 6 Licence/diplômes équivalents
+            - `7` : Niveau 7 Master/diplômes équivalents
+            - `8` : Niveau 8 Doctorat/diplômes équivalents
         experience:
           nullable: true
           description: |-

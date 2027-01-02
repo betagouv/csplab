@@ -19,7 +19,7 @@ from referentiel.value_objects.departement_region import (
     overseas_territory_for_country,
 )
 from referentiel.value_objects.department import Department
-from referentiel.value_objects.diploma import Diploma
+from referentiel.value_objects.diploma import DIPLOMA_LEVEL_LABELS, Diploma
 from referentiel.value_objects.domaine_fonctionnel import DomaineFonctionnel
 from referentiel.value_objects.experience_level import ExperienceLevel
 from referentiel.value_objects.job_family_referential import JobFamilyReferential
@@ -1302,8 +1302,14 @@ class CriteriaInputSerializer(serializers.Serializer):
         required=False,
         allow_null=True,
         help_text="Niveau de diplôme attendu, entier de "
-        f"{Diploma.MIN_DIPLOMA_LEVEL} à {Diploma.MAX_DIPLOMA_LEVEL}. "
-        f"{_OPTIONAL_HELP_TEXT}",
+        f"{Diploma.MIN_DIPLOMA_LEVEL} à {Diploma.MAX_DIPLOMA_LEVEL}, selon la "
+        "nomenclature nationale des niveaux de diplôme ([article D6113-19 du Code du "
+        "travail](https://code.travail.gouv.fr/code-du-travail/d6113-19)). Un poste "
+        "ouvert sans diplôme s'envoie au niveau `2`. "
+        f"{_OPTIONAL_HELP_TEXT}\n\n"
+        + "\n".join(
+            f"- `{level}` : {label}" for level, label in DIPLOMA_LEVEL_LABELS.items()
+        ),
     )
     experience = serializers.ChoiceField(
         choices=[(c.name, c.value) for c in ExperienceLevel],
